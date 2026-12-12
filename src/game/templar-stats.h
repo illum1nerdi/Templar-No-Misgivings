@@ -32,6 +32,7 @@ struct GameStats {
 	uint32 humansKilled = 0;
 	uint32 robotsDestroyed = 0;
 	uint32 explosions = 0;
+	uint32 roundsFired = 0;
 
 	uint32 totalKills() const { return humansKilled + robotsDestroyed; }
 };
@@ -43,6 +44,7 @@ GameStats &gameStats();
 void statsReset();
 void statsActorDied(bool isRobot);
 void statsExplosion();
+void statsRoundFired();
 
 /** The save game member the stats are kept in; old saves don't have it. */
 extern const char *const kStatsSaveMember;

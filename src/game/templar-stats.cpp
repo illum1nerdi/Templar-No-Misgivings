@@ -26,7 +26,8 @@ namespace Templar {
 const char *const kStatsSaveMember = "TPLSTATS";
 
 // Version 1: humans, robots, explosions (uint32 LE each).
-static const uint32 kStatsVersion = 1;
+// Version 2: adds rounds fired.
+static const uint32 kStatsVersion = 2;
 
 static GameStats g_stats;
 
@@ -49,11 +50,16 @@ void statsExplosion() {
 	g_stats.explosions++;
 }
 
+void statsRoundFired() {
+	g_stats.roundsFired++;
+}
+
 void statsSave(Common::WriteStream *ws) {
 	ws->writeUint32LE(kStatsVersion);
 	ws->writeUint32LE(g_stats.humansKilled);
 	ws->writeUint32LE(g_stats.robotsDestroyed);
 	ws->writeUint32LE(g_stats.explosions);
+	ws->writeUint32LE(g_stats.roundsFired);
 }
 
 void statsLoad(Common::ReadStream *rs) {
@@ -67,6 +73,8 @@ void statsLoad(Common::ReadStream *rs) {
 	s.humansKilled = rs->readUint32LE();
 	s.robotsDestroyed = rs->readUint32LE();
 	s.explosions = rs->readUint32LE();
+	if (version >= 2)
+		s.roundsFired = rs->readUint32LE();
 	if (!rs->eos() && !rs->err())
 		g_stats = s;
 }

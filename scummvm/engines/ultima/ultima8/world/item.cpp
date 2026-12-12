@@ -1229,6 +1229,11 @@ uint16 Item::fireWeapon(int32 x, int32 y, int32 z, Direction dir, int firetype, 
 	if (!firetypedat)
 		return 0;
 
+#ifdef TEMPLAR
+	if (_objId == kMainActorId)
+		Templar::statsRoundFired();
+#endif
+
 	Common::RandomSource &rs = Ultima8Engine::get_instance()->getRandomSource();
 	int damage = firetypedat->getRandomDamage();
 
