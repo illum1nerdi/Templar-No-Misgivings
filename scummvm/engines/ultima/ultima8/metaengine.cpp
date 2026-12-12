@@ -104,6 +104,7 @@ static const KeybindingRecord CRUSADER_KEYS[] = {
 	{ ACTION_MOVE_STEP, "MOVE_STEP", _s("Side step / Advance / Retreat"), "LALT", "JOY_RIGHT_SHOULDER" },
 #ifdef TEMPLAR
 	{ ACTION_LOADOUT, "LOADOUT", _s("Loadout / base storage"), "l", nullptr },
+	{ ACTION_MINIMAP, "MINIMAP", _s("Show / hide the minimap"), "n", nullptr },
 #endif
 	{ ACTION_NONE, nullptr, nullptr, nullptr, nullptr }
 };
