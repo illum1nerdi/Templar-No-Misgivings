@@ -18,7 +18,24 @@ set(SVM ${CMAKE_CURRENT_SOURCE_DIR}/scummvm)
 # ---------------------------------------------------------------------------
 # Dependencies
 # ---------------------------------------------------------------------------
-find_package(SDL3 REQUIRED CONFIG)
+option(TEMPLAR_BUNDLED_SDL3 "Build SDL3 from source instead of using an installed one" OFF)
+if(NOT TEMPLAR_BUNDLED_SDL3)
+	find_package(SDL3 CONFIG QUIET)
+endif()
+if(NOT TARGET SDL3::SDL3)
+	message(STATUS "Building SDL3 from source")
+	include(FetchContent)
+	FetchContent_Declare(SDL3
+		GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
+		GIT_TAG release-3.4.22
+		GIT_SHALLOW TRUE)
+	set(SDL_SHARED OFF CACHE BOOL "" FORCE)
+	set(SDL_STATIC ON CACHE BOOL "" FORCE)
+	set(SDL_TEST_LIBRARY OFF CACHE BOOL "" FORCE)
+	set(SDL_TESTS OFF CACHE BOOL "" FORCE)
+	set(SDL_EXAMPLES OFF CACHE BOOL "" FORCE)
+	FetchContent_MakeAvailable(SDL3)
+endif()
 find_package(ZLIB)
 find_package(PNG)
 find_package(Freetype)
@@ -126,3 +143,15 @@ add_custom_command(
 	COMMENT "Packing ultima8.dat")
 add_custom_target(ultima8_dat ALL DEPENDS ${CMAKE_BINARY_DIR}/ultima8.dat)
 add_dependencies(templar ultima8_dat)
+
+if(UNIX AND NOT APPLE)
+	# Release builds ship their shared libraries in lib/ beside the program.
+	set_target_properties(templar PROPERTIES BUILD_RPATH "$ORIGIN/lib" INSTALL_RPATH "$ORIGIN/lib")
+endif()
+
+enable_testing()
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_FOUND)
+	add_test(NAME smoke COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/run_tests.py
+		--exe $<TARGET_FILE:templar> --smoke-only)
+endif()

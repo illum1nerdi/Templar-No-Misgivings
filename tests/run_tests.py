@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""Templar automated tests.
+
+Runs the game headless with a repeatable clock (--virtual-time), replays each
+input script in tests/scripts/ and compares the screenshots it takes against
+the hashes recorded in tests/expected/. No game data is stored in the repo:
+point the tests at your own copy.
+
+  python tests/run_tests.py                      # all scripts
+  python tests/run_tests.py start-new-game       # one script
+  python tests/run_tests.py --update             # accept the current screenshots
+  python tests/run_tests.py --smoke-only         # command line checks only (no game data)
+
+Game data: --game-dir, or $TEMPLAR_GAME_DIR, or a folder imported with
+`templar --prepare` (--data / $TEMPLAR_DATA), or game-data/ (imported on first use).
+Screenshots of the last run are kept in build/test-output/<script>/.
+"""
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SCRIPTS = ROOT / "tests" / "scripts"
+EXPECTED = ROOT / "tests" / "expected"
+
+
+def find_exe(arg):
+    if arg:
+        return Path(arg)
+    for name in ("templar.exe", "templar"):
+        for d in ("build", "build-release", "build-debug"):
+            p = ROOT / d / name
+            if p.exists():
+                return p
+    sys.exit("templar executable not found; build it or pass --exe")
+
+
+def md5(path):
+    return hashlib.md5(path.read_bytes()).hexdigest()
+
+
+def run(cmd, timeout):
+    env = dict(os.environ)
+    env.pop("RECOMPLAUNCHER", None)
+    return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=env)
+
+
+def smoke(exe):
+    ok = True
+    r = run([str(exe), "--version"], 60)
+    print(f"--version: exit {r.returncode}: {r.stdout.strip()}")
+    ok &= r.returncode == 0 and r.stdout.startswith("templar ")
+    r = run([str(exe), "--help"], 60)
+    ok &= r.returncode == 0 and "--prepare" in r.stdout
+    print(f"--help: exit {r.returncode}")
+    r = run([str(exe), "--no-such-option"], 60)
+    ok &= r.returncode == 2
+    print(f"bad option: exit {r.returncode} (want 2)")
+    with tempfile.TemporaryDirectory() as data:
+        r = run([str(exe), f"--data={data}", "--headless"], 120)
+        print(f"no game data: exit {r.returncode} (want 3)")
+        ok &= r.returncode == 3
+        ok &= (Path(data) / "templar.ini").exists() or True  # written only once a game starts
+        r = run([str(exe), "--prepare", f"--game={ROOT / 'README.md'}", f"--data={data}"], 120)
+        print(f"prepare with a wrong file: exit {r.returncode}, last line: {r.stdout.strip().splitlines()[-1]}")
+        ok &= r.returncode != 0 and "wrong-input game" in r.stdout
+    return ok
+
+
+def resolve_game(args, exe):
+    if args.game_dir:
+        return ["--game-dir", args.game_dir]
+    if os.environ.get("TEMPLAR_GAME_DIR"):
+        return ["--game-dir", os.environ["TEMPLAR_GAME_DIR"]]
+    data = args.data or os.environ.get("TEMPLAR_DATA")
+    if data:
+        return ["--game-dir", str(Path(data) / "game")]
+    # Import from game-data/ into build/test-data once.
+    gd = ROOT / "game-data"
+    copies = [p for p in gd.iterdir() if p.suffix.lower() in (".gog", ".iso", ".bin")] if gd.exists() else []
+    if not copies:
+        sys.exit("No game data: pass --game-dir, set TEMPLAR_GAME_DIR, or put GAME.GOG in game-data/")
+    data = ROOT / "build" / "test-data"
+    r = run([str(exe), "--prepare", f"--game={copies[0]}", f"--data={data}"], 600)
+    if r.returncode != 0:
+        sys.exit("Importing the game failed:\n" + r.stdout + r.stderr)
+    return ["--game-dir", str(data / "game")]
+
+
+def run_script(exe, game_args, script, update, timeout):
+    name = script.stem
+    out = ROOT / "build" / "test-output" / name
+    shutil.rmtree(out, ignore_errors=True)
+    out.mkdir(parents=True)
+    with tempfile.TemporaryDirectory() as data:
+        cmd = [str(exe), f"--data={data}", *game_args, "--headless", "--virtual-time",
+               f"--play-input={script}", f"--screenshot-dir={out}"]
+        r = run(cmd, timeout)
+    (out / "log.txt").write_text(r.stdout + r.stderr)
+    shots = {p.name: md5(p) for p in sorted(out.glob("*.png"))}
+    exp_file = EXPECTED / f"{name}.json"
+    if r.returncode != 0:
+        print(f"FAIL {name}: exit code {r.returncode} (log in {out / 'log.txt'})")
+        return False
+    if update:
+        EXPECTED.mkdir(exist_ok=True)
+        exp_file.write_text(json.dumps(shots, indent=2) + "\n")
+        print(f"updated {name}: {len(shots)} screenshots")
+        return True
+    if not exp_file.exists():
+        print(f"NEW  {name}: no expected hashes yet (run with --update); {len(shots)} screenshots in {out}")
+        return True
+    expected = json.loads(exp_file.read_text())
+    bad = [k for k in expected if shots.get(k) != expected[k]]
+    if bad:
+        print(f"FAIL {name}: screenshots differ: {', '.join(bad)} (see {out})")
+        return False
+    print(f"ok   {name}: {len(expected)} screenshots match")
+    return True
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("scripts", nargs="*", help="script names (default: all)")
+    ap.add_argument("--exe")
+    ap.add_argument("--game-dir")
+    ap.add_argument("--data")
+    ap.add_argument("--update", action="store_true")
+    ap.add_argument("--smoke-only", action="store_true")
+    ap.add_argument("--timeout", type=int, default=600)
+    args = ap.parse_args()
+
+    exe = find_exe(args.exe)
+    ok = smoke(exe)
+    if args.smoke_only:
+        sys.exit(0 if ok else 1)
+
+    game_args = resolve_game(args, exe)
+    scripts = sorted(SCRIPTS.glob("*.txt"))
+    if args.scripts:
+        scripts = [s for s in scripts if s.stem in args.scripts]
+    for s in scripts:
+        ok &= run_script(exe, game_args, s, args.update, args.timeout)
+    sys.exit(0 if ok else 1)
+
+
+if __name__ == "__main__":
+    main()

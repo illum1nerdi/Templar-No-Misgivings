@@ -192,7 +192,6 @@ private:
 	uint32 _frameCount;
 	Common::Queue<Common::Event> _pendingEvents;
 	InputScript *_script;
-	Common::HardwareInputSet *_inputSet;
 	Common::String _caption;
 };
 

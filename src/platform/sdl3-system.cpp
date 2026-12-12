@@ -71,7 +71,7 @@ OSystem_SDL3::OSystem_SDL3(const LaunchOptions &options)
 	  _cursorFormat(Graphics::PixelFormat::createFormatCLUT8()), _cursorHasMask(false), _cursorKeyColor(0),
 	  _cursorHotX(0), _cursorHotY(0), _cursorPaletteEnabled(false), _cursorVisible(false), _cursorDirty(true),
 	  _mouseX(0), _mouseY(0), _mixer(nullptr), _audioStream(nullptr), _startTicks(0), _virtualMillis(0),
-	  _timerID(0), _logFile(nullptr), _frameCount(0), _script(nullptr), _inputSet(nullptr) {
+	  _timerID(0), _logFile(nullptr), _frameCount(0), _script(nullptr) {
 	memset(_palette, 0, sizeof(_palette));
 	memset(_cursorPalette, 0, sizeof(_cursorPalette));
 	_prefDir = Common::Path(options.dataDir, Common::Path::kNativeSeparator);
@@ -103,7 +103,6 @@ OSystem_SDL3::~OSystem_SDL3() {
 	_mixer = nullptr;
 
 	delete _script;
-	delete _inputSet;
 
 	_screen.free();
 	_converted.free();
@@ -580,13 +579,11 @@ void OSystem_SDL3::warpMouse(int x, int y) {
 // ---------------------------------------------------------------------------
 
 Common::HardwareInputSet *OSystem_SDL3::getHardwareInputSet() {
-	if (!_inputSet) {
-		Common::CompositeHardwareInputSet *set = new Common::CompositeHardwareInputSet();
-		set->addHardwareInputSet(new Common::MouseHardwareInputSet(Common::defaultMouseButtons));
-		set->addHardwareInputSet(new Common::KeyboardHardwareInputSet(Common::defaultKeys, Common::defaultModifiers));
-		_inputSet = set;
-	}
-	return _inputSet;
+	// The keymapper takes ownership of the returned set.
+	Common::CompositeHardwareInputSet *set = new Common::CompositeHardwareInputSet();
+	set->addHardwareInputSet(new Common::MouseHardwareInputSet(Common::defaultMouseButtons));
+	set->addHardwareInputSet(new Common::KeyboardHardwareInputSet(Common::defaultKeys, Common::defaultModifiers));
+	return set;
 }
 
 void OSystem_SDL3::fillKeyEvent(const SDL_Event &ev, Common::Event &event) {
