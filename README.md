@@ -88,7 +88,7 @@ nearest item you can search or use, so you don't have to press search first. The
 to an item for half a second before moving to a nearer one, so it doesn't flicker between two
 items as you walk past them (`search_sticky_ms` in `templar.ini` changes the time). The search
 button (Y on a controller, S on the keyboard) steps through every item in reach, nearest
-first; an item you pick stays picked while it is in reach. LB (or Enter) uses the marked item.
+first; an item you pick stays picked while it is in reach. A (or Enter) uses the marked item.
 **Search highlight** chooses the game's triangles or an outline traced around the item's own
 sprite.
 

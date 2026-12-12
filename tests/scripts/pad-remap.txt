@@ -1,0 +1,41 @@
+# Remap the controller in Options > Controls > Controller buttons, then check
+# in the game that the new button does the job: Fire moves to A (and Use,
+# which was on A, takes the right trigger).
+# The search auto-target is off here: with it on, Use would use the console
+# next to the Silencer, and its screen would stop him firing.
+#! --set search_auto_target=false
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   pad press start              # game menu
++60    pad press down
++5     pad press down
++5     pad press down
++5     pad press down
++5     pad press a                  # options
++30    pad press rb
++5     pad press rb
++5     pad press rb
++30    pad press down
++5     screenshot 01-controls.png
++5     pad press a                  # controller buttons
++30    screenshot 02-buttons.png
++5     pad press a                  # change FIRE...
++20    screenshot 03-waiting.png
++5     pad press a                  # ...to A
++20    screenshot 04-fire-on-a.png
++5     pad press b
++20    screenshot 05-controls-after.png
++5     pad press b
++10    pad press start              # back to the game
++200   mark start
++5     pad axis rt 1.0              # the right trigger is Use now: no shots
++300   expect not-fired start
++1     pad axis rt 0
++5     pad down a                   # hold A: fire
++300   expect fired start
++1     pad up a
++5     quit

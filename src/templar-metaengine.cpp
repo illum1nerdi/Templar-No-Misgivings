@@ -18,11 +18,14 @@
  */
 
 #include "templar-metaengine.h"
+#include "game/pad-controls.h"
 
 #include "common/config-manager.h"
 #include "common/md5.h"
 #include "common/translation.h"
 #include "engines/advancedDetector.h"
+#include "backends/keymapper/action.h"
+#include "backends/keymapper/keymap.h"
 
 #include "ultima/detection.h"
 #include "ultima/detection_tables.h"
@@ -48,6 +51,7 @@ void registerEngineDefaults() {
 	ConfMan.registerDefault("search_highlight", "triangles");
 	ConfMan.registerDefault("search_sticky_ms", 500);
 	ConfMan.registerDefault("always_christmas", false);
+	padRegisterDefaults();
 }
 
 static bool isCrusader(const Ultima::UltimaGameDescription &d) {
@@ -158,7 +162,27 @@ SaveStateDescriptor CrusaderMetaEngine::querySaveMetaInfos(const char *target, i
 
 Common::KeymapArray CrusaderMetaEngine::initKeymaps(const char *target) const {
 	Common::String gameId = ConfMan.get("gameid", target);
-	return Ultima::Ultima8::MetaEngine::initKeymaps(gameId);
+	Common::KeymapArray engineMaps = Ultima::Ultima8::MetaEngine::initKeymaps(gameId);
+	// The controller is handled by Templar's own in-game controls
+	// (game/pad-controls.h) with their own remappable bindings, so the
+	// engine's keymaps keep only their keyboard and mouse inputs.
+	Common::KeymapArray maps;
+	for (Common::Keymap *km : engineMaps) {
+		Common::Keymap *copy = new Common::Keymap(km->getType(), km->getId(), km->getDescription());
+		for (const Common::Action *a : km->getActions()) {
+			Common::Action *na = new Common::Action(a->id, a->description);
+			na->setEvent(a->event);
+			if (a->shouldTriggerOnKbdRepeats())
+				na->allowKbdRepeats();
+			for (const Common::String &input : a->getDefaultInputMapping())
+				if (!input.hasPrefix("JOY_"))
+					na->addDefaultInputMapping(input);
+			copy->addAction(na);
+		}
+		delete km;
+		maps.push_back(copy);
+	}
+	return maps;
 }
 
 } // End of namespace Templar

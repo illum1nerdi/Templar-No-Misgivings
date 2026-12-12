@@ -1,0 +1,84 @@
+# In-game controller rules, checked with "expect" against the Silencer's
+# position, facing and rounds fired (a failed check fails the run):
+#   left stick walks/runs; right stick aims (in place, or stepping relative
+#   to the aim while the left stick moves); right trigger fires and stops
+#   walking but not turning; left trigger holds him still to aim; X crouches;
+#   B rolls.
+# The game is started and played from the controller alone.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   mark start
+
+# Left stick: walk/run the way it points (screen down).
++5     pad axis ly 1.0
++300   expect moved start
++1     expect combat off
++1     screenshot 01-moved.png
++1     pad axis ly 0
++200   mark stopped
+
+# Right stick alone: draw the weapon and turn to aim (screen left), no shots.
++5     pad axis rx -1.0
++300   expect turned stopped
++1     expect combat on
++1     expect not-fired stopped
++1     mark aimed
+
+# Right trigger: fire, standing still.
++5     pad axis rt 1.0
++300   expect fired aimed
++1     expect still aimed
++1     screenshot 02-firing.png
++1     mark firing
+
+# Firing and pushing the left stick: no walking, still facing the aim.
++5     pad axis ly -1.0
++300   expect still firing
++1     expect same-dir firing
++1     expect fired firing
+
+# Firing with only the left stick: he turns to it but doesn't walk.
++5     pad axis rx 0
++300   expect still firing
++1     expect turned firing
+
+# Fire released, both sticks: step relative to the aim (side step here).
++5     pad axis rt 0
++5     pad axis rx -1.0
++60    mark strafing
++300   expect moved strafing
++1     expect combat on
++1     expect not-fired strafing
++1     pad axis ly 0
++5     pad axis rx 0
++200   mark released
+
+# Left trigger: stand still and turn to aim with the left stick.
++5     pad axis lt 1.0
++5     pad axis lx 1.0
++300   expect still released
++1     expect turned released
++1     expect not-fired released
++1     pad axis lx 0
++5     pad axis lt 0
++200   mark beforecrouch
+
+# X: crouch and stand up again.
++5     pad press x
++200   expect kneeling on
++1     pad press x
++200   expect kneeling off
+
+# B with the stick centred: dive forward (face the open floor first).
++5     pad axis lt 1.0
++5     pad axis ly 1.0
++200   pad axis ly 0
++5     pad axis lt 0
++100   mark beforeroll
++5     pad press b
++200   expect moved beforeroll
++1     quit

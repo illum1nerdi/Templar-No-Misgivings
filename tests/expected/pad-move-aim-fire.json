@@ -1,0 +1,9 @@
+{
+  "01-moved.png": "5eeeb5edbe88868c9acededad8055b88",
+  "02-firing.png": "209158d29f45079a70340f549fdafa12",
+  "events": [
+    "tick 116: search auto 9263 shape 0x102 (nearest)",
+    "tick 944: search none (out of reach)",
+    "tick 1147: search auto 9263 shape 0x102 (nearest)"
+  ]
+}

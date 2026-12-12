@@ -11,13 +11,13 @@ f1200  key press return              # Loose Cannon
 +600   key press escape              # skip the briefing
 +600   console MainActor::teleport 47440 29930 0
 +40    screenshot 01-panel.png       # the wall panel is the only item in reach
-+20    pad down down                 # down and right: east along the corridor
-+0     pad down right
-# Passing the weapon and the ammo: the weapon is nearer first, but the marker
-# moves only once the panel has not been the nearest for half a second, and
-# by then the ammo is the nearest. It does not lag on the panel either.
++20    pad axis lx 0.7               # left stick down and right: east along the corridor
++0     pad axis ly 0.7
+# Passing the weapon and the ammo: the weapon becomes nearer, but the marker
+# stays on the panel (half a second of stickiness) until the panel is out of
+# reach, then goes straight to the nearest item, the ammo.
 +300   screenshot 02-ammo.png
-+400   pad up down
-+0     pad up right
++400   pad axis lx 0
++0     pad axis ly 0
 +30    screenshot 03-stopped.png
 +1     quit

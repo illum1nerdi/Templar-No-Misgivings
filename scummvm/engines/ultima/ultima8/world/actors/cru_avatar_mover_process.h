@@ -51,6 +51,15 @@ public:
 
 	void clearMovementFlag(uint32 mask) override;
 
+#ifdef TEMPLAR
+	/**
+	 * Templar: the controller's roll button. Rolls left or right when the
+	 * left stick points that way of where the Silencer faces, steps back when
+	 * it points behind him, and dives forward otherwise.
+	 */
+	void padRoll(bool haveDir, int32 moveAngle);
+#endif
+
 private:
 	/** Try readying or firing weapon. */
 	void tryAttack();
@@ -88,6 +97,15 @@ private:
 	void step(Animation::Sequence action, Direction direction, bool adjusted = false);
 
 	bool checkOneShotMove(Direction direction);
+
+#ifdef TEMPLAR
+	/** Templar: twin-stick controller moves. False when the controller is idle. */
+	bool runPad();
+	int32 facingCentidegrees() const;
+	void turnAngleToward(int32 target);
+	/** Draw the weapon and turn to _avatarAngle. True while that is still going on. */
+	bool padFaceAim(Animation::Sequence idleanim);
+#endif
 };
 
 } // End of namespace Ultima8

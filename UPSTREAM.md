@@ -39,7 +39,6 @@ carry across a resync.
 | `engines/ultima/ultima8/games/start_crusader_process.cpp` | New games open Templar's difficulty screen. |
 | `engines/ultima/ultima8/world/item_selection_process.{h,cpp}` | Templar's search auto-target: the nearest searchable item is selected on its own, with stickiness; the search button steps through every item in reach (ScummVM's loop only reached the first two); the selector sprite is no longer the process's item, because cleaning up the disposable sprite killed the process; outline mode has no sprite. Saves keep ScummVM's layout. |
 | `engines/ultima/ultima8/world/item_sorter.{h,cpp}`, `gfx/render_surface.{h,cpp}`, `gumps/game_map_gump.cpp` | The outline search highlight, traced from the selected item's shape frame and drawn over the scene. |
-| `engines/ultima/ultima8/metaengine.cpp` | Crusader's search and use-selection actions also on the controller's Y and LB. |
 | `gui/debugger.h` | `parseCommand` is public, so input scripts can run debugger commands (`console`). |
 | `engines/ultima/ultima8/gumps/cru_status_gump.cpp` | The status bar stays anchored to the bottom left when the screen size changes (zoom, window size, or a save made at another size). |
 | `engines/ultima/ultima8/metaengine.cpp` | The pad's Start button opens the menu (was Y). |

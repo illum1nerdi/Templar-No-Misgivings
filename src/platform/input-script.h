@@ -19,6 +19,10 @@
  *   log <text>
  *   console <command>            an engine debugger command, e.g.
  *                                MainActor::teleport <x> <y> <z> (needs --set cheat=true)
+ *   mark <name>                  remember the Silencer's position, facing and rounds fired
+ *   expect <check> [<name>]      fail the run (exit code 1) unless the check holds:
+ *                                moved|still|turned|same-dir|fired|not-fired <name>,
+ *                                combat on|off, kneeling on|off
  *   quit
  * Example:
  *   f60   key press escape
@@ -50,6 +54,7 @@
 #include "common/path.h"
 #include "common/queue.h"
 #include "common/str.h"
+#include "platform/script-probe.h"
 
 namespace Common {
 class WriteStream;
@@ -76,7 +81,7 @@ public:
 	void record(uint32 frame, const Common::Event &event);
 
 private:
-	enum Kind { kEvent, kScreenshot, kLog, kConsole, kQuit };
+	enum Kind { kEvent, kScreenshot, kLog, kConsole, kMark, kExpect, kQuit };
 	struct Command {
 		bool byTime;
 		uint32 when;
@@ -88,6 +93,7 @@ private:
 
 	bool parseLine(const Common::String &line, int lineNo, uint32 &lastFrame);
 	bool due(const Command &c, uint32 frame, uint32 millis) const;
+	void runCheck(const Command &c, uint32 frame);
 
 	OSystem_SDL3 &_system;
 	Common::Array<Command> _commands;
@@ -97,6 +103,8 @@ private:
 	Common::Path _baseDir;
 	int _mouseX, _mouseY;
 	int16 _recordedAxis[8];
+	Common::Array<Common::String> _markNames;
+	Common::Array<ScriptProbe> _marks;
 };
 
 } // End of namespace Templar

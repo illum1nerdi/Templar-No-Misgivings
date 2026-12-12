@@ -170,14 +170,6 @@ Common::KeymapArray MetaEngine::initKeymaps(const Common::String &gameId) {
 			act->addDefaultInputMapping(r->_input1);
 		if (r->_input2)
 			act->addDefaultInputMapping(r->_input2);
-#ifdef TEMPLAR
-		// Templar: search (step through the items in reach) and use the
-		// selected item from the controller.
-		if (game_keys == CRUSADER_KEYS && r->_action == ACTION_SELECT_ITEMS)
-			act->addDefaultInputMapping("JOY_Y");
-		if (game_keys == CRUSADER_KEYS && r->_action == ACTION_USE_SELECTION)
-			act->addDefaultInputMapping("JOY_LEFT_SHOULDER");
-#endif
 		keyMap->addAction(act);
 	}
 
