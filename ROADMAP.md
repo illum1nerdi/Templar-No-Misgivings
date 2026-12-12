@@ -21,6 +21,7 @@ that landed them.
 | RecompLauncher manifest, release packaging script and checks | #3 |
 | Standalone CMake build of ScummVM's engine on our own SDL3 backend; `--prepare` import (GOG folder, GAME.GOG, .iso, .bin/.cue); `templar.ini` settings; headless, muted, virtual-time runs; input-script test harness | #4 |
 | Zoom setting (auto from display DPI, or 1x-4x in half steps) with sharp-bilinear square pixels; bigger screens show more of the map | #9 |
+| Keypads and terminals by controller: cursor over the keypad's buttons, button prompts under both | #18 |
 
 ## Phase 1: standalone port, parity with ScummVM
 
