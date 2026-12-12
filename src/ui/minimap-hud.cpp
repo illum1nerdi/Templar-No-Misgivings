@@ -23,10 +23,14 @@
  */
 
 #include "ui/minimap-hud.h"
+#include "ui/map-data.h"
+#include "game/loadout.h"
 #include "ui/templar-ui.h"
 #include "common/system.h"
 
 #include "common/config-manager.h"
+#include "common/hashmap.h"
+#include "common/stream.h"
 #include "graphics/managed_surface.h"
 
 #include "ultima/ultima8/gfx/render_surface.h"
@@ -43,6 +47,7 @@
 #include "ultima/ultima8/world/item.h"
 #include "ultima/ultima8/world/world.h"
 
+#include <limits.h>
 #include <math.h>
 
 namespace Templar {
@@ -77,8 +82,9 @@ MinimapSettings minimapSettings() {
 			if (c == kSizeKeys[i])
 				s.size = i;
 	}
-	s.opacity = ConfMan.hasKey("minimap_opacity") ? CLIP(ConfMan.getInt("minimap_opacity"), 20, 100) : 85;
+	s.opacity = ConfMan.hasKey("minimap_opacity") ? CLIP(ConfMan.getInt("minimap_opacity"), 20, 100) : 90;
 	s.blips = !ConfMan.hasKey("minimap_blips") || ConfMan.getBool("minimap_blips");
+	s.fog = !ConfMan.hasKey("minimap_fog") || ConfMan.getBool("minimap_fog");
 	return s;
 }
 
@@ -94,6 +100,93 @@ void toggleMinimap() {
 	ConfMan.setBool("minimap", !minimapSettings().on);
 	if (g_saveSettingsHook)
 		g_saveSettingsHook();
+}
+
+// ---------------------------------------------------------------------------
+// Fog of war: the parts of each map the Silencer has seen
+// ---------------------------------------------------------------------------
+//
+// One bit per 32x32 world-unit cell, in blocks of 32x32 cells (1024 world
+// units square) that are only allocated once something in them is seen.
+
+const char *const kFogSaveMember = "TPLFOG";
+static const uint32 kFogVersion = 1;
+static const int kFogCell = 32;
+static const int kFogBlockCells = 32;
+static const int kFogBlock = kFogCell * kFogBlockCells;
+
+struct FogBlock {
+	uint32 rows[kFogBlockCells];
+};
+
+static Common::HashMap<uint32, FogBlock> g_fog;
+
+static uint32 fogKey(uint32 map, int bx, int by) {
+	return (map << 16) | ((uint32)(by & 0xFF) << 8) | (uint32)(bx & 0xFF);
+}
+
+bool fogSeen(uint32 map, int32 wx, int32 wy) {
+	if (wx < 0 || wy < 0)
+		return false;
+	const int bx = wx / kFogBlock, by = wy / kFogBlock;
+	if (bx > 0xFF || by > 0xFF)
+		return false;
+	Common::HashMap<uint32, FogBlock>::const_iterator it = g_fog.find(fogKey(map, bx, by));
+	if (it == g_fog.end())
+		return false;
+	const int cx = (wx % kFogBlock) / kFogCell, cy = (wy % kFogBlock) / kFogCell;
+	return (it->_value.rows[cy] >> cx) & 1;
+}
+
+void fogMark(uint32 map, int32 wx, int32 wy) {
+	if (wx < 0 || wy < 0)
+		return;
+	const int bx = wx / kFogBlock, by = wy / kFogBlock;
+	if (bx > 0xFF || by > 0xFF)
+		return;
+	const uint32 key = fogKey(map, bx, by);
+	Common::HashMap<uint32, FogBlock>::iterator it = g_fog.find(key);
+	if (it == g_fog.end()) {
+		FogBlock b;
+		memset(&b, 0, sizeof(b));
+		g_fog[key] = b;
+		it = g_fog.find(key);
+	}
+	const int cx = (wx % kFogBlock) / kFogCell, cy = (wy % kFogBlock) / kFogCell;
+	it->_value.rows[cy] |= 1u << cx;
+}
+
+void fogReset() {
+	g_fog.clear();
+}
+
+void fogSave(Common::WriteStream *ws) {
+	ws->writeUint32LE(kFogVersion);
+	ws->writeUint32LE(g_fog.size());
+	for (const auto &b : g_fog) {
+		ws->writeUint32LE(b._key);
+		for (int i = 0; i < kFogBlockCells; i++)
+			ws->writeUint32LE(b._value.rows[i]);
+	}
+}
+
+void fogLoad(Common::ReadStream *rs) {
+	fogReset();
+	if (!rs)
+		return; // an older save: nothing seen yet
+	const uint32 version = rs->readUint32LE();
+	if (rs->eos() || version < 1)
+		return;
+	const uint32 count = rs->readUint32LE();
+	for (uint32 n = 0; n < count && !rs->eos() && !rs->err(); n++) {
+		const uint32 key = rs->readUint32LE();
+		FogBlock b;
+		for (int i = 0; i < kFogBlockCells; i++)
+			b.rows[i] = rs->readUint32LE();
+		if (rs->eos() || rs->err())
+			break;
+		g_fog[key] = b;
+	}
 }
 
 // ---------------------------------------------------------------------------
@@ -113,14 +206,11 @@ int mapScale(int viewW) {
 	const int k = (viewW * 4 * 2 / kBoxW[1] + 4) / 8 * 8;
 	return CLIP(k, 32, 64);
 }
-// The map grid's cell size in world units.
-const int kCell = 32;
 // Gap from the screen edges.
 const int kMargin = 6;
+const int kSightRays = 720;
 // Rebuild the map every few game ticks.
 const uint32 kRebuildTicks = 3;
-
-enum CellKind : uint8 { kNone = 0, kFloor = 1, kLow = 2, kWall = 3 };
 
 struct Rgba {
 	uint8 r, g, b, a;
@@ -129,8 +219,8 @@ struct Rgba {
 const Rgba kPhosphor = { 60, 200, 60, 255 };
 const Rgba kPhosphorBright = { 170, 245, 150, 255 };
 const Rgba kMarker = { 225, 255, 215, 255 };
-const Rgba kBlipCalm = { 255, 176, 48, 255 };
-const Rgba kBlipHostile = { 238, 56, 48, 255 };
+const Rgba kBlipNpc = { 190, 196, 190, 255 };
+const Rgba kBlipEnemy = { 238, 56, 48, 255 };
 
 Rgba withAlpha(Rgba c, int a) {
 	c.a = (uint8)CLIP(a, 0, 255);
@@ -138,6 +228,110 @@ Rgba withAlpha(Rgba c, int a) {
 }
 
 } // anonymous namespace
+
+// The robot shapes (the list in Item::isRobotCru, which is protected).
+static bool isRobotShape(uint32 shape) {
+	return shape == 0x4c8 || shape == 0x338 || shape == 0x45d || shape == 0x2cb ||
+	       shape == 0x4e6 || shape == 899 || shape == 0x385;
+}
+
+// Mark the cells of a grid (gridW x gridH cells of kCell world units, cell
+// 0,0 at gridX,gridY) with what is there at his height.
+void rasterizeMap(const CurrentMap *map, const Item *avatar, int32 pz, int32 height,
+                  int32 gridX, int32 gridY, int gridW, int gridH,
+                  Common::Array<uint8> &grid, Common::Array<MapBlip> *blips) {
+	grid.resize(gridW * gridH);
+	memset(grid.data(), kNone, grid.size());
+	if (blips)
+		blips->clear();
+	const int chunk = map->getChunkSize();
+	const int cx0 = MAX(0, (int)(gridX / chunk) - 1);
+	const int cy0 = MAX(0, (int)(gridY / chunk) - 1);
+	const int cx1 = MIN(MAP_NUM_CHUNKS - 1, (int)((gridX + gridW * kCell) / chunk) + 1);
+	const int cy1 = MIN(MAP_NUM_CHUNKS - 1, (int)((gridY + gridH * kCell) / chunk) + 1);
+
+	for (int cy = cy0; cy <= cy1; cy++) {
+		for (int cx = cx0; cx <= cx1; cx++) {
+			const Common::List<Item *> *items = map->getItemList(cx, cy);
+			if (!items)
+				continue;
+			for (const Item *item : *items) {
+				if (item == avatar)
+					continue;
+				const ShapeInfo *si = item->getShapeInfo();
+				if (!si || si->is_editor())
+					continue;
+				const Point3 l = item->getLocation();
+				if (item->hasFlags(Item::FLG_IN_NPC_LIST) || si->_flags & ShapeInfo::SI_CRU_NPC) {
+					const Actor *a = dynamic_cast<const Actor *>(item);
+					if (blips && a && !a->isDead() && !item->hasFlags(Item::FLG_INVISIBLE) &&
+					    ABS(l.z - pz) < 2 * height) {
+						// An enemy: fighting, or on a side that is hostile to him.
+						const Actor *av = dynamic_cast<const Actor *>(avatar);
+						// Crusader doesn't set alignments for most people, so an armed
+						// person or a robot counts too, except among the rebels at base.
+						const bool enemy = a->isInCombat() || (av && (a->getEnemyAlignment() & av->getAlignment())) ||
+						                   (!atRebelBase() && (a->getActiveWeapon() != 0 || isRobotShape(a->getShape())));
+						int32 bxd, byd, bzd;
+						a->getFootpadWorld(bxd, byd, bzd);
+						blips->push_back({ l.x - bxd / 2, l.y - byd / 2, enemy });
+					}
+					continue;
+				}
+				if (item->hasFlags(Item::FLG_INVISIBLE) || item->canDrag())
+					continue;
+				if (!si->is_solid() && !si->is_land())
+					continue;
+				int32 xd, yd, zd;
+				item->getFootpadWorld(xd, yd, zd);
+				if (xd <= 0 || yd <= 0)
+					continue;
+				const int32 z0 = l.z, z1 = l.z + zd;
+				uint8 kind;
+				// Only room walls and walkable floor: crates, railings,
+				// machines and other furniture are left out to keep it clean.
+				const int32 thin = MIN(xd, yd), longest = MAX(xd, yd);
+				if (z1 >= pz - height && z1 <= pz + height / 3 && (si->is_land() || xd * yd >= 64 * 64)) {
+					kind = kFloor; // something he can stand on at his level
+				} else if (si->is_solid() && si->is_fixed() && z0 < pz + height * 3 / 4 && z1 >= pz + height &&
+				           (thin <= 64 || longest >= 4 * thin)) {
+					kind = kWall; // full height and thin or long: a wall or a door
+				} else {
+					continue;
+				}
+				// Its footpad: [x - xd, x) x [y - yd, y)
+				// (a cell counts when at least half of it is covered).
+				const int gx0 = MAX(0, (int)((l.x - xd - gridX + kCell / 2) / kCell));
+				const int gy0 = MAX(0, (int)((l.y - yd - gridY + kCell / 2) / kCell));
+				const int gx1 = MIN(gridW - 1, (int)((l.x - gridX + kCell / 2) / kCell) - 1);
+				const int gy1 = MIN(gridH - 1, (int)((l.y - gridY + kCell / 2) / kCell) - 1);
+				for (int gy = gy0; gy <= gy1; gy++) {
+					uint8 *row = &grid[gy * gridW];
+					for (int gx = gx0; gx <= gx1; gx++)
+						if (row[gx] < kind)
+							row[gx] = kind;
+				}
+			}
+		}
+	}
+}
+
+bool fogBounds(uint32 map, int32 &x0, int32 &y0, int32 &x1, int32 &y1) {
+	bool any = false;
+	for (const auto &b : g_fog) {
+		if ((b._key >> 16) != map)
+			continue;
+		const int32 bx = (b._key & 0xFF) * kFogBlock, by = ((b._key >> 8) & 0xFF) * kFogBlock;
+		if (!any) {
+			x0 = bx; y0 = by; x1 = bx + kFogBlock; y1 = by + kFogBlock;
+			any = true;
+		} else {
+			x0 = MIN(x0, bx); y0 = MIN(y0, by);
+			x1 = MAX(x1, bx + kFogBlock); y1 = MAX(y1, by + kFogBlock);
+		}
+	}
+	return any;
+}
 
 class TemplarMinimapGump : public Gump {
 public:
@@ -181,16 +375,12 @@ private:
 	void blend(int x, int y, Rgba c);
 	void line(int x0, int y0, int x1, int y1, Rgba c);
 
-	struct Blip {
-		int32 x, y;
-		bool hostile;
-	};
-
 	Common::Array<uint8> _grid;
+	Common::Array<uint8> _seen; // per grid cell: seen at some point (fog of war)
 	int _gridN = 0;
 	int32 _gridX = 0, _gridY = 0; // world position of cell 0,0
 	int32 _centerX = 0, _centerY = 0;
-	Common::Array<Blip> _blips;
+	Common::Array<MapBlip> _blips;
 	uint32 _builtAt = 0;
 	bool _built = false;
 	uint32 _builtMap = 0;
@@ -227,64 +417,68 @@ void TemplarMinimapGump::rebuild(const MainActor *avatar) {
 	memset(_grid.data(), kNone, _grid.size());
 	_blips.clear();
 
-	const int chunk = map->getChunkSize();
-	const int cx0 = MAX(0, (int)((_gridX) / chunk) - 1);
-	const int cy0 = MAX(0, (int)((_gridY) / chunk) - 1);
-	const int cx1 = MIN(MAP_NUM_CHUNKS - 1, (int)((_gridX + _gridN * kCell) / chunk) + 1);
-	const int cy1 = MIN(MAP_NUM_CHUNKS - 1, (int)((_gridY + _gridN * kCell) / chunk) + 1);
 	const MinimapSettings s = minimapSettings();
+	rasterizeMap(map, avatar, pz, height, _gridX, _gridY, _gridN, _gridN, _grid, s.blips ? &_blips : nullptr);
 
-	for (int cy = cy0; cy <= cy1; cy++) {
-		for (int cx = cx0; cx <= cx1; cx++) {
-			const Common::List<Item *> *items = map->getItemList(cx, cy);
-			if (!items)
-				continue;
-			for (const Item *item : *items) {
-				if (item == avatar)
-					continue;
-				const ShapeInfo *si = item->getShapeInfo();
-				if (!si || si->is_editor())
-					continue;
-				const Point3 l = item->getLocation();
-				if (item->hasFlags(Item::FLG_IN_NPC_LIST) || si->_flags & ShapeInfo::SI_CRU_NPC) {
-					const Actor *a = dynamic_cast<const Actor *>(item);
-					if (s.blips && a && !a->isDead() && !item->hasFlags(Item::FLG_INVISIBLE) &&
-					    ABS(l.z - pz) < 2 * height)
-						_blips.push_back({ l.x, l.y, a->isInCombat() });
-					continue;
-				}
-				if (item->hasFlags(Item::FLG_INVISIBLE) || item->canDrag())
-					continue;
-				if (!si->is_solid() && !si->is_land())
-					continue;
-				int32 xd, yd, zd;
-				item->getFootpadWorld(xd, yd, zd);
-				if (xd <= 0 || yd <= 0)
-					continue;
-				const int32 z0 = l.z, z1 = l.z + zd;
-				uint8 kind;
-				if (z1 >= pz - height && z1 <= pz + height / 3 && (si->is_land() || xd * yd >= 64 * 64)) {
-					kind = kFloor; // something he can stand on at his level
-				} else if (si->is_solid() && z0 < pz + height * 3 / 4 && z1 > pz + height / 3) {
-					kind = z1 >= pz + height ? kWall : kLow; // in his way
-				} else {
-					continue;
-				}
-				// Its footpad: [x - xd, x) x [y - yd, y)
-				// (a cell counts when at least half of it is covered).
-				const int gx0 = MAX(0, (int)((l.x - xd - _gridX + kCell / 2) / kCell));
-				const int gy0 = MAX(0, (int)((l.y - yd - _gridY + kCell / 2) / kCell));
-				const int gx1 = MIN(_gridN - 1, (int)((l.x - _gridX + kCell / 2) / kCell) - 1);
-				const int gy1 = MIN(_gridN - 1, (int)((l.y - _gridY + kCell / 2) / kCell) - 1);
-				for (int gy = gy0; gy <= gy1; gy++) {
-					uint8 *row = &_grid[gy * _gridN];
-					for (int gx = gx0; gx <= gx1; gx++)
-						if (row[gx] < kind)
-							row[gx] = kind;
-				}
-			}
+	// Fog of war: rays out from him reveal the map until they hit a wall
+	// (the wall itself is seen). Low things like railings don't stop them,
+	// and closed doors do, so rooms he hasn't looked into stay dark.
+	const uint32 mapNum = map->getNum();
+	const int32 range = MIN<int32>(kSightRange, reach - 2 * kCell);
+	const int32 step = kCell / 3;
+	for (int r = 0; r < kSightRays; r++) {
+		const double a = r * (2.0 * M_PI / kSightRays);
+		const double sx = cos(a), sy = sin(a);
+		int pgx = INT_MIN, pgy = INT_MIN;
+		for (int32 d = 0; d <= range; d += step) {
+			const int32 wx = _centerX + (int32)(sx * d), wy = _centerY + (int32)(sy * d);
+			const int gx = (wx - _gridX) / kCell, gy = (wy - _gridY) / kCell;
+			// Don't slip diagonally between two wall cells that touch at a corner.
+			if (pgx != INT_MIN && gx != pgx && gy != pgy &&
+			    cellAt(_gridX + pgx * kCell, _gridY + gy * kCell) == kWall &&
+			    cellAt(_gridX + gx * kCell, _gridY + pgy * kCell) == kWall)
+				break;
+			pgx = gx;
+			pgy = gy;
+			fogMark(mapNum, wx, wy);
+			if (cellAt(wx, wy) == kWall)
+				break;
 		}
 	}
+	// People only show while he can see them (no wall in between).
+	for (uint i = 0; i < _blips.size();) {
+		if (lineOfSight(_grid, _gridN, _gridN, _gridX, _gridY, _centerX, _centerY, _blips[i].x, _blips[i].y))
+			i++;
+		else
+			_blips.remove_at(i);
+	}
+	_seen.resize(_grid.size());
+	for (int gy = 0; gy < _gridN; gy++)
+		for (int gx = 0; gx < _gridN; gx++)
+			_seen[gy * _gridN + gx] = fogSeen(mapNum, _gridX + gx * kCell + kCell / 2, _gridY + gy * kCell + kCell / 2);
+	if (s.fog) {
+		for (uint i = 0; i < _grid.size(); i++)
+			if (!_seen[i])
+				_grid[i] = kNone;
+	}
+}
+
+bool lineOfSight(const Common::Array<uint8> &grid, int gridW, int gridH, int32 gridX, int32 gridY,
+                 int32 x0, int32 y0, int32 x1, int32 y1) {
+	const int32 dx = x1 - x0, dy = y1 - y0;
+	const int32 dist = (int32)sqrt((double)dx * dx + (double)dy * dy);
+	if (dist > kSightRange)
+		return false;
+	const int steps = MAX(1, dist / (kCell / 3));
+	for (int i = 1; i < steps; i++) {
+		const int32 wx = x0 + (int32)((int64)dx * i / steps), wy = y0 + (int32)((int64)dy * i / steps);
+		if (wx < gridX || wy < gridY)
+			continue;
+		const int gx = (wx - gridX) / kCell, gy = (wy - gridY) / kCell;
+		if (gx < gridW && gy < gridH && grid[gy * gridW + gx] == kWall)
+			return false;
+	}
+	return true;
 }
 
 void TemplarMinimapGump::blend(int x, int y, Rgba c) {
@@ -395,15 +589,15 @@ void TemplarMinimapGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool 
 	};
 
 	// Floors faint, things in the way brighter, walls solid with bright edges.
-	static const Rgba kFill[] = { { 0, 0, 0, 0 }, withAlpha(kPhosphor, 34), withAlpha(kPhosphor, 60), withAlpha(kPhosphor, 125) };
-	static const Rgba kEdge[] = { { 0, 0, 0, 0 }, withAlpha(kPhosphor, 110), withAlpha(kPhosphor, 170), kPhosphorBright };
+	static const Rgba kFill[] = { { 0, 0, 0, 0 }, withAlpha(kPhosphor, 34), { 0, 0, 0, 0 }, withAlpha(kPhosphor, 125) };
+	static const Rgba kEdge[] = { { 0, 0, 0, 0 }, withAlpha(kPhosphor, 110), { 0, 0, 0, 0 }, kPhosphorBright };
 
 	for (int y = 0; y < h; y++) {
 		for (int x = 0; x < w; x++) {
 			if (!inside(x, y))
 				continue;
 			// Dark glass with faint scanlines.
-			blend(x, y, Rgba{ 0, (uint8)((y & 1) ? 4 : 12), 0, (uint8)((y & 1) ? 250 : 236) });
+			blend(x, y, Rgba{ 0, (uint8)((y & 1) ? 3 : 10), 0, 255 });
 			const uint8 k = kinds[y * w + x];
 			if (k == kNone)
 				continue;
@@ -438,16 +632,16 @@ void TemplarMinimapGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool 
 		}
 	}
 
-	// Blips: amber for NPCs going about their business, red in combat.
+	// Blips: red for enemies, grey for everyone else.
 	const uint32 ms = g_system->getMillis();
-	for (const Blip &b : _blips) {
+	for (const MapBlip &b : _blips) {
 		const int32 dx = b.x - _centerX, dy = b.y - _centerY;
 		const int bx = cxp + (dx - dy) / _scale;
 		const int by = cyp + (dx + dy) / (2 * _scale);
 		if (!inside(bx, by))
 			continue;
-		const Rgba c = b.hostile ? kBlipHostile : kBlipCalm;
-		const int pulse = b.hostile ? 150 + (int)(105 * (0.5 + 0.5 * sin(ms / 120.0))) : 230;
+		const Rgba c = b.enemy ? kBlipEnemy : kBlipNpc;
+		const int pulse = b.enemy ? 150 + (int)(105 * (0.5 + 0.5 * sin(ms / 120.0))) : 200;
 		blend(bx, by, withAlpha(c, 255));
 		blend(bx - 1, by, withAlpha(c, pulse));
 		blend(bx + 1, by, withAlpha(c, pulse));

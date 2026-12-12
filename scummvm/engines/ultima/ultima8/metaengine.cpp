@@ -105,6 +105,7 @@ static const KeybindingRecord CRUSADER_KEYS[] = {
 #ifdef TEMPLAR
 	{ ACTION_LOADOUT, "LOADOUT", _s("Loadout / base storage"), "l", nullptr },
 	{ ACTION_MINIMAP, "MINIMAP", _s("Show / hide the minimap"), "n", nullptr },
+	{ ACTION_MAP_SCREEN, "MAP_SCREEN", _s("Full map"), "S+m", nullptr },
 #endif
 	{ ACTION_NONE, nullptr, nullptr, nullptr, nullptr }
 };

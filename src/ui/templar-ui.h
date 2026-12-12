@@ -46,6 +46,8 @@ void verifyQuit();
  * base it opens with the storage locker beside it.
  */
 void openLoadout();
+/** The full map screen: the level as far as he has seen it (fog of war). */
+void openMapScreen();
 /**
  * Controller and mouse wheel events the engine doesn't handle itself.
  * Returns true if the event was used.

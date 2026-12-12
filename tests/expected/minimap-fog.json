@@ -1,0 +1,15 @@
+{
+  "01-start-room.png": "6029608b13fb4bedbc22bc4761e8ff96",
+  "01b-map-start.png": "7158019cb4b183144958e324feb90228",
+  "02-new-area.png": "bc70f580349fc1b5476892df1cad2e7e",
+  "03-walked.png": "0d0901c2af02503cb01d4d71625e84fe",
+  "04-map-screen.png": "24d2650de77699c050db6ac46ad08771",
+  "05-map-wide.png": "b9ad1583dc84771d24ac98135002fb14",
+  "06-back.png": "2c7f537d0effeef5d0a25b543eb65c48",
+  "events": [
+    "tick 116: search auto 9263 shape 0x102 (nearest)",
+    "tick 179: search auto 3512 shape 0x332 (previous out of reach)",
+    "tick 241: search nearer 3511 shape 0x33e, waiting",
+    "tick 247: search none (out of reach)"
+  ]
+}
