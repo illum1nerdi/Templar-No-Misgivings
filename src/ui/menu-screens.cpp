@@ -906,7 +906,7 @@ public:
 		// Info panel on the right, over the old button holes in the picture.
 		const int iw = 236;
 		const int ix = wide ? MIN(w - 24 - iw, ax + aw + 96 - iw) : w - 22 - iw;
-		_info = Common::Rect(ix, py, ix + iw, py + 156 + (World::get_instance() ? 72 : 0));
+		_info = Common::Rect(ix, py, ix + iw, py + 156 + (World::get_instance() ? 86 : 0));
 	}
 
 	void paint(Painter &p) override {
@@ -951,6 +951,7 @@ public:
 				{ "HUMANS KILLED", st.humansKilled },
 				{ "ROBOTS DESTROYED", st.robotsDestroyed },
 				{ "EXPLOSIONS", st.explosions },
+				{ "ROUNDS FIRED", st.roundsFired },
 			};
 			for (const auto &row : rows) {
 				p.text(kFontLabel, row.label, x, y);

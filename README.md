@@ -76,7 +76,7 @@ LB/RB to change tabs, X to delete a save, Start to open or close the game menu. 
 prompts at the bottom follow whatever you last used, and show Xbox, PlayStation or Nintendo
 buttons to match the controller (Options > Controls > Button prompts, or `button_prompts` in
 `templar.ini`, picks one for good). The game menu's Status panel shows total kills, humans killed,
-robots destroyed and explosions for the current save; they are stored in the save file. At higher resolutions the menus are drawn
+robots destroyed, explosions and rounds fired for the current save; they are stored in the save file. At higher resolutions the menus are drawn
 at the largest whole-number scale that fits (2x at 1080p) with square pixels, never stretched.
 
 ## Testing
