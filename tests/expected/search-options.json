@@ -1,8 +1,8 @@
 {
-  "01-triangles.png": "c87e3a549c417058e8936a360fba45b8",
+  "01-triangles.png": "c1fc3217dc24c9c8be4e5df33841e515",
   "02-gameplay.png": "a26df844272fa401e7cfda1266ff0708",
   "03-outline-chosen.png": "b4567ad7ff2391e92bd2cc21160b02be",
-  "04-outline.png": "af62f074d154a9dd58f92f395f3392ec",
+  "04-outline.png": "054c6b7e69cfe6cc38843d95fccadb21",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 169: search auto 3512 shape 0x332 (previous out of reach)"

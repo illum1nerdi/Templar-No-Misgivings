@@ -1,0 +1,19 @@
+# Minimap fog of war: only what the Silencer has seen is mapped, and walls
+# block his view. The start room first, then a jump into the next area (the
+# start room stays mapped), then a walk that maps more of it.
+#! --resolution=1280x720 --zoom=1 --set cheat=true
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   screenshot 01-start-room.png
++5     console MainActor::teleport 47708 30020 0
++120   screenshot 02-new-area.png
++5     pad axis ly 1.0              # walk down the screen
++240   pad axis ly 0
++5     pad axis lx 1.0              # then right
++240   pad axis lx 0
++30    screenshot 03-walked.png
++1     quit

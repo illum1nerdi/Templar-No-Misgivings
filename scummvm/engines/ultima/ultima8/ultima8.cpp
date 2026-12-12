@@ -1348,6 +1348,10 @@ Common::Error Ultima8Engine::saveGameStream(Common::WriteStream *stream, bool is
 	Templar::lockerSave(&buf);
 	sgw->writeFile(Templar::kLockerSaveMember, &buf);
 	buf.seek(0);
+
+	Templar::fogSave(&buf);
+	sgw->writeFile(Templar::kFogSaveMember, &buf);
+	buf.seek(0);
 #endif
 
 	sgw->finish();
@@ -1370,6 +1374,7 @@ void Ultima8Engine::resetEngine() {
 #ifdef TEMPLAR
 	Templar::statsReset();
 	Templar::lockerReset();
+	Templar::fogReset();
 #endif
 
 	// kill music
@@ -1650,6 +1655,10 @@ Common::Error Ultima8Engine::loadGameStream(Common::SeekableReadStream *stream) 
 
 	ds = sg->getDataSource(Templar::kLockerSaveMember);
 	Templar::lockerLoad(ds);
+	delete ds;
+
+	ds = sg->getDataSource(Templar::kFogSaveMember);
+	Templar::fogLoad(ds);
 	delete ds;
 #endif
 

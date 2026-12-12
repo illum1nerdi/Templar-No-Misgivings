@@ -27,6 +27,8 @@
 #include "common/system.h"
 
 #include "common/config-manager.h"
+#include "common/hashmap.h"
+#include "common/stream.h"
 #include "graphics/managed_surface.h"
 
 #include "ultima/ultima8/gfx/render_surface.h"
@@ -43,6 +45,7 @@
 #include "ultima/ultima8/world/item.h"
 #include "ultima/ultima8/world/world.h"
 
+#include <limits.h>
 #include <math.h>
 
 namespace Templar {
@@ -79,6 +82,7 @@ MinimapSettings minimapSettings() {
 	}
 	s.opacity = ConfMan.hasKey("minimap_opacity") ? CLIP(ConfMan.getInt("minimap_opacity"), 20, 100) : 85;
 	s.blips = !ConfMan.hasKey("minimap_blips") || ConfMan.getBool("minimap_blips");
+	s.fog = !ConfMan.hasKey("minimap_fog") || ConfMan.getBool("minimap_fog");
 	return s;
 }
 
@@ -94,6 +98,93 @@ void toggleMinimap() {
 	ConfMan.setBool("minimap", !minimapSettings().on);
 	if (g_saveSettingsHook)
 		g_saveSettingsHook();
+}
+
+// ---------------------------------------------------------------------------
+// Fog of war: the parts of each map the Silencer has seen
+// ---------------------------------------------------------------------------
+//
+// One bit per 32x32 world-unit cell, in blocks of 32x32 cells (1024 world
+// units square) that are only allocated once something in them is seen.
+
+const char *const kFogSaveMember = "TPLFOG";
+static const uint32 kFogVersion = 1;
+static const int kFogCell = 32;
+static const int kFogBlockCells = 32;
+static const int kFogBlock = kFogCell * kFogBlockCells;
+
+struct FogBlock {
+	uint32 rows[kFogBlockCells];
+};
+
+static Common::HashMap<uint32, FogBlock> g_fog;
+
+static uint32 fogKey(uint32 map, int bx, int by) {
+	return (map << 16) | ((uint32)(by & 0xFF) << 8) | (uint32)(bx & 0xFF);
+}
+
+static bool fogSeen(uint32 map, int32 wx, int32 wy) {
+	if (wx < 0 || wy < 0)
+		return false;
+	const int bx = wx / kFogBlock, by = wy / kFogBlock;
+	if (bx > 0xFF || by > 0xFF)
+		return false;
+	Common::HashMap<uint32, FogBlock>::const_iterator it = g_fog.find(fogKey(map, bx, by));
+	if (it == g_fog.end())
+		return false;
+	const int cx = (wx % kFogBlock) / kFogCell, cy = (wy % kFogBlock) / kFogCell;
+	return (it->_value.rows[cy] >> cx) & 1;
+}
+
+static void fogMark(uint32 map, int32 wx, int32 wy) {
+	if (wx < 0 || wy < 0)
+		return;
+	const int bx = wx / kFogBlock, by = wy / kFogBlock;
+	if (bx > 0xFF || by > 0xFF)
+		return;
+	const uint32 key = fogKey(map, bx, by);
+	Common::HashMap<uint32, FogBlock>::iterator it = g_fog.find(key);
+	if (it == g_fog.end()) {
+		FogBlock b;
+		memset(&b, 0, sizeof(b));
+		g_fog[key] = b;
+		it = g_fog.find(key);
+	}
+	const int cx = (wx % kFogBlock) / kFogCell, cy = (wy % kFogBlock) / kFogCell;
+	it->_value.rows[cy] |= 1u << cx;
+}
+
+void fogReset() {
+	g_fog.clear();
+}
+
+void fogSave(Common::WriteStream *ws) {
+	ws->writeUint32LE(kFogVersion);
+	ws->writeUint32LE(g_fog.size());
+	for (const auto &b : g_fog) {
+		ws->writeUint32LE(b._key);
+		for (int i = 0; i < kFogBlockCells; i++)
+			ws->writeUint32LE(b._value.rows[i]);
+	}
+}
+
+void fogLoad(Common::ReadStream *rs) {
+	fogReset();
+	if (!rs)
+		return; // an older save: nothing seen yet
+	const uint32 version = rs->readUint32LE();
+	if (rs->eos() || version < 1)
+		return;
+	const uint32 count = rs->readUint32LE();
+	for (uint32 n = 0; n < count && !rs->eos() && !rs->err(); n++) {
+		const uint32 key = rs->readUint32LE();
+		FogBlock b;
+		for (int i = 0; i < kFogBlockCells; i++)
+			b.rows[i] = rs->readUint32LE();
+		if (rs->eos() || rs->err())
+			break;
+		g_fog[key] = b;
+	}
 }
 
 // ---------------------------------------------------------------------------
@@ -117,6 +208,9 @@ int mapScale(int viewW) {
 const int kCell = 32;
 // Gap from the screen edges.
 const int kMargin = 6;
+// How far he sees, in world units (the screen is 2560 wide at 640x480).
+const int32 kSightRange = 2048;
+const int kSightRays = 720;
 // Rebuild the map every few game ticks.
 const uint32 kRebuildTicks = 3;
 
@@ -187,6 +281,7 @@ private:
 	};
 
 	Common::Array<uint8> _grid;
+	Common::Array<uint8> _seen; // per grid cell: seen at some point (fog of war)
 	int _gridN = 0;
 	int32 _gridX = 0, _gridY = 0; // world position of cell 0,0
 	int32 _centerX = 0, _centerY = 0;
@@ -283,6 +378,49 @@ void TemplarMinimapGump::rebuild(const MainActor *avatar) {
 							row[gx] = kind;
 				}
 			}
+		}
+	}
+
+	// Fog of war: rays out from him reveal the map until they hit a wall
+	// (the wall itself is seen). Low things like railings don't stop them,
+	// and closed doors do, so rooms he hasn't looked into stay dark.
+	const uint32 mapNum = map->getNum();
+	const int32 range = MIN<int32>(kSightRange, reach - 2 * kCell);
+	const int32 step = kCell / 3;
+	for (int r = 0; r < kSightRays; r++) {
+		const double a = r * (2.0 * M_PI / kSightRays);
+		const double sx = cos(a), sy = sin(a);
+		int pgx = INT_MIN, pgy = INT_MIN;
+		for (int32 d = 0; d <= range; d += step) {
+			const int32 wx = _centerX + (int32)(sx * d), wy = _centerY + (int32)(sy * d);
+			const int gx = (wx - _gridX) / kCell, gy = (wy - _gridY) / kCell;
+			// Don't slip diagonally between two wall cells that touch at a corner.
+			if (pgx != INT_MIN && gx != pgx && gy != pgy &&
+			    cellAt(_gridX + pgx * kCell, _gridY + gy * kCell) == kWall &&
+			    cellAt(_gridX + gx * kCell, _gridY + pgy * kCell) == kWall)
+				break;
+			pgx = gx;
+			pgy = gy;
+			fogMark(mapNum, wx, wy);
+			if (cellAt(wx, wy) == kWall)
+				break;
+		}
+	}
+	_seen.resize(_grid.size());
+	for (int gy = 0; gy < _gridN; gy++)
+		for (int gx = 0; gx < _gridN; gx++)
+			_seen[gy * _gridN + gx] = fogSeen(mapNum, _gridX + gx * kCell + kCell / 2, _gridY + gy * kCell + kCell / 2);
+	if (s.fog) {
+		for (uint i = 0; i < _grid.size(); i++)
+			if (!_seen[i])
+				_grid[i] = kNone;
+		// People only show where he has been.
+		for (uint i = 0; i < _blips.size();) {
+			const int gx = (_blips[i].x - _gridX) / kCell, gy = (_blips[i].y - _gridY) / kCell;
+			if (gx < 0 || gy < 0 || gx >= _gridN || gy >= _gridN || !_seen[gy * _gridN + gx])
+				_blips.remove_at(i);
+			else
+				i++;
 		}
 	}
 }
@@ -403,7 +541,7 @@ void TemplarMinimapGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool 
 			if (!inside(x, y))
 				continue;
 			// Dark glass with faint scanlines.
-			blend(x, y, Rgba{ 0, (uint8)((y & 1) ? 4 : 12), 0, (uint8)((y & 1) ? 250 : 236) });
+			blend(x, y, Rgba{ 0, (uint8)((y & 1) ? 3 : 10), 0, 255 });
 			const uint8 k = kinds[y * w + x];
 			if (k == kNone)
 				continue;

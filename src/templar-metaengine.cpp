@@ -56,6 +56,7 @@ void registerEngineDefaults() {
 	ConfMan.registerDefault("minimap_size", "medium");
 	ConfMan.registerDefault("minimap_opacity", 85);
 	ConfMan.registerDefault("minimap_blips", true);
+	ConfMan.registerDefault("minimap_fog", true);
 	ConfMan.registerDefault("always_christmas", false);
 	padRegisterDefaults();
 }

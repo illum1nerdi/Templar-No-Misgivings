@@ -131,6 +131,7 @@ static const SettingKey kSettings[] = {
 	{ "minimap_size", "minimap_size", "text", "How big the minimap is: small, medium or large." },
 	{ "minimap_opacity", "minimap_opacity", "int", "How solid the minimap is drawn, 20-100 (percent)." },
 	{ "minimap_blips", "minimap_blips", "bool", "Show the people around the Silencer on the minimap (amber, red when fighting)." },
+	{ "minimap_fog", "minimap_fog", "bool", "Fog of war: the minimap only shows what the Silencer has seen (walls block his view)." },
 	{ nullptr, nullptr, nullptr, nullptr }
 };
 
