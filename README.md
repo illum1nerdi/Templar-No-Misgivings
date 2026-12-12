@@ -105,7 +105,8 @@ items as you walk past them (`search_sticky_ms` in `templar.ini` changes the tim
 button (Y on a controller, S on the keyboard) steps through every item in reach, nearest
 first; an item you pick stays picked while it is in reach. A (or Enter) uses the marked item.
 **Search highlight** chooses the game's triangles or an outline traced around the item's own
-sprite.
+sprite, and **Outline colour** picks one of six colours for it: Crusader red (the default), yellow,
+cyan, white, green or magenta, for players who find red hard to see (`search_outline_color`).
 
 ## Testing
 

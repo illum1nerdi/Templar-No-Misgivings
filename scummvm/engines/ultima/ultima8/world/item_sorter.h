@@ -66,7 +66,7 @@ public:
 
 #ifdef TEMPLAR
 	//! Templar: outline this item (0 for none) on top of everything when the
-	//! display list is painted. Colours are 0xAARRGGBB.
+	//! display list is painted. Colours are TEX32 (gfx/texture.h).
 	void SetOutlineItem(uint16 itemNum, uint32 col32, uint32 edge32) {
 		_outlineItem = itemNum;
 		_outlineCol = col32;

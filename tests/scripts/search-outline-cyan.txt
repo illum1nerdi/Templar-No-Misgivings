@@ -1,0 +1,12 @@
+# The outline colour from templar.ini (search_outline_color=cyan), one of the
+# presets for players who find the default Crusader red hard to see.
+#! --set cheat=true --set search_highlight=outline --set search_outline_color=cyan
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1200  key press return              # Loose Cannon
++600   key press escape              # skip the briefing
++600   console MainActor::teleport 47708 30020 0
++60    screenshot 01-cyan-weapon.png
++1     quit
