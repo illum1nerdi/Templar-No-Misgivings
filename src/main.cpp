@@ -25,6 +25,7 @@
 #include "platform/android.h"
 #include "platform/zoom.h"
 #include "game/pad-controls.h"
+#include "game/pad-rumble.h"
 #include "settings.h"
 #include "templar-metaengine.h"
 #include "prepare.h"
@@ -207,6 +208,7 @@ static void registerBaseDefaults() {
 	// The subset of ScummVM's Base::registerDefaults() (base/commandLine.cpp) that applies.
 	ConfMan.registerDefault("fullscreen", false);
 	ConfMan.registerDefault("button_prompts", "auto");
+	ConfMan.registerDefault("pad_rumble", 100);
 	ConfMan.registerDefault("filtering", false);
 	ConfMan.registerDefault("zoom", "auto");
 	ConfMan.registerDefault("aspect_ratio", false);
@@ -386,6 +388,7 @@ static int runGame(CommandLine &cl) {
 
 	g_scriptProbe = probeControlledActor;
 	g_scriptOpen = scriptOpenDialog;
+	g_padRumbleHook = sdl3RumbleAllPads;
 	g_touchGameplayProbe = padGameplayActive;
 	system->initBackend();
 	setupKeymapper(*system);

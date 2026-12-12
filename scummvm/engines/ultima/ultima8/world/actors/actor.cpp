@@ -62,6 +62,7 @@
 #include "ultima/ultima8/audio/music_process.h"
 #include "ultima/ultima8/world/gravity_process.h"
 #ifdef TEMPLAR
+#include "game/pad-rumble.h"
 #include "game/templar-stats.h"
 #endif
 
@@ -961,6 +962,10 @@ void Actor::receiveHitCru(uint16 other, Direction dir, int damage, uint16 damage
 		return;
 
 	_lastTickWasHit = Kernel::get_instance()->getTickNum();
+#ifdef TEMPLAR
+	if (this == getControlledActor() && damage > 0)
+		Templar::padRumbleHit(damage);
+#endif
 
 	if (shape != 1 && this != getControlledActor()) {
 		Actor *controlled = getControlledActor();

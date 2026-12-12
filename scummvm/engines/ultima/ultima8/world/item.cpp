@@ -62,6 +62,7 @@
 #include "ultima/ultima8/world/crosshair_process.h"
 #include "ultima/ultima8/world/actors/anim_action.h"
 #ifdef TEMPLAR
+#include "game/pad-rumble.h"
 #include "game/templar-stats.h"
 #endif
 
@@ -2216,6 +2217,10 @@ void Item::explode(int explosion_type, bool destroy_item, bool cause_damage) {
 	if (GAME_IS_CRUSADER) {
 #ifdef TEMPLAR
 		Templar::statsExplosion();
+		{
+			const Point3 rc = getCentre();
+			Templar::padRumbleExplosion(rc.x, rc.y, rc.z);
+		}
 #endif
 
 		damage_divisor = explosion_type + 1;

@@ -29,6 +29,9 @@
 #include "ultima/ultima8/gumps/computer_gump.h"
 #include "ultima/ultima8/gumps/desktop_gump.h"
 #include "ultima/ultima8/gumps/keypad_gump.h"
+#include "ultima/ultima8/misc/point3.h"
+#include "ultima/ultima8/world/item_factory.h"
+#include "ultima/ultima8/world/weapon_info.h"
 #include "ultima/ultima8/gumps/modal_gump.h"
 #include "ultima/ultima8/metaengine.h"
 #include "ultima/ultima8/ultima8.h"
@@ -38,6 +41,7 @@
 
 #include <math.h>
 #include <stdlib.h>
+#include <stdio.h>
 #include <string.h>
 
 namespace Templar {
@@ -426,6 +430,10 @@ bool probeControlledActor(ScriptProbe &out) {
 	return true;
 }
 
+// Shape of the item "do explode" creates and blows up (it is never seen: it
+// is destroyed in the same tick). Any small world shape works.
+static const uint32 kScriptExplodeShape = 0x31C;
+
 bool scriptOpenDialog(const char *what, const char *arg) {
 	Ultima8Engine *engine = Ultima8Engine::get_instance();
 	if (!engine || !engine->getDesktopGump() || !getControlledActor())
@@ -437,6 +445,24 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		gump = new KeypadGump(atoi(arg), 0);
 	else if (!strcmp(what, "terminal"))
 		gump = new ComputerGump(Common::String(arg));
+	else if (!strcmp(what, "hurt")) {
+		Actor *a = getControlledActor();
+		a->receiveHit(0, a->getDir(), atoi(arg), WeaponInfo::DMG_NORMAL);
+		return true;
+	} else if (!strcmp(what, "explode")) {
+		// A throwaway item at the offset, blown up the way a barrel is
+		// (Item::explode), without damage so the test stays repeatable.
+		int dx = 0, dy = 0;
+		if (sscanf(arg, "%d %d", &dx, &dy) != 2)
+			return false;
+		const Point3 p = getControlledActor()->getLocation();
+		Item *item = ItemFactory::createItem(kScriptExplodeShape, 0, 0, 0, 0, 0, 0, true);
+		if (!item)
+			return false;
+		item->move(p.x + dx, p.y + dy, p.z);
+		item->explode(0, true, false);
+		return true;
+	}
 	if (!gump)
 		return false;
 	gump->InitGump(nullptr);

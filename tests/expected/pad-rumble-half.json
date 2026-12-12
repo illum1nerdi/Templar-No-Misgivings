@@ -1,0 +1,11 @@
+{
+  "after.png": "421c1fb1cb3c7a0205239ccea724990a",
+  "events": [
+    "tick 116: search auto 9263 shape 0x102 (nearest)",
+    "rumble hit low 9236 high 16793 ms 160",
+    "rumble hit low 32767 high 32767 ms 280",
+    "rumble explosion low 27974 high 13987 ms 573",
+    "rumble explosion low 5364 high 2682 ms 391",
+    "rumble hit low 32767 high 32767 ms 280"
+  ]
+}

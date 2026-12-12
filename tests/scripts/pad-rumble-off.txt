@@ -1,0 +1,11 @@
+# Rumble turned off (pad_rumble=0): hits and explosions log no rumble.
+#! --set pad_rumble=0
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1200  key press return
++600   key press escape
++1200  do hurt 40
++120   do explode 128 0
++60    quit

@@ -201,11 +201,12 @@ bool InputScript::parseLine(const Common::String &lineIn, int lineNo, uint32 &la
 		_commands.push_back(c);
 		return true;
 	}
-	if (cmd == "open" && w.size() >= 4 && (w[2] == "keypad" || w[2] == "terminal")) {
+	if ((cmd == "open" && w.size() >= 4 && (w[2] == "keypad" || w[2] == "terminal")) ||
+	    (cmd == "do" && w.size() >= 4 && (w[2] == "hurt" || w[2] == "explode"))) {
 		c.kind = kOpen;
 		c.arg = w[2];
 		// Keep the rest of the line as written (terminal text has spaces).
-		const char *rest = strstr(strstr(line.c_str(), "open"), w[2].c_str()) + w[2].size();
+		const char *rest = strstr(strstr(line.c_str(), cmd.c_str()), w[2].c_str()) + w[2].size();
 		while (*rest == ' ' || *rest == '\t')
 			rest++;
 		c.text = rest;
@@ -363,10 +364,10 @@ void InputScript::onFrame(uint32 frame, uint32 millis) {
 		} else if (c.kind == kOpen) {
 			const Common::String &text = c.text;
 			if (!g_scriptOpen || !g_scriptOpen(c.arg.c_str(), text.c_str())) {
-				warning("Script line %d: open %s failed (frame %u)", c.line, c.arg.c_str(), frame);
+				warning("Script line %d: %s failed (frame %u)", c.line, c.arg.c_str(), frame);
 				g_scriptFailures++;
 			} else {
-				debug("Script: open %s %s (frame %u)", c.arg.c_str(), text.c_str(), frame);
+				debug("Script: %s %s (frame %u)", c.arg.c_str(), text.c_str(), frame);
 			}
 			_next++;
 		} else {

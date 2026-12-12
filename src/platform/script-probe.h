@@ -42,7 +42,10 @@ extern bool (*g_scriptProbe)(ScriptProbe &out);
 bool probeControlledActor(ScriptProbe &out);
 /** Set by the launcher: an input script's "open <what> <arg>" command. */
 extern bool (*g_scriptOpen)(const char *what, const char *arg);
-/** The game's side of "open" (game/pad-controls.cpp): keypad <code> or terminal <text>. */
+/**
+ * The game's side of "open" and "do" (game/pad-controls.cpp): keypad <code>,
+ * terminal <text>, hurt <damage> or explode <dx> <dy>.
+ */
 bool scriptOpenDialog(const char *what, const char *arg);
 
 /** How many "expect" checks failed in the input script so far. */

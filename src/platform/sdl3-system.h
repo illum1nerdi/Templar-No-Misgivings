@@ -223,6 +223,9 @@ private:
 	Common::String _caption;
 };
 
+/** Rumble every connected controller (the game's g_padRumbleHook). */
+void sdl3RumbleAllPads(uint16 low, uint16 high, uint32 ms);
+
 } // End of namespace Templar
 
 #endif
