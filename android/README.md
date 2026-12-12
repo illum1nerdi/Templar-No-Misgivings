@@ -47,7 +47,7 @@ base64 -w0 templar-release.jks   # the ANDROID_KEYSTORE_BASE64 secret
   APK's assets.
 - **Controls**: controllers work as on PC. Touch shows on-screen controls
   (`src/platform/touch-controls.cpp`): a floating move stick on the left, a floating aim stick
-  on the right, FIRE, STAND (aim mode), the face buttons and the shoulders. They drive a virtual
+  on the right, FIRE, STAND (aim mode), the face buttons, the shoulders, MENU (Back) and LOADOUT (Start). They drive a virtual
   SDL gamepad, so the game sees exactly what a controller sends and rebinding works the same.
   While a menu or dialog is open, every touch is a mouse click (MENU stays). The controls
   hide when a real controller or keyboard is used. The back button acts as Escape.
