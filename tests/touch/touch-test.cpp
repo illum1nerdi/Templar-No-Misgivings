@@ -163,6 +163,38 @@ int main(int argc, char **argv) {
 	pump(tc);
 	g_playing = false;
 
+	// A controller connected: the on-screen controls hide, touches are clicks.
+	g_playing = true;
+	SDL_VirtualJoystickDesc desc;
+	SDL_INIT_INTERFACE(&desc);
+	desc.type = SDL_JOYSTICK_TYPE_GAMEPAD;
+	desc.naxes = SDL_GAMEPAD_AXIS_COUNT;
+	desc.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
+	desc.name = "Test controller";
+	SDL_JoystickID real = SDL_AttachVirtualJoystick(&desc);
+	pump(tc);
+	g_mouseDowns = 0;
+	finger(SDL_EVENT_FINGER_DOWN, 12, W - 5.0f * u, H - 1.4f * u);
+	pump(tc);
+	check(SDL_GetGamepadAxis(g_pad, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) == 0 && g_mouseDowns == 1,
+	      "controller connected: FIRE spot clicks, no trigger");
+	finger(SDL_EVENT_FINGER_UP, 12, W - 5.0f * u, H - 1.4f * u);
+	g_mouseDowns = 0;
+	finger(SDL_EVENT_FINGER_DOWN, 13, 3 * u, H - 3 * u);
+	finger(SDL_EVENT_FINGER_MOTION, 13, 5 * u, H - 3 * u);
+	pump(tc);
+	check(SDL_GetGamepadAxis(g_pad, SDL_GAMEPAD_AXIS_LEFTX) == 0 && g_mouseDowns == 1,
+	      "controller connected: no stick");
+	finger(SDL_EVENT_FINGER_UP, 13, 5 * u, H - 3 * u);
+	SDL_DetachVirtualJoystick(real);
+	pump(tc);
+	finger(SDL_EVENT_FINGER_DOWN, 14, W - 5.0f * u, H - 1.4f * u);
+	pump(tc);
+	check(SDL_GetGamepadAxis(g_pad, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) > 30000, "controller gone: controls back");
+	finger(SDL_EVENT_FINGER_UP, 14, W - 5.0f * u, H - 1.4f * u);
+	pump(tc);
+	g_playing = false;
+
 	// Drawing must not fail (software renderer).
 	SDL_Renderer *ren = SDL_CreateRenderer(win, "software");
 	if (ren) {

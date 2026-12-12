@@ -71,6 +71,8 @@ private:
 
 	void layout();
 	bool gameplay() const;
+	/** A controller other than the touch controls' own is connected. */
+	bool realPadConnected() const;
 	Finger *finger(SDL_FingerID id);
 	void press(int control, bool down);
 	void updateStick(const Finger &f);
