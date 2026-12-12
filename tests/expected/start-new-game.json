@@ -1,6 +1,9 @@
 {
   "after-difficulty.png": "de08c06f6ae9c9202e146d11d9d9dc86",
   "difficulty.png": "e4d373896154dc195d7c234650e431d8",
-  "mission1-a.png": "b143e02496fc23beeaeec40aba3aeacd",
-  "mission1-b.png": "fdb82a5b4dc9c02b27fb1e4a5d8ff69e"
+  "mission1-a.png": "cfb741f5a5699a11b29b4607cc4a13ab",
+  "mission1-b.png": "a204fa5cca0b15e10f514b202a33a42c",
+  "events": [
+    "tick 116: search auto 9263 shape 0x102 (nearest)"
+  ]
 }
