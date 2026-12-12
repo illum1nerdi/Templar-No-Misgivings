@@ -297,6 +297,10 @@ private:
 
 } // anonymous namespace
 
+MenuScreen *createMapScreen() {
+	return new MapScreen();
+}
+
 } // End of namespace UI
 
 void openMapScreen() {

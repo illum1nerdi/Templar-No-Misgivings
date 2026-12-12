@@ -1094,9 +1094,12 @@ private:
 // Main menu
 // ---------------------------------------------------------------------------
 
+MenuScreen *createLoadoutScreen(); // loadout-screen.cpp
+MenuScreen *createMapScreen();     // map-screen.cpp
+
 class MainScreen : public MenuScreen {
 public:
-	enum { kResume = 1, kNewGame, kLoad, kSave, kOptions, kCredits, kQuit };
+	enum { kResume = 1, kNewGame, kLoad, kSave, kOptions, kCredits, kQuit, kInventory, kMap };
 
 	void layout(int w, int h) override {
 		const int aw = 640, ah = 480;
@@ -1110,6 +1113,8 @@ public:
 		struct Entry { int id; const char *label; const char *desc; bool enabled; };
 		const Entry entries[] = {
 			{ kResume, "RESUME", "Back to the mission.", alive },
+			{ kInventory, "INVENTORY", "Your weapons and items. Switch weapons or pick an item to use. On the rebel base, the storage locker too.", alive },
+			{ kMap, "MAP", "The full-size map of the mission.", alive },
 			{ kNewGame, "NEW GAME", "Start again from the first mission. Choose how hard the WEC hits back.", true },
 			{ kLoad, "LOAD GAME", "Continue from one of your saved games.", true },
 			{ kSave, "SAVE GAME", canSave ? "Save your progress." : "You can't save right now.", canSave },
@@ -1120,7 +1125,7 @@ public:
 		const int rowH = 24, gap = 4;
 		int n = 0;
 		for (const auto &e : entries)
-			if (e.id != kResume || alive)
+			if (alive || (e.id != kResume && e.id != kInventory && e.id != kMap))
 				n++;
 		const int titleH = Painter::fontHeight(kFontTitle) * 2 + 18;
 		const int ph = 16 + titleH + n * (rowH + gap) + 12;
@@ -1129,7 +1134,7 @@ public:
 		_titleY = py + 12;
 		int y = py + 16 + titleH;
 		for (const auto &e : entries) {
-			if (e.id == kResume && !alive)
+			if (!alive && (e.id == kResume || e.id == kInventory || e.id == kMap))
 				continue;
 			Widget &wd = add(e.id, Widget::kButton, Common::Rect(px + 18, y, px + pw - 14, y + rowH), e.label, e.desc);
 			wd.enabled = e.enabled;
@@ -1213,6 +1218,12 @@ public:
 		switch (w.id) {
 		case kResume:
 			_menu->pop();
+			break;
+		case kInventory:
+			_menu->push(createLoadoutScreen());
+			break;
+		case kMap:
+			_menu->push(createMapScreen());
 			break;
 		case kNewGame:
 			if (avatarAlive())

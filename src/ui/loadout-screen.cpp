@@ -656,6 +656,10 @@ private:
 
 } // End of anonymous namespace
 
+MenuScreen *createLoadoutScreen() {
+	return new LoadoutScreen();
+}
+
 } // End of namespace UI
 
 void openLoadout() {

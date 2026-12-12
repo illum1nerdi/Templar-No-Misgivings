@@ -10,6 +10,8 @@ f1200  key press return               # Loose Cannon (the default)
 +1200  screenshot 01-minimap.png
 +5     key press escape               # game menu
 +30    key press down
++5     key press down               # (past inventory and map)
++5     key press down
 +5     key press down
 +5     key press down
 +5     key press down

@@ -22,13 +22,13 @@ Button names below are Xbox; the menus show the names of the controller you use.
 | D-pad down | Medikit |
 | D-pad left | Energy cube |
 | D-pad right | Detonate bomb |
-| Right stick click | Draw / holster weapon |
-| Left stick click | Map (ScummVM's minimap, top-left corner) |
+| Right stick click | Full-size map screen |
+| Left stick click | Switch walk / run mode (walk mode: the left stick always walks) |
 | Start | Loadout (weapons and items grid; the storage locker on the rebel base) |
 | Back | Game menu |
-| (unbound) | Center camera, Highlight items, Drop weapon, Grab |
+| (unbound) | Corner minimap on/off (keyboard N), Draw / holster weapon (Fire and Aim draw it anyway), Center camera, Highlight items, Drop weapon, Grab |
 
-Menus and dialogs use the D-pad or left stick, A to select and B or Back to go back. Start closes a menu and returns to the game.
+Menus and dialogs use the D-pad or left stick, A to select and B or Back to go back. Start closes a menu and returns to the game. The pause menu also has INVENTORY and MAP.
 
 Keypads (door codes) show a cursor over the buttons: the D-pad or left stick moves it (it wraps
 around), A presses the button under it, X deletes the last digit, Start (or Y) enters the code

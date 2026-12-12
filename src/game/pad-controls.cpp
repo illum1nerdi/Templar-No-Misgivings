@@ -64,14 +64,16 @@ static const PadActionInfo kActions[kPadActionCount] = {
 	{ "medikit", "MEDIKIT", "Use a medikit.", Common::JOYSTICK_BUTTON_DPAD_DOWN },
 	{ "energy_cube", "ENERGY CUBE", "Use an energy cube.", Common::JOYSTICK_BUTTON_DPAD_LEFT },
 	{ "bomb", "DETONATE", "Set off a bomb you placed.", Common::JOYSTICK_BUTTON_DPAD_RIGHT },
-	{ "draw_weapon", "DRAW WEAPON", "Draw or holster your weapon.", Common::JOYSTICK_BUTTON_RIGHT_STICK },
+	{ "draw_weapon", "DRAW WEAPON", "Draw or holster your weapon.", kPadInputNone },
 	{ "camera", "CAMERA", "Center the screen on the Silencer.", kPadInputNone },
 	{ "highlight", "HIGHLIGHT", "Hold to highlight the items around you.", kPadInputNone },
 	{ "menu", "GAME MENU", "Pause and open the game menu.", Common::JOYSTICK_BUTTON_BACK },
 	{ "drop_weapon", "DROP WEAPON", "Drop the weapon in your hands.", kPadInputNone },
 	{ "grab", "GRAB", "Select the next item in reach that can be picked up.", kPadInputNone },
 	{ "loadout", "LOADOUT", "Open the grid of your weapons and items to switch quickly. On the rebel base it opens the storage locker too.", Common::JOYSTICK_BUTTON_START },
-	{ "map", "MAP", "Show or hide the helmet minimap in the corner of the screen.", Common::JOYSTICK_BUTTON_LEFT_STICK },
+	{ "map", "MINIMAP", "Show or hide the helmet minimap in the corner of the screen.", kPadInputNone },
+	{ "walk_toggle", "WALK / RUN", "Switch between walk mode (the left stick always walks) and run mode (pushed most of the way, it runs).", Common::JOYSTICK_BUTTON_LEFT_STICK },
+	{ "full_map", "FULL MAP", "Open the full-size map of the mission.", Common::JOYSTICK_BUTTON_RIGHT_STICK },
 };
 
 static const struct { int input; const char *key; } kInputKeys[] = {
@@ -202,6 +204,16 @@ static const double kRunAt = 0.80;
 static const int kTriggerOn = Common::JOYAXIS_MAX / 2;
 static const int kTriggerOff = Common::JOYAXIS_MAX * 3 / 10;
 
+static bool g_walkMode = false;
+
+bool padWalkMode() {
+	return g_walkMode;
+}
+
+void padSetWalkMode(bool on) {
+	g_walkMode = on;
+}
+
 void padReset() {
 	memset(g_axes, 0, sizeof(g_axes));
 	memset(g_buttons, 0, sizeof(g_buttons));
@@ -266,7 +278,7 @@ bool padIntent(PadIntent &out) {
 		return false;
 	double mag = 0;
 	out.move = stick(Common::JOYSTICK_AXIS_LEFT_STICK_X, Common::JOYSTICK_AXIS_LEFT_STICK_Y, out.moveAngle, mag);
-	out.run = out.move && mag >= kRunAt;
+	out.run = out.move && !g_walkMode && mag >= kRunAt;
 	out.aim = stick(Common::JOYSTICK_AXIS_RIGHT_STICK_X, Common::JOYSTICK_AXIS_RIGHT_STICK_Y, out.aimAngle, mag);
 	out.aimHeld = actionHeld(kPadAim);
 	out.fireHeld = actionHeld(kPadFire);
@@ -321,6 +333,8 @@ static void actionDown(int action) {
 	case kPadHighlight: engineAction(ACTION_HIGHLIGHT_ITEMS, true); break;
 	case kPadMenu: engineAction(ACTION_MENU, true); break;
 	case kPadMap: engineAction(ACTION_MINIMAP, true); break;
+	case kPadWalkToggle: padSetWalkMode(!padWalkMode()); break;
+	case kPadFullMap: engineAction(ACTION_MAP_SCREEN, true); break;
 	case kPadDropWeapon: engineAction(ACTION_DROP_WEAPON, true); break;
 	case kPadGrab: engineAction(ACTION_GRAB_ITEMS, true); break;
 	case kPadLoadout: engineAction(ACTION_LOADOUT, true); break;
