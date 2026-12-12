@@ -52,6 +52,7 @@ const int kGap = 4;
 const int kGridW = kCellW * 2 + kGap; // 220
 const int kPanelW = kGridW + 24;
 const int kWeaponRows = 7;
+const int kStatLineH = 11; // a line of weapon stats under the name
 
 int cellId(int side, int sec, int slot) {
 	return 1 + side * 1000 + sec * 100 + slot;
@@ -260,7 +261,7 @@ public:
 private:
 	static int panelHeight(int th, int itemRows) {
 		return 10 + th + 12 + 13 + kWeaponRows * kCellH + (kWeaponRows - 1) * kGap + 8 + 13 +
-		       itemRows * kCellH + (itemRows - 1) * kGap + 8 + 5 + Painter::fontHeight(kFontItem) + 3 + 11 + 6;
+		       itemRows * kCellH + (itemRows - 1) * kGap + 8 + 5 + Painter::fontHeight(kFontItem) + 3 + 2 * kStatLineH + 11 + 6;
 	}
 
 	int count(int side, int sec) const {
@@ -438,6 +439,39 @@ private:
 		relayout();
 	}
 
+	/**
+	 * Two lines of a weapon's numbers: damage per hit (times the shots for a
+	 * spread) and blast radius; how fast it fires, as a bar from the data's delay
+	 * between shots, and its clip or the energy each shot costs.
+	 */
+	void paintStats(Painter &p, const WeaponStats &st, int x, int y) {
+		const int vx = x + 50, x2 = x + 120, vx2 = x + 170;
+		p.text(kFontLabel, "DAMAGE", x, y);
+		Common::String dmg = st.minDamage == st.maxDamage ? Common::String::format("%d", st.minDamage)
+		                                                  : Common::String::format("%d-%d", st.minDamage, st.maxDamage);
+		if (st.shots > 1)
+			dmg += Common::String::format(" X%d", st.shots);
+		p.text(kFontSmall, dmg, vx, y, kAlignLeft, kColWhite);
+		// The fire type's range is the radius of its blast (rockets, grenades).
+		p.text(kFontLabel, "BLAST", x2, y);
+		p.text(kFontSmall, st.range ? Common::String::format("%d", st.range) : Common::String("-"), vx2, y, kAlignLeft, kColWhite);
+		y += kStatLineH;
+		p.text(kFontLabel, "RATE", x, y);
+		// The fastest weapons wait 6 between shots: that fills the bar.
+		const int segs = 10;
+		const int lit = st.shotDelay > 0 ? CLIP((6 * segs + st.shotDelay / 2) / st.shotDelay, 1, segs) : 0;
+		for (int i = 0; i < segs; i++)
+			p.fill(Common::Rect(vx + i * 5, y + 2, vx + i * 5 + 4, y + 8),
+			       i < lit ? rgb(0x30, 0xB0, 0x30) : rgb(0x14, 0x30, 0x14));
+		if (st.clipSize) {
+			p.text(kFontLabel, "CLIP", x2, y);
+			p.text(kFontSmall, Common::String::format("%d", st.clipSize), vx2, y, kAlignLeft, kColWhite);
+		} else {
+			p.text(kFontLabel, "ENERGY", x2, y);
+			p.text(kFontSmall, Common::String::format("%d", st.energy), vx2, y, kAlignLeft, kColWhite);
+		}
+	}
+
 	/** Widescreen: a card between the grids naming what is in hand. */
 	void paintInHand(Painter &p) {
 		const int cw = 300, ch = 92;
@@ -546,8 +580,11 @@ private:
 		y += 5;
 		Common::String name, line;
 		Widget *w = focused();
+		WeaponStats stats;
+		bool haveStats = false;
 		if (active && w) {
 			const Entry e = entryAt(w->id);
+			haveStats = e.valid() && weaponStats(e.shape, stats);
 			if (!e.valid()) {
 				name = "EMPTY SLOT";
 				line = _carry ? "PLACE IT HERE" : "";
@@ -576,6 +613,9 @@ private:
 		if (!name.empty())
 			p.text(kFontItem, name, x, y, kAlignLeft, active ? kColGreenBright : kColGreen);
 		y += Painter::fontHeight(kFontItem) + 3;
+		if (haveStats)
+			paintStats(p, stats, x, y);
+		y += 2 * kStatLineH;
 		if (active && _now < _msgUntil)
 			p.text(kFontSmall, _msg, x, y, kAlignLeft, kColAmber);
 		else
