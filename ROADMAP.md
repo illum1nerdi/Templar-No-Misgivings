@@ -20,6 +20,7 @@ that landed them.
 | Repository, GPL-3.0 licence, gitignored `game-data/` | initial commits |
 | RecompLauncher manifest, release packaging script and checks | #3 |
 | Standalone CMake build of ScummVM's engine on our own SDL3 backend; `--prepare` import (GOG folder, GAME.GOG, .iso, .bin/.cue); `templar.ini` settings; headless, muted, virtual-time runs; input-script test harness | #4 |
+| Zoom setting (auto from display DPI, or 1x-4x in half steps) with sharp-bilinear square pixels; bigger screens show more of the map | #9 |
 
 ## Phase 1: standalone port, parity with ScummVM
 
