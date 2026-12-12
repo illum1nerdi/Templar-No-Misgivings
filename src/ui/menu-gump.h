@@ -48,6 +48,7 @@ enum MenuInput {
 	kInTabNext,  // RB / E / Page Down
 	kInAction,   // X / Delete: screen-specific (delete a save)
 	kInAction2,  // Y / R: screen-specific (use an item)
+	kInAction3,  // right stick click / I: screen-specific (show or hide details)
 	kInStart     // Start: close the menu and return to the game
 };
 

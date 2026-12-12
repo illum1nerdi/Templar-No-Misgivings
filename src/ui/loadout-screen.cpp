@@ -26,6 +26,8 @@
 #include "ui/templar-ui.h"
 #include "game/loadout.h"
 
+#include "common/config-manager.h"
+
 #include "ultima/ultima8/games/game_data.h"
 #include "ultima/ultima8/gfx/gump_shape_archive.h"
 #include "ultima/ultima8/gfx/shape.h"
@@ -221,6 +223,14 @@ public:
 		case kInStart:
 			_menu->pop();
 			return true;
+		case kInAction3:
+			// Show or hide the weapon stats; remembered in templar.ini.
+			ConfMan.setBool("loadout_stats", !statsShown());
+			if (g_saveSettingsHook)
+				g_saveSettingsHook();
+			_menu->playSound(0);
+			relayout();
+			return true;
 		default:
 			return MenuScreen::input(in);
 		}
@@ -244,6 +254,7 @@ public:
 					out.push_back({kInAction2, "MOVE ONE"});
 				out.push_back({kInAction, "PICK UP"});
 			}
+			out.push_back({kInAction3, statsShown() ? "HIDE STATS" : "SHOW STATS"});
 			out.push_back({kInBack, "CLOSE"});
 			return;
 		}
@@ -255,13 +266,18 @@ public:
 				out.push_back({kInAction2, "USE"});
 			}
 		}
+		out.push_back({kInAction3, statsShown() ? "HIDE STATS" : "SHOW STATS"});
 		out.push_back({kInBack, "CLOSE"});
 	}
 
 private:
+	static bool statsShown() {
+		return !ConfMan.hasKey("loadout_stats") || ConfMan.getBool("loadout_stats");
+	}
+
 	static int panelHeight(int th, int itemRows) {
 		return 10 + th + 12 + 13 + kWeaponRows * kCellH + (kWeaponRows - 1) * kGap + 8 + 13 +
-		       itemRows * kCellH + (itemRows - 1) * kGap + 8 + 5 + Painter::fontHeight(kFontItem) + 3 + 2 * kStatLineH + 11 + 6;
+		       itemRows * kCellH + (itemRows - 1) * kGap + 8 + 5 + Painter::fontHeight(kFontItem) + 3 + (statsShown() ? 2 * kStatLineH : 0) + 11 + 6;
 	}
 
 	int count(int side, int sec) const {
@@ -613,9 +629,11 @@ private:
 		if (!name.empty())
 			p.text(kFontItem, name, x, y, kAlignLeft, active ? kColGreenBright : kColGreen);
 		y += Painter::fontHeight(kFontItem) + 3;
-		if (haveStats)
-			paintStats(p, stats, x, y);
-		y += 2 * kStatLineH;
+		if (statsShown()) {
+			if (haveStats)
+				paintStats(p, stats, x, y);
+			y += 2 * kStatLineH;
+		}
 		if (active && _now < _msgUntil)
 			p.text(kFontSmall, _msg, x, y, kAlignLeft, kColAmber);
 		else
