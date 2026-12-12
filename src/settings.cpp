@@ -127,6 +127,7 @@ static const SettingKey kSettings[] = {
 	{ "search_outline_color", "search_outline_color", "text", "Colour of the outline highlight: red (Crusader red), yellow, cyan, white, green or magenta." },
 	{ "search_sticky_ms", "search_sticky_ms", "int", "How long (in ms, 0-5000) a nearer item must stay nearer before the auto-target moves to it." },
 	{ "button_prompts", "button_prompts", "text", "Controller button prompts: auto (match the controller), xbox, playstation or nintendo." },
+	{ "pad_rumble", "pad_rumble", "int", "Controller rumble when the Silencer is hit or something explodes nearby, 0-100 (percent; 0 = off)." },
 	{ "minimap", "minimap", "bool", "Show the helmet HUD minimap in a corner of the screen (N, or a controller button, toggles it)." },
 	{ "minimap_corner", "minimap_corner", "text", "Where the minimap sits: top_left, top_right, bottom_left or bottom_right." },
 	{ "minimap_size", "minimap_size", "text", "How big the minimap is: small, medium or large." },

@@ -27,6 +27,8 @@
  *                                keypad <value> (what the last keypad closed with; -1 = cancelled)
  *   open keypad <code>           show the game's keypad (as a door would) expecting <code>
  *   open terminal <text>         show a computer terminal with <text> ('^' starts a new screen)
+ *   do hurt <damage>             the Silencer takes a hit (as from a bullet)
+ *   do explode <dx> <dy>         an explosion (no damage) at that offset from the Silencer
  *   quit
  * Example:
  *   f60   key press escape

@@ -20,6 +20,7 @@
 #define FORBIDDEN_SYMBOL_ALLOW_ALL
 
 #include "game/pad-controls.h"
+#include "game/pad-rumble.h"
 #include "game/templar-stats.h"
 #include "ui/menu-gump.h"
 #include "game/templar-search.h"
@@ -754,7 +755,7 @@ public:
 		kMusic = 10, kSfx, kSpeech, kMute,
 		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40,
 		kMinimap = 50, kMinimapSize, kMinimapOpacity,
-		kPrompts = 25, kPadButtons,
+		kPrompts = 25, kPadButtons, kRumble,
 		kInfo = 30
 	};
 
@@ -876,6 +877,10 @@ public:
 			Widget &pb = row(kPadButtons, Widget::kButton, "CONTROLLER BUTTONS",
 				"See and change the in-game controller buttons: fire, aim, roll, crouch, use, weapons and items.");
 			pb.detail = Common::String::format("FIRE %s, AIM %s", padInputName(padBinding(kPadFire)).c_str(), padInputName(padBinding(kPadAim)).c_str());
+			Widget &ru = row(kRumble, Widget::kSlider, "RUMBLE",
+				"How hard the controller shakes when you are hit or something explodes nearby. 0 turns it off.");
+			ru.max = 100; ru.step = 10;
+			ru.value = ConfMan.hasKey("pad_rumble") ? CLIP(ConfMan.getInt("pad_rumble"), 0, 100) : 100;
 			// Button names as printed on the controller in use.
 			static const char *const kNames[3][5] = {
 				// south, east, west, shoulders, start
@@ -1019,6 +1024,10 @@ public:
 		case kMinimapOpacity:
 			w.value = MAX(w.value, 20); // never fully see-through
 			ConfMan.setInt("minimap_opacity", w.value);
+			break;
+		case kRumble:
+			ConfMan.setInt("pad_rumble", w.value);
+			padRumbleTest(); // feel the new strength
 			break;
 		case kPrompts: {
 			static const char *const kPromptKeys[] = { "auto", "xbox", "playstation", "nintendo" };

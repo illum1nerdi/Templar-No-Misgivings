@@ -28,6 +28,11 @@ Button names below are Xbox; the menus show the names of the controller you use.
 | Back | Game menu |
 | (unbound) | Corner minimap on/off (keyboard N), Draw / holster weapon (Fire and Aim draw it anyway), Center camera, Highlight items, Drop weapon, Grab |
 
+The controller rumbles when the Silencer is hit (harder for bigger hits) and when something
+explodes near him (fading with distance, nothing past about two screens' width of map). Set the
+strength, or turn it off, with **Options > Controls > Rumble** (`pad_rumble` in `templar.ini`,
+0-100). Checked by `tests/scripts/pad-rumble*.txt`.
+
 Menus and dialogs use the D-pad or left stick, A to select and B or Back to go back. Start closes a menu and returns to the game. The pause menu also has INVENTORY and MAP.
 
 Keypads (door codes) show a cursor over the buttons: the D-pad or left stick moves it (it wraps

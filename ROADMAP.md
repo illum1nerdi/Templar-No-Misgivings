@@ -117,7 +117,7 @@ and with all of them off the game behaves as in Phase 2.
      (Done: left stick moves, right stick aims, RT fires, LT holds still to aim; see
      `docs/controls.md`. Classic mode left.)
    - Combat rolls, side steps, crouch, weapon and item cycling, inventory and datalink on
-     buttons, with rumble on hits and explosions. (Buttons done; datalink and rumble left.)
+     buttons, with rumble on hits and explosions. (Buttons and rumble done; datalink left.)
    - Menus and the keypad/terminal screens navigable by pad, with on-screen button prompts.
      (Done: difficulty, game menu, save/load, options, dialogs, keypads and terminals.)
    - Rebinding for keyboard, mouse and pad in the settings menu. (Pad done: Options > Controls >

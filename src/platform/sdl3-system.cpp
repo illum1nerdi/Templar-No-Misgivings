@@ -1259,4 +1259,16 @@ int displayZoomHalves() { return sdlSystem()->getZoomHalves(); }
 void displaySetZoomSetting(int halves) { sdlSystem()->setZoomSetting(halves); }
 void displaySetWindowSize(int w, int h) { sdlSystem()->setWindowResolution(w, h); }
 
+void sdl3RumbleAllPads(uint16 low, uint16 high, uint32 ms) {
+	int count = 0;
+	SDL_JoystickID *ids = SDL_GetGamepads(&count);
+	if (!ids)
+		return;
+	for (int i = 0; i < count; i++) {
+		if (SDL_Gamepad *pad = SDL_GetGamepadFromID(ids[i]))
+			SDL_RumbleGamepad(pad, low, high, ms);
+	}
+	SDL_free(ids);
+}
+
 } // End of namespace Templar
