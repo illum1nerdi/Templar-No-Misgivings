@@ -49,6 +49,13 @@ bool handleEngineEvent(const Common::Event &event, Ultima::Ultima8::Gump *modal)
  * Menus opened by a game action (Start) show controller prompts from the start.
  */
 extern bool g_lastInputWasPad;
+
+/** Which controller's button art the prompts show. */
+enum PadStyle { kPadXbox, kPadPlayStation, kPadNintendo };
+/** The style of the controller used last (set by the backend). */
+extern PadStyle g_detectedPadStyle;
+/** The style to draw: the "button_prompts" setting, or the detected one on "auto". */
+PadStyle padStyle();
 /** Set by the launcher: writes templar.ini (called when the options close). */
 extern void (*g_saveSettingsHook)();
 

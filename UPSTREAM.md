@@ -31,7 +31,9 @@ carry across a resync.
 | File | Change |
 | --- | --- |
 | `engines/engine.cpp` | `Engine::updateAddOns` returns at once: there is no plugin manager or add-on cache. |
-| `engines/ultima/ultima8/ultima8.cpp` | Gamepad, wheel and main-menu events go to Templar's menus (`src/ui/`); save/load keys open Templar's save screen for Crusader; the keymap type (menu or game) is set before an event is mapped, not after; `--dump-gumps` hook after the data loads. |
+| `engines/ultima/ultima8/ultima8.cpp` | Gamepad, wheel and main-menu events go to Templar's menus (`src/ui/`); save/load keys open Templar's save screen for Crusader; the keymap type (menu or game) is set before an event is mapped, not after; `--dump-gumps` hook after the data loads; Templar's per-save stats are reset with the engine and kept in a `TPLSTATS` save member. |
+| `engines/ultima/ultima8/world/actors/actor.cpp` | `Actor::die` counts NPC deaths (humans and robots) for Templar's stats. |
+| `engines/ultima/ultima8/world/item.cpp` | `Item::explode` counts explosions for Templar's stats. |
 | `engines/ultima/ultima8/gumps/menu_gump.cpp` | Crusader's game menu opens Templar's controller-friendly menu. |
 | `engines/ultima/ultima8/gumps/quit_gump.cpp` | Crusader's quit question uses Templar's confirm dialog. |
 | `engines/ultima/ultima8/games/start_crusader_process.cpp` | New games open Templar's difficulty screen. |

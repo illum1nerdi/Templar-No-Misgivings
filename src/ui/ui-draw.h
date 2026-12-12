@@ -127,6 +127,8 @@ public:
 
 private:
 	void blendPixel(int x, int y, uint32 rgba);
+	void disc(int cx, int cy, int r, uint32 col, uint32 rim);
+	void line(int x0, int y0, int x1, int y1, uint32 col);
 	void paintMaskedGlyph(const Ultima::Ultima8::ShapeFrame *f, int left, int top, int lineTop, int lineH, uint32 tint);
 
 	RenderSurface *_surf;

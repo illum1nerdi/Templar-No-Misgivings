@@ -19,6 +19,7 @@
 
 #define FORBIDDEN_SYMBOL_ALLOW_ALL
 
+#include "game/templar-stats.h"
 #include "ui/menu-gump.h"
 #include "ui/templar-ui.h"
 
@@ -46,6 +47,19 @@ namespace Templar {
 
 void (*g_saveSettingsHook)() = nullptr;
 bool g_lastInputWasPad = false;
+PadStyle g_detectedPadStyle = kPadXbox;
+
+PadStyle padStyle() {
+	Common::String s = ConfMan.hasKey("button_prompts") ? ConfMan.get("button_prompts") : Common::String("auto");
+	s.toLowercase();
+	if (s == "xbox")
+		return kPadXbox;
+	if (s == "playstation" || s == "ps")
+		return kPadPlayStation;
+	if (s == "nintendo" || s == "switch")
+		return kPadNintendo;
+	return g_detectedPadStyle;
+}
 
 namespace UI {
 
@@ -599,6 +613,7 @@ public:
 		kFullscreen = 1, kResolution, kFiltering, kFrameSkip,
 		kMusic = 10, kSfx, kSpeech, kMute,
 		kCamera = 20, kFrameLimit, kCheats,
+		kPrompts = 25,
 		kInfo = 30
 	};
 
@@ -611,8 +626,8 @@ public:
 		const int x0 = (w - pw) / 2;
 		const int top = 16 + Painter::fontHeight(kFontTitle) + 18;
 		_titleX = x0;
-		// Room for the tabs and six rows; the help panel sits under it.
-		const int panelH = 40 + 6 * 26 + 8;
+		// Room for the tabs and seven rows; the help panel sits under it.
+		const int panelH = 40 + 7 * 26 + 8;
 		const int helpH = 58;
 		_panel = Common::Rect(x0, top, x0 + pw, top + panelH);
 		_helpPanel = Common::Rect(x0, _panel.bottom + 8, x0 + pw, _panel.bottom + 8 + helpH);
@@ -660,17 +675,37 @@ public:
 			row(kCheats, Widget::kToggle, "CHEATS", "Allow the cheat keys and debug console commands.").value = confBool("cheat", false);
 			break;
 		case 3: {
-			static const char *const kControls[][2] = {
-				{ "MOVE IN MENUS", "D-PAD / LEFT STICK" },
-				{ "SELECT", "A / ENTER" },
-				{ "BACK", "B / ESC" },
-				{ "CHANGE PAGE", "LB RB / Q E" },
-				{ "DELETE SAVE", "X / DEL" },
-				{ "GAME MENU", "START / ESC" },
+			Widget &pr = row(kPrompts, Widget::kChoice, "BUTTON PROMPTS",
+				"Which controller's buttons the prompts show. Auto matches the controller you use.");
+			static const char *const kPromptNames[] = { "AUTO", "XBOX", "PLAYSTATION", "NINTENDO" };
+			static const char *const kPromptKeys[] = { "auto", "xbox", "playstation", "nintendo" };
+			Common::String cur = ConfMan.hasKey("button_prompts") ? ConfMan.get("button_prompts") : Common::String("auto");
+			cur.toLowercase();
+			pr.value = 0;
+			for (int i = 0; i < 4; i++) {
+				pr.choices.push_back(kPromptNames[i]);
+				if (cur == kPromptKeys[i])
+					pr.value = i;
+			}
+			// Button names as printed on the controller in use.
+			static const char *const kNames[3][5] = {
+				// south, east, west, shoulders, start
+				{ "A", "B", "X", "LB RB", "START" },
+				{ "CROSS", "CIRCLE", "SQUARE", "L1 R1", "OPTIONS" },
+				{ "B", "A", "Y", "L R", "+" },
 			};
-			for (uint i = 0; i < ARRAYSIZE(kControls); i++) {
-				Widget &c = row(kInfo + i, Widget::kStatic, kControls[i][0], "");
-				c.detail = kControls[i][1];
+			const char *const *n = kNames[padStyle()];
+			const Common::String rows[][2] = {
+				{ "MOVE IN MENUS", "D-PAD / LEFT STICK" },
+				{ "SELECT", Common::String::format("%s / ENTER", n[0]) },
+				{ "BACK", Common::String::format("%s / ESC", n[1]) },
+				{ "CHANGE PAGE", Common::String::format("%s / Q E", n[3]) },
+				{ "DELETE SAVE", Common::String::format("%s / DEL", n[2]) },
+				{ "GAME MENU", Common::String::format("%s / ESC", n[4]) },
+			};
+			for (uint i = 0; i < ARRAYSIZE(rows); i++) {
+				Widget &c = row(kInfo + i, Widget::kStatic, rows[i][0].c_str(), "");
+				c.detail = rows[i][1];
 			}
 			break;
 		}
@@ -764,6 +799,12 @@ public:
 		case kCamera: ConfMan.setBool("camera_on_player", w.value != 0); engine->applyGameSettings(); break;
 		case kFrameLimit: ConfMan.setBool("frameLimit", w.value != 0); engine->applyGameSettings(); break;
 		case kCheats: ConfMan.setBool("cheat", w.value != 0); engine->applyGameSettings(); break;
+		case kPrompts: {
+			static const char *const kPromptKeys[] = { "auto", "xbox", "playstation", "nintendo" };
+			ConfMan.set("button_prompts", kPromptKeys[CLIP(w.value, 0, 3)]);
+			relayout(); // the button names in the list follow the choice
+			break;
+		}
 		default: break;
 		}
 	}
@@ -865,7 +906,7 @@ public:
 		// Info panel on the right, over the old button holes in the picture.
 		const int iw = 236;
 		const int ix = wide ? MIN(w - 24 - iw, ax + aw + 96 - iw) : w - 22 - iw;
-		_info = Common::Rect(ix, py, ix + iw, py + 156);
+		_info = Common::Rect(ix, py, ix + iw, py + 156 + (World::get_instance() ? 72 : 0));
 	}
 
 	void paint(Painter &p) override {
@@ -897,6 +938,25 @@ public:
 		y += 14;
 		if (!avatarAlive()) {
 			p.text(kFontLabel, "SILENCER DOWN", x, y);
+			y += 14;
+		}
+		if (World::get_instance()) {
+			// Kept per save game by the engine (game/templar-stats.cpp).
+			const GameStats &st = gameStats();
+			y += 2;
+			p.hline(x, _info.right - 12, y, kColRedDark);
+			y += 8;
+			const struct { const char *label; uint32 value; } rows[] = {
+				{ "TOTAL KILLS", st.totalKills() },
+				{ "HUMANS KILLED", st.humansKilled },
+				{ "ROBOTS DESTROYED", st.robotsDestroyed },
+				{ "EXPLOSIONS", st.explosions },
+			};
+			for (const auto &row : rows) {
+				p.text(kFontLabel, row.label, x, y);
+				p.text(kFontSmall, Common::String::format("%u", row.value), _info.right - 12, y, kAlignRight, kColWhite);
+				y += 14;
+			}
 		}
 		// Templar tag in the corner.
 		p.text(kFontSmall, "TEMPLAR: NO MISGIVINGS " TEMPLAR_VERSION, 8, p.height() - 14, kAlignLeft, rgba(0x70, 0x70, 0x78, 0xC0));

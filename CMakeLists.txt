@@ -113,7 +113,7 @@ target_link_libraries(scummvm_framework PUBLIC templar_options)
 file(GLOB_RECURSE ULTIMA8_SOURCES CONFIGURE_DEPENDS ${SVM}/engines/ultima/ultima8/*.cpp)
 list(REMOVE_ITEM ULTIMA8_SOURCES ${SVM}/engines/ultima/ultima8/debugtools.cpp)
 # Templar's own menus and UI (src/ui/), built with the engine they plug into.
-file(GLOB TEMPLAR_UI_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/ui/*.cpp)
+file(GLOB TEMPLAR_UI_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/ui/*.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/game/*.cpp)
 add_library(ultima8_engine STATIC ${ULTIMA8_SOURCES} ${TEMPLAR_UI_SOURCES})
 target_link_libraries(ultima8_engine PUBLIC templar_options)
 target_include_directories(ultima8_engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
