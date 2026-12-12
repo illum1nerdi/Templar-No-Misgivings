@@ -45,6 +45,10 @@ class ItemSorter {
 	int32       _camSx, _camSy;
 	int32       _sortLimit;
 	bool        _sortLimitChanged;
+#ifdef TEMPLAR
+	uint16      _outlineItem = 0;
+	uint32      _outlineCol = 0, _outlineEdge = 0;
+#endif
 
 public:
 	ItemSorter(int capacity);
@@ -59,6 +63,16 @@ public:
 
 	void AddItem(const Point3 &pt, uint32 shape_num, uint32 frame_num, uint32 item_flags, uint32 ext_flags, uint16 item_num = 0);
 	void AddItem(const Item *);                   // Add an Item. SetupLerp() MUST have been called
+
+#ifdef TEMPLAR
+	//! Templar: outline this item (0 for none) on top of everything when the
+	//! display list is painted. Colours are 0xAARRGGBB.
+	void SetOutlineItem(uint16 itemNum, uint32 col32, uint32 edge32) {
+		_outlineItem = itemNum;
+		_outlineCol = col32;
+		_outlineEdge = edge32;
+	}
+#endif
 
 	// Finishes the display list and Paints
 	void PaintDisplayList(RenderSurface *surf, bool item_highlight = false, bool showFootpads = false, int gridlines = 0);

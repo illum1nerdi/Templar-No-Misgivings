@@ -11,7 +11,7 @@ f1200  screenshot 01-difficulty.png
 +5     pad press down
 +5     pad press a
 +600   pad press b                  # skip the briefing
-+2400  pad press start              # game menu
++2400  pad press back               # game menu
 +60    screenshot 03-main.png
 +5     pad axis ly 1.0              # stick down: three steps with auto-repeat
 +3     pad axis ly 0

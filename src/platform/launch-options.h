@@ -19,6 +19,7 @@
 #ifndef TEMPLAR_PLATFORM_LAUNCH_OPTIONS_H
 #define TEMPLAR_PLATFORM_LAUNCH_OPTIONS_H
 
+#include "common/array.h"
 #include "common/str.h"
 
 namespace Templar {
@@ -37,6 +38,7 @@ struct LaunchOptions {
 	int scale = 0;               // --scale: initial window size as a multiple of the game size
 
 	bool virtualTime = false;    // --virtual-time: the game clock only advances when the game waits
+	bool storageAnywhere = false;// --storage-anywhere: the locker opens on any map (tests)
 	uint32 exitAfterFrames = 0;  // --exit-after-frames
 	uint32 exitAfterMs = 0;      // --exit-after-ms (game time)
 	Common::String scriptPath;   // --play-input: replay a recorded input script
@@ -47,6 +49,8 @@ struct LaunchOptions {
 	Common::String zoom;         // --zoom: auto, 1, 1.5 ... 4 for this run
 	float displayScale = 0.0f;   // --display-scale: stand-in display scale for auto zoom (tests)
 	Common::String dumpGumpsDir; // --dump-gumps: write gump shapes and fonts as PNGs
+	bool logEvents = false;      // --log-events: "Event:" lines on stdout for the replay tests
+	Common::Array<Common::String> setValues; // --set KEY=VALUE: settings for this run only
 
 	bool underLauncher = false;  // RECOMPLAUNCHER=1
 	bool bigPicture = false;     // RECOMPLAUNCHER_MODE=bigpicture

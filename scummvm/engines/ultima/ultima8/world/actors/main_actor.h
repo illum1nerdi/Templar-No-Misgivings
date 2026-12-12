@@ -156,6 +156,19 @@ public:
 	//! Drop the current weapon (Crusader)
 	void dropWeapon();
 
+#ifdef TEMPLAR
+	//! Templar's loadout screen: make this weapon the active one (0 for none).
+	void setActiveWeapon(uint16 id);
+	//! Templar's loadout screen: make this the active inventory item.
+	void setActiveInvItem(uint16 id) {
+		_activeInvItem = id;
+	}
+	//! Templar's loadout screen: use an item he carries (a medikit...).
+	void useItemFromLoadout(Item *item) {
+		useInventoryItem(item);
+	}
+#endif
+
 	//! Check if we can absorb a hit with the shield. Returns the modified damage value.
 	int receiveShieldHit(int damage, uint16 damage_type) override;
 

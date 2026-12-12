@@ -40,6 +40,11 @@ void openSaveLoadMenu(bool save);
 /** "Quit the game?" over the paused game (replaces QuitGump). */
 void verifyQuit();
 /**
+ * The loadout grid (the weapons and equipment he carries). On the rebel
+ * base it opens with the storage locker beside it.
+ */
+void openLoadout();
+/**
  * Controller and mouse wheel events the engine doesn't handle itself.
  * Returns true if the event was used.
  */

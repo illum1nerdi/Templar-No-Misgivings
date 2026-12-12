@@ -97,6 +97,12 @@ public:
 	void focusBar(const Common::Rect &r);
 	/** Corner brackets only. */
 	void brackets(const Common::Rect &r, uint32 col, int len);
+	/**
+	 * The HUD's see-through box (gump 1, frame 0) at any size: the light
+	 * top/left edge, the body and the dark bottom/right edge, blended the
+	 * way the engine's translucency indices 12, 13 and 14 are.
+	 */
+	void hudBox(const Common::Rect &r);
 	/** Horizontal scanlines over a rectangle (CRT look). */
 	void scanlines(const Common::Rect &r, int alpha);
 	/** Procedural backdrop: black, a faint red grid and scanlines. */

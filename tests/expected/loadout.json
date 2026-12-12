@@ -1,0 +1,10 @@
+{
+  "01-loadout.png": "ce4b389e5bac44d2a17ce989ef6a22f3",
+  "02-equipment.png": "48ebec93359dee167ab70b46c9fa8b94",
+  "02b-stats-hidden.png": "32be220579cbee6d710e9cb569fb14c9",
+  "03-keyboard.png": "ce49467fd45ad2744764c66dd3d74adc",
+  "04-closed.png": "047152fb4ffb74d9aa3a5b8f75c2444e",
+  "events": [
+    "tick 116: search auto 9263 shape 0x102 (nearest)"
+  ]
+}

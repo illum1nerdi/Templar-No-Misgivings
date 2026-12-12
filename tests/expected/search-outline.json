@@ -1,0 +1,11 @@
+{
+  "01-outline-weapon.png": "6e7045d96bdbdc5344f7e6f097c2fa6b",
+  "02-outline-ammo.png": "76f6a04374d1913bcd8482ce0e4c5218",
+  "03-outline-panel.png": "bce0f4cc992d98c131b9f14590a9d306",
+  "events": [
+    "tick 116: search auto 9263 shape 0x102 (nearest)",
+    "tick 169: search auto 3512 shape 0x332 (previous out of reach)",
+    "tick 186: search manual 3511 shape 0x33e (search button)",
+    "tick 196: search manual 3495 shape 0x81 (search button)"
+  ]
+}

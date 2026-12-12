@@ -17,6 +17,8 @@
  *   pad axis <axis> <value>      lx ly rx ry lt rt; value from -1.0 to 1.0
  *   screenshot <file.png>
  *   log <text>
+ *   console <command>            an engine debugger command, e.g.
+ *                                MainActor::teleport <x> <y> <z> (needs --set cheat=true)
  *   mark <name>                  remember the Silencer's position, facing and rounds fired
  *   expect <check> [<name>]      fail the run (exit code 1) unless the check holds:
  *                                moved|still|turned|same-dir|fired|not-fired <name>,
@@ -79,7 +81,7 @@ public:
 	void record(uint32 frame, const Common::Event &event);
 
 private:
-	enum Kind { kEvent, kScreenshot, kLog, kMark, kExpect, kQuit };
+	enum Kind { kEvent, kScreenshot, kLog, kConsole, kMark, kExpect, kQuit };
 	struct Command {
 		bool byTime;
 		uint32 when;

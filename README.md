@@ -63,7 +63,10 @@ Options for testing and debugging (`templar --help` lists them all):
 | `--exit-after-frames=N`, `--exit-after-ms=N` | quit on their own |
 | `--load-slot=N` | load a save on start |
 | `-d N`, `--debug-flags=a,b` | engine debug output |
+| `--set key=value` | a `templar.ini` setting for this run only (repeatable), e.g. `--set search_highlight=outline` |
+| `--log-events` | print `Event:` lines (search target changes) for the tests |
 | `--dump-gumps=<dir>` | write every menu shape and font in the game data as PNGs (for building new art; keep the output out of the repo) |
+| `--storage-anywhere` | the loadout screen opens the base locker on any map (for tests) |
 
 Several copies can run at once, each with its own `--data` folder.
 
@@ -78,6 +81,31 @@ buttons to match the controller (Options > Controls > Button prompts, or `button
 `templar.ini`, picks one for good). The game menu's Status panel shows total kills, humans killed,
 robots destroyed, explosions and rounds fired for the current save; they are stored in the save file. At higher resolutions the menus are drawn
 at the largest whole-number scale that fits (2x at 1080p) with square pixels, never stretched.
+
+### Loadout and base storage
+
+The controller's Back button (or L on the keyboard; Back can be rebound in Options > Controls,
+and Highlight, which Back used to do, is now unbound by default) pauses the game and opens the loadout: a
+grid of every weapon and item the Silencer carries, each cell the size of the HUD's weapon box.
+A equips the weapon (or selects the item) and goes straight back to the game; Y uses an item
+such as a medikit. Under the selected weapon it shows its numbers from the game data: damage per
+hit (and pellets for the shotgun), blast radius, how fast it fires, and its clip or energy cost. Click the right stick (or press I) to hide or
+show the stats; the choice is remembered. On the rebel base the storage locker opens beside it as a second grid (14
+weapons, 40 equipment slots). A moves a weapon or a whole stack to the other side, Y moves one,
+X picks a thing up so you can put it where you want (in the locker, that swaps two cells), LB/RB
+jump between the grids, and B closes. The original carry limits still apply (one of each weapon,
+20 clips, 10 of most items). The locker is kept in the save file (`TPLLOCKER`).
+
+## Searching
+
+With **Auto search target** on (Options > Gameplay, on by default), the game always marks the
+nearest item you can search or use, so you don't have to press search first. The marker sticks
+to an item for half a second before moving to a nearer one, so it doesn't flicker between two
+items as you walk past them (`search_sticky_ms` in `templar.ini` changes the time). The search
+button (Y on a controller, S on the keyboard) steps through every item in reach, nearest
+first; an item you pick stays picked while it is in reach. A (or Enter) uses the marked item.
+**Search highlight** chooses the game's triangles or an outline traced around the item's own
+sprite.
 
 ## Testing
 

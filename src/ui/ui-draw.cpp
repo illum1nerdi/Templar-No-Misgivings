@@ -351,6 +351,19 @@ void Painter::brackets(const Common::Rect &r, uint32 col, int len) {
 	}
 }
 
+void Painter::hudBox(const Common::Rect &r) {
+	// Index n of CruXFormPal is dst * (256 - 140) / 256 + c with c = 48, 24
+	// or 10: the same as blending towards c * 256 / 140 at alpha 140.
+	const uint32 light = rgba(88, 88, 88, 140), body = rgba(44, 44, 44, 140), dark = rgba(18, 18, 18, 140);
+	if (r.width() < 3 || r.height() < 3)
+		return;
+	blend(Common::Rect(r.left, r.top, r.right, r.top + 1), light);
+	blend(Common::Rect(r.left, r.top + 1, r.left + 1, r.bottom - 1), light);
+	blend(Common::Rect(r.left + 1, r.top + 1, r.right - 1, r.bottom - 1), body);
+	blend(Common::Rect(r.right - 1, r.top + 1, r.right, r.bottom - 1), dark);
+	blend(Common::Rect(r.left, r.bottom - 1, r.right, r.bottom), dark);
+}
+
 void Painter::scanlines(const Common::Rect &r, int alpha) {
 	for (int y = r.top + 1; y < r.bottom; y += 2)
 		blend(Common::Rect(r.left, y, r.right, y + 1), rgba(0, 0, 0, alpha));

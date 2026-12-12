@@ -1,0 +1,18 @@
+# The auto-target turned off (search_auto_target=false): nothing is marked
+# until the search button is pressed, and then it steps through all three
+# items in reach. (ScummVM's version only ever reached the first two.)
+#! --set cheat=true --set search_auto_target=false
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1200  key press return              # Loose Cannon
++600   key press escape              # skip the briefing
++600   console MainActor::teleport 47708 30020 0
++60    screenshot 01-nothing.png
++5     pad press y
++30    pad press y
++30    pad press y
++30    pad press y
++30    screenshot 02-after-four.png
++1     quit

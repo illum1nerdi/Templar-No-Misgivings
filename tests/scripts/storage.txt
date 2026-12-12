@@ -1,0 +1,32 @@
+#! --resolution=1920x1080 --storage-anywhere
+# The rebel base locker beside the loadout (--storage-anywhere opens it in
+# mission 1): store the pistol, move an item, pick one up and place it.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1200  pad press a
++600   pad press b
++1200  pad press start
++30    screenshot 01-storage.png
++5     pad press a                    # store the pistol
++30    screenshot 02-weapon-stored.png
++5     pad press down
++5     pad press down
++5     pad press down
++5     pad press down
++5     pad press down
++5     pad press down
++5     pad press down
++5     pad press a                    # store the first item
++5     pad press right
++5     pad press y                    # store one of the next
++30    screenshot 03-items-stored.png
++5     pad press rb
++5     pad press x                    # pick up from the locker
++5     pad press lb
++30    screenshot 04-carrying.png
++5     pad press x                    # place it in the loadout
++30    screenshot 05-placed.png
++5     pad press b
++1     quit

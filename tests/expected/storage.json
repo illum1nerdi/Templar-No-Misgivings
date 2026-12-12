@@ -1,0 +1,10 @@
+{
+  "01-storage.png": "ec087d6268b5ab1c94d2da9be9757819",
+  "02-weapon-stored.png": "09b9e96b106d286f10efae912a2edb56",
+  "03-items-stored.png": "c746e8399cd04dc61c9624bf358b9239",
+  "04-carrying.png": "104d841b435d47443822560cd5012499",
+  "05-placed.png": "215468cf4634f84b8d206d5fd659ae89",
+  "events": [
+    "tick 116: search auto 9263 shape 0x102 (nearest)"
+  ]
+}

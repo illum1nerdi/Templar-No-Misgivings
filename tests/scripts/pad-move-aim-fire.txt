@@ -81,4 +81,9 @@ f1200  pad press a                  # Loose Cannon
 +100   mark beforeroll
 +5     pad press b
 +200   expect moved beforeroll
+
+# Left stick click: the map.
++5     pad press ls
++60    screenshot 03-map.png
++5     pad press ls
 +1     quit
