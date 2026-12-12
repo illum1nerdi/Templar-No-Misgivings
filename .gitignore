@@ -1,0 +1,3 @@
+﻿# Original game data (ISOs, GAME.GOG, extracted files): never committed
+/game-data/*
+!/game-data/README.md
