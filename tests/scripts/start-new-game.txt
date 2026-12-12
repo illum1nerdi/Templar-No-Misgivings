@@ -1,0 +1,12 @@
+# Skip the intro, pick "Loose Cannon" and play into the first mission.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1200  screenshot difficulty.png
++5     mouse click left 318 258       # Loose Cannon
++600   screenshot after-difficulty.png
++600   key press escape               # skip the briefing movie
++600   screenshot mission1-a.png
++600   screenshot mission1-b.png
++1     quit

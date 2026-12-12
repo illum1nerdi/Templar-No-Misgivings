@@ -1,0 +1,200 @@
+/* Templar: No Misgivings
+ *
+ * SDL3 platform layer: implements ScummVM's OSystem interface on SDL3.
+ * Written for Templar; it replaces ScummVM's SDL2 backend.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TEMPLAR_PLATFORM_SDL3_SYSTEM_H
+#define TEMPLAR_PLATFORM_SDL3_SYSTEM_H
+
+#include "backends/base-backend.h"
+#include "common/events.h"
+#include "common/queue.h"
+#include "graphics/paletteman.h"
+#include "graphics/surface.h"
+
+#include "platform/launch-options.h"
+
+struct SDL_Window;
+struct SDL_Renderer;
+struct SDL_Texture;
+struct SDL_AudioStream;
+union SDL_Event;
+
+namespace Audio {
+class MixerImpl;
+}
+
+namespace Templar {
+
+class InputScript;
+
+class OSystem_SDL3 final : public BaseBackend, public Common::EventSource, public PaletteManager {
+public:
+	explicit OSystem_SDL3(const LaunchOptions &options);
+	~OSystem_SDL3() override;
+
+	void initBackend() override;
+
+	// Features
+	bool hasFeature(Feature f) override;
+	void setFeatureState(Feature f, bool enable) override;
+	bool getFeatureState(Feature f) override;
+
+	// Graphics
+	Graphics::PixelFormat getScreenFormat() const override { return _screenFormat; }
+	Common::List<Graphics::PixelFormat> getSupportedFormats() const override;
+	void initSize(uint width, uint height, const Graphics::PixelFormat *format = nullptr) override;
+	int getScreenChangeID() const override { return _screenChangeID; }
+	void beginGFXTransaction() override {}
+	TransactionError endGFXTransaction() override;
+	int16 getHeight() override { return (int16)_screen.h; }
+	int16 getWidth() override { return (int16)_screen.w; }
+	PaletteManager *getPaletteManager() override { return this; }
+	void copyRectToScreen(const void *buf, int pitch, int x, int y, int w, int h) override;
+	Graphics::Surface *lockScreen() override { return &_screen; }
+	void unlockScreen() override {}
+	void updateScreen() override;
+	void setShakePos(int shakeXOffset, int shakeYOffset) override;
+	void saveScreenshot() override;
+	float getHiDPIScreenFactor() const override;
+
+	// PaletteManager
+	void setPalette(const byte *colors, uint start, uint num) override;
+	void grabPalette(byte *colors, uint start, uint num) const override;
+
+	// Overlay (kept minimal: Templar has no ScummVM GUI)
+	void showOverlay(bool inGUI = true) override { _overlayVisible = true; }
+	void hideOverlay() override { _overlayVisible = false; }
+	bool isOverlayVisible() const override { return _overlayVisible; }
+	Graphics::PixelFormat getOverlayFormat() const override;
+	void clearOverlay() override;
+	void grabOverlay(Graphics::Surface &surface) override;
+	void copyRectToOverlay(const void *buf, int pitch, int x, int y, int w, int h) override;
+	int16 getOverlayHeight() const override { return (int16)_overlay.h; }
+	int16 getOverlayWidth() const override { return (int16)_overlay.w; }
+
+	// Mouse
+	bool showMouse(bool visible) override;
+	void setMouseCursor(const void *buf, uint w, uint h, int hotspotX, int hotspotY, uint32 keycolor,
+	                    const Graphics::PixelFormat *format, const byte *mask, frac_t scaleX, frac_t scaleY) override;
+	void setCursorPalette(const byte *colors, uint start, uint num) override;
+	bool lockMouse(bool lock) override;
+	void warpMouse(int x, int y) override;
+	uint32 getDoubleClickTime() const override { return 400; }
+
+	// Events
+	bool pollEvent(Common::Event &event) override;
+	Common::HardwareInputSet *getHardwareInputSet() override;
+
+	// Time
+	uint32 getMillis(bool skipRecord = false) override;
+	void delayMillis(uint msecs) override;
+	void getTimeAndDate(TimeDate &td, bool skipRecord = false) const override;
+
+	Common::MutexInternal *createMutex() override;
+	Audio::Mixer *getMixer() override;
+
+	void quit() override;
+	void setWindowCaption(const Common::U32String &caption) override;
+	void displayMessageOnOSD(const Common::U32String &msg) override;
+
+	Common::Path getDefaultConfigFileName() override;
+	Common::Path getDefaultLogFileName() override;
+	void logMessage(LogMessageType::Type type, const char *message) override;
+	void messageBox(LogMessageType::Type type, const char *message) override;
+	void addSysArchivesToSearchSet(Common::SearchSet &s, int priority) override;
+
+	bool hasTextInClipboard() override;
+	Common::U32String getTextFromClipboard() override;
+	bool setTextInClipboard(const Common::U32String &text) override;
+	bool openUrl(const Common::String &url) override;
+
+	/** Frames presented so far (used by the input script player). */
+	uint32 getFrameCount() const { return _frameCount; }
+	/** Write the current game screen to a PNG/BMP file. */
+	bool writeScreenshot(const Common::Path &path);
+	const LaunchOptions &getOptions() const { return _options; }
+
+private:
+	void createWindow();
+	void openLogFile();
+	void recreateScreenTexture();
+	void convertScreen();
+	void rebuildCursorTexture();
+	void present();
+	bool translateEvent(const SDL_Event &ev, Common::Event &event);
+	void fillKeyEvent(const SDL_Event &ev, Common::Event &event);
+	void toWindowCoords(int gx, int gy, float &wx, float &wy) const;
+
+	static unsigned int timerCallback(void *userdata, unsigned int timerID, unsigned int interval);
+	static void audioCallback(void *userdata, SDL_AudioStream *stream, int additional, int total);
+
+	LaunchOptions _options;
+	Common::Path _prefDir;
+
+	SDL_Window *_window;
+	SDL_Renderer *_renderer;
+	SDL_Texture *_screenTexture;
+	SDL_Texture *_cursorTexture;
+	SDL_Texture *_overlayTexture;
+
+	Graphics::Surface _screen;          // in _screenFormat
+	Graphics::Surface _converted;       // ARGB8888 copy used for upload
+	Graphics::PixelFormat _screenFormat;
+	Graphics::Surface _overlay;
+	bool _overlayVisible;
+	bool _overlayDirty;
+	byte _palette[256 * 3];
+	int _screenChangeID;
+	int _shakeX, _shakeY;
+	bool _screenDirty;
+	bool _fullscreen;
+	bool _filtering;
+
+	// Cursor
+	Graphics::Surface _cursorSrc;
+	Graphics::PixelFormat _cursorFormat;
+	Common::Array<byte> _cursorMask;
+	bool _cursorHasMask;
+	uint32 _cursorKeyColor;
+	int _cursorHotX, _cursorHotY;
+	byte _cursorPalette[256 * 3];
+	bool _cursorPaletteEnabled;
+	bool _cursorVisible;
+	bool _cursorDirty;
+	int _mouseX, _mouseY;
+
+	// Audio
+	Audio::MixerImpl *_mixer;
+	SDL_AudioStream *_audioStream;
+	Common::Array<byte> _audioBuffer;
+
+	// Time
+	uint64 _startTicks;
+	uint64 _virtualMillis;
+	unsigned int _timerID;
+	FILE *_logFile;
+
+	uint32 _frameCount;
+	Common::Queue<Common::Event> _pendingEvents;
+	InputScript *_script;
+	Common::String _caption;
+};
+
+} // End of namespace Templar
+
+#endif

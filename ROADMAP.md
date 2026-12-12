@@ -18,14 +18,15 @@ that landed them.
 | Item | Where |
 | --- | --- |
 | Repository, GPL-3.0 licence, gitignored `game-data/` | initial commits |
-| RecompLauncher manifest, release packaging script and checks | this PR |
+| RecompLauncher manifest, release packaging script and checks | #3 |
+| Standalone CMake build of ScummVM's engine on our own SDL3 backend; `--prepare` import (GOG folder, GAME.GOG, .iso, .bin/.cue); `templar.ini` settings; headless, muted, virtual-time runs; input-script test harness | #4 |
 
 ## Phase 1: standalone port, parity with ScummVM
 
 Goal: a program that runs No Remorse on Windows, Linux and macOS without ScummVM, and plays the
 same as ScummVM's engine does today.
 
-1. **Lift the engine out of ScummVM** (in progress). Keep `engines/ultima/ultima8` and replace
+1. **Lift the engine out of ScummVM** (done, #4). Keep `engines/ultima/ultima8` and replace
    the ScummVM services it uses (`common/`, `graphics/`, `audio/`, `video/`, `OSystem`, the config
    manager, the save-file manager) with a thin platform layer of our own. Keep ScummVM's copyright
    notices on every file taken from it.

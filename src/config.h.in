@@ -1,0 +1,33 @@
+/* Templar: No Misgivings
+ * Replaces the config.h that ScummVM's configure script generates.
+ * Filled in by CMake (see CMakeLists.txt).
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ */
+
+#ifndef TEMPLAR_CONFIG_H
+#define TEMPLAR_CONFIG_H
+
+#cmakedefine SCUMM_LITTLE_ENDIAN
+#cmakedefine SCUMM_BIG_ENDIAN
+#cmakedefine SCUMM_NEED_ALIGNMENT
+#cmakedefine SCUMM_64BITS
+
+#define TEMPLAR 1
+#define USE_RGB_COLOR
+#define ENABLE_ULTIMA8
+#define USE_JYV1
+#define USE_XAN
+#define RELEASE_BUILD
+
+#cmakedefine USE_ZLIB
+#cmakedefine USE_PNG
+#cmakedefine USE_FREETYPE2
+
+#define TEMPLAR_VERSION "@PROJECT_VERSION@"
+#define SCUMMVM_UPSTREAM_COMMIT "@SCUMMVM_UPSTREAM_COMMIT@"
+
+#endif

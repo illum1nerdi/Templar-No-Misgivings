@@ -1,0 +1,204 @@
+/* Templar: No Misgivings
+ *
+ * The data folder and templar.ini.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#define FORBIDDEN_SYMBOL_ALLOW_ALL
+
+#include "settings.h"
+
+#include "common/config-manager.h"
+#include "common/formats/ini-file.h"
+#include "common/fs.h"
+#include "common/ptr.h"
+#include "common/stream.h"
+#include "common/textconsole.h"
+
+#include <SDL3/SDL.h>
+#include <stdlib.h>
+#include <sys/stat.h>
+#ifdef WIN32
+#include <direct.h>
+#endif
+
+namespace Templar {
+
+#ifdef WIN32
+static const char kSep = '\\';
+#else
+static const char kSep = '/';
+#endif
+
+Common::String joinPath(const Common::String &a, const Common::String &b) {
+	if (a.empty())
+		return b;
+	char last = a.lastChar();
+	if (last == '/' || last == '\\')
+		return a + b;
+	return a + kSep + b;
+}
+
+static bool dirExists(const Common::String &path) {
+	struct stat st;
+	return stat(path.c_str(), &st) == 0 && (st.st_mode & S_IFDIR);
+}
+
+bool makeDirs(const Common::String &pathIn) {
+	Common::String path = pathIn;
+	while (path.size() > 1 && (path.lastChar() == '/' || path.lastChar() == '\\'))
+		path.deleteLastChar();
+	if (path.empty() || dirExists(path))
+		return true;
+	int cut = MAX<int>((int)path.findLastOf('/'), (int)path.findLastOf('\\'));
+	if (cut > 0 && !(cut == 2 && path[1] == ':'))
+		makeDirs(Common::String(path.c_str(), cut));
+#ifdef WIN32
+	_mkdir(path.c_str());
+#else
+	mkdir(path.c_str(), 0755);
+#endif
+	return dirExists(path);
+}
+
+Common::String resolveDataDir(const Common::String &fromCommandLine) {
+	if (!fromCommandLine.empty())
+		return fromCommandLine;
+
+	const char *env = getenv("RECOMPLAUNCHER_DATA");
+	if (env && *env)
+		return env;
+
+	const char *base = SDL_GetBasePath();
+	if (base) {
+		Common::String portable = Common::String(base) + "portable.txt";
+		struct stat st;
+		if (stat(portable.c_str(), &st) == 0)
+			return Common::String(base) + "data";
+	}
+
+	char *pref = SDL_GetPrefPath("Templar", "No Misgivings");
+	if (pref) {
+		Common::String dir(pref);
+		SDL_free(pref);
+		return dir;
+	}
+	return "data";
+}
+
+// [settings] keys (RecompLauncher contract) and the config manager keys they map to.
+struct SettingKey {
+	const char *iniKey;
+	const char *confKey;
+	const char *type; // "bool" or "int"
+	const char *comment;
+};
+
+static const SettingKey kSettings[] = {
+	{ "fullscreen", "fullscreen", "bool", "Start in full screen (Alt+Enter toggles it while playing)." },
+	{ "high_resolution", "usehighres", "bool", "Render at a higher resolution than the original 640x480." },
+	{ "frame_limiting", "frameLimit", "bool", "Limit the game's speed so it doesn't run too fast." },
+	{ "frame_skipping", "frameSkip", "bool", "Skip animation frames when the computer is too slow." },
+	{ "camera_with_silencer", "camera_on_player", "bool", "The camera follows the Silencer instead of snapping between areas." },
+	{ "cheats", "cheat", "bool", "Allow cheats (debug console commands and the cheat menu)." },
+	{ "filtering", "filtering", "bool", "Smooth the picture when it is scaled up (off keeps sharp pixels)." },
+	{ "music_volume", "music_volume", "int", "Music volume, 0-256." },
+	{ "sfx_volume", "sfx_volume", "int", "Sound effects volume, 0-256." },
+	{ "speech_volume", "speech_volume", "int", "Speech volume, 0-256." },
+	{ "mute", "mute", "bool", "Turn all sound off." },
+	{ nullptr, nullptr, nullptr, nullptr }
+};
+
+static const char *kSection = "settings";
+
+static bool loadIni(Common::INIFile &ini, const Common::String &path) {
+	// Common::File only looks in the search paths; read the absolute path directly.
+	Common::FSNode node(Common::Path(path, Common::Path::kNativeSeparator));
+	Common::ScopedPtr<Common::SeekableReadStream> in(node.createReadStream());
+	return in && ini.loadFromStream(*in);
+}
+
+static Common::String iniPath(const Common::String &dataDir) {
+	return joinPath(dataDir, "templar.ini");
+}
+
+static void writeDefaultIni(const Common::String &path) {
+	FILE *f = fopen(path.c_str(), "w");
+	if (!f) {
+		warning("Could not create %s", path.c_str());
+		return;
+	}
+	fputs("# Templar: No Misgivings settings.\n"
+	      "# Values are true/false unless noted. Unknown keys and sections are kept.\n\n", f);
+	fprintf(f, "[%s]\n", kSection);
+	for (const SettingKey *k = kSettings; k->iniKey; k++) {
+		Common::String value = ConfMan.get(k->confKey);
+		if (!strcmp(k->type, "bool"))
+			value = ConfMan.getBool(k->confKey) ? "true" : "false";
+		fprintf(f, "# %s\n%s=%s\n", k->comment, k->iniKey, value.c_str());
+	}
+	fclose(f);
+}
+
+void loadSettings(const Common::String &dataDir) {
+	Common::String path = iniPath(dataDir);
+	struct stat st;
+	if (stat(path.c_str(), &st) != 0)
+		writeDefaultIni(path);
+
+	Common::INIFile ini;
+	ini.allowNonEnglishCharacters();
+	ini.suppressValuelessLineWarning();
+	if (!loadIni(ini, path)) {
+		warning("Could not read %s, using defaults", path.c_str());
+		return;
+	}
+	for (const SettingKey *k = kSettings; k->iniKey; k++) {
+		Common::String value;
+		if (!ini.getKey(k->iniKey, kSection, value))
+			continue;
+		int hash = value.findFirstOf('#');
+		if (hash >= 0)
+			value = Common::String(value.c_str(), hash);
+		value.trim();
+		if (!strcmp(k->type, "bool")) {
+			bool b = false;
+			if (!parseBool(value, b)) {
+				warning("templar.ini: %s=%s is not true/false", k->iniKey, value.c_str());
+				continue;
+			}
+			ConfMan.setBool(k->confKey, b);
+		} else {
+			ConfMan.set(k->confKey, value);
+		}
+	}
+}
+
+void saveSettings(const Common::String &dataDir) {
+	Common::String path = iniPath(dataDir);
+	Common::INIFile ini;
+	ini.allowNonEnglishCharacters();
+	ini.suppressValuelessLineWarning();
+	loadIni(ini, path);
+	for (const SettingKey *k = kSettings; k->iniKey; k++) {
+		Common::String value = ConfMan.get(k->confKey);
+		if (!strcmp(k->type, "bool"))
+			value = ConfMan.getBool(k->confKey) ? "true" : "false";
+		ini.setKey(k->iniKey, kSection, value);
+	}
+	ini.saveToFile(Common::Path(path, Common::Path::kNativeSeparator));
+}
+
+} // End of namespace Templar

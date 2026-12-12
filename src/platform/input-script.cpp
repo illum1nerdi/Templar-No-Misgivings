@@ -1,0 +1,304 @@
+/* Templar: No Misgivings
+ *
+ * Input scripts: record and replay input for automated testing.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#define FORBIDDEN_SYMBOL_ALLOW_ALL
+
+#include "platform/input-script.h"
+#include "platform/sdl3-keys.h"
+#include "platform/sdl3-system.h"
+
+#include "common/file.h"
+#include "common/fs.h"
+#include "common/stream.h"
+#include "common/textconsole.h"
+#include "common/tokenizer.h"
+
+namespace Templar {
+
+InputScript::InputScript(OSystem_SDL3 &system)
+	: _system(system), _next(0), _recording(nullptr), _lastRecordedFrame(0), _mouseX(0), _mouseY(0) {}
+
+InputScript::~InputScript() {
+	if (_recording) {
+		_recording->writeString("+1 quit\n");
+		_recording->finalize();
+		delete _recording;
+	}
+}
+
+static bool parseButton(const Common::String &s, bool down, Common::EventType &type) {
+	if (s == "left")
+		type = down ? Common::EVENT_LBUTTONDOWN : Common::EVENT_LBUTTONUP;
+	else if (s == "right")
+		type = down ? Common::EVENT_RBUTTONDOWN : Common::EVENT_RBUTTONUP;
+	else if (s == "middle")
+		type = down ? Common::EVENT_MBUTTONDOWN : Common::EVENT_MBUTTONUP;
+	else
+		return false;
+	return true;
+}
+
+bool InputScript::load(const Common::Path &path) {
+	Common::FSNode node(path);
+	Common::SeekableReadStream *in = node.createReadStream();
+	if (!in)
+		return false;
+	_baseDir = node.getParent().getPath();
+
+	uint32 lastFrame = 0;
+	int lineNo = 0;
+	bool ok = true;
+	while (!in->eos() && !in->err()) {
+		Common::String line = in->readLine();
+		lineNo++;
+		if (!parseLine(line, lineNo, lastFrame))
+			ok = false;
+	}
+	delete in;
+	debug(1, "Input script: %u commands from %s", _commands.size(), path.toString(Common::Path::kNativeSeparator).c_str());
+	return ok;
+}
+
+bool InputScript::parseLine(const Common::String &lineIn, int lineNo, uint32 &lastFrame) {
+	Common::String line = lineIn;
+	int hash = line.findFirstOf('#');
+	if (hash >= 0)
+		line = Common::String(line.c_str(), hash);
+	line.trim();
+	if (line.empty())
+		return true;
+
+	Common::StringTokenizer tok(line, " \t");
+	Common::Array<Common::String> w;
+	while (!tok.empty())
+		w.push_back(tok.nextToken());
+	if (w.size() < 2) {
+		warning("Input script line %d: expected '<when> <command>'", lineNo);
+		return false;
+	}
+
+	Command c;
+	c.line = lineNo;
+	c.kind = kEvent;
+	const Common::String &when = w[0];
+	if (when[0] == 'f') {
+		c.byTime = false;
+		c.when = (uint32)atol(when.c_str() + 1);
+		lastFrame = c.when;
+	} else if (when[0] == 't') {
+		c.byTime = true;
+		c.when = (uint32)atol(when.c_str() + 1);
+	} else if (when[0] == '+') {
+		c.byTime = false;
+		c.when = lastFrame + (uint32)atol(when.c_str() + 1);
+		lastFrame = c.when;
+	} else {
+		warning("Input script line %d: bad time '%s'", lineNo, when.c_str());
+		return false;
+	}
+
+	const Common::String &cmd = w[1];
+	if (cmd == "quit") {
+		c.kind = kQuit;
+		_commands.push_back(c);
+		return true;
+	}
+	if (cmd == "screenshot" && w.size() >= 3) {
+		c.kind = kScreenshot;
+		c.arg = w[2];
+		_commands.push_back(c);
+		return true;
+	}
+	if (cmd == "log") {
+		c.kind = kLog;
+		for (uint i = 2; i < w.size(); i++)
+			c.arg += (i > 2 ? " " : "") + w[i];
+		_commands.push_back(c);
+		return true;
+	}
+	if (cmd == "key" && w.size() >= 4) {
+		Common::KeyCode key = keyFromName(w[3]);
+		if (key == Common::KEYCODE_INVALID) {
+			warning("Input script line %d: unknown key '%s'", lineNo, w[3].c_str());
+			return false;
+		}
+		byte flags = 0;
+		for (uint i = 4; i < w.size(); i++) {
+			if (w[i] == "shift") flags |= Common::KBD_SHIFT;
+			else if (w[i] == "ctrl") flags |= Common::KBD_CTRL;
+			else if (w[i] == "alt") flags |= Common::KBD_ALT;
+		}
+		c.event.kbd = Common::KeyState(key, keyToAscii(key, flags), flags);
+		if (w[2] == "down" || w[2] == "press") {
+			c.event.type = Common::EVENT_KEYDOWN;
+			_commands.push_back(c);
+		}
+		if (w[2] == "up" || w[2] == "press") {
+			c.event.type = Common::EVENT_KEYUP;
+			if (w[2] == "press")
+				c.when += c.byTime ? 50 : 2;
+			_commands.push_back(c);
+		}
+		if (w[2] != "down" && w[2] != "up" && w[2] != "press") {
+			warning("Input script line %d: expected key down|up|press", lineNo);
+			return false;
+		}
+		if (!c.byTime)
+			lastFrame = c.when;
+		return true;
+	}
+	if (cmd == "mouse" && w.size() >= 3) {
+		if (w[2] == "move" && w.size() >= 5) {
+			_mouseX = atoi(w[3].c_str());
+			_mouseY = atoi(w[4].c_str());
+			c.event.type = Common::EVENT_MOUSEMOVE;
+			c.event.mouse = Common::Point(_mouseX, _mouseY);
+			_commands.push_back(c);
+			return true;
+		}
+		if (w.size() >= 4 && (w[2] == "down" || w[2] == "up" || w[2] == "click")) {
+			if (w.size() >= 6) {
+				_mouseX = atoi(w[4].c_str());
+				_mouseY = atoi(w[5].c_str());
+				Command m = c;
+				m.event.type = Common::EVENT_MOUSEMOVE;
+				m.event.mouse = Common::Point(_mouseX, _mouseY);
+				_commands.push_back(m);
+			}
+			c.event.mouse = Common::Point(_mouseX, _mouseY);
+			if (w[2] == "down" || w[2] == "click") {
+				if (!parseButton(w[3], true, c.event.type)) {
+					warning("Input script line %d: unknown button '%s'", lineNo, w[3].c_str());
+					return false;
+				}
+				_commands.push_back(c);
+			}
+			if (w[2] == "up" || w[2] == "click") {
+				parseButton(w[3], false, c.event.type);
+				if (w[2] == "click")
+					c.when += c.byTime ? 50 : 2;
+				_commands.push_back(c);
+			}
+			if (!c.byTime)
+				lastFrame = c.when;
+			return true;
+		}
+	}
+	if (cmd == "wheel" && w.size() >= 3) {
+		c.event.type = w[2] == "up" ? Common::EVENT_WHEELUP : Common::EVENT_WHEELDOWN;
+		c.event.mouse = Common::Point(_mouseX, _mouseY);
+		_commands.push_back(c);
+		return true;
+	}
+
+	warning("Input script line %d: can't parse '%s'", lineNo, line.c_str());
+	return false;
+}
+
+bool InputScript::due(const Command &c, uint32 frame, uint32 millis) const {
+	return c.byTime ? millis >= c.when : frame >= c.when;
+}
+
+void InputScript::onFrame(uint32 frame, uint32 millis) {
+	while (_next < _commands.size() && due(_commands[_next], frame, millis)) {
+		const Command &c = _commands[_next];
+		if (c.kind == kScreenshot) {
+			Common::Path p(c.arg, '/');
+			if (!_system.getOptions().screenshotDir.empty())
+				p = Common::Path(_system.getOptions().screenshotDir, Common::Path::kNativeSeparator).join(c.arg);
+			else if (!_baseDir.empty() && !Common::FSNode(p).getParent().exists())
+				p = _baseDir.join(c.arg);
+			if (_system.writeScreenshot(p))
+				debug("Script: screenshot %s at frame %u", p.toString(Common::Path::kNativeSeparator).c_str(), frame);
+			else
+				warning("Script: could not write screenshot %s", p.toString(Common::Path::kNativeSeparator).c_str());
+			_next++;
+		} else if (c.kind == kLog) {
+			debug("Script: %s (frame %u, %u ms)", c.arg.c_str(), frame, millis);
+			_next++;
+		} else {
+			break; // input and quit are delivered through pump()
+		}
+	}
+}
+
+void InputScript::pump(uint32 frame, uint32 millis, Common::Queue<Common::Event> &out) {
+	while (_next < _commands.size() && due(_commands[_next], frame, millis)) {
+		const Command &c = _commands[_next];
+		if (c.kind == kEvent) {
+			out.push(c.event);
+		} else if (c.kind == kQuit) {
+			debug("Script: quit at frame %u", frame);
+			Common::Event ev;
+			ev.type = Common::EVENT_QUIT;
+			out.push(ev);
+		} else {
+			break; // screenshots wait for the next presented frame
+		}
+		_next++;
+	}
+}
+
+bool InputScript::startRecording(const Common::Path &path) {
+	Common::DumpFile *f = new Common::DumpFile();
+	if (!f->open(path, true)) {
+		delete f;
+		return false;
+	}
+	_recording = f;
+	_recording->writeString("# Templar input recording. Replay with --play-input=<this file>\n");
+	return true;
+}
+
+void InputScript::record(uint32 frame, const Common::Event &event) {
+	if (!_recording)
+		return;
+
+	Common::String cmd;
+	switch (event.type) {
+	case Common::EVENT_KEYDOWN:
+	case Common::EVENT_KEYUP:
+		if (event.kbdRepeat)
+			return;
+		cmd = Common::String::format("key %s %s", event.type == Common::EVENT_KEYDOWN ? "down" : "up",
+		                             keyName(event.kbd.keycode).c_str());
+		if (event.kbd.flags & Common::KBD_SHIFT) cmd += " shift";
+		if (event.kbd.flags & Common::KBD_CTRL) cmd += " ctrl";
+		if (event.kbd.flags & Common::KBD_ALT) cmd += " alt";
+		break;
+	case Common::EVENT_MOUSEMOVE:
+		cmd = Common::String::format("mouse move %d %d", event.mouse.x, event.mouse.y);
+		break;
+	case Common::EVENT_LBUTTONDOWN: cmd = "mouse down left"; break;
+	case Common::EVENT_LBUTTONUP:   cmd = "mouse up left"; break;
+	case Common::EVENT_RBUTTONDOWN: cmd = "mouse down right"; break;
+	case Common::EVENT_RBUTTONUP:   cmd = "mouse up right"; break;
+	case Common::EVENT_MBUTTONDOWN: cmd = "mouse down middle"; break;
+	case Common::EVENT_MBUTTONUP:   cmd = "mouse up middle"; break;
+	case Common::EVENT_WHEELUP:     cmd = "wheel up"; break;
+	case Common::EVENT_WHEELDOWN:   cmd = "wheel down"; break;
+	default:
+		return;
+	}
+	if (event.type >= Common::EVENT_LBUTTONDOWN && event.type <= Common::EVENT_MBUTTONUP)
+		cmd += Common::String::format(" %d %d", event.mouse.x, event.mouse.y);
+	_recording->writeString(Common::String::format("f%u %s\n", frame, cmd.c_str()));
+	_lastRecordedFrame = frame;
+}
+
+} // End of namespace Templar

@@ -1,0 +1,97 @@
+/* Templar: No Misgivings
+ *
+ * Input scripts: recorded keyboard/mouse input that can be replayed for
+ * automated testing, plus test actions (screenshots, quitting).
+ *
+ * Format: one command per line, '#' starts a comment. Each command starts
+ * with when it happens:
+ *   f<N>   at presented frame N
+ *   t<N>   once the game clock reaches N milliseconds
+ *   +<N>   N frames after the previous command
+ * followed by one of:
+ *   key down|up|press <name> [shift] [ctrl] [alt]
+ *   mouse move <x> <y>
+ *   mouse down|up|click left|right|middle [<x> <y>]
+ *   wheel up|down
+ *   screenshot <file.png>
+ *   log <text>
+ *   quit
+ * Example:
+ *   f60   key press escape
+ *   +30   mouse click left 320 240
+ *   +120  screenshot menu.png
+ *   +1    quit
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TEMPLAR_PLATFORM_INPUT_SCRIPT_H
+#define TEMPLAR_PLATFORM_INPUT_SCRIPT_H
+
+#include "common/array.h"
+#include "common/events.h"
+#include "common/path.h"
+#include "common/queue.h"
+#include "common/str.h"
+
+namespace Common {
+class WriteStream;
+}
+
+namespace Templar {
+
+class OSystem_SDL3;
+
+class InputScript {
+public:
+	explicit InputScript(OSystem_SDL3 &system);
+	~InputScript();
+
+	bool load(const Common::Path &path);
+	bool startRecording(const Common::Path &path);
+	bool isPlaying() const { return _next < _commands.size(); }
+
+	/** Called once per presented frame (screenshots are taken here). */
+	void onFrame(uint32 frame, uint32 millis);
+	/** Queue the input events that are due. */
+	void pump(uint32 frame, uint32 millis, Common::Queue<Common::Event> &out);
+	/** Append a live event to the recording, if recording. */
+	void record(uint32 frame, const Common::Event &event);
+
+private:
+	enum Kind { kEvent, kScreenshot, kLog, kQuit };
+	struct Command {
+		bool byTime;
+		uint32 when;
+		Kind kind;
+		Common::Event event;
+		Common::String arg;
+		int line;
+	};
+
+	bool parseLine(const Common::String &line, int lineNo, uint32 &lastFrame);
+	bool due(const Command &c, uint32 frame, uint32 millis) const;
+
+	OSystem_SDL3 &_system;
+	Common::Array<Command> _commands;
+	uint _next;
+	Common::WriteStream *_recording;
+	uint32 _lastRecordedFrame;
+	Common::Path _baseDir;
+	int _mouseX, _mouseY;
+};
+
+} // End of namespace Templar
+
+#endif
