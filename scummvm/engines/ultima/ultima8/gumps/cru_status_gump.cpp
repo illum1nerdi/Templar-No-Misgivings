@@ -102,6 +102,13 @@ void CruStatusGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scale
 		// children deliberately aren't saved, recreate them if needed.
 		createStatusItems();
 	}
+#ifdef TEMPLAR
+	// Templar: the screen size follows the window and zoom, and saves keep
+	// the position from whatever size they were made at, so stay anchored
+	// to the bottom left.
+	if (_parent && _parent->getDims().height() > 0)
+		setRelativePosition(BOTTOM_LEFT, PX_FROM_LEFT, -PX_FROM_BOTTOM);
+#endif
 	Gump::PaintThis(surf, lerp_factor, scaled);
 
 	// All the painting logic is in the children.

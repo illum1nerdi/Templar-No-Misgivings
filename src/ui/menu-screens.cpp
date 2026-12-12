@@ -22,6 +22,7 @@
 #include "game/templar-stats.h"
 #include "ui/menu-gump.h"
 #include "ui/templar-ui.h"
+#include "platform/zoom.h"
 
 #include "common/config-manager.h"
 #include "common/system.h"
@@ -603,14 +604,14 @@ private:
 struct Resolution { int w, h; };
 static const Resolution kResolutions[] = {
 	{ 640, 480 }, { 800, 600 }, { 1024, 768 }, { 1280, 720 }, { 1280, 800 },
-	{ 1366, 768 }, { 1600, 900 }, { 1920, 1080 }, { 1920, 1200 }, { 2560, 1440 }
+	{ 1366, 768 }, { 1600, 900 }, { 1920, 1080 }, { 1920, 1200 }, { 2560, 1440 }, { 3840, 2160 }
 };
 
 class OptionsScreen : public MenuScreen {
 public:
 	enum {
 		kTabBase = 900,
-		kFullscreen = 1, kResolution, kFiltering, kFrameSkip,
+		kFullscreen = 1, kResolution, kFiltering, kFrameSkip, kZoom,
 		kMusic = 10, kSfx, kSpeech, kMute,
 		kCamera = 20, kFrameLimit, kCheats,
 		kPrompts = 25,
@@ -639,9 +640,13 @@ public:
 		case 0: {
 			row(kFullscreen, Widget::kToggle, "FULL SCREEN", "Play in a window or full screen. Alt+Enter also switches.").value =
 				g_system->getFeatureState(OSystem::kFeatureFullscreenMode);
-			Widget &res = row(kResolution, Widget::kChoice, "RESOLUTION",
-				"The size the game is drawn at. 640x480 is the original. Wider sizes show more of the map.");
-			const int cw = confInt("width", 640), ch = confInt("height", 480);
+			int ow, oh;
+			displayOutputSize(ow, oh);
+			const bool full = g_system->getFeatureState(OSystem::kFeatureFullscreenMode);
+			Widget &res = row(kResolution, Widget::kChoice, "WINDOW SIZE",
+				full ? "The window's size when not full screen. Full screen always uses the whole display."
+				     : "The window's size. Zoom sets how big the game is drawn in it; the rest shows more of the map.");
+			const int cw = full ? confInt("width", 640) : ow, ch = full ? confInt("height", 480) : oh;
 			res.value = -1;
 			for (uint i = 0; i < ARRAYSIZE(kResolutions); i++) {
 				res.choices.push_back(Common::String::format("%d x %d", kResolutions[i].w, kResolutions[i].h));
@@ -652,6 +657,12 @@ public:
 				res.choices.push_back(Common::String::format("%d x %d", cw, ch));
 				res.value = res.choices.size() - 1;
 			}
+			Widget &z = row(kZoom, Widget::kChoice, "ZOOM", "");
+			for (int i = kZoomMinHalves - 1; i <= kZoomMaxHalves; i++)
+				z.choices.push_back(zoomLabel(i < kZoomMinHalves ? kZoomAuto : i));
+			const int setting = displayZoomSetting();
+			z.value = setting == kZoomAuto ? 0 : setting - kZoomMinHalves + 1;
+			z.desc = zoomHelp(ow, oh);
 			row(kFiltering, Widget::kToggle, "SMOOTH SCALING", "Smooth the picture when it is scaled up. Off keeps the pixels sharp.").value =
 				g_system->getFeatureState(OSystem::kFeatureFilteringMode);
 			row(kFrameSkip, Widget::kToggle, "FRAME SKIPPING", "Skip animation frames when the computer can't keep up.").value = confBool("frameSkip", false);
@@ -781,9 +792,18 @@ public:
 				ConfMan.removeKey("height", Common::ConfigManager::kTransientDomain);
 				ConfMan.setInt("width", r.w);
 				ConfMan.setInt("height", r.h);
-				engine->changeVideoMode(r.w, r.h);
+				displaySetWindowSize(r.w, r.h); // the engine resizes on EVENT_SCREEN_CHANGED
 			}
 			break;
+		case kZoom: {
+			const int halves = w.value <= 0 ? (int)kZoomAuto : w.value + kZoomMinHalves - 1;
+			ConfMan.set("zoom", formatZoom(halves));
+			displaySetZoomSetting(halves); // the engine resizes on EVENT_SCREEN_CHANGED
+			int ow, oh;
+			displayOutputSize(ow, oh);
+			w.desc = zoomHelp(ow, oh);
+			break;
+		}
 		case kFiltering:
 			g_system->setFeatureState(OSystem::kFeatureFilteringMode, w.value != 0);
 			ConfMan.setBool("filtering", w.value != 0);
@@ -823,6 +843,18 @@ public:
 	}
 
 private:
+	static Common::String zoomHelp(int ow, int oh) {
+		int gw, gh;
+		displayGameViewSize(gw, gh);
+		const int halves = displayZoomHalves();
+		Common::String s = "How big the game is drawn. 1X is the original pixel size. AUTO picks the size it had on a CRT, from your display's DPI.";
+		s += Common::String::format(" Now %s: %d x %d of the game on a %d x %d screen.", zoomLabel(halves).c_str(), gw, gh, ow, oh);
+		const int setting = displayZoomSetting();
+		if (setting != kZoomAuto && setting != halves)
+			s += " (Bigger zooms need a bigger screen.)";
+		return s;
+	}
+
 	Widget &row(int id, Widget::Kind kind, const char *label, const char *desc) {
 		Widget &w = add(id, kind, Common::Rect(_rowX, _rowY, _rowX + _rowW, _rowY + 22), label, desc);
 		_rowY += 26;

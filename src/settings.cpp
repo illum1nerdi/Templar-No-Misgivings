@@ -114,6 +114,9 @@ static const SettingKey kSettings[] = {
 	{ "camera_with_silencer", "camera_on_player", "bool", "The camera follows the Silencer instead of snapping between areas." },
 	{ "cheats", "cheat", "bool", "Allow cheats (debug console commands and the cheat menu)." },
 	{ "filtering", "filtering", "bool", "Smooth the picture when it is scaled up (off keeps sharp pixels)." },
+	{ "zoom", "zoom", "text", "How big the game is drawn: auto, or 1 to 4 in steps of 0.5 (1 = the original pixel size).\n"
+	                            "# auto picks the size closest to (or a little under) how big the game looked on a CRT,\n"
+	                            "# from the display's DPI. The rest of the screen shows more of the map." },
 	{ "music_volume", "music_volume", "int", "Music volume, 0-256." },
 	{ "sfx_volume", "sfx_volume", "int", "Sound effects volume, 0-256." },
 	{ "speech_volume", "speech_volume", "int", "Speech volume, 0-256." },

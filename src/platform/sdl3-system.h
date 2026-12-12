@@ -32,6 +32,7 @@ struct SDL_Window;
 struct SDL_Renderer;
 struct SDL_Texture;
 struct SDL_AudioStream;
+struct SDL_FRect;
 union SDL_Event;
 
 namespace Audio {
@@ -129,6 +130,17 @@ public:
 	bool writeScreenshot(const Common::Path &path);
 	const LaunchOptions &getOptions() const { return _options; }
 
+	// Zoom (see platform/zoom.h): the engine draws at the output size divided
+	// by the zoom, and present() scales it back up with square pixels.
+	void setZoomSetting(int halves);
+	int getZoomSetting() const { return _zoomSetting; }
+	int getZoomHalves() const { return _zoomHalves; }
+	void getGameViewSize(int &w, int &h) const { w = _wantW; h = _wantH; }
+	void getOutputSize(int &w, int &h) const { w = _outW; h = _outH; }
+	void setWindowResolution(int w, int h);
+	/** The display's scale (1.0 = 96 dpi), or --display-scale. */
+	float getDisplayScale() const;
+
 private:
 	void createWindow();
 	void openLogFile();
@@ -139,6 +151,12 @@ private:
 	bool translateEvent(const SDL_Event &ev, Common::Event &event);
 	void fillKeyEvent(const SDL_Event &ev, Common::Event &event);
 	void toWindowCoords(int gx, int gy, float &wx, float &wy) const;
+	void fromWindowCoords(float wx, float wy, int &gx, int &gy) const;
+	void initialWindowSize(int &w, int &h) const;
+	void updateLayout();
+	SDL_FRect gameRect() const;
+	void drawScene(float scale, float ox, float oy);
+	void scaleToOutput(const Graphics::Surface &src, Graphics::Surface &dst) const;
 
 	static unsigned int timerCallback(void *userdata, unsigned int timerID, unsigned int interval);
 	static void audioCallback(void *userdata, SDL_AudioStream *stream, int additional, int total);
@@ -164,6 +182,15 @@ private:
 	bool _screenDirty;
 	bool _fullscreen;
 	bool _filtering;
+
+	// Zoom
+	SDL_Texture *_prescaleTexture;  // the game at a whole-number scale, for sharp bilinear
+	int _prescaleW, _prescaleH;
+	int _zoomSetting;               // halves or kZoomAuto
+	int _zoomHalves;                // the step in use
+	int _outW, _outH;               // window or full screen size in pixels
+	int _wantW, _wantH;             // the game size that fits _out at _zoomHalves
+	bool _resizePending;
 
 	// Cursor
 	Graphics::Surface _cursorSrc;
