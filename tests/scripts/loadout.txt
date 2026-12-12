@@ -6,7 +6,7 @@ f300   pad press b
 f400   pad press b
 f1200  pad press a                    # Loose Cannon
 +600   pad press b                    # skip the briefing movie
-+1200  pad press back
++1200  pad press start
 +30    screenshot 01-loadout.png
 +5     pad press down
 +30    screenshot 02-equipment.png

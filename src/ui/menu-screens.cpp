@@ -863,7 +863,7 @@ public:
 				{ "BACK", Common::String::format("%s / ESC", n[1]) },
 				{ "CHANGE PAGE", Common::String::format("%s / Q E", n[3]) },
 				{ "DELETE SAVE", Common::String::format("%s / DEL", n[2]) },
-				{ "GAME MENU", Common::String::format("%s / ESC", n[4]) },
+				{ "GAME MENU", Common::String::format("%s / ESC", padInputName(padBinding(kPadMenu)).c_str()) },
 			};
 			for (uint i = 0; i < ARRAYSIZE(rows); i++) {
 				Widget &c = row(kInfo + i, Widget::kStatic, rows[i][0].c_str(), "");
