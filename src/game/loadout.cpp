@@ -29,6 +29,7 @@
 #include "ultima/ultima8/world/get_object.h"
 #include "ultima/ultima8/world/item_factory.h"
 #include "ultima/ultima8/world/weapon_info.h"
+#include "ultima/ultima8/world/fire_type.h"
 
 namespace Templar {
 
@@ -177,6 +178,24 @@ int weaponClips(const Item *weapon) {
 	MainActor *av = getMainActor();
 	Item *ammo = av ? av->getFirstItemWithShape(wi->_ammoShape, true) : nullptr;
 	return ammo ? ammo->getQuality() : 0;
+}
+
+bool weaponStats(uint16 shape, WeaponStats &out) {
+	const WeaponInfo *wi = weaponInfo(shape);
+	if (!wi || familyOf(shape) != ShapeInfo::SF_CRUWEAPON)
+		return false;
+	out = WeaponStats();
+	const FireType *ft = GameData::get_instance()->getFireType(wi->_damageType);
+	if (ft) {
+		out.minDamage = ft->getMinDamage();
+		out.maxDamage = ft->getMaxDamage();
+		out.shots = MAX<int>(1, ft->getNumShots());
+		out.range = ft->getRange();
+	}
+	out.clipSize = wi->_ammoType ? wi->_clipSize : 0;
+	out.energy = wi->_energyUse;
+	out.shotDelay = wi->_shotDelay;
+	return true;
 }
 
 Common::String itemName(uint16 shape) {

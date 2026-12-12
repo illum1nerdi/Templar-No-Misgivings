@@ -94,6 +94,17 @@ bool isStackable(uint16 shape);
 int weaponRounds(const Item *weapon);
 /** Clips carried for a weapon's ammo, or -1 for an energy weapon. */
 int weaponClips(const Item *weapon);
+/** A weapon's numbers from the game data. */
+struct WeaponStats {
+	int minDamage = 0, maxDamage = 0; // per hit, from its fire type
+	int shots = 1;      // projectiles per shot (the shotgun's spread)
+	int range = 0;      // fire type range: the radius of its blast (0: none)
+	int clipSize = 0;   // rounds per clip (0 for energy weapons)
+	int energy = 0;     // energy per shot (energy weapons)
+	int shotDelay = 0;  // the data's delay between shots (smaller is faster)
+};
+bool weaponStats(uint16 shape, WeaponStats &out);
+
 /** The name of a weapon or item from the weapon data ("AR-7", "MEDICAL KIT"). */
 Common::String itemName(uint16 shape);
 /** Its picture in the HUD: gump shape and frame. False if there is none. */
