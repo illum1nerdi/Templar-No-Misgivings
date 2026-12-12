@@ -1,0 +1,60 @@
+/* Templar: No Misgivings
+ *
+ * Entry points from the engine (behind #ifdef TEMPLAR) into Templar's own
+ * user interface code in src/ui/.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TEMPLAR_UI_TEMPLAR_UI_H
+#define TEMPLAR_UI_TEMPLAR_UI_H
+
+#include "common/events.h"
+#include "common/str.h"
+
+namespace Ultima {
+namespace Ultima8 {
+class Gump;
+}
+}
+
+namespace Templar {
+
+/** The game menu (replaces CruMenuGump). */
+void openMainMenu();
+/** The difficulty choice at the start of a new game (replaces DifficultyGump). */
+void openDifficultyMenu();
+/** The save or load screen on its own (the save/load hotkeys). */
+void openSaveLoadMenu(bool save);
+/** "Quit the game?" over the paused game (replaces QuitGump). */
+void verifyQuit();
+/**
+ * Controller and mouse wheel events the engine doesn't handle itself.
+ * Returns true if the event was used.
+ */
+bool handleEngineEvent(const Common::Event &event, Ultima::Ultima8::Gump *modal);
+/**
+ * Set by the platform layer: whether the last input came from a controller.
+ * Menus opened by a game action (Start) show controller prompts from the start.
+ */
+extern bool g_lastInputWasPad;
+/** Set by the launcher: writes templar.ini (called when the options close). */
+extern void (*g_saveSettingsHook)();
+
+/** --dump-gumps: write every gump shape and font sample to PNGs in dir. */
+void dumpGumpShapes(const Common::String &dir);
+
+} // End of namespace Templar
+
+#endif

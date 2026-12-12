@@ -44,7 +44,11 @@ static const KeybindingRecord COMMON_KEYS[] = {
 	{ ACTION_SAVE, "SAVE", _s("Save game"), "F5", nullptr },
 	{ ACTION_LOAD, "LOAD", _s("Load game"), "F7", nullptr },
 	{ ACTION_COMBAT, "COMBAT", _s("Draw weapon / Combat"), "c", "JOY_X" },
+#ifdef TEMPLAR
+	{ ACTION_MENU, "MENU", _s("Game menu"), "ESCAPE", "JOY_START" },
+#else
 	{ ACTION_MENU, "MENU", _s("Game menu"), "ESCAPE", "JOY_Y" },
+#endif
 	{ ACTION_TURN_LEFT, "TURN_LEFT", _s("Turn left"), "LEFT", "KP4" },
 	{ ACTION_TURN_RIGHT, "TURN_RIGHT", _s("Turn right"), "RIGHT", "KP6" },
 	{ ACTION_MOVE_FORWARD, "MOVE_FORWARD", _s("Move forward"), "UP", "KP8" },

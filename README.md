@@ -55,15 +55,26 @@ Options for testing and debugging (`templar --help` lists them all):
 | `--mute` | no sound |
 | `--headless` | no window and no sound (implies `--mute`) |
 | `--windowed`, `--fullscreen`, `--scale=N` | window mode for this run |
+| `--resolution=WxH` | game resolution for this run (the options menu sets it for good) |
 | `--virtual-time` | the clock moves one frame at a time, as fast as the PC allows: runs are repeatable |
-| `--play-input=<script>` | replay recorded keyboard and mouse input |
+| `--play-input=<script>` | replay recorded keyboard, mouse and controller input |
 | `--record-input=<script>` | record your input to a script |
 | `--screenshot-dir=<dir>` | where screenshots from scripts go |
 | `--exit-after-frames=N`, `--exit-after-ms=N` | quit on their own |
 | `--load-slot=N` | load a save on start |
 | `-d N`, `--debug-flags=a,b` | engine debug output |
+| `--dump-gumps=<dir>` | write every menu shape and font in the game data as PNGs (for building new art; keep the output out of the repo) |
 
 Several copies can run at once, each with its own `--data` folder.
+
+## Menus and controllers
+
+The menus (difficulty, game menu, save/load, options, dialogs) are Templar's own, in `src/ui/`,
+drawn from the game's own art and fonts and laid out for both 640x480 and widescreen. They work
+with a controller, keyboard or mouse: D-pad or left stick to move, A to choose, B to go back,
+LB/RB to change tabs, X to delete a save, Start to open or close the game menu. The button
+prompts at the bottom follow whatever you last used. At higher resolutions the menus are drawn
+at the largest whole-number scale that fits (2x at 1080p) with square pixels, never stretched.
 
 ## Testing
 

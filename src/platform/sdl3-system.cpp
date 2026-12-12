@@ -21,6 +21,7 @@
 #include "platform/sdl3-system.h"
 #include "platform/input-script.h"
 #include "platform/sdl3-keys.h"
+#include "ui/templar-ui.h"
 
 #include "audio/mixer_intern.h"
 #include "backends/events/default/default-events.h"
@@ -133,7 +134,10 @@ void OSystem_SDL3::initBackend() {
 		SDL_SetHint(SDL_HINT_AUDIO_DRIVER, "dummy");
 
 	SDL_SetAppMetadata("Templar: No Misgivings", TEMPLAR_VERSION, "io.github.illum1nerdi.templar");
-	if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS | (_options.mute ? 0 : SDL_INIT_AUDIO)))
+	// Real controllers are left out of headless runs, so scripted tests only
+	// see the controller input their script sends.
+	if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS | (_options.mute ? 0 : SDL_INIT_AUDIO) |
+	              (_options.headless ? 0 : SDL_INIT_GAMEPAD)))
 		error("Could not initialize SDL: %s", SDL_GetError());
 
 	_startTicks = SDL_GetTicks();
@@ -583,7 +587,41 @@ Common::HardwareInputSet *OSystem_SDL3::getHardwareInputSet() {
 	Common::CompositeHardwareInputSet *set = new Common::CompositeHardwareInputSet();
 	set->addHardwareInputSet(new Common::MouseHardwareInputSet(Common::defaultMouseButtons));
 	set->addHardwareInputSet(new Common::KeyboardHardwareInputSet(Common::defaultKeys, Common::defaultModifiers));
+	set->addHardwareInputSet(new Common::JoystickHardwareInputSet(Common::defaultJoystickButtons, Common::defaultJoystickAxes));
 	return set;
+}
+
+static int sdlPadButtonToCommon(int b) {
+	switch (b) {
+	case SDL_GAMEPAD_BUTTON_SOUTH: return Common::JOYSTICK_BUTTON_A;
+	case SDL_GAMEPAD_BUTTON_EAST: return Common::JOYSTICK_BUTTON_B;
+	case SDL_GAMEPAD_BUTTON_WEST: return Common::JOYSTICK_BUTTON_X;
+	case SDL_GAMEPAD_BUTTON_NORTH: return Common::JOYSTICK_BUTTON_Y;
+	case SDL_GAMEPAD_BUTTON_BACK: return Common::JOYSTICK_BUTTON_BACK;
+	case SDL_GAMEPAD_BUTTON_GUIDE: return Common::JOYSTICK_BUTTON_GUIDE;
+	case SDL_GAMEPAD_BUTTON_START: return Common::JOYSTICK_BUTTON_START;
+	case SDL_GAMEPAD_BUTTON_LEFT_STICK: return Common::JOYSTICK_BUTTON_LEFT_STICK;
+	case SDL_GAMEPAD_BUTTON_RIGHT_STICK: return Common::JOYSTICK_BUTTON_RIGHT_STICK;
+	case SDL_GAMEPAD_BUTTON_LEFT_SHOULDER: return Common::JOYSTICK_BUTTON_LEFT_SHOULDER;
+	case SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER: return Common::JOYSTICK_BUTTON_RIGHT_SHOULDER;
+	case SDL_GAMEPAD_BUTTON_DPAD_UP: return Common::JOYSTICK_BUTTON_DPAD_UP;
+	case SDL_GAMEPAD_BUTTON_DPAD_DOWN: return Common::JOYSTICK_BUTTON_DPAD_DOWN;
+	case SDL_GAMEPAD_BUTTON_DPAD_LEFT: return Common::JOYSTICK_BUTTON_DPAD_LEFT;
+	case SDL_GAMEPAD_BUTTON_DPAD_RIGHT: return Common::JOYSTICK_BUTTON_DPAD_RIGHT;
+	default: return Common::JOYSTICK_BUTTON_INVALID;
+	}
+}
+
+static int sdlPadAxisToCommon(int a) {
+	switch (a) {
+	case SDL_GAMEPAD_AXIS_LEFTX: return Common::JOYSTICK_AXIS_LEFT_STICK_X;
+	case SDL_GAMEPAD_AXIS_LEFTY: return Common::JOYSTICK_AXIS_LEFT_STICK_Y;
+	case SDL_GAMEPAD_AXIS_RIGHTX: return Common::JOYSTICK_AXIS_RIGHT_STICK_X;
+	case SDL_GAMEPAD_AXIS_RIGHTY: return Common::JOYSTICK_AXIS_RIGHT_STICK_Y;
+	case SDL_GAMEPAD_AXIS_LEFT_TRIGGER: return Common::JOYSTICK_AXIS_LEFT_TRIGGER;
+	case SDL_GAMEPAD_AXIS_RIGHT_TRIGGER: return Common::JOYSTICK_AXIS_RIGHT_TRIGGER;
+	default: return -1;
+	}
 }
 
 void OSystem_SDL3::fillKeyEvent(const SDL_Event &ev, Common::Event &event) {
@@ -650,6 +688,38 @@ bool OSystem_SDL3::translateEvent(const SDL_Event &evIn, Common::Event &event) {
 		event.mouse = Common::Point(_mouseX, _mouseY);
 		return true;
 
+	case SDL_EVENT_GAMEPAD_ADDED:
+		if (SDL_Gamepad *pad = SDL_OpenGamepad(ev.gdevice.which))
+			debug("Controller connected: %s", SDL_GetGamepadName(pad));
+		return false;
+
+	case SDL_EVENT_GAMEPAD_REMOVED:
+		if (SDL_Gamepad *pad = SDL_GetGamepadFromID(ev.gdevice.which)) {
+			debug("Controller disconnected: %s", SDL_GetGamepadName(pad));
+			SDL_CloseGamepad(pad);
+		}
+		return false;
+
+	case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
+	case SDL_EVENT_GAMEPAD_BUTTON_UP: {
+		int b = sdlPadButtonToCommon(ev.gbutton.button);
+		if (b == Common::JOYSTICK_BUTTON_INVALID)
+			return false;
+		event.type = ev.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN ? Common::EVENT_JOYBUTTON_DOWN : Common::EVENT_JOYBUTTON_UP;
+		event.joystick.button = (byte)b;
+		return true;
+	}
+
+	case SDL_EVENT_GAMEPAD_AXIS_MOTION: {
+		int a = sdlPadAxisToCommon(ev.gaxis.axis);
+		if (a < 0)
+			return false;
+		event.type = Common::EVENT_JOYAXIS_MOTION;
+		event.joystick.axis = (byte)a;
+		event.joystick.position = CLIP<int>(ev.gaxis.value, -Common::JOYAXIS_MAX, Common::JOYAXIS_MAX);
+		return true;
+	}
+
 	case SDL_EVENT_WINDOW_FOCUS_LOST:
 		event.type = Common::EVENT_FOCUS_LOST;
 		return true;
@@ -668,6 +738,25 @@ bool OSystem_SDL3::translateEvent(const SDL_Event &evIn, Common::Event &event) {
 	}
 }
 
+static void noteInputDevice(const Common::Event &event) {
+	switch (event.type) {
+	case Common::EVENT_JOYBUTTON_DOWN:
+		g_lastInputWasPad = true;
+		break;
+	case Common::EVENT_JOYAXIS_MOTION:
+		if (ABS<int>(event.joystick.position) > Common::JOYAXIS_MAX / 2)
+			g_lastInputWasPad = true;
+		break;
+	case Common::EVENT_KEYDOWN:
+	case Common::EVENT_LBUTTONDOWN:
+	case Common::EVENT_RBUTTONDOWN:
+		g_lastInputWasPad = false;
+		break;
+	default:
+		break;
+	}
+}
+
 bool OSystem_SDL3::pollEvent(Common::Event &event) {
 	((DefaultTimerManager *)_timerManager)->checkTimers();
 
@@ -676,6 +765,7 @@ bool OSystem_SDL3::pollEvent(Common::Event &event) {
 
 	if (!_pendingEvents.empty()) {
 		event = _pendingEvents.pop();
+		noteInputDevice(event);
 		if (event.type == Common::EVENT_MOUSEMOVE || (event.type >= Common::EVENT_LBUTTONDOWN && event.type <= Common::EVENT_MBUTTONUP)) {
 			_mouseX = event.mouse.x;
 			_mouseY = event.mouse.y;
@@ -691,6 +781,7 @@ bool OSystem_SDL3::pollEvent(Common::Event &event) {
 				continue;
 			if (_script)
 				_script->record(_frameCount, event);
+			noteInputDevice(event);
 			return true;
 		}
 	}

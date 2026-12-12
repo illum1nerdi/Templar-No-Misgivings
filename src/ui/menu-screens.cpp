@@ -1,0 +1,1078 @@
+/* Templar: No Misgivings
+ *
+ * The menu screens: main menu, difficulty, save/load, options, confirmation
+ * dialogs and notices, plus the entry points the engine calls.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#define FORBIDDEN_SYMBOL_ALLOW_ALL
+
+#include "ui/menu-gump.h"
+#include "ui/templar-ui.h"
+
+#include "common/config-manager.h"
+#include "common/system.h"
+#include "engines/metaengine.h"
+#include "engines/savestate.h"
+#include "graphics/surface.h"
+
+#include "ultima/ultima8/games/cru_game.h"
+#include "ultima/ultima8/games/game.h"
+#include "ultima/ultima8/games/game_data.h"
+#include "ultima/ultima8/gfx/gump_shape_archive.h"
+#include "ultima/ultima8/gfx/palette_manager.h"
+#include "ultima/ultima8/gfx/render_surface.h"
+#include "ultima/ultima8/gfx/shape.h"
+#include "ultima/ultima8/gumps/desktop_gump.h"
+#include "ultima/ultima8/ultima8.h"
+#include "ultima/ultima8/world/actors/main_actor.h"
+#include "ultima/ultima8/world/current_map.h"
+#include "ultima/ultima8/world/get_object.h"
+#include "ultima/ultima8/world/world.h"
+
+namespace Templar {
+
+void (*g_saveSettingsHook)() = nullptr;
+bool g_lastInputWasPad = false;
+
+namespace UI {
+
+using namespace Ultima::Ultima8;
+
+static const char *const kDifficultyNames[] = { "MAMA'S BOY", "WEEKEND WARRIOR", "LOOSE CANNON", "NO REMORSE" };
+
+static const char *difficultyName(int d) {
+	return d >= 1 && d <= 4 ? kDifficultyNames[d - 1] : "-";
+}
+
+static bool avatarAlive() {
+	MainActor *av = getMainActor();
+	return av && !av->hasActorFlags(Actor::ACT_DEAD);
+}
+
+static bool confBool(const char *key, bool def) {
+	return ConfMan.hasKey(key) ? ConfMan.getBool(key) : def;
+}
+
+static int confInt(const char *key, int def) {
+	return ConfMan.hasKey(key) ? ConfMan.getInt(key) : def;
+}
+
+static Common::String upper(Common::String s) {
+	s.toUppercase();
+	return s;
+}
+
+/** Draws a big title in the credits font, with a smaller line under it. */
+static void paintTitle(Painter &p, int x, int y, const Common::String &title, const Common::String &sub, Align align = kAlignLeft) {
+	p.text(kFontTitle, title, x, y, align);
+	if (!sub.empty())
+		p.text(kFontSmall, sub, x + (align == kAlignLeft ? 2 : 0), y + Painter::fontHeight(kFontTitle) + 2, align, kColGrey);
+}
+
+// ---------------------------------------------------------------------------
+// Dialogs: confirm and notice
+// ---------------------------------------------------------------------------
+
+enum DialogTag {
+	kTagQuit = 1,
+	kTagOverwrite,
+	kTagDelete,
+	kTagLoad,
+	kTagNewGame
+};
+
+class ConfirmScreen : public MenuScreen {
+public:
+	ConfirmScreen(int tag, const Common::String &title, const Common::String &message, bool defaultYes, bool standalone = false)
+		: _tag(tag), _title(title), _message(message), _defaultYes(defaultYes), _standalone(standalone) {}
+
+	bool isOverlay() const override { return !_standalone; }
+	Backdrop backdrop() const override { return kBackdropWorld; }
+
+	void layout(int w, int h) override {
+		const int pw = MIN(340, w - 40);
+		const int textH = 46;
+		const int ph = 30 + textH + 40;
+		_panel = Common::Rect((w - pw) / 2, (h - 20 - ph) / 2, (w + pw) / 2, (h - 20 + ph) / 2);
+		const int bw = 100, by = _panel.bottom - 34;
+		Widget &yes = add(1, Widget::kButton, Common::Rect(_panel.left + pw / 2 - bw - 10, by, _panel.left + pw / 2 - 10, by + 22), "YES");
+		Widget &no = add(0, Widget::kButton, Common::Rect(_panel.left + pw / 2 + 10, by, _panel.left + pw / 2 + bw + 10, by + 22), "NO");
+		(void)yes;
+		(void)no;
+		setFocusId(_defaultYes ? 1 : 0);
+	}
+
+	void paint(Painter &p) override {
+		p.panel(_panel, true);
+		p.panelHeader(Common::Rect(_panel.left + 4, _panel.top + 4, _panel.right - 4, _panel.top + 22), _title);
+		p.textWrapped(kFontTerminal, _message, _panel.left + 14, _panel.top + 32, _panel.width() - 28);
+		MenuScreen::paint(p);
+	}
+
+	void paintWidget(Painter &p, const Widget &w, bool focused) override {
+		if (focused)
+			p.focusBar(w.rect);
+		else
+			p.frame(w.rect, kColRedDark);
+		p.text(kFontItem, w.label, (w.rect.left + w.rect.right) / 2, w.rect.top + 6, kAlignCenter,
+		       focused ? kColGreenBright : kColGreen);
+	}
+
+	bool input(MenuInput in) override {
+		if (in == kInUp || in == kInDown)
+			return true;
+		if (in == kInAccept || in == kInStart) {
+			Widget *w = focused();
+			answer(w && w->id == 1);
+			return true;
+		}
+		if (in == kInBack) {
+			answer(false);
+			return true;
+		}
+		return MenuScreen::input(in);
+	}
+
+	void prompts(Common::Array<Prompt> &out) const override {
+		out.push_back({kInAccept, "CONFIRM"});
+		out.push_back({kInBack, "CANCEL"});
+	}
+
+private:
+	void answer(bool yes) {
+		_menu->playSound(yes ? 1 : 2);
+		if (_tag == kTagQuit && yes) {
+			Ultima8Engine::get_instance()->quitGame();
+			return;
+		}
+		// Must be the last thing done: the answer may load a game.
+		_menu->popWithResult(_tag, yes);
+	}
+
+	int _tag;
+	Common::String _title, _message;
+	bool _defaultYes, _standalone;
+	Common::Rect _panel;
+};
+
+class NoticeScreen : public MenuScreen {
+public:
+	NoticeScreen(const Common::String &title, const Common::String &message, uint32 duration = 1200)
+		: _title(title), _message(message), _duration(duration), _start(0) {}
+
+	bool isOverlay() const override { return true; }
+
+	void layout(int w, int h) override {
+		const int pw = MIN(300, w - 40), ph = 78;
+		_panel = Common::Rect((w - pw) / 2, (h - 20 - ph) / 2, (w + pw) / 2, (h - 20 + ph) / 2);
+	}
+
+	void paint(Painter &p) override {
+		p.panel(_panel, true);
+		p.panelHeader(Common::Rect(_panel.left + 4, _panel.top + 4, _panel.right - 4, _panel.top + 22), _title);
+		p.textWrapped(kFontTerminal, _message, _panel.left + 14, _panel.top + 34, _panel.width() - 28);
+	}
+
+	void tick(uint32 now) override {
+		if (!_start)
+			_start = now;
+		else if (now - _start >= _duration)
+			_menu->pop();
+	}
+
+	bool input(MenuInput in) override {
+		if (in == kInAccept || in == kInBack || in == kInStart)
+			_menu->pop();
+		return true;
+	}
+
+	void prompts(Common::Array<Prompt> &out) const override {
+		out.push_back({kInAccept, "OK"});
+	}
+
+private:
+	Common::String _title, _message;
+	uint32 _duration, _start;
+	Common::Rect _panel;
+};
+
+// ---------------------------------------------------------------------------
+// Difficulty
+// ---------------------------------------------------------------------------
+
+class DifficultyScreen : public MenuScreen {
+public:
+	Backdrop backdrop() const override { return kBackdropTech; }
+	bool back() override { return false; } // a difficulty has to be chosen
+
+	void layout(int w, int h) override {
+		GumpShapeArchive *gumps = GameData::get_instance()->getGumps();
+		const Palette *pal = Ultima::Ultima8::PaletteManager::get_instance()->getPalette(Ultima::Ultima8::PaletteManager::Pal_Diff);
+		for (int i = 0; i < 5; i++) {
+			_shapes[i] = gumps->getShape(73 + i);
+			if (_shapes[i])
+				_shapes[i]->setPalette(pal);
+		}
+		Common::Point titleSz = Painter::shapeSize(_shapes[0], 0);
+		Common::Point l = Painter::shapeSize(_shapes[1], 0), r = Painter::shapeSize(_shapes[1], 1);
+		const int bw = l.x + r.x, bh = MAX(l.y, r.y);
+		const int gap = 12;
+		const bool wide = w >= 800;
+		const int descH = 58;
+		const int totalH = titleSz.y + 20 + 4 * bh + 3 * gap + (wide ? 0 : 16 + descH);
+		const int top = MAX(12, (h - 20 - totalH) / 2);
+		// Wide screens put the description beside the list.
+		const int listX = wide ? w / 2 - bw - 20 : (w - bw) / 2;
+		_titlePos = Common::Point(wide ? listX + (bw - titleSz.x) / 2 : (w - titleSz.x) / 2, top);
+		int y = top + titleSz.y + 20;
+		for (int i = 0; i < 4; i++) {
+			Widget &wd = add(i + 1, Widget::kButton, Common::Rect(listX, y, listX + bw, y + bh), kDifficultyNames[i], kDescriptions[i]);
+			(void)wd;
+			y += bh + gap;
+		}
+		if (wide)
+			_descPanel = Common::Rect(w / 2 + 20, top + titleSz.y + 20, w / 2 + 20 + 280, y - gap);
+		else
+			_descPanel = Common::Rect((w - bw) / 2 - 10, y + 4, (w + bw) / 2 + 10, y + 4 + descH);
+		setFocusId(_default);
+	}
+
+	void paint(Painter &p) override {
+		p.shape(_shapes[0], 0, _titlePos.x, _titlePos.y);
+		for (uint i = 0; i < _widgets.size(); i++) {
+			const Widget &w = _widgets[i];
+			const bool f = (int)i == _focus;
+			Shape *s = _shapes[w.id];
+			Common::Point l = Painter::shapeSize(s, 0);
+			if (f)
+				p.focusBar(Common::Rect(w.rect.left - 3, w.rect.top - 3, w.rect.right + 3, w.rect.bottom + 3));
+			p.shape(s, 0, w.rect.left, w.rect.top);
+			p.shape(s, 1, w.rect.left + l.x, w.rect.top);
+			if (!f)
+				p.blend(w.rect, rgba(0, 0, 0, 120));
+			else
+				p.brackets(Common::Rect(w.rect.left - 3, w.rect.top - 3, w.rect.right + 3, w.rect.bottom + 3), kColRedBright, 10);
+		}
+		p.panel(_descPanel);
+		if (focused()) {
+			p.text(kFontLabel, focused()->label, _descPanel.left + 12, _descPanel.top + 10);
+			p.textWrapped(kFontTerminal, focused()->desc, _descPanel.left + 12, _descPanel.top + 26, _descPanel.width() - 24);
+		}
+	}
+
+	void activate(Widget &w) override {
+		World::get_instance()->setGameDifficulty(w.id);
+		_menu->pop();
+	}
+
+	void prompts(Common::Array<Prompt> &out) const override {
+		out.push_back({kInUp, "CHOOSE"});
+		out.push_back({kInAccept, "START MISSION"});
+	}
+
+private:
+	static const char *const kDescriptions[4];
+	Shape *_shapes[5] = {};
+	Common::Point _titlePos;
+	Common::Rect _descPanel;
+	int _default = 3;
+};
+
+const char *const DifficultyScreen::kDescriptions[4] = {
+	"Easy going. WEC troops go down quickly and do little damage. Good for learning the ropes.",
+	"A fair fight. The guards are tougher and mistakes start to cost you.",
+	"The game as it was meant to be played. Expect to reload.",
+	"Merciless. Every guard is a threat and every mistake can be your last."
+};
+
+// ---------------------------------------------------------------------------
+// Save / load
+// ---------------------------------------------------------------------------
+
+static const int kNewSaveId = 1000;
+
+class SaveLoadScreen : public MenuScreen {
+public:
+	explicit SaveLoadScreen(bool save) : _save(save), _scroll(0), _index(0), _metaSlot(-2) { refresh(); }
+
+	Backdrop backdrop() const override { return kBackdropTech; }
+
+	void refresh() {
+		_saves.clear();
+		_ids.clear();
+		const ::MetaEngine *me = g_engine->getMetaEngine();
+		if (me)
+			_saves = me->listSaves(ConfMan.getActiveDomainName().c_str());
+		if (_save)
+			_ids.push_back(kNewSaveId);
+		for (const auto &s : _saves)
+			_ids.push_back(s.getSaveSlot());
+		if (_index >= (int)_ids.size())
+			_index = MAX(0, (int)_ids.size() - 1);
+		_metaSlot = -2;
+		relayout();
+	}
+
+	void layout(int w, int h) override {
+		const int cw = MIN(w - 32, 760);
+		const int detailsW = 184;
+		const int x0 = (w - cw) / 2;
+		const int top = 16 + Painter::fontHeight(kFontTitle) + 18;
+		const int bottom = h - 20 - 12;
+		_listPanel = Common::Rect(x0, top, x0 + cw - detailsW - 12, bottom);
+		_detailPanel = Common::Rect(_listPanel.right + 12, top, x0 + cw, bottom);
+		_titleX = x0;
+
+		const int rowH = 22;
+		const int listTop = _listPanel.top + 30;
+		_visible = MAX(1, (_listPanel.bottom - 8 - listTop) / (rowH + 2));
+		if (_index < _scroll)
+			_scroll = _index;
+		if (_index >= _scroll + _visible)
+			_scroll = _index - _visible + 1;
+		_scroll = CLIP(_scroll, 0, MAX(0, (int)_ids.size() - _visible));
+
+		for (int i = 0; i < _visible && _scroll + i < (int)_ids.size(); i++) {
+			const int id = _ids[_scroll + i];
+			Common::Rect r(_listPanel.left + 14, listTop + i * (rowH + 2), _listPanel.right - 14, listTop + i * (rowH + 2) + rowH);
+			if (id == kNewSaveId) {
+				add(id, Widget::kSlot, r, "NEW SAVE", "Save into a free slot.");
+				continue;
+			}
+			const SaveStateDescriptor *d = find(id);
+			Common::String label = d ? d->getDescription() : Common::String("?");
+			if (label.empty())
+				label = Common::String::format("Save %d", id);
+			Widget &wd = add(id, Widget::kSlot, r, label);
+			wd.detail = Common::String::format("%02d", id);
+		}
+		if (_ids.empty())
+			add(-1, Widget::kStatic, Common::Rect(_listPanel.left + 14, listTop, _listPanel.right - 14, listTop + rowH), "NO SAVED GAMES");
+		if (!_ids.empty())
+			setFocusId(_ids[_index]);
+	}
+
+	void paint(Painter &p) override {
+		paintTitle(p, _titleX, 16, _save ? "SAVE GAME" : "LOAD GAME", Common::String());
+		p.panel(_listPanel);
+		p.panelHeader(Common::Rect(_listPanel.left + 4, _listPanel.top + 4, _listPanel.right - 4, _listPanel.top + 22),
+		              _save ? "CHOOSE A SLOT" : "SAVED GAMES");
+		MenuScreen::paint(p);
+		// Scroll marks.
+		if (_scroll > 0)
+			p.text(kFontSmall, "MORE ^", _listPanel.right - 14, _listPanel.top + 8, kAlignRight, kColGrey);
+		if (_scroll + _visible < (int)_ids.size())
+			p.text(kFontSmall, "MORE v", _listPanel.right - 14, _listPanel.bottom - 14, kAlignRight, kColGrey);
+
+		p.panel(_detailPanel);
+		p.panelHeader(Common::Rect(_detailPanel.left + 4, _detailPanel.top + 4, _detailPanel.right - 4, _detailPanel.top + 22), "DETAILS");
+		paintDetails(p);
+	}
+
+	void paintDetails(Painter &p) {
+		const int x = _detailPanel.left + 12;
+		int y = _detailPanel.top + 32;
+		if (_ids.empty())
+			return;
+		const int id = _ids[_index];
+		if (id == kNewSaveId) {
+			p.textWrapped(kFontTerminal, "Writes your progress to a new slot. Saves are kept in your Templar data folder.", x, y, _detailPanel.width() - 24);
+			return;
+		}
+		loadMeta(id);
+		// Thumbnail, scaled to fit the panel's width.
+		const Graphics::Surface *thumb = _meta.getThumbnail();
+		const int tw = _detailPanel.width() - 24;
+		if (thumb && thumb->w > 0) {
+			const int th = thumb->h * tw / thumb->w;
+			Common::Rect tr(x, y, x + tw, y + th);
+			paintThumb(p, *thumb, tr);
+			p.frame(Common::Rect(tr.left - 1, tr.top - 1, tr.right + 1, tr.bottom + 1), kColRedDark);
+			y += th + 8;
+		} else {
+			Common::Rect tr(x, y, x + tw, y + tw * 3 / 4);
+			p.fill(tr, rgb(8, 6, 6));
+			p.frame(tr, kColRedDark);
+			p.text(kFontSmall, "NO PICTURE", (tr.left + tr.right) / 2, (tr.top + tr.bottom) / 2 - 4, kAlignCenter, kColGrey);
+			y += tr.height() + 8;
+		}
+		struct { const char *label; Common::String value; } rows[] = {
+			{ "SLOT", Common::String::format("%d", id) },
+			{ "DATE", _meta.getSaveDate() },
+			{ "TIME", _meta.getSaveTime() },
+			{ "PLAYED", _meta.getPlayTime() },
+		};
+		for (const auto &r : rows) {
+			if (r.value.empty())
+				continue;
+			p.text(kFontLabel, r.label, x, y);
+			p.text(kFontSmall, r.value, _detailPanel.right - 12, y, kAlignRight, kColWhite);
+			y += 14;
+		}
+	}
+
+	bool input(MenuInput in) override {
+		if ((in == kInUp || in == kInDown) && !_ids.empty()) {
+			const int n = _ids.size();
+			_index = (_index + (in == kInDown ? 1 : -1) + n) % n;
+			_menu->playSound(0);
+			relayout();
+			return true;
+		}
+		if (in == kInTabPrev || in == kInTabNext) {
+			// Page through long lists.
+			if (_ids.empty())
+				return true;
+			_index = CLIP(_index + (in == kInTabNext ? _visible : -_visible), 0, (int)_ids.size() - 1);
+			_menu->playSound(0);
+			relayout();
+			return true;
+		}
+		if (in == kInAction) {
+			Widget *w = focused();
+			if (w && w->id != kNewSaveId && w->id >= 0) {
+				_pendingSlot = w->id;
+				_menu->push(new ConfirmScreen(kTagDelete, "DELETE SAVE",
+					Common::String::format("Delete \"%s\"? This can't be undone.", w->label.c_str()), false));
+			} else {
+				_menu->playSound(3);
+			}
+			return true;
+		}
+		return MenuScreen::input(in);
+	}
+
+	void activate(Widget &w) override {
+		if (w.id < 0)
+			return;
+		_pendingSlot = w.id;
+		if (_save) {
+			if (w.id == kNewSaveId)
+				doSave(freeSlot());
+			else
+				_menu->push(new ConfirmScreen(kTagOverwrite, "OVERWRITE",
+					Common::String::format("Replace \"%s\" with your current game?", w.label.c_str()), false));
+		} else {
+			if (avatarAlive() && getMainActor())
+				_menu->push(new ConfirmScreen(kTagLoad, "LOAD GAME", "Load this game? Anything since your last save will be lost.", true));
+			else
+				doLoad(w.id);
+		}
+	}
+
+	void dialogResult(int tag, bool yes) override {
+		if (!yes)
+			return;
+		if (tag == kTagOverwrite)
+			doSave(_pendingSlot);
+		else if (tag == kTagLoad)
+			doLoad(_pendingSlot); // last: the menu is gone after this
+		else if (tag == kTagDelete) {
+			const ::MetaEngine *me = g_engine->getMetaEngine();
+			if (me)
+				me->removeSaveState(ConfMan.getActiveDomainName().c_str(), _pendingSlot);
+			refresh();
+			_menu->push(new NoticeScreen("DELETED", "The save was deleted."));
+		}
+	}
+
+	void prompts(Common::Array<Prompt> &out) const override {
+		if (!_ids.empty() && !(_ids.size() == 1 && _save))
+			out.push_back({kInAction, "DELETE"});
+		out.push_back({kInAccept, _save ? "SAVE" : "LOAD"});
+		out.push_back({kInBack, "BACK"});
+	}
+
+private:
+	const SaveStateDescriptor *find(int slot) const {
+		for (const auto &s : _saves)
+			if (s.getSaveSlot() == slot)
+				return &s;
+		return nullptr;
+	}
+
+	int freeSlot() const {
+		// Slot 1 is the quick save; 0 is never used by the engine's menus.
+		for (int s = 2; s < 99; s++)
+			if (!find(s))
+				return s;
+		return 99;
+	}
+
+	void loadMeta(int slot) {
+		if (_metaSlot == slot)
+			return;
+		_metaSlot = slot;
+		const ::MetaEngine *me = g_engine->getMetaEngine();
+		_meta = me ? me->querySaveMetaInfos(ConfMan.getActiveDomainName().c_str(), slot) : SaveStateDescriptor();
+	}
+
+	static void paintThumb(Painter &p, const Graphics::Surface &src, const Common::Rect &r) {
+		Graphics::ManagedSurface *dst = p.surface()->getRawSurface();
+		const Graphics::PixelFormat &df = dst->format;
+		for (int y = r.top; y < r.bottom; y++) {
+			if (y < 0 || y >= dst->h)
+				continue;
+			const int sy = (y - r.top) * src.h / r.height();
+			for (int x = r.left; x < r.right; x++) {
+				if (x < 0 || x >= dst->w)
+					continue;
+				const int sx = (x - r.left) * src.w / r.width();
+				uint32 c = src.getPixel(sx, sy);
+				uint8 cr, cg, cb;
+				src.format.colorToRGB(c, cr, cg, cb);
+				uint32 out = df.RGBToColor(cr, cg, cb);
+				if (df.bytesPerPixel == 4)
+					*(uint32 *)dst->getBasePtr(x, y) = out;
+				else
+					*(uint16 *)dst->getBasePtr(x, y) = (uint16)out;
+			}
+		}
+	}
+
+	void doSave(int slot) {
+		Ultima8Engine *engine = Ultima8Engine::get_instance();
+		if (!engine->canSaveGameStateCurrently()) {
+			_menu->push(new NoticeScreen("CAN'T SAVE", "The game can't be saved right now.", 2500));
+			return;
+		}
+		Common::String desc = Common::String::format("Map %u, %s", World::get_instance()->getCurrentMap()->getNum(),
+		                                             difficultyName(World::get_instance()->getGameDifficulty()));
+		Common::Error err = engine->saveGameState(slot, desc);
+		if (err.getCode() != Common::kNoError) {
+			_menu->push(new NoticeScreen("SAVE FAILED", err.getDesc(), 3000));
+			return;
+		}
+		_index = 0;
+		refresh();
+		for (uint i = 0; i < _ids.size(); i++)
+			if (_ids[i] == slot)
+				_index = i;
+		_menu->push(new NoticeScreen("GAME SAVED", Common::String::format("Saved to slot %d.", slot)));
+	}
+
+	void doLoad(int slot) {
+		_menu->Close();
+		Common::Error err = Ultima8Engine::get_instance()->loadGameState(slot);
+		if (err.getCode() != Common::kNoError)
+			warning("Loading save %d failed: %s", slot, err.getDesc().c_str());
+	}
+
+	bool _save;
+	SaveStateList _saves;
+	Common::Array<int> _ids;
+	int _scroll, _index, _visible = 1;
+	int _pendingSlot = -1;
+	int _metaSlot;
+	SaveStateDescriptor _meta;
+	Common::Rect _listPanel, _detailPanel;
+	int _titleX = 0;
+};
+
+// ---------------------------------------------------------------------------
+// Options
+// ---------------------------------------------------------------------------
+
+struct Resolution { int w, h; };
+static const Resolution kResolutions[] = {
+	{ 640, 480 }, { 800, 600 }, { 1024, 768 }, { 1280, 720 }, { 1280, 800 },
+	{ 1366, 768 }, { 1600, 900 }, { 1920, 1080 }, { 1920, 1200 }, { 2560, 1440 }
+};
+
+class OptionsScreen : public MenuScreen {
+public:
+	enum {
+		kTabBase = 900,
+		kFullscreen = 1, kResolution, kFiltering, kFrameSkip,
+		kMusic = 10, kSfx, kSpeech, kMute,
+		kCamera = 20, kFrameLimit, kCheats,
+		kInfo = 30
+	};
+
+	OptionsScreen() : _tab(0) {}
+
+	Backdrop backdrop() const override { return kBackdropTech; }
+
+	void layout(int w, int h) override {
+		const int pw = MIN(w - 32, 600);
+		const int x0 = (w - pw) / 2;
+		const int top = 16 + Painter::fontHeight(kFontTitle) + 18;
+		_titleX = x0;
+		// Room for the tabs and six rows; the help panel sits under it.
+		const int panelH = 40 + 6 * 26 + 8;
+		const int helpH = 58;
+		_panel = Common::Rect(x0, top, x0 + pw, top + panelH);
+		_helpPanel = Common::Rect(x0, _panel.bottom + 8, x0 + pw, _panel.bottom + 8 + helpH);
+
+		_rowY = top + 40;
+		_rowX = x0 + 16;
+		_rowW = pw - 32;
+		switch (_tab) {
+		case 0: {
+			row(kFullscreen, Widget::kToggle, "FULL SCREEN", "Play in a window or full screen. Alt+Enter also switches.").value =
+				g_system->getFeatureState(OSystem::kFeatureFullscreenMode);
+			Widget &res = row(kResolution, Widget::kChoice, "RESOLUTION",
+				"The size the game is drawn at. 640x480 is the original. Wider sizes show more of the map.");
+			const int cw = confInt("width", 640), ch = confInt("height", 480);
+			res.value = -1;
+			for (uint i = 0; i < ARRAYSIZE(kResolutions); i++) {
+				res.choices.push_back(Common::String::format("%d x %d", kResolutions[i].w, kResolutions[i].h));
+				if (kResolutions[i].w == cw && kResolutions[i].h == ch)
+					res.value = i;
+			}
+			if (res.value < 0) {
+				res.choices.push_back(Common::String::format("%d x %d", cw, ch));
+				res.value = res.choices.size() - 1;
+			}
+			row(kFiltering, Widget::kToggle, "SMOOTH SCALING", "Smooth the picture when it is scaled up. Off keeps the pixels sharp.").value =
+				g_system->getFeatureState(OSystem::kFeatureFilteringMode);
+			row(kFrameSkip, Widget::kToggle, "FRAME SKIPPING", "Skip animation frames when the computer can't keep up.").value = confBool("frameSkip", false);
+			break;
+		}
+		case 1: {
+			const bool muted = confBool("mute", false);
+			Widget &m = row(kMusic, Widget::kSlider, "MUSIC VOLUME", "How loud the music plays.");
+			m.max = 256; m.step = 16; m.value = confInt("music_volume", 192);
+			Widget &s = row(kSfx, Widget::kSlider, "SOUND EFFECTS", "Gunfire, explosions and everything else.");
+			s.max = 256; s.step = 16; s.value = confInt("sfx_volume", 192);
+			Widget &sp = row(kSpeech, Widget::kSlider, "SPEECH", "Voices in the briefings and the barks of the WEC.");
+			sp.max = 256; sp.step = 16; sp.value = confInt("speech_volume", 192);
+			row(kMute, Widget::kToggle, "MUTE ALL", "Turn every sound off.").value = muted;
+			break;
+		}
+		case 2:
+			row(kCamera, Widget::kToggle, "CAMERA FOLLOWS SILENCER", "Keep the camera on the Silencer instead of snapping between areas.").value =
+				confBool("camera_on_player", true);
+			row(kFrameLimit, Widget::kToggle, "FRAME LIMITER", "Keep the game at its original speed. Turn off only for testing.").value = confBool("frameLimit", true);
+			row(kCheats, Widget::kToggle, "CHEATS", "Allow the cheat keys and debug console commands.").value = confBool("cheat", false);
+			break;
+		case 3: {
+			static const char *const kControls[][2] = {
+				{ "MOVE IN MENUS", "D-PAD / LEFT STICK" },
+				{ "SELECT", "A / ENTER" },
+				{ "BACK", "B / ESC" },
+				{ "CHANGE PAGE", "LB RB / Q E" },
+				{ "DELETE SAVE", "X / DEL" },
+				{ "GAME MENU", "START / ESC" },
+			};
+			for (uint i = 0; i < ARRAYSIZE(kControls); i++) {
+				Widget &c = row(kInfo + i, Widget::kStatic, kControls[i][0], "");
+				c.detail = kControls[i][1];
+			}
+			break;
+		}
+		}
+
+		static const char *const kTabs[] = { "VIDEO", "AUDIO", "GAMEPLAY", "CONTROLS" };
+		const int tabW = (pw - 16) / 4;
+		for (int i = 0; i < 4; i++) {
+			Widget &t = add(kTabBase + i, Widget::kButton, Common::Rect(x0 + 8 + i * tabW, top + 8, x0 + 8 + (i + 1) * tabW - 4, top + 28), kTabs[i],
+			                "Switch pages with the shoulder buttons, or Q and E.");
+			(void)t;
+		}
+	}
+
+	void paint(Painter &p) override {
+		paintTitle(p, _titleX, 16, "OPTIONS", Common::String());
+		p.panel(_panel);
+		// Tabs: the current page is lit, the rest are dim.
+		for (uint i = 0; i < _widgets.size(); i++) {
+			const Widget &w = _widgets[i];
+			if (w.id >= kTabBase) {
+				const bool cur = w.id - kTabBase == _tab;
+				const bool f = (int)i == _focus;
+				if (cur)
+					p.blend(w.rect, rgba(0x90, 0x10, 0x08, 170));
+				p.frame(w.rect, cur ? kColRed : kColRedDark);
+				if (f)
+					p.brackets(Common::Rect(w.rect.left - 2, w.rect.top - 2, w.rect.right + 2, w.rect.bottom + 2), kColRedBright, 6);
+				p.text(kFontItem, w.label, (w.rect.left + w.rect.right) / 2, w.rect.top + 5, kAlignCenter,
+				       cur || f ? kColGreenBright : kColGreenDim);
+			} else {
+				paintWidget(p, w, (int)i == _focus);
+			}
+		}
+		p.panel(_helpPanel);
+		Widget *f = const_cast<OptionsScreen *>(this)->focused();
+		if (f && !f->desc.empty())
+			p.textWrapped(kFontTerminal, f->desc, _helpPanel.left + 12, _helpPanel.top + 10, _helpPanel.width() - 24);
+		else if (_tab == 3)
+			p.textWrapped(kFontTerminal, "Plug in a controller at any time. In-game controls are on the roadmap: for now the pad drives the menus and opens the game menu.",
+			              _helpPanel.left + 12, _helpPanel.top + 10, _helpPanel.width() - 24);
+	}
+
+	bool input(MenuInput in) override {
+		Widget *w = focused();
+		if (in == kInTabPrev || in == kInTabNext) {
+			switchTab((_tab + (in == kInTabNext ? 1 : 3)) % 4, false);
+			return true;
+		}
+		if (w && w->id >= kTabBase && (in == kInLeft || in == kInRight)) {
+			switchTab((_tab + (in == kInRight ? 1 : 3)) % 4, true);
+			return true;
+		}
+		return MenuScreen::input(in);
+	}
+
+	void activate(Widget &w) override {
+		if (w.id >= kTabBase)
+			switchTab(w.id - kTabBase, true);
+	}
+
+	void changed(Widget &w) override {
+		Ultima8Engine *engine = Ultima8Engine::get_instance();
+		switch (w.id) {
+		case kFullscreen:
+			g_system->setFeatureState(OSystem::kFeatureFullscreenMode, w.value != 0);
+			ConfMan.setBool("fullscreen", w.value != 0);
+			break;
+		case kResolution:
+			if (w.value < (int)ARRAYSIZE(kResolutions)) {
+				const Resolution &r = kResolutions[w.value];
+				ConfMan.removeKey("width", Common::ConfigManager::kTransientDomain);
+				ConfMan.removeKey("height", Common::ConfigManager::kTransientDomain);
+				ConfMan.setInt("width", r.w);
+				ConfMan.setInt("height", r.h);
+				engine->changeVideoMode(r.w, r.h);
+			}
+			break;
+		case kFiltering:
+			g_system->setFeatureState(OSystem::kFeatureFilteringMode, w.value != 0);
+			ConfMan.setBool("filtering", w.value != 0);
+			break;
+		case kFrameSkip:
+			ConfMan.setBool("frameSkip", w.value != 0);
+			engine->applyGameSettings();
+			break;
+		case kMusic: ConfMan.setInt("music_volume", w.value); g_engine->syncSoundSettings(); break;
+		case kSfx: ConfMan.setInt("sfx_volume", w.value); g_engine->syncSoundSettings(); break;
+		case kSpeech: ConfMan.setInt("speech_volume", w.value); g_engine->syncSoundSettings(); break;
+		case kMute: ConfMan.setBool("mute", w.value != 0); g_engine->syncSoundSettings(); break;
+		case kCamera: ConfMan.setBool("camera_on_player", w.value != 0); engine->applyGameSettings(); break;
+		case kFrameLimit: ConfMan.setBool("frameLimit", w.value != 0); engine->applyGameSettings(); break;
+		case kCheats: ConfMan.setBool("cheat", w.value != 0); engine->applyGameSettings(); break;
+		default: break;
+		}
+	}
+
+	bool back() override {
+		if (g_saveSettingsHook)
+			g_saveSettingsHook();
+		return true;
+	}
+
+	void prompts(Common::Array<Prompt> &out) const override {
+		out.push_back({kInTabPrev, ""});
+		out.push_back({kInTabNext, "PAGE"});
+		out.push_back({kInLeft, "CHANGE"});
+		out.push_back({kInBack, "BACK"});
+	}
+
+private:
+	Widget &row(int id, Widget::Kind kind, const char *label, const char *desc) {
+		Widget &w = add(id, kind, Common::Rect(_rowX, _rowY, _rowX + _rowW, _rowY + 22), label, desc);
+		_rowY += 26;
+		return w;
+	}
+
+	void switchTab(int tab, bool keepFocusOnTab) {
+		_tab = tab;
+		_menu->playSound(0);
+		relayout();
+		// After the relayout, focus the tab itself or the first option.
+		_focusAfter = keepFocusOnTab ? kTabBase + tab : -1;
+		_widgets.clear();
+		_focus = -1;
+		layout(_canvasW, _canvasH);
+		_needsLayout = false;
+		if (_focusAfter >= 0)
+			setFocusId(_focusAfter);
+		else
+			for (uint i = 0; i < _widgets.size(); i++)
+				if (_widgets[i].id < kTabBase && _widgets[i].focusable) {
+					_focus = i;
+					break;
+				}
+		if (_focus < 0)
+			setFocusId(kTabBase + tab);
+	}
+
+	int _tab;
+	int _focusAfter = -1;
+	Common::Rect _panel, _helpPanel;
+	int _rowX = 0, _rowY = 0, _rowW = 0, _titleX = 0;
+};
+
+// ---------------------------------------------------------------------------
+// Main menu
+// ---------------------------------------------------------------------------
+
+class MainScreen : public MenuScreen {
+public:
+	enum { kResume = 1, kNewGame, kLoad, kSave, kOptions, kCredits, kQuit };
+
+	void layout(int w, int h) override {
+		const int aw = 640, ah = 480;
+		const int ax = (w - aw) / 2, ay = (h - 20 - ah) / 2;
+		const bool wide = ax > 0;
+		const int pw = 264;
+		const int px = wide ? MAX(24, ax - 96) : 22;
+		const bool alive = avatarAlive();
+		const bool canSave = Ultima8Engine::get_instance()->canSaveGameStateCurrently();
+
+		struct Entry { int id; const char *label; const char *desc; bool enabled; };
+		const Entry entries[] = {
+			{ kResume, "RESUME", "Back to the mission.", alive },
+			{ kNewGame, "NEW GAME", "Start again from the first mission. Choose how hard the WEC hits back.", true },
+			{ kLoad, "LOAD GAME", "Continue from one of your saved games.", true },
+			{ kSave, "SAVE GAME", canSave ? "Save your progress." : "You can't save right now.", canSave },
+			{ kOptions, "OPTIONS", "Video, sound, gameplay and controls.", true },
+			{ kCredits, "CREDITS", "The people who made Crusader: No Remorse.", true },
+			{ kQuit, "QUIT", "Leave the game.", true },
+		};
+		const int rowH = 24, gap = 4;
+		int n = 0;
+		for (const auto &e : entries)
+			if (e.id != kResume || alive)
+				n++;
+		const int titleH = Painter::fontHeight(kFontTitle) * 2 + 18;
+		const int ph = 16 + titleH + n * (rowH + gap) + 12;
+		const int py = MAX(8, (h - 20 - ph) / 2);
+		_panel = Common::Rect(px, py, px + pw, py + ph);
+		_titleY = py + 12;
+		int y = py + 16 + titleH;
+		for (const auto &e : entries) {
+			if (e.id == kResume && !alive)
+				continue;
+			Widget &wd = add(e.id, Widget::kButton, Common::Rect(px + 18, y, px + pw - 14, y + rowH), e.label, e.desc);
+			wd.enabled = e.enabled;
+			y += rowH + gap;
+		}
+
+		// Info panel on the right, over the old button holes in the picture.
+		const int iw = 236;
+		const int ix = wide ? MIN(w - 24 - iw, ax + aw + 96 - iw) : w - 22 - iw;
+		_info = Common::Rect(ix, py, ix + iw, py + 156);
+	}
+
+	void paint(Painter &p) override {
+		p.panel(_panel);
+		p.text(kFontTitle, "CRUSADER", _panel.left + 18, _titleY);
+		p.text(kFontTitle, "NO REMORSE", _panel.left + 18, _titleY + Painter::fontHeight(kFontTitle) + 2);
+		p.hline(_panel.left + 18, _panel.right - 14, _titleY + Painter::fontHeight(kFontTitle) * 2 + 8, kColRedDark);
+		MenuScreen::paint(p);
+
+		p.panel(_info);
+		p.panelHeader(Common::Rect(_info.left + 4, _info.top + 4, _info.right - 4, _info.top + 22), "STATUS");
+		int y = _info.top + 32;
+		const int x = _info.left + 12;
+		Widget *f = focused();
+		if (f) {
+			p.text(kFontLabel, f->label, x, y);
+			y += 14;
+			y += p.textWrapped(kFontTerminal, f->desc, x, y, _info.width() - 24) + 6;
+		}
+		p.hline(x, _info.right - 12, y, kColRedDark);
+		y += 8;
+		const int diff = World::get_instance() ? World::get_instance()->getGameDifficulty() : 0;
+		p.text(kFontLabel, "DIFFICULTY", x, y);
+		p.text(kFontSmall, difficultyName(diff), _info.right - 12, y, kAlignRight, kColWhite);
+		y += 14;
+		uint32 secs = Ultima8Engine::get_instance()->getGameTimeInSeconds();
+		p.text(kFontLabel, "PLAY TIME", x, y);
+		p.text(kFontSmall, Common::String::format("%u:%02u:%02u", secs / 3600, (secs / 60) % 60, secs % 60), _info.right - 12, y, kAlignRight, kColWhite);
+		y += 14;
+		if (!avatarAlive()) {
+			p.text(kFontLabel, "SILENCER DOWN", x, y);
+		}
+		// Templar tag in the corner.
+		p.text(kFontSmall, "TEMPLAR: NO MISGIVINGS " TEMPLAR_VERSION, 8, p.height() - 14, kAlignLeft, rgba(0x70, 0x70, 0x78, 0xC0));
+	}
+
+	bool input(MenuInput in) override {
+		if (in == kInStart && avatarAlive()) {
+			_menu->playSound(2);
+			_menu->pop();
+			return true;
+		}
+		return MenuScreen::input(in);
+	}
+
+	bool back() override {
+		return avatarAlive(); // no escaping the menu when the Silencer is dead
+	}
+
+	void activate(Widget &w) override {
+		switch (w.id) {
+		case kResume:
+			_menu->pop();
+			break;
+		case kNewGame:
+			if (avatarAlive())
+				_menu->push(new ConfirmScreen(kTagNewGame, "NEW GAME", "Start a new game? Anything since your last save will be lost.", false));
+			else
+				startNewGame();
+			break;
+		case kLoad:
+			_menu->push(new SaveLoadScreen(false));
+			break;
+		case kSave:
+			_menu->push(new SaveLoadScreen(true));
+			break;
+		case kOptions:
+			_menu->push(new OptionsScreen());
+			break;
+		case kCredits: {
+			_menu->Close();
+			CruGame *game = dynamic_cast<CruGame *>(Game::get_instance());
+			if (game)
+				game->playCreditsNoMenu();
+			break;
+		}
+		case kQuit:
+			_menu->push(new ConfirmScreen(kTagQuit, "QUIT", "Quit Crusader and go back to the desktop?", true));
+			break;
+		default:
+			break;
+		}
+	}
+
+	void dialogResult(int tag, bool yes) override {
+		if (tag == kTagNewGame && yes)
+			startNewGame(); // last: the menu is gone after this
+	}
+
+	void prompts(Common::Array<Prompt> &out) const override {
+		out.push_back({kInAccept, "SELECT"});
+		if (avatarAlive())
+			out.push_back({kInBack, "RESUME"});
+	}
+
+private:
+	void startNewGame() {
+		_menu->Close();
+		Ultima8Engine::get_instance()->newGame(-1);
+		// When starting a new game from the menu, skip the intro movies.
+		CruGame *game = dynamic_cast<CruGame *>(Game::get_instance());
+		if (game)
+			game->setSkipIntroMovie();
+	}
+
+	Common::Rect _panel, _info;
+	int _titleY = 0;
+};
+
+} // End of namespace UI
+
+// ---------------------------------------------------------------------------
+// Entry points
+// ---------------------------------------------------------------------------
+
+using namespace UI;
+
+void openMainMenu() {
+	TemplarMenuGump *g = new TemplarMenuGump(new MainScreen());
+	g->setMenuMusic(true);
+	g->InitGump(nullptr, true);
+}
+
+void openDifficultyMenu() {
+	TemplarMenuGump::open(new DifficultyScreen());
+}
+
+void openSaveLoadMenu(bool save) {
+	TemplarMenuGump::open(new SaveLoadScreen(save));
+}
+
+void verifyQuit() {
+	TemplarMenuGump::open(new ConfirmScreen(kTagQuit, "QUIT", "Quit Crusader and go back to the desktop?", true, true));
+}
+
+static int synthKey(const Common::Event &ev, int &stickState) {
+	// Controller → keys for the engine's own modal gumps (keypads, terminals,
+	// message boxes), so they work from the pad too.
+	if (ev.type == Common::EVENT_JOYAXIS_MOTION) {
+		if (ev.joystick.axis != Common::JOYSTICK_AXIS_LEFT_STICK_X && ev.joystick.axis != Common::JOYSTICK_AXIS_LEFT_STICK_Y)
+			return 0;
+		const int on = Common::JOYAXIS_MAX / 2;
+		int next = ev.joystick.position > on ? 1 : (ev.joystick.position < -on ? -1 : 0);
+		const int bit = ev.joystick.axis == Common::JOYSTICK_AXIS_LEFT_STICK_X ? 0 : 2;
+		int old = (stickState >> bit) & 3;
+		int enc = next < 0 ? 2 : next;
+		if (enc == old)
+			return 0;
+		stickState = (stickState & ~(3 << bit)) | (enc << bit);
+		if (!next)
+			return 0;
+		if (bit == 0)
+			return next > 0 ? Common::KEYCODE_RIGHT : Common::KEYCODE_LEFT;
+		return next > 0 ? Common::KEYCODE_DOWN : Common::KEYCODE_UP;
+	}
+	if (ev.type != Common::EVENT_JOYBUTTON_DOWN)
+		return 0;
+	switch (ev.joystick.button) {
+	case Common::JOYSTICK_BUTTON_DPAD_UP: return Common::KEYCODE_UP;
+	case Common::JOYSTICK_BUTTON_DPAD_DOWN: return Common::KEYCODE_DOWN;
+	case Common::JOYSTICK_BUTTON_DPAD_LEFT: return Common::KEYCODE_LEFT;
+	case Common::JOYSTICK_BUTTON_DPAD_RIGHT: return Common::KEYCODE_RIGHT;
+	case Common::JOYSTICK_BUTTON_A: return Common::KEYCODE_RETURN;
+	case Common::JOYSTICK_BUTTON_B: case Common::JOYSTICK_BUTTON_BACK: return Common::KEYCODE_ESCAPE;
+	default: return 0;
+	}
+}
+
+bool handleEngineEvent(const Common::Event &ev, Ultima::Ultima8::Gump *modal) {
+	TemplarMenuGump *menu = dynamic_cast<TemplarMenuGump *>(modal);
+	switch (ev.type) {
+	case Common::EVENT_JOYBUTTON_DOWN:
+	case Common::EVENT_JOYBUTTON_UP:
+	case Common::EVENT_JOYAXIS_MOTION: {
+		if (menu) {
+			menu->onPad(ev);
+			return true;
+		}
+		static int stickState = 0;
+		int key = synthKey(ev, stickState);
+		if (modal && key) {
+			modal->OnKeyDown(key, 0);
+			modal->OnKeyUp(key);
+		}
+		return modal != nullptr;
+	}
+	case Common::EVENT_MAINMENU:
+		// Start / Ctrl+F5 when the keymapper reports it as ScummVM's main menu.
+		if (menu) {
+			Common::Event start;
+			start.type = Common::EVENT_JOYBUTTON_DOWN;
+			start.joystick.button = Common::JOYSTICK_BUTTON_START;
+			menu->onPad(start);
+		} else if (!modal) {
+			openMainMenu();
+		}
+		return true;
+	case Common::EVENT_WHEELUP:
+	case Common::EVENT_WHEELDOWN:
+		if (menu) {
+			menu->onMouseWheel(ev.type == Common::EVENT_WHEELUP);
+			return true;
+		}
+		return false;
+	default:
+		return false;
+	}
+}
+
+} // End of namespace Templar
