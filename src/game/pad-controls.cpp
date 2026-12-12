@@ -26,7 +26,9 @@
 #include "common/config-manager.h"
 #include "common/util.h"
 
+#include "ultima/ultima8/gumps/computer_gump.h"
 #include "ultima/ultima8/gumps/desktop_gump.h"
+#include "ultima/ultima8/gumps/keypad_gump.h"
 #include "ultima/ultima8/gumps/modal_gump.h"
 #include "ultima/ultima8/metaengine.h"
 #include "ultima/ultima8/ultima8.h"
@@ -35,6 +37,8 @@
 #include "ultima/ultima8/world/actors/actor.h"
 
 #include <math.h>
+#include <stdlib.h>
+#include <string.h>
 
 namespace Templar {
 
@@ -398,6 +402,31 @@ bool probeControlledActor(ScriptProbe &out) {
 	out.combat = a->isInCombat();
 	out.kneeling = a->isKneeling();
 	out.roundsFired = gameStats().roundsFired;
+	out.keypadResult = g_lastKeypadResult;
+	Ultima8Engine *engine = Ultima8Engine::get_instance();
+	Gump *desktop = engine ? engine->getDesktopGump() : nullptr;
+	if (desktop && desktop->FindGump<KeypadGump>())
+		out.openDialog = 1;
+	else if (desktop && desktop->FindGump<ComputerGump>())
+		out.openDialog = 2;
+	return true;
+}
+
+bool scriptOpenDialog(const char *what, const char *arg) {
+	Ultima8Engine *engine = Ultima8Engine::get_instance();
+	if (!engine || !engine->getDesktopGump() || !getControlledActor())
+		return false;
+	// The same gumps the game's usecode opens (KeypadGump::I_showKeypad,
+	// ComputerGump::I_readComputer), without a usecode process to wake.
+	Gump *gump = nullptr;
+	if (!strcmp(what, "keypad"))
+		gump = new KeypadGump(atoi(arg), 0);
+	else if (!strcmp(what, "terminal"))
+		gump = new ComputerGump(Common::String(arg));
+	if (!gump)
+		return false;
+	gump->InitGump(nullptr);
+	gump->setRelativePosition(Gump::CENTER);
 	return true;
 }
 

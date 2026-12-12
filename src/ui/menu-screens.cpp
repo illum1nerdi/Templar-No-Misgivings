@@ -41,6 +41,7 @@
 #include "ultima/ultima8/gfx/render_surface.h"
 #include "ultima/ultima8/gfx/shape.h"
 #include "ultima/ultima8/gumps/desktop_gump.h"
+#include "ultima/ultima8/gumps/keypad_gump.h"
 #include "ultima/ultima8/ultima8.h"
 #include "ultima/ultima8/world/actors/main_actor.h"
 #include "ultima/ultima8/world/current_map.h"
@@ -1342,6 +1343,27 @@ bool handleEngineEvent(const Common::Event &ev, Ultima::Ultima8::Gump *modal) {
 			return true;
 		}
 		static int stickState = 0;
+		if (Ultima::Ultima8::KeypadGump *keypad = dynamic_cast<Ultima::Ultima8::KeypadGump *>(modal)) {
+			// A cursor over the keypad's buttons: move, A presses the button,
+			// X deletes, Start enters the code, B / Back cancels.
+			if (ev.type == Common::EVENT_JOYBUTTON_DOWN) {
+				switch (ev.joystick.button) {
+				case Common::JOYSTICK_BUTTON_X: keypad->padDelete(); return true;
+				case Common::JOYSTICK_BUTTON_START: case Common::JOYSTICK_BUTTON_Y: keypad->padEnter(); return true;
+				default: break;
+				}
+			}
+			switch (synthKey(ev, stickState)) {
+			case Common::KEYCODE_UP: keypad->padMove(0, -1); break;
+			case Common::KEYCODE_DOWN: keypad->padMove(0, 1); break;
+			case Common::KEYCODE_LEFT: keypad->padMove(-1, 0); break;
+			case Common::KEYCODE_RIGHT: keypad->padMove(1, 0); break;
+			case Common::KEYCODE_RETURN: keypad->padPress(); break;
+			case Common::KEYCODE_ESCAPE: keypad->OnKeyDown(Common::KEYCODE_ESCAPE, 0); break;
+			default: break;
+			}
+			return true;
+		}
 		int key = synthKey(ev, stickState);
 		if (modal && key) {
 			modal->OnKeyDown(key, 0);

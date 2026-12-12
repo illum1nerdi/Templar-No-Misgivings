@@ -23,6 +23,7 @@ that landed them.
 | Zoom setting (auto from display DPI, or 1x-4x in half steps) with sharp-bilinear square pixels; bigger screens show more of the map | #9 |
 | Search auto-target (nearest item marked, half a second of stickiness), search button cycles every item in reach (Y on a controller), triangles or outline highlight | #10 |
 | Android APK (SDL3 activity, Gradle/NDK, arm64) with CI build and emulator smoke test; game import through the file picker; on-screen touch controls as a virtual gamepad | #14 |
+| Keypads and terminals by controller: cursor over the keypad's buttons, button prompts under both | #18 |
 
 ## Phase 1: standalone port, parity with ScummVM
 
@@ -118,7 +119,7 @@ and with all of them off the game behaves as in Phase 2.
    - Combat rolls, side steps, crouch, weapon and item cycling, inventory and datalink on
      buttons, with rumble on hits and explosions. (Buttons done; datalink and rumble left.)
    - Menus and the keypad/terminal screens navigable by pad, with on-screen button prompts.
-     (Menus done: difficulty, game menu, save/load, options and dialogs. Keypads and terminals left.)
+     (Done: difficulty, game menu, save/load, options, dialogs, keypads and terminals.)
    - Rebinding for keyboard, mouse and pad in the settings menu. (Pad done: Options > Controls >
      Controller buttons. Keyboard and mouse left.)
 3. **No engine slowdowns**. The original slows down or stalls when a lot happens at once, for

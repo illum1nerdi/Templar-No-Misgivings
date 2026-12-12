@@ -1,0 +1,10 @@
+{
+  "01-keypad.png": "3ca999bfdf73623eba7c3583cef6ea5b",
+  "02-keypad-1357.png": "9537584a272e86a53050213f4a86f215",
+  "03-terminal-typing.png": "1affb8747507e93f489a52d6c62f6b6d",
+  "04-terminal-more.png": "301f59af25f1bebd998fab5769dd691b",
+  "05-terminal-done.png": "64a2c4d99e964ecfec3f83784cd44f97",
+  "events": [
+    "tick 116: search auto 9263 shape 0x102 (nearest)"
+  ]
+}

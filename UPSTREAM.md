@@ -41,6 +41,8 @@ carry across a resync.
 | `engines/ultima/ultima8/world/item_sorter.{h,cpp}`, `gfx/render_surface.{h,cpp}`, `gumps/game_map_gump.cpp` | The outline search highlight, traced from the selected item's shape frame and drawn over the scene. |
 | `gui/debugger.h` | `parseCommand` is public, so input scripts can run debugger commands (`console`). |
 | `engines/ultima/ultima8/gumps/cru_status_gump.cpp` | The status bar stays anchored to the bottom left when the screen size changes (zoom, window size, or a save made at another size). |
+| `engines/ultima/ultima8/gumps/keypad_gump.{h,cpp}` | A controller cursor over the keypad's buttons (`padMove`/`padPress`/`padDelete`/`padEnter`), drawn with its button prompts; the value it closes with is kept for test scripts. |
+| `engines/ultima/ultima8/gumps/computer_gump.cpp` | Controller prompts under the terminal. |
 | `engines/ultima/ultima8/metaengine.cpp` | The pad's Start button opens the menu (was Y); a Loadout action (L) opens Templar's loadout / base storage screen (the pad's Back button reaches it through Templar's pad controls). |
 | `engines/ultima/ultima8/metaengine.h` | `ACTION_LOADOUT` for that action. |
 | `engines/ultima/ultima8/world/actors/main_actor.h`, `.cpp` | Setters for the active weapon and inventory item, and a public way to use an item, for the loadout screen. |

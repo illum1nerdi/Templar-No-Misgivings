@@ -29,6 +29,10 @@
 #include "ultima/ultima8/kernel/mouse.h"
 #include "ultima/ultima8/gumps/widgets/button_widget.h"
 #include "ultima/ultima8/usecode/uc_process.h"
+#ifdef TEMPLAR
+#include "ultima/ultima8/world/get_object.h"
+#include "ui/templar-ui.h"
+#endif
 
 namespace Ultima {
 namespace Ultima8 {
@@ -48,6 +52,9 @@ static const uint16 SFXNO_DEL = 0x3a;
 
 KeypadGump::KeypadGump(int targetValue, uint16 ucnotifypid): ModalGump(0, 0, 5, 5),
 		_value(0), _targetValue(targetValue), _ucNotifyPid(ucnotifypid) {
+#ifdef TEMPLAR
+	_padSel = -1;
+#endif
 	Mouse *mouse = Mouse::get_instance();
 	mouse->pushMouseCursor(Mouse::MOUSE_HAND);
 	for (int i = 0; i < 12; i++) {
@@ -82,7 +89,64 @@ void KeypadGump::InitGump(Gump *newparent, bool take_focus) {
 	}
 	// Default result is 0xff
 	SetResult(0xff);
+#ifdef TEMPLAR
+	// Opened from the pad (A on a door's keypad): start on the middle "5".
+	if (Templar::g_lastInputWasPad)
+		_padSel = 4;
+#endif
 }
+
+#ifdef TEMPLAR
+void KeypadGump::padMove(int dx, int dy) {
+	if (_padSel < 0) {
+		_padSel = 4;
+		return;
+	}
+	// 3 columns x 4 rows: 1 2 3 / 4 5 6 / 7 8 9 / del 0 enter. Wraps around.
+	int col = _padSel % 3, row = _padSel / 3;
+	col = (col + dx + 3) % 3;
+	row = (row + dy + 4) % 4;
+	_padSel = row * 3 + col;
+}
+
+void KeypadGump::padPress() {
+	if (_padSel < 0) {
+		_padSel = 4;
+		return;
+	}
+	Gump *button = getGump(_buttons[_padSel]);
+	if (button)
+		ChildNotify(button, ButtonWidget::BUTTON_CLICK);
+}
+
+void KeypadGump::padDelete() {
+	if (_padSel < 0)
+		_padSel = 4;
+	OnKeyDown(Common::KEYCODE_BACKSPACE, 0);
+}
+
+void KeypadGump::padEnter() {
+	OnKeyDown(Common::KEYCODE_RETURN, 0);
+}
+
+void KeypadGump::Paint(RenderSurface *surf, int32 lerp_factor, bool scaled) {
+	ModalGump::Paint(surf, lerp_factor, scaled);
+	if (_padSel < 0 || IsHidden())
+		return;
+	Gump *button = getGump(_buttons[_padSel]);
+	if (!button)
+		return;
+	// Drawn after the keypad (in our parent's coordinates, not clipped to the
+	// keypad) so the button prompts can sit under it.
+	int32 kx = 0, ky = 0;
+	GumpToParent(kx, ky);
+	int32 bx = 0, by = 0;
+	button->GumpToParent(bx, by);
+	const Common::Rect32 &bd = button->getDims();
+	Templar::paintKeypadPad(surf, Common::Rect(kx + bx, ky + by, kx + bx + bd.width(), ky + by + bd.height()),
+		kx + _dims.left + _dims.width() / 2, ky + _dims.bottom + 3);
+}
+#endif
 
 void KeypadGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled) {
 	Gump::PaintThis(surf, lerp_factor, scaled);
@@ -219,6 +283,9 @@ void KeypadGump::updateDigitDisplay() {
 
 void KeypadGump::Close(bool no_del) {
 	_processResult = _value;
+#ifdef TEMPLAR
+	Templar::g_lastKeypadResult = _value;
+#endif
 
 	if (_ucNotifyPid) {
 		UCProcess *ucp = dynamic_cast<UCProcess *>(Kernel::get_instance()->getProcess(_ucNotifyPid));

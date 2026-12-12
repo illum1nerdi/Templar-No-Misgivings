@@ -385,6 +385,7 @@ static int runGame(CommandLine &cl) {
 	}
 
 	g_scriptProbe = probeControlledActor;
+	g_scriptOpen = scriptOpenDialog;
 	g_touchGameplayProbe = padGameplayActive;
 	system->initBackend();
 	setupKeymapper(*system);

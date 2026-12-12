@@ -31,6 +31,8 @@ struct ScriptProbe {
 	bool combat = false;  // weapon drawn
 	bool kneeling = false;
 	uint32 roundsFired = 0;
+	int openDialog = 0;   // 0 none, 1 keypad, 2 terminal
+	int32 keypadResult = -2; // value the last keypad closed with (-1 cancelled, -2 none yet)
 };
 
 /** Set by the launcher; null or false when no game is running. */
@@ -38,6 +40,10 @@ extern bool (*g_scriptProbe)(ScriptProbe &out);
 
 /** The game's side of the probe (game/pad-controls.cpp). */
 bool probeControlledActor(ScriptProbe &out);
+/** Set by the launcher: an input script's "open <what> <arg>" command. */
+extern bool (*g_scriptOpen)(const char *what, const char *arg);
+/** The game's side of "open" (game/pad-controls.cpp): keypad <code> or terminal <text>. */
+bool scriptOpenDialog(const char *what, const char *arg);
 
 /** How many "expect" checks failed in the input script so far. */
 int scriptFailures();
