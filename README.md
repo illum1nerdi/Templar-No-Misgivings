@@ -82,7 +82,8 @@ at the largest whole-number scale that fits (2x at 1080p) with square pixels, ne
 
 ### Loadout and base storage
 
-The controller's Back button (or L on the keyboard) pauses the game and opens the loadout: a
+The controller's Back button (or L on the keyboard; Back can be rebound in Options > Controls,
+and Highlight, which Back used to do, is now unbound by default) pauses the game and opens the loadout: a
 grid of every weapon and item the Silencer carries, each cell the size of the HUD's weapon box.
 A equips the weapon (or selects the item) and goes straight back to the game; Y uses an item
 such as a medikit. On the rebel base the storage locker opens beside it as a second grid (14

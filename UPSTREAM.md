@@ -38,7 +38,7 @@ carry across a resync.
 | `engines/ultima/ultima8/gumps/quit_gump.cpp` | Crusader's quit question uses Templar's confirm dialog. |
 | `engines/ultima/ultima8/games/start_crusader_process.cpp` | New games open Templar's difficulty screen. |
 | `engines/ultima/ultima8/gumps/cru_status_gump.cpp` | The status bar stays anchored to the bottom left when the screen size changes (zoom, window size, or a save made at another size). |
-| `engines/ultima/ultima8/metaengine.cpp` | The pad's Start button opens the menu (was Y); a Loadout action (L, pad Back) opens Templar's loadout / base storage screen. |
+| `engines/ultima/ultima8/metaengine.cpp` | The pad's Start button opens the menu (was Y); a Loadout action (L) opens Templar's loadout / base storage screen (the pad's Back button reaches it through Templar's pad controls). |
 | `engines/ultima/ultima8/metaengine.h` | `ACTION_LOADOUT` for that action. |
 | `engines/ultima/ultima8/world/actors/main_actor.h`, `.cpp` | Setters for the active weapon and inventory item, and a public way to use an item, for the loadout screen. |
 
