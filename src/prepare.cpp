@@ -159,6 +159,35 @@ private:
 	std::unique_ptr<DiscImage> _disc;
 };
 
+// A .cue sheet names the .bin that holds the data track: return that file, or the
+// path unchanged when it is not a cue sheet.
+static fs::path resolveCueSheet(const fs::path &path) {
+	if (lower(path.extension().u8string()) != ".cue")
+		return path;
+	std::ifstream in(path);
+	std::string line;
+	while (std::getline(in, line)) {
+		size_t at = line.find_first_not_of(" \t");
+		if (at == std::string::npos || lower(line.substr(at, 5)) != "file ")
+			continue;
+		size_t open = line.find('"', at);
+		size_t close = open == std::string::npos ? open : line.find('"', open + 1);
+		std::string name;
+		if (close != std::string::npos) {
+			name = line.substr(open + 1, close - open - 1);
+		} else {
+			// Unquoted: FILE name.bin BINARY
+			size_t start = line.find_first_not_of(" \t", at + 5);
+			size_t end = line.find_last_of(" \t");
+			if (start != std::string::npos && end != std::string::npos && end > start)
+				name = line.substr(start, end - start);
+		}
+		if (!name.empty())
+			return path.parent_path() / fs::u8path(name);
+	}
+	return path;
+}
+
 static std::string readMarker(const fs::path &gameDir) {
 	std::ifstream in(gameDir / kDoneMarker);
 	std::string line;
@@ -191,7 +220,7 @@ int runPrepare(const Common::String &dataDir, const Common::String &gameCopy, co
 		source.reset(new FolderSource(copyPath));
 	} else if (fs::is_regular_file(copyPath, ec)) {
 		std::string err;
-		DiscImage *disc = DiscImage::open(copyPath, err);
+		DiscImage *disc = DiscImage::open(resolveCueSheet(copyPath), err);
 		if (!disc) {
 			failure("wrong-input game " + err);
 			return 5;

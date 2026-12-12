@@ -1,0 +1,56 @@
+name: Build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-ninja
+            mingw-w64-x86_64-sdl3 mingw-w64-x86_64-zlib mingw-w64-x86_64-libpng
+            mingw-w64-x86_64-freetype mingw-w64-x86_64-python
+      - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build
+      - run: python tests/run_tests.py --smoke-only
+      - uses: actions/upload-artifact@v4
+        with:
+          name: templar-windows-x64
+          path: |
+            build/templar.exe
+            build/ultima8.dat
+
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build zlib1g-dev libpng-dev libfreetype-dev \
+            libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev \
+            libxfixes-dev libxkbcommon-dev libwayland-dev wayland-protocols libegl1-mesa-dev \
+            libgl1-mesa-dev libasound2-dev libpulse-dev libdbus-1-dev libudev-dev
+      - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DTEMPLAR_BUNDLED_SDL3=ON
+      - run: cmake --build build
+      - run: python3 tests/run_tests.py --smoke-only
+      - uses: actions/upload-artifact@v4
+        with:
+          name: templar-linux-x64
+          path: |
+            build/templar
+            build/ultima8.dat
+            build/lib/
+          if-no-files-found: warn

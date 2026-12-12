@@ -1,4 +1,10 @@
-﻿# Templar - No Misgivings
+# Templar - No Misgivings
+
+A rebuild of the 1995 DOS game *Crusader: No Remorse* for modern systems, starting from
+[ScummVM](https://www.scummvm.org)'s Ultima 8 / Crusader engine (which grew out of the
+[Pentagram](https://pentagram.sourceforge.net) project). It builds as a standalone program on an
+SDL3 platform layer of its own, with no ScummVM launcher or plugins. Licensed under the
+GNU GPL, version 3 or later, the same as ScummVM.
 
 <a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
@@ -10,3 +16,72 @@ included here.
 
 There is no playable release yet. Once there is, RecompLauncher sets it up for you: install it,
 pick your copy, press Play. See [docs/RECOMPLAUNCHER.md](docs/RECOMPLAUNCHER.md).
+
+## Building
+
+You need CMake 3.20+, a C++17 compiler and SDL3. zlib, libpng and FreeType are optional but
+recommended. If CMake can't find SDL3 it downloads and builds it (`-DTEMPLAR_BUNDLED_SDL3=ON`
+forces that).
+
+Windows with [MSYS2](https://www.msys2.org) (the setup CI uses):
+
+```
+pacman -S mingw-w64-x86_64-{gcc,cmake,ninja,sdl3,zlib,libpng,freetype}
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
+cmake --build build
+```
+
+Linux: install your distribution's compiler, CMake, Ninja, and SDL3 (or the X11/Wayland/ALSA/
+PulseAudio development packages so the bundled SDL3 can build), then the same two `cmake`
+commands. The program is `build/templar(.exe)` with `ultima8.dat` beside it.
+
+## Running
+
+```
+templar --prepare --game=<GOG folder, GAME.GOG, .iso, .cue or CD folder> --data=<folder>
+templar --data=<folder>
+```
+
+`--prepare` copies the game's files into `<folder>/game` and checks they are a version the
+engine knows. Settings live in `<folder>/templar.ini`, saves in `<folder>/saves`, logs in
+`<folder>/logs`. Without `--data` the folder is `$RECOMPLAUNCHER_DATA`, then `data/` beside the
+program if a `portable.txt` is there, then your user data folder. `--game-dir=<dir>` plays straight
+from an install folder instead.
+
+Options for testing and debugging (`templar --help` lists them all):
+
+| Option | What it does |
+| --- | --- |
+| `--mute` | no sound |
+| `--headless` | no window and no sound (implies `--mute`) |
+| `--windowed`, `--fullscreen`, `--scale=N` | window mode for this run |
+| `--virtual-time` | the clock moves one frame at a time, as fast as the PC allows: runs are repeatable |
+| `--play-input=<script>` | replay recorded keyboard and mouse input |
+| `--record-input=<script>` | record your input to a script |
+| `--screenshot-dir=<dir>` | where screenshots from scripts go |
+| `--exit-after-frames=N`, `--exit-after-ms=N` | quit on their own |
+| `--load-slot=N` | load a save on start |
+| `-d N`, `--debug-flags=a,b` | engine debug output |
+
+Several copies can run at once, each with its own `--data` folder.
+
+## Testing
+
+```
+python tests/run_tests.py --smoke-only                       # no game data needed
+TEMPLAR_GAME_DIR="D:/Games/Crusader No Remorse" python tests/run_tests.py
+```
+
+The full run replays every script in `tests/scripts/` headless with `--virtual-time` and compares
+its screenshots with the hashes in `tests/expected/` (made from the GOG release, v1.21).
+`--update` accepts new screenshots. The script format is described at the top of
+[src/platform/input-script.h](src/platform/input-script.h).
+
+## Credits
+
+The engine is ScummVM's `engines/ultima/ultima8`, by the ScummVM team and, before it, the
+Pentagram team; see [scummvm/AUTHORS](scummvm/AUTHORS) and
+[scummvm/COPYRIGHT](scummvm/COPYRIGHT). Every file taken from ScummVM keeps its original
+copyright and licence header. [UPSTREAM.md](UPSTREAM.md) records the ScummVM commit this is
+based on and every change made to its files. *Crusader: No Remorse* is a trademark of Electronic
+Arts; this project is not affiliated with EA or Origin Systems.

@@ -1,0 +1,43 @@
+# Upstream
+
+The `scummvm/` folder is a copy of part of the [ScummVM](https://github.com/scummvm/scummvm)
+source tree, kept in ScummVM's own layout so its `#include` paths work unchanged and later
+ScummVM changes can be merged in.
+
+| | |
+| --- | --- |
+| Repository | https://github.com/scummvm/scummvm |
+| Commit | `97e43e8f72ad73a2e43c0b0e7cb57c798ec91ffc` (also `SCUMMVM_UPSTREAM_COMMIT` in CMakeLists.txt) |
+| Licence | GPL-3.0-or-later (see `scummvm/COPYING` notices in each file, `LICENSE`, `scummvm/LICENSES/`) |
+
+## What is copied
+
+- `engines/ultima/ultima8/` whole, plus `engines/ultima/{detection.h,detection_tables.h,ultima.h}`.
+- The parts of `common/`, `graphics/`, `audio/`, `video/`, `image/`, `math/`, `engines/`,
+  `backends/` and `gui/debugger.*` that the build uses (found with `ninja -t deps`; the lists are in
+  `cmake/Sources.cmake`).
+- `devtools/create_ultima8` data, as `data/ultima8/`; the build zips it into `ultima8.dat`.
+- `AUTHORS`, `COPYRIGHT`, `LICENSES/`.
+
+Not copied: ScummVM's launcher and GUI (`gui/` apart from the debugger), its plugin system, its
+SDL2 backend, the other engines. `src/shims/` stands in for the GUI headers the engine includes,
+and `src/platform/` is Templar's own SDL3 backend.
+
+## Changes to ScummVM's files
+
+Every change is wrapped in `#ifdef TEMPLAR` / `#ifndef TEMPLAR` so it is easy to find and to
+carry across a resync.
+
+| File | Change |
+| --- | --- |
+| `engines/engine.cpp` | `Engine::updateAddOns` returns at once: there is no plugin manager or add-on cache. |
+
+## Resyncing
+
+1. Check out the new ScummVM commit next to this repo.
+2. Copy the files listed above over `scummvm/` (`engines/ultima/ultima8` whole; the framework files
+   that already exist here), keeping the `TEMPLAR` changes in the table.
+3. Build. A link error for a missing symbol means a new framework file is needed: add it to
+   `cmake/Sources.cmake`.
+4. Run `python tests/run_tests.py` against the GOG data and look at any screenshot that changed.
+5. Update the commit in this file and in `CMakeLists.txt`.
