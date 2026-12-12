@@ -20,6 +20,9 @@
  */
 
 #include "ultima/ultima8/gumps/computer_gump.h"
+#ifdef TEMPLAR
+#include "ui/templar-ui.h"
+#endif
 
 #include "common/keyboard.h"
 #include "common/str.h"
@@ -201,6 +204,13 @@ void ComputerGump::Paint(RenderSurface *surf, int32 lerp_factor, bool scaled) {
 		if (_renderedLines[i] != nullptr)
 			_renderedLines[i]->draw(surf, _x + TEXT_XOFF, _y + TEXT_YOFF + i * 9);
 	}
+#ifdef TEMPLAR
+	// Controller prompts under the terminal: what A does now, and B to leave.
+	if (Templar::g_lastInputWasPad && !IsHidden()) {
+		const int state = !_paused ? 0 : (_curTextLine < _textLines.size() ? 1 : 2);
+		Templar::paintTerminalPad(surf, _x + _dims.left + _dims.width() / 2, _y + _dims.bottom + 3, state);
+	}
+#endif
 }
 
 void ComputerGump::nextScreen() {

@@ -1,0 +1,65 @@
+# Keypads and terminals with a controller only: the keypad's cursor (D-pad /
+# stick moves, A presses, X deletes, Start enters, B cancels) and the
+# terminal's A (skip / next page) and B (close), with their button prompts.
+# "open" shows the same gumps a door's keypad or a computer would.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++1200  open keypad 1357
++30    screenshot 01-keypad.png     # cursor on 5, prompts underneath
++5     pad press up                 # 2
++5     pad press left               # 1
++5     pad press a
++5     pad press right              # 2
++5     pad press right              # 3
++5     pad press a
++5     pad axis ly 1.0              # stick down: 6
++3     pad axis ly 0
++5     pad press left               # 5
++5     pad press a
++5     pad press down               # 8
++5     pad press left               # 7
++5     pad press a
++20    screenshot 02-keypad-1357.png
++5     pad press x                  # delete the 7 ...
++5     pad press a                  # ... and type it again
++5     expect open keypad
++5     pad press start              # enter: right code
++30    expect open none
++1     expect keypad 1357
++5     open keypad 42
++10    pad press down               # 8
++5     pad press down               # 0
++5     pad press a
++5     pad press down               # wraps to the top row: 2
++5     pad press a
++5     pad press b                  # cancel
++30    expect open none
++1     expect keypad -1
++5     open keypad 9
++10    pad press down               # 8
++5     pad press down               # 0
++5     pad press right              # enter button
++5     pad press a                  # wrong code: closes with what was typed
++30    expect open none
++1     expect keypad 0
++5     open terminal LINE 1 OF THE LOG^LINE 2 OF THE LOG^LINE 3 OF THE LOG^LINE 4 OF THE LOG^LINE 5 OF THE LOG^LINE 6 OF THE LOG^LINE 7 OF THE LOG^LINE 8 OF THE LOG^LINE 9 OF THE LOG^LINE 10 OF THE LOG^LINE 11 OF THE LOG^LINE 12 OF THE LOG^LINE 13 OF THE LOG^LINE 14 OF THE LOG^LINE 15 OF THE LOG^LINE 16 OF THE LOG
++5     screenshot 03-terminal-typing.png   # A skips the typing
++5     pad press a
++20    screenshot 04-terminal-more.png     # first page full: A for more
++5     pad press a                         # second page
++3     pad press a                         # skip its typing
++20    screenshot 05-terminal-done.png     # last page: A is done
++1     expect open terminal
++5     mark before-close
++5     pad press b                         # close
++30    expect open none
++1     expect still before-close           # B closed the terminal and did not roll
++5     open terminal ONE PAGE ONLY.
++5     pad press a                         # skip the typing
++5     pad press a                         # done
++30    expect open none
++1     quit

@@ -30,10 +30,12 @@
 #include "common/tokenizer.h"
 
 #include <math.h>
+#include <string.h>
 
 namespace Templar {
 
 bool (*g_scriptProbe)(ScriptProbe &out) = nullptr;
+bool (*g_scriptOpen)(const char *what, const char *arg) = nullptr;
 static int g_scriptFailures = 0;
 
 int scriptFailures() {
@@ -190,6 +192,17 @@ bool InputScript::parseLine(const Common::String &lineIn, int lineNo, uint32 &la
 		_commands.push_back(c);
 		return true;
 	}
+	if (cmd == "open" && w.size() >= 4 && (w[2] == "keypad" || w[2] == "terminal")) {
+		c.kind = kOpen;
+		c.arg = w[2];
+		// Keep the rest of the line as written (terminal text has spaces).
+		const char *rest = strstr(strstr(line.c_str(), "open"), w[2].c_str()) + w[2].size();
+		while (*rest == ' ' || *rest == '\t')
+			rest++;
+		c.text = rest;
+		_commands.push_back(c);
+		return true;
+	}
 	if (cmd == "log") {
 		c.kind = kLog;
 		for (uint i = 2; i < w.size(); i++)
@@ -338,6 +351,15 @@ void InputScript::onFrame(uint32 frame, uint32 millis) {
 		} else if (c.kind == kMark || c.kind == kExpect) {
 			runCheck(c, frame);
 			_next++;
+		} else if (c.kind == kOpen) {
+			const Common::String &text = c.text;
+			if (!g_scriptOpen || !g_scriptOpen(c.arg.c_str(), text.c_str())) {
+				warning("Script line %d: open %s failed (frame %u)", c.line, c.arg.c_str(), frame);
+				g_scriptFailures++;
+			} else {
+				debug("Script: open %s %s (frame %u)", c.arg.c_str(), text.c_str(), frame);
+			}
+			_next++;
 		} else {
 			break; // input and quit are delivered through pump()
 		}
@@ -373,8 +395,9 @@ void InputScript::runCheck(const Command &c, uint32 frame) {
 		g_scriptFailures++;
 		return;
 	}
-	const Common::String state = Common::String::format("at %d,%d,%d dir %d anim %d%s%s rounds %u",
-		now.x, now.y, now.z, now.dir, now.anim, now.combat ? " combat" : "", now.kneeling ? " kneeling" : "", now.roundsFired);
+	const Common::String state = Common::String::format("at %d,%d,%d dir %d anim %d%s%s rounds %u dialog %d keypad %d",
+		now.x, now.y, now.z, now.dir, now.anim, now.combat ? " combat" : "", now.kneeling ? " kneeling" : "", now.roundsFired,
+		now.openDialog, now.keypadResult);
 
 	if (c.kind == kMark) {
 		for (uint i = 0; i < _markNames.size(); i++) {
@@ -392,7 +415,12 @@ void InputScript::runCheck(const Command &c, uint32 frame) {
 
 	const Common::String &check = w[0];
 	bool ok = false, known = true;
-	if (check == "combat" || check == "kneeling") {
+	if (check == "open" && w.size() >= 2) {
+		static const char *const names[] = { "none", "keypad", "terminal" };
+		ok = now.openDialog >= 0 && now.openDialog < 3 && w[1] == names[now.openDialog];
+	} else if (check == "keypad" && w.size() >= 2) {
+		ok = now.keypadResult == (int32)atol(w[1].c_str());
+	} else if (check == "combat" || check == "kneeling") {
 		const bool want = w.size() >= 2 && w[1] == "on";
 		ok = (check == "combat" ? now.combat : now.kneeling) == want;
 	} else if (w.size() >= 2) {

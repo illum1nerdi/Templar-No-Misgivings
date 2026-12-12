@@ -20,7 +20,11 @@
  *   mark <name>                  remember the Silencer's position, facing and rounds fired
  *   expect <check> [<name>]      fail the run (exit code 1) unless the check holds:
  *                                moved|still|turned|same-dir|fired|not-fired <name>,
- *                                combat on|off, kneeling on|off
+ *                                combat on|off, kneeling on|off,
+ *                                open keypad|terminal|none (the dialog on screen),
+ *                                keypad <value> (what the last keypad closed with; -1 = cancelled)
+ *   open keypad <code>           show the game's keypad (as a door would) expecting <code>
+ *   open terminal <text>         show a computer terminal with <text> ('^' starts a new screen)
  *   quit
  * Example:
  *   f60   key press escape
@@ -79,13 +83,14 @@ public:
 	void record(uint32 frame, const Common::Event &event);
 
 private:
-	enum Kind { kEvent, kScreenshot, kLog, kMark, kExpect, kQuit };
+	enum Kind { kEvent, kScreenshot, kLog, kMark, kExpect, kOpen, kQuit };
 	struct Command {
 		bool byTime;
 		uint32 when;
 		Kind kind;
 		Common::Event event;
 		Common::String arg;
+		Common::String text; // "open": the code or terminal text
 		int line;
 	};
 

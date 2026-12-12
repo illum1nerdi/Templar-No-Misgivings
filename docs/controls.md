@@ -28,7 +28,13 @@ Button names below are Xbox; the menus show the names of the controller you use.
 | Start | Game menu |
 | (unbound) | Drop weapon, Grab |
 
-Menus, dialogs, keypads and terminals use the D-pad or left stick, A to select and B to go back.
+Menus and dialogs use the D-pad or left stick, A to select and B to go back.
 
-The rules are checked by `tests/scripts/pad-move-aim-fire.txt` and `tests/scripts/pad-remap.txt`,
+Keypads (door codes) show a cursor over the buttons: the D-pad or left stick moves it (it wraps
+around), A presses the button under it, X deletes the last digit, Start (or Y) enters the code
+and B cancels. Terminals: A skips the typing, then shows the next page or closes the last one; B
+closes. Both show these buttons under the screen while you use a controller.
+
+The rules are checked by `tests/scripts/pad-move-aim-fire.txt`, `tests/scripts/pad-remap.txt` and
+`tests/scripts/pad-keypad.txt`,
 which use the input scripts' `mark` and `expect` commands.

@@ -21,11 +21,13 @@
 #define TEMPLAR_UI_TEMPLAR_UI_H
 
 #include "common/events.h"
+#include "common/rect.h"
 #include "common/str.h"
 
 namespace Ultima {
 namespace Ultima8 {
 class Gump;
+class RenderSurface;
 }
 }
 
@@ -63,6 +65,20 @@ extern PadStyle g_detectedPadStyle;
 PadStyle padStyle();
 /** Set by the launcher: writes templar.ini (called when the options close). */
 extern void (*g_saveSettingsHook)();
+
+/**
+ * Controller help for the engine's keypad (KeypadGump): a frame around the
+ * selected button (sel, in the keypad's coordinates) and the button prompts
+ * centred on cx with their top at y.
+ */
+void paintKeypadPad(Ultima::Ultima8::RenderSurface *surf, const Common::Rect &sel, int cx, int y);
+/**
+ * Controller prompts for a computer terminal (ComputerGump). state: 0 text
+ * still typing (A skips), 1 another page waits (A: more), 2 last page (A: done).
+ */
+void paintTerminalPad(Ultima::Ultima8::RenderSurface *surf, int cx, int y, int state);
+/** What the last keypad closed with (-1 cancelled, -2 none yet); for test scripts. */
+extern int g_lastKeypadResult;
 
 /** --dump-gumps: write every gump shape and font sample to PNGs in dir. */
 void dumpGumpShapes(const Common::String &dir);

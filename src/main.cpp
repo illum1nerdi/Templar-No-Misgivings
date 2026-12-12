@@ -361,6 +361,7 @@ static int runGame(CommandLine &cl) {
 		ConfMan.set("templar_dump_gumps", o.dumpGumpsDir, Common::ConfigManager::kTransientDomain);
 
 	g_scriptProbe = probeControlledActor;
+	g_scriptOpen = scriptOpenDialog;
 	system->initBackend();
 	setupKeymapper(*system);
 

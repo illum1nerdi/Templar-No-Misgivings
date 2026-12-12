@@ -51,6 +51,15 @@ public:
 
 	INTRINSIC(I_showKeypad);
 
+#ifdef TEMPLAR
+	// Controller: a cursor over the 12 buttons (Templar's handleEngineEvent).
+	void padMove(int dx, int dy);
+	void padPress();
+	void padDelete();
+	void padEnter();
+	void Paint(RenderSurface *surf, int32 lerp_factor, bool scaled) override;
+#endif
+
 	bool loadData(Common::ReadStream *rs);
 	void saveData(Common::WriteStream *ws) override;
 
@@ -64,6 +73,9 @@ protected:
 	int _value;
 	int _targetValue;
 	uint16 _ucNotifyPid;
+#ifdef TEMPLAR
+	int _padSel; // highlighted button (0-11), -1 until the controller is used
+#endif
 };
 
 } // End of namespace Ultima8
