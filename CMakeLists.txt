@@ -78,6 +78,8 @@ target_compile_definitions(templar_options INTERFACE
 )
 if(WIN32)
 	target_compile_definitions(templar_options INTERFACE WIN32 _WIN32_WINNT=0x0601)
+else()
+	target_compile_definitions(templar_options INTERFACE POSIX)
 endif()
 if(MSVC)
 	target_compile_options(templar_options INTERFACE /W3 /utf-8 /bigobj
