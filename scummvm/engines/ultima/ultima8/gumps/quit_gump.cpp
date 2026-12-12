@@ -20,6 +20,9 @@
  */
 
 #include "ultima/ultima8/audio/audio_process.h"
+#ifdef TEMPLAR
+#include "ui/templar-ui.h"
+#endif
 #include "ultima/ultima8/gumps/quit_gump.h"
 #include "ultima/ultima8/games/game_data.h"
 #include "ultima/ultima8/gfx/gump_shape_archive.h"
@@ -188,6 +191,12 @@ bool QuitGump::OnTextInput(int unicode) {
 
 //static
 void QuitGump::verifyQuit() {
+#ifdef TEMPLAR
+	if (!GAME_IS_U8) {
+		Templar::verifyQuit();
+		return;
+	}
+#endif
 	ModalGump *gump = new QuitGump();
 	gump->InitGump(0);
 	gump->setRelativePosition(CENTER);

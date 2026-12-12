@@ -22,6 +22,9 @@
 #include "common/config-manager.h"
 
 #include "ultima/ultima8/gumps/menu_gump.h"
+#ifdef TEMPLAR
+#include "ui/templar-ui.h"
+#endif
 #include "ultima/ultima8/gumps/cru_menu_gump.h"
 #include "ultima/ultima8/games/game_data.h"
 #include "ultima/ultima8/gfx/gump_shape_archive.h"
@@ -262,6 +265,12 @@ bool MenuGump::OnTextInput(int unicode) {
 
 //static
 void MenuGump::showMenu() {
+#ifdef TEMPLAR
+	if (!GAME_IS_U8) {
+		Templar::openMainMenu();
+		return;
+	}
+#endif
 	ModalGump *gump;
 	if (GAME_IS_U8)
 		gump = new MenuGump();
@@ -273,6 +282,12 @@ void MenuGump::showMenu() {
 
 //static
 void MenuGump::inputName() {
+#ifdef TEMPLAR
+	if (!GAME_IS_U8) {
+		Templar::openMainMenu();
+		return;
+	}
+#endif
 	ModalGump *gump;
 	if (GAME_IS_U8)
 		gump = new MenuGump(true);

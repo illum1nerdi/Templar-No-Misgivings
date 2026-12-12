@@ -20,6 +20,9 @@
  */
 
 #include "ultima/ultima8/ultima8.h"
+#ifdef TEMPLAR
+#include "ui/templar-ui.h"
+#endif
 
 #include "common/file.h"
 #include "common/rational.h"
@@ -590,6 +593,11 @@ Common::Error Ultima8Engine::startupGame() {
 	if (!loaded)
 		return Common::kNoGameDataFoundError;
 
+#ifdef TEMPLAR
+	if (ConfMan.hasKey("templar_dump_gumps"))
+		Templar::dumpGumpShapes(ConfMan.get("templar_dump_gumps"));
+#endif
+
 	applyGameSettings();
 
 	// Create Midi Driver for Ultima 8
@@ -861,6 +869,17 @@ void Ultima8Engine::handleEvent(const Common::Event &event) {
 		handleActionDown((KeybindingAction)event.customType);
 		break;
 
+#ifdef TEMPLAR
+	case Common::EVENT_JOYBUTTON_DOWN:
+	case Common::EVENT_JOYBUTTON_UP:
+	case Common::EVENT_JOYAXIS_MOTION:
+	case Common::EVENT_WHEELUP:
+	case Common::EVENT_WHEELDOWN:
+	case Common::EVENT_MAINMENU:
+		Templar::handleEngineEvent(event, modal);
+		break;
+#endif
+
 	case Common::EVENT_CUSTOM_ENGINE_ACTION_END:
 		handleActionUp((KeybindingAction)event.customType);
 		break;
@@ -908,9 +927,21 @@ void Ultima8Engine::handleActionDown(KeybindingAction action) {
 		}
 		break;
 	case ACTION_SAVE:
+#ifdef TEMPLAR
+		if (!GAME_IS_U8) {
+			Templar::openSaveLoadMenu(true);
+			break;
+		}
+#endif
 		saveGameDialog();
 		break;
 	case ACTION_LOAD:
+#ifdef TEMPLAR
+		if (!GAME_IS_U8) {
+			Templar::openSaveLoadMenu(false);
+			break;
+		}
+#endif
 		loadGameDialog();
 		break;
 	case ACTION_BEDROLL:
@@ -1883,6 +1914,15 @@ void Ultima8Engine::showSplashScreen() {
 }
 
 bool Ultima8Engine::pollEvent(Common::Event &event) {
+#ifdef TEMPLAR
+	// Choose the keymap before the event is mapped, not after: otherwise the
+	// first key pressed after a modal gump closes (e.g. Escape to open the
+	// menu right after skipping a movie) is mapped with the menu keymap and lost.
+	if (_desktopGump) {
+		bool modal = _desktopGump->FindGump<ModalGump>() != nullptr;
+		_eventMan->getKeymapper()->setEnabledKeymapType(modal ? Common::Keymap::kKeymapTypeGui : Common::Keymap::kKeymapTypeGame);
+	}
+#endif
 	uint32 timer = g_system->getMillis();
 
 	if (timer >= (_priorFrameCounterTime + GAME_FRAME_TIME)) {

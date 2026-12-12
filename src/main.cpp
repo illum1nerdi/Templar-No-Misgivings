@@ -23,7 +23,10 @@
 #include "settings.h"
 #include "templar-metaengine.h"
 #include "prepare.h"
+#include "ui/templar-ui.h"
 
+#include "backends/keymapper/action.h"
+#include "backends/keymapper/keymap.h"
 #include "backends/keymapper/keymapper.h"
 #include "common/config-manager.h"
 #include "common/debug-channels.h"
@@ -78,16 +81,18 @@ static void printUsage() {
 	"Display and sound:\n"
 	"  --fullscreen / --windowed\n"
 	"  --scale=N              Initial window size as a multiple of the game resolution\n"
+	"  --resolution=WxH       Game resolution for this run (e.g. 640x480, 1920x1080)\n"
 	"  --mute                 No sound at all (no audio device is opened)\n\n"
 	"Debugging and automated testing:\n"
 	"  --headless             No window (SDL dummy video driver); implies --mute\n"
 	"  --virtual-time         The game clock only advances when the game waits, so runs\n"
 	"                         are repeatable and go as fast as the CPU allows\n"
 	"  --play-input=FILE      Replay an input script (see src/platform/input-script.h)\n"
-	"  --record-input=FILE    Record keyboard and mouse input to a script\n"
+	"  --record-input=FILE    Record keyboard, mouse and controller input to a script\n"
 	"  --screenshot-dir=DIR   Where scripted and F12-less screenshots go\n"
 	"  --exit-after-frames=N  Quit after N presented frames\n"
 	"  --exit-after-ms=N      Quit once the game clock reaches N ms\n"
+	"  --dump-gumps=DIR       Write every menu/gump shape and font sample to PNGs in DIR\n"
 	"  -d N, --debug-level=N  Debug output level (0-11)\n"
 	"  --debug-flags=A,B      Engine debug channels: Path,Graphics,Video,Actor,Object,Collision\n"
 	"  --help, --version\n\n"
@@ -139,6 +144,13 @@ static bool parseCommandLine(int argc, char **argv, CommandLine &cl) {
 		else if (takeValue(i, argc, argv, "--game", v)) { cl.gameCopy = v; cl.haveGameCopy = true; }
 		else if (takeValue(i, argc, argv, "--scale", v)) o.scale = atoi(v.c_str());
 		else if (takeValue(i, argc, argv, "--load-slot", v)) o.saveSlot = atoi(v.c_str());
+		else if (takeValue(i, argc, argv, "--resolution", v)) {
+			if (sscanf(v.c_str(), "%dx%d", &o.width, &o.height) != 2 || o.width < 320 || o.height < 200) {
+				fprintf(stderr, "--resolution wants WIDTHxHEIGHT, e.g. 1920x1080\n");
+				return false;
+			}
+		}
+		else if (takeValue(i, argc, argv, "--dump-gumps", v)) o.dumpGumpsDir = v;
 		else if (takeValue(i, argc, argv, "--play-input", v)) o.scriptPath = v;
 		else if (takeValue(i, argc, argv, "--record-input", v)) o.recordPath = v;
 		else if (takeValue(i, argc, argv, "--screenshot-dir", v)) o.screenshotDir = v;
@@ -209,8 +221,20 @@ static void setupKeymapper(OSystem &system) {
 	mapper->clear();
 	mapper->registerHardwareInputSet(system.getHardwareInputSet(), system.getKeymapperDefaultBindings());
 	Common::Keymap *global = system.getEventManager()->getGlobalKeymap();
-	if (global)
+	if (global) {
 		mapper->addGlobalKeymap(global);
+		// ScummVM's global keymap puts its main menu on Start and a virtual
+		// mouse on the left stick and right shoulder. Templar's menus use the
+		// controller directly, so the global keymap keeps only its keyboard keys.
+		for (Common::Action *act : global->getActions()) {
+			for (const Common::String &input : act->getDefaultInputMapping()) {
+				if (input.hasPrefix("JOY_")) {
+					global->unregisterMapping(act);
+					break;
+				}
+			}
+		}
+	}
 	for (auto &km : system.getGlobalKeymaps())
 		mapper->addGlobalKeymap(km);
 }
@@ -219,6 +243,22 @@ static void reportFatal(const LaunchOptions &o, const Common::String &msg) {
 	fprintf(stderr, "%s\n", msg.c_str());
 	if (!o.headless && !o.underLauncher)
 		SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Templar: No Misgivings", msg.c_str(), nullptr);
+}
+
+static Common::String g_settingsDir;
+
+// Called by the in-game options menu when it closes, so changes survive a crash.
+// Launch-only overrides (--mute) are kept out of the saved file.
+static void saveSettingsFromMenu() {
+	Common::ConfigManager::Domain *transient = ConfMan.getDomain(Common::ConfigManager::kTransientDomain);
+	bool hadMute = transient && transient->contains("mute");
+	Common::String mute = hadMute ? transient->getVal("mute") : Common::String();
+	if (hadMute)
+		transient->erase("mute");
+	saveSettings(g_settingsDir);
+	ConfMan.flushToDisk();
+	if (hadMute)
+		transient->setVal("mute", mute);
 }
 
 static int runGame(CommandLine &cl) {
@@ -287,6 +327,14 @@ static int runGame(CommandLine &cl) {
 		ConfMan.setBool("mute", true, Common::ConfigManager::kTransientDomain);
 
 	loadSettings(o.dataDir);
+	g_settingsDir = o.dataDir;
+	Templar::g_saveSettingsHook = saveSettingsFromMenu;
+	if (o.width > 0) {
+		ConfMan.setInt("width", o.width, Common::ConfigManager::kTransientDomain);
+		ConfMan.setInt("height", o.height, Common::ConfigManager::kTransientDomain);
+	}
+	if (!o.dumpGumpsDir.empty())
+		ConfMan.set("templar_dump_gumps", o.dumpGumpsDir, Common::ConfigManager::kTransientDomain);
 
 	system->initBackend();
 	setupKeymapper(*system);
@@ -322,6 +370,8 @@ static int runGame(CommandLine &cl) {
 
 	// The game's own options menu may have changed settings.
 	ConfMan.removeKey("mute", Common::ConfigManager::kTransientDomain);
+	ConfMan.removeKey("width", Common::ConfigManager::kTransientDomain);
+	ConfMan.removeKey("height", Common::ConfigManager::kTransientDomain);
 	saveSettings(o.dataDir);
 	ConfMan.flushToDisk();
 

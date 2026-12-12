@@ -1,0 +1,133 @@
+/* Templar: No Misgivings
+ *
+ * --dump-gumps: write every gump shape frame and a sample of every game font
+ * to PNG files, so menu art can be picked without a separate shape viewer.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#define FORBIDDEN_SYMBOL_ALLOW_ALL
+
+#include "ui/templar-ui.h"
+
+#include "common/file.h"
+#include "common/fs.h"
+#include "common/textconsole.h"
+#include "image/png.h"
+
+#include "ultima/ultima8/games/game_data.h"
+#include "ultima/ultima8/gfx/fonts/font_shape_archive.h"
+#include "ultima/ultima8/gfx/gump_shape_archive.h"
+#include "ultima/ultima8/gfx/palette_manager.h"
+#include "ultima/ultima8/gfx/render_surface.h"
+#include "ultima/ultima8/gfx/shape.h"
+#include "ultima/ultima8/gfx/shape_frame.h"
+#include "ultima/ultima8/gfx/texture.h"
+#include "ultima/ultima8/ultima8.h"
+
+namespace Templar {
+
+using namespace Ultima::Ultima8;
+
+static bool writeSurface(RenderSurface *surf, const Common::Path &path) {
+	Common::DumpFile out;
+	if (!out.open(path, true))
+		return false;
+	return Image::writePNG(out, *surf->getRawSurface());
+}
+
+void dumpGumpShapes(const Common::String &dir) {
+	Common::Path base(dir, Common::Path::kNativeSeparator);
+	Common::FSNode(base).createDirectory();
+
+	RenderSurface *screen = Ultima8Engine::get_instance()->getRenderScreen();
+	const Graphics::PixelFormat &fmt = screen->getRawSurface()->format;
+	GumpShapeArchive *gumps = GameData::get_instance()->getGumps();
+	PaletteManager *palman = Ultima::Ultima8::PaletteManager::get_instance();
+
+	static const struct { PaletteManager::PalIndex index; const char *name; } kPals[] = {
+		{ Ultima::Ultima8::PaletteManager::Pal_Game, "game" },
+		{ Ultima::Ultima8::PaletteManager::Pal_Misc, "misc" },
+		{ Ultima::Ultima8::PaletteManager::Pal_Diff, "diff" },
+	};
+
+	int written = 0;
+	for (const auto &p : kPals) {
+		const Palette *pal = palman->getPalette(p.index);
+		if (!pal)
+			continue;
+		Common::Path sub = base.join(p.name);
+		Common::FSNode(sub).createDirectory();
+		for (uint32 s = 0; s < gumps->getCount(); s++) {
+			Shape *shape = gumps->getShape(s);
+			if (!shape)
+				continue;
+			const Palette *old = shape->getPalette();
+			shape->setPalette(pal);
+			for (uint32 f = 0; f < shape->frameCount(); f++) {
+				const ShapeFrame *frame = shape->getFrame(f);
+				if (!frame || frame->_width <= 0 || frame->_height <= 0)
+					continue;
+				RenderSurface surf(frame->_width, frame->_height, fmt);
+				surf.BeginPainting();
+				surf.fill32(TEX32_PACK_RGB(255, 0, 255), 0, 0, frame->_width, frame->_height);
+				surf.Paint(shape, f, frame->_xoff, frame->_yoff);
+				surf.EndPainting();
+				Common::String name = Common::String::format("gump%03u_%02u_%dx%d.png", s, f, frame->_width, frame->_height);
+				if (writeSurface(&surf, sub.join(name)))
+					written++;
+			}
+			shape->setPalette(old);
+		}
+	}
+
+	// Every glyph of every game font, in rows of 32 (frame n is character n
+	// for most fonts). Fonts are shapes; some have empty frames.
+	FontShapeArchive *fontArchive = GameData::get_instance()->getFonts();
+	Common::Path fonts = base.join("fonts");
+	Common::FSNode(fonts).createDirectory();
+	for (uint32 i = 0; i < fontArchive->getCount(); i++) {
+		// Font 2 in No Remorse is not in the 2D shape format and the shape
+		// loader runs off its end; the game never uses it.
+		if (i == 2)
+			continue;
+		Shape *font = fontArchive->getShape(i);
+		if (!font || font->frameCount() == 0)
+			continue;
+		int cellW = 1, cellH = 1;
+		for (uint32 f = 0; f < font->frameCount(); f++) {
+			const ShapeFrame *fr = font->getFrame(f);
+			if (fr) {
+				cellW = MAX<int>(cellW, fr->_width + 2);
+				cellH = MAX<int>(cellH, fr->_height + 2);
+			}
+		}
+		const int cols = 32, rows = (font->frameCount() + cols - 1) / cols;
+		RenderSurface surf(cols * cellW, rows * cellH, fmt);
+		surf.BeginPainting();
+		surf.fill32(TEX32_PACK_RGB(40, 40, 48), 0, 0, cols * cellW, rows * cellH);
+		for (uint32 f = 0; f < font->frameCount(); f++) {
+			const ShapeFrame *fr = font->getFrame(f);
+			if (fr && fr->_width > 0)
+				surf.Paint(font, f, (f % cols) * cellW + 1 + fr->_xoff, (f / cols) * cellH + 1 + fr->_yoff);
+		}
+		surf.EndPainting();
+		if (writeSurface(&surf, fonts.join(Common::String::format("font%02u_%ux%u.png", i, cellW, cellH))))
+			written++;
+	}
+
+	debug("dump-gumps: wrote %d images to %s", written, dir.c_str());
+}
+
+} // End of namespace Templar

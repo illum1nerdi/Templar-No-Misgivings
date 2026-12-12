@@ -21,6 +21,9 @@
 
 
 #include "ultima/ultima8/games/start_crusader_process.h"
+#ifdef TEMPLAR
+#include "ui/templar-ui.h"
+#endif
 #include "ultima/ultima8/games/cru_game.h"
 #include "ultima/ultima8/world/actors/main_actor.h"
 #include "ultima/ultima8/ultima8.h"
@@ -80,9 +83,13 @@ void StartCrusaderProcess::run() {
 	}
 
 	if (_initStage == ShowDifficultyMenu) {
-		DifficultyGump *gump = new DifficultyGump();
 		_initStage = StartGame;
+#ifdef TEMPLAR
+		Templar::openDifficultyMenu();
+#else
+		DifficultyGump *gump = new DifficultyGump();
 		gump->InitGump(nullptr, true);
+#endif
 		return;
 	}
 

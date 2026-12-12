@@ -1,0 +1,723 @@
+/* Templar: No Misgivings
+ *
+ * The controller-friendly menu gump and screen base class (see menu-gump.h).
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#define FORBIDDEN_SYMBOL_ALLOW_ALL
+
+#include "ui/menu-gump.h"
+#include "ui/templar-ui.h"
+
+#include "common/system.h"
+#include "common/keyboard.h"
+
+#include "ultima/ultima8/audio/audio_process.h"
+#include "ultima/ultima8/audio/music_process.h"
+#include "ultima/ultima8/games/game_data.h"
+#include "ultima/ultima8/gfx/gump_shape_archive.h"
+#include "ultima/ultima8/gfx/palette_manager.h"
+#include "ultima/ultima8/gfx/render_surface.h"
+#include "ultima/ultima8/gfx/shape.h"
+#include "ultima/ultima8/gfx/texture.h"
+#include "ultima/ultima8/kernel/mouse.h"
+#include "ultima/ultima8/ultima8.h"
+
+namespace Templar {
+namespace UI {
+
+using namespace Ultima::Ultima8;
+
+// ---------------------------------------------------------------------------
+// MenuScreen
+// ---------------------------------------------------------------------------
+
+Widget &MenuScreen::add(int id, Widget::Kind kind, const Common::Rect &r, const Common::String &label,
+                        const Common::String &desc) {
+	Widget w;
+	w.id = id;
+	w.kind = kind;
+	w.rect = r;
+	w.label = label;
+	w.desc = desc;
+	if (kind == Widget::kStatic)
+		w.focusable = false;
+	_widgets.push_back(w);
+	return _widgets.back();
+}
+
+Widget *MenuScreen::focused() {
+	if (_focus < 0 || _focus >= (int)_widgets.size())
+		return nullptr;
+	return &_widgets[_focus];
+}
+
+Widget *MenuScreen::findWidget(int id) {
+	for (auto &w : _widgets)
+		if (w.id == id)
+			return &w;
+	return nullptr;
+}
+
+void MenuScreen::setFocusId(int id) {
+	for (uint i = 0; i < _widgets.size(); i++) {
+		if (_widgets[i].id == id && _widgets[i].focusable) {
+			_focus = i;
+			return;
+		}
+	}
+}
+
+void MenuScreen::focusFirst() {
+	_focus = -1;
+	for (uint i = 0; i < _widgets.size(); i++) {
+		if (_widgets[i].focusable && _widgets[i].enabled) {
+			_focus = i;
+			return;
+		}
+	}
+}
+
+int MenuScreen::widgetAt(const Common::Point &p) const {
+	for (uint i = 0; i < _widgets.size(); i++)
+		if (_widgets[i].focusable && _widgets[i].rect.contains(p))
+			return i;
+	return -1;
+}
+
+bool MenuScreen::moveFocus(MenuInput dir) {
+	if (_widgets.empty())
+		return false;
+	if (_focus < 0) {
+		focusFirst();
+		return _focus >= 0;
+	}
+	const Common::Rect &cur = _widgets[_focus].rect;
+	const int cx = (cur.left + cur.right) / 2, cy = (cur.top + cur.bottom) / 2;
+	int best = -1, bestScore = 0x7FFFFFFF;
+	// Nearest widget in that direction; sideways distance counts double.
+	for (uint i = 0; i < _widgets.size(); i++) {
+		const Widget &w = _widgets[i];
+		if ((int)i == _focus || !w.focusable)
+			continue;
+		const int wx = (w.rect.left + w.rect.right) / 2, wy = (w.rect.top + w.rect.bottom) / 2;
+		int along, across;
+		switch (dir) {
+		case kInUp:    along = cy - wy; across = ABS(wx - cx); break;
+		case kInDown:  along = wy - cy; across = ABS(wx - cx); break;
+		case kInLeft:  along = cx - wx; across = ABS(wy - cy); break;
+		case kInRight: along = wx - cx; across = ABS(wy - cy); break;
+		default: return false;
+		}
+		if (along <= 2)
+			continue;
+		int score = along + across * 2;
+		if (score < bestScore) {
+			bestScore = score;
+			best = i;
+		}
+	}
+	if (best < 0 && (dir == kInUp || dir == kInDown)) {
+		// Wrap around: the farthest widget the other way in the same column.
+		for (uint i = 0; i < _widgets.size(); i++) {
+			const Widget &w = _widgets[i];
+			if ((int)i == _focus || !w.focusable)
+				continue;
+			const int wx = (w.rect.left + w.rect.right) / 2, wy = (w.rect.top + w.rect.bottom) / 2;
+			int score = (dir == kInDown ? wy : -wy) + ABS(wx - cx) * 4;
+			if (best < 0 || score < bestScore) {
+				bestScore = score;
+				best = i;
+			}
+		}
+	}
+	if (best < 0)
+		return false;
+	_focus = best;
+	return true;
+}
+
+bool MenuScreen::input(MenuInput in) {
+	Widget *w = focused();
+	switch (in) {
+	case kInUp:
+	case kInDown:
+		if (moveFocus(in)) {
+			_menu->playSound(0);
+			return true;
+		}
+		return false;
+	case kInLeft:
+	case kInRight:
+		if (w && w->adjustable() && w->enabled) {
+			const int d = in == kInLeft ? -1 : 1;
+			int old = w->value;
+			if (w->kind == Widget::kToggle)
+				w->value = w->value ? 0 : 1;
+			else if (w->kind == Widget::kSlider)
+				w->value = CLIP(w->value + d * w->step, w->min, w->max);
+			else if (!w->choices.empty())
+				w->value = (w->value + d + w->choices.size()) % w->choices.size();
+			if (w->value != old) {
+				_menu->playSound(0);
+				changed(*w);
+			}
+			return true;
+		}
+		if (moveFocus(in)) {
+			_menu->playSound(0);
+			return true;
+		}
+		return false;
+	case kInAccept:
+	case kInStart:
+		if (!w)
+			return false;
+		if (!w->enabled) {
+			_menu->playSound(3);
+			return true;
+		}
+		if (w->kind == Widget::kToggle) {
+			w->value = w->value ? 0 : 1;
+			_menu->playSound(1);
+			changed(*w);
+			return true;
+		}
+		if (w->kind == Widget::kChoice && !w->choices.empty()) {
+			w->value = (w->value + 1) % w->choices.size();
+			_menu->playSound(1);
+			changed(*w);
+			return true;
+		}
+		if (w->kind == Widget::kButton || w->kind == Widget::kSlot) {
+			_menu->playSound(1);
+			activate(*w);
+			return true;
+		}
+		return false;
+	case kInBack:
+		if (back()) {
+			_menu->playSound(2);
+			_menu->pop();
+		}
+		return true;
+	default:
+		return false;
+	}
+}
+
+void MenuScreen::prompts(Common::Array<Prompt> &out) const {
+	out.push_back({kInAccept, "SELECT"});
+	out.push_back({kInBack, "BACK"});
+}
+
+void MenuScreen::paint(Painter &p) {
+	for (uint i = 0; i < _widgets.size(); i++)
+		paintWidget(p, _widgets[i], (int)i == _focus);
+}
+
+void MenuScreen::paintWidget(Painter &p, const Widget &w, bool focused) {
+	const Common::Rect &r = w.rect;
+	if (focused)
+		p.focusBar(r);
+	uint32 tint = !w.enabled ? kColGreenDim : (focused ? kColGreenBright : kColGreen);
+	const int ty = r.top + (r.height() - Painter::fontHeight(kFontItem)) / 2 + 1;
+	p.text(kFontItem, w.label, r.left + 12, ty, kAlignLeft, tint);
+
+	const int vx = r.right - 10;
+	switch (w.kind) {
+	case Widget::kToggle: {
+		// The original options screen's ON/OFF art.
+		GumpShapeArchive *gumps = GameData::get_instance()->getGumps();
+		Shape *s = gumps->getShape(w.value ? 31 : 32);
+		if (s) {
+			s->setPalette(Ultima::Ultima8::PaletteManager::get_instance()->getPalette(Ultima::Ultima8::PaletteManager::Pal_Misc));
+			uint32 fr = 0;
+			Common::Point sz = Painter::shapeSize(s, fr);
+			p.shape(s, fr, vx - sz.x, r.top + (r.height() - sz.y) / 2);
+		}
+		break;
+	}
+	case Widget::kSlider: {
+		const int bw = MIN(150, r.width() / 2 - 20);
+		Common::Rect bar(vx - bw - 34, r.top + 5, vx - 34, r.bottom - 5);
+		p.slider(bar, w.value, w.min, w.max, focused);
+		int pct = w.max > w.min ? (w.value - w.min) * 100 / (w.max - w.min) : 0;
+		p.text(kFontSmall, Common::String::format("%d%%", pct), vx, ty + 1, kAlignRight, focused ? kColWhite : kColGrey);
+		break;
+	}
+	case Widget::kChoice: {
+		Common::String v = w.choices.empty() ? Common::String() : w.choices[w.value];
+		int tw = Painter::textWidth(kFontSmall, v);
+		p.text(kFontSmall, v, vx - 10, ty + 1, kAlignRight, focused ? kColWhite : kColGrey);
+		if (focused) {
+			p.text(kFontSmall, "<", vx - 18 - tw, ty + 1, kAlignRight, kColRedBright | 0xFF000000);
+			p.text(kFontSmall, ">", vx, ty + 1, kAlignRight, kColRedBright | 0xFF000000);
+		}
+		break;
+	}
+	case Widget::kStatic:
+	case Widget::kButton:
+	case Widget::kSlot:
+		if (!w.detail.empty())
+			p.text(kFontSmall, w.detail, vx, ty + 1, kAlignRight, focused ? kColWhite : kColGrey);
+		break;
+	}
+}
+
+// ---------------------------------------------------------------------------
+// TemplarMenuGump
+// ---------------------------------------------------------------------------
+
+DEFINE_RUNTIME_CLASSTYPE_CODE(TemplarMenuGump)
+
+static Common::Rect32 screenDims() {
+	return Ultima8Engine::get_instance()->getRenderScreen()->getSurfaceDims();
+}
+
+TemplarMenuGump::TemplarMenuGump(MenuScreen *root)
+	: ModalGump(0, 0, screenDims().width(), screenDims().height(), 0, FLAG_DONT_SAVE),
+	  _canvasSurf(nullptr), _device(kDeviceKeyboard), _cursorHidden(false), _menuMusic(false),
+	  _pressedWidget(-1), _held(kInNone), _nextRepeat(0), _stickX(0), _stickY(0) {
+	_canvas = canvasFor(_dims.width(), _dims.height());
+	push(root);
+}
+
+TemplarMenuGump::~TemplarMenuGump() {
+	for (auto *s : _stack)
+		delete s;
+	for (auto *s : _graveyard)
+		delete s;
+	delete _canvasSurf;
+}
+
+TemplarMenuGump *TemplarMenuGump::open(MenuScreen *root) {
+	TemplarMenuGump *g = new TemplarMenuGump(root);
+	g->InitGump(nullptr, true);
+	return g;
+}
+
+void TemplarMenuGump::InitGump(Gump *newparent, bool take_focus) {
+	ModalGump::InitGump(newparent, take_focus);
+	Mouse::get_instance()->pushMouseCursor(Mouse::MOUSE_HAND);
+	if (g_lastInputWasPad)
+		setDevice(kDevicePad);
+	if (_menuMusic) {
+		MusicProcess *music = MusicProcess::get_instance();
+		if (music) {
+			music->saveTrackState();
+			music->playMusic(GAME_IS_REMORSE ? 20 : 18);
+		}
+	}
+}
+
+void TemplarMenuGump::Close(bool no_del) {
+	if (_flags & FLAG_CLOSING)
+		return;
+	Mouse *mouse = Mouse::get_instance();
+	if (_cursorHidden)
+		mouse->popMouseCursor();
+	_cursorHidden = false;
+	mouse->popMouseCursor();
+	if (_menuMusic) {
+		MusicProcess *music = MusicProcess::get_instance();
+		if (music)
+			music->restoreTrackState();
+	}
+	ModalGump::Close(no_del);
+}
+
+void TemplarMenuGump::push(MenuScreen *screen) {
+	screen->_menu = this;
+	screen->_needsLayout = true;
+	_stack.push_back(screen);
+	_held = kInNone;
+}
+
+void TemplarMenuGump::pop() {
+	if (_stack.empty())
+		return;
+	_graveyard.push_back(_stack.back());
+	_stack.pop_back();
+	_held = kInNone;
+	if (_stack.empty())
+		Close();
+	else
+		_stack.back()->relayout();
+}
+
+void TemplarMenuGump::popWithResult(int tag, bool yes) {
+	pop();
+	if (!_stack.empty())
+		_stack.back()->dialogResult(tag, yes);
+}
+
+void TemplarMenuGump::RenderSurfaceChanged() {
+	Common::Rect32 d = screenDims();
+	_dims = Common::Rect32(0, 0, d.width(), d.height());
+	ModalGump::RenderSurfaceChanged();
+}
+
+void TemplarMenuGump::ensureCanvas() {
+	Common::Rect32 d = screenDims();
+	if (d.width() != _dims.width() || d.height() != _dims.height())
+		_dims = Common::Rect32(0, 0, d.width(), d.height());
+	CanvasMetrics m = canvasFor(_dims.width(), _dims.height());
+	RenderSurface *screen = Ultima8Engine::get_instance()->getRenderScreen();
+	if (!_canvasSurf || m.width != _canvas.width || m.height != _canvas.height || m.scale != _canvas.scale) {
+		delete _canvasSurf;
+		_canvasSurf = new RenderSurface(m.width, m.height, screen->getRawSurface()->format);
+		_canvas = m;
+		for (auto *s : _stack)
+			s->relayout();
+	}
+}
+
+Common::Point TemplarMenuGump::toCanvas(int32 mx, int32 my) const {
+	return Common::Point((mx - _canvas.offsetX) / _canvas.scale, (my - _canvas.offsetY) / _canvas.scale);
+}
+
+void TemplarMenuGump::paintBackdrop(Painter &p, Backdrop b, RenderSurface *screen) {
+	const int w = p.width(), h = p.height();
+	if (b == kBackdropWorld) {
+		downSample(screen, _canvasSurf, _canvas.scale, _canvas.offsetX, _canvas.offsetY);
+		p.blend(Common::Rect(0, 0, w, h), rgba(0, 0, 0, 150));
+		p.scanlines(Common::Rect(0, 0, w, h), 60);
+		return;
+	}
+	p.techBackdrop(Common::Rect(0, 0, w, h));
+	if (b != kBackdropArt)
+		return;
+
+	// The original main menu picture, centred, in four quarters.
+	GumpShapeArchive *gumps = GameData::get_instance()->getGumps();
+	const Palette *pal = Ultima::Ultima8::PaletteManager::get_instance()->getPalette(Ultima::Ultima8::PaletteManager::Pal_Misc);
+	Shape *q[4];
+	for (int i = 0; i < 4; i++) {
+		q[i] = gumps->getShape(54 + i);
+		if (!q[i])
+			return;
+		q[i]->setPalette(pal);
+	}
+	Common::Point tl = Painter::shapeSize(q[0], 0), tr = Painter::shapeSize(q[1], 0);
+	Common::Point bl = Painter::shapeSize(q[2], 0);
+	const int aw = tl.x + tr.x, ah = tl.y + bl.y;
+	const int ax = (w - aw) / 2, ay = (h - 20 - ah) / 2;
+	// The picture has holes where the old buttons sat: fill them dark first.
+	p.fill(Common::Rect(ax, ay, ax + aw, ay + ah), rgb(6, 2, 2));
+	p.shape(q[0], 0, ax, ay);
+	p.shape(q[1], 0, ax + tl.x, ay);
+	p.shape(q[2], 0, ax, ay + tl.y);
+	p.shape(q[3], 0, ax + bl.x, ay + tr.y);
+	// Fade the picture's sides into the backdrop on wide screens.
+	if (ax > 0) {
+		for (int i = 0; i < 24; i++) {
+			int a = 255 - i * 10;
+			p.blend(Common::Rect(ax + i, ay, ax + i + 1, ay + ah), rgba(4, 3, 4, a));
+			p.blend(Common::Rect(ax + aw - 1 - i, ay, ax + aw - i, ay + ah), rgba(4, 3, 4, a));
+		}
+	}
+	p.scanlines(Common::Rect(ax, ay, ax + aw, ay + ah), 50);
+}
+
+void TemplarMenuGump::paintPrompts(Painter &p) {
+	MenuScreen *s = top();
+	if (!s)
+		return;
+	Common::Array<Prompt> prompts;
+	s->prompts(prompts);
+	const int h = 20;
+	const int y0 = p.height() - h;
+	p.blend(Common::Rect(0, y0, p.width(), p.height()), rgba(0, 0, 0, 200));
+	p.hline(0, p.width(), y0, kColRedDark);
+
+	const bool pad = _device == kDevicePad;
+	int x = p.width() - 12;
+	for (int i = prompts.size() - 1; i >= 0; i--) {
+		const Prompt &pr = prompts[i];
+		Glyph g = kGlyphKey;
+		Common::String key;
+		switch (pr.input) {
+		case kInAccept:  if (pad) g = kGlyphA; else key = "ENTER"; break;
+		case kInBack:    if (pad) g = kGlyphB; else key = "ESC"; break;
+		case kInAction:  if (pad) g = kGlyphX; else key = "DEL"; break;
+		case kInTabPrev: if (pad) g = kGlyphLB; else key = "Q"; break;
+		case kInTabNext: if (pad) g = kGlyphRB; else key = "E"; break;
+		case kInStart:   if (pad) g = kGlyphStart; else key = "ESC"; break;
+		case kInLeft: case kInRight: case kInUp: case kInDown:
+			if (pad) g = kGlyphDpad; else key = pr.input == kInUp || pr.input == kInDown ? "UP/DN" : "<  >";
+			break;
+		default: break;
+		}
+		int lw = Painter::textWidth(kFontSmall, pr.label);
+		x -= lw;
+		p.text(kFontSmall, pr.label, x, y0 + 6, kAlignLeft, kColGrey);
+		int gw = Painter::glyphWidth(g, key);
+		x -= gw + 5;
+		p.glyph(g, x, y0 + 4, key);
+		x -= 14;
+	}
+}
+
+void TemplarMenuGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled) {
+	if (_stack.empty())
+		return;
+	ensureCanvas();
+	RenderSurface *screen = Ultima8Engine::get_instance()->getRenderScreen();
+
+	// The lowest screen that isn't a dialog decides the backdrop.
+	int base = _stack.size() - 1;
+	while (base > 0 && _stack[base]->isOverlay())
+		base--;
+
+	_canvasSurf->BeginPainting();
+	Painter p(_canvasSurf);
+	p.setTime(g_system->getMillis());
+	paintBackdrop(p, _stack[base]->backdrop(), screen);
+	for (uint i = base; i < _stack.size(); i++) {
+		MenuScreen *s = _stack[i];
+		if (s->_needsLayout || s->_canvasW != _canvas.width || s->_canvasH != _canvas.height) {
+			int focusId = s->focused() ? s->focused()->id : -1;
+			s->_widgets.clear();
+			s->_focus = -1;
+			s->_canvasW = _canvas.width;
+			s->_canvasH = _canvas.height;
+			s->layout(_canvas.width, _canvas.height);
+			if (focusId >= 0)
+				s->setFocusId(focusId);
+			if (s->_focus < 0) {
+				for (uint k = 0; k < s->_widgets.size(); k++) {
+					if (s->_widgets[k].focusable && s->_widgets[k].enabled) {
+						s->_focus = k;
+						break;
+					}
+				}
+			}
+			s->_needsLayout = false;
+		}
+		if (i > (uint)base)
+			p.blend(Common::Rect(0, 0, _canvas.width, _canvas.height), rgba(0, 0, 0, 140));
+		s->paint(p);
+	}
+	paintPrompts(p);
+	_canvasSurf->EndPainting();
+
+	// Black out the few pixels the integer scale leaves over.
+	Common::Rect32 d = surf->getSurfaceDims();
+	if (_canvas.offsetX || _canvas.offsetY)
+		screen->fill32(TEX32_PACK_RGB(0, 0, 0), 0, 0, d.width(), d.height());
+	scaleBlit(_canvasSurf, screen, _canvas.scale, _canvas.offsetX, _canvas.offsetY);
+}
+
+void TemplarMenuGump::run() {
+	ModalGump::run();
+	for (auto *s : _graveyard)
+		delete s;
+	_graveyard.clear();
+	if (_stack.empty() || (_flags & FLAG_CLOSING))
+		return;
+
+	uint32 now = g_system->getMillis();
+	top()->tick(now);
+	if (_held != kInNone && now >= _nextRepeat) {
+		_nextRepeat = now + 90;
+		top()->input(_held);
+	}
+}
+
+void TemplarMenuGump::playSound(int which) {
+	AudioProcess *audio = AudioProcess::get_instance();
+	if (!audio)
+		return;
+	// The keypad's beeps: they fit the game's terminals.
+	static const int kSounds[] = { 0x3b, 0x32, 0x3a, 0x31 };
+	audio->playSFX(kSounds[CLIP(which, 0, 3)], 0x10, 0, 0);
+}
+
+void TemplarMenuGump::setDevice(InputDevice d) {
+	g_lastInputWasPad = d == kDevicePad;
+	if (d == _device)
+		return;
+	_device = d;
+	Mouse *mouse = Mouse::get_instance();
+	if (d == kDevicePad && !_cursorHidden) {
+		mouse->pushMouseCursor(Mouse::MOUSE_NONE);
+		_cursorHidden = true;
+	} else if (d == kDeviceMouse && _cursorHidden) {
+		mouse->popMouseCursor();
+		_cursorHidden = false;
+	}
+}
+
+void TemplarMenuGump::dispatch(MenuInput in) {
+	MenuScreen *s = top();
+	if (!s || (_flags & FLAG_CLOSING))
+		return;
+	// Nothing may touch this gump after input() returns: a screen can start
+	// a new game or load one, which closes every gump.
+	s->input(in);
+}
+
+static MenuInput keyToInput(int key, int mod) {
+	switch (key) {
+	case Common::KEYCODE_UP: case Common::KEYCODE_KP8: case Common::KEYCODE_w: return kInUp;
+	case Common::KEYCODE_DOWN: case Common::KEYCODE_KP2: case Common::KEYCODE_s: return kInDown;
+	case Common::KEYCODE_LEFT: case Common::KEYCODE_KP4: case Common::KEYCODE_a: return kInLeft;
+	case Common::KEYCODE_RIGHT: case Common::KEYCODE_KP6: case Common::KEYCODE_d: return kInRight;
+	case Common::KEYCODE_RETURN: case Common::KEYCODE_KP_ENTER: case Common::KEYCODE_SPACE: return kInAccept;
+	case Common::KEYCODE_ESCAPE: case Common::KEYCODE_BACKSPACE: return kInBack;
+	case Common::KEYCODE_PAGEUP: case Common::KEYCODE_q: return kInTabPrev;
+	case Common::KEYCODE_PAGEDOWN: case Common::KEYCODE_e: return kInTabNext;
+	case Common::KEYCODE_TAB: return (mod & Common::KBD_SHIFT) ? kInTabPrev : kInTabNext;
+	case Common::KEYCODE_DELETE: case Common::KEYCODE_x: return kInAction;
+	default: return kInNone;
+	}
+}
+
+bool TemplarMenuGump::OnKeyDown(int key, int mod) {
+	MenuInput in = keyToInput(key, mod);
+	if (in == kInNone)
+		return true;
+	setDevice(kDeviceKeyboard);
+	dispatch(in);
+	return true;
+}
+
+bool TemplarMenuGump::OnKeyUp(int key) {
+	return true;
+}
+
+Gump *TemplarMenuGump::onMouseMotion(int32 mx, int32 my) {
+	static int32 lastX = -1, lastY = -1;
+	if (mx == lastX && my == lastY)
+		return this;
+	lastX = mx;
+	lastY = my;
+	setDevice(kDeviceMouse);
+	MenuScreen *s = top();
+	if (s) {
+		int i = s->widgetAt(toCanvas(mx, my));
+		if (i >= 0 && i != s->_focus) {
+			s->_focus = i;
+			playSound(0);
+		}
+	}
+	return this;
+}
+
+Gump *TemplarMenuGump::onMouseDown(int button, int32 mx, int32 my) {
+	setDevice(kDeviceMouse);
+	MenuScreen *s = top();
+	_pressedWidget = s ? s->widgetAt(toCanvas(mx, my)) : -1;
+	return this;
+}
+
+void TemplarMenuGump::onMouseUp(int button, int32 mx, int32 my) {
+	MenuScreen *s = top();
+	if (!s)
+		return;
+	if (button == Mouse::BUTTON_RIGHT) {
+		dispatch(kInBack);
+		return;
+	}
+	if (button != Mouse::BUTTON_LEFT)
+		return;
+	Common::Point c = toCanvas(mx, my);
+	int i = s->widgetAt(c);
+	if (i < 0 || i != _pressedWidget)
+		return;
+	s->_focus = i;
+	Widget &w = s->_widgets[i];
+	if (w.kind == Widget::kSlider && w.enabled) {
+		// Clicking a slider's left/right half steps it down/up.
+		s->input(c.x < (w.rect.left + w.rect.right) / 2 + 40 ? kInLeft : kInRight);
+		return;
+	}
+	if (w.kind == Widget::kChoice && w.enabled) {
+		s->input(kInRight);
+		return;
+	}
+	dispatch(kInAccept);
+}
+
+void TemplarMenuGump::onMouseWheel(bool up) {
+	setDevice(kDeviceMouse);
+	dispatch(up ? kInUp : kInDown);
+}
+
+void TemplarMenuGump::stickToDirection(int axis, int16 pos) {
+	// Deadzone with hysteresis: engage past 50%, release under 30%.
+	int &state = axis == Common::JOYSTICK_AXIS_LEFT_STICK_X ? _stickX : _stickY;
+	int next = state;
+	const int on = Common::JOYAXIS_MAX / 2, off = Common::JOYAXIS_MAX * 3 / 10;
+	if (pos > on) next = 1;
+	else if (pos < -on) next = -1;
+	else if (ABS<int>(pos) < off) next = 0;
+	if (next == state)
+		return;
+	state = next;
+	MenuInput dir = kInNone;
+	if (axis == Common::JOYSTICK_AXIS_LEFT_STICK_X)
+		dir = next > 0 ? kInRight : (next < 0 ? kInLeft : kInNone);
+	else
+		dir = next > 0 ? kInDown : (next < 0 ? kInUp : kInNone);
+	if (dir == kInNone) {
+		if (!_stickX && !_stickY)
+			_held = kInNone;
+		return;
+	}
+	setDevice(kDevicePad);
+	_held = dir;
+	_nextRepeat = g_system->getMillis() + 380;
+	dispatch(dir);
+}
+
+void TemplarMenuGump::onPad(const Common::Event &ev) {
+	if (ev.type == Common::EVENT_JOYAXIS_MOTION) {
+		if (ev.joystick.axis == Common::JOYSTICK_AXIS_LEFT_STICK_X || ev.joystick.axis == Common::JOYSTICK_AXIS_LEFT_STICK_Y)
+			stickToDirection(ev.joystick.axis, ev.joystick.position);
+		return;
+	}
+	const bool down = ev.type == Common::EVENT_JOYBUTTON_DOWN;
+	MenuInput in = kInNone;
+	switch (ev.joystick.button) {
+	case Common::JOYSTICK_BUTTON_DPAD_UP: in = kInUp; break;
+	case Common::JOYSTICK_BUTTON_DPAD_DOWN: in = kInDown; break;
+	case Common::JOYSTICK_BUTTON_DPAD_LEFT: in = kInLeft; break;
+	case Common::JOYSTICK_BUTTON_DPAD_RIGHT: in = kInRight; break;
+	case Common::JOYSTICK_BUTTON_A: in = kInAccept; break;
+	case Common::JOYSTICK_BUTTON_B: case Common::JOYSTICK_BUTTON_BACK: in = kInBack; break;
+	case Common::JOYSTICK_BUTTON_X: in = kInAction; break;
+	case Common::JOYSTICK_BUTTON_LEFT_SHOULDER: in = kInTabPrev; break;
+	case Common::JOYSTICK_BUTTON_RIGHT_SHOULDER: in = kInTabNext; break;
+	case Common::JOYSTICK_BUTTON_START: in = kInStart; break;
+	default: return;
+	}
+	const bool isDir = in == kInUp || in == kInDown || in == kInLeft || in == kInRight;
+	if (!down) {
+		if (isDir && _held == in)
+			_held = kInNone;
+		return;
+	}
+	setDevice(kDevicePad);
+	if (isDir) {
+		_held = in;
+		_nextRepeat = g_system->getMillis() + 380;
+	}
+	dispatch(in);
+}
+
+} // End of namespace UI
+} // End of namespace Templar

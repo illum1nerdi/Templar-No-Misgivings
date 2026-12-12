@@ -31,7 +31,9 @@
 namespace Templar {
 
 InputScript::InputScript(OSystem_SDL3 &system)
-	: _system(system), _next(0), _recording(nullptr), _lastRecordedFrame(0), _mouseX(0), _mouseY(0) {}
+	: _system(system), _next(0), _recording(nullptr), _lastRecordedFrame(0), _mouseX(0), _mouseY(0) {
+	memset(_recordedAxis, 0, sizeof(_recordedAxis));
+}
 
 InputScript::~InputScript() {
 	if (_recording) {
@@ -51,6 +53,53 @@ static bool parseButton(const Common::String &s, bool down, Common::EventType &t
 	else
 		return false;
 	return true;
+}
+
+static const struct { const char *name; int button; } kPadButtons[] = {
+	{ "a", Common::JOYSTICK_BUTTON_A }, { "b", Common::JOYSTICK_BUTTON_B },
+	{ "x", Common::JOYSTICK_BUTTON_X }, { "y", Common::JOYSTICK_BUTTON_Y },
+	{ "back", Common::JOYSTICK_BUTTON_BACK }, { "guide", Common::JOYSTICK_BUTTON_GUIDE },
+	{ "start", Common::JOYSTICK_BUTTON_START },
+	{ "ls", Common::JOYSTICK_BUTTON_LEFT_STICK }, { "rs", Common::JOYSTICK_BUTTON_RIGHT_STICK },
+	{ "lb", Common::JOYSTICK_BUTTON_LEFT_SHOULDER }, { "rb", Common::JOYSTICK_BUTTON_RIGHT_SHOULDER },
+	{ "up", Common::JOYSTICK_BUTTON_DPAD_UP }, { "down", Common::JOYSTICK_BUTTON_DPAD_DOWN },
+	{ "left", Common::JOYSTICK_BUTTON_DPAD_LEFT }, { "right", Common::JOYSTICK_BUTTON_DPAD_RIGHT },
+	{ nullptr, 0 }
+};
+
+static const struct { const char *name; int axis; } kPadAxes[] = {
+	{ "lx", Common::JOYSTICK_AXIS_LEFT_STICK_X }, { "ly", Common::JOYSTICK_AXIS_LEFT_STICK_Y },
+	{ "rx", Common::JOYSTICK_AXIS_RIGHT_STICK_X }, { "ry", Common::JOYSTICK_AXIS_RIGHT_STICK_Y },
+	{ "lt", Common::JOYSTICK_AXIS_LEFT_TRIGGER }, { "rt", Common::JOYSTICK_AXIS_RIGHT_TRIGGER },
+	{ nullptr, 0 }
+};
+
+static int padButtonFromName(const Common::String &n) {
+	for (int i = 0; kPadButtons[i].name; i++)
+		if (n.equalsIgnoreCase(kPadButtons[i].name))
+			return kPadButtons[i].button;
+	return -1;
+}
+
+static const char *padButtonName(int b) {
+	for (int i = 0; kPadButtons[i].name; i++)
+		if (kPadButtons[i].button == b)
+			return kPadButtons[i].name;
+	return nullptr;
+}
+
+static int padAxisFromName(const Common::String &n) {
+	for (int i = 0; kPadAxes[i].name; i++)
+		if (n.equalsIgnoreCase(kPadAxes[i].name))
+			return kPadAxes[i].axis;
+	return -1;
+}
+
+static const char *padAxisName(int a) {
+	for (int i = 0; kPadAxes[i].name; i++)
+		if (kPadAxes[i].axis == a)
+			return kPadAxes[i].name;
+	return nullptr;
 }
 
 bool InputScript::load(const Common::Path &path) {
@@ -199,6 +248,44 @@ bool InputScript::parseLine(const Common::String &lineIn, int lineNo, uint32 &la
 			return true;
 		}
 	}
+	if (cmd == "pad" && w.size() >= 4) {
+		if (w[2] == "axis" && w.size() >= 5) {
+			int axis = padAxisFromName(w[3]);
+			if (axis < 0) {
+				warning("Input script line %d: unknown pad axis '%s'", lineNo, w[3].c_str());
+				return false;
+			}
+			double v = atof(w[4].c_str());
+			c.event.type = Common::EVENT_JOYAXIS_MOTION;
+			c.event.joystick.axis = (byte)axis;
+			c.event.joystick.position = (int16)CLIP<double>(v * Common::JOYAXIS_MAX, -Common::JOYAXIS_MAX, Common::JOYAXIS_MAX);
+			_commands.push_back(c);
+			return true;
+		}
+		int button = padButtonFromName(w[3]);
+		if (button < 0) {
+			warning("Input script line %d: unknown pad button '%s'", lineNo, w[3].c_str());
+			return false;
+		}
+		c.event.joystick.button = (byte)button;
+		if (w[2] == "down" || w[2] == "press") {
+			c.event.type = Common::EVENT_JOYBUTTON_DOWN;
+			_commands.push_back(c);
+		}
+		if (w[2] == "up" || w[2] == "press") {
+			c.event.type = Common::EVENT_JOYBUTTON_UP;
+			if (w[2] == "press")
+				c.when += c.byTime ? 50 : 2;
+			_commands.push_back(c);
+		}
+		if (w[2] != "down" && w[2] != "up" && w[2] != "press") {
+			warning("Input script line %d: expected pad down|up|press|axis", lineNo);
+			return false;
+		}
+		if (!c.byTime)
+			lastFrame = c.when;
+		return true;
+	}
 	if (cmd == "wheel" && w.size() >= 3) {
 		c.event.type = w[2] == "up" ? Common::EVENT_WHEELUP : Common::EVENT_WHEELDOWN;
 		c.event.mouse = Common::Point(_mouseX, _mouseY);
@@ -292,6 +379,26 @@ void InputScript::record(uint32 frame, const Common::Event &event) {
 	case Common::EVENT_MBUTTONUP:   cmd = "mouse up middle"; break;
 	case Common::EVENT_WHEELUP:     cmd = "wheel up"; break;
 	case Common::EVENT_WHEELDOWN:   cmd = "wheel down"; break;
+	case Common::EVENT_JOYBUTTON_DOWN:
+	case Common::EVENT_JOYBUTTON_UP: {
+		const char *name = padButtonName(event.joystick.button);
+		if (!name)
+			return;
+		cmd = Common::String::format("pad %s %s", event.type == Common::EVENT_JOYBUTTON_DOWN ? "down" : "up", name);
+		break;
+	}
+	case Common::EVENT_JOYAXIS_MOTION: {
+		const char *name = padAxisName(event.joystick.axis);
+		if (!name || event.joystick.axis >= ARRAYSIZE(_recordedAxis))
+			return;
+		// Sticks send a stream of tiny changes: keep steps of about 5%.
+		int16 q = (int16)((event.joystick.position / 1638) * 1638);
+		if (q == _recordedAxis[event.joystick.axis])
+			return;
+		_recordedAxis[event.joystick.axis] = q;
+		cmd = Common::String::format("pad axis %s %.2f", name, q / (double)Common::JOYAXIS_MAX);
+		break;
+	}
 	default:
 		return;
 	}

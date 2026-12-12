@@ -1,0 +1,53 @@
+# Drive every menu with a controller only: difficulty, game menu, save,
+# options tabs, load list, quit dialog and resume. Screens that show the
+# save's date and time are not captured, so the hashes stay stable.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1200  screenshot 01-difficulty.png
++5     pad press up
++20    screenshot 02-difficulty-up.png
++5     pad press down
++5     pad press a
++600   pad press b                  # skip the briefing
++2400  pad press start              # game menu
++60    screenshot 03-main.png
++5     pad axis ly 1.0              # stick down: three steps with auto-repeat
++3     pad axis ly 0
++5     pad axis ly 1.0
++3     pad axis ly 0
++5     pad axis ly 1.0
++3     pad axis ly 0
++20    screenshot 04-main-save.png
++5     pad press a
++30    screenshot 05-save.png
++5     pad press a
++365   pad press b                  # (save date/time shown: no screenshot)
++10    pad press down
++5     pad press a
++30    screenshot 08-options-video.png
++5     pad press down
++5     pad press down
++20    screenshot 09-options-resolution.png
++5     pad press rb
++30    screenshot 10-options-audio.png
++5     pad press rb
++5     pad press rb
++30    screenshot 11-options-controls.png
++5     pad press b
++10    pad press up
++5     pad press up
++5     pad press a
++65    pad press b                  # load list (shows the date: no screenshot)
++10    pad press down
++5     pad press down
++5     pad press down
++5     pad press down
++5     pad press a
++30    screenshot 13-quit.png
++5     pad press b
++10    pad press start
++30    key press escape             # back into the menu to prove the game resumed
++30    screenshot 14-menu-again.png
++1     quit

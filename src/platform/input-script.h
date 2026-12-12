@@ -13,12 +13,16 @@
  *   mouse move <x> <y>
  *   mouse down|up|click left|right|middle [<x> <y>]
  *   wheel up|down
+ *   pad down|up|press <button>   a b x y back guide start ls rs lb rb up down left right
+ *   pad axis <axis> <value>      lx ly rx ry lt rt; value from -1.0 to 1.0
  *   screenshot <file.png>
  *   log <text>
  *   quit
  * Example:
  *   f60   key press escape
  *   +30   mouse click left 320 240
+ *   +30   pad press down
+ *   +10   pad axis ly -1.0        # left stick up (held until set back to 0)
  *   +120  screenshot menu.png
  *   +1    quit
  *
@@ -90,6 +94,7 @@ private:
 	uint32 _lastRecordedFrame;
 	Common::Path _baseDir;
 	int _mouseX, _mouseY;
+	int16 _recordedAxis[8];
 };
 
 } // End of namespace Templar

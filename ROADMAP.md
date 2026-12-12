@@ -113,6 +113,7 @@ and with all of them off the game behaves as in Phase 2.
    - Combat rolls, side steps, crouch, weapon and item cycling, inventory and datalink on
      buttons, with rumble on hits and explosions.
    - Menus and the keypad/terminal screens navigable by pad, with on-screen button prompts.
+     (Menus done: difficulty, game menu, save/load, options and dialogs. Keypads and terminals left.)
    - Rebinding for keyboard, mouse and pad in the settings menu.
 3. **No engine slowdowns**. The original slows down or stalls when a lot happens at once, for
    example when many explosions go off together or when floor panels fall after being walked
