@@ -113,18 +113,35 @@ void dumpGumpShapes(const Common::String &dir) {
 				cellH = MAX<int>(cellH, fr->_height + 2);
 			}
 		}
+		// The credits fonts (16, 17) are drawn with the credits palette in
+		// the game, so write those with it too.
+		static const struct { PaletteManager::PalIndex index; const char *suffix; } kFontPals[] = {
+			{ Ultima::Ultima8::PaletteManager::Pal_Game, "" },
+			{ Ultima::Ultima8::PaletteManager::Pal_Cred, "_cred" },
+			{ Ultima::Ultima8::PaletteManager::Pal_Misc, "_misc" },
+			{ Ultima::Ultima8::PaletteManager::Pal_Diff, "_diff" },
+		};
 		const int cols = 32, rows = (font->frameCount() + cols - 1) / cols;
-		RenderSurface surf(cols * cellW, rows * cellH, fmt);
-		surf.BeginPainting();
-		surf.fill32(TEX32_PACK_RGB(40, 40, 48), 0, 0, cols * cellW, rows * cellH);
-		for (uint32 f = 0; f < font->frameCount(); f++) {
-			const ShapeFrame *fr = font->getFrame(f);
-			if (fr && fr->_width > 0)
-				surf.Paint(font, f, (f % cols) * cellW + 1 + fr->_xoff, (f / cols) * cellH + 1 + fr->_yoff);
+		for (const auto &fp : kFontPals) {
+			const Palette *pal = palman->getPalette(fp.index);
+			if (!pal || (fp.index != Ultima::Ultima8::PaletteManager::Pal_Game && i != 16 && i != 17))
+				continue;
+			const Palette *old = font->getPalette();
+			if (fp.index != Ultima::Ultima8::PaletteManager::Pal_Game)
+				font->setPalette(pal);
+			RenderSurface surf(cols * cellW, rows * cellH, fmt);
+			surf.BeginPainting();
+			surf.fill32(TEX32_PACK_RGB(40, 40, 48), 0, 0, cols * cellW, rows * cellH);
+			for (uint32 f = 0; f < font->frameCount(); f++) {
+				const ShapeFrame *fr = font->getFrame(f);
+				if (fr && fr->_width > 0)
+					surf.Paint(font, f, (f % cols) * cellW + 1 + fr->_xoff, (f / cols) * cellH + 1 + fr->_yoff);
+			}
+			surf.EndPainting();
+			font->setPalette(old);
+			if (writeSurface(&surf, fonts.join(Common::String::format("font%02u%s_%ux%u.png", i, fp.suffix, cellW, cellH))))
+				written++;
 		}
-		surf.EndPainting();
-		if (writeSurface(&surf, fonts.join(Common::String::format("font%02u_%ux%u.png", i, cellW, cellH))))
-			written++;
 	}
 
 	debug("dump-gumps: wrote %d images to %s", written, dir.c_str());

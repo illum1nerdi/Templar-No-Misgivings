@@ -43,9 +43,9 @@ uint32 rgba(int r, int g, int b, int a) { return TEX32_PACK_RGBA(r, g, b, a); }
 const uint32 kColRedBright = TEX32_PACK_RGB(0xF0, 0x30, 0x18);
 const uint32 kColRed = TEX32_PACK_RGB(0xB8, 0x14, 0x0C);
 const uint32 kColRedDark = TEX32_PACK_RGB(0x58, 0x08, 0x06);
-const uint32 kColGreen = TEX32_PACK_RGBA(0x30, 0xC0, 0x30, 0xD0);
-const uint32 kColGreenBright = TEX32_PACK_RGBA(0xB8, 0xFF, 0x98, 0xE0);
-const uint32 kColGreenDim = TEX32_PACK_RGBA(0x30, 0x58, 0x30, 0xE0);
+const uint32 kColGreen = TEX32_PACK_RGB(60, 200, 60);
+const uint32 kColGreenBright = TEX32_PACK_RGB(170, 245, 150);
+const uint32 kColGreenDim = TEX32_PACK_RGB(40, 90, 40);
 const uint32 kColAmber = TEX32_PACK_RGBA(0xFF, 0xB0, 0x30, 0xD0);
 const uint32 kColGrey = TEX32_PACK_RGBA(0x90, 0x90, 0x98, 0xD0);
 const uint32 kColWhite = TEX32_PACK_RGBA(0xF0, 0xF0, 0xF0, 0xC0);
@@ -62,7 +62,20 @@ struct FontMetrics {
 	int ascent = 0;
 	int height = 0;
 	int hlead = 0;
+	// Fonts drawn as masks (flat colour or gradient, with a shadow) are
+	// spaced by their letters' real outlines rather than the frame widths,
+	// which in the original fonts leave neighbouring letters touching.
+	bool masked = false;
+	int gap = 2, space = 10;
+	Common::Array<int16> trimL, trimR;
 };
+
+// The big credits font (16) is the title font: its own colours need a
+// palette No Remorse doesn't have, so it is always drawn with a red
+// gradient. The large sci-fi font (14) is drawn flat in the tint colour.
+static bool isMaskedFont(int fontNum) {
+	return fontNum == 14 || fontNum == 16;
+}
 
 FontMetrics &metrics(int fontNum) {
 	static FontMetrics cache[24];
@@ -96,6 +109,25 @@ FontMetrics &metrics(int fontNum) {
 	}
 	m.height = m.ascent + descent;
 	m.hlead = m.font->getHlead();
+	m.masked = isMaskedFont(fontNum);
+	if (m.masked) {
+		m.trimL.resize(m.font->frameCount());
+		m.trimR.resize(m.font->frameCount());
+		for (uint32 i = 0; i < m.font->frameCount(); i++) {
+			const ShapeFrame *f = m.font->getFrame(i);
+			int l = -1, r = -1;
+			for (int x = 0; f && x < f->_width; x++)
+				for (int y = 0; y < f->_height; y++)
+					if (f->hasPoint(x - f->_xoff, y - f->_yoff)) {
+						if (l < 0)
+							l = x;
+						r = x;
+						break;
+					}
+			m.trimL[i] = l;
+			m.trimR[i] = r;
+		}
+	}
 	return m;
 }
 
@@ -106,6 +138,11 @@ int glyphAdvance(FontMetrics &m, char c, const ShapeFrame **frameOut, int *frame
 		*frameOut = f;
 	if (frameNum)
 		*frameNum = fn;
+	if (m.masked) {
+		if (c == ' ' || !f || fn < 0 || (uint)fn >= m.trimL.size() || m.trimL[fn] < 0)
+			return m.space;
+		return m.trimR[fn] - m.trimL[fn] + 1 + m.gap;
+	}
 	if (!f || f->_width <= 0)
 		return MAX(3, m.height / 2);
 	return f->_width - m.hlead;
@@ -120,11 +157,80 @@ int Painter::textWidth(int font, const Common::String &str) {
 	int w = 0;
 	for (uint i = 0; i < str.size(); i++)
 		w += glyphAdvance(m, str[i], nullptr, nullptr);
+	if (m.masked && !str.empty() && w > 0)
+		w -= m.gap;
 	return w;
 }
 
 int Painter::fontHeight(int font) {
 	return metrics(font).height;
+}
+
+namespace {
+
+// D1: dark red at the bottom up to a bright red top.
+uint32 titleGradient(int y, int h) {
+	static const struct { int t; int r, g, b; } kStops[] = {
+		{ 0, 70, 0, 0 }, { 500, 170, 14, 10 }, { 1000, 255, 90, 60 }
+	};
+	int t = h > 1 ? 1000 - y * 1000 / (h - 1) : 1000;
+	for (int i = 0; i < 2; i++) {
+		if (t <= kStops[i + 1].t) {
+			int k = (t - kStops[i].t) * 256 / (kStops[i + 1].t - kStops[i].t);
+			return TEX32_PACK_RGB(kStops[i].r + (kStops[i + 1].r - kStops[i].r) * k / 256,
+			                      kStops[i].g + (kStops[i + 1].g - kStops[i].g) * k / 256,
+			                      kStops[i].b + (kStops[i + 1].b - kStops[i].b) * k / 256);
+		}
+	}
+	return TEX32_PACK_RGB(255, 90, 60);
+}
+
+} // anonymous namespace
+
+void Painter::blendPixel(int x, int y, uint32 rgba) {
+	Graphics::ManagedSurface *ms = _surf->getRawSurface();
+	if (x < 0 || y < 0 || x >= ms->w || y >= ms->h)
+		return;
+	int a = TEX32_A(rgba);
+	if (a == 0)
+		return;
+	const Graphics::PixelFormat &fmt = ms->format;
+	uint8 r = TEX32_R(rgba), g = TEX32_G(rgba), b = TEX32_B(rgba);
+	if (a < 255) {
+		uint32 old = fmt.bytesPerPixel == 4 ? *(const uint32 *)ms->getBasePtr(x, y) : *(const uint16 *)ms->getBasePtr(x, y);
+		uint8 or_, og, ob;
+		fmt.colorToRGB(old, or_, og, ob);
+		r = (r * a + or_ * (255 - a)) / 255;
+		g = (g * a + og * (255 - a)) / 255;
+		b = (b * a + ob * (255 - a)) / 255;
+	}
+	uint32 c = fmt.RGBToColor(r, g, b);
+	if (fmt.bytesPerPixel == 4)
+		*(uint32 *)ms->getBasePtr(x, y) = c;
+	else
+		*(uint16 *)ms->getBasePtr(x, y) = (uint16)c;
+}
+
+void Painter::paintMaskedGlyph(const ShapeFrame *f, int left, int top, int lineTop, int lineH, uint32 tint) {
+	// left/top: where the frame's top-left pixel goes. The gradient runs
+	// over the whole line (lineTop, lineH) so every letter matches.
+	const int alpha = tint ? TEX32_A(tint) : 255;
+	const int a = alpha ? alpha : 255;
+	for (int pass = 0; pass < 2; pass++) {
+		for (int y = 0; y < f->_height; y++) {
+			for (int x = 0; x < f->_width; x++) {
+				if (!f->hasPoint(x - f->_xoff, y - f->_yoff))
+					continue;
+				int px = left + x, py = top + y;
+				if (pass == 0) {
+					blendPixel(px + 1, py + 1, TEX32_PACK_RGBA(0, 0, 0, a));
+				} else {
+					uint32 c = tint ? (tint & 0x00FFFFFF) : titleGradient(py - lineTop, lineH);
+					blendPixel(px, py, (c & 0x00FFFFFF) | ((uint32)a << 24));
+				}
+			}
+		}
+	}
 }
 
 int Painter::text(int font, const Common::String &str, int x, int y, Align align, uint32 tint) {
@@ -141,7 +247,11 @@ int Painter::text(int font, const Common::String &str, int x, int y, Align align
 		const ShapeFrame *f;
 		int fn;
 		int adv = glyphAdvance(m, str[i], &f, &fn);
-		if (f && f->_width > 0 && str[i] != ' ') {
+		if (m.masked) {
+			if (f && f->_width > 0 && str[i] != ' ' && m.trimL[fn] >= 0) {
+				paintMaskedGlyph(f, x - m.trimL[fn], baseline - f->_yoff, y, m.height, tint);
+			}
+		} else if (f && f->_width > 0 && str[i] != ' ') {
 			if (tint)
 				_surf->PaintHighlight(m.font, fn, x, baseline, false, false, tint);
 			else

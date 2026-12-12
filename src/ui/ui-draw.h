@@ -29,6 +29,7 @@ namespace Ultima {
 namespace Ultima8 {
 class RenderSurface;
 class Shape;
+class ShapeFrame;
 }
 }
 
@@ -54,9 +55,9 @@ extern const uint32 kColWhite;
 
 // Game fonts used by the menus.
 enum {
-	kFontTitle = 17,    // big orange credits font
-	kFontTitle2 = 16,   // big credits font, second colour
-	kFontItem = 14,     // large light sci-fi font (tinted)
+	kFontTitle = 16,    // big credits font, drawn with a red gradient
+	kFontTitle2 = 17,   // big orange credits font
+	kFontItem = 14,     // large sci-fi font, drawn flat in the tint colour
 	kFontTerminal = 6,  // green computer terminal font
 	kFontSmall = 4,     // light grey small font
 	kFontLabel = 13,    // red small capitals
@@ -125,6 +126,9 @@ public:
 	void slider(const Common::Rect &r, int value, int min, int max, bool focused);
 
 private:
+	void blendPixel(int x, int y, uint32 rgba);
+	void paintMaskedGlyph(const Ultima::Ultima8::ShapeFrame *f, int left, int top, int lineTop, int lineH, uint32 tint);
+
 	RenderSurface *_surf;
 	int _w, _h;
 	uint32 _time;
