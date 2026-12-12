@@ -19,6 +19,7 @@
 #ifndef TEMPLAR_PLATFORM_LAUNCH_OPTIONS_H
 #define TEMPLAR_PLATFORM_LAUNCH_OPTIONS_H
 
+#include "common/array.h"
 #include "common/str.h"
 
 namespace Templar {
@@ -48,6 +49,8 @@ struct LaunchOptions {
 	Common::String zoom;         // --zoom: auto, 1, 1.5 ... 4 for this run
 	float displayScale = 0.0f;   // --display-scale: stand-in display scale for auto zoom (tests)
 	Common::String dumpGumpsDir; // --dump-gumps: write gump shapes and fonts as PNGs
+	bool logEvents = false;      // --log-events: "Event:" lines on stdout for the replay tests
+	Common::Array<Common::String> setValues; // --set KEY=VALUE: settings for this run only
 
 	bool underLauncher = false;  // RECOMPLAUNCHER=1
 	bool bigPicture = false;     // RECOMPLAUNCHER_MODE=bigpicture

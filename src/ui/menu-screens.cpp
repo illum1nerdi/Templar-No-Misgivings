@@ -749,7 +749,7 @@ public:
 		kTabBase = 900,
 		kFullscreen = 1, kResolution, kFiltering, kFrameSkip, kZoom,
 		kMusic = 10, kSfx, kSpeech, kMute,
-		kCamera = 20, kFrameLimit, kCheats,
+		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight,
 		kPrompts = 25, kPadButtons,
 		kInfo = 30
 	};
@@ -818,6 +818,18 @@ public:
 		case 2:
 			row(kCamera, Widget::kToggle, "CAMERA FOLLOWS SILENCER", "Keep the camera on the Silencer instead of snapping between areas.").value =
 				confBool("camera_on_player", true);
+			row(kAutoSearch, Widget::kToggle, "AUTO SEARCH TARGET",
+				"Always mark the nearest item you can search or use. The search button steps through the rest in reach.").value =
+				confBool("search_auto_target", true);
+			{
+				Widget &hl = row(kSearchHighlight, Widget::kChoice, "SEARCH HIGHLIGHT",
+					"How the searched item is marked: the game's triangles, or an outline traced around the item.");
+				hl.choices.push_back("TRIANGLES");
+				hl.choices.push_back("OUTLINE");
+				Common::String cur = ConfMan.hasKey("search_highlight") ? ConfMan.get("search_highlight") : Common::String("triangles");
+				cur.toLowercase();
+				hl.value = cur == "outline" ? 1 : 0;
+			}
 			row(kFrameLimit, Widget::kToggle, "FRAME LIMITER", "Keep the game at its original speed. Turn off only for testing.").value = confBool("frameLimit", true);
 			row(kCheats, Widget::kToggle, "CHEATS", "Allow the cheat keys and debug console commands.").value = confBool("cheat", false);
 			break;
@@ -962,6 +974,11 @@ public:
 		case kCamera: ConfMan.setBool("camera_on_player", w.value != 0); engine->applyGameSettings(); break;
 		case kFrameLimit: ConfMan.setBool("frameLimit", w.value != 0); engine->applyGameSettings(); break;
 		case kCheats: ConfMan.setBool("cheat", w.value != 0); engine->applyGameSettings(); break;
+		case kAutoSearch: ConfMan.setBool("search_auto_target", w.value != 0); engine->applyGameSettings(); break;
+		case kSearchHighlight:
+			ConfMan.set("search_highlight", w.value == 1 ? "outline" : "triangles");
+			engine->applyGameSettings();
+			break;
 		case kPrompts: {
 			static const char *const kPromptKeys[] = { "auto", "xbox", "playstation", "nintendo" };
 			ConfMan.set("button_prompts", kPromptKeys[CLIP(w.value, 0, 3)]);

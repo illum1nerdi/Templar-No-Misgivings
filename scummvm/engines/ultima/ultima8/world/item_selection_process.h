@@ -24,6 +24,9 @@
 
 #include "ultima/ultima8/kernel/process.h"
 #include "ultima/ultima8/misc/classtype.h"
+#ifdef TEMPLAR
+#include "common/array.h"
+#endif
 
 namespace Ultima {
 namespace Ultima8 {
@@ -67,6 +70,29 @@ public:
 
 private:
 	void putItemSelectionOnItem(Item *item);
+
+#ifdef TEMPLAR
+	// Templar: the auto-target (see src/game/templar-search.h).
+	//! Searchable items within reach of the Silencer. The item `keep` (the
+	//! current selection) gets a little more reach, so it doesn't flicker
+	//! on and off at the edge. Sorted nearest first when `sorted` is set.
+	void findCandidates(Common::Array<Item *> &out, ObjId keep, bool sorted);
+	//! Squared distance from the Silencer's centre to the item's.
+	int32 distanceTo(const Item *item) const;
+	//! Put the selection on an item (or none), logging the change.
+	void setSelection(Item *item, bool manual, const char *why);
+	//! Make the selector sprite match the highlight style.
+	void syncHighlight();
+	bool searchAllowed() const;
+
+	//! The triangles sprite. Not the process's item: when a disposable
+	//! sprite is cleaned up, the kernel kills the processes of its item,
+	//! and that took this process (and the search button) with it.
+	ObjId _spriteId = 0;
+	bool _manual = false;      // the player picked this item with the search button
+	ObjId _pending = 0;        // a nearer item, waiting out the stickiness time
+	uint32 _pendingSince = 0;  // kernel tick the selection stopped being the nearest
+#endif
 
 	uint16 _selectedItem;
 	int32 _ax;

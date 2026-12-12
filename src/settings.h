@@ -42,6 +42,9 @@ Common::String joinPath(const Common::String &a, const Common::String &b);
  */
 void loadSettings(const Common::String &dataDir);
 
+/** The config manager key for a templar.ini [settings] key (unknown keys are used as they are). */
+Common::String confKeyForSetting(const Common::String &iniKey);
+
 /** Copy the config manager's values back into templar.ini's [settings]. */
 void saveSettings(const Common::String &dataDir);
 

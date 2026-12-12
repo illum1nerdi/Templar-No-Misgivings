@@ -9,5 +9,8 @@
   "10-options-audio.png": "079ce056151fa6a739e464ae1ff12358",
   "11-options-controls.png": "0f6f68acd2d47f2df0da09095ce273ea",
   "13-quit.png": "fbf1ee857e2d1799b5efffb8198aa4f5",
-  "14-menu-again.png": "f109361b29a52a8be6a14ba502b34081"
+  "14-menu-again.png": "f109361b29a52a8be6a14ba502b34081",
+  "events": [
+    "tick 116: search auto 9263 shape 0x102 (nearest)"
+  ]
 }

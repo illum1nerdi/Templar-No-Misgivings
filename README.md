@@ -63,6 +63,8 @@ Options for testing and debugging (`templar --help` lists them all):
 | `--exit-after-frames=N`, `--exit-after-ms=N` | quit on their own |
 | `--load-slot=N` | load a save on start |
 | `-d N`, `--debug-flags=a,b` | engine debug output |
+| `--set key=value` | a `templar.ini` setting for this run only (repeatable), e.g. `--set search_highlight=outline` |
+| `--log-events` | print `Event:` lines (search target changes) for the tests |
 | `--dump-gumps=<dir>` | write every menu shape and font in the game data as PNGs (for building new art; keep the output out of the repo) |
 | `--storage-anywhere` | the loadout screen opens the base locker on any map (for tests) |
 
@@ -93,6 +95,17 @@ weapons, 40 equipment slots). A moves a weapon or a whole stack to the other sid
 X picks a thing up so you can put it where you want (in the locker, that swaps two cells), LB/RB
 jump between the grids, and B closes. The original carry limits still apply (one of each weapon,
 20 clips, 10 of most items). The locker is kept in the save file (`TPLLOCKER`).
+
+## Searching
+
+With **Auto search target** on (Options > Gameplay, on by default), the game always marks the
+nearest item you can search or use, so you don't have to press search first. The marker sticks
+to an item for half a second before moving to a nearer one, so it doesn't flicker between two
+items as you walk past them (`search_sticky_ms` in `templar.ini` changes the time). The search
+button (Y on a controller, S on the keyboard) steps through every item in reach, nearest
+first; an item you pick stays picked while it is in reach. A (or Enter) uses the marked item.
+**Search highlight** chooses the game's triangles or an outline traced around the item's own
+sprite.
 
 ## Testing
 

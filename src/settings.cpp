@@ -122,6 +122,9 @@ static const SettingKey kSettings[] = {
 	{ "sfx_volume", "sfx_volume", "int", "Sound effects volume, 0-256." },
 	{ "speech_volume", "speech_volume", "int", "Speech volume, 0-256." },
 	{ "mute", "mute", "bool", "Turn all sound off." },
+	{ "search_auto_target", "search_auto_target", "bool", "Always mark the nearest item you can search or use. The search button steps through the rest in reach." },
+	{ "search_highlight", "search_highlight", "text", "How the search marks an item: triangles (the game's own marker) or outline (traced around the item)." },
+	{ "search_sticky_ms", "search_sticky_ms", "int", "How long (in ms, 0-5000) a nearer item must stay nearer before the auto-target moves to it." },
 	{ "button_prompts", "button_prompts", "text", "Controller button prompts: auto (match the controller), xbox, playstation or nintendo." },
 	{ nullptr, nullptr, nullptr, nullptr }
 };
@@ -132,6 +135,13 @@ static const char *kPadSection = "controller";
 
 static Common::String padConfKey(int action) {
 	return Common::String("pad_") + padActionKey(action);
+}
+
+Common::String confKeyForSetting(const Common::String &iniKey) {
+	for (const SettingKey *k = kSettings; k->iniKey; k++)
+		if (iniKey == k->iniKey)
+			return k->confKey;
+	return iniKey;
 }
 
 static bool loadIni(Common::INIFile &ini, const Common::String &path) {

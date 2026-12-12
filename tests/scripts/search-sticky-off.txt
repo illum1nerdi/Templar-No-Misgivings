@@ -1,0 +1,23 @@
+# Search auto-target with no stickiness (search_sticky_ms=0): the same moves as
+# search-sticky.txt, and the marker jumps every time the other item is nearer.
+# This is the jitter the stickiness stops.
+#! --set cheat=true --set search_sticky_ms=0
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1200  key press return              # Loose Cannon
++600   key press escape              # skip the briefing
+# A: the weapon is nearer (186 vs 199). B: the ammo is nearer (171 vs 188).
++600   console MainActor::teleport 47708 30020 0
++60    screenshot 01-weapon.png
++30    console MainActor::teleport 47788 30020 0
++30    console MainActor::teleport 47708 30020 0
++30    console MainActor::teleport 47788 30020 0
++20    screenshot 02-at-ammo.png
++10    console MainActor::teleport 47708 30020 0
++30    console MainActor::teleport 47788 30020 0
++30    console MainActor::teleport 47708 30020 0
++30    console MainActor::teleport 47788 30020 0
++200   screenshot 03-ammo.png      # stayed by the ammo: the marker moved
++1     quit

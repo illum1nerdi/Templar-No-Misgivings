@@ -1,0 +1,23 @@
+# Search auto-target, walking: the marker follows the nearest searchable item
+# as the Silencer runs along a corridor in mission 1 past three items (a wall
+# panel, a weapon and a box of ammo). Teleporting needs cheats; the events show each
+# change of target and the expected file keeps them in order.
+#! --set cheat=true
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1200  key press return              # Loose Cannon
++600   key press escape              # skip the briefing
++600   console MainActor::teleport 47440 29930 0
++40    screenshot 01-panel.png       # the wall panel is the only item in reach
++20    pad axis lx 0.7               # left stick down and right: east along the corridor
++0     pad axis ly 0.7
+# Passing the weapon and the ammo: the weapon becomes nearer, but the marker
+# stays on the panel (half a second of stickiness) until the panel is out of
+# reach, then goes straight to the nearest item, the ammo.
++300   screenshot 02-ammo.png
++400   pad axis lx 0
++0     pad axis ly 0
++30    screenshot 03-stopped.png
++1     quit

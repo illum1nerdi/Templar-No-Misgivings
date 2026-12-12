@@ -375,6 +375,19 @@ void ItemSorter::PaintDisplayList(RenderSurface *surf, bool item_highlight, bool
 		it = it->_next;
 	}
 
+#ifdef TEMPLAR
+	// Templar: the search highlight's outline, over everything so it can't be hidden.
+	if (_outlineItem && surf) {
+		for (it = _items; it != end; it = it->_next) {
+			if (it->_itemNum == _outlineItem) {
+				surf->PaintOutline(it->_shape, it->_frame, it->_sxBot, it->_syBot,
+				                   (it->_flags & Item::FLG_FLIPPED) != 0, _outlineCol, _outlineEdge);
+				break;
+			}
+		}
+	}
+#endif
+
 	// Item highlighting. We redraw each 'item' transparent
 	if (item_highlight) {
 		it = _items;

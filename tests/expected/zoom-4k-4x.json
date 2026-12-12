@@ -1,3 +1,6 @@
 {
-  "mission1.png": "d58e8f1b7e88d739e7b5defa165134a9"
+  "mission1.png": "31b3dd967bc0ed01cbdd68251981b87b",
+  "events": [
+    "tick 116: search auto 9263 shape 0x102 (nearest)"
+  ]
 }

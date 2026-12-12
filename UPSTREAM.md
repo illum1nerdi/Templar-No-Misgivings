@@ -31,12 +31,15 @@ carry across a resync.
 | File | Change |
 | --- | --- |
 | `engines/engine.cpp` | `Engine::updateAddOns` returns at once: there is no plugin manager or add-on cache. |
-| `engines/ultima/ultima8/ultima8.cpp` | Gamepad, wheel and main-menu events go to Templar's menus (`src/ui/`); save/load keys open Templar's save screen for Crusader; the keymap type (menu or game) is set before an event is mapped, not after; `--dump-gumps` hook after the data loads; Templar's per-save stats are reset with the engine and kept in a `TPLSTATS` save member, and the base locker in `TPLLOCKER`; `ACTION_LOADOUT` opens the loadout screen; the game's size is the window's divided by the zoom, and `EVENT_SCREEN_CHANGED` resizes it. |
+| `engines/ultima/ultima8/ultima8.cpp` | Gamepad, wheel and main-menu events go to Templar's menus (`src/ui/`); save/load keys open Templar's save screen for Crusader; the keymap type (menu or game) is set before an event is mapped, not after; `--dump-gumps` hook after the data loads; Templar's per-save stats are reset with the engine and kept in a `TPLSTATS` save member, and the base locker in `TPLLOCKER`; `ACTION_LOADOUT` opens the loadout screen; the search settings are reloaded with the game settings; the game's size is the window's divided by the zoom, and `EVENT_SCREEN_CHANGED` resizes it. |
 | `engines/ultima/ultima8/world/actors/actor.cpp` | `Actor::die` counts NPC deaths (humans and robots) for Templar's stats. |
 | `engines/ultima/ultima8/world/item.cpp` | `Item::explode` counts explosions and `Item::fireWeapon` counts the Silencer's shots for Templar's stats. |
 | `engines/ultima/ultima8/gumps/menu_gump.cpp` | Crusader's game menu opens Templar's controller-friendly menu. |
 | `engines/ultima/ultima8/gumps/quit_gump.cpp` | Crusader's quit question uses Templar's confirm dialog. |
 | `engines/ultima/ultima8/games/start_crusader_process.cpp` | New games open Templar's difficulty screen. |
+| `engines/ultima/ultima8/world/item_selection_process.{h,cpp}` | Templar's search auto-target: the nearest searchable item is selected on its own, with stickiness; the search button steps through every item in reach (ScummVM's loop only reached the first two); the selector sprite is no longer the process's item, because cleaning up the disposable sprite killed the process; outline mode has no sprite. Saves keep ScummVM's layout. |
+| `engines/ultima/ultima8/world/item_sorter.{h,cpp}`, `gfx/render_surface.{h,cpp}`, `gumps/game_map_gump.cpp` | The outline search highlight, traced from the selected item's shape frame and drawn over the scene. |
+| `gui/debugger.h` | `parseCommand` is public, so input scripts can run debugger commands (`console`). |
 | `engines/ultima/ultima8/gumps/cru_status_gump.cpp` | The status bar stays anchored to the bottom left when the screen size changes (zoom, window size, or a save made at another size). |
 | `engines/ultima/ultima8/metaengine.cpp` | The pad's Start button opens the menu (was Y); a Loadout action (L) opens Templar's loadout / base storage screen (the pad's Back button reaches it through Templar's pad controls). |
 | `engines/ultima/ultima8/metaengine.h` | `ACTION_LOADOUT` for that action. |
