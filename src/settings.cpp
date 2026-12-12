@@ -118,6 +118,7 @@ static const SettingKey kSettings[] = {
 	{ "sfx_volume", "sfx_volume", "int", "Sound effects volume, 0-256." },
 	{ "speech_volume", "speech_volume", "int", "Speech volume, 0-256." },
 	{ "mute", "mute", "bool", "Turn all sound off." },
+	{ "button_prompts", "button_prompts", "text", "Controller button prompts: auto (match the controller), xbox, playstation or nintendo." },
 	{ nullptr, nullptr, nullptr, nullptr }
 };
 

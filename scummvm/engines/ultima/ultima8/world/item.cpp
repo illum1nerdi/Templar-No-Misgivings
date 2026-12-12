@@ -61,6 +61,9 @@
 #include "ultima/ultima8/world/missile_tracker.h"
 #include "ultima/ultima8/world/crosshair_process.h"
 #include "ultima/ultima8/world/actors/anim_action.h"
+#ifdef TEMPLAR
+#include "game/templar-stats.h"
+#endif
 
 namespace Ultima {
 namespace Ultima8 {
@@ -2206,6 +2209,9 @@ void Item::explode(int explosion_type, bool destroy_item, bool cause_damage) {
 	int damage_divisor = 1;
 
 	if (GAME_IS_CRUSADER) {
+#ifdef TEMPLAR
+		Templar::statsExplosion();
+#endif
 
 		damage_divisor = explosion_type + 1;
 		if (damage_divisor == 1)

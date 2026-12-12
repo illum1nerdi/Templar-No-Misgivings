@@ -1,13 +1,13 @@
 {
   "01-difficulty.png": "4c0a8c2e75cecd61eb80b1caa33d808f",
   "02-difficulty-up.png": "622d49bc26f56906eb2a65db762aaeba",
-  "03-main.png": "986a28079f30fbc7240b1ffe948234c0",
-  "04-main-save.png": "077a6c6119ae1710f680ee3f5faaf95c",
+  "03-main.png": "15471c4782ae8ed8902515aa551ea41c",
+  "04-main-save.png": "be796834421a33fd06bc9103023f013b",
   "05-save.png": "db0c7ee1470cb6522c0c9c337eb40141",
-  "08-options-video.png": "118b832008efa3df8769e8e9bca2a079",
-  "09-options-resolution.png": "eb06ac31586a1c7737109f2981233bd9",
-  "10-options-audio.png": "1fa1adf5ab830174f67129cdddf69589",
-  "11-options-controls.png": "5a9b5147cd0ec8c615dd1c57f49ba3a8",
-  "13-quit.png": "a8c925557e3bcb266431085de10179ed",
-  "14-menu-again.png": "c484db85b24d375bff3643a2ca67710a"
+  "08-options-video.png": "58c39f8e3d495e600643c09ec7fb6568",
+  "09-options-resolution.png": "c004522cbeefcd22ef52e93d7a7b8b82",
+  "10-options-audio.png": "7376843637b978d4ac56ba97db2b6ae6",
+  "11-options-controls.png": "7cb4dbf5adaa5499238bd68bb2648427",
+  "13-quit.png": "62026a83c92503e0ad3edf4a1dacd037",
+  "14-menu-again.png": "58b6e8d2a79de4b1b42a12921c0b75e7"
 }

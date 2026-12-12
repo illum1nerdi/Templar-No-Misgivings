@@ -19,6 +19,7 @@
 #define FORBIDDEN_SYMBOL_ALLOW_ALL
 
 #include "ui/ui-draw.h"
+#include "ui/templar-ui.h"
 
 #include "common/array.h"
 #include "common/util.h"
@@ -442,12 +443,50 @@ Common::Point Painter::shapeSize(Shape *s, uint32 frameNum) {
 
 static const int kGlyphH = 13;
 
+// Controller button art, drawn from scratch for each controller family.
+// Positions follow SDL: A/B/X/Y here mean the south/east/west/north
+// buttons, whatever is printed on them.
+
+void Painter::disc(int cx, int cy, int r, uint32 col, uint32 rim) {
+	for (int dy = -r; dy <= r; dy++) {
+		int dx = 0;
+		while ((dx + 1) * (dx + 1) + dy * dy <= r * r + r)
+			dx++;
+		hline(cx - dx, cx + dx + 1, cy + dy, rim);
+		if (dx > 0)
+			hline(cx - dx + 1, cx + dx, cy + dy, col);
+	}
+}
+
+void Painter::line(int x0, int y0, int x1, int y1, uint32 col) {
+	int dx = ABS(x1 - x0), sx = x0 < x1 ? 1 : -1;
+	int dy = -ABS(y1 - y0), sy = y0 < y1 ? 1 : -1;
+	int err = dx + dy;
+	for (;;) {
+		fill(Common::Rect(x0, y0, x0 + 1, y0 + 1), col);
+		if (x0 == x1 && y0 == y1)
+			break;
+		int e2 = 2 * err;
+		if (e2 >= dy) { err += dy; x0 += sx; }
+		if (e2 <= dx) { err += dx; y0 += sy; }
+	}
+}
+
+static const char *shoulderLabel(Glyph g, PadStyle style) {
+	const bool left = g == kGlyphLB;
+	switch (style) {
+	case kPadPlayStation: return left ? "L1" : "R1";
+	case kPadNintendo: return left ? "L" : "R";
+	default: return left ? "LB" : "RB";
+	}
+}
+
 int Painter::glyphWidth(Glyph g, const Common::String &keyLabel) {
 	switch (g) {
 	case kGlyphA: case kGlyphB: case kGlyphX: case kGlyphY: case kGlyphDpad:
 		return kGlyphH;
 	case kGlyphLB: case kGlyphRB:
-		return 19;
+		return MAX(kGlyphH, textWidth(kFontSmall, shoulderLabel(g, padStyle())) + 8);
 	case kGlyphStart:
 		return 17;
 	case kGlyphKey:
@@ -459,27 +498,64 @@ int Painter::glyphWidth(Glyph g, const Common::String &keyLabel) {
 int Painter::glyph(Glyph g, int x, int y, const Common::String &keyLabel) {
 	const int w = glyphWidth(g, keyLabel);
 	const int h = kGlyphH;
-	uint32 col = 0;
-	const char *letter = nullptr;
-	switch (g) {
-	case kGlyphA: col = rgb(0x2A, 0x9C, 0x2A); letter = "A"; break;
-	case kGlyphB: col = rgb(0xC0, 0x24, 0x18); letter = "B"; break;
-	case kGlyphX: col = rgb(0x28, 0x5C, 0xC8); letter = "X"; break;
-	case kGlyphY: col = rgb(0xC8, 0xA0, 0x1C); letter = "Y"; break;
-	default: break;
-	}
-	if (col) {
-		// A filled disc with a dark rim.
+	const PadStyle style = padStyle();
+	const bool face = g == kGlyphA || g == kGlyphB || g == kGlyphX || g == kGlyphY;
+	if (face) {
 		const int r = h / 2;
 		const int cx = x + r, cy = y + r;
-		for (int dy = -r; dy <= r; dy++) {
-			int dx = 0;
-			while ((dx + 1) * (dx + 1) + dy * dy <= r * r + r)
-				dx++;
-			hline(cx - dx, cx + dx + 1, cy + dy, rgb(0x10, 0x10, 0x10));
-			if (dx > 0)
-				hline(cx - dx + 1, cx + dx, cy + dy, col);
+		const uint32 rim = rgb(0x10, 0x10, 0x10);
+		if (style == kPadPlayStation) {
+			// Dark button with the coloured shape.
+			disc(cx, cy, r, rgb(0x26, 0x26, 0x2C), rim);
+			switch (g) {
+			case kGlyphA: { // cross
+				const uint32 c = rgb(0x80, 0xB4, 0xF0);
+				line(cx - 3, cy - 3, cx + 3, cy + 3, c);
+				line(cx - 2, cy - 3, cx + 3, cy + 2, c);
+				line(cx + 3, cy - 3, cx - 3, cy + 3, c);
+				line(cx + 2, cy - 3, cx - 3, cy + 2, c);
+				break;
+			}
+			case kGlyphB: { // circle
+				const uint32 c = rgb(0xFF, 0x68, 0x68);
+				// A 1px ring, radius 3.5.
+				static const char *const kRing[] = {
+					"..###..", ".#...#.", "#.....#", "#.....#", "#.....#", ".#...#.", "..###.."
+				};
+				for (int ry = 0; ry < 7; ry++)
+					for (int rx = 0; rx < 7; rx++)
+						if (kRing[ry][rx] == '#')
+							fill(Common::Rect(cx - 3 + rx, cy - 3 + ry, cx - 2 + rx, cy - 2 + ry), c);
+				break;
+			}
+			case kGlyphX: // square
+				frame(Common::Rect(cx - 3, cy - 3, cx + 4, cy + 4), rgb(0xF0, 0x90, 0xD8));
+				break;
+			default: { // triangle
+				const uint32 c = rgb(0x48, 0xE0, 0xB8);
+				line(cx, cy - 4, cx - 4, cy + 3, c);
+				line(cx, cy - 4, cx + 4, cy + 3, c);
+				line(cx - 4, cy + 3, cx + 4, cy + 3, c);
+				break;
+			}
+			}
+			return w;
 		}
+		uint32 col;
+		const char *letter;
+		if (style == kPadNintendo) {
+			// Grey buttons; the letters sit where Nintendo prints them.
+			col = rgb(0x48, 0x48, 0x50);
+			letter = g == kGlyphA ? "B" : g == kGlyphB ? "A" : g == kGlyphX ? "Y" : "X";
+		} else {
+			switch (g) {
+			case kGlyphA: col = rgb(0x2A, 0x9C, 0x2A); letter = "A"; break;
+			case kGlyphB: col = rgb(0xC0, 0x24, 0x18); letter = "B"; break;
+			case kGlyphX: col = rgb(0x28, 0x5C, 0xC8); letter = "X"; break;
+			default: col = rgb(0xC8, 0xA0, 0x1C); letter = "Y"; break;
+			}
+		}
+		disc(cx, cy, r, col, rim);
 		text(kFontSmall, letter, cx + 1, y + (h - fontHeight(kFontSmall)) / 2 + 1, kAlignCenter, rgba(0xFF, 0xFF, 0xFF, 0xF0));
 		return w;
 	}
@@ -490,11 +566,26 @@ int Painter::glyph(Glyph g, int x, int y, const Common::String &keyLabel) {
 		fill(Common::Rect(c - 1, m - 1, c + 2, m + 2), rgb(0x20, 0x20, 0x24));
 		return w;
 	}
-	const char *label = keyLabel.c_str();
-	if (g == kGlyphLB) label = "LB";
-	else if (g == kGlyphRB) label = "RB";
-	else if (g == kGlyphStart) label = "=";
 	Common::Rect r(x, y, x + w, y + h);
+	if (g == kGlyphStart) {
+		if (style == kPadNintendo) {
+			// The round + button.
+			const int cx = x + w / 2, cy = y + h / 2;
+			disc(cx, cy, h / 2, rgb(0x30, 0x30, 0x36), rgb(0x80, 0x80, 0x88));
+			fill(Common::Rect(cx - 3, cy, cx + 4, cy + 1), rgb(0xF0, 0xF0, 0xF0));
+			fill(Common::Rect(cx, cy - 3, cx + 1, cy + 4), rgb(0xF0, 0xF0, 0xF0));
+			return w;
+		}
+		// Xbox menu / PlayStation options: three lines on a small cap.
+		fill(r, rgb(0x30, 0x30, 0x36));
+		frame(r, rgb(0x80, 0x80, 0x88));
+		for (int i = 0; i < 3; i++)
+			fill(Common::Rect(x + 5, y + 4 + i * 2, x + w - 5, y + 5 + i * 2), rgb(0xF0, 0xF0, 0xF0));
+		return w;
+	}
+	const char *label = keyLabel.c_str();
+	if (g == kGlyphLB || g == kGlyphRB)
+		label = shoulderLabel(g, style);
 	fill(r, rgb(0x30, 0x30, 0x36));
 	frame(r, rgb(0x80, 0x80, 0x88));
 	hline(r.left + 1, r.right - 1, r.bottom - 2, rgb(0x18, 0x18, 0x1C));

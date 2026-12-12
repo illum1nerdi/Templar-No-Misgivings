@@ -22,6 +22,7 @@
 #include "ultima/ultima8/ultima8.h"
 #ifdef TEMPLAR
 #include "ui/templar-ui.h"
+#include "game/templar-stats.h"
 #endif
 
 #include "common/file.h"
@@ -1308,6 +1309,12 @@ Common::Error Ultima8Engine::saveGameStream(Common::WriteStream *stream, bool is
 	sgw->writeFile("APP", &buf);
 	buf.seek(0);
 
+#ifdef TEMPLAR
+	Templar::statsSave(&buf);
+	sgw->writeFile(Templar::kStatsSaveMember, &buf);
+	buf.seek(0);
+#endif
+
 	sgw->finish();
 
 	delete sgw;
@@ -1324,6 +1331,10 @@ Common::Error Ultima8Engine::saveGameStream(Common::WriteStream *stream, bool is
 
 void Ultima8Engine::resetEngine() {
 	debug(1, "-- Resetting Engine --");
+
+#ifdef TEMPLAR
+	Templar::statsReset();
+#endif
 
 	// kill music
 	if (_audioMixer) _audioMixer->reset();
@@ -1592,6 +1603,12 @@ Common::Error Ultima8Engine::loadGameStream(Common::SeekableReadStream *stream) 
 	debug(1, "APP: %s", (ok ? "ok" : "failed"));
 	if (!ok) message += "APP: failed\n";
 	delete ds;
+
+#ifdef TEMPLAR
+	ds = sg->getDataSource(Templar::kStatsSaveMember);
+	Templar::statsLoad(ds);
+	delete ds;
+#endif
 
 	// WORLD must be before OBJECTS, for the egghatcher
 	ds = sg->getDataSource("WORLD");

@@ -591,6 +591,27 @@ Common::HardwareInputSet *OSystem_SDL3::getHardwareInputSet() {
 	return set;
 }
 
+// Remember which kind of controller is in use so the menus can show its
+// button art.
+static void notePadStyle(SDL_JoystickID id) {
+	switch (SDL_GetGamepadTypeForID(id)) {
+	case SDL_GAMEPAD_TYPE_PS3:
+	case SDL_GAMEPAD_TYPE_PS4:
+	case SDL_GAMEPAD_TYPE_PS5:
+		g_detectedPadStyle = kPadPlayStation;
+		break;
+	case SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_PRO:
+	case SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_LEFT:
+	case SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_RIGHT:
+	case SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_PAIR:
+		g_detectedPadStyle = kPadNintendo;
+		break;
+	default:
+		g_detectedPadStyle = kPadXbox;
+		break;
+	}
+}
+
 static int sdlPadButtonToCommon(int b) {
 	switch (b) {
 	case SDL_GAMEPAD_BUTTON_SOUTH: return Common::JOYSTICK_BUTTON_A;
@@ -689,8 +710,10 @@ bool OSystem_SDL3::translateEvent(const SDL_Event &evIn, Common::Event &event) {
 		return true;
 
 	case SDL_EVENT_GAMEPAD_ADDED:
-		if (SDL_Gamepad *pad = SDL_OpenGamepad(ev.gdevice.which))
+		if (SDL_Gamepad *pad = SDL_OpenGamepad(ev.gdevice.which)) {
 			debug("Controller connected: %s", SDL_GetGamepadName(pad));
+			notePadStyle(ev.gdevice.which);
+		}
 		return false;
 
 	case SDL_EVENT_GAMEPAD_REMOVED:
@@ -702,6 +725,8 @@ bool OSystem_SDL3::translateEvent(const SDL_Event &evIn, Common::Event &event) {
 
 	case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
 	case SDL_EVENT_GAMEPAD_BUTTON_UP: {
+		if (ev.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN)
+			notePadStyle(ev.gbutton.which);
 		int b = sdlPadButtonToCommon(ev.gbutton.button);
 		if (b == Common::JOYSTICK_BUTTON_INVALID)
 			return false;

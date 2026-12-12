@@ -61,6 +61,9 @@
 #include "ultima/ultima8/audio/audio_process.h"
 #include "ultima/ultima8/audio/music_process.h"
 #include "ultima/ultima8/world/gravity_process.h"
+#ifdef TEMPLAR
+#include "game/templar-stats.h"
+#endif
 
 namespace Ultima {
 namespace Ultima8 {
@@ -1297,6 +1300,10 @@ void Actor::receiveHitU8(uint16 other, Direction dir, int damage, uint16 damage_
 }
 
 ProcId Actor::die(uint16 damageType, uint16 damagePts, Direction srcDir) {
+#ifdef TEMPLAR
+	if (GAME_IS_CRUSADER && !hasActorFlags(ACT_DEAD) && _objId != kMainActorId)
+		Templar::statsActorDied(isRobotCru());
+#endif
 	setHP(0);
 	setActorFlag(ACT_DEAD);
 	setFlag(FLG_BROKEN);

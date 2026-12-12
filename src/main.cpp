@@ -177,6 +177,7 @@ static bool parseCommandLine(int argc, char **argv, CommandLine &cl) {
 static void registerBaseDefaults() {
 	// The subset of ScummVM's Base::registerDefaults() (base/commandLine.cpp) that applies.
 	ConfMan.registerDefault("fullscreen", false);
+	ConfMan.registerDefault("button_prompts", "auto");
 	ConfMan.registerDefault("filtering", false);
 	ConfMan.registerDefault("aspect_ratio", false);
 	ConfMan.registerDefault("gfx_mode", "normal");
