@@ -21,11 +21,15 @@
 
 #include "platform/sdl3-system.h"
 #include "platform/script-probe.h"
+#include "platform/touch-controls.h"
+#include "platform/android.h"
 #include "platform/zoom.h"
+#include "game/pad-controls.h"
 #include "settings.h"
 #include "templar-metaengine.h"
 #include "prepare.h"
 #include "ui/templar-ui.h"
+#include "game/templar-search.h"
 
 #include "backends/keymapper/action.h"
 #include "backends/keymapper/keymap.h"
@@ -98,6 +102,8 @@ static void printUsage() {
 	"  --exit-after-frames=N  Quit after N presented frames\n"
 	"  --exit-after-ms=N      Quit once the game clock reaches N ms\n"
 	"  --dump-gumps=DIR       Write every menu/gump shape and font sample to PNGs in DIR\n"
+	"  --set KEY=VALUE        Use a templar.ini setting for this run only (repeatable)\n"
+	"  --log-events           Print \"Event:\" lines (search target changes) for tests\n"
 	"  --storage-anywhere     The loadout screen opens the base locker on any map (tests)\n"
 	"  -d N, --debug-level=N  Debug output level (0-11)\n"
 	"  --debug-flags=A,B      Engine debug channels: Path,Graphics,Video,Actor,Object,Collision\n"
@@ -166,6 +172,14 @@ static bool parseCommandLine(int argc, char **argv, CommandLine &cl) {
 		}
 		else if (takeValue(i, argc, argv, "--display-scale", v)) o.displayScale = (float)atof(v.c_str());
 		else if (takeValue(i, argc, argv, "--dump-gumps", v)) o.dumpGumpsDir = v;
+		else if (!strcmp(a, "--log-events")) o.logEvents = true;
+		else if (takeValue(i, argc, argv, "--set", v)) {
+			if (v.findFirstOf('=') <= 0) {
+				fprintf(stderr, "--set wants KEY=VALUE, e.g. --set search_highlight=outline\n");
+				return false;
+			}
+			o.setValues.push_back(v);
+		}
 		else if (takeValue(i, argc, argv, "--play-input", v)) o.scriptPath = v;
 		else if (takeValue(i, argc, argv, "--record-input", v)) o.recordPath = v;
 		else if (takeValue(i, argc, argv, "--screenshot-dir", v)) o.screenshotDir = v;
@@ -312,6 +326,11 @@ static int runGame(CommandLine &cl) {
 	Common::FSNode gameDir(Common::Path(gameDirStr, Common::Path::kNativeSeparator));
 	Common::String file, md5;
 	const Ultima::UltimaGameDescription *desc = detectGame(gameDir, o.gameId, &file, &md5);
+	// Android has no command line: ask for the player's copy with the file picker.
+	while (!desc && o.gameDir.empty() && androidImportGame(o.dataDir, o.gameId)) {
+		gameDir = Common::FSNode(Common::Path(gameDirStr, Common::Path::kNativeSeparator));
+		desc = detectGame(gameDir, o.gameId, &file, &md5);
+	}
 	if (!desc) {
 		Common::String msg;
 		if (!gameDir.isDirectory())
@@ -359,9 +378,15 @@ static int runGame(CommandLine &cl) {
 		ConfMan.setBool("templar_storage_anywhere", true, Common::ConfigManager::kTransientDomain);
 	if (!o.dumpGumpsDir.empty())
 		ConfMan.set("templar_dump_gumps", o.dumpGumpsDir, Common::ConfigManager::kTransientDomain);
+	Templar::g_logEvents = o.logEvents;
+	for (const Common::String &kv : o.setValues) {
+		const int eq = kv.findFirstOf('=');
+		ConfMan.set(confKeyForSetting(Common::String(kv.c_str(), eq)), kv.c_str() + eq + 1, Common::ConfigManager::kTransientDomain);
+	}
 
 	g_scriptProbe = probeControlledActor;
 	g_scriptOpen = scriptOpenDialog;
+	g_touchGameplayProbe = padGameplayActive;
 	system->initBackend();
 	setupKeymapper(*system);
 
@@ -399,6 +424,8 @@ static int runGame(CommandLine &cl) {
 	ConfMan.removeKey("width", Common::ConfigManager::kTransientDomain);
 	ConfMan.removeKey("height", Common::ConfigManager::kTransientDomain);
 	ConfMan.removeKey("zoom", Common::ConfigManager::kTransientDomain);
+	for (const Common::String &kv : o.setValues)
+		ConfMan.removeKey(confKeyForSetting(Common::String(kv.c_str(), kv.findFirstOf('='))), Common::ConfigManager::kTransientDomain);
 	saveSettings(o.dataDir);
 	ConfMan.flushToDisk();
 
@@ -461,6 +488,7 @@ int main(int argc, char **argv) {
 	makeDirs(joinPath(cl.opts.dataDir, "saves"));
 	makeDirs(joinPath(cl.opts.dataDir, "logs"));
 	makeDirs(joinPath(cl.opts.dataDir, "cache"));
+	androidInstallSupportFiles(cl.opts.dataDir);
 
 	if (cl.prepare)
 		return runPrepare(cl.opts.dataDir, cl.haveGameCopy ? cl.gameCopy : Common::String(), cl.opts.gameId);

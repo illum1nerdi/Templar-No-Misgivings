@@ -24,7 +24,9 @@
 #include "platform/zoom.h"
 #include "ui/templar-ui.h"
 #include "game/templar-stats.h"
+#include "game/templar-search.h"
 #include "game/loadout.h"
+#include "ui/minimap-hud.h"
 #endif
 
 #include "common/file.h"
@@ -734,6 +736,9 @@ void Ultima8Engine::paint() {
 	_screen->fill32(TEX32_PACK_RGB(0x10, 0xFF, 0x10), r);
 #endif
 
+#ifdef TEMPLAR
+	Templar::minimapFrame();
+#endif
 	_desktopGump->Paint(_screen, _lerpFactor, false);
 #ifdef PAINT_TIMING
 	tpaint += g_system->getMillis();
@@ -992,6 +997,12 @@ void Ultima8Engine::handleActionDown(KeybindingAction action) {
 		}
 		break;
 	case ACTION_MINIMAP: {
+#ifdef TEMPLAR
+		if (!GAME_IS_U8) {
+			Templar::toggleMinimap(); // the helmet HUD map
+			break;
+		}
+#endif
 		Gump *desktop = getDesktopGump();
 		Gump *mmg = desktop->FindGump<MiniMapGump>();
 		if (!mmg) {
@@ -1515,6 +1526,9 @@ void Ultima8Engine::applyGameSettings() {
 	_frameLimit = ConfMan.getBool("frameLimit");
 	_interpolate = ConfMan.getBool("interpolate");
 	_cheatsEnabled = ConfMan.getBool("cheat");
+#ifdef TEMPLAR
+	Templar::searchSettingsReload();
+#endif
 }
 
 void Ultima8Engine::openConfigDialog() {

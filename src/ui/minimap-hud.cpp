@@ -1,0 +1,533 @@
+/* Templar: No Misgivings
+ *
+ * The helmet HUD minimap: a small wireframe map of the rooms around the
+ * Silencer, drawn in phosphor green in a corner of the screen, as if it
+ * were part of the display inside his helmet.
+ *
+ * Nothing is drawn from art: each frame the map is rebuilt from the items
+ * around him (walls, low obstacles and floors at his height), seen from the
+ * same isometric angle as the game, and traced as outlines.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "ui/minimap-hud.h"
+#include "ui/templar-ui.h"
+#include "common/system.h"
+
+#include "common/config-manager.h"
+#include "graphics/managed_surface.h"
+
+#include "ultima/ultima8/gfx/render_surface.h"
+#include "ultima/ultima8/gfx/shape_info.h"
+#include "ultima/ultima8/gfx/texture.h"
+#include "ultima/ultima8/gumps/cru_status_gump.h"
+#include "ultima/ultima8/kernel/kernel.h"
+#include "ultima/ultima8/misc/direction.h"
+#include "ultima/ultima8/ultima8.h"
+#include "ultima/ultima8/world/actors/main_actor.h"
+#include "ultima/ultima8/world/camera_process.h"
+#include "ultima/ultima8/world/current_map.h"
+#include "ultima/ultima8/world/get_object.h"
+#include "ultima/ultima8/world/item.h"
+#include "ultima/ultima8/world/world.h"
+
+#include <math.h>
+
+namespace Templar {
+
+using namespace Ultima::Ultima8;
+
+// ---------------------------------------------------------------------------
+// Settings
+// ---------------------------------------------------------------------------
+
+static const char *const kCornerKeys[] = { "top_left", "top_right", "bottom_left", "bottom_right" };
+static const char *const kSizeKeys[] = { "small", "medium", "large" };
+
+MinimapSettings minimapSettings() {
+	MinimapSettings s;
+	s.on = !ConfMan.hasKey("minimap") || ConfMan.getBool("minimap");
+	s.corner = kMinimapTopRight;
+	if (ConfMan.hasKey("minimap_corner")) {
+		Common::String c = ConfMan.get("minimap_corner");
+		c.trim();
+		c.toLowercase();
+		for (int i = 0; i < 4; i++)
+			if (c == kCornerKeys[i])
+				s.corner = i;
+	}
+	s.size = 1;
+	if (ConfMan.hasKey("minimap_size")) {
+		Common::String c = ConfMan.get("minimap_size");
+		c.trim();
+		c.toLowercase();
+		for (int i = 0; i < 3; i++)
+			if (c == kSizeKeys[i])
+				s.size = i;
+	}
+	s.opacity = ConfMan.hasKey("minimap_opacity") ? CLIP(ConfMan.getInt("minimap_opacity"), 20, 100) : 85;
+	s.blips = !ConfMan.hasKey("minimap_blips") || ConfMan.getBool("minimap_blips");
+	return s;
+}
+
+const char *minimapCornerKey(int corner) {
+	return kCornerKeys[CLIP(corner, 0, 3)];
+}
+
+const char *minimapSizeKey(int size) {
+	return kSizeKeys[CLIP(size, 0, 2)];
+}
+
+void toggleMinimap() {
+	ConfMan.setBool("minimap", !minimapSettings().on);
+	if (g_saveSettingsHook)
+		g_saveSettingsHook();
+}
+
+// ---------------------------------------------------------------------------
+// The gump
+// ---------------------------------------------------------------------------
+
+namespace {
+
+// Box sizes in game pixels (small, medium, large), 4:3 like the screen.
+const int kBoxW[] = { 128, 168, 224 };
+const int kBoxH[] = { 96, 126, 168 };
+// World units per minimap pixel along the screen's x axis (the game draws
+// 4 per pixel). It follows the size of the game view, so the medium map
+// always shows about twice as much as the screen: 32 at 640x480, more when
+// the window or zoom shows more of the world.
+int mapScale(int viewW) {
+	const int k = (viewW * 4 * 2 / kBoxW[1] + 4) / 8 * 8;
+	return CLIP(k, 32, 64);
+}
+// The map grid's cell size in world units.
+const int kCell = 32;
+// Gap from the screen edges.
+const int kMargin = 6;
+// Rebuild the map every few game ticks.
+const uint32 kRebuildTicks = 3;
+
+enum CellKind : uint8 { kNone = 0, kFloor = 1, kLow = 2, kWall = 3 };
+
+struct Rgba {
+	uint8 r, g, b, a;
+};
+
+const Rgba kPhosphor = { 60, 200, 60, 255 };
+const Rgba kPhosphorBright = { 170, 245, 150, 255 };
+const Rgba kMarker = { 225, 255, 215, 255 };
+const Rgba kBlipCalm = { 255, 176, 48, 255 };
+const Rgba kBlipHostile = { 238, 56, 48, 255 };
+
+Rgba withAlpha(Rgba c, int a) {
+	c.a = (uint8)CLIP(a, 0, 255);
+	return c;
+}
+
+} // anonymous namespace
+
+class TemplarMinimapGump : public Gump {
+public:
+	ENABLE_RUNTIME_CLASSTYPE()
+
+	TemplarMinimapGump()
+		: Gump(0, 0, kBoxW[1], kBoxH[1], 0, FLAG_DONT_SAVE, LAYER_ABOVE_NORMAL) {}
+
+	bool PointOnGump(int mx, int my) override { return false; } // clicks go through to the game
+	uint16 TraceObjId(int32 mx, int32 my) override { return 0; }
+
+	/** Size and place the box for the current settings and screen size. */
+	void place(const MinimapSettings &s) {
+		_dims.setWidth(kBoxW[s.size]);
+		_dims.setHeight(kBoxH[s.size]);
+		int bottomGap = kMargin;
+		CruStatusGump *status = CruStatusGump::get_instance();
+		if (status && (s.corner == kMinimapBottomLeft || s.corner == kMinimapBottomRight))
+			bottomGap += status->getDims().height() + 2 + 4; // above the status bar
+		switch (s.corner) {
+		case kMinimapTopLeft: setRelativePosition(TOP_LEFT, kMargin, kMargin); break;
+		case kMinimapTopRight: setRelativePosition(TOP_RIGHT, -kMargin, kMargin); break;
+		case kMinimapBottomLeft: setRelativePosition(BOTTOM_LEFT, kMargin, -bottomGap); break;
+		default: setRelativePosition(BOTTOM_RIGHT, -kMargin, -bottomGap); break;
+		}
+	}
+
+	void PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled) override;
+
+private:
+	void rebuild(const MainActor *avatar);
+	int _scale = 32;
+	uint8 cellAt(int32 wx, int32 wy) const {
+		const int gx = (int)floor((double)(wx - _gridX) / kCell);
+		const int gy = (int)floor((double)(wy - _gridY) / kCell);
+		if (gx < 0 || gy < 0 || gx >= _gridN || gy >= _gridN)
+			return kNone;
+		return _grid[gy * _gridN + gx];
+	}
+
+	void blend(int x, int y, Rgba c);
+	void line(int x0, int y0, int x1, int y1, Rgba c);
+
+	struct Blip {
+		int32 x, y;
+		bool hostile;
+	};
+
+	Common::Array<uint8> _grid;
+	int _gridN = 0;
+	int32 _gridX = 0, _gridY = 0; // world position of cell 0,0
+	int32 _centerX = 0, _centerY = 0;
+	Common::Array<Blip> _blips;
+	uint32 _builtAt = 0;
+	bool _built = false;
+	uint32 _builtMap = 0;
+	int _builtSize = -1;
+
+	// While painting
+	Graphics::ManagedSurface *_raw = nullptr;
+	int _ox = 0, _oy = 0;
+	Common::Rect32 _clip;
+	int _opacity = 255;
+};
+
+DEFINE_RUNTIME_CLASSTYPE_CODE(TemplarMinimapGump)
+
+void TemplarMinimapGump::rebuild(const MainActor *avatar) {
+	const CurrentMap *map = World::get_instance()->getCurrentMap();
+	const Point3 p = avatar->getLocation();
+	int32 axd, ayd, azd;
+	avatar->getFootpadWorld(axd, ayd, azd);
+	const int32 height = MAX<int32>(azd, 24);
+	const int32 pz = p.z;
+	// The middle of his footpad.
+	_centerX = p.x - axd / 2;
+	_centerY = p.y - ayd / 2;
+
+	// The world area under the box: |dx|,|dy| <= scale * (w/2 + h) / 2.
+	const int w = _dims.width(), h = _dims.height();
+	_scale = mapScale(_parent ? _parent->getDims().width() : 640);
+	const int32 reach = _scale * (w / 2 + h) / 2 + 2 * kCell;
+	_gridN = (2 * reach) / kCell + 1;
+	_gridX = ((_centerX - reach) / kCell) * kCell;
+	_gridY = ((_centerY - reach) / kCell) * kCell;
+	_grid.resize(_gridN * _gridN);
+	memset(_grid.data(), kNone, _grid.size());
+	_blips.clear();
+
+	const int chunk = map->getChunkSize();
+	const int cx0 = MAX(0, (int)((_gridX) / chunk) - 1);
+	const int cy0 = MAX(0, (int)((_gridY) / chunk) - 1);
+	const int cx1 = MIN(MAP_NUM_CHUNKS - 1, (int)((_gridX + _gridN * kCell) / chunk) + 1);
+	const int cy1 = MIN(MAP_NUM_CHUNKS - 1, (int)((_gridY + _gridN * kCell) / chunk) + 1);
+	const MinimapSettings s = minimapSettings();
+
+	for (int cy = cy0; cy <= cy1; cy++) {
+		for (int cx = cx0; cx <= cx1; cx++) {
+			const Common::List<Item *> *items = map->getItemList(cx, cy);
+			if (!items)
+				continue;
+			for (const Item *item : *items) {
+				if (item == avatar)
+					continue;
+				const ShapeInfo *si = item->getShapeInfo();
+				if (!si || si->is_editor())
+					continue;
+				const Point3 l = item->getLocation();
+				if (item->hasFlags(Item::FLG_IN_NPC_LIST) || si->_flags & ShapeInfo::SI_CRU_NPC) {
+					const Actor *a = dynamic_cast<const Actor *>(item);
+					if (s.blips && a && !a->isDead() && !item->hasFlags(Item::FLG_INVISIBLE) &&
+					    ABS(l.z - pz) < 2 * height)
+						_blips.push_back({ l.x, l.y, a->isInCombat() });
+					continue;
+				}
+				if (item->hasFlags(Item::FLG_INVISIBLE) || item->canDrag())
+					continue;
+				if (!si->is_solid() && !si->is_land())
+					continue;
+				int32 xd, yd, zd;
+				item->getFootpadWorld(xd, yd, zd);
+				if (xd <= 0 || yd <= 0)
+					continue;
+				const int32 z0 = l.z, z1 = l.z + zd;
+				uint8 kind;
+				if (z1 >= pz - height && z1 <= pz + height / 3 && (si->is_land() || xd * yd >= 64 * 64)) {
+					kind = kFloor; // something he can stand on at his level
+				} else if (si->is_solid() && z0 < pz + height * 3 / 4 && z1 > pz + height / 3) {
+					kind = z1 >= pz + height ? kWall : kLow; // in his way
+				} else {
+					continue;
+				}
+				// Its footpad: [x - xd, x) x [y - yd, y)
+				// (a cell counts when at least half of it is covered).
+				const int gx0 = MAX(0, (int)((l.x - xd - _gridX + kCell / 2) / kCell));
+				const int gy0 = MAX(0, (int)((l.y - yd - _gridY + kCell / 2) / kCell));
+				const int gx1 = MIN(_gridN - 1, (int)((l.x - _gridX + kCell / 2) / kCell) - 1);
+				const int gy1 = MIN(_gridN - 1, (int)((l.y - _gridY + kCell / 2) / kCell) - 1);
+				for (int gy = gy0; gy <= gy1; gy++) {
+					uint8 *row = &_grid[gy * _gridN];
+					for (int gx = gx0; gx <= gx1; gx++)
+						if (row[gx] < kind)
+							row[gx] = kind;
+				}
+			}
+		}
+	}
+}
+
+void TemplarMinimapGump::blend(int x, int y, Rgba c) {
+	if (!_clip.contains(x, y))
+		return;
+	const int px = x + _ox, py = y + _oy;
+	if (px < 0 || py < 0 || px >= _raw->w || py >= _raw->h)
+		return;
+	const int a = c.a * _opacity / 255;
+	if (a <= 0)
+		return;
+	const Graphics::PixelFormat &fmt = _raw->format;
+	uint8 r = c.r, g = c.g, b = c.b;
+	if (a < 255) {
+		const uint32 old = fmt.bytesPerPixel == 4 ? *(const uint32 *)_raw->getBasePtr(px, py) : *(const uint16 *)_raw->getBasePtr(px, py);
+		uint8 or_, og, ob;
+		fmt.colorToRGB(old, or_, og, ob);
+		r = (r * a + or_ * (255 - a)) / 255;
+		g = (g * a + og * (255 - a)) / 255;
+		b = (b * a + ob * (255 - a)) / 255;
+	}
+	const uint32 col = fmt.RGBToColor(r, g, b);
+	if (fmt.bytesPerPixel == 4)
+		*(uint32 *)_raw->getBasePtr(px, py) = col;
+	else
+		*(uint16 *)_raw->getBasePtr(px, py) = (uint16)col;
+}
+
+void TemplarMinimapGump::line(int x0, int y0, int x1, int y1, Rgba c) {
+	const int dx = ABS(x1 - x0), dy = -ABS(y1 - y0);
+	const int sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+	int err = dx + dy;
+	for (;;) {
+		blend(x0, y0, c);
+		if (x0 == x1 && y0 == y1)
+			break;
+		const int e2 = 2 * err;
+		if (e2 >= dy) { err += dy; x0 += sx; }
+		if (e2 <= dx) { err += dx; y0 += sy; }
+	}
+}
+
+void TemplarMinimapGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled) {
+	const MinimapSettings s = minimapSettings();
+	MainActor *avatar = getMainActor();
+	CruStatusGump *status = CruStatusGump::get_instance();
+	if (!s.on || !avatar || avatar->isDead() || !status || status->IsHidden())
+		return;
+
+	const uint32 tick = Kernel::get_instance()->getFrameNum();
+	const uint32 mapNum = World::get_instance()->getCurrentMap()->getNum();
+	if (!_built || tick - _builtAt >= kRebuildTicks || mapNum != _builtMap || s.size != _builtSize ||
+	    mapScale(_parent ? _parent->getDims().width() : 640) != _scale) {
+		rebuild(avatar);
+		_built = true;
+		_builtAt = tick;
+		_builtMap = mapNum;
+		_builtSize = s.size;
+	}
+
+	_raw = surf->getRawSurface();
+	int32 ox, oy;
+	surf->GetOrigin(ox, oy);
+	_ox = ox;
+	_oy = oy;
+	_clip = surf->getClippingRect();
+	_opacity = s.opacity * 255 / 100;
+
+	const int w = _dims.width(), h = _dims.height();
+	const int cxp = w / 2, cyp = h / 2;
+	const int ch = 5; // corner chamfer
+
+	// The map, classified per pixel: screen (u, v) from the centre is world
+	// dx - dy = scale * u, dx + dy = 2 * scale * v (the game's own angle).
+	Common::Array<uint8> kinds(w * h, kNone);
+	for (int y = 0; y < h; y++) {
+		const int v2 = 2 * (y - cyp);
+		for (int x = 0; x < w; x++) {
+			const int u = x - cxp;
+			const int32 dx = _scale * (u + v2) / 2;
+			const int32 dy = _scale * (v2 - u) / 2;
+			kinds[y * w + x] = cellAt(_centerX + dx, _centerY + dy);
+		}
+	}
+	// Each cell also marks the pixel it falls in, so walls thinner than a
+	// pixel still draw as unbroken lines when the map is zoomed out.
+	for (int gy = 0; gy < _gridN; gy++) {
+		const int32 dy = _gridY + gy * kCell + kCell / 2 - _centerY;
+		const uint8 *row = &_grid[gy * _gridN];
+		for (int gx = 0; gx < _gridN; gx++) {
+			const uint8 k = row[gx];
+			if (k <= kFloor)
+				continue;
+			const int32 dx = _gridX + gx * kCell + kCell / 2 - _centerX;
+			const int x = cxp + (int)floor((double)(dx - dy) / _scale + 0.5);
+			const int y = cyp + (int)floor((double)(dx + dy) / (2 * _scale) + 0.5);
+			if (x >= 0 && y >= 0 && x < w && y < h && kinds[y * w + x] < k)
+				kinds[y * w + x] = k;
+		}
+	}
+
+	auto inside = [&](int x, int y) {
+		// The chamfered box.
+		if (x < 0 || y < 0 || x >= w || y >= h)
+			return false;
+		const int ix = MIN(x, w - 1 - x), iy = MIN(y, h - 1 - y);
+		return ix + iy >= ch;
+	};
+
+	// Floors faint, things in the way brighter, walls solid with bright edges.
+	static const Rgba kFill[] = { { 0, 0, 0, 0 }, withAlpha(kPhosphor, 34), withAlpha(kPhosphor, 60), withAlpha(kPhosphor, 125) };
+	static const Rgba kEdge[] = { { 0, 0, 0, 0 }, withAlpha(kPhosphor, 110), withAlpha(kPhosphor, 170), kPhosphorBright };
+
+	for (int y = 0; y < h; y++) {
+		for (int x = 0; x < w; x++) {
+			if (!inside(x, y))
+				continue;
+			// Dark glass with faint scanlines.
+			blend(x, y, Rgba{ 0, (uint8)((y & 1) ? 4 : 12), 0, (uint8)((y & 1) ? 250 : 236) });
+			const uint8 k = kinds[y * w + x];
+			if (k == kNone)
+				continue;
+			// An outline where a neighbour is something lower.
+			bool edge = false;
+			if (x > 0 && kinds[y * w + x - 1] < k) edge = true;
+			else if (x < w - 1 && kinds[y * w + x + 1] < k) edge = true;
+			else if (y > 0 && kinds[(y - 1) * w + x] < k) edge = true;
+			else if (y < h - 1 && kinds[(y + 1) * w + x] < k) edge = true;
+			blend(x, y, edge ? kEdge[k] : kFill[k]);
+		}
+	}
+
+	// The part of the world the screen shows, as a dotted frame: a screen
+	// pixel is 4 world units across x - y, so it is 4 / scale map pixels.
+	{
+		const Common::Rect32 &view = _parent ? _parent->getDims() : Common::Rect32(640, 480);
+		const Point3 cam = CameraProcess::GetCameraLocation();
+		const int32 cdx = cam.x - _centerX, cdy = cam.y - _centerY;
+		const int vcx = cxp + (cdx - cdy) / _scale;
+		const int vcy = cyp + (cdx + cdy) / (2 * _scale);
+		const int vw = view.width() * 4 / _scale, vh = view.height() * 4 / _scale;
+		const Common::Rect vr(vcx - vw / 2, vcy - vh / 2, vcx + vw / 2, vcy + vh / 2);
+		const Rgba dot = withAlpha(kPhosphor, 110);
+		for (int x = vr.left; x <= vr.right; x += 3) {
+			if (inside(x, vr.top)) blend(x, vr.top, dot);
+			if (inside(x, vr.bottom)) blend(x, vr.bottom, dot);
+		}
+		for (int y = vr.top; y <= vr.bottom; y += 3) {
+			if (inside(vr.left, y)) blend(vr.left, y, dot);
+			if (inside(vr.right, y)) blend(vr.right, y, dot);
+		}
+	}
+
+	// Blips: amber for NPCs going about their business, red in combat.
+	const uint32 ms = g_system->getMillis();
+	for (const Blip &b : _blips) {
+		const int32 dx = b.x - _centerX, dy = b.y - _centerY;
+		const int bx = cxp + (dx - dy) / _scale;
+		const int by = cyp + (dx + dy) / (2 * _scale);
+		if (!inside(bx, by))
+			continue;
+		const Rgba c = b.hostile ? kBlipHostile : kBlipCalm;
+		const int pulse = b.hostile ? 150 + (int)(105 * (0.5 + 0.5 * sin(ms / 120.0))) : 230;
+		blend(bx, by, withAlpha(c, 255));
+		blend(bx - 1, by, withAlpha(c, pulse));
+		blend(bx + 1, by, withAlpha(c, pulse));
+		blend(bx, by - 1, withAlpha(c, pulse));
+		blend(bx, by + 1, withAlpha(c, pulse));
+	}
+
+	// The Silencer: an arrowhead pointing where he faces. Directions are
+	// 16ths of a turn clockwise from north (world -y), drawn at the game's angle.
+	{
+		const double ang = (int)avatar->getDir() * (M_PI / 8.0);
+		const double wx = sin(ang), wy = -cos(ang);
+		double fx = wx - wy, fy = (wx + wy) / 2.0; // screen direction
+		const double len = sqrt(fx * fx + fy * fy);
+		fx /= len;
+		fy /= len;
+		const double lx = -fy, ly = fx; // perpendicular
+		const int tipX = cxp + (int)lround(fx * 5), tipY = cyp + (int)lround(fy * 5);
+		const int bl = cxp + (int)lround(-fx * 3 + lx * 3.5), blY = cyp + (int)lround(-fy * 3 + ly * 3.5);
+		const int br = cxp + (int)lround(-fx * 3 - lx * 3.5), brY = cyp + (int)lround(-fy * 3 - ly * 3.5);
+		line(tipX, tipY, bl, blY, kMarker);
+		line(tipX, tipY, br, brY, kMarker);
+		line(bl, blY, cxp, cyp, kMarker);
+		line(br, brY, cxp, cyp, kMarker);
+	}
+
+	// The frame: a chamfered outline with bright corner ticks, and a north
+	// mark on the edge where north (up and to the right) leaves the box.
+	const Rgba frame = withAlpha(kPhosphor, 210);
+	line(ch, 0, w - 1 - ch, 0, frame);
+	line(ch, h - 1, w - 1 - ch, h - 1, frame);
+	line(0, ch, 0, h - 1 - ch, frame);
+	line(w - 1, ch, w - 1, h - 1 - ch, frame);
+	line(0, ch, ch, 0, frame);
+	line(w - 1 - ch, 0, w - 1, ch, frame);
+	line(0, h - 1 - ch, ch, h - 1, frame);
+	line(w - 1 - ch, h - 1, w - 1, h - 1 - ch, frame);
+	const int tick2 = 10;
+	line(ch, 1, ch + tick2, 1, kPhosphorBright);
+	line(w - 1 - ch - tick2, 1, w - 1 - ch, 1, kPhosphorBright);
+	line(ch, h - 2, ch + tick2, h - 2, kPhosphorBright);
+	line(w - 1 - ch - tick2, h - 2, w - 1 - ch, h - 2, kPhosphorBright);
+	{
+		// North is (+2, -1) on screen; it meets the top edge first.
+		const int nx = MIN(w - ch - 8, cxp + cyp * 2 - 2);
+		line(nx - 2, 3, nx, 1, kPhosphorBright);
+		line(nx, 1, nx + 2, 3, kPhosphorBright);
+		// A small "N" under the caret.
+		const Rgba n = withAlpha(kPhosphorBright, 220);
+		line(nx - 2, 9, nx - 2, 5, n);
+		line(nx - 2, 5, nx + 2, 9, n);
+		line(nx + 2, 9, nx + 2, 5, n);
+	}
+
+	_raw = nullptr;
+}
+
+// ---------------------------------------------------------------------------
+// Engine hook
+// ---------------------------------------------------------------------------
+
+void minimapFrame() {
+	Ultima8Engine *engine = Ultima8Engine::get_instance();
+	if (!engine || GAME_IS_U8)
+		return;
+	Gump *desktop = engine->getDesktopGump();
+	if (!desktop)
+		return;
+	TemplarMinimapGump *g = dynamic_cast<TemplarMinimapGump *>(desktop->FindGump<TemplarMinimapGump>());
+	if (!CruStatusGump::get_instance()) {
+		// No game running (the title menus): no map.
+		if (g)
+			g->Close();
+		return;
+	}
+	if (!g) {
+		g = new TemplarMinimapGump();
+		g->InitGump(nullptr, false);
+	}
+	g->place(minimapSettings());
+}
+
+} // End of namespace Templar

@@ -162,6 +162,14 @@ public:
 	//! Paint a Invisible Highlighted Shape of using the 32 Bit Colour col32 (0xAARRGGBB Alpha is blend level)
 	void PaintHighlightInvis(const Shape *s, uint32 frame, int32 x, int32 y, bool trans, bool mirrored, uint32 col32);
 
+#ifdef TEMPLAR
+	//! Templar: draw an outline around a shape frame's opaque pixels: a 1px
+	//! ring of col32 touching the shape, and a 1px ring of edge32 outside
+	//! that (both TEX32 colours, alpha is the blend level). The shape itself is
+	//! not drawn.
+	void PaintOutline(const Shape *s, uint32 frame, int32 x, int32 y, bool mirrored, uint32 col32, uint32 edge32);
+#endif
+
 	//
 	// Basic Texture Blitting
 	//

@@ -1,5 +1,10 @@
 {
-  "01-moved.png": "55e80fc87097317f72ad1389333a4c2a",
-  "02-firing.png": "f150afc47253e86725558a55c95cf20c",
-  "03-map.png": "e2e4cf53fa1aac9835f2e5149ade74db"
+  "01-moved.png": "2ec35eb3d579b42fab22a64f4049d295",
+  "02-firing.png": "b74303313dd5ad7238fb4a6bc479e493",
+  "03-map.png": "1a4351710d6db832c2cf707090ec091c",
+  "events": [
+    "tick 116: search auto 9263 shape 0x102 (nearest)",
+    "tick 944: search none (out of reach)",
+    "tick 1147: search auto 9263 shape 0x102 (nearest)"
+  ]
 }

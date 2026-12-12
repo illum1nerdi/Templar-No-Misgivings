@@ -1,0 +1,23 @@
+{
+  "01-weapon.png": "c87e3a549c417058e8936a360fba45b8",
+  "02-at-ammo.png": "c7cadbf663467020f7458c3e72d5061f",
+  "03-ammo.png": "c7cadbf663467020f7458c3e72d5061f",
+  "events": [
+    "tick 116: search auto 9263 shape 0x102 (nearest)",
+    "tick 169: search auto 3512 shape 0x332 (previous out of reach)",
+    "tick 193: search nearer 3511 shape 0x33e, waiting",
+    "tick 193: search auto 3511 shape 0x33e (nearer)",
+    "tick 201: search nearer 3512 shape 0x332, waiting",
+    "tick 201: search auto 3512 shape 0x332 (nearer)",
+    "tick 209: search nearer 3511 shape 0x33e, waiting",
+    "tick 209: search auto 3511 shape 0x33e (nearer)",
+    "tick 219: search nearer 3512 shape 0x332, waiting",
+    "tick 219: search auto 3512 shape 0x332 (nearer)",
+    "tick 227: search nearer 3511 shape 0x33e, waiting",
+    "tick 227: search auto 3511 shape 0x33e (nearer)",
+    "tick 235: search nearer 3512 shape 0x332, waiting",
+    "tick 235: search auto 3512 shape 0x332 (nearer)",
+    "tick 243: search nearer 3511 shape 0x33e, waiting",
+    "tick 243: search auto 3511 shape 0x33e (nearer)"
+  ]
+}

@@ -1,0 +1,116 @@
+// Templar: No Misgivings for Android: SDL3's Android activity around the same
+// CMake tree as the PC builds. See ../README.md.
+plugins {
+    id 'com.android.application'
+}
+
+def topDir = file('../..')
+def cmakeText = new File(topDir, 'CMakeLists.txt').text
+
+// One SDL for the native code and its Java activity: the tag the CMake build pins.
+def sdlTag = (cmakeText =~ /GIT_TAG\s+(release-[0-9.]+)/)[0][1]
+def sdlDir = file(project.findProperty('sdlDir') ?: "${rootProject.projectDir}/build/SDL-${sdlTag}")
+if (!new File(sdlDir, 'CMakeLists.txt').exists()) {
+    logger.lifecycle("Fetching SDL ${sdlTag} into ${sdlDir}")
+    sdlDir.parentFile.mkdirs()
+    def proc = new ProcessBuilder('git', 'clone', '--quiet', '--depth', '1', '--branch', sdlTag,
+            'https://github.com/libsdl-org/SDL.git', sdlDir.path).inheritIO().start()
+    if (proc.waitFor() != 0)
+        throw new GradleException("Could not fetch SDL ${sdlTag}")
+}
+
+// Version: from CMake's project(VERSION x.y.z); versionCode x*1000000 + y*1000 + z.
+def ver = (cmakeText =~ /project\(\w+ VERSION ([0-9]+)\.([0-9]+)\.([0-9]+)/)[0]
+def appVersionName = "${ver[1]}.${ver[2]}.${ver[3]}"
+def appVersionCode = (project.findProperty('versionCode') ?: (ver[1].toInteger() * 1000000 + ver[2].toInteger() * 1000 + ver[3].toInteger())) as int
+
+// ABIs: arm64 for players; -Pabis=x86_64 for the emulator test in CI.
+def abiList = (project.findProperty('abis') ?: 'arm64-v8a').split(',')
+
+// Release signing: a keystore from the environment (CI secrets). Without one,
+// release builds are signed with the debug key, which is fine for testing but
+// not for publishing (docs/ANDROID.md).
+def keystorePath = System.getenv('TEMPLAR_KEYSTORE')
+def haveReleaseKey = keystorePath && new File(keystorePath).exists()
+
+android {
+    namespace = 'io.github.illum1nerdi.templar'
+    compileSdk = 35
+    ndkVersion = project.findProperty('ndkVersion') ?: '28.2.13676358'
+
+    defaultConfig {
+        applicationId = 'io.github.illum1nerdi.templar'
+        minSdk = 26
+        targetSdk = 35
+        versionCode = appVersionCode
+        versionName = appVersionName
+        ndk {
+            abiFilters.addAll(abiList)
+        }
+        externalNativeBuild {
+            cmake {
+                arguments '-DANDROID_STL=c++_static',
+                        '-DTEMPLAR_BUNDLED_SDL3=ON',
+                        "-DFETCHCONTENT_SOURCE_DIR_SDL3=${sdlDir}",
+                        '-DFETCHCONTENT_FULLY_DISCONNECTED=ON'
+                targets 'templar', 'SDL3-shared'
+            }
+        }
+    }
+
+    signingConfigs {
+        release {
+            if (haveReleaseKey) {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv('TEMPLAR_KEYSTORE_PASSWORD')
+                keyAlias = System.getenv('TEMPLAR_KEY_ALIAS')
+                keyPassword = System.getenv('TEMPLAR_KEY_PASSWORD') ?: System.getenv('TEMPLAR_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled = false
+            signingConfig = haveReleaseKey ? signingConfigs.release : signingConfigs.debug
+        }
+        debug {
+            jniDebuggable = true
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path = file('../../CMakeLists.txt')
+            buildStagingDirectory = file('build/cxx')
+        }
+    }
+
+    sourceSets {
+        main {
+            java.srcDirs += new File(sdlDir, 'android-project/app/src/main/java')
+            assets.srcDirs += layout.buildDirectory.dir('generated/templar-assets').get().asFile
+        }
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = false
+        }
+    }
+
+    lint {
+        abortOnError = false
+    }
+}
+
+// ultima8.dat (the engine's fonts and tables, from data/ultima8) goes into the
+// APK's assets; the game copies it out on first start.
+def packUltima8Dat = tasks.register('packUltima8Dat', Zip) {
+    from(new File(topDir, 'data/ultima8'))
+    archiveFileName = 'ultima8.dat'
+    destinationDirectory = layout.buildDirectory.dir('generated/templar-assets')
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+tasks.named('preBuild') { dependsOn packUltima8Dat }

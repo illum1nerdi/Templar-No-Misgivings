@@ -25,6 +25,9 @@
 #include "ultima/ultima8/gfx/shape_frame.h"
 #include "ultima/ultima8/gfx/texture.h"
 #include "graphics/blit.h"
+#ifdef TEMPLAR
+#include "common/array.h"
+#endif
 
 namespace Ultima {
 namespace Ultima8 {
@@ -967,6 +970,96 @@ void RenderSurface::PaintHighlight(const Shape *s, uint32 framenum, int32 x, int
 	else
 		error("PaintHighlight not supported for surface format: %s", _surface->format.toString().c_str());
 }
+
+#ifdef TEMPLAR
+namespace {
+
+template<typename uintX>
+void inline blendPixel(uint8 *pixels, int32 pitch, const Graphics::PixelFormat &format, int32 x, int32 y, uint32 col32) {
+	uintX *dst = reinterpret_cast<uintX *>(pixels + y * pitch + x * sizeof(uintX));
+	const uint32 a = TEX32_A(col32);
+	if (a >= 255) {
+		*dst = static_cast<uintX>(format.RGBToColor(TEX32_R(col32), TEX32_G(col32), TEX32_B(col32)));
+		return;
+	}
+	uint8 r, g, b;
+	format.colorToRGB(*dst, r, g, b);
+	const uint32 ia = 255 - a;
+	r = (uint8)((TEX32_R(col32) * a + r * ia) / 255);
+	g = (uint8)((TEX32_G(col32) * a + g * ia) / 255);
+	b = (uint8)((TEX32_B(col32) * a + b * ia) / 255);
+	*dst = static_cast<uintX>(format.RGBToColor(r, g, b));
+}
+
+} // End of anonymous namespace
+
+void RenderSurface::PaintOutline(const Shape *s, uint32 framenum, int32 x, int32 y, bool mirrored, uint32 col32, uint32 edge32) {
+	const ShapeFrame *frame = s ? s->getFrame(framenum) : nullptr;
+	if (!frame)
+		return;
+	const Graphics::Surface &src = frame->getSurface();
+	const int w = src.w, h = src.h;
+	if (w <= 0 || h <= 0)
+		return;
+
+	// Work on a grid with a 2 pixel border: 0 = empty, 1 = shape, 2 = inner
+	// ring (touches the shape, diagonals included), 3 = outer ring.
+	const int gw = w + 4, gh = h + 4;
+	Common::Array<uint8> grid(gw * gh, 0);
+	const uint8 key = frame->_keycolor;
+	for (int sy = 0; sy < h; sy++) {
+		const uint8 *row = static_cast<const uint8 *>(src.getBasePtr(0, sy));
+		for (int sx = 0; sx < w; sx++)
+			if (row[sx] != key)
+				grid[(sy + 2) * gw + sx + 2] = 1;
+	}
+	for (int pass = 2; pass <= 3; pass++) {
+		for (int gy = 0; gy < gh; gy++) {
+			for (int gx = 0; gx < gw; gx++) {
+				if (grid[gy * gw + gx])
+					continue;
+				bool touches = false;
+				for (int dy = -1; dy <= 1 && !touches; dy++) {
+					for (int dx = -1; dx <= 1; dx++) {
+						const int nx = gx + dx, ny = gy + dy;
+						if (nx >= 0 && ny >= 0 && nx < gw && ny < gh && grid[ny * gw + nx] == pass - 1) {
+							touches = true;
+							break;
+						}
+					}
+				}
+				if (touches)
+					grid[gy * gw + gx] = 0x80 | pass; // marked; made final below
+			}
+		}
+		for (uint i = 0; i < grid.size(); i++)
+			if (grid[i] & 0x80)
+				grid[i] &= 0x7f;
+	}
+
+	// Screen position of the grid's top left, as the Paint functions place frames.
+	const int32 top = y - frame->_yoff - 2;
+	const int32 left = mirrored ? x + frame->_xoff + 1 - w - 2 : x - frame->_xoff - 2;
+	for (int gy = 0; gy < gh; gy++) {
+		const int32 py = top + gy;
+		if (py < _clipWindow.top || py >= _clipWindow.bottom)
+			continue;
+		for (int gx = 0; gx < gw; gx++) {
+			const uint8 v = grid[gy * gw + (mirrored ? gw - 1 - gx : gx)];
+			if (v < 2)
+				continue;
+			const int32 px = left + gx;
+			if (px < _clipWindow.left || px >= _clipWindow.right)
+				continue;
+			const uint32 c = v == 2 ? col32 : edge32;
+			if (_surface->format.bytesPerPixel == 4)
+				blendPixel<uint32>(_pixels, _pitch, _surface->format, px, py, c);
+			else if (_surface->format.bytesPerPixel == 2)
+				blendPixel<uint16>(_pixels, _pitch, _surface->format, px, py, c);
+		}
+	}
+}
+#endif
 
 //
 // void RenderSurface::PaintHighlightInvis(Shape* s, uint32 frame, int32 x, int32 y, bool mirrored)

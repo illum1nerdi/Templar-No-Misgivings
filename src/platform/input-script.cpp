@@ -28,6 +28,8 @@
 #include "common/stream.h"
 #include "common/textconsole.h"
 #include "common/tokenizer.h"
+#include "engines/engine.h"
+#include "gui/debugger.h"
 
 #include <math.h>
 #include <string.h>
@@ -182,6 +184,13 @@ bool InputScript::parseLine(const Common::String &lineIn, int lineNo, uint32 &la
 	if (cmd == "screenshot" && w.size() >= 3) {
 		c.kind = kScreenshot;
 		c.arg = w[2];
+		_commands.push_back(c);
+		return true;
+	}
+	if (cmd == "console" && w.size() >= 3) {
+		c.kind = kConsole;
+		for (uint i = 2; i < w.size(); i++)
+			c.arg += (i > 2 ? " " : "") + w[i];
 		_commands.push_back(c);
 		return true;
 	}
@@ -376,6 +385,15 @@ void InputScript::pump(uint32 frame, uint32 millis, Common::Queue<Common::Event>
 			Common::Event ev;
 			ev.type = Common::EVENT_QUIT;
 			out.push(ev);
+		} else if (c.kind == kConsole) {
+			// An engine debugger command, run between frames like input.
+			GUI::Debugger *dbg = g_engine ? g_engine->getDebugger() : nullptr;
+			if (dbg) {
+				debug("Script: console %s at frame %u", c.arg.c_str(), frame);
+				dbg->parseCommand(c.arg.c_str());
+			} else {
+				warning("Script: no engine for console command '%s'", c.arg.c_str());
+			}
 		} else {
 			break; // screenshots wait for the next presented frame
 		}

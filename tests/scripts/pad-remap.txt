@@ -1,6 +1,9 @@
 # Remap the controller in Options > Controls > Controller buttons, then check
 # in the game that the new button does the job: Fire moves to A (and Use,
 # which was on A, takes the right trigger).
+# The search auto-target is off here: with it on, Use would use the console
+# next to the Silencer, and its screen would stop him firing.
+#! --set search_auto_target=false
 f100   pad press b
 f200   pad press b
 f300   pad press b
