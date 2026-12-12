@@ -23,12 +23,12 @@ Button names below are Xbox; the menus show the names of the controller you use.
 | D-pad left | Energy cube |
 | D-pad right | Detonate bomb |
 | Right stick click | Draw / holster weapon |
-| Left stick click | Center the camera on the Silencer |
-| Back | Highlight items (hold) |
-| Start | Game menu |
-| (unbound) | Drop weapon, Grab |
+| Left stick click | Map (ScummVM's minimap, top-left corner) |
+| Start | Loadout (weapons and items grid; the storage locker on the rebel base) |
+| Back | Game menu |
+| (unbound) | Center camera, Highlight items, Drop weapon, Grab |
 
-Menus, dialogs, keypads and terminals use the D-pad or left stick, A to select and B to go back.
+Menus, dialogs, keypads and terminals use the D-pad or left stick, A to select and B or Back to go back. Start closes a menu and returns to the game.
 
 The rules are checked by `tests/scripts/pad-move-aim-fire.txt` and `tests/scripts/pad-remap.txt`,
 which use the input scripts' `mark` and `expect` commands.

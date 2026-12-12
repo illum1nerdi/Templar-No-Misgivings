@@ -61,12 +61,13 @@ static const PadActionInfo kActions[kPadActionCount] = {
 	{ "energy_cube", "ENERGY CUBE", "Use an energy cube.", Common::JOYSTICK_BUTTON_DPAD_LEFT },
 	{ "bomb", "DETONATE", "Set off a bomb you placed.", Common::JOYSTICK_BUTTON_DPAD_RIGHT },
 	{ "draw_weapon", "DRAW WEAPON", "Draw or holster your weapon.", Common::JOYSTICK_BUTTON_RIGHT_STICK },
-	{ "camera", "CAMERA", "Center the screen on the Silencer.", Common::JOYSTICK_BUTTON_LEFT_STICK },
+	{ "camera", "CAMERA", "Center the screen on the Silencer.", kPadInputNone },
 	{ "highlight", "HIGHLIGHT", "Hold to highlight the items around you.", kPadInputNone },
-	{ "menu", "GAME MENU", "Pause and open the game menu.", Common::JOYSTICK_BUTTON_START },
+	{ "menu", "GAME MENU", "Pause and open the game menu.", Common::JOYSTICK_BUTTON_BACK },
 	{ "drop_weapon", "DROP WEAPON", "Drop the weapon in your hands.", kPadInputNone },
 	{ "grab", "GRAB", "Select the next item in reach that can be picked up.", kPadInputNone },
-	{ "loadout", "LOADOUT", "Open the grid of your weapons and items to switch quickly. On the rebel base it opens the storage locker too.", Common::JOYSTICK_BUTTON_BACK },
+	{ "loadout", "LOADOUT", "Open the grid of your weapons and items to switch quickly. On the rebel base it opens the storage locker too.", Common::JOYSTICK_BUTTON_START },
+	{ "map", "MAP", "Show or hide the map of the areas you have seen.", Common::JOYSTICK_BUTTON_LEFT_STICK },
 };
 
 static const struct { int input; const char *key; } kInputKeys[] = {
@@ -311,6 +312,7 @@ static void actionDown(int action) {
 	case kPadCamera: engineAction(ACTION_CAMERA_AVATAR, true); break;
 	case kPadHighlight: engineAction(ACTION_HIGHLIGHT_ITEMS, true); break;
 	case kPadMenu: engineAction(ACTION_MENU, true); break;
+	case kPadMap: engineAction(ACTION_MINIMAP, true); break;
 	case kPadDropWeapon: engineAction(ACTION_DROP_WEAPON, true); break;
 	case kPadGrab: engineAction(ACTION_GRAB_ITEMS, true); break;
 	case kPadLoadout: engineAction(ACTION_LOADOUT, true); break;
