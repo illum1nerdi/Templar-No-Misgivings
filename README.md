@@ -87,7 +87,8 @@ and Highlight, which Back used to do, is now unbound by default) pauses the game
 grid of every weapon and item the Silencer carries, each cell the size of the HUD's weapon box.
 A equips the weapon (or selects the item) and goes straight back to the game; Y uses an item
 such as a medikit. Under the selected weapon it shows its numbers from the game data: damage per
-hit (and pellets for the shotgun), blast radius, how fast it fires, and its clip or energy cost. On the rebel base the storage locker opens beside it as a second grid (14
+hit (and pellets for the shotgun), blast radius, how fast it fires, and its clip or energy cost. Click the right stick (or press I) to hide or
+show the stats; the choice is remembered. On the rebel base the storage locker opens beside it as a second grid (14
 weapons, 40 equipment slots). A moves a weapon or a whole stack to the other side, Y moves one,
 X picks a thing up so you can put it where you want (in the locker, that swaps two cells), LB/RB
 jump between the grids, and B closes. The original carry limits still apply (one of each weapon,
