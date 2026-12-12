@@ -98,6 +98,7 @@ static void printUsage() {
 	"  --exit-after-frames=N  Quit after N presented frames\n"
 	"  --exit-after-ms=N      Quit once the game clock reaches N ms\n"
 	"  --dump-gumps=DIR       Write every menu/gump shape and font sample to PNGs in DIR\n"
+	"  --storage-anywhere     The loadout screen opens the base locker on any map (tests)\n"
 	"  -d N, --debug-level=N  Debug output level (0-11)\n"
 	"  --debug-flags=A,B      Engine debug channels: Path,Graphics,Video,Actor,Object,Collision\n"
 	"  --help, --version\n\n"
@@ -143,6 +144,7 @@ static bool parseCommandLine(int argc, char **argv, CommandLine &cl) {
 		else if (!strcmp(a, "--windowed")) o.windowed = true;
 		else if (!strcmp(a, "--fullscreen")) o.fullscreen = true;
 		else if (!strcmp(a, "--virtual-time")) o.virtualTime = true;
+		else if (!strcmp(a, "--storage-anywhere")) o.storageAnywhere = true;
 		else if (takeValue(i, argc, argv, "--data", v)) o.dataDir = v;
 		else if (takeValue(i, argc, argv, "--game-dir", v)) o.gameDir = v;
 		else if (takeValue(i, argc, argv, "--game-id", v)) o.gameId = v;
@@ -353,6 +355,8 @@ static int runGame(CommandLine &cl) {
 	}
 	if (!o.zoom.empty())
 		ConfMan.set("zoom", o.zoom, Common::ConfigManager::kTransientDomain);
+	if (o.storageAnywhere)
+		ConfMan.setBool("templar_storage_anywhere", true, Common::ConfigManager::kTransientDomain);
 	if (!o.dumpGumpsDir.empty())
 		ConfMan.set("templar_dump_gumps", o.dumpGumpsDir, Common::ConfigManager::kTransientDomain);
 
