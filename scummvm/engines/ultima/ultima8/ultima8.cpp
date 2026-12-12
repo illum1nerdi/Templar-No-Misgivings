@@ -960,6 +960,10 @@ void Ultima8Engine::handleActionDown(KeybindingAction action) {
 		if (!GAME_IS_U8 && !isAvatarInStasis())
 			Templar::openLoadout();
 		break;
+	case ACTION_MAP_SCREEN:
+		if (!GAME_IS_U8)
+			Templar::openMapScreen();
+		break;
 #endif
 	case ACTION_LOAD:
 #ifdef TEMPLAR

@@ -9,11 +9,20 @@ f400   pad press b
 f1200  pad press a                  # Loose Cannon
 +600   pad press b                  # skip the briefing
 +600   screenshot 01-start-room.png
-+5     console MainActor::teleport 47708 30020 0
++5     key press m shift              # full map: just the start room so far
++30    screenshot 01b-map-start.png
++5     key press escape
++30    console MainActor::teleport 47708 30020 0
 +120   screenshot 02-new-area.png
 +5     pad axis ly 1.0              # walk down the screen
 +240   pad axis ly 0
 +5     pad axis lx 1.0              # then right
 +240   pad axis lx 0
 +30    screenshot 03-walked.png
++5     key press m shift              # full map screen
++30    screenshot 04-map-screen.png
++5     key press q                    # zoom out
++30    screenshot 05-map-wide.png
++5     key press escape
++30    screenshot 06-back.png
 +1     quit
