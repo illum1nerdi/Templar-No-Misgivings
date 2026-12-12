@@ -67,7 +67,7 @@ static const PadActionInfo kActions[kPadActionCount] = {
 	{ "drop_weapon", "DROP WEAPON", "Drop the weapon in your hands.", kPadInputNone },
 	{ "grab", "GRAB", "Select the next item in reach that can be picked up.", kPadInputNone },
 	{ "loadout", "LOADOUT", "Open the grid of your weapons and items to switch quickly. On the rebel base it opens the storage locker too.", Common::JOYSTICK_BUTTON_START },
-	{ "map", "MAP", "Show or hide the map of the areas you have seen.", Common::JOYSTICK_BUTTON_LEFT_STICK },
+	{ "map", "MAP", "Show or hide the helmet minimap in the corner of the screen.", Common::JOYSTICK_BUTTON_LEFT_STICK },
 };
 
 static const struct { int input; const char *key; } kInputKeys[] = {

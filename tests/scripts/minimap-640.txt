@@ -1,0 +1,29 @@
+# The helmet HUD minimap at 640x480 (top right), then moved to the bottom
+# left (above the status bar) from Options > Gameplay.
+#! --resolution=640x480
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1200  key press return               # Loose Cannon (the default)
++600   key press escape               # skip the briefing movie
++1200  screenshot 01-minimap.png
++5     key press escape               # game menu
++30    key press down
++5     key press down
++5     key press down
++5     key press down
++5     key press return               # Options
++30    key press e
++10    key press e                    # Gameplay
++30    key press down
++5     key press down
++5     key press down
++5     key press down
++5     key press down                 # MINIMAP
++5     key press right                # TOP RIGHT -> BOTTOM LEFT
++30    screenshot 02-options.png
++5     key press escape
++30    key press escape
++60    screenshot 03-bottom-left.png
++1     quit

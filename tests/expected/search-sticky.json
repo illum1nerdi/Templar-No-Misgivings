@@ -1,7 +1,7 @@
 {
-  "01-weapon.png": "1a1b144642ab43deacaef8b1d6cbef36",
-  "02-at-ammo-still-weapon.png": "334359df84f41c561b992f5cf63d9d29",
-  "03-ammo.png": "7afb83c9c8379fa8a3c59d0570452299",
+  "01-weapon.png": "c87e3a549c417058e8936a360fba45b8",
+  "02-at-ammo-still-weapon.png": "73e1a602898e180383101070d0c82665",
+  "03-ammo.png": "c7cadbf663467020f7458c3e72d5061f",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 169: search auto 3512 shape 0x332 (previous out of reach)",
