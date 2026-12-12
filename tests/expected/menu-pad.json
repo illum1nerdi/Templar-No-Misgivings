@@ -1,15 +1,15 @@
 {
   "01-difficulty.png": "4c0a8c2e75cecd61eb80b1caa33d808f",
   "02-difficulty-up.png": "622d49bc26f56906eb2a65db762aaeba",
-  "03-main.png": "c0673bb7d83e118748acc01e9be68327",
-  "04-main-save.png": "19b2c8ee85cafac25e9f15734bf2a218",
-  "05-save.png": "db0c7ee1470cb6522c0c9c337eb40141",
-  "08-options-video.png": "8f85229b8e55028bbf497bd3dd4f6a6b",
-  "09-options-resolution.png": "dbdd7b7283677645d79cbd5690d893b1",
-  "10-options-audio.png": "d716267a621c91c824e9758a4634f3cf",
-  "11-options-controls.png": "38c76e1fc432b0a04b85a5854e84df6c",
-  "13-quit.png": "fbf1ee857e2d1799b5efffb8198aa4f5",
-  "14-menu-again.png": "f109361b29a52a8be6a14ba502b34081",
+  "03-main.png": "d9c275b64d48e5846cf32c41a3efa6e9",
+  "04-main-save.png": "b170fe93e77929add4306dce5c0f5123",
+  "05-save.png": "67563dfd77bab5ecda32c7dc818e0cd0",
+  "08-options-video.png": "16595456557668730246a906cfa7d7fd",
+  "09-options-resolution.png": "191adb1b73d66f363c4a6328536429ec",
+  "10-options-audio.png": "95b3ee56e9669795a4c23e0c0686c87c",
+  "11-options-controls.png": "b0873026b0ecc3b2eee6fc38c5b68be2",
+  "13-quit.png": "6d6b52ede9f76d289b75b2365ba4ba4d",
+  "14-menu-again.png": "d54a1a53ef1d77b3a1493dc58c1244c1",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)"
   ]

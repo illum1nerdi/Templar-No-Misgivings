@@ -63,6 +63,8 @@ enum PadAction {
 	kPadGrab,
 	kPadLoadout,
 	kPadMap,
+	kPadWalkToggle,
+	kPadFullMap,
 	kPadActionCount
 };
 
@@ -110,6 +112,10 @@ void padRegisterDefaults();
  * Returns true if the event was used.
  */
 bool padHandleEvent(const Common::Event &ev, bool inGame);
+/** Walk mode: the left stick always walks. Off: pushed most of the way, it runs. */
+bool padWalkMode();
+void padSetWalkMode(bool on);
+
 /** Forget held inputs (a new game or a load). */
 void padReset();
 

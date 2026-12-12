@@ -12,6 +12,8 @@ f1200  pad press a                  # Loose Cannon
 +600   pad press b                  # skip the briefing
 +600   pad press back               # game menu
 +60    pad press down
++5     pad press down               # (past inventory and map)
++5     pad press down
 +5     pad press down
 +5     pad press down
 +5     pad press down

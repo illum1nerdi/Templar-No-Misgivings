@@ -13,6 +13,8 @@ f1200  key press return              # Loose Cannon
 +60    screenshot 01-triangles.png
 +5     pad press back                # game menu
 +30    pad press down
++5     pad press down               # (past inventory and map)
++5     pad press down
 +5     pad press down
 +5     pad press down
 +5     pad press down
