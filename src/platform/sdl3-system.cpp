@@ -22,6 +22,7 @@
 #include "platform/input-script.h"
 #include "platform/sdl3-keys.h"
 #include "platform/zoom.h"
+#include "platform/touch-controls.h"
 #include "ui/templar-ui.h"
 
 #include "audio/mixer_intern.h"
@@ -49,6 +50,9 @@
 
 #include <SDL3/SDL.h>
 #include <time.h>
+#ifdef __ANDROID__
+#include <android/log.h>
+#endif
 
 namespace Templar {
 
@@ -75,7 +79,7 @@ OSystem_SDL3::OSystem_SDL3(const LaunchOptions &options)
 	  _cursorFormat(Graphics::PixelFormat::createFormatCLUT8()), _cursorHasMask(false), _cursorKeyColor(0),
 	  _cursorHotX(0), _cursorHotY(0), _cursorPaletteEnabled(false), _cursorVisible(false), _cursorDirty(true),
 	  _mouseX(0), _mouseY(0), _mixer(nullptr), _audioStream(nullptr), _startTicks(0), _virtualMillis(0),
-	  _timerID(0), _logFile(nullptr), _frameCount(0), _script(nullptr) {
+	  _timerID(0), _logFile(nullptr), _frameCount(0), _script(nullptr), _touch(nullptr) {
 	memset(_palette, 0, sizeof(_palette));
 	memset(_cursorPalette, 0, sizeof(_cursorPalette));
 	_prefDir = Common::Path(options.dataDir, Common::Path::kNativeSeparator);
@@ -107,6 +111,8 @@ OSystem_SDL3::~OSystem_SDL3() {
 	_mixer = nullptr;
 
 	delete _script;
+	delete _touch;
+	_touch = nullptr;
 
 	_screen.free();
 	_converted.free();
@@ -181,6 +187,15 @@ void OSystem_SDL3::initBackend() {
 	_eventManager = new DefaultEventManager(this);
 
 	createWindow();
+
+	if (!_options.headless && touchControlsWanted()) {
+		_touch = new TouchControls();
+		if (!_touch->init(_window)) {
+			warning("Touch controls unavailable: %s", SDL_GetError());
+			delete _touch;
+			_touch = nullptr;
+		}
+	}
 
 	if (!_options.scriptPath.empty() || !_options.recordPath.empty()) {
 		_script = new InputScript(*this);
@@ -552,6 +567,9 @@ void OSystem_SDL3::present() {
 		}
 	}
 
+	if (_touch)
+		_touch->draw(_renderer);
+
 	SDL_RenderPresent(_renderer);
 }
 
@@ -881,6 +899,9 @@ bool OSystem_SDL3::translateEvent(const SDL_Event &evIn, Common::Event &event) {
 		return true;
 
 	case SDL_EVENT_KEY_DOWN:
+		// Android's back button (and gesture) acts as Escape.
+		if (ev.key.key == SDLK_AC_BACK)
+			ev.key.key = SDLK_ESCAPE;
 		// Alt+Enter toggles fullscreen, handled here rather than by the engine.
 		if (ev.key.key == SDLK_RETURN && (ev.key.mod & SDL_KMOD_ALT)) {
 			if (!ev.key.repeat)
@@ -892,6 +913,8 @@ bool OSystem_SDL3::translateEvent(const SDL_Event &evIn, Common::Event &event) {
 		return true;
 
 	case SDL_EVENT_KEY_UP:
+		if (ev.key.key == SDLK_AC_BACK)
+			ev.key.key = SDLK_ESCAPE;
 		event.type = Common::EVENT_KEYUP;
 		fillKeyEvent(ev, event);
 		return true;
@@ -1026,6 +1049,8 @@ bool OSystem_SDL3::pollEvent(Common::Event &event) {
 
 	SDL_Event ev;
 	while (SDL_PollEvent(&ev)) {
+		if (_touch && _touch->handleEvent(ev))
+			continue;
 		if (translateEvent(ev, event)) {
 			// While replaying a script, real input is ignored (except quitting).
 			if (_script && _script->isPlaying() && event.type != Common::EVENT_QUIT)
@@ -1131,6 +1156,11 @@ Common::Path OSystem_SDL3::getDefaultLogFileName() {
 }
 
 void OSystem_SDL3::logMessage(LogMessageType::Type type, const char *message) {
+#ifdef __ANDROID__
+	__android_log_write(type == LogMessageType::kError ? ANDROID_LOG_ERROR :
+	                    type == LogMessageType::kWarning ? ANDROID_LOG_WARN : ANDROID_LOG_INFO,
+	                    "Templar", message);
+#endif
 	FILE *out = (type == LogMessageType::kInfo || type == LogMessageType::kDebug) ? stdout : stderr;
 	fputs(message, out);
 	fflush(out);
@@ -1186,6 +1216,10 @@ void OSystem_SDL3::addSysArchivesToSearchSet(Common::SearchSet &s, int priority)
 		if (dir.exists())
 			s.addDirectory("templar-base", dir, priority);
 	}
+	// Support files copied out of an Android APK (platform/android.h).
+	Common::FSNode support(_prefDir.join("support"));
+	if (support.isDirectory())
+		s.addDirectory("templar-support", support, priority);
 	Common::FSNode cwd(".");
 	if (cwd.exists())
 		s.addDirectory("templar-cwd", cwd, priority - 1);

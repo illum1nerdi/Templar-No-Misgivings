@@ -23,6 +23,14 @@
 
 namespace Templar {
 
+/**
+ * Called with each progress step (0..1 and what is happening) and with each
+ * message for the player, besides printing them. Android's import screen uses
+ * these; they may be called from the thread running runPrepare().
+ */
+extern void (*g_prepareProgressHook)(double fraction, const char *text);
+extern void (*g_prepareMessageHook)(const char *text);
+
 /** Import the game into <dataDir>/game. Returns the process exit code. */
 int runPrepare(const Common::String &dataDir, const Common::String &gameCopy, const Common::String &gameId);
 

@@ -124,6 +124,9 @@ struct PadIntent {
 	bool fireHeld = false;  // the Fire action (right trigger) is held
 };
 
+/** True while the Silencer is under the player's control: a game is running and no menu or dialog is open. */
+bool padGameplayActive();
+
 /** False when the controller is idle, so the keyboard and mouse controls apply. */
 bool padIntent(PadIntent &out);
 

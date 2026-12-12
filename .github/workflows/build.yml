@@ -54,3 +54,78 @@ jobs:
             build/ultima8.dat
             build/lib/
           if-no-files-found: warn
+
+  android:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Release signing key (only when the repository has it as secrets)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "TEMPLAR_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          else
+            echo "No signing secrets: the APK is signed with a debug key (for testing only)."
+          fi
+      - name: Build the APK (arm64)
+        working-directory: android
+        env:
+          TEMPLAR_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          TEMPLAR_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          TEMPLAR_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon assembleRelease
+      - name: Name it as RecompLauncher expects
+        run: |
+          version=$(grep -oP 'project\(\w+ VERSION \K[0-9.]+' CMakeLists.txt)
+          mkdir -p dist
+          cp android/app/build/outputs/apk/release/app-release.apk "dist/Templar-No-Misgivings-v$version-android-arm64.apk"
+          ls -l dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: templar-android-arm64
+          path: dist/*.apk
+
+  android-emulator:
+    # The same app built for x86_64, started on an emulator with no game data.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build the APK (x86_64, debug)
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug -Pabis=x86_64
+      - name: Free disk space for the emulator's data partition
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h /
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disk-size: 3000M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: android/ci/emulator-test.sh android/app/build/outputs/apk/debug/app-debug.apk emulator-output
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-emulator-output
+          path: emulator-output/

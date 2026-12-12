@@ -22,6 +22,7 @@ that landed them.
 | Standalone CMake build of ScummVM's engine on our own SDL3 backend; `--prepare` import (GOG folder, GAME.GOG, .iso, .bin/.cue); `templar.ini` settings; headless, muted, virtual-time runs; input-script test harness | #4 |
 | Zoom setting (auto from display DPI, or 1x-4x in half steps) with sharp-bilinear square pixels; bigger screens show more of the map | #9 |
 | Search auto-target (nearest item marked, half a second of stickiness), search button cycles every item in reach (Y on a controller), triangles or outline highlight | #10 |
+| Android APK (SDL3 activity, Gradle/NDK, arm64) with CI build and emulator smoke test; game import through the file picker; on-screen touch controls as a virtual gamepad | #14 |
 
 ## Phase 1: standalone port, parity with ScummVM
 
@@ -184,6 +185,8 @@ and with all of them off the game behaves as in Phase 2.
      and copied into app storage, since we can't ship it.
    - Touch controls: virtual twin sticks and buttons, sized and placed by the player, with
      controller support from Phase 3 working on Android too.
+     (Done in #14: APK and CI, file-picker import, touch controls in a fixed layout and
+     controllers. Left: sizing and placing the controls, release signing key.)
    - Performance on slower phones depends on Phase 3 multithreading.
    - Phone screens are widescreen, so this depends on Phase 3 widescreen and HUD anchoring.
    - Lifecycle: pause on going to the background, autosave, and handle display cutouts.

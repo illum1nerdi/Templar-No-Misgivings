@@ -29,8 +29,14 @@ if(NOT TARGET SDL3::SDL3)
 		GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
 		GIT_TAG release-3.4.22
 		GIT_SHALLOW TRUE)
-	set(SDL_SHARED OFF CACHE BOOL "" FORCE)
-	set(SDL_STATIC ON CACHE BOOL "" FORCE)
+	if(ANDROID)
+		# SDL's Java side loads libSDL3.so itself (android/README.md).
+		set(SDL_SHARED ON CACHE BOOL "" FORCE)
+		set(SDL_STATIC OFF CACHE BOOL "" FORCE)
+	else()
+		set(SDL_SHARED OFF CACHE BOOL "" FORCE)
+		set(SDL_STATIC ON CACHE BOOL "" FORCE)
+	endif()
 	set(SDL_TEST_LIBRARY OFF CACHE BOOL "" FORCE)
 	set(SDL_TESTS OFF CACHE BOOL "" FORCE)
 	set(SDL_EXAMPLES OFF CACHE BOOL "" FORCE)
@@ -119,8 +125,15 @@ target_link_libraries(ultima8_engine PUBLIC templar_options)
 target_include_directories(ultima8_engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 # The game executable: SDL3 platform layer plus launcher.
-add_executable(templar WIN32 ${TEMPLAR_PLATFORM_SOURCES})
-set_target_properties(templar PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
+if(ANDROID)
+	# On Android the game is libmain.so, which SDL's activity loads and starts.
+	add_library(templar SHARED ${TEMPLAR_PLATFORM_SOURCES})
+	set_target_properties(templar PROPERTIES OUTPUT_NAME main)
+	target_link_libraries(templar PRIVATE android log)
+else()
+	add_executable(templar WIN32 ${TEMPLAR_PLATFORM_SOURCES})
+	set_target_properties(templar PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
+endif()
 target_include_directories(templar PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(templar PRIVATE ultima8_engine scummvm_framework templar_options)
 if(WIN32)
@@ -154,9 +167,17 @@ if(UNIX AND NOT APPLE)
 	set_target_properties(templar PROPERTIES BUILD_RPATH "$ORIGIN/lib" INSTALL_RPATH "$ORIGIN/lib")
 endif()
 
+# Touch controls check (tests/touch), run by tests/run_tests.py --smoke-only.
+if(NOT ANDROID)
+	add_executable(templar-touch-test tests/touch/touch-test.cpp src/platform/touch-controls.cpp)
+	set_target_properties(templar-touch-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
+	target_include_directories(templar-touch-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+	target_link_libraries(templar-touch-test PRIVATE SDL3::SDL3)
+endif()
+
 enable_testing()
 find_package(Python3 COMPONENTS Interpreter QUIET)
-if(Python3_FOUND)
+if(Python3_FOUND AND NOT ANDROID)
 	add_test(NAME smoke COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/run_tests.py
 		--exe $<TARGET_FILE:templar> --smoke-only)
 endif()

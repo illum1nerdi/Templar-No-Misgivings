@@ -50,14 +50,21 @@ static const char *kDoneMarker = "templar-import.done";
 // Top level folders of the game that the engine reads ("data" is No Regret's German release).
 static const char *const kGameFolders[] = { "static", "usecode", "sound", "flics", "data", nullptr };
 
+void (*g_prepareProgressHook)(double fraction, const char *text) = nullptr;
+void (*g_prepareMessageHook)(const char *text) = nullptr;
+
 static void progress(double f, const std::string &text) {
 	printf("progress %.3f %s\n", f, text.c_str());
 	fflush(stdout);
+	if (g_prepareProgressHook)
+		g_prepareProgressHook(f, text.c_str());
 }
 
 static void failure(const std::string &text) {
 	printf("%s\n", text.c_str());
 	fflush(stdout);
+	if (g_prepareMessageHook)
+		g_prepareMessageHook(text.c_str());
 }
 
 static std::string lower(std::string s) {
@@ -216,7 +223,17 @@ int runPrepare(const Common::String &dataDir, const Common::String &gameCopy, co
 
 	std::unique_ptr<GameSource> source;
 	fs::path copyPath = reimportOwnCopy ? gameDir : toPath(gameCopy);
-	if (fs::is_directory(copyPath, ec)) {
+	// "fd:N": an open file handed over by the system (Android's file picker).
+	const bool fromHandle = gameCopy.hasPrefix("fd:");
+	if (fromHandle) {
+		std::string err;
+		DiscImage *disc = DiscImage::open(copyPath, err);
+		if (!disc) {
+			failure("wrong-input game " + err);
+			return 5;
+		}
+		source.reset(new DiscSource(disc));
+	} else if (fs::is_directory(copyPath, ec)) {
 		source.reset(new FolderSource(copyPath));
 	} else if (fs::is_regular_file(copyPath, ec)) {
 		std::string err;
@@ -284,7 +301,7 @@ int runPrepare(const Common::String &dataDir, const Common::String &gameCopy, co
 	progress(0.05, std::string("Found ") + describeGame(desc).c_str());
 
 	std::string markerWanted = std::string(kImportVersion) + " " + md5.c_str();
-	if (reimportOwnCopy || fs::equivalent(copyPath, gameDir, ec)) {
+	if (reimportOwnCopy || (!fromHandle && fs::equivalent(copyPath, gameDir, ec))) {
 		if (readMarker(gameDir) == markerWanted) {
 			progress(1.0, "Already built");
 			return 0;
