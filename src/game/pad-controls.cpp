@@ -250,6 +250,10 @@ static bool modalOpen() {
 	return engine->getDesktopGump()->FindGump<ModalGump>() != nullptr;
 }
 
+bool padGameplayActive() {
+	return !modalOpen() && cruMover() != nullptr;
+}
+
 bool padIntent(PadIntent &out) {
 	out = PadIntent();
 	if (modalOpen())

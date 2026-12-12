@@ -21,7 +21,10 @@
 
 #include "platform/sdl3-system.h"
 #include "platform/script-probe.h"
+#include "platform/touch-controls.h"
+#include "platform/android.h"
 #include "platform/zoom.h"
+#include "game/pad-controls.h"
 #include "settings.h"
 #include "templar-metaengine.h"
 #include "prepare.h"
@@ -310,6 +313,11 @@ static int runGame(CommandLine &cl) {
 	Common::FSNode gameDir(Common::Path(gameDirStr, Common::Path::kNativeSeparator));
 	Common::String file, md5;
 	const Ultima::UltimaGameDescription *desc = detectGame(gameDir, o.gameId, &file, &md5);
+	// Android has no command line: ask for the player's copy with the file picker.
+	while (!desc && o.gameDir.empty() && androidImportGame(o.dataDir, o.gameId)) {
+		gameDir = Common::FSNode(Common::Path(gameDirStr, Common::Path::kNativeSeparator));
+		desc = detectGame(gameDir, o.gameId, &file, &md5);
+	}
 	if (!desc) {
 		Common::String msg;
 		if (!gameDir.isDirectory())
@@ -357,6 +365,7 @@ static int runGame(CommandLine &cl) {
 		ConfMan.set("templar_dump_gumps", o.dumpGumpsDir, Common::ConfigManager::kTransientDomain);
 
 	g_scriptProbe = probeControlledActor;
+	g_touchGameplayProbe = padGameplayActive;
 	system->initBackend();
 	setupKeymapper(*system);
 
@@ -456,6 +465,7 @@ int main(int argc, char **argv) {
 	makeDirs(joinPath(cl.opts.dataDir, "saves"));
 	makeDirs(joinPath(cl.opts.dataDir, "logs"));
 	makeDirs(joinPath(cl.opts.dataDir, "cache"));
+	androidInstallSupportFiles(cl.opts.dataDir);
 
 	if (cl.prepare)
 		return runPrepare(cl.opts.dataDir, cl.haveGameCopy ? cl.gameCopy : Common::String(), cl.opts.gameId);

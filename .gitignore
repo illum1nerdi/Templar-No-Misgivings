@@ -4,3 +4,10 @@
 
 # Build output
 /build*/
+
+# Android build output and local SDK settings
+/android/.gradle/
+/android/build/
+/android/app/build/
+/android/app/.cxx/
+/android/local.properties

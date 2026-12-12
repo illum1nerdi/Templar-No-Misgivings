@@ -74,6 +74,25 @@ def smoke(exe):
         r = run([str(exe), "--prepare", f"--game={ROOT / 'README.md'}", f"--data={data}"], 120)
         print(f"prepare with a wrong file: exit {r.returncode}, last line: {r.stdout.strip().splitlines()[-1]}")
         ok &= r.returncode != 0 and "wrong-input game" in r.stdout
+        if os.name != "nt":
+            # An open file handed over as fd:N (how Android's file picker passes the copy).
+            with open(ROOT / "README.md", "rb") as f:
+                env = dict(os.environ)
+                env.pop("RECOMPLAUNCHER", None)
+                r = subprocess.run([str(exe), "--prepare", f"--game=fd:{f.fileno()}", f"--data={data}"],
+                                   capture_output=True, text=True, timeout=120, env=env, pass_fds=(f.fileno(),))
+            last = (r.stdout.strip().splitlines() or [""])[-1]
+            print(f"prepare from an open file: exit {r.returncode}, last line: {last}")
+            ok &= r.returncode == 5 and "not a CD image" in last
+    # On-screen touch controls (Android), checked with SDL's dummy video driver.
+    touch = exe.parent / ("templar-touch-test.exe" if exe.suffix == ".exe" else "templar-touch-test")
+    if touch.exists():
+        r = run([str(touch)], 60)
+        fails = [l for l in r.stdout.splitlines() if l.startswith("FAIL")]
+        print(f"touch controls: exit {r.returncode}" + ("" if not fails else ": " + "; ".join(fails)))
+        ok &= r.returncode == 0
+    else:
+        print("touch controls: templar-touch-test not built, skipped")
     return ok
 
 

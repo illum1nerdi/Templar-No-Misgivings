@@ -21,6 +21,10 @@
 #include "disc-image.h"
 
 #include <cstring>
+#include <cstdlib>
+#ifndef WIN32
+#include <unistd.h>
+#endif
 
 namespace Templar {
 
@@ -30,6 +34,15 @@ static FILE *openFile(const std::filesystem::path &p) {
 #ifdef WIN32
 	return _wfopen(p.wstring().c_str(), L"rb");
 #else
+	// "fd:N": an already open file (Android's file picker hands these over).
+	const std::string s = p.native();
+	if (s.compare(0, 3, "fd:") == 0) {
+		int fd = dup(atoi(s.c_str() + 3));
+		FILE *f = fd >= 0 ? fdopen(fd, "rb") : nullptr;
+		if (!f && fd >= 0)
+			close(fd);
+		return f;
+	}
 	return fopen(p.c_str(), "rb");
 #endif
 }
