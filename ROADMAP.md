@@ -26,8 +26,10 @@ same as ScummVM's engine does today.
 
 1. **Lift the engine out of ScummVM** (in progress). Keep `engines/ultima/ultima8` and replace
    the ScummVM services it uses (`common/`, `graphics/`, `audio/`, `video/`, `OSystem`, the config
-   manager, the save-file manager) with a thin platform layer over SDL. Keep ScummVM's copyright
+   manager, the save-file manager) with a thin platform layer of our own. Keep ScummVM's copyright
    notices on every file taken from it.
+   **Platform layer: SDL3** (decided 2026-12-12). We write our own SDL3 backend (window, renderer,
+   audio stream, input, gamepad, file paths) rather than carrying over ScummVM's SDL2 backend.
 2. **Build and CI**: CMake for Windows (MSVC), Linux (GCC/Clang) and macOS (Clang), with GitHub
    Actions building all three on every PR.
 3. **Game data**: find and check the user's install (GOG folder, `game.gog` ISO or CD), with
@@ -103,7 +105,7 @@ and with all of them off the game behaves as in Phase 2.
      by what's on screen, so the activation area stays the original size unless the player
      turns that off.
    - Cutscenes and fullscreen screens stay 4:3, pillarboxed.
-2. **Controller support** (SDL GameController):
+2. **Controller support** (SDL3 gamepad API):
    - Twin-stick style: left stick moves, right stick aims, triggers fire and use. Also a classic
      mode that maps the original keyboard controls to the pad.
    - Combat rolls, side steps, crouch, weapon and item cycling, inventory and datalink on
@@ -133,7 +135,7 @@ and with all of them off the game behaves as in Phase 2.
 ## Phase 4: more platforms and distribution
 
 1. **Android**:
-   - SDL2/SDL3 Android project (Gradle, NDK) building an APK from the same CMake tree, with a
+   - SDL3 Android project (Gradle, NDK) building an APK from the same CMake tree, with a
      CI job that builds it.
    - Game data picked by the player through Android's file picker (Storage Access Framework)
      and copied into app storage, since we can't ship it.
