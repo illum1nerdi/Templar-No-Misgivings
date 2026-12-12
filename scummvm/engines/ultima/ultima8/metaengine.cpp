@@ -102,6 +102,9 @@ static const KeybindingRecord CRUSADER_KEYS[] = {
 	{ ACTION_ROLL_RIGHT, "ROLL_RIGHT", _s("Roll right"), "PAGEUP", "KP3" },
 	{ ACTION_TOGGLE_CROUCH, "TOGGLE_CROUCH", _s("Toggle crouch"), "KP5", nullptr },
 	{ ACTION_MOVE_STEP, "MOVE_STEP", _s("Side step / Advance / Retreat"), "LALT", "JOY_RIGHT_SHOULDER" },
+#ifdef TEMPLAR
+	{ ACTION_LOADOUT, "LOADOUT", _s("Loadout / base storage"), "l", "JOY_BACK" },
+#endif
 	{ ACTION_NONE, nullptr, nullptr, nullptr, nullptr }
 };
 

@@ -453,6 +453,7 @@ void TemplarMenuGump::paintPrompts(Painter &p) {
 		case kInAccept:  if (pad) g = kGlyphA; else key = "ENTER"; break;
 		case kInBack:    if (pad) g = kGlyphB; else key = "ESC"; break;
 		case kInAction:  if (pad) g = kGlyphX; else key = "DEL"; break;
+		case kInAction2: if (pad) g = kGlyphY; else key = "R"; break;
 		case kInTabPrev: if (pad) g = kGlyphLB; else key = "Q"; break;
 		case kInTabNext: if (pad) g = kGlyphRB; else key = "E"; break;
 		case kInStart:   if (pad) g = kGlyphStart; else key = "ESC"; break;
@@ -582,6 +583,7 @@ static MenuInput keyToInput(int key, int mod) {
 	case Common::KEYCODE_PAGEDOWN: case Common::KEYCODE_e: return kInTabNext;
 	case Common::KEYCODE_TAB: return (mod & Common::KBD_SHIFT) ? kInTabPrev : kInTabNext;
 	case Common::KEYCODE_DELETE: case Common::KEYCODE_x: return kInAction;
+	case Common::KEYCODE_r: return kInAction2;
 	default: return kInNone;
 	}
 }
@@ -700,6 +702,7 @@ void TemplarMenuGump::onPad(const Common::Event &ev) {
 	case Common::JOYSTICK_BUTTON_A: in = kInAccept; break;
 	case Common::JOYSTICK_BUTTON_B: case Common::JOYSTICK_BUTTON_BACK: in = kInBack; break;
 	case Common::JOYSTICK_BUTTON_X: in = kInAction; break;
+	case Common::JOYSTICK_BUTTON_Y: in = kInAction2; break;
 	case Common::JOYSTICK_BUTTON_LEFT_SHOULDER: in = kInTabPrev; break;
 	case Common::JOYSTICK_BUTTON_RIGHT_SHOULDER: in = kInTabNext; break;
 	case Common::JOYSTICK_BUTTON_START: in = kInStart; break;

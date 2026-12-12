@@ -734,6 +734,18 @@ void MainActor::nextWeapon() {
 	}
 }
 
+#ifdef TEMPLAR
+void MainActor::setActiveWeapon(uint16 id) {
+	_activeWeapon = id;
+	// Update combat stance in case we switched big/small weapon (as nextWeapon).
+	if (_lastAnim == Animation::combatStand) {
+		if (isBusy())
+			Kernel::get_instance()->killProcesses(_objId, ActorAnimProcess::ACTOR_ANIM_PROC_TYPE, true);
+		doAnim(Animation::combatStand, dir_current);
+	}
+}
+#endif
+
 void MainActor::dropWeapon() {
 	uint16 oldweapon = _activeWeapon;
 	Item *wpn = getItem(oldweapon);
