@@ -29,6 +29,29 @@
 namespace Templar {
 
 static SearchSettings g_search;
+
+// Crusader red is the Silencer's armour (two reds from the game palette). The
+// others are for players who find red hard to see: yellow, cyan and white
+// stand out for most kinds of colour blindness.
+const OutlineColor kOutlineColors[] = {
+	{ "red", "CRUSADER RED", { 186, 4, 4 }, { 238, 56, 48 } },
+	{ "yellow", "YELLOW", { 220, 180, 0 }, { 255, 240, 96 } },
+	{ "cyan", "CYAN", { 0, 170, 220 }, { 128, 240, 255 } },
+	{ "white", "WHITE", { 190, 190, 190 }, { 255, 255, 255 } },
+	{ "green", "GREEN", { 40, 180, 40 }, { 150, 255, 120 } },
+	{ "magenta", "MAGENTA", { 190, 0, 190 }, { 255, 110, 255 } },
+};
+const int kOutlineColorCount = ARRAYSIZE(kOutlineColors);
+
+uint32 searchOutlineColor(uint32 frameNum) {
+	const OutlineColor &c = kOutlineColors[CLIP(g_search.outlineColor, 0, kOutlineColorCount - 1)];
+	const uint32 phase = frameNum % 30; // one pulse a second at 30 frames a second
+	const uint32 t = phase < 15 ? phase : 30 - phase; // 0..15..0
+	uint32 rgb[3];
+	for (int i = 0; i < 3; i++)
+		rgb[i] = c.dark[i] + (c.bright[i] - c.dark[i]) * (int)t / 15;
+	return (255u << 24) | (rgb[2] << 16) | (rgb[1] << 8) | rgb[0]; // the engine's TEX32 order: A B G R
+}
 bool g_logEvents = false;
 
 const SearchSettings &searchSettings() {
@@ -52,6 +75,14 @@ void searchSettingsReload() {
 	if (ConfMan.hasKey("search_sticky_ms")) {
 		int ms = ConfMan.getInt("search_sticky_ms");
 		s.stickyMs = (uint32)CLIP(ms, 0, 5000);
+	}
+	if (ConfMan.hasKey("search_outline_color")) {
+		Common::String c = ConfMan.get("search_outline_color");
+		c.trim();
+		c.toLowercase();
+		for (int i = 0; i < kOutlineColorCount; i++)
+			if (c == kOutlineColors[i].key)
+				s.outlineColor = i;
 	}
 	g_search = s;
 }

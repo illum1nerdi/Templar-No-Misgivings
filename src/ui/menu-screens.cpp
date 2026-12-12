@@ -22,6 +22,7 @@
 #include "game/pad-controls.h"
 #include "game/templar-stats.h"
 #include "ui/menu-gump.h"
+#include "game/templar-search.h"
 #include "ui/templar-ui.h"
 #include "platform/zoom.h"
 
@@ -749,7 +750,7 @@ public:
 		kTabBase = 900,
 		kFullscreen = 1, kResolution, kFiltering, kFrameSkip, kZoom,
 		kMusic = 10, kSfx, kSpeech, kMute,
-		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight,
+		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40,
 		kPrompts = 25, kPadButtons,
 		kInfo = 30
 	};
@@ -829,6 +830,13 @@ public:
 				Common::String cur = ConfMan.hasKey("search_highlight") ? ConfMan.get("search_highlight") : Common::String("triangles");
 				cur.toLowercase();
 				hl.value = cur == "outline" ? 1 : 0;
+			}
+			{
+				Widget &oc = row(kOutlineColor, Widget::kChoice, "OUTLINE COLOUR",
+					"The colour of the outline highlight. Pick one that is easy for you to see.");
+				for (int i = 0; i < kOutlineColorCount; i++)
+					oc.choices.push_back(kOutlineColors[i].label);
+				oc.value = searchSettings().outlineColor;
 			}
 			row(kFrameLimit, Widget::kToggle, "FRAME LIMITER", "Keep the game at its original speed. Turn off only for testing.").value = confBool("frameLimit", true);
 			row(kCheats, Widget::kToggle, "CHEATS", "Allow the cheat keys and debug console commands.").value = confBool("cheat", false);
@@ -975,6 +983,10 @@ public:
 		case kFrameLimit: ConfMan.setBool("frameLimit", w.value != 0); engine->applyGameSettings(); break;
 		case kCheats: ConfMan.setBool("cheat", w.value != 0); engine->applyGameSettings(); break;
 		case kAutoSearch: ConfMan.setBool("search_auto_target", w.value != 0); engine->applyGameSettings(); break;
+		case kOutlineColor:
+			ConfMan.set("search_outline_color", kOutlineColors[CLIP(w.value, 0, kOutlineColorCount - 1)].key);
+			engine->applyGameSettings();
+			break;
 		case kSearchHighlight:
 			ConfMan.set("search_highlight", w.value == 1 ? "outline" : "triangles");
 			engine->applyGameSettings();

@@ -35,7 +35,19 @@ struct SearchSettings {
 	bool autoTarget = true;      // search_auto_target: always mark the nearest searchable item
 	SearchHighlight highlight = kHighlightTriangles; // search_highlight
 	uint32 stickyMs = 500;       // search_sticky_ms: how long a nearer item must stay nearer
+	int outlineColor = 0;        // search_outline_color: index into the presets below
 };
+
+/** Outline colour presets: each pulses between a darker and a brighter shade. */
+struct OutlineColor {
+	const char *key;    // templar.ini value
+	const char *label;  // menu text
+	uint8 dark[3], bright[3];
+};
+extern const OutlineColor kOutlineColors[];
+extern const int kOutlineColorCount;
+/** The outline colour for this frame (a TEX32 colour, see gfx/texture.h), pulsing once a second. */
+uint32 searchOutlineColor(uint32 frameNum);
 
 const SearchSettings &searchSettings();
 /** Read the settings from the config manager again (the options menu calls this). */

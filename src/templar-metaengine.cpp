@@ -50,6 +50,7 @@ void registerEngineDefaults() {
 	ConfMan.registerDefault("search_auto_target", true);
 	ConfMan.registerDefault("search_highlight", "triangles");
 	ConfMan.registerDefault("search_sticky_ms", 500);
+	ConfMan.registerDefault("search_outline_color", "red");
 	ConfMan.registerDefault("always_christmas", false);
 	padRegisterDefaults();
 }
