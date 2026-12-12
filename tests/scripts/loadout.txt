@@ -6,10 +6,14 @@ f300   pad press b
 f400   pad press b
 f1200  pad press a                    # Loose Cannon
 +600   pad press b                    # skip the briefing movie
-+1200  pad press back
++1200  pad press start
 +30    screenshot 01-loadout.png
 +5     pad press down
 +30    screenshot 02-equipment.png
++5     pad press up
++5     pad press rs                   # hide the weapon stats
++30    screenshot 02b-stats-hidden.png
++5     pad press rs                   # and show them again
 +5     pad press b
 +30    key press l
 +30    screenshot 03-keyboard.png

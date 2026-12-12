@@ -7,7 +7,7 @@ f300   pad press b
 f400   pad press b
 f1200  pad press a
 +600   pad press b
-+1200  pad press back
++1200  pad press start
 +30    screenshot 01-storage.png
 +5     pad press a                    # store the pistol
 +30    screenshot 02-weapon-stored.png
