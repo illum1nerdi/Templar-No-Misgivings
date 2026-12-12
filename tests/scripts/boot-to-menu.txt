@@ -1,0 +1,7 @@
+# Boot, skip the intro movie and reach the main menu.
+f30    screenshot boot-030.png
+f200   screenshot intro-200.png
++10    key press escape     # skip the intro movie
++120   screenshot after-escape.png
++300   screenshot menu.png
++1     quit

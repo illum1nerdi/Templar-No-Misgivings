@@ -1277,6 +1277,7 @@ bool Engine::dirMustBeGameAddOn(const Common::FSDirectory &) const {
 }
 
 Common::ErrorCode Engine::updateAddOns(const MetaEngine *metaEngine) const {
+#ifndef TEMPLAR
 	const Plugin *detectionPlugin = EngineMan.findDetectionPlugin(metaEngine->getName());
 	if (!detectionPlugin) {
 		warning("Engine plugin for %s not present. Add-ons detection is disabled", metaEngine->getName());
@@ -1418,4 +1419,7 @@ Common::ErrorCode Engine::updateAddOns(const MetaEngine *metaEngine) const {
 		ConfMan.flushToDisk();
 
 	return Common::kNoError;
+#else // TEMPLAR: no plugin manager, add-ons are not scanned
+	return Common::kNoError;
+#endif
 }

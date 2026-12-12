@@ -1,0 +1,128 @@
+cmake_minimum_required(VERSION 3.16)
+
+project(TemplarNoMisgivings VERSION 0.1.0 LANGUAGES C CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+	set(CMAKE_BUILD_TYPE RelWithDebInfo CACHE STRING "" FORCE)
+endif()
+
+# The ScummVM commit the code under scummvm/ was taken from (see UPSTREAM.md).
+set(SCUMMVM_UPSTREAM_COMMIT "97e43e8f72ad73a2e43c0b0e7cb57c798ec91ffc")
+
+set(SVM ${CMAKE_CURRENT_SOURCE_DIR}/scummvm)
+
+# ---------------------------------------------------------------------------
+# Dependencies
+# ---------------------------------------------------------------------------
+find_package(SDL3 REQUIRED CONFIG)
+find_package(ZLIB)
+find_package(PNG)
+find_package(Freetype)
+
+include(TestBigEndian)
+test_big_endian(TEMPLAR_BIG_ENDIAN)
+if(TEMPLAR_BIG_ENDIAN)
+	set(SCUMM_BIG_ENDIAN 1)
+else()
+	set(SCUMM_LITTLE_ENDIAN 1)
+endif()
+if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+	set(SCUMM_64BITS 1)
+endif()
+if(ZLIB_FOUND)
+	set(USE_ZLIB 1)
+endif()
+if(PNG_FOUND)
+	set(USE_PNG 1)
+endif()
+if(FREETYPE_FOUND)
+	set(USE_FREETYPE2 1)
+endif()
+
+configure_file(src/config.h.in ${CMAKE_CURRENT_BINARY_DIR}/config.h)
+
+# ---------------------------------------------------------------------------
+# Common compile settings for everything built from ScummVM-derived code
+# ---------------------------------------------------------------------------
+add_library(templar_options INTERFACE)
+target_include_directories(templar_options INTERFACE
+	${CMAKE_CURRENT_BINARY_DIR}          # config.h
+	${CMAKE_CURRENT_SOURCE_DIR}/src/shims # replacements for ScummVM GUI headers
+	${SVM}
+	${SVM}/engines
+)
+target_compile_definitions(templar_options INTERFACE
+	HAVE_CONFIG_H
+	USE_TEXT_CONSOLE_FOR_DEBUGGER
+)
+if(WIN32)
+	target_compile_definitions(templar_options INTERFACE WIN32 _WIN32_WINNT=0x0601)
+endif()
+if(MSVC)
+	target_compile_options(templar_options INTERFACE /W3 /utf-8 /bigobj
+		/wd4068 /wd4100 /wd4244 /wd4267 /wd4305 /wd4996)
+	target_compile_definitions(templar_options INTERFACE _CRT_SECURE_NO_WARNINGS NOMINMAX)
+else()
+	target_compile_options(templar_options INTERFACE
+		-Wall -Wno-unused-parameter -Wno-multichar -Wno-unknown-pragmas
+		-Wno-reorder -Wno-sign-compare -fno-strict-aliasing
+		$<$<COMPILE_LANGUAGE:CXX>:-Wno-class-memaccess -Wno-deprecated-copy>)
+endif()
+target_link_libraries(templar_options INTERFACE SDL3::SDL3)
+if(ZLIB_FOUND)
+	target_link_libraries(templar_options INTERFACE ZLIB::ZLIB)
+endif()
+if(PNG_FOUND)
+	target_link_libraries(templar_options INTERFACE PNG::PNG)
+endif()
+if(FREETYPE_FOUND)
+	target_link_libraries(templar_options INTERFACE Freetype::Freetype)
+endif()
+
+include(cmake/Sources.cmake)
+
+# ScummVM framework (common/, graphics/, audio/, ...) as a static library, so
+# the linker only pulls in the objects the engine actually uses.
+add_library(scummvm_framework STATIC ${SCUMMVM_FRAMEWORK_SOURCES})
+target_link_libraries(scummvm_framework PUBLIC templar_options)
+
+# The Crusader / Ultima 8 engine.
+file(GLOB_RECURSE ULTIMA8_SOURCES CONFIGURE_DEPENDS ${SVM}/engines/ultima/ultima8/*.cpp)
+list(REMOVE_ITEM ULTIMA8_SOURCES ${SVM}/engines/ultima/ultima8/debugtools.cpp)
+add_library(ultima8_engine STATIC ${ULTIMA8_SOURCES})
+target_link_libraries(ultima8_engine PUBLIC templar_options)
+
+# The game executable: SDL3 platform layer plus launcher.
+add_executable(templar WIN32 ${TEMPLAR_PLATFORM_SOURCES})
+set_target_properties(templar PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
+target_include_directories(templar PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(templar PRIVATE ultima8_engine scummvm_framework templar_options)
+if(WIN32)
+	target_link_libraries(templar PRIVATE shlwapi winmm)
+	if(MINGW)
+		target_link_options(templar PRIVATE -static-libgcc -static-libstdc++)
+	endif()
+endif()
+
+# ultima8.dat: the engine's support data (fonts, ini tables), zipped at build time.
+set(ULTIMA8_DAT_FILES
+	Vera.ttf VeraBd.ttf Vera_copyright.txt pentagram.png
+	regretweapons.ini remorsegame.ini remorseweapons.ini
+	u8armour.ini u8english.ini u8french.ini u8game.ini u8german.ini
+	u8japanese.ini u8monsters.ini u8spanish.ini u8weapons.ini)
+set(ULTIMA8_DAT_DEPS "")
+foreach(f ${ULTIMA8_DAT_FILES})
+	list(APPEND ULTIMA8_DAT_DEPS ${CMAKE_CURRENT_SOURCE_DIR}/data/ultima8/${f})
+endforeach()
+add_custom_command(
+	OUTPUT ${CMAKE_BINARY_DIR}/ultima8.dat
+	COMMAND ${CMAKE_COMMAND} -E tar cf ${CMAKE_BINARY_DIR}/ultima8.dat --format=zip ${ULTIMA8_DAT_FILES}
+	WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/data/ultima8
+	DEPENDS ${ULTIMA8_DAT_DEPS}
+	COMMENT "Packing ultima8.dat")
+add_custom_target(ultima8_dat ALL DEPENDS ${CMAKE_BINARY_DIR}/ultima8.dat)
+add_dependencies(templar ultima8_dat)

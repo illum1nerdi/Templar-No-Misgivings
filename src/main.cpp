@@ -1,0 +1,388 @@
+/* Templar: No Misgivings
+ *
+ * Program entry point: command line, data folder, game detection and the
+ * engine run loop (the parts of ScummVM's base/main.cpp that Templar needs).
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#define FORBIDDEN_SYMBOL_ALLOW_ALL
+
+#include "platform/sdl3-system.h"
+#include "settings.h"
+#include "templar-metaengine.h"
+#include "prepare.h"
+
+#include "backends/keymapper/keymapper.h"
+#include "common/config-manager.h"
+#include "common/debug-channels.h"
+#include "common/fs.h"
+#include "common/textconsole.h"
+#include "engines/engine.h"
+#include "engines/game.h"
+
+#include "ultima/detection.h"
+#include "ultima/ultima.h"
+
+#include <SDL3/SDL.h>
+#include <SDL3/SDL_main.h>
+#include <stdio.h>
+#include <stdlib.h>
+#ifdef WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
+
+namespace Templar {
+
+enum ExitCode {
+	kExitOk = 0,
+	kExitError = 1,
+	kExitUsage = 2,
+	kExitGameDataMissing = 3
+};
+
+static const DebugChannelDef kDebugChannels[] = {
+	{ Ultima::kDebugPath, "Path", "Pathfinding debug level" },
+	{ Ultima::kDebugGraphics, "Graphics", "Graphics debug level" },
+	{ Ultima::kDebugVideo, "Video", "Video playback debug level" },
+	{ Ultima::kDebugActor, "Actor", "Actor debug level" },
+	{ Ultima::kDebugObject, "Object", "Object debug level" },
+	{ Ultima::kDebugCollision, "Collision", "Collision debug level" },
+	DEBUG_CHANNEL_END
+};
+
+static void printUsage() {
+	printf(
+	"Templar: No Misgivings %s\n"
+	"A rebuild of Crusader: No Remorse, based on ScummVM's Ultima 8 engine.\n\n"
+	"Usage: templar [options]\n\n"
+	"Game and data:\n"
+	"  --data=DIR             Settings, saves, logs and the imported game live here\n"
+	"  --game-dir=DIR         Play straight from a folder of game files (e.g. the GOG install)\n"
+	"  --game-id=ID           remorse (default) or regret\n"
+	"  --prepare --game=COPY  Import the game from COPY (GOG folder, CD folder, GAME.GOG,\n"
+	"                         .iso or .bin) into DIR/game, without a window\n"
+	"  --load-slot=N          Load save slot N at start\n\n"
+	"Display and sound:\n"
+	"  --fullscreen / --windowed\n"
+	"  --scale=N              Initial window size as a multiple of the game resolution\n"
+	"  --mute                 No sound at all (no audio device is opened)\n\n"
+	"Debugging and automated testing:\n"
+	"  --headless             No window (SDL dummy video driver); implies --mute\n"
+	"  --virtual-time         The game clock only advances when the game waits, so runs\n"
+	"                         are repeatable and go as fast as the CPU allows\n"
+	"  --play-input=FILE      Replay an input script (see src/platform/input-script.h)\n"
+	"  --record-input=FILE    Record keyboard and mouse input to a script\n"
+	"  --screenshot-dir=DIR   Where scripted and F12-less screenshots go\n"
+	"  --exit-after-frames=N  Quit after N presented frames\n"
+	"  --exit-after-ms=N      Quit once the game clock reaches N ms\n"
+	"  -d N, --debug-level=N  Debug output level (0-11)\n"
+	"  --debug-flags=A,B      Engine debug channels: Path,Graphics,Video,Actor,Object,Collision\n"
+	"  --help, --version\n\n"
+	"Exit codes: 0 normal quit, 1 error, 2 bad command line, 3 game data missing or damaged.\n",
+	TEMPLAR_VERSION);
+}
+
+static bool takeValue(int &i, int argc, char **argv, const char *name, Common::String &out) {
+	const char *a = argv[i];
+	size_t n = strlen(name);
+	if (strncmp(a, name, n) != 0)
+		return false;
+	if (a[n] == '=') {
+		out = a + n + 1;
+		return true;
+	}
+	if (a[n] == '\0' && i + 1 < argc) {
+		out = argv[++i];
+		return true;
+	}
+	return false;
+}
+
+struct CommandLine {
+	LaunchOptions opts;
+	bool prepare = false;
+	bool haveGameCopy = false;
+	Common::String gameCopy;
+	bool help = false;
+	bool version = false;
+};
+
+static bool parseCommandLine(int argc, char **argv, CommandLine &cl) {
+	LaunchOptions &o = cl.opts;
+	for (int i = 1; i < argc; i++) {
+		Common::String v;
+		const char *a = argv[i];
+		if (!strcmp(a, "--help") || !strcmp(a, "-h") || !strcmp(a, "/?")) cl.help = true;
+		else if (!strcmp(a, "--version")) cl.version = true;
+		else if (!strcmp(a, "--prepare")) cl.prepare = true;
+		else if (!strcmp(a, "--mute")) o.mute = true;
+		else if (!strcmp(a, "--headless")) { o.headless = true; o.mute = true; }
+		else if (!strcmp(a, "--windowed")) o.windowed = true;
+		else if (!strcmp(a, "--fullscreen")) o.fullscreen = true;
+		else if (!strcmp(a, "--virtual-time")) o.virtualTime = true;
+		else if (takeValue(i, argc, argv, "--data", v)) o.dataDir = v;
+		else if (takeValue(i, argc, argv, "--game-dir", v)) o.gameDir = v;
+		else if (takeValue(i, argc, argv, "--game-id", v)) o.gameId = v;
+		else if (takeValue(i, argc, argv, "--game", v)) { cl.gameCopy = v; cl.haveGameCopy = true; }
+		else if (takeValue(i, argc, argv, "--scale", v)) o.scale = atoi(v.c_str());
+		else if (takeValue(i, argc, argv, "--load-slot", v)) o.saveSlot = atoi(v.c_str());
+		else if (takeValue(i, argc, argv, "--play-input", v)) o.scriptPath = v;
+		else if (takeValue(i, argc, argv, "--record-input", v)) o.recordPath = v;
+		else if (takeValue(i, argc, argv, "--screenshot-dir", v)) o.screenshotDir = v;
+		else if (takeValue(i, argc, argv, "--exit-after-frames", v)) o.exitAfterFrames = (uint32)atol(v.c_str());
+		else if (takeValue(i, argc, argv, "--exit-after-ms", v)) o.exitAfterMs = (uint32)atol(v.c_str());
+		else if (takeValue(i, argc, argv, "--debug-level", v) || takeValue(i, argc, argv, "-d", v)) o.debugLevel = atoi(v.c_str());
+		else if (takeValue(i, argc, argv, "--debug-flags", v)) o.debugFlags = v;
+		else {
+			fprintf(stderr, "Unknown option: %s (try --help)\n", a);
+			return false;
+		}
+	}
+	const char *env = getenv("RECOMPLAUNCHER");
+	o.underLauncher = env && !strcmp(env, "1");
+	env = getenv("RECOMPLAUNCHER_MODE");
+	o.bigPicture = env && !strcmp(env, "bigpicture");
+	if (o.bigPicture && !o.windowed)
+		o.fullscreen = true;
+	if (o.gameId.empty())
+		o.gameId = "remorse";
+	return true;
+}
+
+static void registerBaseDefaults() {
+	// The subset of ScummVM's Base::registerDefaults() (base/commandLine.cpp) that applies.
+	ConfMan.registerDefault("fullscreen", false);
+	ConfMan.registerDefault("filtering", false);
+	ConfMan.registerDefault("aspect_ratio", false);
+	ConfMan.registerDefault("gfx_mode", "normal");
+	ConfMan.registerDefault("render_mode", "default");
+	ConfMan.registerDefault("stretch_mode", "default");
+	ConfMan.registerDefault("show_fps", false);
+	ConfMan.registerDefault("vsync", true);
+
+	ConfMan.registerDefault("music_volume", 192);
+	ConfMan.registerDefault("sfx_volume", 192);
+	ConfMan.registerDefault("speech_volume", 192);
+	ConfMan.registerDefault("music_mute", false);
+	ConfMan.registerDefault("sfx_mute", false);
+	ConfMan.registerDefault("speech_mute", false);
+	ConfMan.registerDefault("mute", false);
+	ConfMan.registerDefault("multi_midi", false);
+	ConfMan.registerDefault("native_mt32", false);
+	ConfMan.registerDefault("enable_gs", false);
+	ConfMan.registerDefault("midi_gain", 100);
+	ConfMan.registerDefault("music_driver", "auto");
+	ConfMan.registerDefault("mt32_device", "null");
+	ConfMan.registerDefault("gm_device", "auto");
+	ConfMan.registerDefault("opl_driver", "auto");
+
+	ConfMan.registerDefault("path", Common::Path());
+	ConfMan.registerDefault("platform", Common::kPlatformDOS);
+	ConfMan.registerDefault("language", "en");
+	ConfMan.registerDefault("subtitles", false);
+	ConfMan.registerDefault("save_slot", -1);
+	ConfMan.registerDefault("autosave_period", 0); // the game has its own saves
+	ConfMan.registerDefault("talkspeed", 60);
+	ConfMan.registerDefault("copy_protection", false);
+
+	ConfMan.registerDefault("joystick_num", 0);
+	ConfMan.registerDefault("confirm_exit", false);
+	ConfMan.registerDefault("gui_return_to_launcher_at_exit", false);
+	ConfMan.registerDefault("enable_unsupported_game_warning", false);
+}
+
+static void setupKeymapper(OSystem &system) {
+	Common::Keymapper *mapper = system.getEventManager()->getKeymapper();
+	mapper->clear();
+	mapper->registerHardwareInputSet(system.getHardwareInputSet(), system.getKeymapperDefaultBindings());
+	Common::Keymap *global = system.getEventManager()->getGlobalKeymap();
+	if (global)
+		mapper->addGlobalKeymap(global);
+	for (auto &km : system.getGlobalKeymaps())
+		mapper->addGlobalKeymap(km);
+}
+
+static void reportFatal(const LaunchOptions &o, const Common::String &msg) {
+	fprintf(stderr, "%s\n", msg.c_str());
+	if (!o.headless && !o.underLauncher)
+		SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Templar: No Misgivings", msg.c_str(), nullptr);
+}
+
+static int runGame(CommandLine &cl) {
+	LaunchOptions &o = cl.opts;
+
+	OSystem_SDL3 *system = new OSystem_SDL3(o);
+	g_system = system;
+
+	registerBaseDefaults();
+	registerEngineDefaults();
+	ConfMan.loadDefaultConfigFile(Common::Path());
+
+	gDebugLevel = o.debugLevel;
+	DebugMan.addAllDebugChannels(kDebugChannels);
+	if (!o.debugFlags.empty()) {
+		Common::String flags = o.debugFlags;
+		for (char &c : flags)
+			if (c == ';')
+				c = ',';
+		int start = 0;
+		while (start <= (int)flags.size()) {
+			int comma = flags.find(',', start);
+			if (comma < 0)
+				comma = flags.size();
+			Common::String name(flags.c_str() + start, comma - start);
+			if (!name.empty() && !DebugMan.enableDebugChannel(name))
+				warning("Unknown debug channel '%s'", name.c_str());
+			start = comma + 1;
+		}
+	}
+
+	// Find the game.
+	Common::String gameDirStr = !o.gameDir.empty() ? o.gameDir : joinPath(o.dataDir, "game");
+	Common::FSNode gameDir(Common::Path(gameDirStr, Common::Path::kNativeSeparator));
+	Common::String file, md5;
+	const Ultima::UltimaGameDescription *desc = detectGame(gameDir, o.gameId, &file, &md5);
+	if (!desc) {
+		Common::String msg;
+		if (!gameDir.isDirectory())
+			msg = Common::String::format("The game's files were not found in %s.\n"
+			      "Import your copy with: templar --prepare --game=<GOG folder, CD folder, GAME.GOG or .iso>\n"
+			      "or play from a folder with --game-dir=<folder>.", gameDirStr.c_str());
+		else if (file.empty())
+			msg = Common::String::format("%s does not look like Crusader: No Remorse (no usecode/eusecode.flx).", gameDirStr.c_str());
+		else
+			msg = Common::String::format("%s is not a version of Crusader that this build knows (%s %s).",
+			      gameDirStr.c_str(), file.c_str(), md5.c_str());
+		reportFatal(o, msg);
+		delete system;
+		g_system = nullptr;
+		return kExitGameDataMissing;
+	}
+	debug("Game: %s in %s", describeGame(desc).c_str(), gameDirStr.c_str());
+
+	const Common::String target = desc->desc.gameId;
+	if (!ConfMan.hasGameDomain(target))
+		ConfMan.addGameDomain(target);
+	ConfMan.setActiveDomain(target);
+	ConfMan.set("gameid", target);
+	ConfMan.setPath("path", gameDir.getPath());
+	ConfMan.set("description", describeGame(desc));
+	ConfMan.set("language", Common::getLanguageCode(desc->desc.language));
+	if (o.saveSlot >= 0)
+		ConfMan.setInt("save_slot", o.saveSlot, Common::ConfigManager::kTransientDomain);
+	if (o.mute)
+		ConfMan.setBool("mute", true, Common::ConfigManager::kTransientDomain);
+
+	loadSettings(o.dataDir);
+
+	system->initBackend();
+	setupKeymapper(*system);
+
+	CrusaderMetaEngine metaEngine;
+	DetectedGame detected("ultima", target, describeGame(desc), desc->desc.language, desc->desc.platform);
+	Engine *engine = nullptr;
+	Common::Error err = metaEngine.createInstance(system, &engine, detected, desc);
+	if (err.getCode() != Common::kNoError || !engine) {
+		reportFatal(o, Common::String::format("Could not start the engine: %s", err.getDesc().c_str()));
+		return kExitError;
+	}
+	engine->setMetaEngine(&metaEngine);
+	system->setWindowCaption(Common::U32String(desc->gameId == Ultima::GAME_CRUSADER_REG
+		? "Templar: No Misgivings - Crusader: No Regret" : "Templar: No Misgivings"));
+	engine->initializePath(gameDir);
+
+	Common::Keymapper *keymapper = system->getEventManager()->getKeymapper();
+	for (auto &km : metaEngine.initKeymaps(target.c_str()))
+		keymapper->addGameKeymap(km);
+
+	system->applyBackendSettings();
+	system->engineInit();
+	system->getEventManager()->purgeKeyboardEvents();
+	system->getEventManager()->purgeMouseEvents();
+
+	Common::Error result = engine->run();
+
+	system->engineDone();
+	keymapper->cleanupGameKeymaps();
+	delete engine;
+	SearchMan.clear();
+
+	// The game's own options menu may have changed settings.
+	ConfMan.removeKey("mute", Common::ConfigManager::kTransientDomain);
+	saveSettings(o.dataDir);
+	ConfMan.flushToDisk();
+
+	int code = kExitOk;
+	if (result.getCode() != Common::kNoError) {
+		warning("The game stopped with an error: %s", result.getDesc().c_str());
+		code = (result.getCode() == Common::kPathDoesNotExist || result.getCode() == Common::kNoGameDataFoundError)
+		       ? kExitGameDataMissing : kExitError;
+	}
+
+	system->destroy();
+	g_system = nullptr;
+	return code;
+}
+
+} // End of namespace Templar
+
+#ifdef WIN32
+// templar.exe is a GUI program (no console window for players). When it is
+// started from a terminal, write to that terminal; when the launcher pipes
+// its output, the inherited handles are used as they are.
+static void attachParentConsole() {
+	HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);
+	if (out && out != INVALID_HANDLE_VALUE && GetFileType(out) != FILE_TYPE_UNKNOWN)
+		return;
+	if (AttachConsole(ATTACH_PARENT_PROCESS)) {
+		freopen("CONOUT$", "w", stdout);
+		freopen("CONOUT$", "w", stderr);
+	}
+}
+#endif
+
+int main(int argc, char **argv) {
+	using namespace Templar;
+#ifdef WIN32
+	attachParentConsole();
+#endif
+
+	CommandLine cl;
+	if (!parseCommandLine(argc, argv, cl))
+		return kExitUsage;
+	if (cl.help) {
+		printUsage();
+		return kExitOk;
+	}
+	if (cl.version) {
+		printf("templar %s (ScummVM %s)\n", TEMPLAR_VERSION, SCUMMVM_UPSTREAM_COMMIT);
+		return kExitOk;
+	}
+
+	cl.opts.dataDir = resolveDataDir(cl.opts.dataDir);
+	if (!makeDirs(cl.opts.dataDir)) {
+		fprintf(stderr, "Can't create the data folder %s\n", cl.opts.dataDir.c_str());
+		return kExitError;
+	}
+	makeDirs(joinPath(cl.opts.dataDir, "saves"));
+	makeDirs(joinPath(cl.opts.dataDir, "logs"));
+	makeDirs(joinPath(cl.opts.dataDir, "cache"));
+
+	if (cl.prepare)
+		return runPrepare(cl.opts.dataDir, cl.haveGameCopy ? cl.gameCopy : Common::String(), cl.opts.gameId);
+
+	return runGame(cl);
+}
