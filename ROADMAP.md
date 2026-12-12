@@ -111,11 +111,14 @@ and with all of them off the game behaves as in Phase 2.
 2. **Controller support** (SDL3 gamepad API):
    - Twin-stick style: left stick moves, right stick aims, triggers fire and use. Also a classic
      mode that maps the original keyboard controls to the pad.
+     (Done: left stick moves, right stick aims, RT fires, LT holds still to aim; see
+     `docs/controls.md`. Classic mode left.)
    - Combat rolls, side steps, crouch, weapon and item cycling, inventory and datalink on
-     buttons, with rumble on hits and explosions.
+     buttons, with rumble on hits and explosions. (Buttons done; datalink and rumble left.)
    - Menus and the keypad/terminal screens navigable by pad, with on-screen button prompts.
      (Menus done: difficulty, game menu, save/load, options and dialogs. Keypads and terminals left.)
-   - Rebinding for keyboard, mouse and pad in the settings menu.
+   - Rebinding for keyboard, mouse and pad in the settings menu. (Pad done: Options > Controls >
+     Controller buttons. Keyboard and mouse left.)
 3. **No engine slowdowns**. The original slows down or stalls when a lot happens at once, for
    example when many explosions go off together or when floor panels fall after being walked
    over or destroyed. Plan:

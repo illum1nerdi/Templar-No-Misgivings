@@ -685,6 +685,10 @@ void TemplarMenuGump::stickToDirection(int axis, int16 pos) {
 }
 
 void TemplarMenuGump::onPad(const Common::Event &ev) {
+	if (top() && !(_flags & FLAG_CLOSING) && top()->padRaw(ev)) {
+		setDevice(kDevicePad);
+		return;
+	}
 	if (ev.type == Common::EVENT_JOYAXIS_MOTION) {
 		if (ev.joystick.axis == Common::JOYSTICK_AXIS_LEFT_STICK_X || ev.joystick.axis == Common::JOYSTICK_AXIS_LEFT_STICK_Y)
 			stickToDirection(ev.joystick.axis, ev.joystick.position);

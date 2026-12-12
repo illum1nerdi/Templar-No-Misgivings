@@ -19,6 +19,7 @@
 #define FORBIDDEN_SYMBOL_ALLOW_ALL
 
 #include "platform/input-script.h"
+#include "platform/script-probe.h"
 #include "platform/sdl3-keys.h"
 #include "platform/sdl3-system.h"
 
@@ -28,7 +29,16 @@
 #include "common/textconsole.h"
 #include "common/tokenizer.h"
 
+#include <math.h>
+
 namespace Templar {
+
+bool (*g_scriptProbe)(ScriptProbe &out) = nullptr;
+static int g_scriptFailures = 0;
+
+int scriptFailures() {
+	return g_scriptFailures;
+}
 
 InputScript::InputScript(OSystem_SDL3 &system)
 	: _system(system), _next(0), _recording(nullptr), _lastRecordedFrame(0), _mouseX(0), _mouseY(0) {
@@ -170,6 +180,13 @@ bool InputScript::parseLine(const Common::String &lineIn, int lineNo, uint32 &la
 	if (cmd == "screenshot" && w.size() >= 3) {
 		c.kind = kScreenshot;
 		c.arg = w[2];
+		_commands.push_back(c);
+		return true;
+	}
+	if ((cmd == "mark" && w.size() == 3) || (cmd == "expect" && w.size() >= 3)) {
+		c.kind = cmd == "mark" ? kMark : kExpect;
+		for (uint i = 2; i < w.size(); i++)
+			c.arg += (i > 2 ? " " : "") + w[i];
 		_commands.push_back(c);
 		return true;
 	}
@@ -318,6 +335,9 @@ void InputScript::onFrame(uint32 frame, uint32 millis) {
 		} else if (c.kind == kLog) {
 			debug("Script: %s (frame %u, %u ms)", c.arg.c_str(), frame, millis);
 			_next++;
+		} else if (c.kind == kMark || c.kind == kExpect) {
+			runCheck(c, frame);
+			_next++;
 		} else {
 			break; // input and quit are delivered through pump()
 		}
@@ -338,6 +358,80 @@ void InputScript::pump(uint32 frame, uint32 millis, Common::Queue<Common::Event>
 			break; // screenshots wait for the next presented frame
 		}
 		_next++;
+	}
+}
+
+void InputScript::runCheck(const Command &c, uint32 frame) {
+	Common::StringTokenizer tok(c.arg, " ");
+	Common::Array<Common::String> w;
+	while (!tok.empty())
+		w.push_back(tok.nextToken());
+
+	ScriptProbe now;
+	if (!g_scriptProbe || !g_scriptProbe(now)) {
+		warning("Script line %d: %s %s: no game to look at (frame %u)", c.line, c.kind == kMark ? "mark" : "expect", c.arg.c_str(), frame);
+		g_scriptFailures++;
+		return;
+	}
+	const Common::String state = Common::String::format("at %d,%d,%d dir %d anim %d%s%s rounds %u",
+		now.x, now.y, now.z, now.dir, now.anim, now.combat ? " combat" : "", now.kneeling ? " kneeling" : "", now.roundsFired);
+
+	if (c.kind == kMark) {
+		for (uint i = 0; i < _markNames.size(); i++) {
+			if (_markNames[i] == w[0]) {
+				_marks[i] = now;
+				debug("Script: mark %s %s (frame %u)", w[0].c_str(), state.c_str(), frame);
+				return;
+			}
+		}
+		_markNames.push_back(w[0]);
+		_marks.push_back(now);
+		debug("Script: mark %s %s (frame %u)", w[0].c_str(), state.c_str(), frame);
+		return;
+	}
+
+	const Common::String &check = w[0];
+	bool ok = false, known = true;
+	if (check == "combat" || check == "kneeling") {
+		const bool want = w.size() >= 2 && w[1] == "on";
+		ok = (check == "combat" ? now.combat : now.kneeling) == want;
+	} else if (w.size() >= 2) {
+		const ScriptProbe *m = nullptr;
+		for (uint i = 0; i < _markNames.size(); i++)
+			if (_markNames[i] == w[1])
+				m = &_marks[i];
+		if (!m) {
+			warning("Script line %d: expect %s: no mark called '%s'", c.line, c.arg.c_str(), w[1].c_str());
+			g_scriptFailures++;
+			return;
+		}
+		const int32 dx = now.x - m->x, dy = now.y - m->y, dz = now.z - m->z;
+		const int32 dist = (int32)sqrt((double)dx * dx + (double)dy * dy + (double)dz * dz);
+		if (check == "moved")
+			ok = dist > 16;
+		else if (check == "still")
+			ok = dist <= 4;
+		else if (check == "turned")
+			ok = now.dir != m->dir;
+		else if (check == "same-dir")
+			ok = now.dir == m->dir;
+		else if (check == "fired")
+			ok = now.roundsFired > m->roundsFired;
+		else if (check == "not-fired")
+			ok = now.roundsFired == m->roundsFired;
+		else
+			known = false;
+	} else {
+		known = false;
+	}
+	if (!known) {
+		warning("Script line %d: unknown check 'expect %s'", c.line, c.arg.c_str());
+		g_scriptFailures++;
+	} else if (ok) {
+		debug("Script: expect %s: ok, %s (frame %u)", c.arg.c_str(), state.c_str(), frame);
+	} else {
+		warning("Script line %d: expect %s FAILED, %s (frame %u)", c.line, c.arg.c_str(), state.c_str(), frame);
+		g_scriptFailures++;
 	}
 }
 

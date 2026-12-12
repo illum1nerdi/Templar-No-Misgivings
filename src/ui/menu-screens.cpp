@@ -19,6 +19,7 @@
 
 #define FORBIDDEN_SYMBOL_ALLOW_ALL
 
+#include "game/pad-controls.h"
 #include "game/templar-stats.h"
 #include "ui/menu-gump.h"
 #include "ui/templar-ui.h"
@@ -598,6 +599,141 @@ private:
 };
 
 // ---------------------------------------------------------------------------
+// Controller buttons (Options > Controls)
+// ---------------------------------------------------------------------------
+
+class PadButtonsScreen : public MenuScreen {
+public:
+	enum { kActionBase = 1, kReset = 100 };
+
+	Backdrop backdrop() const override { return kBackdropTech; }
+
+	void layout(int w, int h) override {
+		const int pw = MIN(w - 32, 600);
+		const int x0 = (w - pw) / 2;
+		const int top = 16 + Painter::fontHeight(kFontTitle) + Painter::fontHeight(kFontSmall) + 22;
+		_titleX = x0;
+		const int rows = (kPadActionCount + 1) / 2;
+		const int panelH = 16 + rows * 26 + 30;
+		_panel = Common::Rect(x0, top, x0 + pw, top + panelH);
+		_helpPanel = Common::Rect(x0, _panel.bottom + 8, x0 + pw, _panel.bottom + 8 + 46);
+		const int colW = (pw - 40) / 2;
+		for (int a = 0; a < kPadActionCount; a++) {
+			const int col = a / rows, r = a % rows;
+			const int x = x0 + 16 + col * (colW + 8), y = top + 10 + r * 26;
+			Widget &wd = add(kActionBase + a, Widget::kButton, Common::Rect(x, y, x + colW, y + 22), padActionLabel(a), padActionHelp(a));
+			wd.detail = a == _capturing ? Common::String("PRESS A BUTTON") : padInputName(padBinding(a));
+		}
+		const int ry = top + 10 + rows * 26;
+		add(kReset, Widget::kButton, Common::Rect(x0 + pw / 2 - 110, ry, x0 + pw / 2 + 110, ry + 22), "RESET TO DEFAULTS",
+		    "Put every action back on its standard button.");
+		if (_focusId >= 0)
+			setFocusId(_focusId);
+	}
+
+	void paint(Painter &p) override {
+		paintTitle(p, _titleX, 16, "CONTROLLER", "LEFT STICK MOVES, RIGHT STICK AIMS. PICK AN ACTION, THEN PRESS ITS NEW BUTTON.");
+		p.panel(_panel);
+		MenuScreen::paint(p);
+		p.panel(_helpPanel);
+		Widget *f = const_cast<PadButtonsScreen *>(this)->focused();
+		Common::String help = f ? f->desc : Common::String();
+		if (_capturing >= 0)
+			help = Common::String::format("Press the button or trigger for %s. Escape cancels.", padActionLabel(_capturing));
+		if (!help.empty())
+			p.textWrapped(kFontTerminal, help, _helpPanel.left + 12, _helpPanel.top + 10, _helpPanel.width() - 24);
+	}
+
+	void activate(Widget &w) override {
+		if (w.id == kReset) {
+			padResetBindings();
+			_menu->playSound(1);
+			remember();
+			relayout();
+			return;
+		}
+		_capturing = w.id - kActionBase;
+		_captureStart = g_system->getMillis();
+		remember();
+		relayout();
+	}
+
+	bool input(MenuInput in) override {
+		if (_capturing >= 0) {
+			// Keyboard or mouse while waiting for a button: Escape cancels.
+			if (in == kInBack || in == kInStart)
+				stopCapture(2);
+			return true;
+		}
+		return MenuScreen::input(in);
+	}
+
+	bool padRaw(const Common::Event &ev) override {
+		if (_capturing < 0)
+			return false;
+		int input = kPadInputNone;
+		if (ev.type == Common::EVENT_JOYBUTTON_DOWN) {
+			input = ev.joystick.button;
+			if (input == Common::JOYSTICK_BUTTON_GUIDE || input == Common::JOYSTICK_BUTTON_DPAD_CENTER)
+				return true;
+		} else if (ev.type == Common::EVENT_JOYAXIS_MOTION && ev.joystick.position > Common::JOYAXIS_MAX / 2) {
+			if (ev.joystick.axis == Common::JOYSTICK_AXIS_LEFT_TRIGGER)
+				input = kPadInputLeftTrigger;
+			else if (ev.joystick.axis == Common::JOYSTICK_AXIS_RIGHT_TRIGGER)
+				input = kPadInputRightTrigger;
+		}
+		if (input == kPadInputNone)
+			return true; // releases and stick movement: keep waiting
+		// The game menu must stay on a controller button.
+		const int other = padActionForInput(input);
+		if (other == kPadMenu && _capturing != kPadMenu && padBinding(_capturing) == kPadInputNone) {
+			stopCapture(3);
+			return true;
+		}
+		padSetBinding(_capturing, input);
+		stopCapture(1);
+		return true;
+	}
+
+	void tick(uint32 now) override {
+		if (_capturing >= 0 && now - _captureStart > 6000)
+			stopCapture(2);
+	}
+
+	bool back() override {
+		if (g_saveSettingsHook)
+			g_saveSettingsHook();
+		return true;
+	}
+
+	void prompts(Common::Array<Prompt> &out) const override {
+		if (_capturing >= 0)
+			return;
+		out.push_back({kInAccept, "CHANGE"});
+		out.push_back({kInBack, "BACK"});
+	}
+
+private:
+	void remember() {
+		Widget *f = focused();
+		_focusId = f ? f->id : -1;
+	}
+
+	void stopCapture(int sound) {
+		_capturing = -1;
+		_menu->playSound(sound);
+		remember();
+		relayout();
+	}
+
+	int _capturing = -1;
+	uint32 _captureStart = 0;
+	int _focusId = -1;
+	Common::Rect _panel, _helpPanel;
+	int _titleX = 0;
+};
+
+// ---------------------------------------------------------------------------
 // Options
 // ---------------------------------------------------------------------------
 
@@ -614,7 +750,7 @@ public:
 		kFullscreen = 1, kResolution, kFiltering, kFrameSkip, kZoom,
 		kMusic = 10, kSfx, kSpeech, kMute,
 		kCamera = 20, kFrameLimit, kCheats,
-		kPrompts = 25,
+		kPrompts = 25, kPadButtons,
 		kInfo = 30
 	};
 
@@ -627,8 +763,8 @@ public:
 		const int x0 = (w - pw) / 2;
 		const int top = 16 + Painter::fontHeight(kFontTitle) + 18;
 		_titleX = x0;
-		// Room for the tabs and seven rows; the help panel sits under it.
-		const int panelH = 40 + 7 * 26 + 8;
+		// Room for the tabs and eight rows; the help panel sits under it.
+		const int panelH = 40 + 8 * 26 + 8;
 		const int helpH = 58;
 		_panel = Common::Rect(x0, top, x0 + pw, top + panelH);
 		_helpPanel = Common::Rect(x0, _panel.bottom + 8, x0 + pw, _panel.bottom + 8 + helpH);
@@ -698,6 +834,9 @@ public:
 				if (cur == kPromptKeys[i])
 					pr.value = i;
 			}
+			Widget &pb = row(kPadButtons, Widget::kButton, "CONTROLLER BUTTONS",
+				"See and change the in-game controller buttons: fire, aim, roll, crouch, use, weapons and items.");
+			pb.detail = Common::String::format("FIRE %s, AIM %s", padInputName(padBinding(kPadFire)).c_str(), padInputName(padBinding(kPadAim)).c_str());
 			// Button names as printed on the controller in use.
 			static const char *const kNames[3][5] = {
 				// south, east, west, shoulders, start
@@ -756,7 +895,7 @@ public:
 		if (f && !f->desc.empty())
 			p.textWrapped(kFontTerminal, f->desc, _helpPanel.left + 12, _helpPanel.top + 10, _helpPanel.width() - 24);
 		else if (_tab == 3)
-			p.textWrapped(kFontTerminal, "Plug in a controller at any time. In-game controls are on the roadmap: for now the pad drives the menus and opens the game menu.",
+			p.textWrapped(kFontTerminal, "Plug in a controller at any time. In the game the left stick moves, the right stick aims, the right trigger fires and the left trigger holds you still to aim.",
 			              _helpPanel.left + 12, _helpPanel.top + 10, _helpPanel.width() - 24);
 	}
 
@@ -776,6 +915,10 @@ public:
 	void activate(Widget &w) override {
 		if (w.id >= kTabBase)
 			switchTab(w.id - kTabBase, true);
+		else if (w.id == kPadButtons) {
+			_menu->playSound(1);
+			_menu->push(new PadButtonsScreen());
+		}
 	}
 
 	void changed(Widget &w) override {
@@ -1133,6 +1276,10 @@ bool handleEngineEvent(const Common::Event &ev, Ultima::Ultima8::Gump *modal) {
 	case Common::EVENT_JOYBUTTON_DOWN:
 	case Common::EVENT_JOYBUTTON_UP:
 	case Common::EVENT_JOYAXIS_MOTION: {
+		// The in-game controls always see the controller's state, and act on
+		// it only while no menu or dialog is open.
+		if (padHandleEvent(ev, modal == nullptr))
+			return true;
 		if (menu) {
 			menu->onPad(ev);
 			return true;
