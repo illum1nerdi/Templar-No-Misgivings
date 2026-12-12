@@ -19,6 +19,7 @@
 #define FORBIDDEN_SYMBOL_ALLOW_ALL
 
 #include "settings.h"
+#include "game/pad-controls.h"
 
 #include "common/config-manager.h"
 #include "common/formats/ini-file.h"
@@ -126,6 +127,12 @@ static const SettingKey kSettings[] = {
 };
 
 static const char *kSection = "settings";
+// [controller]: one key per in-game controller action (see game/pad-controls.h).
+static const char *kPadSection = "controller";
+
+static Common::String padConfKey(int action) {
+	return Common::String("pad_") + padActionKey(action);
+}
 
 static bool loadIni(Common::INIFile &ini, const Common::String &path) {
 	// Common::File only looks in the search paths; read the absolute path directly.
@@ -153,6 +160,13 @@ static void writeDefaultIni(const Common::String &path) {
 			value = ConfMan.getBool(k->confKey) ? "true" : "false";
 		fprintf(f, "# %s\n%s=%s\n", k->comment, k->iniKey, value.c_str());
 	}
+	fprintf(f, "\n[%s]\n"
+	           "# The controller buttons for each in-game action (Options > Controls changes them too).\n"
+	           "# Inputs: a b x y lb rb lt rt ls rs back start dpad_up dpad_down dpad_left dpad_right none\n"
+	           "# (Xbox names; a is the bottom face button on every controller). The left stick always\n"
+	           "# moves and the right stick always aims.\n", kPadSection);
+	for (int a = 0; a < kPadActionCount; a++)
+		fprintf(f, "%s=%s\n", padActionKey(a), padInputKey(padDefaultBinding(a)));
 	fclose(f);
 }
 
@@ -188,6 +202,21 @@ void loadSettings(const Common::String &dataDir) {
 			ConfMan.set(k->confKey, value);
 		}
 	}
+	for (int a = 0; a < kPadActionCount; a++) {
+		Common::String value;
+		if (!ini.getKey(padActionKey(a), kPadSection, value))
+			continue;
+		int hash = value.findFirstOf('#');
+		if (hash >= 0)
+			value = Common::String(value.c_str(), hash);
+		value.trim();
+		value.toLowercase();
+		if (padInputFromKey(value) == kPadInputNone && value != "none") {
+			warning("templar.ini: [%s] %s=%s is not a controller input", kPadSection, padActionKey(a), value.c_str());
+			continue;
+		}
+		ConfMan.set(padConfKey(a), value);
+	}
 }
 
 void saveSettings(const Common::String &dataDir) {
@@ -202,6 +231,8 @@ void saveSettings(const Common::String &dataDir) {
 			value = ConfMan.getBool(k->confKey) ? "true" : "false";
 		ini.setKey(k->iniKey, kSection, value);
 	}
+	for (int a = 0; a < kPadActionCount; a++)
+		ini.setKey(padActionKey(a), kPadSection, padInputKey(padBinding(a)));
 	ini.saveToFile(Common::Path(path, Common::Path::kNativeSeparator));
 }
 

@@ -1,0 +1,396 @@
+/* Templar: No Misgivings
+ *
+ * In-game controller controls (see pad-controls.h).
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#define FORBIDDEN_SYMBOL_ALLOW_ALL
+
+#include "game/pad-controls.h"
+#include "game/templar-stats.h"
+#include "platform/script-probe.h"
+#include "ui/templar-ui.h"
+
+#include "common/config-manager.h"
+#include "common/util.h"
+
+#include "ultima/ultima8/gumps/desktop_gump.h"
+#include "ultima/ultima8/gumps/modal_gump.h"
+#include "ultima/ultima8/metaengine.h"
+#include "ultima/ultima8/ultima8.h"
+#include "ultima/ultima8/world/actors/cru_avatar_mover_process.h"
+#include "ultima/ultima8/world/get_object.h"
+#include "ultima/ultima8/world/actors/actor.h"
+
+#include <math.h>
+
+namespace Templar {
+
+using namespace Ultima::Ultima8;
+
+struct PadActionInfo {
+	const char *key;
+	const char *label;
+	const char *help;
+	int defaultInput;
+};
+
+static const PadActionInfo kActions[kPadActionCount] = {
+	{ "fire", "FIRE", "Hold to shoot. The Silencer stops walking while he fires, but either stick still turns him to aim.", kPadInputRightTrigger },
+	{ "aim", "AIM", "Hold to stand still and turn to aim with either stick.", kPadInputLeftTrigger },
+	{ "use", "USE", "Use the selected item: doors, switches, terminals and pickups.", Common::JOYSTICK_BUTTON_A },
+	{ "search", "SEARCH", "Select the next item in reach.", Common::JOYSTICK_BUTTON_Y },
+	{ "roll", "ROLL", "Dive roll the way the left stick points (left or right of where he faces), or forward.", Common::JOYSTICK_BUTTON_B },
+	{ "crouch", "CROUCH", "Kneel, or stand up again.", Common::JOYSTICK_BUTTON_X },
+	{ "next_weapon", "NEXT WEAPON", "Switch to the next weapon you carry.", Common::JOYSTICK_BUTTON_RIGHT_SHOULDER },
+	{ "next_item", "NEXT ITEM", "Select the next item in your inventory.", Common::JOYSTICK_BUTTON_LEFT_SHOULDER },
+	{ "use_item", "USE ITEM", "Use the inventory item that is selected.", Common::JOYSTICK_BUTTON_DPAD_UP },
+	{ "medikit", "MEDIKIT", "Use a medikit.", Common::JOYSTICK_BUTTON_DPAD_DOWN },
+	{ "energy_cube", "ENERGY CUBE", "Use an energy cube.", Common::JOYSTICK_BUTTON_DPAD_LEFT },
+	{ "bomb", "DETONATE", "Set off a bomb you placed.", Common::JOYSTICK_BUTTON_DPAD_RIGHT },
+	{ "draw_weapon", "DRAW WEAPON", "Draw or holster your weapon.", Common::JOYSTICK_BUTTON_RIGHT_STICK },
+	{ "camera", "CAMERA", "Center the screen on the Silencer.", Common::JOYSTICK_BUTTON_LEFT_STICK },
+	{ "highlight", "HIGHLIGHT", "Hold to highlight the items around you.", Common::JOYSTICK_BUTTON_BACK },
+	{ "menu", "GAME MENU", "Pause and open the game menu.", Common::JOYSTICK_BUTTON_START },
+	{ "drop_weapon", "DROP WEAPON", "Drop the weapon in your hands.", kPadInputNone },
+	{ "grab", "GRAB", "Select the next item in reach that can be picked up.", kPadInputNone },
+};
+
+static const struct { int input; const char *key; } kInputKeys[] = {
+	{ Common::JOYSTICK_BUTTON_A, "a" }, { Common::JOYSTICK_BUTTON_B, "b" },
+	{ Common::JOYSTICK_BUTTON_X, "x" }, { Common::JOYSTICK_BUTTON_Y, "y" },
+	{ Common::JOYSTICK_BUTTON_BACK, "back" }, { Common::JOYSTICK_BUTTON_START, "start" },
+	{ Common::JOYSTICK_BUTTON_LEFT_STICK, "ls" }, { Common::JOYSTICK_BUTTON_RIGHT_STICK, "rs" },
+	{ Common::JOYSTICK_BUTTON_LEFT_SHOULDER, "lb" }, { Common::JOYSTICK_BUTTON_RIGHT_SHOULDER, "rb" },
+	{ Common::JOYSTICK_BUTTON_DPAD_UP, "dpad_up" }, { Common::JOYSTICK_BUTTON_DPAD_DOWN, "dpad_down" },
+	{ Common::JOYSTICK_BUTTON_DPAD_LEFT, "dpad_left" }, { Common::JOYSTICK_BUTTON_DPAD_RIGHT, "dpad_right" },
+	{ kPadInputLeftTrigger, "lt" }, { kPadInputRightTrigger, "rt" },
+	{ kPadInputNone, "none" },
+};
+
+const char *padActionLabel(int a) {
+	return a >= 0 && a < kPadActionCount ? kActions[a].label : "";
+}
+
+const char *padActionHelp(int a) {
+	return a >= 0 && a < kPadActionCount ? kActions[a].help : "";
+}
+
+const char *padActionKey(int a) {
+	return a >= 0 && a < kPadActionCount ? kActions[a].key : "";
+}
+
+int padDefaultBinding(int a) {
+	return a >= 0 && a < kPadActionCount ? kActions[a].defaultInput : kPadInputNone;
+}
+
+const char *padInputKey(int input) {
+	for (const auto &k : kInputKeys)
+		if (k.input == input)
+			return k.key;
+	return "none";
+}
+
+int padInputFromKey(const Common::String &keyIn) {
+	Common::String key = keyIn;
+	key.trim();
+	key.toLowercase();
+	for (const auto &k : kInputKeys)
+		if (key == k.key)
+			return k.input;
+	return kPadInputNone;
+}
+
+static Common::String confKey(int a) {
+	return Common::String("pad_") + kActions[a].key;
+}
+
+void padRegisterDefaults() {
+	for (int a = 0; a < kPadActionCount; a++)
+		ConfMan.registerDefault(confKey(a), padInputKey(kActions[a].defaultInput));
+}
+
+int padBinding(int a) {
+	if (a < 0 || a >= kPadActionCount)
+		return kPadInputNone;
+	const Common::String k = confKey(a);
+	if (!ConfMan.hasKey(k))
+		return kActions[a].defaultInput;
+	return padInputFromKey(ConfMan.get(k));
+}
+
+int padActionForInput(int input) {
+	if (input == kPadInputNone)
+		return -1;
+	for (int a = 0; a < kPadActionCount; a++)
+		if (padBinding(a) == input)
+			return a;
+	return -1;
+}
+
+void padSetBinding(int a, int input) {
+	if (a < 0 || a >= kPadActionCount)
+		return;
+	const int old = padBinding(a);
+	const int other = padActionForInput(input);
+	if (other >= 0 && other != a)
+		ConfMan.set(confKey(other), padInputKey(old));
+	ConfMan.set(confKey(a), padInputKey(input));
+}
+
+void padResetBindings() {
+	for (int a = 0; a < kPadActionCount; a++)
+		ConfMan.set(confKey(a), padInputKey(kActions[a].defaultInput));
+}
+
+Common::String padInputName(int input) {
+	const PadStyle style = padStyle();
+	const int s = style == kPadPlayStation ? 1 : (style == kPadNintendo ? 2 : 0);
+	switch (input) {
+	case Common::JOYSTICK_BUTTON_A: { static const char *n[] = { "A", "CROSS", "B" }; return n[s]; }
+	case Common::JOYSTICK_BUTTON_B: { static const char *n[] = { "B", "CIRCLE", "A" }; return n[s]; }
+	case Common::JOYSTICK_BUTTON_X: { static const char *n[] = { "X", "SQUARE", "Y" }; return n[s]; }
+	case Common::JOYSTICK_BUTTON_Y: { static const char *n[] = { "Y", "TRIANGLE", "X" }; return n[s]; }
+	case Common::JOYSTICK_BUTTON_BACK: { static const char *n[] = { "BACK", "SHARE", "MINUS" }; return n[s]; }
+	case Common::JOYSTICK_BUTTON_START: { static const char *n[] = { "START", "OPTIONS", "PLUS" }; return n[s]; }
+	case Common::JOYSTICK_BUTTON_LEFT_STICK: { static const char *n[] = { "LS CLICK", "L3", "LS CLICK" }; return n[s]; }
+	case Common::JOYSTICK_BUTTON_RIGHT_STICK: { static const char *n[] = { "RS CLICK", "R3", "RS CLICK" }; return n[s]; }
+	case Common::JOYSTICK_BUTTON_LEFT_SHOULDER: { static const char *n[] = { "LB", "L1", "L" }; return n[s]; }
+	case Common::JOYSTICK_BUTTON_RIGHT_SHOULDER: { static const char *n[] = { "RB", "R1", "R" }; return n[s]; }
+	case kPadInputLeftTrigger: { static const char *n[] = { "LT", "L2", "ZL" }; return n[s]; }
+	case kPadInputRightTrigger: { static const char *n[] = { "RT", "R2", "ZR" }; return n[s]; }
+	case Common::JOYSTICK_BUTTON_DPAD_UP: return "D-PAD UP";
+	case Common::JOYSTICK_BUTTON_DPAD_DOWN: return "D-PAD DOWN";
+	case Common::JOYSTICK_BUTTON_DPAD_LEFT: return "D-PAD LEFT";
+	case Common::JOYSTICK_BUTTON_DPAD_RIGHT: return "D-PAD RIGHT";
+	default: return "NONE";
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Controller state
+// ---------------------------------------------------------------------------
+
+static const int kAxisCount = 6;
+static int16 g_axes[kAxisCount];
+static bool g_buttons[Common::JOYSTICK_BUTTON_DPAD_CENTER + 1];
+static bool g_triggers[2]; // left, right: past the press threshold
+// Inputs pressed while the game had control, so a release that follows a
+// press made in a menu (A to close it) doesn't count.
+static bool g_pressedInGame[kPadInputRightTrigger + 1];
+
+static const double kStickDeadzone = 0.25;
+static const double kRunAt = 0.80;
+static const int kTriggerOn = Common::JOYAXIS_MAX / 2;
+static const int kTriggerOff = Common::JOYAXIS_MAX * 3 / 10;
+
+void padReset() {
+	memset(g_axes, 0, sizeof(g_axes));
+	memset(g_buttons, 0, sizeof(g_buttons));
+	memset(g_triggers, 0, sizeof(g_triggers));
+	memset(g_pressedInGame, 0, sizeof(g_pressedInGame));
+}
+
+static bool inputHeld(int input) {
+	if (input == kPadInputLeftTrigger)
+		return g_triggers[0];
+	if (input == kPadInputRightTrigger)
+		return g_triggers[1];
+	if (input >= 0 && input < (int)ARRAYSIZE(g_buttons))
+		return g_buttons[input];
+	return false;
+}
+
+static bool actionHeld(int action) {
+	return inputHeld(padBinding(action));
+}
+
+int32 padScreenToWorldAngle(double sx, double sy) {
+	// The map is drawn with screen x = (x - y) / 4 and screen y = (x + y) / 8,
+	// so a screen vector comes from the world vector (sx + 2sy, 2sy - sx).
+	const double wx = sx + 2 * sy;
+	const double wy = 2 * sy - sx;
+	// North is -y and east is +x; angles go clockwise from north.
+	double deg = atan2(wx, -wy) * 180.0 / M_PI;
+	int32 cd = (int32)lround(deg * 100.0);
+	return ((cd % 36000) + 36000) % 36000;
+}
+
+static bool stick(int ax, int ay, int32 &angle, double &mag) {
+	const double x = g_axes[ax] / (double)Common::JOYAXIS_MAX;
+	const double y = g_axes[ay] / (double)Common::JOYAXIS_MAX;
+	mag = sqrt(x * x + y * y);
+	if (mag < kStickDeadzone)
+		return false;
+	angle = padScreenToWorldAngle(x, y);
+	return true;
+}
+
+static CruAvatarMoverProcess *cruMover() {
+	Ultima8Engine *engine = Ultima8Engine::get_instance();
+	return engine ? dynamic_cast<CruAvatarMoverProcess *>(engine->getAvatarMoverProcess()) : nullptr;
+}
+
+static bool modalOpen() {
+	Ultima8Engine *engine = Ultima8Engine::get_instance();
+	if (!engine || !engine->getDesktopGump())
+		return true;
+	return engine->getDesktopGump()->FindGump<ModalGump>() != nullptr;
+}
+
+bool padIntent(PadIntent &out) {
+	out = PadIntent();
+	if (modalOpen())
+		return false;
+	double mag = 0;
+	out.move = stick(Common::JOYSTICK_AXIS_LEFT_STICK_X, Common::JOYSTICK_AXIS_LEFT_STICK_Y, out.moveAngle, mag);
+	out.run = out.move && mag >= kRunAt;
+	out.aim = stick(Common::JOYSTICK_AXIS_RIGHT_STICK_X, Common::JOYSTICK_AXIS_RIGHT_STICK_Y, out.aimAngle, mag);
+	out.aimHeld = actionHeld(kPadAim);
+	out.fireHeld = actionHeld(kPadFire);
+	return out.move || out.aim || out.aimHeld || out.fireHeld;
+}
+
+static void engineAction(KeybindingAction a, bool down) {
+	Ultima8Engine *engine = Ultima8Engine::get_instance();
+	if (!engine)
+		return;
+	if (down)
+		engine->handleActionDown(a);
+	else
+		engine->handleActionUp(a);
+}
+
+static void actionDown(int action) {
+	Ultima8Engine *engine = Ultima8Engine::get_instance();
+	CruAvatarMoverProcess *mover = cruMover();
+	switch (action) {
+	case kPadFire:
+	case kPadAim:
+		// Held: the mover reads them every tick. A press also ends the
+		// "press a key" pauses (stasis) like a move key does.
+		if (engine)
+			engine->moveKeyEvent();
+		break;
+	case kPadRoll:
+		if (mover && engine && !engine->isAvatarInStasis()) {
+			PadIntent pad;
+			padIntent(pad);
+			mover->padRoll(pad.move, pad.moveAngle);
+			engine->moveKeyEvent();
+		}
+		break;
+	case kPadCrouch:
+		if (mover && engine && !engine->isAvatarInStasis()) {
+			mover->setMovementFlag(AvatarMoverProcess::MOVE_TOGGLE_CROUCH);
+			engine->moveKeyEvent();
+		}
+		break;
+	case kPadUse: engineAction(ACTION_USE_SELECTION, true); break;
+	case kPadSearch: engineAction(ACTION_SELECT_ITEMS, true); break;
+	case kPadNextWeapon: engineAction(ACTION_NEXT_WEAPON, true); break;
+	case kPadNextItem: engineAction(ACTION_NEXT_INVENTORY, true); break;
+	case kPadUseItem: engineAction(ACTION_USE_INVENTORY, true); break;
+	case kPadMedikit: engineAction(ACTION_USE_MEDIKIT, true); break;
+	case kPadEnergyCube: engineAction(ACTION_USE_ENERGYCUBE, true); break;
+	case kPadBomb: engineAction(ACTION_DETONATE_BOMB, true); break;
+	case kPadDrawWeapon: engineAction(ACTION_COMBAT, true); break;
+	case kPadCamera: engineAction(ACTION_CAMERA_AVATAR, true); break;
+	case kPadHighlight: engineAction(ACTION_HIGHLIGHT_ITEMS, true); break;
+	case kPadMenu: engineAction(ACTION_MENU, true); break;
+	case kPadDropWeapon: engineAction(ACTION_DROP_WEAPON, true); break;
+	case kPadGrab: engineAction(ACTION_GRAB_ITEMS, true); break;
+	default: break;
+	}
+}
+
+static void actionUp(int action) {
+	if (action == kPadHighlight)
+		engineAction(ACTION_HIGHLIGHT_ITEMS, false);
+}
+
+static void inputChanged(int input, bool down, bool inGame) {
+	if (input < 0 || input >= (int)ARRAYSIZE(g_pressedInGame))
+		return;
+	const int action = padActionForInput(input);
+	if (down) {
+		g_pressedInGame[input] = inGame;
+		if (inGame && action >= 0)
+			actionDown(action);
+	} else {
+		if (g_pressedInGame[input] && action >= 0)
+			actionUp(action);
+		g_pressedInGame[input] = false;
+	}
+}
+
+bool padHandleEvent(const Common::Event &ev, bool inGame) {
+	switch (ev.type) {
+	case Common::EVENT_JOYAXIS_MOTION: {
+		const int axis = ev.joystick.axis;
+		if (axis < 0 || axis >= kAxisCount)
+			return false;
+		g_axes[axis] = (int16)ev.joystick.position;
+		if (axis == Common::JOYSTICK_AXIS_LEFT_TRIGGER || axis == Common::JOYSTICK_AXIS_RIGHT_TRIGGER) {
+			const int t = axis == Common::JOYSTICK_AXIS_LEFT_TRIGGER ? 0 : 1;
+			const bool was = g_triggers[t];
+			const bool now = was ? ev.joystick.position > kTriggerOff : ev.joystick.position > kTriggerOn;
+			if (now != was) {
+				g_triggers[t] = now;
+				inputChanged(t == 0 ? kPadInputLeftTrigger : kPadInputRightTrigger, now, inGame);
+			}
+		} else if (inGame) {
+			// Moving a stick ends the "press a key" pauses too.
+			PadIntent pad;
+			if (padIntent(pad) && (pad.move || pad.aim) && Ultima8Engine::get_instance())
+				Ultima8Engine::get_instance()->moveKeyEvent();
+		}
+		return inGame;
+	}
+	case Common::EVENT_JOYBUTTON_DOWN:
+	case Common::EVENT_JOYBUTTON_UP: {
+		const int b = ev.joystick.button;
+		if (b < 0 || b >= (int)ARRAYSIZE(g_buttons))
+			return false;
+		const bool down = ev.type == Common::EVENT_JOYBUTTON_DOWN;
+		if (g_buttons[b] == down)
+			return inGame;
+		g_buttons[b] = down;
+		inputChanged(b, down, inGame);
+		return inGame;
+	}
+	default:
+		return false;
+	}
+}
+
+bool probeControlledActor(ScriptProbe &out) {
+	out = ScriptProbe();
+	const Actor *a = getControlledActor();
+	if (!a)
+		return false;
+	const Point3 p = a->getLocation();
+	out.x = p.x;
+	out.y = p.y;
+	out.z = p.z;
+	out.dir = (int)a->getDir();
+	out.anim = (int)a->getLastAnim();
+	out.combat = a->isInCombat();
+	out.kneeling = a->isKneeling();
+	out.roundsFired = gameStats().roundsFired;
+	return true;
+}
+
+} // End of namespace Templar
