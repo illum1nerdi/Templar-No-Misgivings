@@ -26,6 +26,9 @@ sleep 3
 adb exec-out screencap -p > "$out/import-screen.png"
 adb logcat -d > "$out/logcat.txt"
 
+echo "--- logcat (app lines) ---"
+grep -E "Templar|SDL|AndroidRuntime|DEBUG   :|libc    :" "$out/logcat.txt" | tail -80
+echo "---"
 if grep -q "game data missing" "$out/logcat.txt"; then
 	echo "ok: the import screen asked for the game"
 else
