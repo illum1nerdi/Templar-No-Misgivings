@@ -43,7 +43,9 @@ struct LaunchOptions {
 	Common::String recordPath;   // --record-input: write the session's input to a script
 	Common::String screenshotDir;// --screenshot-dir: where scripted screenshots go
 	int saveSlot = -1;           // --load-slot: load this save at start
-	int width = 0, height = 0;   // --resolution=WxH: game resolution for this run
+	int width = 0, height = 0;   // --resolution=WxH: window size for this run
+	Common::String zoom;         // --zoom: auto, 1, 1.5 ... 4 for this run
+	float displayScale = 0.0f;   // --display-scale: stand-in display scale for auto zoom (tests)
 	Common::String dumpGumpsDir; // --dump-gumps: write gump shapes and fonts as PNGs
 
 	bool underLauncher = false;  // RECOMPLAUNCHER=1

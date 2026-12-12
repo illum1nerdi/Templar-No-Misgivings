@@ -20,6 +20,7 @@
 #define FORBIDDEN_SYMBOL_ALLOW_ALL
 
 #include "platform/sdl3-system.h"
+#include "platform/zoom.h"
 #include "settings.h"
 #include "templar-metaengine.h"
 #include "prepare.h"
@@ -81,12 +82,15 @@ static void printUsage() {
 	"Display and sound:\n"
 	"  --fullscreen / --windowed\n"
 	"  --scale=N              Initial window size as a multiple of the game resolution\n"
-	"  --resolution=WxH       Game resolution for this run (e.g. 640x480, 1920x1080)\n"
+	"  --resolution=WxH       Window size for this run (e.g. 640x480, 1920x1080)\n"
+	"  --zoom=Z               Zoom for this run: auto, or 1 to 4 in steps of 0.5\n"
+	"  --display-scale=F      Pretend the display's scale is F (1.0 = 96 dpi) for auto zoom\n"
 	"  --mute                 No sound at all (no audio device is opened)\n\n"
 	"Debugging and automated testing:\n"
 	"  --headless             No window (SDL dummy video driver); implies --mute\n"
 	"  --virtual-time         The game clock only advances when the game waits, so runs\n"
-	"                         are repeatable and go as fast as the CPU allows\n"
+	"                         are repeatable (with a fixed random seed) and go as fast\n"
+	"                         as the CPU allows\n"
 	"  --play-input=FILE      Replay an input script (see src/platform/input-script.h)\n"
 	"  --record-input=FILE    Record keyboard, mouse and controller input to a script\n"
 	"  --screenshot-dir=DIR   Where scripted and F12-less screenshots go\n"
@@ -150,6 +154,14 @@ static bool parseCommandLine(int argc, char **argv, CommandLine &cl) {
 				return false;
 			}
 		}
+		else if (takeValue(i, argc, argv, "--zoom", v)) {
+			if (parseZoom(v) < 0) {
+				fprintf(stderr, "--zoom wants auto or 1, 1.5, 2, 2.5, 3, 3.5 or 4\n");
+				return false;
+			}
+			o.zoom = v;
+		}
+		else if (takeValue(i, argc, argv, "--display-scale", v)) o.displayScale = (float)atof(v.c_str());
 		else if (takeValue(i, argc, argv, "--dump-gumps", v)) o.dumpGumpsDir = v;
 		else if (takeValue(i, argc, argv, "--play-input", v)) o.scriptPath = v;
 		else if (takeValue(i, argc, argv, "--record-input", v)) o.recordPath = v;
@@ -179,6 +191,7 @@ static void registerBaseDefaults() {
 	ConfMan.registerDefault("fullscreen", false);
 	ConfMan.registerDefault("button_prompts", "auto");
 	ConfMan.registerDefault("filtering", false);
+	ConfMan.registerDefault("zoom", "auto");
 	ConfMan.registerDefault("aspect_ratio", false);
 	ConfMan.registerDefault("gfx_mode", "normal");
 	ConfMan.registerDefault("render_mode", "default");
@@ -326,6 +339,9 @@ static int runGame(CommandLine &cl) {
 		ConfMan.setInt("save_slot", o.saveSlot, Common::ConfigManager::kTransientDomain);
 	if (o.mute)
 		ConfMan.setBool("mute", true, Common::ConfigManager::kTransientDomain);
+	// Repeatable runs (tests): a fixed random seed too, not the time of day.
+	if (o.virtualTime && !ConfMan.hasKey("random_seed"))
+		ConfMan.setInt("random_seed", 12345, Common::ConfigManager::kTransientDomain);
 
 	loadSettings(o.dataDir);
 	g_settingsDir = o.dataDir;
@@ -334,6 +350,8 @@ static int runGame(CommandLine &cl) {
 		ConfMan.setInt("width", o.width, Common::ConfigManager::kTransientDomain);
 		ConfMan.setInt("height", o.height, Common::ConfigManager::kTransientDomain);
 	}
+	if (!o.zoom.empty())
+		ConfMan.set("zoom", o.zoom, Common::ConfigManager::kTransientDomain);
 	if (!o.dumpGumpsDir.empty())
 		ConfMan.set("templar_dump_gumps", o.dumpGumpsDir, Common::ConfigManager::kTransientDomain);
 
@@ -373,6 +391,7 @@ static int runGame(CommandLine &cl) {
 	ConfMan.removeKey("mute", Common::ConfigManager::kTransientDomain);
 	ConfMan.removeKey("width", Common::ConfigManager::kTransientDomain);
 	ConfMan.removeKey("height", Common::ConfigManager::kTransientDomain);
+	ConfMan.removeKey("zoom", Common::ConfigManager::kTransientDomain);
 	saveSettings(o.dataDir);
 	ConfMan.flushToDisk();
 

@@ -14,12 +14,15 @@ point the tests at your own copy.
 Game data: --game-dir, or $TEMPLAR_GAME_DIR, or a folder imported with
 `templar --prepare` (--data / $TEMPLAR_DATA), or game-data/ (imported on first use).
 Screenshots of the last run are kept in build/test-output/<script>/.
+A script can add command line options for its run with lines starting "#!",
+e.g. "#! --resolution=1920x1080 --zoom=2".
 """
 
 import argparse
 import hashlib
 import json
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -99,9 +102,11 @@ def run_script(exe, game_args, script, update, timeout):
     out = ROOT / "build" / "test-output" / name
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
+    extra = [a for line in script.read_text().splitlines() if line.startswith("#!")
+             for a in shlex.split(line[2:])]
     with tempfile.TemporaryDirectory() as data:
         cmd = [str(exe), f"--data={data}", *game_args, "--headless", "--virtual-time",
-               f"--play-input={script}", f"--screenshot-dir={out}"]
+               f"--play-input={script}", f"--screenshot-dir={out}", *extra]
         r = run(cmd, timeout)
     (out / "log.txt").write_text(r.stdout + r.stderr)
     shots = {p.name: md5(p) for p in sorted(out.glob("*.png"))}

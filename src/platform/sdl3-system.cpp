@@ -21,6 +21,7 @@
 #include "platform/sdl3-system.h"
 #include "platform/input-script.h"
 #include "platform/sdl3-keys.h"
+#include "platform/zoom.h"
 #include "ui/templar-ui.h"
 
 #include "audio/mixer_intern.h"
@@ -69,6 +70,8 @@ OSystem_SDL3::OSystem_SDL3(const LaunchOptions &options)
 	  _cursorTexture(nullptr), _overlayTexture(nullptr), _screenFormat(Graphics::PixelFormat::createFormatCLUT8()),
 	  _overlayVisible(false), _overlayDirty(false), _screenChangeID(0), _shakeX(0), _shakeY(0),
 	  _screenDirty(true), _fullscreen(false), _filtering(false),
+	  _prescaleTexture(nullptr), _prescaleW(0), _prescaleH(0), _zoomSetting(kZoomAuto), _zoomHalves(kZoomMinHalves),
+	  _outW(640), _outH(480), _wantW(640), _wantH(480), _resizePending(false),
 	  _cursorFormat(Graphics::PixelFormat::createFormatCLUT8()), _cursorHasMask(false), _cursorKeyColor(0),
 	  _cursorHotX(0), _cursorHotY(0), _cursorPaletteEnabled(false), _cursorVisible(false), _cursorDirty(true),
 	  _mouseX(0), _mouseY(0), _mixer(nullptr), _audioStream(nullptr), _startTicks(0), _virtualMillis(0),
@@ -116,6 +119,8 @@ OSystem_SDL3::~OSystem_SDL3() {
 		SDL_DestroyTexture(_cursorTexture);
 	if (_overlayTexture)
 		SDL_DestroyTexture(_overlayTexture);
+	if (_prescaleTexture)
+		SDL_DestroyTexture(_prescaleTexture);
 	if (_renderer)
 		SDL_DestroyRenderer(_renderer);
 	if (_window)
@@ -192,6 +197,7 @@ void OSystem_SDL3::createWindow() {
 	SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_HIDDEN;
 	_fullscreen = !_options.windowed && (_options.fullscreen || ConfMan.getBool("fullscreen"));
 	_filtering = ConfMan.getBool("filtering");
+	_zoomSetting = MAX(parseZoom(ConfMan.get("zoom")), (int)kZoomAuto);
 
 	_window = SDL_CreateWindow("Templar: No Misgivings", 640, 480, flags);
 	if (!_window)
@@ -200,6 +206,101 @@ void OSystem_SDL3::createWindow() {
 	if (!_renderer)
 		error("Could not create renderer: %s", SDL_GetError());
 	SDL_SetRenderVSync(_renderer, _options.virtualTime ? 0 : 1);
+
+	// The window is sized here, once: the game's resolution follows the
+	// window (divided by the zoom), not the other way round.
+	int w, h;
+	initialWindowSize(w, h);
+	setWindowResolution(w, h);
+	SDL_SetWindowFullscreen(_window, _fullscreen);
+	if (!_options.headless)
+		SDL_ShowWindow(_window);
+	SDL_HideCursor();
+	updateLayout();
+}
+
+void OSystem_SDL3::initialWindowSize(int &w, int &h) const {
+	w = ConfMan.hasKey("width") ? ConfMan.getInt("width") : 0;
+	h = ConfMan.hasKey("height") ? ConfMan.getInt("height") : 0;
+	if (w < 320 || h < 200) {
+		// 640x480 game pixels at the zoom the display wants (headless runs: 1x).
+		int halves = kZoomMinHalves;
+		if (_options.scale > 0)
+			halves = _options.scale * 2;
+		else if (!_options.headless)
+			halves = _zoomSetting == kZoomAuto ? autoZoomHalves(getDisplayScale()) : _zoomSetting;
+		w = 640 * halves / 2;
+		h = 480 * halves / 2;
+	}
+	if (_options.headless)
+		return;
+	// Keep a window inside the desktop.
+	SDL_DisplayID display = SDL_GetDisplayForWindow(_window);
+	const SDL_DisplayMode *mode = display ? SDL_GetDesktopDisplayMode(display) : nullptr;
+	if (mode) {
+		const float density = mode->pixel_density > 0.0f ? mode->pixel_density : 1.0f;
+		const int dw = (int)(mode->w * density) * 9 / 10, dh = (int)(mode->h * density) * 9 / 10;
+		if (w > dw || h > dh) {
+			const float f = MIN((float)dw / w, (float)dh / h);
+			w = (int)(w * f);
+			h = (int)(h * f);
+		}
+	}
+}
+
+float OSystem_SDL3::getDisplayScale() const {
+	if (_options.displayScale > 0.0f)
+		return _options.displayScale;
+	SDL_DisplayID display = _window ? SDL_GetDisplayForWindow(_window) : SDL_GetPrimaryDisplay();
+	float s = display ? SDL_GetDisplayContentScale(display) : 0.0f;
+	return s > 0.0f ? s : 1.0f;
+}
+
+void OSystem_SDL3::setWindowResolution(int w, int h) {
+	if (!_window || _fullscreen)
+		return;
+	float density = SDL_GetWindowPixelDensity(_window);
+	if (density <= 0.0f)
+		density = 1.0f;
+	SDL_SetWindowSize(_window, (int)(w / density + 0.5f), (int)(h / density + 0.5f));
+	SDL_SetWindowPosition(_window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
+	SDL_SyncWindow(_window);
+	updateLayout();
+}
+
+void OSystem_SDL3::setZoomSetting(int halves) {
+	_zoomSetting = halves;
+	updateLayout();
+}
+
+void OSystem_SDL3::updateLayout() {
+	int w = 0, h = 0;
+	if (_window)
+		SDL_GetWindowSizeInPixels(_window, &w, &h);
+	if (w < 320 || h < 200) {
+		w = MAX(w, 640);
+		h = MAX(h, 480);
+	}
+	_outW = w;
+	_outH = h;
+	_zoomHalves = effectiveZoomHalves(_zoomSetting, getDisplayScale(), w, h);
+	_wantW = w * 2 / _zoomHalves;
+	_wantH = h * 2 / _zoomHalves;
+	// Tell the engine to change its resolution (it calls initSize()).
+	if (_screen.getPixels() && (_wantW != _screen.w || _wantH != _screen.h) && !_resizePending) {
+		Common::Event ev;
+		ev.type = Common::EVENT_SCREEN_CHANGED;
+		_pendingEvents.push(ev);
+		_resizePending = true;
+	}
+	_screenDirty = true;
+}
+
+SDL_FRect OSystem_SDL3::gameRect() const {
+	// Whole pixels so the screenshot scaler and the GPU agree.
+	const int w = _screen.w * _zoomHalves / 2, h = _screen.h * _zoomHalves / 2;
+	SDL_FRect r = { (float)((_outW - w) / 2), (float)((_outH - h) / 2), (float)w, (float)h };
+	return r;
 }
 
 // ---------------------------------------------------------------------------
@@ -283,6 +384,7 @@ void OSystem_SDL3::initSize(uint width, uint height, const Graphics::PixelFormat
 	_overlay.create(width, height, kTextureFormat);
 	_screenChangeID++;
 	_screenDirty = true;
+	_resizePending = false;
 	recreateScreenTexture();
 }
 
@@ -301,20 +403,13 @@ void OSystem_SDL3::recreateScreenTexture() {
 	if (!_screenTexture || !_overlayTexture)
 		error("Could not create screen texture: %s", SDL_GetError());
 	SDL_SetTextureScaleMode(_screenTexture, _filtering ? SDL_SCALEMODE_LINEAR : SDL_SCALEMODE_NEAREST);
+	SDL_SetTextureScaleMode(_overlayTexture, SDL_SCALEMODE_NEAREST);
 	SDL_SetTextureBlendMode(_overlayTexture, SDL_BLENDMODE_BLEND);
-	SDL_SetRenderLogicalPresentation(_renderer, _screen.w, _screen.h, SDL_LOGICAL_PRESENTATION_LETTERBOX);
-
-	int scale = _options.scale > 0 ? _options.scale : (_screen.w <= 320 ? 3 : 2);
-	SDL_DisplayID display = SDL_GetDisplayForWindow(_window);
-	const SDL_DisplayMode *mode = display ? SDL_GetDesktopDisplayMode(display) : nullptr;
-	while (scale > 1 && mode && (_screen.w * scale > mode->w * 9 / 10 || _screen.h * scale > mode->h * 9 / 10))
-		scale--;
-	SDL_SetWindowSize(_window, _screen.w * scale, _screen.h * scale);
-	SDL_SetWindowPosition(_window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
-	SDL_SetWindowFullscreen(_window, _fullscreen);
-	if (!_options.headless)
-		SDL_ShowWindow(_window);
-	SDL_HideCursor();
+	// The prescale texture follows the screen size; present() makes it.
+	if (_prescaleTexture)
+		SDL_DestroyTexture(_prescaleTexture);
+	_prescaleTexture = nullptr;
+	updateLayout();
 }
 
 void OSystem_SDL3::copyRectToScreen(const void *buf, int pitch, int x, int y, int w, int h) {
@@ -390,7 +485,35 @@ void OSystem_SDL3::updateScreen() {
 	}
 }
 
+void OSystem_SDL3::drawScene(float scale, float ox, float oy) {
+	SDL_FRect dst = { ox + _shakeX * scale, oy + _shakeY * scale, _screen.w * scale, _screen.h * scale };
+	SDL_RenderTexture(_renderer, _screenTexture, nullptr, &dst);
+
+	if (_overlayVisible) {
+		if (_overlayDirty) {
+			SDL_UpdateTexture(_overlayTexture, nullptr, _overlay.getPixels(), _overlay.pitch);
+			_overlayDirty = false;
+		}
+		SDL_FRect o = { ox, oy, _overlay.w * scale, _overlay.h * scale };
+		SDL_RenderTexture(_renderer, _overlayTexture, nullptr, &o);
+	}
+
+	if (_cursorVisible && _cursorSrc.getPixels()) {
+		if (_cursorDirty)
+			rebuildCursorTexture();
+		if (_cursorTexture) {
+			SDL_FRect c = { ox + (_mouseX - _cursorHotX) * scale, oy + (_mouseY - _cursorHotY) * scale,
+			                _cursorSrc.w * scale, _cursorSrc.h * scale };
+			SDL_RenderTexture(_renderer, _cursorTexture, nullptr, &c);
+		}
+	}
+}
+
 void OSystem_SDL3::present() {
+	// Nothing is shown in a headless run; screenshots are scaled on the CPU.
+	if (_options.headless)
+		return;
+
 	if (_screenDirty) {
 		convertScreen();
 		SDL_UpdateTexture(_screenTexture, nullptr, _converted.getPixels(), _converted.pitch);
@@ -400,24 +523,32 @@ void OSystem_SDL3::present() {
 	SDL_SetRenderDrawColor(_renderer, 0, 0, 0, 255);
 	SDL_RenderClear(_renderer);
 
-	SDL_FRect dst = { (float)_shakeX, (float)_shakeY, (float)_screen.w, (float)_screen.h };
-	SDL_RenderTexture(_renderer, _screenTexture, nullptr, &dst);
-
-	if (_overlayVisible) {
-		if (_overlayDirty) {
-			SDL_UpdateTexture(_overlayTexture, nullptr, _overlay.getPixels(), _overlay.pitch);
-			_overlayDirty = false;
+	// Zoom with square pixels. Whole steps (and smooth scaling) draw straight
+	// to the window. Half steps use sharp bilinear: scale up by the next whole
+	// number with hard pixels, then shrink that smoothly to the zoom, so every
+	// game pixel is the same size and only its edges are blended.
+	const SDL_FRect dst = gameRect();
+	const int n = (_zoomHalves + 1) / 2;
+	if (_filtering || _zoomHalves % 2 == 0) {
+		drawScene(_zoomHalves / 2.0f, dst.x, dst.y);
+	} else {
+		const int pw = _screen.w * n, ph = _screen.h * n;
+		if (!_prescaleTexture || _prescaleW != pw || _prescaleH != ph) {
+			if (_prescaleTexture)
+				SDL_DestroyTexture(_prescaleTexture);
+			_prescaleTexture = SDL_CreateTexture(_renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET, pw, ph);
+			_prescaleW = pw;
+			_prescaleH = ph;
+			if (_prescaleTexture)
+				SDL_SetTextureScaleMode(_prescaleTexture, SDL_SCALEMODE_LINEAR);
 		}
-		SDL_RenderTexture(_renderer, _overlayTexture, nullptr, nullptr);
-	}
-
-	if (_cursorVisible && _cursorSrc.getPixels()) {
-		if (_cursorDirty)
-			rebuildCursorTexture();
-		if (_cursorTexture) {
-			SDL_FRect c = { (float)(_mouseX - _cursorHotX), (float)(_mouseY - _cursorHotY),
-			                (float)_cursorSrc.w, (float)_cursorSrc.h };
-			SDL_RenderTexture(_renderer, _cursorTexture, nullptr, &c);
+		if (_prescaleTexture && SDL_SetRenderTarget(_renderer, _prescaleTexture)) {
+			SDL_RenderClear(_renderer);
+			drawScene((float)n, 0.0f, 0.0f);
+			SDL_SetRenderTarget(_renderer, nullptr);
+			SDL_RenderTexture(_renderer, _prescaleTexture, nullptr, &dst);
+		} else {
+			drawScene(_zoomHalves / 2.0f, dst.x, dst.y);
 		}
 	}
 
@@ -428,16 +559,92 @@ bool OSystem_SDL3::writeScreenshot(const Common::Path &path) {
 	if (!_screen.getPixels())
 		return false;
 	convertScreen();
+	// The picture as it is on screen: zoomed, with any border.
+	Graphics::Surface zoomed;
+	const Graphics::Surface *shot = &_converted;
+	if (_outW != _screen.w || _outH != _screen.h) {
+		zoomed.create(_outW, _outH, kTextureFormat);
+		scaleToOutput(_converted, zoomed);
+		shot = &zoomed;
+	}
 	Common::DumpFile out;
-	if (!out.open(path, true))
-		return false;
-	Common::String name = path.baseName();
-	name.toLowercase();
+	bool ok = out.open(path, true);
+	if (ok) {
+		Common::String name = path.baseName();
+		name.toLowercase();
 #ifdef USE_PNG
-	if (name.hasSuffix(".png"))
-		return Image::writePNG(out, _converted);
+		if (name.hasSuffix(".png"))
+			ok = Image::writePNG(out, *shot);
+		else
 #endif
-	return Image::writeBMP(out, _converted);
+			ok = Image::writeBMP(out, *shot);
+	}
+	zoomed.free();
+	return ok;
+}
+
+// One axis of the zoom: for each output pixel, the two source pixels it
+// blends and the weight (0-256) of the second. This is the same sampling
+// present() does on the GPU: nearest at whole steps, sharp bilinear at half
+// steps (linear sampling of the source scaled up n times), plain bilinear
+// when smooth scaling is on (n = 1).
+struct AxisTap {
+	int a, b, w;
+};
+
+static void zoomAxis(int srcLen, int dstLen, float zoom, int n, Common::Array<AxisTap> &taps) {
+	taps.resize(dstLen);
+	for (int u = 0; u < dstLen; u++) {
+		const double p = (u + 0.5) * n / zoom - 0.5;
+		const int k0 = (int)floor(p);
+		const int w = (int)((p - k0) * 256.0 + 0.5);
+		// Prescaled texel k is source pixel floor(k / n).
+		auto src = [&](int k) { return CLIP<int>(k >= 0 ? k / n : -((-k + n - 1) / n), 0, srcLen - 1); };
+		taps[u].a = src(k0);
+		taps[u].b = src(k0 + 1);
+		taps[u].w = w;
+	}
+}
+
+static inline uint32 lerpPixel(uint32 x, uint32 y, int w) {
+	if (w <= 0 || x == y)
+		return x;
+	if (w >= 256)
+		return y;
+	const uint32 rb = ((x & 0xFF00FF) * (256 - w) + (y & 0xFF00FF) * w) >> 8;
+	const uint32 ag = (((x >> 8) & 0xFF00FF) * (256 - w) + ((y >> 8) & 0xFF00FF) * w) >> 8;
+	return (rb & 0xFF00FF) | ((ag & 0xFF00FF) << 8);
+}
+
+void OSystem_SDL3::scaleToOutput(const Graphics::Surface &src, Graphics::Surface &dst) const {
+	memset(dst.getPixels(), 0, dst.pitch * dst.h);
+	for (int y = 0; y < dst.h; y++) {
+		uint32 *row = (uint32 *)dst.getBasePtr(0, y);
+		for (int x = 0; x < dst.w; x++)
+			row[x] = 0xFF000000;
+	}
+	const SDL_FRect r = gameRect();
+	const int rx = (int)r.x, ry = (int)r.y, rw = (int)r.w, rh = (int)r.h;
+	const float zoom = _zoomHalves / 2.0f;
+	const int n = _filtering ? 1 : (_zoomHalves + 1) / 2;
+	Common::Array<AxisTap> tx, ty;
+	zoomAxis(src.w, rw, zoom, n, tx);
+	zoomAxis(src.h, rh, zoom, n, ty);
+	for (int y = 0; y < rh; y++) {
+		if (ry + y < 0 || ry + y >= dst.h)
+			continue;
+		const uint32 *s0 = (const uint32 *)src.getBasePtr(0, ty[y].a);
+		const uint32 *s1 = (const uint32 *)src.getBasePtr(0, ty[y].b);
+		uint32 *out = (uint32 *)dst.getBasePtr(0, ry + y);
+		for (int x = 0; x < rw; x++) {
+			if (rx + x < 0 || rx + x >= dst.w)
+				continue;
+			const AxisTap &t = tx[x];
+			const uint32 top = lerpPixel(s0[t.a], s0[t.b], t.w);
+			const uint32 bot = lerpPixel(s1[t.a], s1[t.b], t.w);
+			out[rx + x] = lerpPixel(top, bot, ty[y].w) | 0xFF000000;
+		}
+	}
 }
 
 void OSystem_SDL3::saveScreenshot() {
@@ -563,9 +770,23 @@ bool OSystem_SDL3::lockMouse(bool lock) {
 }
 
 void OSystem_SDL3::toWindowCoords(int gx, int gy, float &wx, float &wy) const {
-	wx = (float)gx;
-	wy = (float)gy;
-	SDL_RenderCoordinatesToWindow(_renderer, (float)gx, (float)gy, &wx, &wy);
+	const SDL_FRect r = gameRect();
+	const float zoom = _zoomHalves / 2.0f;
+	float density = _window ? SDL_GetWindowPixelDensity(_window) : 1.0f;
+	if (density <= 0.0f)
+		density = 1.0f;
+	wx = (r.x + (gx + 0.5f) * zoom) / density;
+	wy = (r.y + (gy + 0.5f) * zoom) / density;
+}
+
+void OSystem_SDL3::fromWindowCoords(float wx, float wy, int &gx, int &gy) const {
+	const SDL_FRect r = gameRect();
+	const float zoom = _zoomHalves / 2.0f;
+	float density = _window ? SDL_GetWindowPixelDensity(_window) : 1.0f;
+	if (density <= 0.0f)
+		density = 1.0f;
+	gx = CLIP<int>((int)floorf((wx * density - r.x) / zoom), 0, MAX<int>(_screen.w - 1, 0));
+	gy = CLIP<int>((int)floorf((wy * density - r.y) / zoom), 0, MAX<int>(_screen.h - 1, 0));
 }
 
 void OSystem_SDL3::warpMouse(int x, int y) {
@@ -675,21 +896,20 @@ bool OSystem_SDL3::translateEvent(const SDL_Event &evIn, Common::Event &event) {
 		fillKeyEvent(ev, event);
 		return true;
 
-	case SDL_EVENT_MOUSE_MOTION:
-		SDL_ConvertEventToRenderCoordinates(_renderer, &ev);
-		_mouseX = CLIP<int>((int)ev.motion.x, 0, MAX<int>(_screen.w - 1, 0));
-		_mouseY = CLIP<int>((int)ev.motion.y, 0, MAX<int>(_screen.h - 1, 0));
+	case SDL_EVENT_MOUSE_MOTION: {
+		fromWindowCoords(ev.motion.x, ev.motion.y, _mouseX, _mouseY);
 		event.type = Common::EVENT_MOUSEMOVE;
 		event.mouse = Common::Point(_mouseX, _mouseY);
-		event.relMouse = Common::Point((int16)ev.motion.xrel, (int16)ev.motion.yrel);
+		float density = SDL_GetWindowPixelDensity(_window);
+		const float k = (density > 0.0f ? density : 1.0f) * 2.0f / _zoomHalves;
+		event.relMouse = Common::Point((int16)(ev.motion.xrel * k), (int16)(ev.motion.yrel * k));
 		return true;
+	}
 
 	case SDL_EVENT_MOUSE_BUTTON_DOWN:
 	case SDL_EVENT_MOUSE_BUTTON_UP: {
-		SDL_ConvertEventToRenderCoordinates(_renderer, &ev);
 		const bool down = ev.type == SDL_EVENT_MOUSE_BUTTON_DOWN;
-		_mouseX = CLIP<int>((int)ev.button.x, 0, MAX<int>(_screen.w - 1, 0));
-		_mouseY = CLIP<int>((int)ev.button.y, 0, MAX<int>(_screen.h - 1, 0));
+		fromWindowCoords(ev.button.x, ev.button.y, _mouseX, _mouseY);
 		event.mouse = Common::Point(_mouseX, _mouseY);
 		switch (ev.button.button) {
 		case SDL_BUTTON_LEFT:   event.type = down ? Common::EVENT_LBUTTONDOWN : Common::EVENT_LBUTTONUP; break;
@@ -754,8 +974,14 @@ bool OSystem_SDL3::translateEvent(const SDL_Event &evIn, Common::Event &event) {
 		return true;
 
 	case SDL_EVENT_WINDOW_EXPOSED:
-	case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
 		_screenDirty = true;
+		return false;
+
+	case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
+	case SDL_EVENT_WINDOW_DISPLAY_CHANGED:
+	case SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED:
+		// A new window size or display: new game size (and auto zoom).
+		updateLayout();
 		return false;
 
 	default:
@@ -983,5 +1209,20 @@ bool OSystem_SDL3::setTextInClipboard(const Common::U32String &text) {
 bool OSystem_SDL3::openUrl(const Common::String &url) {
 	return SDL_OpenURL(url.c_str());
 }
+
+// ---------------------------------------------------------------------------
+// Display state for the engine and the menus (platform/zoom.h)
+// ---------------------------------------------------------------------------
+
+static OSystem_SDL3 *sdlSystem() {
+	return static_cast<OSystem_SDL3 *>(g_system);
+}
+
+void displayGameViewSize(int &w, int &h) { sdlSystem()->getGameViewSize(w, h); }
+void displayOutputSize(int &w, int &h) { sdlSystem()->getOutputSize(w, h); }
+int displayZoomSetting() { return sdlSystem()->getZoomSetting(); }
+int displayZoomHalves() { return sdlSystem()->getZoomHalves(); }
+void displaySetZoomSetting(int halves) { sdlSystem()->setZoomSetting(halves); }
+void displaySetWindowSize(int w, int h) { sdlSystem()->setWindowResolution(w, h); }
 
 } // End of namespace Templar

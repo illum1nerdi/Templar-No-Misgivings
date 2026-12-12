@@ -1,0 +1,10 @@
+# Zoom: 2560x1440 at a fixed 2x (1280x720), a whole-number zoom.
+#! --resolution=2560x1440 --zoom=2
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1200  key press return               # Loose Cannon (the default)
++600   key press escape               # skip the briefing movie
++1200  screenshot mission1.png
++1     quit

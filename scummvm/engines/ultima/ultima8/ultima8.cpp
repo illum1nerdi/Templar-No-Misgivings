@@ -21,6 +21,7 @@
 
 #include "ultima/ultima8/ultima8.h"
 #ifdef TEMPLAR
+#include "platform/zoom.h"
 #include "ui/templar-ui.h"
 #include "game/templar-stats.h"
 #endif
@@ -521,6 +522,11 @@ Common::Error Ultima8Engine::startupGame() {
 
 	int width = ConfMan.getInt("width");
 	int height = ConfMan.getInt("height");
+#ifdef TEMPLAR
+	// Templar: width/height are the window's size; the game draws at that
+	// divided by the zoom, which shows more of the map on bigger screens.
+	Templar::displayGameViewSize(width, height);
+#endif
 	Common::Error err = changeVideoMode(width, height);
 	if (err.getCode() != Common::kNoError)
 		return err;
@@ -879,6 +885,13 @@ void Ultima8Engine::handleEvent(const Common::Event &event) {
 	case Common::EVENT_MAINMENU:
 		Templar::handleEngineEvent(event, modal);
 		break;
+	case Common::EVENT_SCREEN_CHANGED: {
+		// The window, full screen or zoom changed.
+		int w, h;
+		Templar::displayGameViewSize(w, h);
+		changeVideoMode(w, h);
+		break;
+	}
 #endif
 
 	case Common::EVENT_CUSTOM_ENGINE_ACTION_END:
