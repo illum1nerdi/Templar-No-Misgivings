@@ -50,7 +50,8 @@ base64 -w0 templar-release.jks   # the ANDROID_KEYSTORE_BASE64 secret
   on the right, FIRE, STAND (aim mode), the face buttons, the shoulders, MENU (Back) and LOADOUT (Start). They drive a virtual
   SDL gamepad, so the game sees exactly what a controller sends and rebinding works the same.
   While a menu or dialog is open, every touch is a mouse click (MENU stays). The controls
-  hide when a real controller or keyboard is used. The back button acts as Escape.
+  stay hidden while a controller is connected (TV boxes, phones with a pad), with every touch
+  a mouse click, and hide after keyboard use until the next touch. The back button acts as Escape.
 - **Testing without a device**: `TEMPLAR_TOUCH=1 templar ...` shows the touch controls on PC
   (with a touchscreen). `build/templar-touch-test` checks them with SDL's dummy video driver,
   and CI starts the APK on an emulator (`ci/emulator-test.sh`). Extra arguments for a test run:

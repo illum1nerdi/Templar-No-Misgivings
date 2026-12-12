@@ -111,6 +111,16 @@ bool TouchControls::gameplay() const {
 	return g_touchGameplayProbe && g_touchGameplayProbe();
 }
 
+bool TouchControls::realPadConnected() const {
+	int count = 0;
+	SDL_JoystickID *pads = SDL_GetGamepads(&count);
+	bool found = false;
+	for (int i = 0; pads && i < count; i++)
+		found = found || pads[i] != _padId;
+	SDL_free(pads);
+	return found;
+}
+
 void TouchControls::layout() {
 	int w = 0, h = 0;
 	SDL_GetWindowSizeInPixels(_window, &w, &h);
@@ -239,6 +249,10 @@ void TouchControls::pushMouse(Uint32 type, float px, float py) {
 
 bool TouchControls::handleEvent(const SDL_Event &ev) {
 	switch (ev.type) {
+	case SDL_EVENT_GAMEPAD_ADDED:
+		if (ev.gdevice.which != _padId)
+			_visible = false;
+		return false;
 	case SDL_EVENT_KEY_DOWN:
 	case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
 		// A real keyboard or controller: hide the controls until the next touch.
@@ -259,8 +273,11 @@ bool TouchControls::handleEvent(const SDL_Event &ev) {
 	const float px = ev.tfinger.x * _outW, py = ev.tfinger.y * _outH;
 
 	if (ev.type == SDL_EVENT_FINGER_DOWN) {
-		_visible = true;
-		_gameplay = gameplay();
+		// With a controller connected the on-screen controls stay hidden and
+		// every touch is a mouse click.
+		const bool controller = realPadConnected();
+		_visible = !controller;
+		_gameplay = !controller && gameplay();
 		Finger *f = nullptr;
 		for (Finger &slot : _fingers)
 			if (slot.control == kNone) {
@@ -275,7 +292,7 @@ bool TouchControls::handleEvent(const SDL_Event &ev) {
 		f->control = kMouse;
 
 		// Buttons first (MENU is always there; the rest only while playing).
-		for (int i = 0; i < _buttonCount; i++) {
+		for (int i = 0; _visible && i < _buttonCount; i++) {
 			const Control &c = _buttons[i];
 			if (!_gameplay && c.target != SDL_GAMEPAD_BUTTON_BACK)
 				continue;
@@ -389,6 +406,10 @@ static void label(SDL_Renderer *r, float cx, float cy, float maxW, int maxScale,
 void TouchControls::draw(SDL_Renderer *renderer) {
 	if (!_visible || !_pad)
 		return;
+	if (realPadConnected()) {
+		_visible = false;
+		return;
+	}
 	layout();
 	// Only between touches: a menu opening mid-touch keeps the controls until the finger lifts.
 	bool anyDown = false;
