@@ -1,0 +1,172 @@
+# Roadmap
+
+Templar - No Misgivings is a GPL-3.0 rebuild of the 1995 DOS game *Crusader: No Remorse* for
+modern systems. It starts from ScummVM's Ultima 8 engine (`engines/ultima/ultima8`, the Pentagram
+lineage), which already plays the game through to the end, and turns it into a standalone
+program. From there the work goes in this order: match ScummVM, then match the original DOS game
+as measured against it, then add the base features (widescreen, controllers, no engine
+slowdowns), then ship on more platforms and add further enhancements.
+
+The game's data is never part of this repository. Players supply their own copy (GOG or the
+original CD); `game-data/` is gitignored for local testing.
+
+Each phase lists what "done" means. Items move to the **Done** table when they land, with the PR
+that landed them.
+
+## Done
+
+| Item | Where |
+| --- | --- |
+| Repository, GPL-3.0 licence, gitignored `game-data/` | initial commits |
+
+## Phase 1: standalone port, parity with ScummVM
+
+Goal: a program that runs No Remorse on Windows, Linux and macOS without ScummVM, and plays the
+same as ScummVM's engine does today.
+
+1. **Lift the engine out of ScummVM** (in progress). Keep `engines/ultima/ultima8` and replace
+   the ScummVM services it uses (`common/`, `graphics/`, `audio/`, `video/`, `OSystem`, the config
+   manager, the save-file manager) with a thin platform layer over SDL. Keep ScummVM's copyright
+   notices on every file taken from it.
+2. **Build and CI**: CMake for Windows (MSVC), Linux (GCC/Clang) and macOS (Clang), with GitHub
+   Actions building all three on every PR.
+3. **Game data**: find and check the user's install (GOG folder, `game.gog` ISO or CD), with
+   the data versions ScummVM's detector knows (English, German, French, Spanish, Japanese, demo).
+   Report clearly when the data is missing or is a version we don't support.
+4. **Audio and video**: the game's own sound effects and music (ScummVM plays Crusader music
+   through its own mixer), and the cutscene movies (`MovieGump`, the game's `.avi`-style
+   flics).
+5. **Settings and saves**: an `.ini` style config in the user's config folder (resolution,
+   scaling, volume, keys, cheats), and saves in the user's data folder. Reading ScummVM save
+   games is a nice-to-have, not a requirement.
+6. **Parity check**: play through all 15 missions on the GOG data with no crashes and no
+   behaviour that differs from ScummVM. Keep a short list of scripted test saves (one per
+   mission start) in `docs/test-plan.md` and the steps to reach them, since the saves themselves
+   are game data and can't be committed.
+7. **No Regret** stays out of scope for now. The engine supports it, so keep it building, but
+   test and fix only No Remorse until Phase 2 is done.
+
+## Phase 2: accuracy against the original DOS game
+
+Goal: where ScummVM's engine is a "first approximation" of the original, replace it with what the
+DOS game really does. The tool for this is
+[dbxxtender](https://github.com/illum1nerdi/dbxxtender): it runs the original in a headless
+DOSBox-X, stops at breakpoints, reads memory, records and replays fixed input, and compares state
+dumps between the original and a rebuild.
+
+1. **Comparison harness**: a native writer for dbxxtender's `dbxx-state 1` dumps (it ships a C
+   header, `include/dbxx_state.h`) built into a debug build, so the same named values (avatar
+   position, health, ammo, NPC states, active processes, RNG state) can be dumped from both games
+   at the same moment and compared with `dbxxtender compare`.
+2. **Repeatable runs**: record input against an original save state with fixed cycles, replay it
+   in the original and feed the same input to the rebuild, then compare. Start with combat and
+   movement, where timing differences are easiest to see.
+3. **Known gaps in ScummVM's engine** (found in its source; each needs checking against the
+   original before changing it):
+   - `MainActor::removeItemCru` is not implemented (it only logs a warning).
+   - The intrinsic tables for the original v1.01 release and the Japanese release are
+     placeholders that reuse the patched English table.
+   - `I_playSFXCru` stands in for two different sound intrinsics that the source says are "not
+     exactly the same".
+   - `PaletteFaderProcess::I_jumpToAllBlack` / `I_jumpToNormalPalette` don't resume or stop the
+     palette cycler, and `I_playMovieCutsceneAlt` doesn't do the original's fade.
+   - Placement checks (`CurrentMap` "is valid position" for a shape) approximate the original's
+     method of swapping in a test shape.
+   - Item family 7 is not treated as a container, and items aren't popped into containers
+     for type 7, both of which the original does.
+   - Egg reset, NPC info reset and the avatar-move checks in `Item::move` are marked as
+     differing from the original.
+   - Actor hurl distance is reduced by a hack ("hurl people a bit less hard in crusader")
+     until the real values are known.
+   - Pathfinder flag handling in `CruPathfinderProcess` is marked "double-check in disasm".
+   - Loading a save calls every item's cache-in event, and the source isn't sure that matches.
+   - The pickup gump uses a fixed number of text boxes where the original varies it by text
+     length.
+4. **Mission-breaking bugs**: ScummVM has fixed several (for example the Mission 12 softlocks,
+   ticket #14680). Re-run every mission's critical path after each accuracy change so fixes
+   from either side don't regress.
+5. **Documentation**: every behaviour changed in this phase gets a line in `docs/accuracy.md`
+   saying what the original does, how it was measured (dbxxtender run, address, dump), and
+   where the rebuild does it now. This is also what we can offer back to ScummVM.
+
+## Phase 3: base features
+
+Goal: the features that make this the best way to play the game today. Each one is a setting,
+and with all of them off the game behaves as in Phase 2.
+
+1. **Widescreen and high resolution**. ScummVM's engine already renders the world at any
+   `width`/`height` (it has 320x200 and 640x480 modes and grows the visible map). Work left:
+   - 16:9, 16:10 and 21:9 presets plus window resizing, with integer and smooth scaling.
+   - HUD and menus anchored to screen edges instead of the 640x480 frame, with an option to keep
+     them centred.
+   - Make sure the wider view doesn't wake NPCs or eggs early: the original activates things
+     by what's on screen, so the activation area stays the original size unless the player
+     turns that off.
+   - Cutscenes and fullscreen screens stay 4:3, pillarboxed.
+2. **Controller support** (SDL GameController):
+   - Twin-stick style: left stick moves, right stick aims, triggers fire and use. Also a classic
+     mode that maps the original keyboard controls to the pad.
+   - Combat rolls, side steps, crouch, weapon and item cycling, inventory and datalink on
+     buttons, with rumble on hits and explosions.
+   - Menus and the keypad/terminal screens navigable by pad, with on-screen button prompts.
+   - Rebinding for keyboard, mouse and pad in the settings menu.
+3. **No engine slowdowns**. The original slows down or stalls when a lot happens at once, for
+   example when many explosions go off together or when floor panels fall after being walked
+   over or destroyed. Plan:
+   - Measure first: build scenes that trigger each case (chained explosions, collapsing floors,
+     many crates destroyed, many NPCs pathfinding) and log frame time and process counts per
+     tick. Find each in the original with dbxxtender too, to see whether the stall comes from
+     CPU load in DOS (gone on modern hardware) or from game logic that runs work in a series
+     of ticks (which a port reproduces exactly).
+   - Explosions: `Item::explode`, `FireballProcess`, `SpriteProcess` and the damage pass spawn
+     one process each and search the map for everything nearby. Batch the damage searches
+     and sprite updates so a chain reaction costs about the same as one blast.
+   - Falling panels and gravity: `GravityProcess` moves each falling item and tests collisions
+     against the whole nearby map every tick. Use a spatial grid for the collision tests, settle
+     items that have stopped, and let a whole collapsing floor fall as one group.
+   - Item sorting and drawing (`ItemSorter`) at high resolution with many sprites on screen.
+   - Keep game logic at the original tick rate (fixed timestep) so speed changes never change
+     gameplay. Rendering runs at the display's refresh rate with interpolated positions.
+   - Done means: the stress scenes hold 60 fps on a low-end laptop with no visible pause, and
+     the gameplay result (who dies, what breaks, where things land) still matches the original.
+
+## Phase 4: more platforms and distribution
+
+1. **Android**:
+   - SDL2/SDL3 Android project (Gradle, NDK) building an APK from the same CMake tree, with a
+     CI job that builds it.
+   - Game data picked by the player through Android's file picker (Storage Access Framework)
+     and copied into app storage, since we can't ship it.
+   - Touch controls: virtual twin sticks and buttons, sized and placed by the player, with
+     controller support from Phase 3 working on Android too.
+   - Phone screens are widescreen, so this depends on Phase 3 widescreen and HUD anchoring.
+   - Lifecycle: pause on going to the background, autosave, and handle display cutouts.
+2. **RecompLauncher**: list the game in RecompLauncher, so players can install and update it
+   from there. This needs GitHub Releases with one build per platform under stable asset
+   names, plus the launcher's catalogue entry for the repository. Integration is being built
+   in its own thread.
+3. **Releases**: tagged builds for Windows, Linux (AppImage), macOS (universal) and Android on
+   GitHub Releases, made by CI, with release notes.
+
+## Phase 5: further enhancements
+
+Ideas to take on once the base is solid, each behind a setting:
+
+- Higher quality audio: resampled sound effects, optional replacement music packs.
+- Better lighting and effects: smooth palette fades, optional CRT or scanline shaders, optional
+  smooth sprite scaling.
+- Quality of life: quick save and load at any time, an aim assist option for controllers,
+  difficulty options, a level select for completed missions, achievements.
+- Modding: loading replacement shapes, sounds and usecode from a mods folder.
+- No Regret support, brought to the same level as No Remorse.
+- Speedrun and accessibility options: a timer, colour-blind friendly reticle and HUD, subtitles
+  for cutscenes and barks.
+
+## References
+
+- ScummVM's engine: `engines/ultima/ultima8` in
+  [scummvm/scummvm](https://github.com/scummvm/scummvm) (GPL-3.0-or-later). ScummVM rates No
+  Remorse "Good": playable all the way through, with minor issues
+  ([compatibility page](https://www.scummvm.org/compatibility/DEV/ultima:remorse/)).
+- ScummVM bug tracker, component "Engine: Ultima": <https://bugs.scummvm.org>.
+- dbxxtender: <https://github.com/illum1nerdi/dbxxtender>.
