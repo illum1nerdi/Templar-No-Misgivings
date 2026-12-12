@@ -20,6 +20,7 @@
 #define FORBIDDEN_SYMBOL_ALLOW_ALL
 
 #include "platform/sdl3-system.h"
+#include "platform/script-probe.h"
 #include "platform/zoom.h"
 #include "settings.h"
 #include "templar-metaengine.h"
@@ -359,6 +360,7 @@ static int runGame(CommandLine &cl) {
 	if (!o.dumpGumpsDir.empty())
 		ConfMan.set("templar_dump_gumps", o.dumpGumpsDir, Common::ConfigManager::kTransientDomain);
 
+	g_scriptProbe = probeControlledActor;
 	system->initBackend();
 	setupKeymapper(*system);
 
@@ -406,6 +408,10 @@ static int runGame(CommandLine &cl) {
 		       ? kExitGameDataMissing : kExitError;
 	}
 
+	if (code == kExitOk && scriptFailures() > 0) {
+		warning("%d input script check(s) failed", scriptFailures());
+		code = kExitError;
+	}
 	system->destroy();
 	g_system = nullptr;
 	return code;

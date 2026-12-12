@@ -30,6 +30,10 @@
 #include "ultima/ultima8/misc/direction_util.h"
 #include "ultima/ultima8/audio/audio_process.h"
 
+#ifdef TEMPLAR
+#include "game/pad-controls.h"
+#endif
+
 namespace Ultima {
 namespace Ultima8 {
 
@@ -60,6 +64,12 @@ void CruAvatarMoverProcess::run() {
 	// Controlled actor may have gone
 	if (!avatar)
 		return;
+
+#ifdef TEMPLAR
+	// Templar: the controller's twin-stick moves, when it is in use.
+	if (runPad())
+		return;
+#endif
 
 	// When in combat and not running, update the angle.
 	// Otherwise, angle is kept as -1 and direction is just actor dir.
@@ -716,6 +726,197 @@ void CruAvatarMoverProcess::checkForAlertingNPCs() {
 		}
 	}
 }
+
+#ifdef TEMPLAR
+
+// Signed difference to - from, in (-18000, 18000] centidegrees.
+static int32 angleDiff(int32 to, int32 from) {
+	int32 d = (to - from) % 36000;
+	if (d > 18000)
+		d -= 36000;
+	if (d <= -18000)
+		d += 36000;
+	return d;
+}
+
+// The nearest of the 8 directions walking and running use.
+static Direction dir8FromCentidegrees(int32 cd) {
+	return static_cast<Direction>((((cd + 2250) / 4500) % 8) * 2);
+}
+
+int32 CruAvatarMoverProcess::facingCentidegrees() const {
+	const Actor *avatar = getControlledActor();
+	if (_avatarAngle >= 0)
+		return _avatarAngle;
+	return avatar ? Direction_ToCentidegrees(avatar->getDir()) : 0;
+}
+
+void CruAvatarMoverProcess::turnAngleToward(int32 target) {
+	// Stick aiming turns 9 degrees a tick (180 degrees in a third of a
+	// second), faster than the keyboard's 1.5 or 3.75.
+	static const int32 kTurnPerTick = 900;
+	if (_avatarAngle < 0)
+		_avatarAngle = facingCentidegrees();
+	const int32 d = angleDiff(target, _avatarAngle);
+	if (ABS(d) <= kTurnPerTick)
+		_avatarAngle = target;
+	else
+		_avatarAngle += d > 0 ? kTurnPerTick : -kTurnPerTick;
+	_avatarAngle = ((_avatarAngle % 36000) + 36000) % 36000;
+}
+
+void CruAvatarMoverProcess::padRoll(bool haveDir, int32 moveAngle) {
+	if (!getControlledActor())
+		return;
+	const int32 rel = haveDir ? angleDiff(moveAngle, facingCentidegrees()) : 0;
+	if (ABS(rel) <= 4500)
+		setMovementFlag(MOVE_SHORT_JUMP); // the forward dive roll
+	else if (ABS(rel) >= 13500)
+		setMovementFlag(MOVE_STEP_BACK);
+	else
+		setMovementFlag(rel < 0 ? MOVE_ROLL_LEFT : MOVE_ROLL_RIGHT);
+}
+
+bool CruAvatarMoverProcess::padFaceAim(Animation::Sequence idleanim) {
+	Actor *avatar = getControlledActor();
+	const Animation::Sequence lastanim = avatar->getLastAnim();
+	if (!avatar->isInCombat())
+		avatar->setInCombat(0);
+
+	// Running: stop first (this also draws the weapon).
+	if (_isAnimRunningJumping(lastanim) || _isAnimStartRunning(lastanim)) {
+		waitFor(avatar->doAnim(Animation::stopRunningAndDrawSmallWeapon, avatar->getDir()));
+		return true;
+	}
+
+	const Direction dir = Direction_FromCentidegrees(_avatarAngle);
+	const Animation::Sequence ready = Animation::checkWeapon(idleanim, lastanim);
+	if (ready != idleanim) {
+		waitFor(avatar->doAnim(ready, dir));
+		return true;
+	}
+	if (avatar->getDir() != dir) {
+		// As in handleCombatMode: don't wait, so turning stays smooth.
+		avatar->doAnim(idleanim, dir);
+		return true;
+	}
+	return false;
+}
+
+bool CruAvatarMoverProcess::runPad() {
+	Templar::PadIntent pad;
+	if (!Templar::padIntent(pad))
+		return false;
+
+	Actor *avatar = getControlledActor();
+	MainActor *mainactor = dynamic_cast<MainActor *>(avatar);
+	const bool rebelBase = (avatar->getMapNum() == REBEL_BASE_MAP);
+	// Fire and Aim hold the Silencer in place; he can still turn.
+	const bool hold = !rebelBase && (pad.fireHeld || pad.aimHeld);
+	const bool aiming = !rebelBase && (hold || pad.aim);
+	if (!aiming && !pad.move)
+		return false; // only the right stick, in the rebel base
+
+	// The aim keeps turning even while an animation plays (as run() does
+	// for the keyboard), so it stays smooth.
+	if (aiming) {
+		int32 target = facingCentidegrees();
+		if (pad.aim)
+			target = pad.aimAngle;
+		else if (hold && pad.move)
+			target = pad.moveAngle;
+		turnAngleToward(target);
+	} else {
+		_avatarAngle = -1;
+	}
+
+	// The same reasons not to move as AvatarMoverProcess::run().
+	if (avatar->isBusy()) {
+		_idleTime = 0;
+		return true;
+	}
+	if (avatar->getGravityPID() != 0 || avatar->getLastAnim() == Animation::hang)
+		return false;
+	if (!avatar->hasFlags(Item::FLG_FASTAREA))
+		return true;
+	if (Ultima8Engine::get_instance()->isAvatarInStasis())
+		return false;
+
+	clearMovementFlag(MOVE_PENDING_TURN_LEFT | MOVE_PENDING_TURN_RIGHT);
+	_idleTime = 0;
+
+	const bool kneeling = avatar->isKneeling();
+	const Animation::Sequence lastanim = avatar->getLastAnim();
+	Direction onedir = avatar->getDir();
+	if (aiming)
+		onedir = Direction_FromCentidegrees(_avatarAngle);
+	else if (pad.move)
+		onedir = Direction_FromCentidegrees(pad.moveAngle);
+	if (checkOneShotMove(onedir))
+		return true;
+
+	const Animation::Sequence idleanim = kneeling ? Animation::kneel : Animation::combatStand;
+
+	if (aiming && (hold || !pad.move)) {
+		// Stand (or kneel) and aim; fire when facing the aim.
+		if (padFaceAim(idleanim))
+			return true;
+		if (pad.fireHeld) {
+			tryAttack();
+			return true;
+		}
+		if (lastanim != idleanim)
+			waitFor(avatar->doAnim(idleanim, Direction_FromCentidegrees(_avatarAngle)));
+		return true;
+	}
+
+	if (aiming) {
+		// Moving while aiming: keep facing the aim and step relative to it.
+		if (padFaceAim(idleanim))
+			return true;
+		const Direction dir = Direction_FromCentidegrees(_avatarAngle);
+		const int32 rel = angleDiff(pad.moveAngle, _avatarAngle);
+		if (ABS(rel) <= 4500) {
+			Animation::Sequence anim = kneeling ? Animation::kneelingAdvance : Animation::advance;
+			if (!kneeling && pad.run && avatar->hasAnim(Animation::combatRunSmallWeapon)) {
+				anim = (lastanim == Animation::combatRunSmallWeapon || _isAnimStartRunning(lastanim))
+					? Animation::combatRunSmallWeapon : Animation::startRunSmallWeapon;
+			}
+			step(anim, dir);
+		} else if (ABS(rel) >= 13500) {
+			step(kneeling ? Animation::kneelingRetreat : Animation::retreat, dir);
+		} else {
+			avatar->doAnim(rel < 0 ? Animation::slideLeft : Animation::slideRight, dir);
+		}
+		return true;
+	}
+
+	// Left stick alone: walk or run the way it points.
+	if (kneeling) {
+		avatar->doAnim(Animation::kneelEndCru, avatar->getDir());
+		avatar->clearActorFlag(Actor::ACT_KNEELING);
+		return true;
+	}
+	if (avatar->isInCombat() && mainactor)
+		mainactor->toggleInCombat();
+
+	Animation::Sequence nextanim = Animation::walk;
+	if (pad.run) {
+		if (lastanim == Animation::run || lastanim == Animation::startRun ||
+			lastanim == Animation::startRunSmallWeapon || lastanim == Animation::combatRunSmallWeapon ||
+			lastanim == Animation::walk)
+			nextanim = Animation::run;
+		else
+			nextanim = Animation::startRun;
+	}
+	Direction dir = Direction_FromCentidegrees(pad.moveAngle);
+	if (avatar->animDirMode(nextanim) == dirmode_8dirs)
+		dir = dir8FromCentidegrees(pad.moveAngle);
+	step(nextanim, dir);
+	return true;
+}
+
+#endif // TEMPLAR
 
 void CruAvatarMoverProcess::saveData(Common::WriteStream *ws) {
 	AvatarMoverProcess::saveData(ws);
