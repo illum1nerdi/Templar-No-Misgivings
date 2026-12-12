@@ -23,6 +23,7 @@
 #include "game/templar-stats.h"
 #include "ui/menu-gump.h"
 #include "game/templar-search.h"
+#include "ui/minimap-hud.h"
 #include "ui/templar-ui.h"
 #include "platform/zoom.h"
 
@@ -751,6 +752,7 @@ public:
 		kFullscreen = 1, kResolution, kFiltering, kFrameSkip, kZoom,
 		kMusic = 10, kSfx, kSpeech, kMute,
 		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40,
+		kMinimap = 50, kMinimapSize, kMinimapOpacity,
 		kPrompts = 25, kPadButtons,
 		kInfo = 30
 	};
@@ -764,8 +766,8 @@ public:
 		const int x0 = (w - pw) / 2;
 		const int top = 16 + Painter::fontHeight(kFontTitle) + 18;
 		_titleX = x0;
-		// Room for the tabs and eight rows; the help panel sits under it.
-		const int panelH = 40 + 8 * 26 + 8;
+		// Room for the tabs and nine rows; the help panel sits under it.
+		const int panelH = 40 + 9 * 26 + 8;
 		const int helpH = 58;
 		_panel = Common::Rect(x0, top, x0 + pw, top + panelH);
 		_helpPanel = Common::Rect(x0, _panel.bottom + 8, x0 + pw, _panel.bottom + 8 + helpH);
@@ -840,6 +842,22 @@ public:
 			}
 			row(kFrameLimit, Widget::kToggle, "FRAME LIMITER", "Keep the game at its original speed. Turn off only for testing.").value = confBool("frameLimit", true);
 			row(kCheats, Widget::kToggle, "CHEATS", "Allow the cheat keys and debug console commands.").value = confBool("cheat", false);
+			{
+				const MinimapSettings mm = minimapSettings();
+				Widget &m = row(kMinimap, Widget::kChoice, "MINIMAP",
+					"The map of the rooms around you, drawn on the helmet display. Choose its corner, or turn it off. N or a controller button shows and hides it.");
+				static const char *const kCorners[] = { "OFF", "TOP LEFT", "TOP RIGHT", "BOTTOM LEFT", "BOTTOM RIGHT" };
+				for (int i = 0; i < 5; i++)
+					m.choices.push_back(kCorners[i]);
+				m.value = mm.on ? mm.corner + 1 : 0;
+				Widget &ms = row(kMinimapSize, Widget::kChoice, "MINIMAP SIZE", "How big the minimap is. Bigger shows more of the map around you.");
+				ms.choices.push_back("SMALL");
+				ms.choices.push_back("MEDIUM");
+				ms.choices.push_back("LARGE");
+				ms.value = mm.size;
+				Widget &mo = row(kMinimapOpacity, Widget::kSlider, "MINIMAP OPACITY", "How solid the minimap is. Lower lets more of the game show through.");
+				mo.max = 100; mo.step = 10; mo.value = mm.opacity;
+			}
 			break;
 		case 3: {
 			Widget &pr = row(kPrompts, Widget::kChoice, "BUTTON PROMPTS",
@@ -990,6 +1008,16 @@ public:
 		case kSearchHighlight:
 			ConfMan.set("search_highlight", w.value == 1 ? "outline" : "triangles");
 			engine->applyGameSettings();
+			break;
+		case kMinimap:
+			ConfMan.setBool("minimap", w.value != 0);
+			if (w.value > 0)
+				ConfMan.set("minimap_corner", minimapCornerKey(w.value - 1));
+			break;
+		case kMinimapSize: ConfMan.set("minimap_size", minimapSizeKey(w.value)); break;
+		case kMinimapOpacity:
+			w.value = MAX(w.value, 20); // never fully see-through
+			ConfMan.setInt("minimap_opacity", w.value);
 			break;
 		case kPrompts: {
 			static const char *const kPromptKeys[] = { "auto", "xbox", "playstation", "nintendo" };

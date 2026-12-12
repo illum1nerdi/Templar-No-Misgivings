@@ -1,0 +1,316 @@
+/* Templar: No Misgivings
+ *
+ * The Android activity: SDL's activity plus the game import, which asks for
+ * the player's copy with Android's file picker (Storage Access Framework).
+ * The native side is src/platform/android.cpp; it calls the static methods
+ * below from its own threads.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+package io.github.illum1nerdi.templar;
+
+import android.content.ContentResolver;
+import android.content.Intent;
+import android.database.Cursor;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.ParcelFileDescriptor;
+import android.provider.DocumentsContract;
+import android.system.Os;
+import android.system.OsConstants;
+import android.util.Log;
+
+import org.libsdl.app.SDLActivity;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.Locale;
+
+public class TemplarActivity extends SDLActivity {
+    private static final String TAG = "Templar";
+    private static final int PICK_FILE = 0x7E01;
+    private static final int PICK_FOLDER = 0x7E02;
+
+    /** The game folders the import keeps (src/prepare.cpp, kGameFolders). */
+    private static final String[] GAME_FOLDERS = { "static", "usecode", "sound", "flics", "data" };
+
+    private static TemplarActivity sActivity;
+    private static volatile boolean sPicking;
+    private static volatile String sPicked;
+    private static volatile long sCopyDone, sCopyTotal;
+    private static volatile String sLastError = "";
+    private static File sDocumentCopy;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        sActivity = this;
+        super.onCreate(savedInstanceState);
+        // Started from RecompLauncher: it passes RECOMPLAUNCHER=1 as an extra,
+        // which the game reads as an environment variable, as on PC.
+        Intent intent = getIntent();
+        if (intent != null) {
+            String rl = intent.getStringExtra("RECOMPLAUNCHER");
+            if (rl != null) {
+                try {
+                    nativeSetenv("RECOMPLAUNCHER", rl);
+                } catch (UnsatisfiedLinkError e) {
+                    Log.w(TAG, "Could not pass RECOMPLAUNCHER on: " + e);
+                }
+            }
+        }
+    }
+
+    @Override
+    protected String[] getLibraries() {
+        return new String[] { "SDL3", "main" };
+    }
+
+    /** Command line for tests: adb shell am start ... --es args "--mute --exit-after-frames=300". */
+    @Override
+    protected String[] getArguments() {
+        Intent intent = getIntent();
+        String args = intent != null ? intent.getStringExtra("args") : null;
+        if (args == null || args.trim().isEmpty())
+            return new String[0];
+        return args.trim().split("\\s+");
+    }
+
+    // -----------------------------------------------------------------------
+    // Picking the player's copy
+    // -----------------------------------------------------------------------
+
+    /** Opens the picker for a folder (true) or a disc image file (false). */
+    public static void startPick(final boolean folder) {
+        sPicked = null;
+        sPicking = true;
+        final TemplarActivity a = sActivity;
+        if (a == null) {
+            sPicked = "";
+            return;
+        }
+        a.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    Intent i;
+                    if (folder) {
+                        i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+                    } else {
+                        i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                        i.addCategory(Intent.CATEGORY_OPENABLE);
+                        i.setType("*/*");
+                    }
+                    a.startActivityForResult(i, folder ? PICK_FOLDER : PICK_FILE);
+                } catch (Exception e) {
+                    Log.e(TAG, "No file picker: " + e);
+                    sPicked = "";
+                }
+            }
+        });
+    }
+
+    /** Null while the picker is open, "" if the player backed out, else the picked URI. */
+    public static String pollPick() {
+        return sPicked;
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == PICK_FILE || requestCode == PICK_FOLDER) {
+            Uri uri = (resultCode == RESULT_OK && data != null) ? data.getData() : null;
+            sPicking = false;
+            sPicked = uri != null ? uri.toString() : "";
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    public static String lastError() {
+        return sLastError;
+    }
+
+    // -----------------------------------------------------------------------
+    // A disc image file: handed to the native import as an open file
+    // -----------------------------------------------------------------------
+
+    /**
+     * Opens the picked document and returns a file descriptor the native side
+     * owns, or -1. Documents that can't seek (some cloud providers stream
+     * them) are copied into the app's cache first.
+     */
+    public static int openDocument(String uriString) {
+        sLastError = "";
+        closeDocument();
+        TemplarActivity a = sActivity;
+        if (a == null)
+            return -1;
+        ContentResolver cr = a.getContentResolver();
+        Uri uri = Uri.parse(uriString);
+        try {
+            ParcelFileDescriptor pfd = cr.openFileDescriptor(uri, "r");
+            if (pfd == null) {
+                sLastError = "The file can't be opened.";
+                return -1;
+            }
+            boolean seekable;
+            try {
+                Os.lseek(pfd.getFileDescriptor(), 0, OsConstants.SEEK_SET);
+                seekable = true;
+            } catch (Exception e) {
+                seekable = false;
+            }
+            if (seekable)
+                return pfd.detachFd();
+            pfd.close();
+
+            // Copy it, then hand over the copy.
+            File copy = new File(a.getCacheDir(), "import-image.bin");
+            sDocumentCopy = copy;
+            try (InputStream in = cr.openInputStream(uri); OutputStream out = new FileOutputStream(copy)) {
+                if (in == null)
+                    throw new Exception("no stream");
+                byte[] buf = new byte[1 << 20];
+                int n;
+                while ((n = in.read(buf)) > 0)
+                    out.write(buf, 0, n);
+            }
+            return ParcelFileDescriptor.open(copy, ParcelFileDescriptor.MODE_READ_ONLY).detachFd();
+        } catch (Exception e) {
+            Log.e(TAG, "openDocument: " + e);
+            sLastError = "The file can't be read (" + e.getMessage() + ").";
+            closeDocument();
+            return -1;
+        }
+    }
+
+    public static void closeDocument() {
+        if (sDocumentCopy != null) {
+            sDocumentCopy.delete();
+            sDocumentCopy = null;
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // A folder: the game's folders are copied into the app, then imported
+    // -----------------------------------------------------------------------
+
+    private static final class Entry {
+        final String docId, rel;
+        final long size;
+        Entry(String docId, String rel, long size) {
+            this.docId = docId;
+            this.rel = rel;
+            this.size = size;
+        }
+    }
+
+    private static boolean isGameFolder(String name) {
+        String n = name.toLowerCase(Locale.ROOT);
+        for (String g : GAME_FOLDERS)
+            if (g.equals(n))
+                return true;
+        return false;
+    }
+
+    /** Lists the files under the folder's game folders (static/, usecode/, ...), up to 4 levels down. */
+    private static void list(ContentResolver cr, Uri tree, String docId, String rel, boolean inGame,
+                             int depth, ArrayList<Entry> out) {
+        if (depth > 5)
+            return;
+        Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, docId);
+        String[] cols = {
+            DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+            DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+            DocumentsContract.Document.COLUMN_MIME_TYPE,
+            DocumentsContract.Document.COLUMN_SIZE,
+        };
+        try (Cursor c = cr.query(children, cols, null, null, null)) {
+            if (c == null)
+                return;
+            while (c.moveToNext()) {
+                String id = c.getString(0);
+                String name = c.getString(1);
+                String mime = c.getString(2);
+                long size = c.isNull(3) ? 0 : c.getLong(3);
+                if (name == null || name.contains("/") || name.equals("..") || name.equals("."))
+                    continue;
+                String childRel = rel.isEmpty() ? name : rel + "/" + name;
+                if (DocumentsContract.Document.MIME_TYPE_DIR.equals(mime)) {
+                    list(cr, tree, id, childRel, inGame || isGameFolder(name), depth + 1, out);
+                } else if (inGame) {
+                    out.add(new Entry(id, childRel, size));
+                }
+            }
+        }
+    }
+
+    /** Fraction of the folder copy done, for the progress bar. */
+    public static double copyProgress() {
+        long total = sCopyTotal;
+        return total > 0 ? Math.min(1.0, (double) sCopyDone / total) : 0.0;
+    }
+
+    /** Copies the game folders of the picked folder into dest. Returns "" or what went wrong. */
+    public static String copyTree(String treeUri, String dest) {
+        TemplarActivity a = sActivity;
+        if (a == null)
+            return "The app isn't ready.";
+        sCopyDone = 0;
+        sCopyTotal = 0;
+        ContentResolver cr = a.getContentResolver();
+        try {
+            Uri tree = Uri.parse(treeUri);
+            String rootId = DocumentsContract.getTreeDocumentId(tree);
+            ArrayList<Entry> files = new ArrayList<>();
+            list(cr, tree, rootId, "", false, 0, files);
+            if (files.isEmpty())
+                return "There are no game files in that folder (no STATIC, USECODE, SOUND or FLICS folders). "
+                     + "Choose the folder the game is installed in.";
+            long total = 0;
+            for (Entry e : files)
+                total += e.size;
+            sCopyTotal = total;
+
+            File root = new File(dest);
+            byte[] buf = new byte[1 << 20];
+            for (Entry e : files) {
+                File out = new File(root, e.rel);
+                // Names come from the provider: keep every file inside dest.
+                if (!out.getCanonicalPath().startsWith(root.getCanonicalPath() + File.separator))
+                    continue;
+                File parent = out.getParentFile();
+                if (parent != null && !parent.isDirectory() && !parent.mkdirs())
+                    return "Could not create " + parent + ".";
+                Uri doc = DocumentsContract.buildDocumentUriUsingTree(tree, e.docId);
+                try (InputStream in = cr.openInputStream(doc); OutputStream o = new FileOutputStream(out)) {
+                    if (in == null)
+                        return "Could not read " + e.rel + ".";
+                    int n;
+                    while ((n = in.read(buf)) > 0) {
+                        o.write(buf, 0, n);
+                        sCopyDone += n;
+                    }
+                }
+            }
+            return "";
+        } catch (Exception e) {
+            Log.e(TAG, "copyTree: " + e);
+            return "Copying from the folder failed (" + e.getMessage() + "). Check that there is enough free space.";
+        }
+    }
+}

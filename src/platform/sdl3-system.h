@@ -219,6 +219,7 @@ private:
 	uint32 _frameCount;
 	Common::Queue<Common::Event> _pendingEvents;
 	InputScript *_script;
+	class TouchControls *_touch;
 	Common::String _caption;
 };
 
