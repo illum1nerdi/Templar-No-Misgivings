@@ -22,6 +22,7 @@
 #include "game/pad-controls.h"
 #include "game/templar-stats.h"
 #include "ui/menu-gump.h"
+#include "game/templar-search.h"
 #include "ui/minimap-hud.h"
 #include "ui/templar-ui.h"
 #include "platform/zoom.h"
@@ -750,7 +751,7 @@ public:
 		kTabBase = 900,
 		kFullscreen = 1, kResolution, kFiltering, kFrameSkip, kZoom,
 		kMusic = 10, kSfx, kSpeech, kMute,
-		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight,
+		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40,
 		kMinimap = 50, kMinimapSize, kMinimapOpacity,
 		kPrompts = 25, kPadButtons,
 		kInfo = 30
@@ -765,8 +766,8 @@ public:
 		const int x0 = (w - pw) / 2;
 		const int top = 16 + Painter::fontHeight(kFontTitle) + 18;
 		_titleX = x0;
-		// Room for the tabs and eight rows; the help panel sits under it.
-		const int panelH = 40 + 8 * 26 + 8;
+		// Room for the tabs and nine rows; the help panel sits under it.
+		const int panelH = 40 + 9 * 26 + 8;
 		const int helpH = 58;
 		_panel = Common::Rect(x0, top, x0 + pw, top + panelH);
 		_helpPanel = Common::Rect(x0, _panel.bottom + 8, x0 + pw, _panel.bottom + 8 + helpH);
@@ -831,6 +832,13 @@ public:
 				Common::String cur = ConfMan.hasKey("search_highlight") ? ConfMan.get("search_highlight") : Common::String("triangles");
 				cur.toLowercase();
 				hl.value = cur == "outline" ? 1 : 0;
+			}
+			{
+				Widget &oc = row(kOutlineColor, Widget::kChoice, "OUTLINE COLOUR",
+					"The colour of the outline highlight. Pick one that is easy for you to see.");
+				for (int i = 0; i < kOutlineColorCount; i++)
+					oc.choices.push_back(kOutlineColors[i].label);
+				oc.value = searchSettings().outlineColor;
 			}
 			row(kFrameLimit, Widget::kToggle, "FRAME LIMITER", "Keep the game at its original speed. Turn off only for testing.").value = confBool("frameLimit", true);
 			row(kCheats, Widget::kToggle, "CHEATS", "Allow the cheat keys and debug console commands.").value = confBool("cheat", false);
@@ -993,6 +1001,10 @@ public:
 		case kFrameLimit: ConfMan.setBool("frameLimit", w.value != 0); engine->applyGameSettings(); break;
 		case kCheats: ConfMan.setBool("cheat", w.value != 0); engine->applyGameSettings(); break;
 		case kAutoSearch: ConfMan.setBool("search_auto_target", w.value != 0); engine->applyGameSettings(); break;
+		case kOutlineColor:
+			ConfMan.set("search_outline_color", kOutlineColors[CLIP(w.value, 0, kOutlineColorCount - 1)].key);
+			engine->applyGameSettings();
+			break;
 		case kSearchHighlight:
 			ConfMan.set("search_highlight", w.value == 1 ? "outline" : "triangles");
 			engine->applyGameSettings();
