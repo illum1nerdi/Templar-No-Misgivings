@@ -1,0 +1,11 @@
+{
+  "01-panel.png": "d5bd84f88f5376155be8f3a6c95aeb30",
+  "02-ammo.png": "1e8b29240c44bd43598ed4433e9977a1",
+  "03-stopped.png": "c97d14c5ba4fdbadd30a660e18ab4cbf",
+  "events": [
+    "tick 116: search auto 9263 shape 0x102 (nearest)",
+    "tick 169: search auto 3495 shape 0x81 (previous out of reach)",
+    "tick 205: search nearer 3512 shape 0x332, waiting",
+    "tick 235: search auto 3511 shape 0x33e (nearer)"
+  ]
+}

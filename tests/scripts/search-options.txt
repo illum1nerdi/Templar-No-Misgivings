@@ -1,0 +1,29 @@
+# Options > Gameplay: the search settings. Switch the highlight to OUTLINE
+# with the controller and go back to the game, where the selected item now
+# has an outline instead of the triangles.
+#! --set cheat=true
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1200  key press return              # Loose Cannon
++600   key press escape              # skip the briefing
++600   console MainActor::teleport 47708 30020 0
++60    screenshot 01-triangles.png
++5     pad press start               # game menu
++30    pad press down
++5     pad press down
++5     pad press down
++5     pad press down
++5     pad press a                   # options
++30    pad press rb
++5     pad press rb                  # gameplay page
++30    pad press down                # auto search target
++5     pad press down                # search highlight
++20    screenshot 02-gameplay.png
++5     pad press right               # outline
++20    screenshot 03-outline-chosen.png
++5     pad press b                   # back to the game menu
++10    pad press b                   # back to the game
++60    screenshot 04-outline.png
++1     quit

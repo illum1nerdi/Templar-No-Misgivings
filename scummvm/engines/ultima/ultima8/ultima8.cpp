@@ -24,6 +24,7 @@
 #include "platform/zoom.h"
 #include "ui/templar-ui.h"
 #include "game/templar-stats.h"
+#include "game/templar-search.h"
 #endif
 
 #include "common/file.h"
@@ -1503,6 +1504,9 @@ void Ultima8Engine::applyGameSettings() {
 	_frameLimit = ConfMan.getBool("frameLimit");
 	_interpolate = ConfMan.getBool("interpolate");
 	_cheatsEnabled = ConfMan.getBool("cheat");
+#ifdef TEMPLAR
+	Templar::searchSettingsReload();
+#endif
 }
 
 void Ultima8Engine::openConfigDialog() {

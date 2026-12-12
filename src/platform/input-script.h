@@ -17,6 +17,8 @@
  *   pad axis <axis> <value>      lx ly rx ry lt rt; value from -1.0 to 1.0
  *   screenshot <file.png>
  *   log <text>
+ *   console <command>            an engine debugger command, e.g.
+ *                                MainActor::teleport <x> <y> <z> (needs --set cheat=true)
  *   quit
  * Example:
  *   f60   key press escape
@@ -74,7 +76,7 @@ public:
 	void record(uint32 frame, const Common::Event &event);
 
 private:
-	enum Kind { kEvent, kScreenshot, kLog, kQuit };
+	enum Kind { kEvent, kScreenshot, kLog, kConsole, kQuit };
 	struct Command {
 		bool byTime;
 		uint32 when;

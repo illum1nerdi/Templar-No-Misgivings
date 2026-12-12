@@ -260,7 +260,13 @@ private:
 	 */
 	void splitCommand(Common::String &input, int &argc, const char **argv);
 
+#ifdef TEMPLAR
+public: // Templar: input scripts run debugger commands (src/platform/input-script.cpp)
+#endif
 	bool parseCommand(const char *input);
+#ifdef TEMPLAR
+private:
+#endif
 	bool tabComplete(const char *input, Common::String &completion) const;
 
 protected:

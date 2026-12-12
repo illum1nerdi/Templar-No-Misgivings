@@ -1,0 +1,25 @@
+# Search auto-target, stickiness: the Silencer stands between the weapon and the
+# ammo and moves back and forth, so first one and then the other is the
+# nearer item, faster than the stickiness time (half a second). The marker
+# stays on the weapon. When the Silencer stays by the ammo, it moves after half a second.
+# search-sticky-off.txt does the same with no stickiness.
+#! --set cheat=true
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1200  key press return              # Loose Cannon
++600   key press escape              # skip the briefing
+# A: the weapon is nearer (186 vs 199). B: the ammo is nearer (171 vs 188).
++600   console MainActor::teleport 47708 30020 0
++60    screenshot 01-weapon.png
++30    console MainActor::teleport 47788 30020 0
++30    console MainActor::teleport 47708 30020 0
++30    console MainActor::teleport 47788 30020 0
++20    screenshot 02-at-ammo-still-weapon.png
++10    console MainActor::teleport 47708 30020 0
++30    console MainActor::teleport 47788 30020 0
++30    console MainActor::teleport 47708 30020 0
++30    console MainActor::teleport 47788 30020 0
++200   screenshot 03-ammo.png      # stayed by the ammo: the marker moved
++1     quit

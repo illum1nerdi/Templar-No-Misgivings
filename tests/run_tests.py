@@ -16,6 +16,10 @@ Game data: --game-dir, or $TEMPLAR_GAME_DIR, or a folder imported with
 Screenshots of the last run are kept in build/test-output/<script>/.
 A script can add command line options for its run with lines starting "#!",
 e.g. "#! --resolution=1920x1080 --zoom=2".
+
+Besides screenshots, the game prints "Event:" lines for changes the tests
+follow (for now, the search target: see src/game/templar-search.h). They are
+kept in order under "events" in the expected file and must match too.
 """
 
 import argparse
@@ -106,28 +110,43 @@ def run_script(exe, game_args, script, update, timeout):
              for a in shlex.split(line[2:])]
     with tempfile.TemporaryDirectory() as data:
         cmd = [str(exe), f"--data={data}", *game_args, "--headless", "--virtual-time",
-               f"--play-input={script}", f"--screenshot-dir={out}", *extra]
+               f"--play-input={script}", f"--screenshot-dir={out}", "--log-events", *extra]
         r = run(cmd, timeout)
     (out / "log.txt").write_text(r.stdout + r.stderr)
     shots = {p.name: md5(p) for p in sorted(out.glob("*.png"))}
+    events = [line[len("Event: "):] for line in r.stdout.splitlines() if line.startswith("Event: ")]
+    (out / "events.txt").write_text("".join(e + "\n" for e in events))
     exp_file = EXPECTED / f"{name}.json"
     if r.returncode != 0:
         print(f"FAIL {name}: exit code {r.returncode} (log in {out / 'log.txt'})")
         return False
     if update:
         EXPECTED.mkdir(exist_ok=True)
-        exp_file.write_text(json.dumps(shots, indent=2) + "\n")
-        print(f"updated {name}: {len(shots)} screenshots")
+        result = dict(shots)
+        if events:
+            result["events"] = events
+        exp_file.write_text(json.dumps(result, indent=2) + "\n")
+        print(f"updated {name}: {len(shots)} screenshots, {len(events)} events")
         return True
     if not exp_file.exists():
         print(f"NEW  {name}: no expected hashes yet (run with --update); {len(shots)} screenshots in {out}")
         return True
     expected = json.loads(exp_file.read_text())
+    want_events = expected.pop("events", [])
     bad = [k for k in expected if shots.get(k) != expected[k]]
     if bad:
         print(f"FAIL {name}: screenshots differ: {', '.join(bad)} (see {out})")
         return False
-    print(f"ok   {name}: {len(expected)} screenshots match")
+    if events != want_events:
+        print(f"FAIL {name}: events differ (see {out / 'events.txt'})")
+        for i in range(max(len(events), len(want_events))):
+            got = events[i] if i < len(events) else "(none)"
+            want = want_events[i] if i < len(want_events) else "(none)"
+            if got != want:
+                print(f"     first difference at event {i + 1}:\n       want: {want}\n       got:  {got}")
+                break
+        return False
+    print(f"ok   {name}: {len(expected)} screenshots" + (f" and {len(events)} events" if events else "") + " match")
     return True
 
 

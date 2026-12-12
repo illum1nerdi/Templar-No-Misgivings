@@ -613,8 +613,8 @@ public:
 		kTabBase = 900,
 		kFullscreen = 1, kResolution, kFiltering, kFrameSkip, kZoom,
 		kMusic = 10, kSfx, kSpeech, kMute,
-		kCamera = 20, kFrameLimit, kCheats,
-		kPrompts = 25,
+		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight,
+		kPrompts = 26,
 		kInfo = 30
 	};
 
@@ -627,8 +627,8 @@ public:
 		const int x0 = (w - pw) / 2;
 		const int top = 16 + Painter::fontHeight(kFontTitle) + 18;
 		_titleX = x0;
-		// Room for the tabs and seven rows; the help panel sits under it.
-		const int panelH = 40 + 7 * 26 + 8;
+		// Room for the tabs and nine rows; the help panel sits under it.
+		const int panelH = 40 + 9 * 26 + 8;
 		const int helpH = 58;
 		_panel = Common::Rect(x0, top, x0 + pw, top + panelH);
 		_helpPanel = Common::Rect(x0, _panel.bottom + 8, x0 + pw, _panel.bottom + 8 + helpH);
@@ -682,6 +682,18 @@ public:
 		case 2:
 			row(kCamera, Widget::kToggle, "CAMERA FOLLOWS SILENCER", "Keep the camera on the Silencer instead of snapping between areas.").value =
 				confBool("camera_on_player", true);
+			row(kAutoSearch, Widget::kToggle, "AUTO SEARCH TARGET",
+				"Always mark the nearest item you can search or use. The search button steps through the rest in reach.").value =
+				confBool("search_auto_target", true);
+			{
+				Widget &hl = row(kSearchHighlight, Widget::kChoice, "SEARCH HIGHLIGHT",
+					"How the searched item is marked: the game's triangles, or an outline traced around the item.");
+				hl.choices.push_back("TRIANGLES");
+				hl.choices.push_back("OUTLINE");
+				Common::String cur = ConfMan.hasKey("search_highlight") ? ConfMan.get("search_highlight") : Common::String("triangles");
+				cur.toLowercase();
+				hl.value = cur == "outline" ? 1 : 0;
+			}
 			row(kFrameLimit, Widget::kToggle, "FRAME LIMITER", "Keep the game at its original speed. Turn off only for testing.").value = confBool("frameLimit", true);
 			row(kCheats, Widget::kToggle, "CHEATS", "Allow the cheat keys and debug console commands.").value = confBool("cheat", false);
 			break;
@@ -699,11 +711,11 @@ public:
 					pr.value = i;
 			}
 			// Button names as printed on the controller in use.
-			static const char *const kNames[3][5] = {
-				// south, east, west, shoulders, start
-				{ "A", "B", "X", "LB RB", "START" },
-				{ "CROSS", "CIRCLE", "SQUARE", "L1 R1", "OPTIONS" },
-				{ "B", "A", "Y", "L R", "+" },
+			static const char *const kNames[3][7] = {
+				// south, east, west, shoulders, start, north, left shoulder
+				{ "A", "B", "X", "LB RB", "START", "Y", "LB" },
+				{ "CROSS", "CIRCLE", "SQUARE", "L1 R1", "OPTIONS", "TRIANGLE", "L1" },
+				{ "B", "A", "Y", "L R", "+", "X", "L" },
 			};
 			const char *const *n = kNames[padStyle()];
 			const Common::String rows[][2] = {
@@ -713,6 +725,8 @@ public:
 				{ "CHANGE PAGE", Common::String::format("%s / Q E", n[3]) },
 				{ "DELETE SAVE", Common::String::format("%s / DEL", n[2]) },
 				{ "GAME MENU", Common::String::format("%s / ESC", n[4]) },
+				{ "SEARCH / NEXT ITEM", Common::String::format("%s / S", n[5]) },
+				{ "USE SEARCHED ITEM", Common::String::format("%s / ENTER", n[6]) },
 			};
 			for (uint i = 0; i < ARRAYSIZE(rows); i++) {
 				Widget &c = row(kInfo + i, Widget::kStatic, rows[i][0].c_str(), "");
@@ -819,6 +833,11 @@ public:
 		case kCamera: ConfMan.setBool("camera_on_player", w.value != 0); engine->applyGameSettings(); break;
 		case kFrameLimit: ConfMan.setBool("frameLimit", w.value != 0); engine->applyGameSettings(); break;
 		case kCheats: ConfMan.setBool("cheat", w.value != 0); engine->applyGameSettings(); break;
+		case kAutoSearch: ConfMan.setBool("search_auto_target", w.value != 0); engine->applyGameSettings(); break;
+		case kSearchHighlight:
+			ConfMan.set("search_highlight", w.value == 1 ? "outline" : "triangles");
+			engine->applyGameSettings();
+			break;
 		case kPrompts: {
 			static const char *const kPromptKeys[] = { "auto", "xbox", "playstation", "nintendo" };
 			ConfMan.set("button_prompts", kPromptKeys[CLIP(w.value, 0, 3)]);

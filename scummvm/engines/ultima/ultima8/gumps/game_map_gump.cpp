@@ -37,6 +37,11 @@
 #include "ultima/ultima8/world/actors/pathfinder_process.h"
 #include "ultima/ultima8/world/missile_tracker.h"
 #include "ultima/ultima8/world/split_item_process.h"
+#ifdef TEMPLAR
+#include "ultima/ultima8/world/item_selection_process.h"
+#include "ultima/ultima8/gfx/texture.h"
+#include "game/templar-search.h"
+#endif
 
 namespace Ultima {
 namespace Ultima8 {
@@ -164,6 +169,21 @@ void GameMapGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled)
 		gridlines = map->getChunkSize();
 	}
 
+#ifdef TEMPLAR
+	// Templar: the outline style of the search highlight. It pulses gently
+	// between sky blue and white (the triangles' colours), with a dark edge
+	// so it reads on any floor.
+	{
+		uint16 outlined = 0;
+		const ItemSelectionProcess *sel = ItemSelectionProcess::get_instance();
+		if (sel && Templar::searchSettings().highlight == Templar::kHighlightOutline)
+			outlined = sel->getSelectedItem();
+		const uint32 phase = gametick % 30; // one pulse a second
+		const uint32 t = phase < 15 ? phase : 30 - phase; // 0..15..0
+		const uint32 r = 120 + t * 8, g = 190 + t * 4, b = 255;
+		_displayList->SetOutlineItem(outlined, TEX32_PACK_RGBA(r, g, b, 255), TEX32_PACK_RGBA(0, 0, 0, 160));
+	}
+#endif
 	_displayList->PaintDisplayList(surf, _highlightItems, _showFootpads, gridlines);
 }
 
