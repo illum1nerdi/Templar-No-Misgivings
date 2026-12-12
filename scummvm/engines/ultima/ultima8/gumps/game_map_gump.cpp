@@ -171,8 +171,8 @@ void GameMapGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled)
 
 #ifdef TEMPLAR
 	// Templar: the outline style of the search highlight. It pulses gently
-	// between sky blue and white (the triangles' colours), with a dark edge
-	// so it reads on any floor.
+	// between the two reds of the Silencer's armour (the game palette's
+	// 186,4,4 and 238,56,48), with a dark edge so it reads on any floor.
 	{
 		uint16 outlined = 0;
 		const ItemSelectionProcess *sel = ItemSelectionProcess::get_instance();
@@ -180,7 +180,7 @@ void GameMapGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled)
 			outlined = sel->getSelectedItem();
 		const uint32 phase = gametick % 30; // one pulse a second
 		const uint32 t = phase < 15 ? phase : 30 - phase; // 0..15..0
-		const uint32 r = 120 + t * 8, g = 190 + t * 4, b = 255;
+		const uint32 r = 186 + t * 52 / 15, g = 4 + t * 52 / 15, b = 4 + t * 44 / 15;
 		_displayList->SetOutlineItem(outlined, TEX32_PACK_RGBA(r, g, b, 255), TEX32_PACK_RGBA(0, 0, 0, 160));
 	}
 #endif
