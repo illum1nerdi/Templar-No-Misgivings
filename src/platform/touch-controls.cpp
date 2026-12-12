@@ -335,7 +335,7 @@ static void fillCircle(SDL_Renderer *r, float cx, float cy, float rad, SDL_FColo
 	v[0].color = col;
 	v[0].tex_coord = SDL_FPoint{ 0, 0 };
 	for (int i = 0; i < n; i++) {
-		const float a = (float)i * 2.0f * (float)M_PI / n;
+		const float a = (float)i * 2.0f * SDL_PI_F / n;
 		v[i + 1].position = SDL_FPoint{ cx + cosf(a) * rad, cy + sinf(a) * rad };
 		v[i + 1].color = col;
 		v[i + 1].tex_coord = SDL_FPoint{ 0, 0 };
@@ -351,7 +351,7 @@ static void ring(SDL_Renderer *r, float cx, float cy, float rad, float width, SD
 	SDL_Vertex v[n * 2];
 	int idx[n * 6];
 	for (int i = 0; i < n; i++) {
-		const float a = (float)i * 2.0f * (float)M_PI / n;
+		const float a = (float)i * 2.0f * SDL_PI_F / n;
 		v[i * 2].position = SDL_FPoint{ cx + cosf(a) * rad, cy + sinf(a) * rad };
 		v[i * 2 + 1].position = SDL_FPoint{ cx + cosf(a) * (rad - width), cy + sinf(a) * (rad - width) };
 		for (int k = 0; k < 2; k++) {
