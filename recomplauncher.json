@@ -1,0 +1,130 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Templar: No Misgivings",
+  "repo": "illum1nerdi/Templar-No-Misgivings",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your copy of Crusader: No Remorse for DOS: the GOG release's folder, its GAME.GOG disc image, or your CD (.iso, or .cue with its .bin).",
+      "help": "The GOG folder is where GOG Galaxy or the GOG installer put the game. The English GOG release (v1.21) is the one that's fully supported.",
+      "formats": [
+        { "type": "folder" },
+        { "type": "file", "extensions": ["gog", "iso", "cue", "bin"] }
+      ]
+    }
+  ],
+  "start": {
+    "program": ["templar.exe", "Templar.app", "Templar-No-Misgivings-x86_64.AppImage", "templar"],
+    "args": ["--data={data}"]
+  },
+  "prepare": {
+    "program": ["templar.exe", "Templar.app", "Templar-No-Misgivings-x86_64.AppImage", "templar"],
+    "args": ["--prepare", "--game={input:game}", "--data={data}"],
+    "label": "Game data from your copy",
+    "done": ["{data}/game/templar-import.done"],
+    "keeps_copy": true
+  },
+  "config": [
+    {
+      "id": "main",
+      "format": "ini",
+      "file": [{ "path": "{data}/templar.ini" }],
+      "new": {
+        "settings/fullscreen": "false",
+        "settings/high_resolution": "false",
+        "settings/frame_limiting": "true",
+        "settings/frame_skipping": "false",
+        "settings/camera_with_silencer": "false",
+        "settings/cheats": "false"
+      }
+    }
+  ],
+  "settings": [
+    {
+      "id": "fullscreen",
+      "label": "Window Mode",
+      "group": "Display",
+      "choices": [
+        { "label": "Windowed", "set": { "settings/fullscreen": "false" } },
+        { "label": "Full Screen", "set": { "settings/fullscreen": "true" } }
+      ],
+      "defaults": { "settings/fullscreen": "false" }
+    },
+    {
+      "id": "high_resolution",
+      "label": "High Resolution",
+      "help": "Draws the game at twice the original 640x480. Off is the DOS game's own look.",
+      "group": "Display",
+      "choices": [
+        { "label": "Off", "set": { "settings/high_resolution": "false" } },
+        { "label": "On", "set": { "settings/high_resolution": "true" } }
+      ],
+      "defaults": { "settings/high_resolution": "false" }
+    },
+    {
+      "id": "frame_limiting",
+      "label": "Frame Limiting",
+      "help": "Keeps the game at its original speed. Turning it off can make it run too fast.",
+      "group": "Display",
+      "choices": [
+        { "label": "On", "set": { "settings/frame_limiting": "true" } },
+        { "label": "Off", "set": { "settings/frame_limiting": "false" } }
+      ],
+      "defaults": { "settings/frame_limiting": "true" }
+    },
+    {
+      "id": "frame_skipping",
+      "label": "Frame Skipping",
+      "help": "Skips drawing frames on a slow PC so the game keeps its speed.",
+      "group": "Display",
+      "advanced": true,
+      "choices": [
+        { "label": "Off", "set": { "settings/frame_skipping": "false" } },
+        { "label": "On", "set": { "settings/frame_skipping": "true" } }
+      ],
+      "defaults": { "settings/frame_skipping": "false" }
+    },
+    {
+      "id": "camera_with_silencer",
+      "label": "Silenced Weapons Alert Cameras",
+      "help": "On: security cameras notice you even with a silenced weapon, as in the DOS game.",
+      "group": "Gameplay",
+      "choices": [
+        { "label": "Off", "set": { "settings/camera_with_silencer": "false" } },
+        { "label": "On", "set": { "settings/camera_with_silencer": "true" } }
+      ],
+      "defaults": { "settings/camera_with_silencer": "false" }
+    },
+    {
+      "id": "cheats",
+      "label": "Cheats",
+      "help": "Turns on the debug cheat keys.",
+      "group": "Gameplay",
+      "advanced": true,
+      "choices": [
+        { "label": "Off", "set": { "settings/cheats": "false" } },
+        { "label": "On", "set": { "settings/cheats": "true" } }
+      ],
+      "defaults": { "settings/cheats": "false" }
+    }
+  ],
+  "saves": ["{data}/saves"],
+  "folders": {
+    "game": [{ "path": "{data}/game" }],
+    "saves": [{ "path": "{data}/saves" }],
+    "logs": [{ "path": "{data}/logs" }]
+  },
+  "actions": [
+    { "id": "saves", "label": "Open Saves Folder", "open": "saves" },
+    { "id": "logs", "label": "Open Logs Folder", "open": "logs" }
+  ],
+  "exit_codes": {
+    "0": "ok",
+    "3": "The game data is missing or damaged. Press Set Up Again on the game's page and pick your copy."
+  },
+  "system": {
+    "windows": { "version": "10" },
+    "linux": { "glibc": "2.35" }
+  }
+}

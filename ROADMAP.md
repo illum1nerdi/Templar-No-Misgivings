@@ -18,6 +18,7 @@ that landed them.
 | Item | Where |
 | --- | --- |
 | Repository, GPL-3.0 licence, gitignored `game-data/` | initial commits |
+| RecompLauncher manifest, release packaging script and checks | this PR |
 
 ## Phase 1: standalone port, parity with ScummVM
 
@@ -144,9 +145,11 @@ and with all of them off the game behaves as in Phase 2.
    - Phone screens are widescreen, so this depends on Phase 3 widescreen and HUD anchoring.
    - Lifecycle: pause on going to the background, autosave, and handle display cutouts.
 2. **RecompLauncher**: list the game in RecompLauncher, so players can install and update it
-   from there. This needs GitHub Releases with one build per platform under stable asset
-   names, plus the launcher's catalogue entry for the repository. Integration is being built
-   in its own thread.
+   from there. `recomplauncher.json`, the packaging script and their CI checks are in the repo
+   ([docs/RECOMPLAUNCHER.md](docs/RECOMPLAUNCHER.md) has the program's contract and the steps).
+   Still to do: the program meeting that contract, releases made with
+   `scripts/package_release.py`, and submitting the repo on recomplauncher.com (a form, not a
+   pull request to their repo).
 3. **Releases**: tagged builds for Windows, Linux (AppImage), macOS (universal) and Android on
    GitHub Releases, made by CI, with release notes.
 
