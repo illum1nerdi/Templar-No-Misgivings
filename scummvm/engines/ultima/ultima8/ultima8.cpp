@@ -25,6 +25,7 @@
 #include "ui/templar-ui.h"
 #include "game/templar-stats.h"
 #include "game/templar-search.h"
+#include "game/loadout.h"
 #endif
 
 #include "common/file.h"
@@ -950,6 +951,12 @@ void Ultima8Engine::handleActionDown(KeybindingAction action) {
 #endif
 		saveGameDialog();
 		break;
+#ifdef TEMPLAR
+	case ACTION_LOADOUT:
+		if (!GAME_IS_U8 && !isAvatarInStasis())
+			Templar::openLoadout();
+		break;
+#endif
 	case ACTION_LOAD:
 #ifdef TEMPLAR
 		if (!GAME_IS_U8) {
@@ -1327,6 +1334,10 @@ Common::Error Ultima8Engine::saveGameStream(Common::WriteStream *stream, bool is
 	Templar::statsSave(&buf);
 	sgw->writeFile(Templar::kStatsSaveMember, &buf);
 	buf.seek(0);
+
+	Templar::lockerSave(&buf);
+	sgw->writeFile(Templar::kLockerSaveMember, &buf);
+	buf.seek(0);
 #endif
 
 	sgw->finish();
@@ -1348,6 +1359,7 @@ void Ultima8Engine::resetEngine() {
 
 #ifdef TEMPLAR
 	Templar::statsReset();
+	Templar::lockerReset();
 #endif
 
 	// kill music
@@ -1624,6 +1636,10 @@ Common::Error Ultima8Engine::loadGameStream(Common::SeekableReadStream *stream) 
 #ifdef TEMPLAR
 	ds = sg->getDataSource(Templar::kStatsSaveMember);
 	Templar::statsLoad(ds);
+	delete ds;
+
+	ds = sg->getDataSource(Templar::kLockerSaveMember);
+	Templar::lockerLoad(ds);
 	delete ds;
 #endif
 

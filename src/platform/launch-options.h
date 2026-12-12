@@ -38,6 +38,7 @@ struct LaunchOptions {
 	int scale = 0;               // --scale: initial window size as a multiple of the game size
 
 	bool virtualTime = false;    // --virtual-time: the game clock only advances when the game waits
+	bool storageAnywhere = false;// --storage-anywhere: the locker opens on any map (tests)
 	uint32 exitAfterFrames = 0;  // --exit-after-frames
 	uint32 exitAfterMs = 0;      // --exit-after-ms (game time)
 	Common::String scriptPath;   // --play-input: replay a recorded input script

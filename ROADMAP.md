@@ -139,6 +139,41 @@ and with all of them off the game behaves as in Phase 2.
      gameplay. Rendering runs at the display's refresh rate with interpolated positions.
    - Done means: the stress scenes hold 60 fps on a low-end laptop with no visible pause, and
      the gameplay result (who dies, what breaks, where things land) still matches the original.
+4. **Multithreading**, so the game holds its frame rate on a wide range of Android phones and
+   TV boxes (many cores, each slow, with big and little cores and thermal throttling) and on
+   low-end PCs. Today the engine is single-threaded, like ScummVM's: one main thread polls
+   input, runs the game logic (the kernel's processes and usecode), sorts and paints every
+   sprite into the software frame buffer (`ItemSorter`, `RenderSurface`), converts that frame
+   and uploads it, and presents it. The only other threads are SDL's: the audio thread, which
+   runs ScummVM's mixer (sound effect and music decoding happen there), and a 10 ms timer
+   thread for the timer manager. Zoom and scaling already run on the GPU. Plan:
+   - Measure first: a per-frame timing breakdown (logic, sort, paint, convert and upload,
+     present) in the debug overlay and logs, recorded on a few reference devices (a low-end and
+     a mid-range phone, an Android TV box, a low-end laptop), so each change is chosen and
+     checked by numbers.
+   - Rendering off the main thread: when a frame's logic is done, the main thread hands a
+     snapshot of what to draw (the sorted sprite list, palette, camera, gumps) to a render
+     thread, which paints, converts, uploads and presents while the next tick's logic runs.
+     The snapshot is double buffered and read-only, so the game state is never touched by two
+     threads.
+   - Parallel painting: split the frame into horizontal strips painted by a small worker pool.
+     Each worker writes only its own rows, so the picture is the same whatever the thread
+     count or timing. This matters most at high resolutions and wide views.
+   - Audio decode ahead of time: decode music and long sound effects into buffers on a worker,
+     so the audio callback only mixes and never underruns on a slow core.
+   - Asset loading on workers: decompress shapes, flex archives and movie frames in the
+     background, and prefetch the next map's shapes during loading screens and mission
+     briefings. Save game compression too.
+   - Deterministic by design: game logic stays on one thread at the original fixed tick rate.
+     Worker output never depends on scheduling (fixed work splits, no shared random numbers,
+     results joined in a fixed order). A `threads` setting (auto, off, or a count) and a
+     `--threads=N` flag let the tests run every input-replay script with threads off and on and
+     require the same game state, the same dumps and the same screenshots, byte for byte.
+   - Android: size the worker pool from the number of cores (`SDL_GetNumLogicalCPUCores`), keep
+     the logic and render threads on the fast cores where the system allows it, and pace frames
+     to the display's refresh rate.
+   - Done means: the Phase 3 stress scenes hold 60 fps on the low-end reference phone, and every
+     replay test gives identical results with threads off and on.
 
 ## Phase 4: more platforms and distribution
 
@@ -149,6 +184,7 @@ and with all of them off the game behaves as in Phase 2.
      and copied into app storage, since we can't ship it.
    - Touch controls: virtual twin sticks and buttons, sized and placed by the player, with
      controller support from Phase 3 working on Android too.
+   - Performance on slower phones depends on Phase 3 multithreading.
    - Phone screens are widescreen, so this depends on Phase 3 widescreen and HUD anchoring.
    - Lifecycle: pause on going to the background, autosave, and handle display cutouts.
 2. **RecompLauncher**: list the game in RecompLauncher, so players can install and update it

@@ -61,6 +61,7 @@ enum PadAction {
 	kPadMenu,
 	kPadDropWeapon,
 	kPadGrab,
+	kPadLoadout,
 	kPadActionCount
 };
 
