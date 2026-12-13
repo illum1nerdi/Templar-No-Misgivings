@@ -41,6 +41,9 @@
 #include "ultima/ultima8/world/item_selection_process.h"
 #include "ultima/ultima8/gfx/texture.h"
 #include "game/templar-search.h"
+#include "game/smooth-camera.h"
+#include "common/config-manager.h"
+#include "common/system.h"
 #endif
 
 namespace Ultima {
@@ -72,6 +75,35 @@ GameMapGump::~GameMapGump() {
 	delete _displayList;
 }
 
+#ifdef TEMPLAR
+bool GameMapGump::_templarPainting = false;
+
+static Templar::SmoothCamera g_smoothCamera;
+
+// Templar: the camera the map is drawn from. With "Camera follows Silencer"
+// on, it trails the logic camera through a spring so the screen scrolls
+// evenly (src/game/smooth-camera.h); otherwise it is the logic camera.
+Point3 GameMapGump::smoothViewCamera(const Point3 &logic) {
+	int ms = 0;
+	if (ConfMan.getBool("camera_on_player") && ConfMan.hasKey("camera_smoothing_ms"))
+		ms = CLIP(ConfMan.getInt("camera_smoothing_ms"), 0, 1000);
+	if (ms <= 0) {
+		g_smoothCamera.reset();
+		_viewSmoothed = false;
+		return logic;
+	}
+	_viewSmoothed = true;
+	g_smoothCamera.setSmoothMs(ms);
+
+	// Smooth the steady camera and add any earthquake shake back on top,
+	// so quakes still shake.
+	const Point3 quake = CameraProcess::GetEarthquakeOffset();
+	Templar::CamPoint target = { logic.x - quake.x, logic.y - quake.y, logic.z };
+	Templar::CamPoint v = g_smoothCamera.update(target, g_system->getMillis());
+	return Point3(v.x + quake.x, v.y + quake.y, v.z);
+}
+#endif
+
 Point3 GameMapGump::GetCameraLocation(int lerp_factor) {
 	CameraProcess *camera = CameraProcess::GetCameraProcess();
 	if (camera) {
@@ -90,6 +122,14 @@ void GameMapGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled)
 
 	// Get the camera location
 	Point3 loc = GetCameraLocation(lerp_factor);
+#ifdef TEMPLAR
+	{
+		const Point3 logic = loc;
+		loc = smoothViewCamera(logic);
+		_viewCamera = loc;
+		_viewOffset = loc - logic;
+	}
+#endif
 
 	CameraProcess *camera = CameraProcess::GetCameraProcess();
 
@@ -200,6 +240,11 @@ uint16 GameMapGump::TraceCoordinates(int mx, int my, Point3 &coords,
 		item->getFootpadWorld(dxd, dyd, dzd);
 
 	Point3 c = GetCameraLocation();
+#ifdef TEMPLAR
+	// The display list was drawn from the view camera: trace with it too.
+	if (_viewSmoothed)
+		c = _viewCamera;
+#endif
 
 	ItemSorter::HitFace face;
 	ObjId trace = _displayList->Trace(mx, my, &face);
@@ -268,6 +313,12 @@ bool GameMapGump::GetLocationOfItem(uint16 itemid, int32 &gx, int32 &gy,
 		c = cam->GetLerped(lerp_factor, true);
 	else
 		c = CameraProcess::GetCameraLocation();
+#ifdef TEMPLAR
+	// Drawing (barks, the target reticle, ...) follows the smoothed view;
+	// game logic asking whether an item is on screen keeps the logic camera.
+	if (_templarPainting && _viewSmoothed)
+		c += _viewOffset;
+#endif
 
 	// Screenspace bounding box bottom x coord (RNB x coord)
 	gx = (i.x - i.y) / 4;

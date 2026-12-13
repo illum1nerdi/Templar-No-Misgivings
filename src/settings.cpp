@@ -118,6 +118,8 @@ static const SettingKey kSettings[] = {
 	{ "frame_limiting", "frameLimit", "bool", "Limit the game's speed so it doesn't run too fast." },
 	{ "frame_skipping", "frameSkip", "bool", "Skip animation frames when the computer is too slow." },
 	{ "camera_with_silencer", "camera_on_player", "bool", "The camera follows the Silencer instead of snapping between areas." },
+	{ "camera_smoothing_ms", "camera_smoothing_ms", "int", "How softly the camera follows the Silencer, in ms (0-1000; about how far behind him it runs).\n"
+	                                                    "# It scrolls evenly at the display's rate instead of jumping with his steps. 0 = locked to him." },
 	{ "cheats", "cheat", "bool", "Allow cheats (debug console commands and the cheat menu)." },
 	{ "screen_filter", "screen_filter", "text", "How pixels are drawn: clean (sharp), smooth (blended), scanlines, or crt (a 90s PC monitor\n"
 	                                              "# at 640x480: fine scanlines, an RGB grille and a little glow). Scanlines and crt want zoom 2 or more." },

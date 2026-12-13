@@ -105,6 +105,18 @@ protected:
 	uint32 _draggingShape;
 	uint32 _draggingFrame;
 	uint32 _draggingFlags;
+#ifdef TEMPLAR
+public:
+	//! Set by the engine while it paints the screen: item screen positions
+	//! asked for then use the smoothed view camera, the ones game logic asks
+	//! for (Item::isOnScreen) keep the logic camera.
+	static bool _templarPainting;
+protected:
+	Point3 smoothViewCamera(const Point3 &logic);
+	Point3 _viewCamera;      //!< camera of the last paint
+	Point3 _viewOffset;      //!< view camera minus logic camera at the last paint
+	bool _viewSmoothed = false;
+#endif
 	Point3 _draggingPos;
 
 	static bool _highlightItems;

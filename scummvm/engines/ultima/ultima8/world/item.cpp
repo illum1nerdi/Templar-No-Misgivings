@@ -1344,8 +1344,12 @@ uint16 Item::fireWeapon(int32 x, int32 y, int32 z, Direction dir, int firetype, 
 
 	Point3 t(-1, 0, 0);
 	if (target) {
+#ifdef TEMPLAR
+		t = target->getTargetPointForAttackerZ(getZ());
+#else
 		t = target->getCentre();
 		t.z = target->getTargetZRelativeToAttackerZ(getZ());
+#endif
 	}
 
 	// TODO: check if we need the equivalent of FUN_1130_0299 here..
@@ -1466,8 +1470,12 @@ uint16 Item::fireDistance(const Item *other, Direction dir, int16 xoff, int16 yo
 			if (info.blocker->getObjId() == other->getObjId())
 				dist = MAX(abs(_x - pto.x), abs(_y - pto.y));
 		} else {
+#ifdef TEMPLAR
+			Point3 oc = other->getTargetPointForAttackerZ(getZ());
+#else
 			Point3 oc = other->getCentre();
 			oc.z = other->getTargetZRelativeToAttackerZ(getZ());
+#endif
 			const Point3 start(cx, cy, cz);
 			const Point3 end = oc;
 			const int32 dims[3] = {2, 2, 2};
@@ -1504,7 +1512,13 @@ int32 Item::getTargetZRelativeToAttackerZ(int32 otherz) const {
 		if (tsz)
 			tz -= 8;
 	} else {
+#ifdef TEMPLAR
+		// The original compares the attacker's z with the target's base z
+		// (1128:00ee), not with the top of its footpad.
+		int32 targetz = getZ();
+#else
 		int32 targetz = tz;
+#endif
 		tz -= 16;
 		if (otherz - targetz < -0x2f) {
 			tz += 8;
@@ -1518,6 +1532,18 @@ int32 Item::getTargetZRelativeToAttackerZ(int32 otherz) const {
 	}
 	return tz;
 }
+
+#ifdef TEMPLAR
+Point3 Item::getTargetPointForAttackerZ(int32 attackerz) const {
+	const ShapeInfo *si = getShapeInfo();
+	Point3 pt(_x, _y, getTargetZRelativeToAttackerZ(attackerz));
+	if (si) {
+		pt.x -= si->_x * 8;
+		pt.y -= si->_y * 8;
+	}
+	return pt;
+}
+#endif
 
 
 unsigned int Item::countNearby(uint32 shape, uint16 range) const {

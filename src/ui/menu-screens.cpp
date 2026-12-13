@@ -1253,7 +1253,7 @@ public:
 		kMusic = 10, kSfx, kSpeech, kMute, kAudioQuality, kMusicStereo, kMusicReverb,
 		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40, kInstantFalling = 45,
 		kMinimap = 50, kMinimapSize, kMinimapOpacity,
-		kPrompts = 25, kPadButtons, kRumble, kDpadMove, kTank, kKeyboardKeys = 60, kFullBattery = 70,
+		kPrompts = 25, kPadButtons, kRumble, kDpadMove, kTank, kKeyboardKeys = 60,
 		kInfo = 30
 	};
 
@@ -1275,8 +1275,8 @@ public:
 		_rowY = top + 40;
 		_rowX = x0 + 16;
 		_rowW = pw - 32;
-		// The panel holds 11 rows at the usual spacing; the gameplay page has 12.
-		_rowStep = _tab == 2 ? 22 : 26;
+		// The panel holds 10 rows at the usual spacing; the gameplay page has 11.
+		_rowStep = _tab == 2 ? 24 : 26;
 		switch (_tab) {
 		case 0: {
 			row(kFullscreen, Widget::kToggle, "FULL SCREEN", "Play in a window or full screen. Alt+Enter also switches.").value =
@@ -1346,9 +1346,6 @@ public:
 		case 2:
 			row(kCamera, Widget::kToggle, "CAMERA FOLLOWS SILENCER", "Keep the camera on the Silencer instead of snapping between areas.").value =
 				confBool("camera_on_player", true);
-			row(kFullBattery, Widget::kToggle, "FULL BATTERY AT START",
-				"Start a new game with the battery full (2500). Off: the original's 2400.").value =
-				confBool("full_battery_start", true);
 			row(kWideActivation, Widget::kToggle, "WAKE THE WHOLE VIEW",
 				"Off: enemies and traps wake up as in the original, when they come into the old 640x480 view, even if you see further. "
 				"On: everything you can see wakes up.").value = confBool("wide_activation", false);
@@ -1539,9 +1536,6 @@ public:
 			break;
 		case kWideActivation:
 			ConfMan.setBool("wide_activation", w.value != 0);
-			break;
-		case kFullBattery:
-			ConfMan.setBool("full_battery_start", w.value != 0);
 			break;
 		case kFrameSkip:
 			ConfMan.setBool("frameSkip", w.value != 0);

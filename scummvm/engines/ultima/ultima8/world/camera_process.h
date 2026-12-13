@@ -104,6 +104,15 @@ public:
 	bool loadData(Common::ReadStream *rs, uint32 version);
 	void saveData(Common::WriteStream *ws) override;
 
+#ifdef TEMPLAR
+	//! The earthquake shake currently added to the camera position (world units).
+	static Point3 GetEarthquakeOffset() {
+		if (!_earthquake)
+			return Point3();
+		return Point3(2 * _eqX + 4 * _eqY, -2 * _eqX + 4 * _eqY, 0);
+	}
+#endif
+
 	uint16 getTrackedItem() const {
 		return _itemNum;
 	}
