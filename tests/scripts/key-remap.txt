@@ -1,0 +1,56 @@
+# Remap the keyboard in Options > Controls > Keyboard keys, then check in the
+# game that the new key does the job: FIRE moves from Space to V (V had no
+# job, so Space is left with none), and JUMP takes J from SHORT JUMP, which
+# gets JUMP's Left Control in exchange. Leaving the screen saves the change to
+# templar.ini's [keyboard] section (logged as an "ini" event).
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1200  key press return             # Loose Cannon
++600   key press escape             # skip the briefing
++600   pad press back               # game menu
++60    pad press down
++5     pad press down               # (past inventory and map)
++5     pad press down
++5     pad press down
++5     pad press down
++5     pad press down
++5     pad press a                  # options
++30    pad press rb
++5     pad press rb
++5     pad press rb
++30    key press down
++5     key press down
++5     key press down
++5     key press down
++5     screenshot 01-controls.png
++5     key press return             # keyboard keys
++30    screenshot 02-keys.png
++5     key press return             # change FIRE...
++20    screenshot 03-waiting.png
++5     key press v                  # ...to V
++20    screenshot 04-fire-on-v.png
++5     key press down
++5     key press down
++5     key press down
++5     key press down
++5     key press down
++5     key press down
++5     key press down
++5     key press down               # JUMP
++5     key press return
++5     key press j                  # J was SHORT JUMP's: it gets Left Control
++20    screenshot 05-jump-swap.png
++5     key press escape
++20    screenshot 06-controls-after.png
++5     key press escape
++10    key press escape             # back to the game
++200   mark start
++5     key down space               # Space has no job now: no shots
++300   expect not-fired start
++1     key up space
++5     key down v                   # hold V: fire
++300   expect fired start
++1     key up v
++5     quit

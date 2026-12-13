@@ -19,6 +19,7 @@
 
 #define FORBIDDEN_SYMBOL_ALLOW_ALL
 
+#include "game/key-bindings.h"
 #include "game/pad-controls.h"
 #include "game/pad-rumble.h"
 #include "game/templar-stats.h"
@@ -738,6 +739,155 @@ private:
 };
 
 // ---------------------------------------------------------------------------
+// Keyboard keys (Options > Controls)
+// ---------------------------------------------------------------------------
+
+class KeyboardKeysScreen : public MenuScreen {
+public:
+	enum { kActionBase = 1, kReset = 100 };
+
+	Backdrop backdrop() const override { return kBackdropTech; }
+
+	void layout(int w, int h) override {
+		const int pw = MIN(w - 32, 600);
+		const int x0 = (w - pw) / 2;
+		const int top = 16 + Painter::fontHeight(kFontTitle) + Painter::fontHeight(kFontSmall) + 22;
+		_titleX = x0;
+		const int n = keyActionCount();
+		const int rows = (n + 1) / 2;
+		const int step = 19;
+		const int panelH = 12 + rows * step + 28;
+		_panel = Common::Rect(x0, top, x0 + pw, top + panelH);
+		_helpPanel = Common::Rect(x0, _panel.bottom + 6, x0 + pw, _panel.bottom + 6 + 40);
+		const int colW = (pw - 40) / 2;
+		for (int a = 0; a < n; a++) {
+			const int col = a / rows, r = a % rows;
+			const int x = x0 + 16 + col * (colW + 8), y = top + 8 + r * step;
+			Widget &wd = add(kActionBase + a, Widget::kButton, Common::Rect(x, y, x + colW, y + step - 2), keyActionLabel(a),
+			                 "Pick an action, then press its new key. If another action had that key, the two swap.");
+			wd.detail = a == _capturing ? Common::String("PRESS A KEY") : keyBindingName(a);
+		}
+		const int ry = top + 8 + rows * step + 2;
+		add(kReset, Widget::kButton, Common::Rect(x0 + pw / 2 - 110, ry, x0 + pw / 2 + 110, ry + step), "RESET TO DEFAULTS",
+		    "Put every action back on its standard key.");
+		if (_focusId >= 0)
+			setFocusId(_focusId);
+	}
+
+	void paint(Painter &p) override {
+		paintTitle(p, _titleX, 16, "KEYBOARD", "PICK AN ACTION, THEN PRESS ITS NEW KEY. ESCAPE ALWAYS OPENS THE GAME MENU.");
+		p.panel(_panel);
+		MenuScreen::paint(p);
+		p.panel(_helpPanel);
+		Widget *f = const_cast<KeyboardKeysScreen *>(this)->focused();
+		Common::String help = f ? f->desc : Common::String();
+		if (_capturing >= 0)
+			help = Common::String::format("Press the key for %s. Escape cancels.", keyActionLabel(_capturing));
+		else if (!_note.empty())
+			help = _note;
+		if (!help.empty())
+			p.textWrapped(kFontTerminal, help, _helpPanel.left + 12, _helpPanel.top + 8, _helpPanel.width() - 24);
+	}
+
+	void activate(Widget &w) override {
+		_note.clear();
+		if (w.id == kReset) {
+			keyResetBindings();
+			_menu->playSound(1);
+			remember();
+			relayout();
+			return;
+		}
+		_capturing = w.id - kActionBase;
+		_captureStart = g_system->getMillis();
+		remember();
+		relayout();
+	}
+
+	bool keyRaw(int key, int mod) override {
+		if (_capturing < 0)
+			return false;
+		if (key == Common::KEYCODE_ESCAPE) {
+			stopCapture(2);
+			return true;
+		}
+		// Modifier keys work on their own (shift runs by default) or held
+		// with another key (shift+M opens the full map).
+		const bool modKey = key == Common::KEYCODE_LSHIFT || key == Common::KEYCODE_RSHIFT ||
+		                    key == Common::KEYCODE_LCTRL || key == Common::KEYCODE_RCTRL ||
+		                    key == Common::KEYCODE_LALT || key == Common::KEYCODE_RALT;
+		const int captured = _capturing;
+		const int other = keySetBinding(captured, key, modKey ? 0 : (mod & (Common::KBD_CTRL | Common::KBD_ALT | Common::KBD_SHIFT)));
+		if (other == -2) {
+			_note = "That key can't be used. Pick another one.";
+			stopCapture(3);
+			return true;
+		}
+		if (other >= 0)
+			_note = Common::String::format("%s moved to %s.", keyActionLabel(other), keyBindingName(other).c_str());
+		stopCapture(1);
+		return true;
+	}
+
+	bool input(MenuInput in) override {
+		if (_capturing >= 0) {
+			if (in == kInBack || in == kInStart)
+				stopCapture(2);
+			return true;
+		}
+		return MenuScreen::input(in);
+	}
+
+	bool padRaw(const Common::Event &ev) override {
+		// A controller button cancels a capture (keys only here).
+		if (_capturing >= 0 && ev.type == Common::EVENT_JOYBUTTON_DOWN) {
+			stopCapture(2);
+			return true;
+		}
+		return _capturing >= 0;
+	}
+
+	void tick(uint32 now) override {
+		if (_capturing >= 0 && now - _captureStart > 6000)
+			stopCapture(2);
+	}
+
+	bool back() override {
+		keySaveBindings();
+		if (g_saveSettingsHook)
+			g_saveSettingsHook();
+		return true;
+	}
+
+	void prompts(Common::Array<Prompt> &out) const override {
+		if (_capturing >= 0)
+			return;
+		out.push_back({kInAccept, "CHANGE"});
+		out.push_back({kInBack, "BACK"});
+	}
+
+private:
+	void remember() {
+		Widget *f = focused();
+		_focusId = f ? f->id : -1;
+	}
+
+	void stopCapture(int sound) {
+		_capturing = -1;
+		_menu->playSound(sound);
+		remember();
+		relayout();
+	}
+
+	int _capturing = -1;
+	uint32 _captureStart = 0;
+	int _focusId = -1;
+	Common::String _note;
+	Common::Rect _panel, _helpPanel;
+	int _titleX = 0;
+};
+
+// ---------------------------------------------------------------------------
 // Options
 // ---------------------------------------------------------------------------
 
@@ -755,7 +905,7 @@ public:
 		kMusic = 10, kSfx, kSpeech, kMute,
 		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40,
 		kMinimap = 50, kMinimapSize, kMinimapOpacity,
-		kPrompts = 25, kPadButtons, kRumble, kDpadMove,
+		kPrompts = 25, kPadButtons, kRumble, kDpadMove, kKeyboardKeys = 60,
 		kInfo = 30
 	};
 
@@ -884,6 +1034,9 @@ public:
 			row(kDpadMove, Widget::kToggle, "D-PAD MOVEMENT",
 				"Move with the D-pad instead of the left stick. The left stick then does the D-pad's jobs: push it up, down, left or right. Its click still switches walk and run.").value =
 				padDpadMoves();
+			Widget &kk = row(kKeyboardKeys, Widget::kButton, "KEYBOARD KEYS",
+				"See and change the in-game keys: fire, movement, rolls, items, the map and more.");
+			kk.detail = Common::String::format("FIRE %s", keyBindingName(0).c_str());
 			// Button names as printed on the controller in use.
 			static const char *const kNames[3][5] = {
 				// south, east, west, shoulders, start
@@ -893,7 +1046,6 @@ public:
 			};
 			const char *const *n = kNames[padStyle()];
 			const Common::String rows[][2] = {
-				{ "MOVE IN MENUS", "D-PAD / LEFT STICK" },
 				{ "SELECT", Common::String::format("%s / ENTER", n[0]) },
 				{ "BACK", Common::String::format("%s / ESC", n[1]) },
 				{ "CHANGE PAGE", Common::String::format("%s / Q E", n[3]) },
@@ -964,6 +1116,9 @@ public:
 		else if (w.id == kPadButtons) {
 			_menu->playSound(1);
 			_menu->push(new PadButtonsScreen());
+		} else if (w.id == kKeyboardKeys) {
+			_menu->playSound(1);
+			_menu->push(new KeyboardKeysScreen());
 		}
 	}
 

@@ -110,6 +110,8 @@ public:
 	virtual void prompts(Common::Array<Prompt> &out) const;
 	/** Every controller event, before the menu reads it. Return true to use it up. */
 	virtual bool padRaw(const Common::Event &ev) { return false; }
+	/** A key press before it becomes a menu input; true swallows it. */
+	virtual bool keyRaw(int key, int mod) { return false; }
 
 	Widget *focused();
 	Widget *findWidget(int id);

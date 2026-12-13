@@ -591,6 +591,10 @@ static MenuInput keyToInput(int key, int mod) {
 }
 
 bool TemplarMenuGump::OnKeyDown(int key, int mod) {
+	if (top() && !(_flags & FLAG_CLOSING) && top()->keyRaw(key, mod)) {
+		setDevice(kDeviceKeyboard);
+		return true;
+	}
 	MenuInput in = keyToInput(key, mod);
 	if (in == kInNone)
 		return true;
