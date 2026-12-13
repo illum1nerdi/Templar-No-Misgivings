@@ -25,7 +25,7 @@ that landed them.
 | Android APK (SDL3 activity, Gradle/NDK, arm64) with CI build and emulator smoke test; game import through the file picker; on-screen touch controls as a virtual gamepad | #14 |
 | Keypads and terminals by controller: cursor over the keypad's buttons, button prompts under both | #18 |
 | Controller rumble on hits and explosions (fades with distance), strength setting in Options > Controls | #25 |
-| Keyboard rebinding in Options > Controls > Keyboard keys (30 actions, keys swap, saved to templar.ini's [keyboard]) | #PR |
+| Keyboard rebinding in Options > Controls > Keyboard keys (30 actions, keys swap, saved to templar.ini's [keyboard]) | #27 |
 
 ## Phase 1: standalone port, parity with ScummVM
 
