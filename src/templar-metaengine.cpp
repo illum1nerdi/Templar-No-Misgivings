@@ -46,6 +46,8 @@ void registerEngineDefaults() {
 	ConfMan.registerDefault("font_override", false);
 	ConfMan.registerDefault("font_antialiasing", false);
 	ConfMan.registerDefault("camera_on_player", true);
+	// Templar: smooth scrolling for the follow camera (src/game/smooth-camera.h).
+	ConfMan.registerDefault("camera_smoothing_ms", 120);
 	// Templar: search auto-target and highlight (src/game/templar-search.h).
 	ConfMan.registerDefault("search_auto_target", true);
 	ConfMan.registerDefault("search_highlight", "triangles");

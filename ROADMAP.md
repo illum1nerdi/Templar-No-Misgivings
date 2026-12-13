@@ -42,6 +42,7 @@ that landed them.
 | Audio quality: 48 kHz float output, sinc resampling instead of the sample-repeating staircase, cubic music interpolation, music stereo spread and room options, Remastered samples (8-bit hiss removed, built in half a second from the player's files); Original choice kept. docs/audio.md | #50 |
 | Steam release (2026, app 3066890): Steam and GOG installs found on their own (`--find-game`, `--prepare --game=auto`, first start), folders holding only a CD image (Steam's `GAME.BIN`) read through it | #52 |
 | Screen filters in Options > Video: Clean, Smooth, Scanlines, and CRT (a 90s PC monitor at 640x480: thin scanlines, a faint RGB aperture grille, a little bloom), all inside the zoom's square pixels; `screen_filter` in templar.ini | #51 |
+| Camera follows Silencer scrolls smoothly: the view trails him on a critically damped spring at display rate in whole game pixels instead of jumping with his uneven 30 Hz steps; drawing only (logic camera, events unchanged); `camera_smoothing_ms` (default 120, 0 = locked) | TBD |
 
 ## Phase 1: standalone port, parity with ScummVM
 

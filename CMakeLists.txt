@@ -182,6 +182,10 @@ if(NOT ANDROID)
 	set_target_properties(templar-touch-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 	target_include_directories(templar-touch-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 	target_link_libraries(templar-touch-test PRIVATE SDL3::SDL3)
+	# Follow camera smoothing check (tests/camera): pure math, no engine.
+	add_executable(templar-camera-test tests/camera/camera-test.cpp src/game/smooth-camera.cpp)
+	set_target_properties(templar-camera-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
+	target_include_directories(templar-camera-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 endif()
 
 enable_testing()

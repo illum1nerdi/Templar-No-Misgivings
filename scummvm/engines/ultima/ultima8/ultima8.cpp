@@ -753,7 +753,13 @@ void Ultima8Engine::paint() {
 #ifdef TEMPLAR
 	Templar::minimapFrame();
 #endif
+#ifdef TEMPLAR
+	GameMapGump::_templarPainting = true;
+#endif
 	_desktopGump->Paint(_screen, _lerpFactor, false);
+#ifdef TEMPLAR
+	GameMapGump::_templarPainting = false;
+#endif
 #ifdef PAINT_TIMING
 	tpaint += g_system->getMillis();
 
