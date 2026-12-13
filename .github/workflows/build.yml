@@ -81,6 +81,15 @@ jobs:
           TEMPLAR_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           TEMPLAR_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: ./gradlew --no-daemon assembleRelease
+      - name: Check the signature
+        run: |
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$apksigner" verify --print-certs android/app/build/outputs/apk/release/app-release.apk | tee certs.txt
+          # With the release key in the secrets, a debug-signed APK is an error.
+          if [ -n "${TEMPLAR_KEYSTORE:-}" ] && grep -q "CN=Android Debug" certs.txt; then
+            echo "::error::The APK is signed with the debug key although the release key is set"
+            exit 1
+          fi
       - name: Name it as RecompLauncher expects
         run: |
           version=$(grep -oP 'project\(\w+ VERSION \K[0-9.]+' CMakeLists.txt)
