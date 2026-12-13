@@ -1,0 +1,10 @@
+{
+  "01-catwalk.png": "7c157136fdbc5ba9fc43441606a94fd9",
+  "02-fallen.png": "d6f7c975dd494c8e0961ecfe90ef2323",
+  "events": [
+    "tick 116: search auto 9263 shape 0x102 (nearest)",
+    "tick 169: search none (out of reach)",
+    "barrels shape 0x343",
+    "rumble explosion low 47821 high 23910 ms 548"
+  ]
+}
