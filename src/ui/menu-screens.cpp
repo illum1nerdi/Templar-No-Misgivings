@@ -23,6 +23,7 @@
 #include "game/pad-controls.h"
 #include "game/pad-rumble.h"
 #include "game/templar-stats.h"
+#include "game/autosave-logic.h"
 #include "ui/menu-gump.h"
 #include "game/templar-search.h"
 #include "ui/minimap-hud.h"
@@ -79,6 +80,11 @@ static const char *const kDifficultyNames[] = { "MAMA'S BOY", "WEEKEND WARRIOR",
 
 static const char *difficultyName(int d) {
 	return d >= 1 && d <= 4 ? kDifficultyNames[d - 1] : "-";
+}
+
+static Common::String saveDescription() {
+	return Common::String::format("Map %u, %s", World::get_instance()->getCurrentMap()->getNum(),
+	                              difficultyName(World::get_instance()->getGameDifficulty()));
 }
 
 static bool avatarAlive() {
@@ -342,11 +348,26 @@ public:
 			_saves = me->listSaves(ConfMan.getActiveDomainName().c_str());
 		if (_save)
 			_ids.push_back(kNewSaveId);
+		// The load screen lists the autosaves first, newest at the top; the
+		// save screen leaves them out so they can't be overwritten by hand.
+		if (!_save)
+			for (const auto &s : _saves)
+				if (autosaveIndex(s.getSaveSlot()))
+					_ids.push_back(s.getSaveSlot());
 		for (const auto &s : _saves)
-			_ids.push_back(s.getSaveSlot());
+			if (!autosaveIndex(s.getSaveSlot()))
+				_ids.push_back(s.getSaveSlot());
 		if (_index >= (int)_ids.size())
 			_index = MAX(0, (int)_ids.size() - 1);
 		_metaSlot = -2;
+		if (g_logEvents) {
+			// The list as the tests see it (the screen shows dates and times, which change).
+			Common::String list;
+			for (int id : _ids)
+				list += id == kNewSaveId ? Common::String(" new") : autosaveIndex(id) ? Common::String::format(" auto%d", autosaveIndex(id))
+				                                                                     : Common::String::format(" %d", id);
+			logEvent("%s list:%s", _save ? "save" : "load", list.c_str());
+		}
 		relayout();
 	}
 
@@ -380,8 +401,16 @@ public:
 			Common::String label = d ? d->getDescription() : Common::String("?");
 			if (label.empty())
 				label = Common::String::format("Save %d", id);
+			const int autoIndex = autosaveIndex(id);
+			if (autoIndex) {
+				// "Autosave 1 - Map 3" (1 = the newest); the difficulty is left out to fit.
+				const char *comma = strchr(label.c_str(), ',');
+				label = Common::String::format("Autosave %d - %s", autoIndex,
+				                               comma ? Common::String(label.c_str(), comma).c_str() : label.c_str());
+			}
 			Widget &wd = add(id, Widget::kSlot, r, label);
-			wd.detail = Common::String::format("%02d", id);
+			if (!autoIndex)
+				wd.detail = Common::String::format("%02d", id);
 		}
 		if (_ids.empty())
 			add(-1, Widget::kStatic, Common::Rect(_listPanel.left + 14, listTop, _listPanel.right - 14, listTop + rowH), "NO SAVED GAMES");
@@ -434,7 +463,7 @@ public:
 			y += tr.height() + 8;
 		}
 		struct { const char *label; Common::String value; } rows[] = {
-			{ "SLOT", Common::String::format("%d", id) },
+			{ "SLOT", autosaveIndex(id) ? Common::String::format("AUTO %d", autosaveIndex(id)) : Common::String::format("%d", id) },
 			{ "DATE", _meta.getSaveDate() },
 			{ "TIME", _meta.getSaveTime() },
 			{ "PLAYED", _meta.getPlayTime() },
@@ -573,9 +602,7 @@ private:
 			_menu->push(new NoticeScreen("CAN'T SAVE", "The game can't be saved right now.", 2500));
 			return;
 		}
-		Common::String desc = Common::String::format("Map %u, %s", World::get_instance()->getCurrentMap()->getNum(),
-		                                             difficultyName(World::get_instance()->getGameDifficulty()));
-		Common::Error err = engine->saveGameState(slot, desc);
+		Common::Error err = engine->saveGameState(slot, saveDescription());
 		if (err.getCode() != Common::kNoError) {
 			_menu->push(new NoticeScreen("SAVE FAILED", err.getDesc(), 3000));
 			return;
@@ -1255,6 +1282,11 @@ static Common::String cameraSmoothingLabel(int ms) {
 	return Common::String::format("%d MS", ms);
 }
 
+static const struct { const char *label; int minutes; } kAutosaveChoices[] = {
+	{ "OFF", 0 }, { "5 MIN", 5 }, { "10 MIN", 10 }, { "15 MIN", 15 }, { "30 MIN", 30 }
+};
+static const int kAutosaveChoiceCount = ARRAYSIZE(kAutosaveChoices);
+
 class OptionsScreen : public MenuScreen {
 public:
 	enum {
@@ -1263,7 +1295,7 @@ public:
 		kMusic = 10, kSfx, kSpeech, kMute, kAudioQuality, kMusicStereo, kMusicReverb,
 		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40, kInstantFalling = 45,
 		kMinimap = 50, kMinimapSize, kMinimapOpacity, kHudZoom = 80,
-		kPrompts = 25, kPadButtons, kRumble, kDpadMove, kTank, kKeyboardKeys = 60, kCameraSmoothing = 70,
+		kPrompts = 25, kPadButtons, kRumble, kDpadMove, kTank, kKeyboardKeys = 60, kCameraSmoothing = 70, kAutosave = 75,
 		kInfo = 30
 	};
 
@@ -1415,6 +1447,18 @@ public:
 				ms.value = mm.size;
 				Widget &mo = row(kMinimapOpacity, Widget::kSlider, "MINIMAP OPACITY", "How solid the minimap is. Lower lets more of the game show through.");
 				mo.max = 100; mo.step = 10; mo.value = mm.opacity;
+			}
+			{
+				Widget &as = row(kAutosave, Widget::kChoice, "AUTOSAVE",
+					"Save the game by itself every few minutes of play. The last three autosaves are kept, apart from your own saves; "
+					"load them from LOAD GAME.");
+				for (int i = 0; i < kAutosaveChoiceCount; i++)
+					as.choices.push_back(kAutosaveChoices[i].label);
+				const int cur = confInt("autosave_minutes", 5);
+				as.value = 1; // 5 minutes
+				for (int i = 0; i < kAutosaveChoiceCount; i++)
+					if (kAutosaveChoices[i].minutes == cur)
+						as.value = i;
 			}
 			break;
 		case 3: {
@@ -1615,6 +1659,9 @@ public:
 			ConfMan.setBool("minimap", w.value != 0);
 			if (w.value > 0)
 				ConfMan.set("minimap_corner", minimapCornerKey(w.value - 1));
+			break;
+		case kAutosave:
+			ConfMan.setInt("autosave_minutes", kAutosaveChoices[CLIP(w.value, 0, kAutosaveChoiceCount - 1)].minutes);
 			break;
 		case kMinimapSize: ConfMan.set("minimap_size", minimapSizeKey(w.value)); break;
 		case kMinimapOpacity:
@@ -1916,6 +1963,10 @@ private:
 };
 
 } // End of namespace UI
+
+Common::String currentSaveDescription() {
+	return UI::saveDescription();
+}
 
 // ---------------------------------------------------------------------------
 // Entry points

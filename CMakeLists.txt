@@ -190,6 +190,10 @@ if(NOT ANDROID)
 	add_executable(templar-hud-test tests/hud/hud-test.cpp src/game/hud-scale.cpp)
 	set_target_properties(templar-hud-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 	target_include_directories(templar-hud-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+	# Rotating autosaves (tests/autosave): timing and slot rotation, no engine.
+	add_executable(templar-autosave-test tests/autosave/autosave-test.cpp src/game/autosave-logic.cpp)
+	set_target_properties(templar-autosave-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
+	target_include_directories(templar-autosave-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 endif()
 
 enable_testing()

@@ -1,0 +1,19 @@
+#! --set autosave_seconds=2
+# Rotating autosaves (src/game/autosave.h), one every 2 s of play here: play
+# into mission 1 long enough for five, check the save screen leaves them out
+# and the load screen lists the three newest first, then load the newest.
+# (The save and load screens show dates and times, so they are checked by
+# their "list" events, not screenshots.)
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1200  key press return               # Loose Cannon (the default)
++600   key press escape               # skip the briefing movie
++2400  key press f5                   # SAVE GAME
++30    key press escape
++30    key press f7                   # LOAD GAME
++30    key press return               # Autosave 1
++30    key press return               # yes
++120   screenshot loaded.png
++1     quit
