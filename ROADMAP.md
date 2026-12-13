@@ -33,6 +33,7 @@ that landed them.
 | Chained explosions: processes indexed by item, so usecode's "process exclude" check no longer walks every process; the 400-barrel stall drops from 354 ms to 76 ms with the same results | #41 |
 | Chained explosions: pid lookups from a table instead of a list walk; the stall is now 41 ms | #42 |
 | Explosion drawing: the item sorter's draw-order lists append directly instead of walking to the end; drawing ~800 overlapping sprites 43 → 17 ms per frame, identical pictures | #43 |
+| State dumps for Phase 2: input script `state NAME` writes dbxxtender's `dbxx-state 1` format (tick, Silencer and awake NPCs); docs/state-dumps.md | #44 |
 
 ## Phase 1: standalone port, parity with ScummVM
 
@@ -74,7 +75,9 @@ dumps between the original and a rebuild.
 1. **Comparison harness**: a native writer for dbxxtender's `dbxx-state 1` dumps (it ships a C
    header, `include/dbxx_state.h`) built into a debug build, so the same named values (avatar
    position, health, ammo, NPC states, active processes, RNG state) can be dumped from both games
-   at the same moment and compared with `dbxxtender compare`.
+   at the same moment and compared with `dbxxtender compare`. (Started: input script
+   `state NAME` writes the Templar side natively, see `docs/state-dumps.md`, #44; the DOS spec
+   file is next.)
 2. **Repeatable runs**: record input against an original save state with fixed cycles, replay it
    in the original and feed the same input to the rebuild, then compare. Start with combat and
    movement, where timing differences are easiest to see.

@@ -19,6 +19,7 @@
 #define FORBIDDEN_SYMBOL_ALLOW_ALL
 
 #include "platform/input-script.h"
+#include "game/state-dump.h"
 #include "platform/script-probe.h"
 #include "platform/sdl3-keys.h"
 #include "platform/sdl3-system.h"
@@ -183,6 +184,12 @@ bool InputScript::parseLine(const Common::String &lineIn, int lineNo, uint32 &la
 	}
 	if (cmd == "screenshot" && w.size() >= 3) {
 		c.kind = kScreenshot;
+		c.arg = w[2];
+		_commands.push_back(c);
+		return true;
+	}
+	if (cmd == "state" && w.size() >= 3) {
+		c.kind = kState;
 		c.arg = w[2];
 		_commands.push_back(c);
 		return true;
@@ -355,6 +362,19 @@ void InputScript::onFrame(uint32 frame, uint32 millis) {
 				debug("Script: screenshot %s at frame %u", p.toString(Common::Path::kNativeSeparator).c_str(), frame);
 			else
 				warning("Script: could not write screenshot %s", p.toString(Common::Path::kNativeSeparator).c_str());
+			_next++;
+		} else if (c.kind == kState) {
+			// A dbxx-state dump of the game at this frame, beside the screenshots.
+			Common::Path p(c.arg, '/');
+			if (!_system.getOptions().screenshotDir.empty())
+				p = Common::Path(_system.getOptions().screenshotDir, Common::Path::kNativeSeparator).join(c.arg);
+			else if (!_baseDir.empty() && !Common::FSNode(p).getParent().exists())
+				p = _baseDir.join(c.arg);
+			const int n = writeStateDump(p.toString(Common::Path::kNativeSeparator), Common::String::format("frame %u", frame));
+			if (n >= 0)
+				debug("Script: state %s (%d values) at frame %u", p.toString(Common::Path::kNativeSeparator).c_str(), n, frame);
+			else
+				warning("Script: could not write state %s", p.toString(Common::Path::kNativeSeparator).c_str());
 			_next++;
 		} else if (c.kind == kLog) {
 			debug("Script: %s (frame %u, %u ms)", c.arg.c_str(), frame, millis);
