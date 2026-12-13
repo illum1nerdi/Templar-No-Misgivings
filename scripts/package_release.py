@@ -56,7 +56,8 @@ def check_build(build: Path, system: str):
         die(f"{build} has no {program} at its top: recomplauncher.json starts that program")
     for p in build.rglob("*"):
         low = p.name.lower()
-        if p.is_file() and any(w in low for w in EXTRAS):
+        # A signed Mac bundle's _CodeSignature/CodeResources isn't a source file.
+        if p.is_file() and p.parent.name != "_CodeSignature" and any(w in low for w in EXTRAS):
             die(f"{p.relative_to(build)} looks like a debug/symbols/source file; ship those as their own "
                 f"release asset named {NAME}-v<version>-symbols-<system>.zip, not inside the game")
     if (build / "recompdata").exists():
