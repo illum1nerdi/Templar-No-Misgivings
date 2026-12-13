@@ -36,7 +36,7 @@ that landed them.
 | Sprite painting copies runs of opaque pixels (built when a shape loads) instead of testing each pixel: paint time ~20% lower in explosions, ~30% in ordinary frames, identical pictures | #54 |
 | State dumps for Phase 2: input script `state NAME` writes dbxxtender's `dbxx-state 1` format (tick, Silencer and awake NPCs); docs/state-dumps.md | #44 |
 | docs/accuracy.md: first checks against the DOS original through dbxxtender's NE support (start position, hit points, maximum energy per battery, shields before hit points) and where the original keeps item and NPC data | #55 |
-| A new game starts with a full battery (2500 instead of mission 1's 2400); `full_battery_start` in templar.ini turns it off | #57 |
+| A new game starts with a full battery (2500 instead of mission 1's 2400); `full_battery_start` in templar.ini or Options > Gameplay > Full battery at start turns it off | #57, #58 |
 | Release workflow: a tag v<version> builds, packs (RecompLauncher names) and publishes Windows, Linux and Android to GitHub Releases; pull requests that touch it do a dry run | #45 |
 | Linux AppImage in releases (AppRun, desktop file, project-drawn icon) | #47 |
 | macOS: universal build (arm64 + x86_64) in CI, Templar.app in releases | #48 |
