@@ -1,6 +1,7 @@
 /* Templar: No Misgivings
  *
- * Offline checks of the audio stages (src/audio/): resamplers, music room,
+ * Offline checks of the audio stages (src/audio/): resamplers (including movie
+ * audio fed through a queue that runs dry), music room,
  * output limiter and the remaster cleanup and cache. Needs no game data:
  * every signal is made here. Run by tests/run_tests.py --smoke-only.
  *
@@ -61,6 +62,34 @@ private:
 	size_t _pos = 0;
 	int _rate;
 	bool _stereo;
+};
+
+/**
+ * The contract of ScummVM's QueuingAudioStream (which needs g_system for its mutex): data
+ * is queued in pieces, endOfData is true whenever the queue is empty, and endOfStream only
+ * once finish() was called and the queue is empty.
+ */
+class TestQueue : public Audio::AudioStream {
+public:
+	explicit TestQueue(int rate) : _rate(rate) {}
+	void queue(const std::vector<int16> &d) { _d.insert(_d.end(), d.begin(), d.end()); }
+	void finish() { _finished = true; }
+	int readBuffer(int16 *buffer, const int numSamples) override {
+		const int n = (int)std::min<size_t>(numSamples, _d.size() - _pos);
+		memcpy(buffer, _d.data() + _pos, n * 2);
+		_pos += n;
+		return n;
+	}
+	bool isStereo() const override { return false; }
+	int getRate() const override { return _rate; }
+	bool endOfData() const override { return _pos >= _d.size(); }
+	bool endOfStream() const override { return _finished && endOfData(); }
+
+private:
+	std::vector<int16> _d;
+	size_t _pos = 0;
+	int _rate;
+	bool _finished = false;
 };
 
 static std::vector<int16> sine(int rate, double hz, double seconds, double amp) {
@@ -288,8 +317,76 @@ static void testRemaster() {
 	fs::remove_all(dir);
 }
 
+/**
+ * Movie audio reaches the mixer through a queuing stream that the AVI decoder fills a few
+ * frames ahead of the picture. Such a queue reports endOfData whenever it is momentarily
+ * empty (at the start, before the first frame is decoded, or after a stall); only
+ * endOfStream means the sound is over. A converter that took the first for the second went
+ * silent for the rest of the movie and froze the audio clock the video follows.
+ */
+static void testQueuedAudio() {
+	for (int sinc = 0; sinc < 2; sinc++) {
+		const char *kind = sinc ? "sinc" : "hold";
+		TestQueue *q = new TestQueue(22050);
+		Audio::RateConverter *c = Templar::makeRateConverterOfKind(sinc != 0, 22050, 48000, false, true, false);
+		std::vector<int32> buf(2 * 1024);
+		auto pull = [&]() {
+			std::fill(buf.begin(), buf.end(), 0);
+			return c->convert(*q, (byte *)buf.data(), 4, 1024, Audio::Mixer::kMaxMixerVolume,
+			                  Audio::Mixer::kMaxMixerVolume, Audio::MIX_ADD);
+		};
+		auto queueTone = [&](double seconds) {
+			q->queue(sine(22050, 440, seconds, 12000));
+		};
+		char what[160];
+
+		// Empty at the start: nothing out, but the channel must stay alive.
+		const int first = pull();
+		snprintf(what, sizeof(what), "%s: an empty movie queue at the start is a pause, not the end", kind);
+		check(first == 0 && c->needsDraining() && !q->endOfStream(), what, first);
+
+		// The first frame's audio arrives: sound comes out.
+		queueTone(0.2);
+		int got = 0;
+		double peak = 0;
+		for (int i = 0; i < 20; i++) {
+			const int n = pull();
+			got += n;
+			for (int k = 0; k < n; k++)
+				peak = std::max(peak, (double)std::abs(buf[2 * k]));
+			if (n == 0)
+				break;
+		}
+		snprintf(what, sizeof(what), "%s: movie audio queued after the start plays", kind);
+		check(got > 48000 * 0.15 && peak > 8000, what, got);
+
+		// Runs dry mid-way (a stalled frame), then more arrives.
+		snprintf(what, sizeof(what), "%s: a movie queue that runs dry resumes when audio arrives", kind);
+		const int dry = pull();
+		queueTone(0.2);
+		int more = 0;
+		for (int i = 0; i < 20; i++) {
+			const int n = pull();
+			more += n;
+			if (n == 0)
+				break;
+		}
+		check(dry == 0 && more > 48000 * 0.15, what, more);
+
+		// The decoder says it's finished: the tail drains and the channel ends.
+		q->finish();
+		for (int i = 0; i < 20 && c->needsDraining(); i++)
+			pull();
+		snprintf(what, sizeof(what), "%s: a finished movie queue drains and ends", kind);
+		check(q->endOfStream() && !c->needsDraining(), what, 0);
+		delete c;
+		delete q;
+	}
+}
+
 int main() {
 	testResamplers();
+	testQueuedAudio();
 	testOutput();
 	testMusicRoom();
 	testRemaster();

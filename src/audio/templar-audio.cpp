@@ -247,7 +247,10 @@ private:
 			const int want = (1024 / _inCh) * _inCh;
 			const int got = input.readBuffer(tmp, want);
 			if (got <= 0) {
-				if (input.endOfData()) {
+				// endOfStream, not endOfData: a queuing stream (movie audio) reports
+				// endOfData whenever its queue is momentarily empty, and treating that
+				// as the end silenced the movie and froze the clock its video follows.
+				if (input.endOfStream()) {
 					_realEnd = _base + frames();
 					continue;
 				}
