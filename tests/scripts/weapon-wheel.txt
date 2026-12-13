@@ -1,0 +1,16 @@
+# Hold B (Roll): the weapon wheel; the left stick points at a weapon and
+# letting go of B puts it in hand. A tap still rolls.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   pad down b
++300   screenshot 01-wheel.png
++5     pad axis ly 1.0              # point down
++30    screenshot 02-wheel-down.png
++5     pad up b                     # select
++1     pad axis ly 0
++60    screenshot 03-selected.png
++5     quit

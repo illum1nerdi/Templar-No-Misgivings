@@ -14,7 +14,7 @@ Button names below are Xbox; the menus show the names of the controller you use.
 | LT (hold) | Aim mode: stand still and turn to aim with either stick. With the weapon holstered: tank movement while held |
 | A | Tap: use the selected item. Hold 1 s: draw / holster weapon |
 | Y | Tap: jump (a running leap while walking or running). Hold 1 s: crouch / stand up |
-| B | Roll: left or right when the left stick points that way of where he faces, back step when it points behind, forward dive otherwise |
+| B | Tap: roll (the way the left stick points, or forward). Hold: weapon wheel (point the left stick at a weapon, let go of B to take it) |
 | X | Tap: use the selected item. Hold: item wheel (point the left stick at an item, let go of X to select it) |
 | RB | Next weapon |
 | LB | Next inventory item |
