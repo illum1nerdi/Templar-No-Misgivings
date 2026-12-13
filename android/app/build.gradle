@@ -53,11 +53,6 @@ android {
                         '-DTEMPLAR_BUNDLED_SDL3=ON',
                         "-DFETCHCONTENT_SOURCE_DIR_SDL3=${sdlDir}",
                         '-DFETCHCONTENT_FULLY_DISCONNECTED=ON'
-                // CI sets TEMPLAR_CCACHE (the ccache program) so unchanged files don't recompile.
-                if (System.getenv('TEMPLAR_CCACHE')) {
-                    arguments "-DCMAKE_C_COMPILER_LAUNCHER=${System.getenv('TEMPLAR_CCACHE')}",
-                            "-DCMAKE_CXX_COMPILER_LAUNCHER=${System.getenv('TEMPLAR_CCACHE')}"
-                }
                 targets 'templar', 'SDL3-shared'
             }
         }
