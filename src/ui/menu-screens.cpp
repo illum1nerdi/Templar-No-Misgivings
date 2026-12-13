@@ -30,6 +30,7 @@
 #include "ui/templar-ui.h"
 #include "platform/zoom.h"
 #include "platform/screen-filter.h"
+#include "platform/bfi.h"
 #include "audio/templar-audio.h"
 
 #include "common/config-manager.h"
@@ -1290,7 +1291,7 @@ class OptionsScreen : public MenuScreen {
 public:
 	enum {
 		kTabBase = 900,
-		kFullscreen = 1, kResolution, kFiltering, kFrameSkip, kZoom, kWideActivation,
+		kFullscreen = 1, kResolution, kFiltering, kFrameSkip, kZoom, kWideActivation, kBfi, kBfiBoost,
 		kMusic = 10, kSfx, kSpeech, kMute, kAudioQuality, kMusicStereo, kMusicReverb,
 		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40, kInstantFalling = 45,
 		kMinimap = 50, kMinimapSize, kMinimapOpacity,
@@ -1358,6 +1359,16 @@ public:
 				f.desc = filterHelp(f.value);
 			}
 			row(kFrameSkip, Widget::kToggle, "FRAME SKIPPING", "Skip animation frames when the computer can't keep up.").value = confBool("frameSkip", false);
+			{
+				// Black frame insertion (platform/bfi.h), with its photosensitivity warning.
+				Widget &b = row(kBfi, Widget::kToggle, "BLACK FRAME INSERTION", "");
+				b.value = confBool("bfi", false);
+				b.desc = bfiHelp();
+				Widget &bb = row(kBfiBoost, Widget::kToggle, "BFI BRIGHTNESS BOOST",
+					"Brighten the picture to make up for the black frames, which halve how bright it looks. The brightest parts are rolled off, not clipped.");
+				bb.value = confBool("bfi_boost", true);
+				bb.enabled = b.value != 0;
+			}
 			break;
 		}
 		case 1: {
@@ -1599,6 +1610,24 @@ public:
 		case kWideActivation:
 			ConfMan.setBool("wide_activation", w.value != 0);
 			break;
+		case kBfi:
+			ConfMan.setBool("bfi", w.value != 0);
+			displayBfiSettingsChanged();
+			{
+				const BfiPlan plan = displayBfiPlan();
+				logEvent("bfi %s: %.2f Hz, %d lit + %d black refreshes per game frame, %s", w.value ? "on" : "off",
+				         plan.refreshHz, plan.litRefreshes, plan.refreshesPerFrame - plan.litRefreshes,
+				         bfiFrameLocked() ? "running" : "not running");
+			}
+			w.desc = bfiHelp();
+			if (Widget *bb = findWidget(kBfiBoost))
+				bb->enabled = w.value != 0;
+			break;
+		case kBfiBoost:
+			ConfMan.setBool("bfi_boost", w.value != 0);
+			displayBfiSettingsChanged();
+			logEvent("bfi boost %s", w.value ? "on" : "off");
+			break;
 		case kFrameSkip:
 			ConfMan.setBool("frameSkip", w.value != 0);
 			engine->applyGameSettings();
@@ -1686,6 +1715,27 @@ private:
 		Common::String s = screenFilterHelp(filter);
 		if (!displayScreenLinesAllowed())
 			s += " Scanlines and CRT need a screen at least 720 pixels tall.";
+		return s;
+	}
+
+	static Common::String bfiHelp() {
+		Common::String s = "WARNING: FLICKERS 30 TIMES A SECOND. Leave off if you are sensitive to flashing light (photosensitive epilepsy). "
+		                   "Clearer motion, like a CRT: each game frame is shown, then black for as long.";
+		const BfiPlan plan = displayBfiPlan();
+		const int hz = (int)(plan.refreshHz + 0.5f);
+		switch (plan.problem) {
+		case kBfiOk:
+			s += Common::String::format(" Your %d Hz display: %d lit, %d black refresh%s per frame.", hz,
+			                            plan.litRefreshes, plan.refreshesPerFrame - plan.litRefreshes,
+			                            plan.litRefreshes > 1 ? "es" : "");
+			break;
+		case kBfiUnknownRate:
+			s += " Needs vsync on a 60, 120 or 240 Hz display; this display's rate is unknown, so it stays off.";
+			break;
+		default:
+			s += Common::String::format(" Needs a 60, 120 or 240 Hz display: at %d Hz it stays off.", hz);
+			break;
+		}
 		return s;
 	}
 
