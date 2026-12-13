@@ -31,6 +31,7 @@
 #include "ultima/ultima8/audio/audio_process.h"
 
 #ifdef TEMPLAR
+#include "game/falling.h"
 #include "game/pad-controls.h"
 #endif
 
@@ -54,6 +55,44 @@ static bool _isAnimRunningWalking(Animation::Sequence anim) {
 			anim == Animation::walk);
 }
 
+#ifdef TEMPLAR
+// Templar: the engine only notices that the floor under the Silencer has gone when an
+// animation step checks for support, so standing on a floor panel that falls away left him
+// hanging in the air until he moved again. Check his footing every frame while he isn't
+// animating. "instant_falling" (default on) drops him at once (Item::hurl skips its first
+// sleep for him too); off waits about as long as the DOS original (game/falling.h).
+void CruAvatarMoverProcess::checkFooting() {
+	Actor *avatar = getControlledActor();
+	const uint32 now = Kernel::get_instance()->getFrameNum();
+	if (!avatar || avatar->isBusy() || avatar->getGravityPID() || avatar->isDead() ||
+	        avatar->getZ() <= 0 || !avatar->hasFlags(Item::FLG_FASTAREA) ||
+	        avatar->getLastAnim() == Animation::hang) {
+		_unsupportedSince = 0;
+		return;
+	}
+
+	const Box box = avatar->getWorldBox();
+	const PositionInfo info = World::get_instance()->getCurrentMap()->getPositionInfo(
+		box, box, avatar->getShapeInfo()->_flags, avatar->getObjId());
+	if (info.supported) {
+		_unsupportedSince = 0;
+		return;
+	}
+
+	if (!_unsupportedSince) {
+		_unsupportedSince = now;
+		return; // a frame's grace, for platforms that move their riders a frame later
+	}
+
+	const uint32 wait = Templar::instantFalling() ? 1 : kClassicFallFrames;
+	if (now - _unsupportedSince < wait)
+		return;
+
+	_unsupportedSince = 0;
+	avatar->fall();
+}
+#endif
+
 void CruAvatarMoverProcess::run() {
 
 	// Even when we are not doing anything (because we're waiting for an anim)
@@ -66,6 +105,8 @@ void CruAvatarMoverProcess::run() {
 		return;
 
 #ifdef TEMPLAR
+	checkFooting();
+
 	// Templar: the controller's twin-stick moves, when it is in use.
 	Templar::padTick();
 	if (runPadJump() || runPad())
@@ -492,7 +533,14 @@ void CruAvatarMoverProcess::step(Animation::Sequence action, Direction direction
 	Animation::Result res = avatar->tryAnim(testaction, direction);
 	Animation::Result initialres = res;
 
+#ifdef TEMPLAR
+	// Templar: slide sideways only around things in the way. Sliding when the step
+	// would leave the floor (END_OFF_LAND) carried the Silencer around holes in the
+	// floor instead of letting him walk into them, as he does in the original.
+	if (res == Animation::FAILURE) {
+#else
 	if (res != Animation::SUCCESS) {
+#endif
 		World *world = World::get_instance();
 		const CurrentMap *currentmap = world->getCurrentMap();
 

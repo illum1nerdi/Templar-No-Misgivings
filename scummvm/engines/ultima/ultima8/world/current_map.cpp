@@ -839,7 +839,16 @@ PositionInfo CurrentMap::getPositionInfo(const Box &target, const Box &start, ui
 	// Partial support allowed if land is close. Allow up to 8 to match the
 	// position adjustments in scanForValidPosition.  In Crusader, we don't
 	// require land - just support.
-	if (supportz == target._z && (landz + 8 >= target._z || GAME_IS_CRUSADER))
+#ifdef TEMPLAR
+	// Templar: the Silencer needs land under the middle of his feet, as in U8. With
+	// ScummVM's "any support" rule his 96x96 footprint rested on the thin beams
+	// around a hole, so he walked over holes left by fallen floor panels. In the DOS
+	// original he drops once his middle is over the hole (checked in DOSBox-X).
+	const bool needLand = !GAME_IS_CRUSADER || id == World::get_instance()->getControlledNPCNum();
+#else
+	const bool needLand = !GAME_IS_CRUSADER;
+#endif
+	if (supportz == target._z && (landz + 8 >= target._z || !needLand))
 		info.supported = true;
 
 	// Mark supported at minimum z

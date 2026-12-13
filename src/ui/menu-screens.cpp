@@ -1251,7 +1251,7 @@ public:
 		kTabBase = 900,
 		kFullscreen = 1, kResolution, kFiltering, kFrameSkip, kZoom, kWideActivation,
 		kMusic = 10, kSfx, kSpeech, kMute, kAudioQuality, kMusicStereo, kMusicReverb,
-		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40,
+		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40, kInstantFalling = 45,
 		kMinimap = 50, kMinimapSize, kMinimapOpacity,
 		kPrompts = 25, kPadButtons, kRumble, kDpadMove, kTank, kKeyboardKeys = 60,
 		kInfo = 30
@@ -1347,6 +1347,9 @@ public:
 			row(kWideActivation, Widget::kToggle, "WAKE THE WHOLE VIEW",
 				"Off: enemies and traps wake up as in the original, when they come into the old 640x480 view, even if you see further. "
 				"On: everything you can see wakes up.").value = confBool("wide_activation", false);
+			row(kInstantFalling, Widget::kToggle, "INSTANT FALLING",
+				"On: the Silencer falls as soon as the floor under him gives way. "
+				"Off: as in the original, he hangs on for over a second first.").value = confBool("instant_falling", true);
 			row(kAutoSearch, Widget::kToggle, "AUTO SEARCH TARGET",
 				"Always mark the nearest item you can search or use. The search button steps through the rest in reach.").value =
 				confBool("search_auto_target", true);
@@ -1554,6 +1557,7 @@ public:
 		case kDpadMove: ConfMan.setBool("pad_dpad_move", w.value != 0); break;
 		case kTank: ConfMan.setBool("pad_tank", w.value != 0); break;
 		case kCheats: ConfMan.setBool("cheat", w.value != 0); engine->applyGameSettings(); break;
+		case kInstantFalling: ConfMan.setBool("instant_falling", w.value != 0); break;
 		case kAutoSearch: ConfMan.setBool("search_auto_target", w.value != 0); engine->applyGameSettings(); break;
 		case kOutlineColor:
 			ConfMan.set("search_outline_color", kOutlineColors[CLIP(w.value, 0, kOutlineColorCount - 1)].key);

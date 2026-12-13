@@ -62,6 +62,7 @@
 #include "ultima/ultima8/world/crosshair_process.h"
 #include "ultima/ultima8/world/actors/anim_action.h"
 #ifdef TEMPLAR
+#include "game/falling.h"
 #include "game/pad-rumble.h"
 #include "game/templar-stats.h"
 #endif
@@ -2206,6 +2207,12 @@ void Item::hurl(int xs, int ys, int zs, int grav) {
 	}
 	// crusader sleeps existing gravity at first
 	bool do_sleep = GAME_IS_CRUSADER && (_gravityPid == 0);
+#ifdef TEMPLAR
+	// Templar: that first sleep (1/3 s) is part of why the Silencer reacts late to
+	// the floor going away. With "instant_falling" on he falls at once.
+	if (do_sleep && _objId == World::get_instance()->getControlledNPCNum() && Templar::instantFalling())
+		do_sleep = false;
+#endif
 	GravityProcess *p = ensureGravityProcess();
 	p->setGravity(grav);
 	p->move(xs, ys, zs);

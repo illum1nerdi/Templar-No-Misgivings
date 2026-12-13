@@ -67,6 +67,20 @@ public:
 #endif
 
 private:
+#ifdef TEMPLAR
+	/** Templar: start falling when the floor under the Silencer has gone (see the .cpp). */
+	void checkFooting();
+
+	/** Frame the Silencer was first seen standing on nothing; 0 while he has support. */
+	uint32 _unsupportedSince = 0;
+
+	/**
+	 * Frames the classic setting waits before he falls. With Item::hurl's own 10-frame
+	 * sleep he drops about 1.45 s after the floor panel does, as in the DOS original.
+	 */
+	static constexpr uint32 kClassicFallFrames = 33;
+#endif
+
 	/** Try readying or firing weapon. */
 	void tryAttack();
 
