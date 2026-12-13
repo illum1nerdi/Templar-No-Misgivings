@@ -35,6 +35,20 @@ Linux: install your distribution's compiler, CMake, Ninja, and SDL3 (or the X11/
 PulseAudio development packages so the bundled SDL3 can build), then the same two `cmake`
 commands. The program is `build/templar(.exe)` with `ultima8.dat` beside it.
 
+### Always-current local Windows build
+
+```
+powershell -ExecutionPolicy Bypass -File scripts\install_local_autobuild.ps1
+```
+
+builds `origin/master` now and installs a scheduled task (every 10 minutes and at logon, no
+window) that rebuilds it whenever master moves. The result is a standalone folder,
+`build-latest\` (templar.exe, ultima8.dat and the MSYS2 DLLs it needs; `BUILD_INFO.txt` names the
+commit). It builds in a private worktree, `build-auto\`, so your checkout and uncommitted changes
+are never touched; files you add to `build-latest\` (such as `portable.txt`) are kept. If the
+game is running the update waits for the next run. Log: `build-auto\update.log`. Remove the task
+with `-Uninstall`.
+
 ## Running
 
 ```
