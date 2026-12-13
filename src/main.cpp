@@ -222,6 +222,7 @@ static void registerBaseDefaults() {
 	ConfMan.registerDefault("pad_dpad_move", false);
 	ConfMan.registerDefault("pad_tank", false);
 	ConfMan.registerDefault("filtering", false);
+	ConfMan.registerDefault("screen_filter", "clean");
 	ConfMan.registerDefault("zoom", "auto");
 	ConfMan.registerDefault("aspect_ratio", false);
 	ConfMan.registerDefault("gfx_mode", "normal");

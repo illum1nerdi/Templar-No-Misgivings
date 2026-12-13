@@ -21,7 +21,8 @@ f1200  key press return              # Loose Cannon
 +5     pad press a                   # options
 +30    pad press rb
 +5     pad press rb                  # gameplay page
-+30    pad press down                # auto search target
++30    pad press down                # wake the whole view
++5     pad press down                # auto search target
 +5     pad press down                # search highlight
 +20    screenshot 02-gameplay.png
 +5     pad press right               # outline

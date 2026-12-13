@@ -28,6 +28,7 @@
 #include "ui/minimap-hud.h"
 #include "ui/templar-ui.h"
 #include "platform/zoom.h"
+#include "platform/screen-filter.h"
 #include "audio/templar-audio.h"
 
 #include "common/config-manager.h"
@@ -1265,8 +1266,8 @@ public:
 		const int x0 = (w - pw) / 2;
 		const int top = 16 + Painter::fontHeight(kFontTitle) + 18;
 		_titleX = x0;
-		// Room for the tabs and nine rows; the help panel sits under it.
-		const int panelH = 40 + 9 * 26 + 8;
+		// Room for the tabs and ten rows; the help panel sits under it.
+		const int panelH = 40 + 10 * 26 + 8;
 		const int helpH = 58;
 		_panel = Common::Rect(x0, top, x0 + pw, top + panelH);
 		_helpPanel = Common::Rect(x0, _panel.bottom + 8, x0 + pw, _panel.bottom + 8 + helpH);
@@ -1301,11 +1302,18 @@ public:
 			const int setting = displayZoomSetting();
 			z.value = setting == kZoomAuto ? 0 : setting - kZoomMinHalves + 1;
 			z.desc = zoomHelp(ow, oh);
-			row(kWideActivation, Widget::kToggle, "WAKE THE WHOLE VIEW",
-				"Off: enemies and traps wake up as in the original, when they come into the old 640x480 view, even if you see further. "
-				"On: everything you can see wakes up.").value = confBool("wide_activation", false);
-			row(kFiltering, Widget::kToggle, "SMOOTH SCALING", "Smooth the picture when it is scaled up. Off keeps the pixels sharp.").value =
-				g_system->getFeatureState(OSystem::kFeatureFilteringMode);
+			{
+				// Scanlines and CRT only on screens 720 pixels tall or more.
+				Widget &f = row(kFiltering, Widget::kChoice, "SCREEN FILTER", "");
+				const bool lines = displayScreenLinesAllowed();
+				const int count = lines ? (int)kFilterCount : (int)kFilterScanlines;
+				for (int i = 0; i < count; i++)
+					f.choices.push_back(screenFilterLabel(i));
+				f.value = MIN(displayScreenFilter(), count - 1);
+				if (!lines && displayScreenFilter() >= kFilterScanlines)
+					f.value = kFilterClean;
+				f.desc = filterHelp(f.value);
+			}
 			row(kFrameSkip, Widget::kToggle, "FRAME SKIPPING", "Skip animation frames when the computer can't keep up.").value = confBool("frameSkip", false);
 			break;
 		}
@@ -1336,6 +1344,9 @@ public:
 		case 2:
 			row(kCamera, Widget::kToggle, "CAMERA FOLLOWS SILENCER", "Keep the camera on the Silencer instead of snapping between areas.").value =
 				confBool("camera_on_player", true);
+			row(kWideActivation, Widget::kToggle, "WAKE THE WHOLE VIEW",
+				"Off: enemies and traps wake up as in the original, when they come into the old 640x480 view, even if you see further. "
+				"On: everything you can see wakes up.").value = confBool("wide_activation", false);
 			row(kAutoSearch, Widget::kToggle, "AUTO SEARCH TARGET",
 				"Always mark the nearest item you can search or use. The search button steps through the rest in reach.").value =
 				confBool("search_auto_target", true);
@@ -1514,8 +1525,9 @@ public:
 			break;
 		}
 		case kFiltering:
-			g_system->setFeatureState(OSystem::kFeatureFilteringMode, w.value != 0);
-			ConfMan.setBool("filtering", w.value != 0);
+			displaySetScreenFilter(w.value);
+			ConfMan.set("screen_filter", screenFilterKey(w.value));
+			w.desc = filterHelp(w.value);
 			break;
 		case kWideActivation:
 			ConfMan.setBool("wide_activation", w.value != 0);
@@ -1589,6 +1601,13 @@ public:
 	}
 
 private:
+	static Common::String filterHelp(int filter) {
+		Common::String s = screenFilterHelp(filter);
+		if (!displayScreenLinesAllowed())
+			s += " Scanlines and CRT need a screen at least 720 pixels tall.";
+		return s;
+	}
+
 	static Common::String zoomHelp(int ow, int oh) {
 		int gw, gh;
 		displayGameViewSize(gw, gh);

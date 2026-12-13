@@ -228,6 +228,31 @@ void MenuScreen::paint(Painter &p) {
 		paintWidget(p, _widgets[i], (int)i == _focus);
 }
 
+int MenuScreen::valueFont() const {
+	const int arrows = 2 * (Painter::textWidth(kFontItem, ">") + 8);
+	for (const Widget &w : _widgets) {
+		int vw = 0;
+		switch (w.kind) {
+		case Widget::kToggle:
+			vw = Painter::textWidth(kFontItem, "OFF") + arrows;
+			break;
+		case Widget::kChoice:
+			for (const Common::String &c : w.choices)
+				vw = MAX(vw, Painter::textWidth(kFontItem, c) + arrows);
+			break;
+		case Widget::kStatic:
+		case Widget::kButton:
+			vw = w.detail.empty() ? 0 : Painter::textWidth(kFontItem, w.detail);
+			break;
+		default:
+			break;
+		}
+		if (vw && 12 + Painter::textWidth(kFontItem, w.label) + 16 + vw + 10 > w.rect.width())
+			return kFontSmall;
+	}
+	return kFontItem;
+}
+
 void MenuScreen::paintWidget(Painter &p, const Widget &w, bool focused) {
 	const Common::Rect &r = w.rect;
 	if (focused)
@@ -236,41 +261,49 @@ void MenuScreen::paintWidget(Painter &p, const Widget &w, bool focused) {
 	const int ty = r.top + (r.height() - Painter::fontHeight(kFontItem)) / 2 + 1;
 	p.text(kFontItem, w.label, r.left + 12, ty, kAlignLeft, tint);
 
+	// Every value on the right (on/off, choices, percentages, details) is
+	// drawn the same way: the item font in red, brighter when focused, with
+	// red arrows either side of a focused value that can be changed.
 	const int vx = r.right - 10;
-	switch (w.kind) {
-	case Widget::kToggle: {
-		// The original options screen's ON/OFF art.
-		GumpShapeArchive *gumps = GameData::get_instance()->getGumps();
-		Shape *s = gumps->getShape(w.value ? 31 : 32);
-		if (s) {
-			s->setPalette(Ultima::Ultima8::PaletteManager::get_instance()->getPalette(Ultima::Ultima8::PaletteManager::Pal_Misc));
-			uint32 fr = 0;
-			Common::Point sz = Painter::shapeSize(s, fr);
-			p.shape(s, fr, vx - sz.x, r.top + (r.height() - sz.y) / 2);
+	const uint32 vcol = !w.enabled ? kColRedDark : (focused ? kColRedBright : kColRed);
+	const int vf = valueFont();
+	const int gap = vf == kFontItem ? 8 : 4;
+	const int vy = vf == kFontItem ? ty : r.top + (r.height() - Painter::fontHeight(vf)) / 2 + 1;
+	const int arrowW = Painter::textWidth(vf, ">");
+	auto value = [&](const Common::String &v, bool arrows) {
+		if (v.empty())
+			return;
+		const int right = arrows ? vx - arrowW - gap : vx;
+		p.text(vf, v, right, vy, kAlignRight, vcol | 0xFF000000);
+		if (arrows) {
+			const int tw = Painter::textWidth(vf, v);
+			p.text(vf, "<", right - tw - gap, vy, kAlignRight, kColRedBright | 0xFF000000);
+			p.text(vf, ">", vx, vy, kAlignRight, kColRedBright | 0xFF000000);
 		}
+	};
+	const bool arrows = focused && w.enabled;
+	switch (w.kind) {
+	case Widget::kToggle:
+		value(w.value ? "ON" : "OFF", arrows);
 		break;
-	}
 	case Widget::kSlider: {
+		const int pctW = Painter::textWidth(vf, "100%");
 		const int bw = MIN(150, r.width() / 2 - 20);
-		Common::Rect bar(vx - bw - 34, r.top + 5, vx - 34, r.bottom - 5);
+		Common::Rect bar(vx - pctW - 12 - bw, r.top + 5, vx - pctW - 12, r.bottom - 5);
 		p.slider(bar, w.value, w.min, w.max, focused);
 		int pct = w.max > w.min ? (w.value - w.min) * 100 / (w.max - w.min) : 0;
-		p.text(kFontSmall, Common::String::format("%d%%", pct), vx, ty + 1, kAlignRight, focused ? kColWhite : kColGrey);
+		value(Common::String::format("%d%%", pct), false);
 		break;
 	}
-	case Widget::kChoice: {
-		Common::String v = w.choices.empty() ? Common::String() : w.choices[w.value];
-		int tw = Painter::textWidth(kFontSmall, v);
-		p.text(kFontSmall, v, vx - 10, ty + 1, kAlignRight, focused ? kColWhite : kColGrey);
-		if (focused) {
-			p.text(kFontSmall, "<", vx - 18 - tw, ty + 1, kAlignRight, kColRedBright | 0xFF000000);
-			p.text(kFontSmall, ">", vx, ty + 1, kAlignRight, kColRedBright | 0xFF000000);
-		}
+	case Widget::kChoice:
+		value(w.choices.empty() ? Common::String() : w.choices[w.value], arrows);
 		break;
-	}
 	case Widget::kStatic:
 	case Widget::kButton:
+		value(w.detail, false);
+		break;
 	case Widget::kSlot:
+		// Save slot numbers: a small label, not a setting.
 		if (!w.detail.empty())
 			p.text(kFontSmall, w.detail, vx, ty + 1, kAlignRight, focused ? kColWhite : kColGrey);
 		break;
