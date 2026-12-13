@@ -47,6 +47,8 @@ void registerEngineDefaults() {
 	ConfMan.registerDefault("font_override", false);
 	ConfMan.registerDefault("font_antialiasing", false);
 	ConfMan.registerDefault("camera_on_player", true);
+	// Templar: the Silencer falls as soon as the floor goes (src/game/falling.h).
+	ConfMan.registerDefault("instant_falling", true);
 	// Templar: smooth scrolling for the follow camera (src/game/smooth-camera.h).
 	ConfMan.registerDefault("camera_smoothing_ms", 120);
 	// Templar: search auto-target and highlight (src/game/templar-search.h).

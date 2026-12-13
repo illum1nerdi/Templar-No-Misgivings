@@ -1,0 +1,9 @@
+{
+  "01-panels.png": "9e85bdc54fd8f18b8ccf8ac53ed97b97",
+  "events": [
+    "tick 116: search auto 9263 shape 0x102 (nearest)",
+    "tick 169: search none (out of reach)",
+    "barrels shape 0x343",
+    "rumble explosion low 47821 high 23910 ms 548"
+  ]
+}

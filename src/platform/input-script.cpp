@@ -479,6 +479,10 @@ void InputScript::runCheck(const Command &c, uint32 frame) {
 			ok = dist > 16;
 		else if (check == "still")
 			ok = dist <= 4;
+		else if (check == "fell")
+			ok = now.z < m->z - 8;
+		else if (check == "level")
+			ok = now.z == m->z;
 		else if (check == "turned")
 			ok = now.dir != m->dir;
 		else if (check == "same-dir")

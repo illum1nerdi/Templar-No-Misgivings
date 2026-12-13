@@ -161,6 +161,11 @@ and with all of them off the game behaves as in Phase 2.
    - Explosions: `Item::explode`, `FireballProcess`, `SpriteProcess` and the damage pass spawn
      one process each and search the map for everything nearby. Batch the damage searches
      and sprite updates so a chain reaction costs about the same as one blast.
+   - The Silencer reacting late to the floor going away: in the original he falls freely about
+     1.4 s after the panel under him (measured in DOSBox-X from a real save); the engine never
+     noticed while he stood still. (Done: he falls at once; Options > Gameplay > Instant
+     falling off restores the original's wait. He also walks into holes left by fallen panels
+     now, instead of resting on the thin beams around them.)
    - Falling panels and gravity: `GravityProcess` moves each falling item and tests collisions
      against the whole nearby map every tick. Use a spatial grid for the collision tests, settle
      items that have stopped, and let a whole collapsing floor fall as one group.
