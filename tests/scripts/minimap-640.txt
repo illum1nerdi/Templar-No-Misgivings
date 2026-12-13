@@ -18,7 +18,8 @@ f1200  key press return               # Loose Cannon (the default)
 +5     key press return               # Options
 +30    key press e
 +10    key press e                    # Gameplay
-+30    key press down
++30    key press down                 # (camera smoothing)
++5     key press down
 +5     key press down
 +5     key press down
 +5     key press down

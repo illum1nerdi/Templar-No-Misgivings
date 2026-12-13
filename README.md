@@ -131,8 +131,9 @@ display's rate, so the map scrolls evenly and eases in and out as he starts and 
 whole game pixels (nothing is drawn between pixels or stretched) and only changes what is drawn:
 the game itself, what wakes up and what is "on screen" to the game, still follow the Silencer
 exactly. Teleports and cuts to other cameras jump at once; earthquakes still shake.
-`camera_smoothing_ms` in `templar.ini` sets how softly it follows (default 120, about how many ms
-behind him it runs; 0 locks it to him as before).
+**Camera smoothing** (Options > Gameplay, right under it) sets how softly it follows, from LOCKED to
+300 ms in 20 ms steps (default 120, about how many ms behind him it runs); it takes effect at once,
+no restart. In `templar.ini` it is `camera_smoothing_ms`.
 
 ## Searching
 
