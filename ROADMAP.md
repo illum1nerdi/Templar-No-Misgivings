@@ -37,6 +37,7 @@ that landed them.
 | Release workflow: a tag v<version> builds, packs (RecompLauncher names) and publishes Windows, Linux and Android to GitHub Releases; pull requests that touch it do a dry run | #45 |
 | Linux AppImage in releases (AppRun, desktop file, project-drawn icon) | #47 |
 | macOS: universal build (arm64 + x86_64) in CI, Templar.app in releases | #48 |
+| Audio quality: 48 kHz float output, sinc resampling instead of the sample-repeating staircase, cubic music interpolation, music stereo spread and room options, Remastered samples (8-bit hiss removed, built in half a second from the player's files); Original choice kept. docs/audio.md | #50 |
 | Steam release (2026, app 3066890): Steam and GOG installs found on their own (`--find-game`, `--prepare --game=auto`, first start), folders holding only a CD image (Steam's `GAME.BIN`) read through it | #52 |
 
 ## Phase 1: standalone port, parity with ScummVM

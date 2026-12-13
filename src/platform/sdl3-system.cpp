@@ -26,6 +26,7 @@
 #include "ui/templar-ui.h"
 
 #include "audio/mixer_intern.h"
+#include "audio/templar-audio.h"
 #include "backends/events/default/default-events.h"
 #include "backends/keymapper/hardware-input.h"
 #include "backends/saves/default/default-saves.h"
@@ -163,13 +164,14 @@ void OSystem_SDL3::initBackend() {
 	_timerManager = new DefaultTimerManager();
 	_timerID = SDL_AddTimer(10, (SDL_TimerCallback)timerCallback, this);
 
-	// Audio: ScummVM's software mixer, fed into an SDL audio stream.
-	const int sampleRate = 44100;
+	// Audio: ScummVM's software mixer at 48 kHz, mixing into 32-bit integers with no
+	// clipping per channel; the callback turns the sum into float (src/audio/templar-audio.h).
+	const int sampleRate = Templar::kMixRate;
 	const int frames = 1024;
-	_mixer = new Audio::MixerImpl(sampleRate, true, frames);
+	_mixer = new Audio::MixerImpl(sampleRate, true, frames, sizeof(int32), false);
 	if (!_options.mute) {
 		SDL_AudioSpec spec;
-		spec.format = SDL_AUDIO_S16;
+		spec.format = SDL_AUDIO_F32;
 		spec.channels = 2;
 		spec.freq = sampleRate;
 		_audioStream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, audioCallback, this);
@@ -1110,10 +1112,17 @@ void OSystem_SDL3::audioCallback(void *userdata, SDL_AudioStream *stream, int ad
 	OSystem_SDL3 *sys = (OSystem_SDL3 *)userdata;
 	if (additional <= 0)
 		return;
-	additional &= ~3; // whole stereo frames
+	additional &= ~7; // whole stereo float frames
+	const int samples = additional / sizeof(float);
 	if (sys->_audioBuffer.size() < (uint)additional)
 		sys->_audioBuffer.resize(additional);
-	sys->_mixer->mixCallback(sys->_audioBuffer.data(), additional);
+	if (sys->_mixBuffer.size() < (uint)samples)
+		sys->_mixBuffer.resize(samples);
+	int32 *mix = sys->_mixBuffer.data();
+	// The mixer returns 0 without touching the buffer when nothing played.
+	if (sys->_mixer->mixCallback((byte *)mix, samples * sizeof(int32)) == 0)
+		memset(mix, 0, samples * sizeof(int32));
+	Templar::mixToFloat(mix, (float *)sys->_audioBuffer.data(), samples);
 	SDL_PutAudioStreamData(stream, sys->_audioBuffer.data(), additional);
 }
 

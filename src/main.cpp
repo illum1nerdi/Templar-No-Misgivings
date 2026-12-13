@@ -28,6 +28,8 @@
 #include "game/pad-controls.h"
 #include "game/pad-rumble.h"
 #include "settings.h"
+#include "audio/remaster.h"
+#include "audio/templar-audio.h"
 #include "templar-metaengine.h"
 #include "prepare.h"
 #include "installs.h"
@@ -235,6 +237,9 @@ static void registerBaseDefaults() {
 	ConfMan.registerDefault("sfx_mute", false);
 	ConfMan.registerDefault("speech_mute", false);
 	ConfMan.registerDefault("mute", false);
+	ConfMan.registerDefault("audio_quality", "remastered");
+	ConfMan.registerDefault("music_stereo", 0);
+	ConfMan.registerDefault("music_reverb", false);
 	ConfMan.registerDefault("multi_midi", false);
 	ConfMan.registerDefault("native_mt32", false);
 	ConfMan.registerDefault("enable_gs", false);
@@ -420,6 +425,12 @@ static int runGame(CommandLine &cl) {
 		ConfMan.set(confKeyForSetting(Common::String(kv.c_str(), eq)), kv.c_str() + eq + 1, Common::ConfigManager::kTransientDomain);
 	}
 
+	// Audio quality; the remastered samples are built once (a few seconds, on a
+	// background thread) the first time the game starts with sound.
+	Templar::reloadAudioSettings();
+	Templar::startRemaster(gameDirStr.c_str(), joinPath(joinPath(o.dataDir, "cache"), "remaster-audio.bin").c_str(),
+		!o.mute && Templar::audioSettings().quality == Templar::kAudioRemastered);
+
 	g_scriptProbe = probeControlledActor;
 	g_scriptOpen = scriptOpenDialog;
 	g_padRumbleHook = sdl3RumbleAllPads;
@@ -466,6 +477,7 @@ static int runGame(CommandLine &cl) {
 		ConfMan.removeKey(confKeyForSetting(Common::String(kv.c_str(), kv.findFirstOf('='))), Common::ConfigManager::kTransientDomain);
 	saveSettings(o.dataDir);
 	ConfMan.flushToDisk();
+	Templar::waitForRemaster();
 
 	int code = kExitOk;
 	if (result.getCode() != Common::kNoError) {

@@ -29,6 +29,10 @@
 #define WIN32_LEAN_AND_MEAN
 #endif
 #include <windows.h>
+// Windows 10 SDK value; older MinGW headers lack it.
+#ifndef RRF_SUBKEY_WOW6432KEY
+#define RRF_SUBKEY_WOW6432KEY 0x00020000
+#endif
 #endif
 
 namespace fs = std::filesystem;
