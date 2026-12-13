@@ -87,6 +87,9 @@ void paintTerminalPad(Ultima::Ultima8::RenderSurface *surf, int cx, int y, int s
 /** What the last keypad closed with (-1 cancelled, -2 none yet); for test scripts. */
 extern int g_lastKeypadResult;
 
+/** What a save is called in the save/load lists, e.g. "Map 3, LOOSE CANNON". */
+Common::String currentSaveDescription();
+
 /** --dump-gumps: write every gump shape and font sample to PNGs in dir. */
 void dumpGumpShapes(const Common::String &dir);
 

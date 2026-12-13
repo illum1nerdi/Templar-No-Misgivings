@@ -51,6 +51,8 @@ void registerEngineDefaults() {
 	ConfMan.registerDefault("instant_falling", true);
 	// Templar: smooth scrolling for the follow camera (src/game/smooth-camera.h).
 	ConfMan.registerDefault("camera_smoothing_ms", 120);
+	// Templar: rotating autosaves (src/game/autosave.h).
+	ConfMan.registerDefault("autosave_minutes", 5);
 	// Templar: search auto-target and highlight (src/game/templar-search.h).
 	ConfMan.registerDefault("search_auto_target", true);
 	ConfMan.registerDefault("search_highlight", "triangles");
