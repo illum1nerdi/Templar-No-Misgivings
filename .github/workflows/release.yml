@@ -10,7 +10,7 @@ on:
   push:
     tags: ["v*"]
   pull_request:
-    paths: [".github/workflows/release.yml", "scripts/package_release.py", "scripts/stage_release.py"]
+    paths: [".github/workflows/release.yml", "scripts/package_release.py", "scripts/stage_release.py", "packaging/**"]
   workflow_dispatch:
 
 permissions:
@@ -87,7 +87,19 @@ jobs:
         run: |
           ! ldd stage/templar | grep "not found"
           stage/templar --version
-      - run: python3 scripts/package_release.py --version ${{ needs.version.outputs.version }} --system linux-x64 --build stage --out dist
+      - name: appimagetool
+        run: |
+          curl -sSL -o "$RUNNER_TEMP/appimagetool" https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x "$RUNNER_TEMP/appimagetool"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Pack (tar.xz and AppImage)
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: python3 scripts/package_release.py --version ${{ needs.version.outputs.version }} --system linux-x64 --build stage --out dist --appimage
+      - name: The AppImage starts
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: dist/Templar-No-Misgivings-v${{ needs.version.outputs.version }}-linux-x86_64.AppImage --version | grep "^templar "
       - uses: actions/upload-artifact@v4
         with:
           name: release-linux-x64
@@ -145,7 +157,7 @@ jobs:
         run: |
           ls -l dist
           v=${{ needs.version.outputs.version }}
-          for f in windows-x64.zip linux-x64.tar.xz android-arm64.apk; do
+          for f in windows-x64.zip linux-x64.tar.xz linux-x86_64.AppImage android-arm64.apk; do
             test -f "dist/Templar-No-Misgivings-v$v-$f" || { echo "::error::missing $f"; exit 1; }
           done
       - name: Publish the release (tags only)

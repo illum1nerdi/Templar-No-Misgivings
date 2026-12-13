@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Drawn for this project (same shapes as the Android launcher icon): a red visor-shaped "T" on a dark red field. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="18 18 72 72">
+  <rect x="18" y="18" width="72" height="72" rx="12" fill="#140606"/>
+  <path fill="#B01C14" d="M30,34 L78,34 L74,44 L60,44 L60,76 L54,82 L48,76 L48,44 L34,44 Z"/>
+  <path fill="#FF5A3C" d="M33,37 L75,37 L73,41 L35,41 Z"/>
+</svg>

@@ -9,6 +9,8 @@ player's PC may not have:
 - Linux: the program's own (direct) libraries outside the C runtime, libpng and FreeType, go in
   lib/, which the program finds through its $ORIGIN/lib run path (CMakeLists.txt). Their own
   dependencies come from the system: a run path isn't inherited by libraries;
+- Linux also gets AppRun, templar.desktop and templar.svg from packaging/linux/, so the same folder
+  is an AppDir that package_release.py --appimage can pack;
 - Windows: every DLL ldd finds under the MinGW prefix (SDL3, libpng, FreeType, the GCC runtime)
   goes beside templar.exe.
 
@@ -20,6 +22,8 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
 
 # Linux libraries every desktop has (C runtime, compiler runtime, zlib): never shipped.
 LINUX_SYSTEM = ("linux-vdso", "ld-linux", "libc.so", "libm.so", "libpthread", "libdl.so", "librt.so",
@@ -86,6 +90,11 @@ def main():
             dest = a.out / "lib" / name
         shutil.copy2(path, dest)
         shipped.append(dest.relative_to(a.out).as_posix())
+    if not windows:
+        for f in ("AppRun", "templar.desktop", "templar.svg"):
+            shutil.copy2(ROOT / "packaging" / "linux" / f, a.out / f)
+            shipped.append(f)
+        (a.out / "AppRun").chmod(0o755)
     print(f"staged {a.out}: {program.name}, {data.name}" + "".join(f", {s}" for s in shipped))
 
 
