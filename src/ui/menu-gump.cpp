@@ -20,7 +20,9 @@
 
 #include "ui/menu-gump.h"
 #include "ui/templar-ui.h"
+#include "game/templar-search.h"
 
+#include "common/config-manager.h"
 #include "common/system.h"
 #include "common/keyboard.h"
 
@@ -524,7 +526,8 @@ void TemplarMenuGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool sca
 	for (uint i = base; i < _stack.size(); i++) {
 		MenuScreen *s = _stack[i];
 		if (s->_needsLayout || s->_canvasW != _canvas.width || s->_canvasH != _canvas.height) {
-			int focusId = s->focused() ? s->focused()->id : -1;
+			int focusId = s->_focusRequest >= 0 ? s->_focusRequest : (s->focused() ? s->focused()->id : -1);
+			s->_focusRequest = -1;
 			s->_widgets.clear();
 			s->_focus = -1;
 			s->_canvasW = _canvas.width;
@@ -548,12 +551,27 @@ void TemplarMenuGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool sca
 	}
 	paintPrompts(p);
 	_canvasSurf->EndPainting();
+	logFocus();
 
 	// Black out the few pixels the integer scale leaves over.
 	Common::Rect32 d = surf->getSurfaceDims();
 	if (_canvas.offsetX || _canvas.offsetY)
 		screen->fill32(TEX32_PACK_RGB(0, 0, 0), 0, 0, d.width(), d.height());
 	scaleBlit(_canvasSurf, screen, _canvas.scale, _canvas.offsetX, _canvas.offsetY);
+}
+
+void TemplarMenuGump::logFocus() {
+	// --set menu_log_focus=true: an "Event:" line each time the highlight
+	// moves, so the replay tests can follow keyboard navigation.
+	if (!ConfMan.hasKey("menu_log_focus") || !ConfMan.getBool("menu_log_focus"))
+		return;
+	MenuScreen *s = top();
+	Widget *f = s ? s->focused() : nullptr;
+	Common::String cur = f ? Common::String::format("%d %s", f->id, f->label.c_str()) : Common::String("none");
+	if (cur == _loggedFocus)
+		return;
+	_loggedFocus = cur;
+	logEvent("menu focus %s", cur.c_str());
 }
 
 void TemplarMenuGump::run() {
@@ -573,6 +591,9 @@ void TemplarMenuGump::run() {
 }
 
 void TemplarMenuGump::playSound(int which) {
+	// Off for now: --set menu_sounds=true brings the beeps back.
+	if (!ConfMan.hasKey("menu_sounds") || !ConfMan.getBool("menu_sounds"))
+		return;
 	AudioProcess *audio = AudioProcess::get_instance();
 	if (!audio)
 		return;

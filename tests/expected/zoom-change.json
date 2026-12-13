@@ -1,8 +1,8 @@
 {
   "01-zoom-auto.png": "a01df8ce324e517daa8abb639a968998",
-  "02-zoom-1x.png": "a267ae79c9b0f9b193d427315c0252b5",
-  "03-zoom-2x.png": "655af9d199ce26f1e1658c3c874c6e2e",
-  "04-game-2x.png": "6de67aff5df07fd8b9a20e2e1b942c96",
+  "02-zoom-1x.png": "e0bb5befc73c0d067e29bc2aef39c883",
+  "03-zoom-2x.png": "2c8fa320b5bf6b0961bf7716d46c216f",
+  "04-game-2x.png": "99a20050930c55df131af2e4ec50063d",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "rumble hit low 26882 high 41041 ms 188",

@@ -123,6 +123,12 @@ public:
 	Widget *findWidget(int id);
 	void setFocusId(int id);
 	void relayout() { _needsLayout = true; }
+	/**
+	 * Lay the screen out again with the focus on widget id. A plain relayout
+	 * keeps the focus where it was, which is wrong for a screen whose input
+	 * moves the focus by rebuilding its list (scrolling save slots).
+	 */
+	void requestFocus(int id) { _focusRequest = id; _needsLayout = true; }
 	/** Move focus spatially. Returns false if nothing lies that way. */
 	bool moveFocus(MenuInput dir);
 	/** Index of the widget at canvas point p, or -1. */
@@ -132,6 +138,7 @@ public:
 	Common::Array<Widget> _widgets;
 	int _focus = -1;
 	bool _needsLayout = true;
+	int _focusRequest = -1;
 	int _canvasW = 0, _canvasH = 0;
 
 protected:
@@ -192,6 +199,7 @@ private:
 	void paintBackdrop(Painter &p, Backdrop b, RenderSurface *screen);
 	void paintPrompts(Painter &p);
 	void stickToDirection(int axis, int16 pos);
+	void logFocus();
 
 	Common::Array<MenuScreen *> _stack;
 	Common::Array<MenuScreen *> _graveyard; // popped screens, deleted next frame
@@ -205,6 +213,7 @@ private:
 	MenuInput _held;
 	uint32 _nextRepeat;
 	int _stickX, _stickY; // -1, 0, 1 after deadzone
+	Common::String _loggedFocus; // menu_log_focus: the last highlight logged
 };
 
 } // End of namespace UI
