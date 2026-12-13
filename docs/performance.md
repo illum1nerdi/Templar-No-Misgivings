@@ -79,5 +79,19 @@ grid that only compares items whose rects meet (tried first) gave no gain, since
 really do all overlap. What's left is mostly `RenderSurface::Paint` itself, the pixels of
 hundreds of overlapping sprites.
 
-Next for explosions: the sprite painting itself, the killProcesses walk, and check against the DOS original with dbxxtender whether the original spreads
+### Painting the sprites
+
+With the sorter fixed, callgrind (frames after the chain, 1280x720) put 63% of the drawing in
+`RenderSurface::Paint` and 32% in the sorter's overlap tests. Paint tested every pixel of a
+sprite against its transparent colour. Each shape frame now keeps its rows as runs of opaque
+pixels, built once when the shape loads, and Paint copies only those runs.
+
+| Scene (1280x720, 800 frames after the chain, 2 runs each) | Paint before (avg / median / p95) | After |
+| --- | ---: | ---: |
+| 400 barrels | 10.0 / 3.4 / 22.8 ms | 8.0 / 2.3 / 19.0 ms |
+
+Ordinary frames gain too (the median is mostly normal map drawing). The 30 explosion
+screenshots and every test screenshot are byte-identical.
+
+Next for explosions: the sorter's overlap tests (`ItemSorter::AddItem`, `SortItem::below`), the killProcesses walk, and check against the DOS original with dbxxtender whether the original spreads
 this work over several ticks. Falling floor panels and gravity are measured the same way.

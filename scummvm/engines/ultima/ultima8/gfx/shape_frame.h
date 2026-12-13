@@ -23,6 +23,9 @@
 #define ULTIMA8_GFX_SHAPEFRAME_H
 
 #include "graphics/surface.h"
+#ifdef TEMPLAR
+#include "common/array.h"
+#endif
 
 namespace Ultima {
 namespace Ultima8 {
@@ -48,8 +51,25 @@ public:
 
 	const Graphics::Surface &getSurface() const { return _surface; }
 
+#ifdef TEMPLAR
+	// Runs of non-key pixels per row, so painting skips transparent pixels
+	// without testing each one (RenderSurface::Paint).
+	struct Span {
+		uint16 x, len;
+	};
+	const Span *rowSpans(int y, int &count) const {
+		count = (int)(_rowStart[y + 1] - _rowStart[y]);
+		return _spans.data() + _rowStart[y];
+	}
+#endif
+
 private:
 	Graphics::Surface _surface;
+#ifdef TEMPLAR
+	Common::Array<Span> _spans;
+	Common::Array<uint32> _rowStart; // _height + 1 entries into _spans
+	void buildSpans();
+#endif
 
 	/**
 	 * Load the pixel data from the raw shape rle data using key color for transparency
