@@ -187,6 +187,20 @@ struct SortItem {
 			unused = unused->_next;
 			nn->val = other;
 
+#ifdef TEMPLAR
+			// The list is in order, so if nothing at its end sorts after
+			// other, nothing does: go straight to the end (same place the
+			// walk below finds, without walking a long list).
+			if (!tail || !other->listLessThan(*(tail->val))) {
+				if (tail) tail->_next = nn;
+				if (!list) list = nn;
+				nn->_next = nullptr;
+				nn->_prev = tail;
+				tail = nn;
+				return;
+			}
+#endif
+
 			for (Node *n = list; n != nullptr; n = n->_next) {
 				// Get the insert point... which is before the first item that has higher z than us
 				if (other->listLessThan(*(n->val))) {

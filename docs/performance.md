@@ -62,30 +62,22 @@ Screenshot frames show 70 ms or more of drawing: that's the PNG being written, n
 
 ### Drawing during the explosions
 
-After the chain, about 800 explosion and smoke sprites play for ~4 seconds, and drawing takes
-50-130 ms per frame (640x480). Callgrind puts half of it in `ItemSorter::AddItem` and a third in
-`RenderSurface::Paint`. A screen grid that only compares items whose rects meet gave identical
-pictures but no speed-up: the sprites all overlap each other, so the sorter's pairwise depth
-tests are real work. Making this faster needs a different way to order sprites among
-themselves (they always draw after the world), checked against the same screenshots.
+After the chain, about 800 explosion and smoke sprites play for ~4 seconds. Drawing took 43 ms
+per frame on average and up to 99 ms (640x480). Callgrind put most of it in
+`ItemSorter::AddItem`: every pair of overlapping items adds one to the other's list of items
+drawn first, and that list is kept in sort order by walking it from the start for each insert.
+With hundreds of sprites behind each other that is a cubic amount of work. The list is always
+in order, so when nothing at its end sorts after the new entry, the entry now goes straight to
+the end, which is where the walk would put it (#43).
 
-- A normal level's few barrels at a time cost well under a millisecond, so on modern hardware
-  the stalls of the original don't come back in ordinary play. A big chain still stalls.
+| Scene | Drawing before (avg / worst) | After |
+| --- | ---: | ---: |
+| 400 barrels, ~270 frames after the chain | 43 / 99 ms | 17 / 32 ms |
 
-## Falling floor panels (2026-12-13)
+The 30 screenshots taken through the explosion are byte-identical before and after. A screen
+grid that only compares items whose rects meet (tried first) gave no gain, since the sprites
+really do all overlap. What's left is mostly `RenderSurface::Paint` itself, the pixels of
+hundreds of overlapping sprites.
 
-In mission 1 the grating catwalk over the chemical pool (shapes 0x96 and 0x132) has explosive
-barrels on it. An explosion's damage turns the gratings around it into falling panels (shape
-0x5F); once the Silencer steps next to them they drop one after another, about every nine
-game ticks, each falling for about ten ticks (gravity 2 per tick). `tests/stress/catwalk.txt`
-plays it; `tests/scripts/fall-catwalk.txt` is the same scene in the normal test run.
-
-Measured on the same runner: the worst game-logic frame while the panels fall is 3 ms, and
-drawing stays at 2-4 ms. So in this port the falling panels cost almost nothing, unlike what
-the original is remembered for (the frame rate holds while the Silencer and the panels slow
-down). That points at CPU load in DOS, or at the original running fewer game ticks per second
-while panels fall. The next step is to time the same scene in the DOS original with
-dbxxtender, counting game ticks per second of emulated time.
-
-Next for explosions: sprite ordering in the sorter (above), the killProcesses walk, and check against the DOS original with dbxxtender whether the original spreads
+Next for explosions: the sprite painting itself, the killProcesses walk, and check against the DOS original with dbxxtender whether the original spreads
 this work over several ticks. Falling floor panels and gravity are measured the same way.
