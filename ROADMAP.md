@@ -36,6 +36,7 @@ that landed them.
 | State dumps for Phase 2: input script `state NAME` writes dbxxtender's `dbxx-state 1` format (tick, Silencer and awake NPCs); docs/state-dumps.md | #44 |
 | Release workflow: a tag v<version> builds, packs (RecompLauncher names) and publishes Windows, Linux and Android to GitHub Releases; pull requests that touch it do a dry run | #45 |
 | Linux AppImage in releases (AppRun, desktop file, project-drawn icon) | #47 |
+| Audio quality: 48 kHz float output, sinc resampling instead of the sample-repeating staircase, cubic music interpolation, music stereo spread and room options, Remastered samples (8-bit hiss removed, built in half a second from the player's files); Original choice kept. docs/audio.md | #48 |
 
 ## Phase 1: standalone port, parity with ScummVM
 

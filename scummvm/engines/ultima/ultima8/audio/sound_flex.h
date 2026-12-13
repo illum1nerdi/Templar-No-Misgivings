@@ -55,6 +55,11 @@ public:
 private:
 	AudioSample **_samples;
 	Common::Array<SoundFlexEntry> _index;
+#ifdef TEMPLAR
+	// Templar: remastered versions, made when first asked for in that mode.
+	AudioSample **_remastered = nullptr;
+	bool *_noRemaster = nullptr;
+#endif
 };
 
 } // End of namespace Ultima8

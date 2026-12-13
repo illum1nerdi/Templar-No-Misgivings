@@ -209,6 +209,7 @@ private:
 	Audio::MixerImpl *_mixer;
 	SDL_AudioStream *_audioStream;
 	Common::Array<byte> _audioBuffer;
+	Common::Array<int32> _mixBuffer;
 
 	// Time
 	uint64 _startTicks;
