@@ -76,6 +76,11 @@ static std::string lower(std::string s) {
 	return s;
 }
 
+static bool isDiscImageName(const std::string &lowerName) {
+	std::string ext = lowerName.size() > 4 ? lowerName.substr(lowerName.size() - 4) : std::string();
+	return lowerName == "game.gog" || lowerName == "game.bin" || ext == ".iso" || ext == ".cue";
+}
+
 static fs::path toPath(const Common::String &s) {
 	return fs::u8path(s.c_str());
 }
@@ -294,15 +299,14 @@ static int runImport(const Common::String &dataDir, const Common::String &gameCo
 	}
 	};
 	findRoot();
+	bool readFromImage = !dynamic_cast<FolderSource *>(source.get());
 	// A store folder that holds only the CD image (GOG's GAME.GOG, the Steam
 	// release's GAME.BIN, or an .iso/.cue): read the game from the image.
 	if (usecodeRel.empty() && dynamic_cast<FolderSource *>(source.get())) {
 		std::string best;
 		for (const auto &f : files) {
 			std::string name = f.first.substr(f.first.rfind('/') + 1);
-			std::string ext = name.size() > 4 ? name.substr(name.size() - 4) : std::string();
-			bool image = name == "game.gog" || name == "game.bin" || ext == ".iso" || ext == ".cue";
-			if (image && (best.empty() || f.first.size() < best.size()))
+			if (isDiscImageName(name) && (best.empty() || f.first.size() < best.size()))
 				best = f.first;
 		}
 		if (!best.empty()) {
@@ -312,9 +316,13 @@ static int runImport(const Common::String &dataDir, const Common::String &gameCo
 			if (disc) {
 				printf("reading the CD image %s\n", imagePath.u8string().c_str());
 				source.reset(new DiscSource(disc));
+				readFromImage = true;
 				files.clear();
 				source->list(files);
 				findRoot();
+			} else {
+				failure("wrong-input game " + imagePath.filename().u8string() + " can't be read: " + err);
+				return 5;
 			}
 		}
 	}
@@ -347,7 +355,9 @@ static int runImport(const Common::String &dataDir, const Common::String &gameCo
 	progress(0.05, std::string("Found ") + describeGame(desc).c_str());
 
 	std::string markerWanted = std::string(kImportVersion) + " " + md5.c_str();
-	if (reimportOwnCopy || (!fromHandle && fs::equivalent(copyPath, gameDir, ec))) {
+	// <data>/game holding only a CD image (GAME.GOG dropped there): extract it like any other copy.
+	const bool ownFolder = reimportOwnCopy || (!fromHandle && fs::equivalent(copyPath, gameDir, ec));
+	if (ownFolder && !readFromImage) {
 		if (readMarker(gameDir) == markerWanted) {
 			progress(1.0, "Already built");
 			return 0;
@@ -402,6 +412,26 @@ static int runImport(const Common::String &dataDir, const Common::String &gameCo
 		}
 	}
 
+	// Close the copy (Windows can't move an open file), and keep CD images the
+	// player put in <data>/game: they move into the new folder.
+	source.reset();
+	std::vector<fs::path> keep;
+	for (auto it = fs::directory_iterator(gameDir, ec); !ec && it != fs::directory_iterator(); it.increment(ec)) {
+		std::error_code ec2;
+		std::string name = lower(it->path().filename().u8string());
+		if (it->is_regular_file(ec2) && (isDiscImageName(name) || (name.size() > 4 && name.substr(name.size() - 4) == ".bin")))
+			keep.push_back(it->path());
+	}
+	for (const auto &k : keep) {
+		std::error_code ec2;
+		fs::rename(k, tmpDir / k.filename(), ec2);
+		if (ec2) {
+			failure("Could not keep " + k.u8string() + " while setting up the game: " + ec2.message());
+			fs::remove_all(tmpDir, ec2);
+			return 1;
+		}
+	}
+	ec.clear();
 	fs::remove_all(gameDir, ec);
 	fs::rename(tmpDir, gameDir, ec);
 	if (ec) {
@@ -414,6 +444,17 @@ static int runImport(const Common::String &dataDir, const Common::String &gameCo
 	}
 	progress(1.0, "Done");
 	return 0;
+}
+
+Common::String findDiscImageIn(const Common::String &dir) {
+	std::error_code ec;
+	for (auto it = fs::directory_iterator(toPath(dir), ec); !ec && it != fs::directory_iterator(); it.increment(ec)) {
+		std::error_code ec2;
+		std::string name = it->path().filename().u8string();
+		if (it->is_regular_file(ec2) && isDiscImageName(lower(name)))
+			return Common::String(name.c_str());
+	}
+	return Common::String();
 }
 
 int runPrepare(const Common::String &dataDir, const Common::String &gameCopy, const Common::String &gameId) {

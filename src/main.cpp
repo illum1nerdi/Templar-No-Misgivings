@@ -366,9 +366,33 @@ static int runGame(CommandLine &cl) {
 				break;
 		}
 	}
+	// A CD image (GAME.GOG, GAME.BIN, .iso) dropped into the game folder: extract it there.
+	// Store installs go first: GOG's installed files are version 1.21, its GAME.GOG is 1.01.
+	Common::String imageName, imageProblem;
+	if (!desc && o.gameDir.empty() && file.empty() && !o.underLauncher)
+		imageName = findDiscImageIn(gameDirStr);
+	if (!imageName.empty()) {
+		printf("Setting up the game from %s in %s\n", imageName.c_str(), gameDirStr.c_str());
+		fflush(stdout);
+		static Common::String lastMessage;
+		lastMessage.clear();
+		g_prepareMessageHook = [](const char *text) { lastMessage = text; };
+		if (runPrepare(o.dataDir, Common::String(), o.gameId) == 0) {
+			gameDir = Common::FSNode(Common::Path(gameDirStr, Common::Path::kNativeSeparator));
+			desc = detectGame(gameDir, o.gameId, &file, &md5);
+		} else {
+			imageProblem = lastMessage;
+			if (imageProblem.hasPrefix("wrong-input game "))
+				imageProblem = Common::String(imageProblem.c_str() + strlen("wrong-input game "));
+		}
+		g_prepareMessageHook = nullptr;
+	}
 	if (!desc) {
 		Common::String msg;
-		if (!gameDir.isDirectory() && !storeCopies.empty())
+		if (!imageProblem.empty())
+			msg = Common::String::format("Could not set up the game from %s in %s:\n%s",
+			      imageName.c_str(), gameDirStr.c_str(), imageProblem.c_str());
+		else if (!gameDir.isDirectory() && !storeCopies.empty())
 			msg = Common::String::format("The game's files were not found in %s.\n"
 			      "Your %s copy is in %s: import it with templar --prepare --game=auto",
 			      gameDirStr.c_str(), storeCopies[0].store.c_str(), storeCopies[0].path.u8string().c_str());
@@ -378,7 +402,9 @@ static int runGame(CommandLine &cl) {
 			      "GAME.BIN or .iso> (--game=auto finds a Steam or GOG install)\n"
 			      "or play from a folder with --game-dir=<folder>.", gameDirStr.c_str());
 		else if (file.empty())
-			msg = Common::String::format("%s does not look like Crusader: No Remorse (no usecode/eusecode.flx).", gameDirStr.c_str());
+			msg = Common::String::format("%s does not hold Crusader's files (no usecode/eusecode.flx).\n"
+			      "Put your GOG or Steam install's files there, or its CD image (GAME.GOG, GAME.BIN or an .iso),\n"
+			      "or import your copy with: templar --prepare --game=<folder or CD image>.", gameDirStr.c_str());
 		else
 			msg = Common::String::format("%s is not a version of Crusader that this build knows (%s %s).",
 			      gameDirStr.c_str(), file.c_str(), md5.c_str());
