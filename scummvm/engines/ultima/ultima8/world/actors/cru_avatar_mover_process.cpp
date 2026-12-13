@@ -67,7 +67,7 @@ void CruAvatarMoverProcess::run() {
 
 #ifdef TEMPLAR
 	// Templar: the controller's twin-stick moves, when it is in use.
-	if (runPad())
+	if (runPadJump() || runPad())
 		return;
 #endif
 
@@ -801,6 +801,55 @@ bool CruAvatarMoverProcess::padFaceAim(Animation::Sequence idleanim) {
 		return true;
 	}
 	return false;
+}
+
+void CruAvatarMoverProcess::padJump() {
+	// Buffered for about a third of a second, so a press during a step counts.
+	_padJumpUntil = Kernel::get_instance()->getFrameNum() + 20;
+}
+
+bool CruAvatarMoverProcess::runPadJump() {
+	if (!_padJumpUntil)
+		return false;
+	if (Kernel::get_instance()->getFrameNum() > _padJumpUntil) {
+		_padJumpUntil = 0;
+		return false;
+	}
+	Actor *avatar = getControlledActor();
+	if (avatar->getMapNum() == REBEL_BASE_MAP || Ultima8Engine::get_instance()->isAvatarInStasis()) {
+		_padJumpUntil = 0;
+		return false;
+	}
+	if (avatar->isBusy() || avatar->getGravityPID() != 0 || !avatar->hasFlags(Item::FLG_FASTAREA))
+		return false; // try again next tick
+	if (avatar->isKneeling()) {
+		avatar->doAnim(Animation::kneelEndCru, avatar->getDir());
+		avatar->clearActorFlag(Actor::ACT_KNEELING);
+		return true;
+	}
+	_padJumpUntil = 0;
+
+	const Animation::Sequence lastanim = avatar->getLastAnim();
+	Animation::Sequence anim = Animation::jump;
+	if (lastanim == Animation::walk || _isAnimRunningJumping(lastanim) || _isAnimStartRunning(lastanim) ||
+		!avatar->hasAnim(Animation::jump))
+		anim = Animation::jumpForward;
+
+	// Jump the way the left stick points, else the way he faces.
+	Direction dir = avatar->getDir();
+	Templar::PadIntent pad;
+	if (Templar::padIntent(pad) && pad.move)
+		dir = Direction_FromCentidegrees(pad.moveAngle);
+	if (avatar->animDirMode(anim) == dirmode_8dirs)
+		dir = static_cast<Direction>(dir - (static_cast<uint32>(dir) % 2));
+
+	// A jump always ends out of combat (as with the keyboard).
+	MainActor *mainactor = dynamic_cast<MainActor *>(avatar);
+	if (avatar->isInCombat() && mainactor)
+		mainactor->toggleInCombat();
+	_avatarAngle = -1;
+	step(anim, dir);
+	return true;
 }
 
 bool CruAvatarMoverProcess::runPad() {

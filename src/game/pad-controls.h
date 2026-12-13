@@ -65,6 +65,7 @@ enum PadAction {
 	kPadMap,
 	kPadWalkToggle,
 	kPadFullMap,
+	kPadJump,
 	kPadActionCount
 };
 
@@ -112,6 +113,12 @@ void padRegisterDefaults();
  * Returns true if the event was used.
  */
 bool padHandleEvent(const Common::Event &ev, bool inGame);
+/**
+ * "D-pad movement" option: the D-pad moves the Silencer and the left stick
+ * presses the D-pad's actions instead (pushed up, down, left or right).
+ */
+bool padDpadMoves();
+
 /** Walk mode: the left stick always walks. Off: pushed most of the way, it runs. */
 bool padWalkMode();
 void padSetWalkMode(bool on);

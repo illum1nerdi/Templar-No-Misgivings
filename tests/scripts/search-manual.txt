@@ -10,9 +10,9 @@ f1200  key press return              # Loose Cannon
 +600   key press escape              # skip the briefing
 +600   console MainActor::teleport 47708 30020 0
 +60    screenshot 01-nothing.png
-+5     pad press y
-+30    pad press y
-+30    pad press y
-+30    pad press y
++5     pad press right
++30    pad press right
++30    pad press right
++30    pad press right
 +30    screenshot 02-after-four.png
 +1     quit

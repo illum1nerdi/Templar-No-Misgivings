@@ -1,0 +1,18 @@
+# By default the D-pad doesn't move the Silencer (its buttons are item
+# actions: up item, down medikit, left energy cube, right detonate).
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   mark start
++5     pad down down
++5     pad down left
++300   expect still start
++1     pad up left
++1     pad up down
++5     pad axis ly 1.0              # the left stick still moves
++300   expect moved start
++1     pad axis ly 0
++5     quit

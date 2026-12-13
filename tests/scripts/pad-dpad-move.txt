@@ -1,0 +1,24 @@
+#! --set pad_dpad_move=true
+# Options > Controls > D-pad movement: the D-pad moves, the left stick does
+# the D-pad's jobs instead, and left stick click still switches walk / run.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   mark start
++5     pad down down                # D-pad down: walk / run toward the screen bottom
++300   expect moved start
++1     pad up down
++200   mark stick
++5     pad axis ly 1.0              # the left stick no longer moves (down = medikit)
++300   expect still stick
++1     pad axis ly 0
++5     pad press ls                 # walk mode
++5     mark walk
++5     pad down down
++60    expect moved walk
++1     screenshot 01-dpad-walk.png
++1     pad up down
++5     quit

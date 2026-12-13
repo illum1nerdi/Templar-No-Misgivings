@@ -58,6 +58,12 @@ public:
 	 * it points behind him, and dives forward otherwise.
 	 */
 	void padRoll(bool haveDir, int32 moveAngle);
+
+	/**
+	 * Templar: the controller's jump button. A standing jump, or a running
+	 * leap when he is walking or running. Kept for a moment if he is busy.
+	 */
+	void padJump();
 #endif
 
 private:
@@ -105,6 +111,9 @@ private:
 	void turnAngleToward(int32 target);
 	/** Draw the weapon and turn to _avatarAngle. True while that is still going on. */
 	bool padFaceAim(Animation::Sequence idleanim);
+	/** Do a pending padJump() when he can. True when it took this tick. */
+	bool runPadJump();
+	uint32 _padJumpUntil = 0; // frame number; 0 = no jump pending
 #endif
 };
 
