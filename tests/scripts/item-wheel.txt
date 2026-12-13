@@ -1,0 +1,16 @@
+# Hold X (Use item): the item wheel comes up over the paused game; the left
+# stick points at an item and letting go of X makes it the active item.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   pad down x
++300   screenshot 01-wheel.png
++5     pad axis lx 1.0              # point right
++30    screenshot 02-wheel-right.png
++5     pad up x                     # select
++1     pad axis lx 0
++60    screenshot 03-selected.png
++5     quit
