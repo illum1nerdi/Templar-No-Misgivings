@@ -114,6 +114,7 @@ static const SettingKey kSettings[] = {
 	{ "high_resolution", "usehighres", "bool", "Render at a higher resolution than the original 640x480." },
 	{ "wide_activation", "wide_activation", "bool", "Wake enemies, traps and triggers across the whole view. Off (default) keeps the original's\n"
 	                                                  "# 640x480 area, so a wider view or zoom shows more without waking things early." },
+	{ "full_battery_start", "full_battery_start", "bool", "Start a new game with the battery full (2500). Off keeps the original's 2400 from mission 1's start." },
 	{ "frame_limiting", "frameLimit", "bool", "Limit the game's speed so it doesn't run too fast." },
 	{ "frame_skipping", "frameSkip", "bool", "Skip animation frames when the computer is too slow." },
 	{ "camera_with_silencer", "camera_on_player", "bool", "The camera follows the Silencer instead of snapping between areas." },
