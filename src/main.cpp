@@ -386,6 +386,7 @@ static int runGame(CommandLine &cl) {
 	if (!o.dumpGumpsDir.empty())
 		ConfMan.set("templar_dump_gumps", o.dumpGumpsDir, Common::ConfigManager::kTransientDomain);
 	Templar::g_logEvents = o.logEvents;
+	Templar::g_checkProcessIndex = getenv("TEMPLAR_CHECK_PROCESS_INDEX") != nullptr;
 	Templar::profileOpen(o.profilePath);
 	for (const Common::String &kv : o.setValues) {
 		const int eq = kv.findFirstOf('=');

@@ -142,6 +142,12 @@ public:
 
 	INTRINSIC(I_getNumProcesses);
 	INTRINSIC(I_resetRef);
+#ifdef TEMPLAR
+	//! Process index by item number (see ProcItemNum).
+	void indexProcess(Process *p);
+	void unindexProcess(Process *p, ObjId item);
+	void unindexProcess(Process *p);
+#endif
 private:
 	Process *loadProcess(Common::ReadStream *rs, uint32 version);
 
@@ -161,6 +167,12 @@ private:
 	Process *_runningProcess;
 
 	static Kernel *_kernel;
+#ifdef TEMPLAR
+	//! the processes in _processes, by item number (order not kept)
+	Common::HashMap<uint16, Common::Array<Process *> > _byItem;
+	//! check every indexed count against a list walk (TEMPLAR_CHECK_PROCESS_INDEX)
+	bool _checkIndex = false;
+#endif
 };
 
 } // End of namespace Ultima8

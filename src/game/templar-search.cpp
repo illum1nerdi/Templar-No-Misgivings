@@ -53,6 +53,7 @@ uint32 searchOutlineColor(uint32 frameNum) {
 	return (255u << 24) | (rgb[2] << 16) | (rgb[1] << 8) | rgb[0]; // the engine's TEX32 order: A B G R
 }
 bool g_logEvents = false;
+bool g_checkProcessIndex = false;
 
 const SearchSettings &searchSettings() {
 	return g_search;
