@@ -171,6 +171,7 @@ jobs:
           TEMPLAR_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           TEMPLAR_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: ./gradlew --no-daemon assembleRelease
+      - run: ccache --show-stats
       - name: Check the signature
         run: |
           apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
@@ -217,6 +218,7 @@ jobs:
       - name: Build the APK (x86_64, debug)
         working-directory: android
         run: ./gradlew --no-daemon assembleDebug -Pabis=x86_64
+      - run: ccache --show-stats
       - name: Free disk space for the emulator's data partition
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost
@@ -226,27 +228,6 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      # A booted emulator snapshot, made once and then restored: cold boots took most of this job.
-      - uses: actions/cache@v4
-        id: avd-cache
-        with:
-          path: |
-            ~/.android/avd/*
-            ~/.android/adb*
-          key: avd-34-x86_64-google_apis-pixel_6-v1
-      - name: Make the emulator snapshot (only when it isn't cached)
-        if: steps.avd-cache.outputs.cache-hit != 'true'
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          arch: x86_64
-          target: google_apis
-          profile: pixel_6
-          disk-size: 3000M
-          force-avd-creation: false
-          disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: echo "Snapshot made."
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -254,9 +235,8 @@ jobs:
           target: google_apis
           profile: pixel_6
           disk-size: 3000M
-          force-avd-creation: false
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot-save -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: android/ci/emulator-test.sh android/app/build/outputs/apk/debug/app-debug.apk emulator-output
       - uses: actions/upload-artifact@v4
         if: always()
