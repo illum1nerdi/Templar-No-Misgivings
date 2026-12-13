@@ -36,7 +36,7 @@ strength, or turn it off, with **Options > Controls > Rumble** (`pad_rumble` in 
 
 **D-pad movement** (Options > Controls, off by default): the D-pad moves the Silencer in eight directions (running, or walking in walk mode), and the left stick takes over the D-pad's jobs: push it up for Use item, down for Medikit, left for Energy cube and right for Search. Left stick click still switches walk / run. By default the D-pad never moves the Silencer.
 
-Menus and dialogs use the D-pad or left stick, A to select and B or Back to go back. Start closes a menu and returns to the game. The pause menu also has INVENTORY and MAP.
+Menus and dialogs use the D-pad or left stick, A to select and B or Back to go back. Start closes a menu and returns to the game. The pause menu also has INVENTORY, MAP and CONTROLS (a drawing of the controller with what every button does right now, following your remaps, the D-pad movement option and the Xbox / PlayStation / Nintendo button names).
 
 Keypads (door codes) show a cursor over the buttons: the D-pad or left stick moves it (it wraps
 around), A presses the button under it, X deletes the last digit, Start (or Y) enters the code

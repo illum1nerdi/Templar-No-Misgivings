@@ -739,6 +739,252 @@ private:
 };
 
 // ---------------------------------------------------------------------------
+// Controls: a drawing of the controller with what each button does now
+// ---------------------------------------------------------------------------
+
+class ControlsScreen : public MenuScreen {
+public:
+	enum { kChange = 1 };
+
+	Backdrop backdrop() const override { return kBackdropTech; }
+
+	void layout(int w, int h) override {
+		const int pw = MIN(w - 32, 600);
+		const int x0 = (w - pw) / 2;
+		_titleX = x0;
+		const int top = 16 + Painter::fontHeight(kFontTitle) + Painter::fontHeight(kFontSmall) + 22;
+		_panel = Common::Rect(x0, top, x0 + pw, MIN(h - 30, top + 330));
+		add(kChange, Widget::kButton, Common::Rect(x0 + pw / 2 - 110, _panel.bottom - 30, x0 + pw / 2 + 110, _panel.bottom - 8),
+		    "CHANGE BUTTONS", "Pick an action, then press its new button.");
+	}
+
+	void paint(Painter &p) override {
+		paintTitle(p, _titleX, 16, "CONTROLS", padDpadMoves()
+			? "D-PAD MOVES, RIGHT STICK AIMS. THE LEFT STICK DOES THE D-PAD'S JOBS."
+			: "LEFT STICK MOVES, RIGHT STICK AIMS. HOLD FIRE TO STOP AND SHOOT.");
+		p.panel(_panel);
+		paintController(p);
+		MenuScreen::paint(p);
+	}
+
+	void activate(Widget &w) override {
+		if (w.id == kChange)
+			_menu->push(new PadButtonsScreen());
+	}
+
+	void prompts(Common::Array<Prompt> &out) const override {
+		out.push_back({kInAccept, "CHANGE"});
+		out.push_back({kInBack, "BACK"});
+	}
+
+private:
+	enum Spot { kLT, kLB, kLStick, kLClick, kDUp, kDLeft, kDRight, kDDown, kBack,
+	            kRT, kRB, kY, kX, kB, kA, kRStick, kRClick, kStart, kSpotCount };
+
+	/** Where each control sits on the drawing, from its centre. */
+	Common::Point spotPos(int s) const {
+		const bool ps = padStyle() == kPadPlayStation; // D-pad and left stick swap places
+		const Common::Point ls = ps ? Common::Point(-38, 22) : Common::Point(-66, -16);
+		const Common::Point dp = ps ? Common::Point(-66, -16) : Common::Point(-38, 22);
+		switch (s) {
+		case kLT: return Common::Point(-82, -74);
+		case kLB: return Common::Point(-80, -58);
+		case kLStick: case kLClick: return ls;
+		case kDUp: return Common::Point(dp.x, dp.y - 9);
+		case kDDown: return Common::Point(dp.x, dp.y + 9);
+		case kDLeft: return Common::Point(dp.x - 9, dp.y);
+		case kDRight: return Common::Point(dp.x + 9, dp.y);
+		case kBack: return Common::Point(-20, -24);
+		case kRT: return Common::Point(82, -74);
+		case kRB: return Common::Point(80, -58);
+		case kY: return Common::Point(66, -31);
+		case kX: return Common::Point(51, -16);
+		case kB: return Common::Point(81, -16);
+		case kA: return Common::Point(66, -1);
+		case kRStick: case kRClick: return Common::Point(38, 22);
+		default: return Common::Point(20, -24); // start
+		}
+	}
+
+	static int spotInput(int s) {
+		switch (s) {
+		case kLT: return kPadInputLeftTrigger;
+		case kLB: return Common::JOYSTICK_BUTTON_LEFT_SHOULDER;
+		case kLClick: return Common::JOYSTICK_BUTTON_LEFT_STICK;
+		case kDUp: return Common::JOYSTICK_BUTTON_DPAD_UP;
+		case kDLeft: return Common::JOYSTICK_BUTTON_DPAD_LEFT;
+		case kDRight: return Common::JOYSTICK_BUTTON_DPAD_RIGHT;
+		case kDDown: return Common::JOYSTICK_BUTTON_DPAD_DOWN;
+		case kBack: return Common::JOYSTICK_BUTTON_BACK;
+		case kRT: return kPadInputRightTrigger;
+		case kRB: return Common::JOYSTICK_BUTTON_RIGHT_SHOULDER;
+		case kY: return Common::JOYSTICK_BUTTON_Y;
+		case kX: return Common::JOYSTICK_BUTTON_X;
+		case kB: return Common::JOYSTICK_BUTTON_B;
+		case kA: return Common::JOYSTICK_BUTTON_A;
+		case kRClick: return Common::JOYSTICK_BUTTON_RIGHT_STICK;
+		case kStart: return Common::JOYSTICK_BUTTON_START;
+		default: return kPadInputNone;
+		}
+	}
+
+	static Common::String actionText(int input) {
+		const int a = padActionForInput(input);
+		if (a < 0)
+			return "-";
+		if (a == kPadJump)
+			return "JUMP, HOLD: CROUCH";
+		return padActionLabel(a);
+	}
+
+	/** The button name and what it does, for one callout. */
+	void spotText(int s, Common::String &name, Common::String &action) const {
+		const bool dpadMoves = padDpadMoves();
+		const bool ps = padStyle() == kPadPlayStation;
+		static const char *const kDirs[] = { "UP", "LEFT", "RIGHT", "DOWN" };
+		switch (s) {
+		case kLStick:
+			name = "LEFT STICK";
+			action = dpadMoves ? "D-PAD JOBS" : "MOVE";
+			return;
+		case kRStick:
+			name = "RIGHT STICK";
+			action = "AIM";
+			return;
+		case kDUp: case kDLeft: case kDRight: case kDDown:
+			if (dpadMoves) {
+				name = Common::String::format("%s %s", ps ? "L STICK" : "LS", kDirs[s - kDUp]);
+				action = actionText(spotInput(s));
+				return;
+			}
+			break;
+		default:
+			break;
+		}
+		name = padInputName(spotInput(s));
+		action = actionText(spotInput(s));
+	}
+
+	void paintController(Painter &p) {
+		auto k = [](int v) { return v * 5 / 4; }; // the drawing's scale
+		const int cx = (_panel.left + _panel.right) / 2;
+		const int cy = _panel.top + 136;
+		const uint32 edge = kColGreenDim;
+		const uint32 body = rgb(0x1A, 0x1C, 0x20);
+		const uint32 part = rgb(0x30, 0x33, 0x3A);
+		auto rect = [&](int l, int t, int r, int b) { return Common::Rect(cx + k(l), cy + k(t), cx + k(r), cy + k(b)); };
+
+		// The body: shapes drawn grown by a pixel in the edge colour, then
+		// again in the body colour, so their union gets one outline.
+		for (int pass = 0; pass < 2; pass++) {
+			const int g = pass == 0 ? 1 : 0;
+			const uint32 c = pass == 0 ? edge : body;
+			Common::Rect r;
+			const Common::Rect rs[] = {
+				rect(-74, -76, -40, -62), rect(40, -76, 74, -62), // triggers
+				rect(-104, -64, -46, -48), rect(46, -64, 104, -48), // bumpers
+				rect(-92, -52, 92, 30)
+			};
+			for (Common::Rect q : rs) {
+				q.grow(g);
+				p.fill(q, c);
+			}
+			p.disc(cx - k(92), cy - k(22), k(30) + g, c, c);
+			p.disc(cx + k(92), cy - k(22), k(30) + g, c, c);
+			p.disc(cx - k(80), cy + k(34), k(34) + g, c, c);
+			p.disc(cx + k(80), cy + k(34), k(34) + g, c, c);
+		}
+		// Triggers and bumpers stand out a little.
+		const Common::Rect parts[] = { rect(-73, -75, -41, -64), rect(41, -75, 73, -64), rect(-103, -63, -47, -52), rect(47, -63, 103, -52) };
+		for (const Common::Rect &q : parts)
+			p.fill(q, part);
+		const PadStyle style = padStyle();
+		const char *names[4] = {
+			style == kPadPlayStation ? "L2" : style == kPadNintendo ? "ZL" : "LT",
+			style == kPadPlayStation ? "R2" : style == kPadNintendo ? "ZR" : "RT",
+			style == kPadPlayStation ? "L1" : style == kPadNintendo ? "L" : "LB",
+			style == kPadPlayStation ? "R1" : style == kPadNintendo ? "R" : "RB"
+		};
+		for (int i = 0; i < 4; i++) {
+			const Common::Rect &q = parts[i];
+			p.text(kFontSmall, names[i], (q.left + q.right) / 2, q.top + (q.height() - Painter::fontHeight(kFontSmall)) / 2 + 1, kAlignCenter, kColWhite);
+		}
+
+		// Callouts, ordered top to bottom the way the controls sit, so the
+		// leader lines don't cross much. Drawn before the buttons, which
+		// then cover the lines' ends.
+		static const int kLeft[] = { kLT, kLB, kBack, kLStick, kLClick, kDUp, kDLeft, kDRight, kDDown };
+		static const int kRight[] = { kRT, kRB, kStart, kY, kX, kB, kA, kRStick, kRClick };
+		const bool dpadMoves = padDpadMoves();
+		const int rowH = 24;
+		const int top = cy - 9 * rowH / 2 - 4;
+		const int lineL = cx - k(150), lineR = cx + k(150);
+		for (int side = 0; side < 2; side++) {
+			const bool right = side == 1;
+			for (int row = 0; row < 9; row++) {
+				const int s = right ? kRight[row] : kLeft[row];
+				const int y = top + row * rowH;
+				Common::String name, action;
+				spotText(s, name, action);
+				Common::Point at = spotPos(s);
+				if (dpadMoves && s >= kDUp && s <= kDDown)
+					at = spotPos(kLStick); // the stick does these then
+				at = Common::Point(k(at.x), k(at.y));
+				const bool unused = action == "-";
+				const int tx = right ? lineR + 4 : lineL - 4;
+				const Align al = right ? kAlignLeft : kAlignRight;
+				p.text(kFontLabel, unused ? Common::String("NOT USED") : action, tx, y, al, unused ? kColGrey : 0);
+				p.text(kFontSmall, name, tx, y + 10, al, kColWhite);
+				const int lx = right ? lineR : lineL;
+				p.line(lx, y + 9, cx + at.x, cy + at.y, edge);
+			}
+		}
+		if (dpadMoves) {
+			// The D-pad's own line, under the drawing.
+			const Common::Point d(k((spotPos(kDLeft).x + spotPos(kDRight).x) / 2), k(spotPos(kDDown).y));
+			const int y = cy + k(76);
+			p.text(kFontLabel, padWalkMode() ? "MOVE (WALK MODE)" : "MOVE", cx - 60, y, kAlignRight);
+			p.text(kFontSmall, "D-PAD", cx - 60, y + 10, kAlignRight, kColWhite);
+			p.line(cx - 56, y + 9, cx + d.x, cy + d.y, edge);
+		}
+
+		// Sticks.
+		for (int s : { (int)kLStick, (int)kRStick }) {
+			const Common::Point at = spotPos(s);
+			p.disc(cx + k(at.x), cy + k(at.y), k(12), part, edge);
+			p.disc(cx + k(at.x), cy + k(at.y), k(7), rgb(0x22, 0x24, 0x2A), rgb(0x44, 0x48, 0x50));
+		}
+		// D-pad.
+		{
+			const int x = cx + k((spotPos(kDLeft).x + spotPos(kDRight).x) / 2), y = cy + k(spotPos(kDLeft).y);
+			const int a = k(13), w = k(4);
+			p.fill(Common::Rect(x - a, y - w, x + a + 1, y + w + 1), edge);
+			p.fill(Common::Rect(x - w, y - a, x + w + 1, y + a + 1), edge);
+			p.fill(Common::Rect(x - a + 1, y - w + 1, x + a, y + w), part);
+			p.fill(Common::Rect(x - w + 1, y - a + 1, x + w, y + a), part);
+		}
+		// Face buttons, by position: the glyphs know each controller's markings.
+		const struct { int spot; Glyph g; } faces[] = { { kY, kGlyphY }, { kX, kGlyphX }, { kB, kGlyphB }, { kA, kGlyphA } };
+		for (const auto &f : faces) {
+			const Common::Point at = spotPos(f.spot);
+			p.disc(cx + k(at.x), cy + k(at.y), 8, edge, edge);
+			p.glyph(f.g, cx + k(at.x) - 6, cy + k(at.y) - 6);
+		}
+		// Back and Start.
+		for (int s : { (int)kBack, (int)kStart }) {
+			const Common::Point at = spotPos(s);
+			const int x = cx + k(at.x), y = cy + k(at.y);
+			p.fill(Common::Rect(x - 6, y - 4, x + 7, y + 5), edge);
+			p.fill(Common::Rect(x - 5, y - 3, x + 6, y + 4), part);
+		}
+	}
+
+	Common::Rect _panel;
+	int _titleX = 0;
+};
+
+
+// ---------------------------------------------------------------------------
 // Keyboard keys (Options > Controls)
 // ---------------------------------------------------------------------------
 
@@ -1266,7 +1512,7 @@ MenuScreen *createMapScreen();     // map-screen.cpp
 
 class MainScreen : public MenuScreen {
 public:
-	enum { kResume = 1, kNewGame, kLoad, kSave, kOptions, kCredits, kQuit, kInventory, kMap };
+	enum { kResume = 1, kNewGame, kLoad, kSave, kOptions, kCredits, kQuit, kInventory, kMap, kControls };
 
 	void layout(int w, int h) override {
 		const int aw = 640, ah = 480;
@@ -1286,6 +1532,7 @@ public:
 			{ kLoad, "LOAD GAME", "Continue from one of your saved games.", true },
 			{ kSave, "SAVE GAME", canSave ? "Save your progress." : "You can't save right now.", canSave },
 			{ kOptions, "OPTIONS", "Video, sound, gameplay and controls.", true },
+			{ kControls, "CONTROLS", "The controller and what each button does. You can change them here too.", true },
 			{ kCredits, "CREDITS", "The people who made Crusader: No Remorse.", true },
 			{ kQuit, "QUIT", "Leave the game.", true },
 		};
@@ -1403,6 +1650,9 @@ public:
 			break;
 		case kSave:
 			_menu->push(new SaveLoadScreen(true));
+			break;
+		case kControls:
+			_menu->push(new ControlsScreen());
 			break;
 		case kOptions:
 			_menu->push(new OptionsScreen());
