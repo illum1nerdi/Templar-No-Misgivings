@@ -146,6 +146,7 @@ public:
 	//! Process index by item number (see ProcItemNum).
 	void indexProcess(Process *p);
 	void unindexProcess(Process *p, ObjId item);
+	void reindexItem(Process *p, ObjId oldItem);
 	void unindexProcess(Process *p);
 #endif
 private:
@@ -170,6 +171,9 @@ private:
 #ifdef TEMPLAR
 	//! the processes in _processes, by item number (order not kept)
 	Common::HashMap<uint16, Common::Array<Process *> > _byItem;
+	//! the processes in _processes by pid, and how many share each pid
+	Common::Array<Process *> _byPid;
+	Common::Array<uint16> _pidCount;
 	//! check every indexed count against a list walk (TEMPLAR_CHECK_PROCESS_INDEX)
 	bool _checkIndex = false;
 #endif

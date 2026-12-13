@@ -51,6 +51,24 @@ Screenshot frames show 70 ms or more of drawing: that's the PNG being written, n
 | ---: | ---: | ---: |
 | 400 | 354 ms (UCProcess 328 ms) | 76 ms (UCProcess 48 ms, DestroyItemProcess 26 ms) |
 
+- Next in the profile was `Kernel::getProcess`, which also walked the whole list to find a
+  process by pid (every wake-up and wait does that). The kernel now keeps a pid table next to
+  the item index; pids shared by several processes (as while loading) still take the walk.
+  The next tick is now 41 ms (UCProcess 12 ms, DestroyItemProcess 26 ms), and the chain
+  itself 25 ms (was 35).
+- Left in DestroyItemProcess: `Kernel::killProcesses` for each destroyed item walks the list
+  too. Its order matters (each terminated process wakes its waiters, and a woken process is
+  moved next in the run list), so it stays a walk for now.
+
+### Drawing during the explosions
+
+After the chain, about 800 explosion and smoke sprites play for ~4 seconds, and drawing takes
+50-130 ms per frame (640x480). Callgrind puts half of it in `ItemSorter::AddItem` and a third in
+`RenderSurface::Paint`. A screen grid that only compares items whose rects meet gave identical
+pictures but no speed-up: the sprites all overlap each other, so the sorter's pairwise depth
+tests are real work. Making this faster needs a different way to order sprites among
+themselves (they always draw after the world), checked against the same screenshots.
+
 - A normal level's few barrels at a time cost well under a millisecond, so on modern hardware
   the stalls of the original don't come back in ordinary play. A big chain still stalls.
 
@@ -69,6 +87,5 @@ down). That points at CPU load in DOS, or at the original running fewer game tic
 while panels fall. The next step is to time the same scene in the DOS original with
 dbxxtender, counting game ticks per second of emulated time.
 
-Next for explosions: the remaining 48 ms of usecode and 26 ms of DestroyItemProcess (profile them
-the same way), and check against the DOS original with dbxxtender whether the original spreads
+Next for explosions: sprite ordering in the sorter (above), the killProcesses walk, and check against the DOS original with dbxxtender whether the original spreads
 this work over several ticks. Falling floor panels and gravity are measured the same way.
