@@ -33,8 +33,10 @@ Input script `do targets <range>` logs both points (reticle and shot aim) for ev
 within range of the Silencer, and the game logs a `reticle on` event when the reticle picks a
 target; `tests/scripts/reticle-aim.txt` checks them on mission 1's first room.
 
-## Open
+## Deliberate differences
 
-- Energy at the start of mission 1: the mission's usecode sets 2400 in Templar on every
-  difficulty; the original read 2000 in a state saved after the briefing, likely after a shield
-  hit. Needs a state saved at the moment of control, before any guard fires.
+- Energy at the start of a new game: mission 1's start egg (`MISS1EGG`) sets the Silencer's
+  energy to 2400, below the starting battery's 2500. Templar starts a new game with the battery
+  full (setting `full_battery_start`, on by default; off keeps 2400). The original read 2000 in a
+  state saved after the briefing, likely after a shield hit; not confirmed at the moment of
+  control.
