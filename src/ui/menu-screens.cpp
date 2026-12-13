@@ -836,6 +836,8 @@ private:
 			return "JUMP, HOLD: CROUCH";
 		if (a == kPadUse)
 			return "USE, HOLD: HOLSTER";
+		if (a == kPadUseItem)
+			return "USE ITEM, HOLD: WHEEL";
 		return padActionLabel(a);
 	}
 

@@ -48,6 +48,9 @@ void verifyQuit();
 void openLoadout();
 /** The full map screen: the level as far as he has seen it (fog of war). */
 void openMapScreen();
+
+/** The item wheel (hold the Use item button): pick the active item. */
+void openItemWheel();
 /**
  * Controller and mouse wheel events the engine doesn't handle itself.
  * Returns true if the event was used.

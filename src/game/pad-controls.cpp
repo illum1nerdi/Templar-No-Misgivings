@@ -65,10 +65,10 @@ static const PadActionInfo kActions[kPadActionCount] = {
 	{ "crouch", "CROUCH", "Kneel, or stand up again. Holding Jump for a second does this too.", kPadInputNone },
 	{ "next_weapon", "NEXT WEAPON", "Switch to the next weapon you carry.", Common::JOYSTICK_BUTTON_RIGHT_SHOULDER },
 	{ "next_item", "NEXT ITEM", "Select the next item in your inventory.", Common::JOYSTICK_BUTTON_LEFT_SHOULDER },
-	{ "use_item", "USE ITEM", "Use the inventory item that is selected.", Common::JOYSTICK_BUTTON_DPAD_UP },
+	{ "use_item", "USE ITEM", "Use the inventory item that is selected. Hold to bring up the item wheel: point the left stick at an item and let go to select it.", Common::JOYSTICK_BUTTON_X },
 	{ "medikit", "MEDIKIT", "Use a medikit.", Common::JOYSTICK_BUTTON_DPAD_DOWN },
 	{ "energy_cube", "ENERGY CUBE", "Use an energy cube.", Common::JOYSTICK_BUTTON_DPAD_LEFT },
-	{ "bomb", "DETONATE", "Set off a bomb you placed.", kPadInputNone },
+	{ "bomb", "DETONATE", "Set off the DetPacs you placed.", Common::JOYSTICK_BUTTON_DPAD_UP },
 	{ "draw_weapon", "DRAW WEAPON", "Draw or holster your weapon.", kPadInputNone },
 	{ "camera", "CAMERA", "Center the screen on the Silencer.", kPadInputNone },
 	{ "highlight", "HIGHLIGHT", "Hold to highlight the items around you.", kPadInputNone },
@@ -213,13 +213,16 @@ static const int kTriggerOff = Common::JOYAXIS_MAX * 3 / 10;
 static bool g_walkMode = false;
 // Buttons that do one thing on a tap (on release) and another when held
 // for a second: Jump (hold: crouch) and Use (hold: draw / holster).
-struct HoldAction { int action, holdAction; };
-static const HoldAction kHoldActions[] = { { kPadJump, kPadCrouch }, { kPadUse, kPadDrawWeapon } };
+// Use item (hold: the item wheel) is quicker to come up than the others.
+static const int kHoldWheel = -2;
+struct HoldAction { int action, holdAction; uint32 frames; };
+static const HoldAction kHoldActions[] = {
+	{ kPadJump, kPadCrouch, 60 }, { kPadUse, kPadDrawWeapon, 60 }, { kPadUseItem, kHoldWheel, 15 }
+};
 // For each: the kernel frame it went down (0 = not held), and whether it
 // has been held long enough for the hold action.
 static uint32 g_heldSince[ARRAYSIZE(kHoldActions)];
 static bool g_heldLong[ARRAYSIZE(kHoldActions)];
-static const uint32 kHoldFrames = 60; // one second
 
 static int holdIndex(int action) {
 	for (int i = 0; i < (int)ARRAYSIZE(kHoldActions); i++)
@@ -432,10 +435,14 @@ void padTick() {
 	for (int h = 0; h < (int)ARRAYSIZE(kHoldActions); h++) {
 		if (!g_heldSince[h] || g_heldLong[h])
 			continue;
-		if (Kernel::get_instance()->getFrameNum() - g_heldSince[h] < kHoldFrames)
+		if (Kernel::get_instance()->getFrameNum() - g_heldSince[h] < kHoldActions[h].frames)
 			continue;
 		g_heldLong[h] = true;
-		if (!modalOpen())
+		if (modalOpen())
+			continue;
+		if (kHoldActions[h].holdAction == kHoldWheel)
+			openItemWheel();
+		else
 			actionDown(kHoldActions[h].holdAction);
 	}
 }
