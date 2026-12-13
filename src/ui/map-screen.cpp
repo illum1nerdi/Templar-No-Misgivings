@@ -250,7 +250,7 @@ public:
 			seg(br, c);
 		}
 
-		// Frame: chamfered outline, bright corner ticks, north mark.
+		// Frame: chamfered outline, bright corner ticks.
 		const uint32 fr = phosphor(210), br = phosphorBright(255);
 		p.hline(r.left + ch, r.right - 1 - ch, r.top, fr);
 		p.hline(r.left + ch, r.right - 1 - ch, r.bottom - 1, fr);
@@ -266,7 +266,6 @@ public:
 		p.hline(r.right - 1 - ch - 16, r.right - 1 - ch, r.top + 1, br);
 		p.hline(r.left + ch, r.left + ch + 16, r.bottom - 2, br);
 		p.hline(r.right - 1 - ch - 16, r.right - 1 - ch, r.bottom - 2, br);
-		p.text(kFontTerminal, "N", r.right - 18, r.top + 6, kAlignLeft, 0);
 	}
 
 private:
