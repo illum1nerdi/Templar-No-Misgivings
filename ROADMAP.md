@@ -34,6 +34,7 @@ that landed them.
 | Chained explosions: pid lookups from a table instead of a list walk; the stall is now 41 ms | #42 |
 | Explosion drawing: the item sorter's draw-order lists append directly instead of walking to the end; drawing ~800 overlapping sprites 43 → 17 ms per frame, identical pictures | #43 |
 | Sprite painting copies runs of opaque pixels (built when a shape loads) instead of testing each pixel: paint time ~20% lower in explosions, ~30% in ordinary frames, identical pictures | #54 |
+| Frame profiler splits drawing into sorting, sprite painting and presenting (`sort_us`, `sprites_us`, `present_us`); during explosions sorting is now two thirds of the drawing. docs/performance.md | #66 |
 | State dumps for Phase 2: input script `state NAME` writes dbxxtender's `dbxx-state 1` format (tick, Silencer and awake NPCs); docs/state-dumps.md | #44 |
 | docs/accuracy.md: first checks against the DOS original through dbxxtender's NE support (start position, hit points, maximum energy per battery, shields before hit points) and where the original keeps item and NPC data | #55 |
 | A new game starts with a full battery (2500 instead of mission 1's 2400); `full_battery_start` in templar.ini turns it off | #57 |

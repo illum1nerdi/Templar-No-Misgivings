@@ -32,8 +32,15 @@ void profileOpen(const Common::String &path);
 void profileClose();
 bool profileEnabled();
 
-enum ProfileStage { kProfileLogic, kProfilePaint, kProfileStageCount };
-/** Around the kernel ticks of a frame and around paint(). */
+enum ProfileStage {
+	kProfileLogic,   // the kernel ticks of a frame
+	kProfilePaint,   // all of paint(): the parts below plus gumps and the HUD
+	kProfileSort,    // gathering the map's items and sorting them (ItemSorter::AddItem)
+	kProfileSprites, // painting the sorted items (ItemSorter::PaintDisplayList)
+	kProfilePresent, // handing the frame to the screen (convert, upload, present)
+	kProfileStageCount
+};
+/** Around the parts of a frame named above; times add up within a frame. */
 void profileBegin(ProfileStage s);
 void profileEnd(ProfileStage s);
 /** One frame done: write its line (processes alive, items on the current map). */

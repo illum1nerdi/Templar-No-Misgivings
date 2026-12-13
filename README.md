@@ -90,7 +90,7 @@ Options for testing and debugging (`templar --help` lists them all):
 | `-d N`, `--debug-flags=a,b` | engine debug output |
 | `--set key=value` | a `templar.ini` setting for this run only (repeatable), e.g. `--set search_highlight=outline` |
 | `--log-events` | print `Event:` lines (search target changes) for the tests |
-| `--profile=FILE` | write logic/draw time and process count per frame (see `docs/performance.md`) |
+| `--profile=FILE` | write logic/draw time (sorting, sprites, presenting) and process count per frame (see `docs/performance.md`) |
 | `--dump-gumps=<dir>` | write every menu shape and font in the game data as PNGs (for building new art; keep the output out of the repo) |
 | `--storage-anywhere` | the loadout screen opens the base locker on any map (for tests) |
 
