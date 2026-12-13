@@ -1,0 +1,47 @@
+# Give the middle mouse button an action in Options > Controls > Keyboard keys
+# > Mouse buttons, then check in the game that it does the job: the middle
+# button starts with none, so it fires nothing; after picking FIRE for it,
+# holding it fires. Leaving the screen saves it to templar.ini's [keyboard]
+# section (logged as an "ini" event: ATTACK gains MOUSE_MIDDLE).
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1200  key press return             # Loose Cannon
++600   key press escape             # skip the briefing
++200   mark before
++5     mouse down middle            # no job yet: no shots
++300   expect not-fired before
++1     mouse up middle
++5     pad press back               # game menu
++60    pad press down
++5     pad press down               # (past inventory and map)
++5     pad press down
++5     pad press down
++5     pad press down
++5     pad press down
++5     pad press a                  # options
++30    pad press rb
++5     pad press rb
++5     pad press rb
++30    key press down
++5     key press down
++5     key press down
++5     key press down
++5     key press return             # keyboard keys
++30    key press up                 # (wraps to CROUCH)
++5     key press down               # mouse buttons
++10    screenshot 01-keys.png
++5     key press return
++30    screenshot 02-mouse.png
++5     key press right              # middle button: NONE -> FIRE
++10    screenshot 03-middle-fire.png
++5     key press escape
++20    key press escape
++5     key press escape
++10    key press escape             # back to the game
++200   mark start
++5     mouse down middle            # hold the middle button: fire
++300   expect fired start
++1     mouse up middle
++5     quit

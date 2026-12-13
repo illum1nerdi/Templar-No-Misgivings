@@ -29,6 +29,7 @@ that landed them.
 | Tank movement option (classic controls: the stick works like the PC arrow keys), LT while holstered = tank, hold A to draw/holster | #31 |
 | Frame profiler (`--profile`: logic/draw time and processes per frame, slowest process classes) and a chained-explosion stress scene; first measurements in docs/performance.md | #37 |
 | Widescreen activation area: a wider view or zoom draws more of the map but wakes enemies, eggs and triggers only in the original 640x480 area; Options > Display > Wake the whole view turns that off | #39 |
+| Mouse button rebinding: middle, side buttons and wheel each get an action (Options > Controls > Keyboard keys > Mouse buttons) | #PR |
 
 ## Phase 1: standalone port, parity with ScummVM
 
@@ -128,8 +129,8 @@ and with all of them off the game behaves as in Phase 2.
      inventory item, so the item buttons cycle to it and use it.)
    - Menus and the keypad/terminal screens navigable by pad, with on-screen button prompts.
      (Done: difficulty, game menu, save/load, options, dialogs, keypads and terminals.)
-   - Rebinding for keyboard, mouse and pad in the settings menu. (Pad and keyboard done:
-     Options > Controls > Controller buttons / Keyboard keys. Mouse left.)
+   - Rebinding for keyboard, mouse and pad in the settings menu. (Done: Options > Controls >
+     Controller buttons / Keyboard keys, with Mouse buttons under Keyboard keys.)
 3. **No engine slowdowns**. The original slows down or stalls when a lot happens at once, for
    example when many explosions go off together or when floor panels fall after being walked
    over or destroyed. Plan:

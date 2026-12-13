@@ -1,9 +1,9 @@
 {
   "01-controls.png": "5414961adfedb16d8582a956bd54006c",
-  "02-keys.png": "e96762a0a4ef456e5a39c232b13039d4",
-  "03-waiting.png": "4f0b55ca64a0bd6046967e8451125ea7",
-  "04-fire-on-v.png": "7a394704943419582e792fb4c21b59ea",
-  "05-jump-swap.png": "360f6c184b5e46eb3c5e7a0ef32a5c32",
+  "02-keys.png": "ae5887c2e5d32b67c52c074fbc93a5a9",
+  "03-waiting.png": "3edef15405eb949c49c1fca3941764d0",
+  "04-fire-on-v.png": "6dfe60d5bd232a2d2f7eea365ed35bd8",
+  "05-jump-swap.png": "28822a68dd8c6b4ed6afa9486dc9074e",
   "06-controls-after.png": "94ca8ed198430e5961e3fafaa7694c92",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",

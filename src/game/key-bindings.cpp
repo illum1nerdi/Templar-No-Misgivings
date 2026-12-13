@@ -218,6 +218,80 @@ void keySaveBindings() {
 		km->saveMappings();
 }
 
+namespace {
+
+struct MouseInput {
+	Common::EventType type;
+	const char *label;
+};
+
+const MouseInput kMouseInputs[] = {
+	{ Common::EVENT_MBUTTONDOWN, "MIDDLE BUTTON" },
+	{ Common::EVENT_X1BUTTONDOWN, "BACK SIDE BUTTON" },
+	{ Common::EVENT_X2BUTTONDOWN, "FRONT SIDE BUTTON" },
+	{ Common::EVENT_WHEELUP, "WHEEL UP" },
+	{ Common::EVENT_WHEELDOWN, "WHEEL DOWN" },
+};
+
+Common::HardwareInput mouseHardware(int j) {
+	Common::Event ev;
+	ev.type = kMouseInputs[j].type;
+	Common::Keymapper *km = keymapper();
+	return km ? km->findHardwareInput(ev) : Common::HardwareInput();
+}
+
+/** Take hardware input hw off action (other inputs kept). */
+void dropInput(Common::Keymap *km, Common::Action *action, const Common::String &id) {
+	const Common::Array<Common::HardwareInput> all = km->getActionMapping(action);
+	bool had = false;
+	for (const Common::HardwareInput &hw : all)
+		had |= hw.id == id;
+	if (!had)
+		return;
+	km->unregisterMapping(action);
+	for (const Common::HardwareInput &hw : all)
+		if (hw.id != id)
+			km->registerMapping(action, hw);
+}
+
+} // namespace
+
+int mouseInputCount() {
+	return ARRAYSIZE(kMouseInputs);
+}
+
+const char *mouseInputLabel(int j) {
+	return kMouseInputs[j].label;
+}
+
+int mouseInputAction(int j) {
+	Common::Keymap *km = gameKeymap();
+	const Common::HardwareInput hw = mouseHardware(j);
+	if (!km || hw.id.empty())
+		return -1;
+	for (int i = 0; i < keyActionCount(); i++) {
+		Common::Action *a = findAction(km, kActions[i].id);
+		if (!a)
+			continue;
+		for (const Common::HardwareInput &m : km->getActionMapping(a))
+			if (m.id == hw.id)
+				return i;
+	}
+	return -1;
+}
+
+void mouseSetAction(int j, int i) {
+	Common::Keymap *km = gameKeymap();
+	const Common::HardwareInput hw = mouseHardware(j);
+	if (!km || hw.id.empty())
+		return;
+	for (Common::Action *a : km->getActions())
+		dropInput(km, a, hw.id);
+	if (i >= 0 && i < keyActionCount())
+		if (Common::Action *a = findAction(km, kActions[i].id))
+			km->registerMapping(a, hw);
+}
+
 Common::String keyConfKey(int i) {
 	return "keymap_" + gameId() + "_" + kActions[i].id;
 }
