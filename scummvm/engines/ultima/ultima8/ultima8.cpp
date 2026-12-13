@@ -27,6 +27,7 @@
 #include "game/templar-search.h"
 #include "game/loadout.h"
 #include "ui/minimap-hud.h"
+#include "game/frame-profile.h"
 #endif
 
 #include "common/file.h"
@@ -641,6 +642,9 @@ Common::Error Ultima8Engine::runGame() {
 	while (_isRunning) {
 		_inBetweenFrame = true;  // Will get set false if it's not an _inBetweenFrame
 
+#ifdef TEMPLAR
+		Templar::profileBegin(Templar::kProfileLogic);
+#endif
 		if (!_frameLimit) {
 			for (unsigned int tick = 0; tick < Kernel::TICKS_PER_FRAME; tick++) {
 				_kernel->runProcesses();
@@ -679,6 +683,9 @@ Common::Error Ultima8Engine::runGame() {
 			if (!_interpolate || _kernel->isPaused() || _lerpFactor > 256)
 				_lerpFactor = 256;
 		}
+#ifdef TEMPLAR
+		Templar::profileEnd(Templar::kProfileLogic);
+#endif
 
 		// get & handle all events in queue
 		while (_isRunning && pollEvent(event)) {
@@ -690,7 +697,14 @@ Common::Error Ultima8Engine::runGame() {
 		_mouse->update();
 
 		// Paint Screen
+#ifdef TEMPLAR
+		Templar::profileBegin(Templar::kProfilePaint);
 		paint();
+		Templar::profileEnd(Templar::kProfilePaint);
+		Templar::profileFrame();
+#else
+		paint();
+#endif
 
 		if (_lastError.getCode() != Common::kNoError) {
 			return _lastError;

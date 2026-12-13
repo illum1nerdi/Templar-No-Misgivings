@@ -27,6 +27,7 @@ that landed them.
 | Controller rumble on hits and explosions (fades with distance), strength setting in Options > Controls | #25 |
 | Keyboard rebinding in Options > Controls > Keyboard keys (30 actions, keys swap, saved to templar.ini's [keyboard]) | #27 |
 | Tank movement option (classic controls: the stick works like the PC arrow keys), LT while holstered = tank, hold A to draw/holster | #31 |
+| Frame profiler (`--profile`: logic/draw time and processes per frame, slowest process classes) and a chained-explosion stress scene; first measurements in docs/performance.md | #37 |
 
 ## Phase 1: standalone port, parity with ScummVM
 
@@ -132,7 +133,8 @@ and with all of them off the game behaves as in Phase 2.
    over or destroyed. Plan:
    - Measure first: build scenes that trigger each case (chained explosions, collapsing floors,
      many crates destroyed, many NPCs pathfinding) and log frame time and process counts per
-     tick. Find each in the original with dbxxtender too, to see whether the stall comes from
+     tick. (Started: `--profile`, the `do barrels` chained-explosion scene and first numbers in
+     `docs/performance.md`; a 400-barrel chain stalls one tick for ~0.3 s in usecode.) Find each in the original with dbxxtender too, to see whether the stall comes from
      CPU load in DOS (gone on modern hardware) or from game logic that runs work in a series
      of ticks (which a port reproduces exactly).
    - Explosions: `Item::explode`, `FireballProcess`, `SpriteProcess` and the damage pass spawn

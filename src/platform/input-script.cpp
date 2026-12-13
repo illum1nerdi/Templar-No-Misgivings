@@ -202,7 +202,7 @@ bool InputScript::parseLine(const Common::String &lineIn, int lineNo, uint32 &la
 		return true;
 	}
 	if ((cmd == "open" && w.size() >= 4 && (w[2] == "keypad" || w[2] == "terminal")) ||
-	    (cmd == "do" && w.size() >= 4 && (w[2] == "hurt" || w[2] == "explode"))) {
+	    (cmd == "do" && w.size() >= 4 && (w[2] == "hurt" || w[2] == "explode" || w[2] == "barrels"))) {
 		c.kind = kOpen;
 		c.arg = w[2];
 		// Keep the rest of the line as written (terminal text has spaces).

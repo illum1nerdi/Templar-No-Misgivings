@@ -24,6 +24,7 @@
 #include "platform/touch-controls.h"
 #include "platform/android.h"
 #include "platform/zoom.h"
+#include "game/frame-profile.h"
 #include "game/pad-controls.h"
 #include "game/pad-rumble.h"
 #include "settings.h"
@@ -105,6 +106,7 @@ static void printUsage() {
 	"  --dump-gumps=DIR       Write every menu/gump shape and font sample to PNGs in DIR\n"
 	"  --set KEY=VALUE        Use a templar.ini setting for this run only (repeatable)\n"
 	"  --log-events           Print \"Event:\" lines (search target changes) for tests\n"
+	"  --profile=FILE         Write logic/draw time and process count per frame to FILE (TSV)\n"
 	"  --storage-anywhere     The loadout screen opens the base locker on any map (tests)\n"
 	"  -d N, --debug-level=N  Debug output level (0-11)\n"
 	"  --debug-flags=A,B      Engine debug channels: Path,Graphics,Video,Actor,Object,Collision\n"
@@ -174,6 +176,7 @@ static bool parseCommandLine(int argc, char **argv, CommandLine &cl) {
 		else if (takeValue(i, argc, argv, "--display-scale", v)) o.displayScale = (float)atof(v.c_str());
 		else if (takeValue(i, argc, argv, "--dump-gumps", v)) o.dumpGumpsDir = v;
 		else if (!strcmp(a, "--log-events")) o.logEvents = true;
+		else if (takeValue(i, argc, argv, "--profile", v)) o.profilePath = v;
 		else if (takeValue(i, argc, argv, "--set", v)) {
 			if (v.findFirstOf('=') <= 0) {
 				fprintf(stderr, "--set wants KEY=VALUE, e.g. --set search_highlight=outline\n");
@@ -383,6 +386,7 @@ static int runGame(CommandLine &cl) {
 	if (!o.dumpGumpsDir.empty())
 		ConfMan.set("templar_dump_gumps", o.dumpGumpsDir, Common::ConfigManager::kTransientDomain);
 	Templar::g_logEvents = o.logEvents;
+	Templar::profileOpen(o.profilePath);
 	for (const Common::String &kv : o.setValues) {
 		const int eq = kv.findFirstOf('=');
 		ConfMan.set(confKeyForSetting(Common::String(kv.c_str(), eq)), kv.c_str() + eq + 1, Common::ConfigManager::kTransientDomain);
@@ -418,6 +422,7 @@ static int runGame(CommandLine &cl) {
 	system->getEventManager()->purgeMouseEvents();
 
 	Common::Error result = engine->run();
+	Templar::profileClose();
 
 	system->engineDone();
 	keymapper->cleanupGameKeymaps();

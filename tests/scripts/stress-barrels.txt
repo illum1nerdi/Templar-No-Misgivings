@@ -1,0 +1,13 @@
+# Chained explosions (the small version of tests/stress/barrels.txt): a
+# 6 x 6 field of the game's explosive items next to the Silencer goes off
+# from one corner, and every item in the field blows up in turn.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1200  key press return             # Loose Cannon
++600   key press escape             # skip the briefing
++600   do barrels 6 -600 -100
++20    screenshot 01-chain.png
++400   screenshot 02-after.png
++5     quit

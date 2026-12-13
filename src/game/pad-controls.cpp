@@ -19,6 +19,8 @@
 #define FORBIDDEN_SYMBOL_ALLOW_ALL
 
 #include "game/pad-controls.h"
+#include "game/frame-profile.h"
+#include "game/templar-search.h"
 #include "game/templar-stats.h"
 #include "platform/script-probe.h"
 #include "ui/templar-ui.h"
@@ -32,6 +34,9 @@
 #include "ultima/ultima8/misc/point3.h"
 #include "ultima/ultima8/world/item_factory.h"
 #include "ultima/ultima8/world/weapon_info.h"
+#include "ultima/ultima8/games/game_data.h"
+#include "ultima/ultima8/gfx/main_shape_archive.h"
+#include "ultima/ultima8/gfx/shape_info.h"
 #include "ultima/ultima8/gumps/modal_gump.h"
 #include "ultima/ultima8/metaengine.h"
 #include "ultima/ultima8/ultima8.h"
@@ -599,6 +604,48 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 			return false;
 		item->move(p.x + dx, p.y + dy, p.z);
 		item->explode(0, true, false);
+		return true;
+	}
+	else if (!strcmp(what, "barrels")) {
+		// Stress scene: an n x n field of the game's own explosive items
+		// (the first shape whose damage info explodes with damage when it
+		// is destroyed) at the offset, 64 units apart, then the corner one
+		// blown up with damage so the rest go off as a chain reaction.
+		int n = 0, dx = 0, dy = 0;
+		if (sscanf(arg, "%d %d %d", &n, &dx, &dy) != 3 || n < 1 || n > 20)
+			return false;
+		static int shape = -2;
+		if (shape == -2) {
+			shape = -1;
+			MainShapeArchive *shapes = GameData::get_instance()->getMainShapes();
+			for (uint32 i = 0; shapes && i < shapes->getCount() && shape < 0; i++) {
+				const ShapeInfo *si = shapes->getShapeInfo(i);
+				if (si && si->_damageInfo && si->_damageInfo->takesDamage() && si->_damageInfo->explodeWithDamage() &&
+				    si->_damageInfo->explodeDestroysItem() && si->_damageInfo->damagePoints() > 0 &&
+				    !si->is_fixed() && si->_x <= 4 && si->_y <= 4)
+					shape = (int)i;
+			}
+			logEvent("barrels shape 0x%X", shape < 0 ? 0 : shape);
+		}
+		if (shape < 0)
+			return false;
+		const Point3 p = getControlledActor()->getLocation();
+		Item *first = nullptr;
+		for (int y = 0; y < n; y++) {
+			for (int x = 0; x < n; x++) {
+				Item *item = ItemFactory::createItem(shape, 0, 0, 0, 0, 0, 0, true);
+				if (!item)
+					return false;
+				item->move(p.x + dx + x * 64, p.y + dy + y * 64, p.z);
+				if (!first)
+					first = item;
+			}
+		}
+		profileNote(Common::String::format("barrels:%d", n * n).c_str());
+		// The chain runs right here; count it as this frame's game logic.
+		profileBegin(kProfileLogic);
+		first->explode(0, true, true);
+		profileEnd(kProfileLogic);
 		return true;
 	}
 	if (!gump)
