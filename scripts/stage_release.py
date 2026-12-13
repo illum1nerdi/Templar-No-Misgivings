@@ -77,6 +77,8 @@ def main():
             if "/mingw64/" not in path.lower():
                 continue
             dest = a.out / Path(path).name
+            # ldd prints MSYS paths (/mingw64/bin/...); MinGW's Python wants Windows ones.
+            path = subprocess.run(["cygpath", "-w", path], capture_output=True, text=True, check=True).stdout.strip()
         else:
             if name not in direct or any(name.startswith(s) for s in LINUX_SYSTEM):
                 continue
