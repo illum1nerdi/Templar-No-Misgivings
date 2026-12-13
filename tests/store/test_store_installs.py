@@ -11,6 +11,12 @@ raw 2352-byte sectors, with a stand-in usecode/eusecode.flx. Then:
   templar --prepare --game=auto  picks it, reads the image and gets as far as
                                  checking the usecode file (which is not a real one)
 
+A GOG install in a folder of the player's choosing (D:\\GogSSD\\Crusader No Remorse,
+with goggame-1207658933.info and GAME.GOG) is found by looking one folder deep
+on each drive ($TEMPLAR_SEARCH_ROOTS stands in for the drives). A GAME.GOG put
+straight into <data>/game is read on launch, and kept, with a message that
+says what's wrong with it.
+
   python tests/store/test_store_installs.py [path/to/templar]
 """
 
@@ -158,6 +164,36 @@ def main():
         good = ("found Steam" in out and "reading the CD image" in out and "GAME.BIN" in out
                 and "isn't one Templar knows (usecode/eusecode.flx" in last and r.returncode == 5)
         print(f"--prepare --game=auto: exit {r.returncode}, last line: {last}")
+        ok &= good
+
+        # A GOG install outside GOG's default folders, not in the registry.
+        drive = tmp / "drive"
+        gog = drive / "GogSSD" / "Crusader No Remorse"
+        gog.mkdir(parents=True)
+        (gog / "goggame-1207658933.info").write_text('{"gameId": "1207658933", "name": "Crusader No Remorse"}\n')
+        (gog / "GAME.gog").write_bytes(b"".join(iso))
+        (drive / "Other Games" / "Crusader No Remorse").mkdir(parents=True)  # no GOG files: not listed
+        env["TEMPLAR_SEARCH_ROOTS"] = str(drive)
+        r = run(["--find-game"])
+        found = [Path(l[len("found GOG "):]).resolve() for l in r.stdout.splitlines() if l.startswith("found GOG ")]
+        good = r.returncode == 0 and found == [gog.resolve()]
+        print(f"--find-game, GOG install on another drive: exit {r.returncode}, {found} (want [{gog}])")
+        ok &= good
+        del env["TEMPLAR_SEARCH_ROOTS"]
+
+        # GAME.GOG dropped into <data>/game: read at launch, kept, and a clear message.
+        data2 = tmp / "data2"
+        (data2 / "game").mkdir(parents=True)
+        (data2 / "game" / "GAME.GOG").write_bytes(b"".join(iso))
+        env["TEMPLAR_NO_STORE_SEARCH"] = "1"
+        r = run(["--headless", "--mute", f"--data={data2}"])
+        del env["TEMPLAR_NO_STORE_SEARCH"]
+        err = r.stderr.strip().splitlines()
+        good = (r.returncode == 3 and "Setting up the game from GAME.GOG" in r.stdout
+                and any("Could not set up the game from GAME.GOG" in l for l in err)
+                and any("isn't one Templar knows" in l for l in err)
+                and (data2 / "game" / "GAME.GOG").exists())
+        print(f"launch with GAME.GOG in the game folder: exit {r.returncode} (want 3): {' / '.join(err[-2:])}")
         ok &= good
 
         env["TEMPLAR_STEAM_DIR"] = str(tmp / "no-steam-here")

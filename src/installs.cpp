@@ -46,13 +46,14 @@ struct StoreGame {
 	unsigned steamAppId;
 	const char *steamInstallDir;  // Steam's default when the app manifest can't be read
 	const char *gogFolder;        // GOG installer's default folder name
-	const char *gogName;          // what GOG's registry entry calls it ("gameName")
+	const char *gogName;          // what GOG's registry entry calls it ("gameName"), compared letters and digits only
+	const char *gogId;            // GOG product id (registry key name, goggame-<id>.info), or nullptr
 };
 
 // Steam store pages 3066890 and 3066900, released 2026-11-05 by EA.
 const StoreGame kGames[] = {
-	{ "remorse", 3066890, "Crusader No Remorse", "Crusader No Remorse", "Crusader: No Remorse" },
-	{ "regret", 3066900, "Crusader No Regret", "Crusader No Regret", "Crusader: No Regret" },
+	{ "remorse", 3066890, "Crusader No Remorse", "Crusader No Remorse", "Crusader: No Remorse", "1207658933" },
+	{ "regret", 3066900, "Crusader No Regret", "Crusader No Regret", "Crusader: No Regret", nullptr },
 };
 
 const StoreGame *findGame(const std::string &gameId) {
@@ -109,6 +110,18 @@ bool sameNoCase(const std::string &a, const char *b) {
 			return false;
 	return true;
 }
+
+#ifdef _WIN32
+// Letters and digits only, lowercase: GOG writes "Crusader No Remorse" where the
+// store page says "Crusader: No Remorse".
+std::string squash(const std::string &s) {
+	std::string out;
+	for (char c : s)
+		if (isalnum((unsigned char)c))
+			out += (char)tolower((unsigned char)c);
+	return out;
+}
+#endif
 
 void addUnique(std::vector<fs::path> &list, const fs::path &p) {
 	if (p.empty())
@@ -222,6 +235,47 @@ void findSteam(const StoreGame &g, std::vector<InstalledCopy> &out) {
 	}
 }
 
+// Where to look for installs outside the store's records: every fixed drive on
+// Windows, the home folder elsewhere. $TEMPLAR_SEARCH_ROOTS replaces the list (tests).
+std::vector<fs::path> searchRoots() {
+	std::vector<fs::path> roots;
+	const std::string forced = getEnv("TEMPLAR_SEARCH_ROOTS");
+	if (!forced.empty()) {
+		splitPathList(forced, roots);
+		return roots;
+	}
+#if defined(_WIN32)
+	DWORD drives = GetLogicalDrives();
+	for (int i = 0; i < 26; i++) {
+		if (!(drives & (1u << i)))
+			continue;
+		wchar_t root[4] = { (wchar_t)(L'A' + i), L':', L'\\', 0 };
+		if (GetDriveTypeW(root) == DRIVE_FIXED)
+			addUnique(roots, fs::path(root));
+	}
+#elif !defined(__ANDROID__)
+	addUnique(roots, fs::u8path(getEnv("HOME")));
+#endif
+	return roots;
+}
+
+// A GOG install folder: GOG's goggame-<id>.info, or the CD image GAME.GOG.
+bool looksLikeGogInstall(const fs::path &dir, const StoreGame &g) {
+	std::error_code ec;
+	if (!fs::is_directory(dir, ec))
+		return false;
+	for (auto it = fs::directory_iterator(dir, fs::directory_options::skip_permission_denied, ec);
+	     !ec && it != fs::directory_iterator(); it.increment(ec)) {
+		std::string name = it->path().filename().u8string();
+		for (char &c : name)
+			c = (char)tolower((unsigned char)c);
+		if (name == "game.gog" || (name.compare(0, 8, "goggame-") == 0 && name.size() > 13 &&
+		    name.compare(name.size() - 5, 5, ".info") == 0 && (!g.gogId || name == std::string("goggame-") + g.gogId + ".info")))
+			return true;
+	}
+	return false;
+}
+
 void findGog(const StoreGame &g, std::vector<InstalledCopy> &out) {
 	std::vector<fs::path> dirs;
 #if defined(_WIN32)
@@ -243,7 +297,8 @@ void findGog(const StoreGame &g, std::vector<InstalledCopy> &out) {
 			if (RegGetValueW(sub, nullptr, L"gameName", RRF_RT_REG_SZ, nullptr, buf, &size) == ERROR_SUCCESS)
 				gameName = toUtf8(buf);
 			size = sizeof(buf);
-			if (sameNoCase(gameName, g.gogName) &&
+			const bool idMatch = g.gogId && toUtf8(name) == g.gogId;
+			if ((idMatch || squash(gameName) == squash(g.gogName)) &&
 			    RegGetValueW(sub, nullptr, L"path", RRF_RT_REG_SZ, nullptr, buf, &size) == ERROR_SUCCESS)
 				addUnique(dirs, fs::path(std::wstring(buf)));
 			RegCloseKey(sub);
@@ -258,6 +313,24 @@ void findGog(const StoreGame &g, std::vector<InstalledCopy> &out) {
 	if (!home.empty())
 		addUnique(dirs, fs::u8path(home) / "GOG Games" / g.gogFolder);
 #endif
+	// Installs in a folder of the player's choosing (D:\Games\Crusader No Remorse)
+	// that the registry doesn't name: look one folder deep on each drive.
+	for (const auto &root : searchRoots()) {
+		std::error_code ec;
+		std::vector<fs::path> parents = { root, root / "GOG Games", root / "GOG Galaxy" / "Games" };
+		int seen = 0;
+		for (auto it = fs::directory_iterator(root, fs::directory_options::skip_permission_denied, ec);
+		     !ec && it != fs::directory_iterator() && seen < 500; it.increment(ec), seen++) {
+			std::error_code ec2;
+			if (it->is_directory(ec2))
+				parents.push_back(it->path());
+		}
+		for (const auto &parent : parents) {
+			fs::path p = parent / g.gogFolder;
+			if (looksLikeGogInstall(p, g))
+				addUnique(dirs, p);
+		}
+	}
 	for (const auto &d : dirs)
 		out.push_back({ "GOG", d });
 }

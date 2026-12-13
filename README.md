@@ -60,9 +60,12 @@ templar --data=<folder>
 `--game=auto` imports from a Steam or GOG install on this computer, and `templar --find-game` lists
 the ones it sees. A plain `templar` with nothing imported yet does the same by itself. Steam
 libraries come from Steam's `libraryfolders.vdf` (app id 3066890, or 3066900 for No Regret; set
-`TEMPLAR_STEAM_DIR` for a Steam folder in an unusual place), GOG installs from GOG's registry entries
-and default folders. A folder that holds only the CD image (the Steam release's `GAME.BIN`, GOG's
-`GAME.GOG`) is read through the image.
+`TEMPLAR_STEAM_DIR` for a Steam folder in an unusual place), GOG installs from GOG's registry entries,
+GOG's default folders and a look one folder deep on each drive (`D:\Games\Crusader No Remorse`, with
+GOG's `goggame-*.info` or `GAME.GOG` in it). A folder that holds only the CD image (the Steam release's
+`GAME.BIN`, GOG's `GAME.GOG`) is read through the image. A CD image copied straight into
+`<folder>/game` is extracted there on the next launch (the image stays). GOG's installed files are
+version 1.21; its `GAME.GOG` holds version 1.01, which runs but is less tested, so installs are tried first.
 
 `--prepare` copies the game's files into `<folder>/game` and checks they are a version the
 engine knows. Settings live in `<folder>/templar.ini`, saves in `<folder>/saves`, logs in
