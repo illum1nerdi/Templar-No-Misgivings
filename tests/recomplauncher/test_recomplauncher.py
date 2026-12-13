@@ -133,10 +133,16 @@ def test_packaging():
         mac = td / "mac"
         (mac / "Templar.app" / "Contents" / "MacOS").mkdir(parents=True)
         (mac / "Templar.app" / "Contents" / "MacOS" / "templar").write_bytes(b"\xcf\xfa")
+        (mac / "Templar.app" / "Contents" / "MacOS" / "templar").chmod(0o755)
+        (mac / "Templar.app" / "Contents" / "_CodeSignature").mkdir()
+        (mac / "Templar.app" / "Contents" / "_CodeSignature" / "CodeResources").write_text("<plist/>")
         r = run_pack("--version", "1.2.0", "--system", "macos-universal", "--build", str(mac), "--out", str(out))
         z = out / f"{NAME}-v1.2.0-macos-universal.zip"
         check(r.returncode == 0 and z.is_file() and "recomplauncher.json" in zipfile.ZipFile(z).namelist(),
-              "Mac build packs to " + z.name + " with recomplauncher.json beside the .app")
+              "Mac build packs to " + z.name + " with recomplauncher.json beside the .app (signed bundle)")
+        if z.is_file():
+            mode = zipfile.ZipFile(z).getinfo("Templar.app/Contents/MacOS/templar").external_attr >> 16
+            check(mode & 0o111, "the Mac program stays executable in the zip")
 
         apk = td / "app-release.apk"
         apk.write_bytes(b"PK")
