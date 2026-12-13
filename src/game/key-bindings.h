@@ -47,6 +47,15 @@ void keySaveBindings();
 /** The config key the keymapper keeps action i's inputs under ("keymap_<game>_<ACTION>"). */
 Common::String keyConfKey(int i);
 
+// Extra mouse inputs (middle, side buttons, wheel) on in-game actions.
+// They live in the same keymap as the keys, so they are saved with them.
+int mouseInputCount();
+const char *mouseInputLabel(int j);
+/** The action index (keyActionId) input j does, or -1 for none. */
+int mouseInputAction(int j);
+/** Put input j on action i (-1: none), taking it off any other action. */
+void mouseSetAction(int j, int i);
+
 } // End of namespace Templar
 
 #endif

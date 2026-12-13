@@ -58,3 +58,10 @@ RESET TO DEFAULTS puts every action back. Escape always opens the game menu and 
 bound. Changed keys are saved to `templar.ini`'s `[keyboard]` section, one line per action,
 for example `ATTACK=v` (several keys: separate them with spaces). Checked by
 `tests/scripts/key-remap.txt`.
+
+**MOUSE BUTTONS** at the bottom of that screen gives the middle button, the two side buttons
+and the wheel (up and down) one action each, picked with left and right (NONE = no job). The
+left and right buttons keep their usual jobs. They are saved in the same `[keyboard]` lines
+as `MOUSE_MIDDLE`, `MOUSE_X1`, `MOUSE_X2`, `MOUSE_WHEEL_UP` and `MOUSE_WHEEL_DOWN`, for example
+`ATTACK=KP0 SPACE MOUSE_MIDDLE`. Rebinding a key leaves an action's mouse inputs alone.
+Checked by `tests/scripts/mouse-remap.txt`.

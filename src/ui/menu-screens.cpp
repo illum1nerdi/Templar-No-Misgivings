@@ -609,7 +609,7 @@ private:
 
 class PadButtonsScreen : public MenuScreen {
 public:
-	enum { kActionBase = 1, kReset = 100 };
+	enum { kActionBase = 1, kReset = 100, kMouse = 101 };
 
 	Backdrop backdrop() const override { return kBackdropTech; }
 
@@ -1004,9 +1004,72 @@ private:
 // Keyboard keys (Options > Controls)
 // ---------------------------------------------------------------------------
 
+/** Mouse buttons: an in-game action for the middle button, side buttons and wheel. */
+class MouseButtonsScreen : public MenuScreen {
+public:
+	enum { kInputBase = 1 };
+
+	Backdrop backdrop() const override { return kBackdropTech; }
+
+	void layout(int w, int h) override {
+		const int pw = MIN(w - 32, 600);
+		const int x0 = (w - pw) / 2;
+		const int top = 16 + Painter::fontHeight(kFontTitle) + Painter::fontHeight(kFontSmall) + 22;
+		_titleX = x0;
+		const int n = mouseInputCount();
+		const int step = 26;
+		_panel = Common::Rect(x0, top, x0 + pw, top + 16 + n * step);
+		_helpPanel = Common::Rect(x0, _panel.bottom + 6, x0 + pw, _panel.bottom + 6 + 40);
+		for (int j = 0; j < n; j++) {
+			const int y = top + 8 + j * step;
+			Widget &wd = add(kInputBase + j, Widget::kChoice, Common::Rect(x0 + 16, y, x0 + pw - 16, y + step - 4), mouseInputLabel(j),
+			                 "Left and right pick the action. The left and right buttons keep their usual jobs.");
+			wd.choices.push_back("NONE");
+			for (int i = 0; i < keyActionCount(); i++)
+				wd.choices.push_back(keyActionLabel(i));
+			wd.value = mouseInputAction(j) + 1;
+		}
+		if (_focusId >= 0)
+			setFocusId(_focusId);
+	}
+
+	void paint(Painter &p) override {
+		paintTitle(p, _titleX, 16, "MOUSE", "AN ACTION FOR EACH EXTRA BUTTON AND THE WHEEL.");
+		p.panel(_panel);
+		MenuScreen::paint(p);
+		p.panel(_helpPanel);
+		Widget *f = const_cast<MouseButtonsScreen *>(this)->focused();
+		if (f && !f->desc.empty())
+			p.textWrapped(kFontTerminal, f->desc, _helpPanel.left + 12, _helpPanel.top + 8, _helpPanel.width() - 24);
+	}
+
+	void changed(Widget &w) override {
+		mouseSetAction(w.id - kInputBase, w.value - 1);
+		Widget *f = focused();
+		_focusId = f ? f->id : -1;
+	}
+
+	bool back() override {
+		keySaveBindings();
+		if (g_saveSettingsHook)
+			g_saveSettingsHook();
+		return true;
+	}
+
+	void prompts(Common::Array<Prompt> &out) const override {
+		out.push_back({kInLeft, "CHANGE"});
+		out.push_back({kInBack, "BACK"});
+	}
+
+private:
+	int _focusId = -1;
+	Common::Rect _panel, _helpPanel;
+	int _titleX = 0;
+};
+
 class KeyboardKeysScreen : public MenuScreen {
 public:
-	enum { kActionBase = 1, kReset = 100 };
+	enum { kActionBase = 1, kReset = 100, kMouse = 101 };
 
 	Backdrop backdrop() const override { return kBackdropTech; }
 
@@ -1030,7 +1093,9 @@ public:
 			wd.detail = a == _capturing ? Common::String("PRESS A KEY") : keyBindingName(a);
 		}
 		const int ry = top + 8 + rows * step + 2;
-		add(kReset, Widget::kButton, Common::Rect(x0 + pw / 2 - 110, ry, x0 + pw / 2 + 110, ry + step), "RESET TO DEFAULTS",
+		add(kMouse, Widget::kButton, Common::Rect(x0 + pw / 2 - 230, ry, x0 + pw / 2 - 10, ry + step), "MOUSE BUTTONS",
+		    "Give the middle button, the side buttons and the wheel an action.");
+		add(kReset, Widget::kButton, Common::Rect(x0 + pw / 2 + 10, ry, x0 + pw / 2 + 230, ry + step), "RESET TO DEFAULTS",
 		    "Put every action back on its standard key.");
 		if (_focusId >= 0)
 			setFocusId(_focusId);
@@ -1053,6 +1118,12 @@ public:
 
 	void activate(Widget &w) override {
 		_note.clear();
+		if (w.id == kMouse) {
+			_menu->playSound(1);
+			remember();
+			_menu->push(new MouseButtonsScreen());
+			return;
+		}
 		if (w.id == kReset) {
 			keyResetBindings();
 			_menu->playSound(1);
