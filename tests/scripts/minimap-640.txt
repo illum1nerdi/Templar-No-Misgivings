@@ -25,7 +25,6 @@ f1200  key press return               # Loose Cannon (the default)
 +5     key press down
 +5     key press down
 +5     key press down
-+5     key press down                 # (full battery at start)
 +5     key press down                 # MINIMAP
 +5     key press right                # TOP RIGHT -> BOTTOM LEFT
 +30    screenshot 02-options.png
