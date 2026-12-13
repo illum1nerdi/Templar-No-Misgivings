@@ -123,6 +123,10 @@ static const SettingKey kSettings[] = {
 	{ "cheats", "cheat", "bool", "Allow cheats (debug console commands and the cheat menu)." },
 	{ "screen_filter", "screen_filter", "text", "How pixels are drawn: clean (sharp), smooth (blended), scanlines, or crt (a 90s PC monitor\n"
 	                                              "# at 640x480: fine scanlines, an RGB grille and a little glow). Scanlines and crt want zoom 2 or more." },
+	{ "bfi", "bfi", "bool", "Black frame insertion: each game frame is shown, then a black frame as long, for clearer motion.\n"
+	                        "# Needs vsync and a display at a multiple of 60 Hz (60, 120, 240 ...). It flickers 30 times a\n"
+	                        "# second: leave it off if flicker bothers you (photosensitive epilepsy)." },
+	{ "bfi_boost", "bfi_boost", "bool", "With black frame insertion: brighten the picture to make up for the black frames." },
 	{ "zoom", "zoom", "text", "How big the game is drawn: auto, or 1 to 4 in steps of 0.5 (1 = the original pixel size).\n"
 	                            "# auto picks the size closest to (or a little under) how big the game looked on a CRT,\n"
 	                            "# from the display's DPI. The rest of the screen shows more of the map." },

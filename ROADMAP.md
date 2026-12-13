@@ -46,6 +46,7 @@ that landed them.
 | Steam release (2026, app 3066890): Steam and GOG installs found on their own (`--find-game`, `--prepare --game=auto`, first start), folders holding only a CD image (Steam's `GAME.BIN`) read through it | #52 |
 | Screen filters in Options > Video: Clean, Smooth, Scanlines, and CRT (a 90s PC monitor at 640x480: thin scanlines, a faint RGB aperture grille, a little bloom), all inside the zoom's square pixels; `screen_filter` in templar.ini | #51 |
 | Camera follows Silencer scrolls smoothly: the view trails him on a critically damped spring at display rate in whole game pixels instead of jumping with his uneven 30 Hz steps; drawing only (logic camera, events unchanged); `camera_smoothing_ms` (default 120, 0 = locked); Options > Gameplay > Camera smoothing slider (#65) | #59 |
+| Black frame insertion in Options > Video (`bfi`, `bfi_boost`): one game frame lit, then black for as long (1:1 at 60 Hz, 2+2 at 120 Hz, 4+4 at 240 Hz); the display paces the game, so every 30 Hz frame is painted once on its lit refreshes (camera sampled there); off with an explanation at rates that aren't a multiple of 60 Hz; brightness boost doubles linear light with a roll-off; photosensitivity warning | #BFI |
 
 ## Phase 1: standalone port, parity with ScummVM
 

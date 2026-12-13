@@ -23,6 +23,7 @@
 #include "platform/sdl3-keys.h"
 #include "platform/zoom.h"
 #include "platform/screen-filter.h"
+#include "platform/bfi.h"
 #include "platform/touch-controls.h"
 #include "ui/templar-ui.h"
 
@@ -76,6 +77,8 @@ OSystem_SDL3::OSystem_SDL3(const LaunchOptions &options)
 	  _cursorTexture(nullptr), _overlayTexture(nullptr), _screenFormat(Graphics::PixelFormat::createFormatCLUT8()),
 	  _overlayVisible(false), _overlayDirty(false), _screenChangeID(0), _shakeX(0), _shakeY(0),
 	  _screenDirty(true), _fullscreen(false), _screenFilter(kFilterClean),
+	  _vsync(false), _bfiWanted(false), _bfiBoostWanted(true), _bfiActive(false), _boostInTexture(false),
+	  _bfiCheckFrame(0), _bfiRetryAt(0),
 	  _scanTexture(nullptr), _scanKey(-1), _maskTexture(nullptr), _maskKey(-1), _bloomW(0), _bloomH(0),
 	  _prescaleTexture(nullptr), _prescaleW(0), _prescaleH(0), _zoomSetting(kZoomAuto), _zoomHalves(kZoomMinHalves),
 	  _outW(640), _outH(480), _wantW(640), _wantH(480), _resizePending(false),
@@ -86,6 +89,7 @@ OSystem_SDL3::OSystem_SDL3(const LaunchOptions &options)
 	memset(_palette, 0, sizeof(_palette));
 	memset(_bloomTextures, 0, sizeof(_bloomTextures));
 	memset(_cursorPalette, 0, sizeof(_cursorPalette));
+	bfiBoostTable(_bfiBoostTable);
 	_prefDir = Common::Path(options.dataDir, Common::Path::kNativeSeparator);
 
 	// The filesystem is needed before initBackend() (config file, game detection).
@@ -229,7 +233,10 @@ void OSystem_SDL3::createWindow() {
 	_renderer = SDL_CreateRenderer(_window, nullptr);
 	if (!_renderer)
 		error("Could not create renderer: %s", SDL_GetError());
-	SDL_SetRenderVSync(_renderer, _options.virtualTime ? 0 : 1);
+	// Black frame insertion needs to know that presents wait for the display.
+	_vsync = !_options.virtualTime && SDL_SetRenderVSync(_renderer, 1);
+	if (_options.virtualTime)
+		SDL_SetRenderVSync(_renderer, 0);
 
 	// The window is sized here, once: the game's resolution follows the
 	// window (divided by the zoom), not the other way round.
@@ -241,6 +248,7 @@ void OSystem_SDL3::createWindow() {
 		SDL_ShowWindow(_window);
 	SDL_HideCursor();
 	updateLayout();
+	refreshBfi();
 }
 
 void OSystem_SDL3::initialWindowSize(int &w, int &h) const {
@@ -473,6 +481,22 @@ void OSystem_SDL3::grabPalette(byte *colors, uint start, uint num) const {
 }
 
 void OSystem_SDL3::convertScreen() {
+	convertScreenColours();
+	// BFI brightness boost: every channel through the boost table (platform/bfi.h).
+	_boostInTexture = _bfiActive && _bfiBoostWanted;
+	if (_boostInTexture) {
+		const byte *t = _bfiBoostTable;
+		for (int y = 0; y < _converted.h; y++) {
+			uint32 *dst = (uint32 *)_converted.getBasePtr(0, y);
+			for (int x = 0; x < _converted.w; x++) {
+				const uint32 c = dst[x];
+				dst[x] = (c & 0xFF000000) | ((uint32)t[(c >> 16) & 0xFF] << 16) | ((uint32)t[(c >> 8) & 0xFF] << 8) | t[c & 0xFF];
+			}
+		}
+	}
+}
+
+void OSystem_SDL3::convertScreenColours() {
 	if (_screenFormat.isCLUT8()) {
 		for (int y = 0; y < _screen.h; y++) {
 			const byte *src = (const byte *)_screen.getBasePtr(0, y);
@@ -505,6 +529,8 @@ void OSystem_SDL3::updateScreen() {
 		_script->onFrame(_frameCount, getMillis());
 
 	present();
+	if (!_options.headless && (_frameCount - _bfiCheckFrame >= 120 || _frameCount < _bfiCheckFrame))
+		refreshBfi(); // the window may have moved to another display
 
 	if (_options.exitAfterFrames && _frameCount >= _options.exitAfterFrames) {
 		Common::Event ev;
@@ -547,7 +573,18 @@ void OSystem_SDL3::present() {
 	if (_options.headless)
 		return;
 
-	if (_screenDirty) {
+	// Black frame insertion: the second half of every game frame's refreshes is black.
+	if (_bfiActive && !_bfiPacer.lit()) {
+		SDL_SetRenderDrawColor(_renderer, 0, 0, 0, 255);
+		SDL_RenderClear(_renderer);
+		if (_touch)
+			_touch->draw(_renderer);
+		SDL_RenderPresent(_renderer);
+		bfiPresented();
+		return;
+	}
+
+	if (_screenDirty || _boostInTexture != (_bfiActive && _bfiBoostWanted)) {
 		convertScreen();
 		SDL_UpdateTexture(_screenTexture, nullptr, _converted.getPixels(), _converted.pitch);
 		_screenDirty = false;
@@ -591,6 +628,63 @@ void OSystem_SDL3::present() {
 		_touch->draw(_renderer);
 
 	SDL_RenderPresent(_renderer);
+	if (_bfiActive)
+		bfiPresented();
+}
+
+// ---------------------------------------------------------------------------
+// Black frame insertion (platform/bfi.h)
+// ---------------------------------------------------------------------------
+
+float OSystem_SDL3::displayRefreshHz() const {
+	if (_options.bfiRefreshHz > 0.0f)
+		return _options.bfiRefreshHz;
+	if (!_window || _options.headless)
+		return 0.0f;
+	SDL_DisplayID display = SDL_GetDisplayForWindow(_window);
+	const SDL_DisplayMode *mode = display ? SDL_GetCurrentDisplayMode(display) : nullptr;
+	if (!mode)
+		return 0.0f;
+	if (mode->refresh_rate_numerator > 0 && mode->refresh_rate_denominator > 0)
+		return (float)mode->refresh_rate_numerator / (float)mode->refresh_rate_denominator;
+	return mode->refresh_rate;
+}
+
+void OSystem_SDL3::refreshBfi() {
+	_bfiCheckFrame = _frameCount;
+	_bfiWanted = ConfMan.getBool("bfi");
+	_bfiBoostWanted = ConfMan.getBool("bfi_boost");
+	const BfiPlan plan = bfiPlan(displayRefreshHz());
+	const bool canRun = _bfiWanted && plan.ok() && _vsync && !_options.headless && _window &&
+	                    !(SDL_GetWindowFlags(_window) & (SDL_WINDOW_MINIMIZED | SDL_WINDOW_HIDDEN)) &&
+	                    SDL_GetTicks() >= _bfiRetryAt;
+	if (canRun != _bfiActive || plan.refreshesPerFrame != _bfiPlan.refreshesPerFrame) {
+		_bfiPacer.reset(plan);
+		if (canRun != _bfiActive)
+			debug(1, "Black frame insertion %s (%.2f Hz, %d refreshes per game frame)", canRun ? "on" : "off",
+			      plan.refreshHz, plan.refreshesPerFrame);
+	}
+	_bfiPlan = plan;
+	_bfiActive = canRun;
+}
+
+void OSystem_SDL3::bfiPresented() {
+	_bfiPacer.presented(SDL_GetTicksNS() / 1000);
+	if (_bfiPacer.startsFrame() && _bfiPacer.framesStarted() % 300 == 0)
+		debug(2, "Black frame insertion: %u game frames, %u missed refreshes, %u ms", _bfiPacer.framesStarted(),
+		      _bfiPacer.missedRefreshes(), getMillis());
+	// Presents that don't wait for the display would run the game too fast:
+	// give up on BFI for a while (the window may be hidden, or vsync ignored).
+	if (_bfiPacer.vsyncBroken()) {
+		warning("Black frame insertion: the display isn't waiting for vsync; off for now");
+		_bfiRetryAt = SDL_GetTicks() + 5000;
+		_bfiActive = false;
+		_bfiPacer.reset(_bfiPlan);
+	}
+}
+
+void OSystem_SDL3::presentHeld() {
+	present();
 }
 
 void OSystem_SDL3::destroyFilterTextures() {
@@ -1156,6 +1250,7 @@ bool OSystem_SDL3::translateEvent(const SDL_Event &evIn, Common::Event &event) {
 	case SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED:
 		// A new window size or display: new game size (and auto zoom).
 		updateLayout();
+		refreshBfi();
 		return false;
 
 	default:
@@ -1419,6 +1514,12 @@ void displaySetScreenFilter(int filter) { sdlSystem()->setScreenFilter(filter); 
 bool displayScreenLinesAllowed() { int w, h; displayOutputSize(w, h); return screenLinesAllowed(h); }
 void displaySetZoomSetting(int halves) { sdlSystem()->setZoomSetting(halves); }
 void displaySetWindowSize(int w, int h) { sdlSystem()->setWindowResolution(w, h); }
+
+bool bfiFrameLocked() { return sdlSystem()->bfiActive(); }
+bool bfiStartsFrame() { return sdlSystem()->bfiStartsFrame(); }
+void bfiPresentHeld() { sdlSystem()->presentHeld(); }
+BfiPlan displayBfiPlan() { return sdlSystem()->bfiPlanNow(); }
+void displayBfiSettingsChanged() { sdlSystem()->refreshBfi(); }
 
 void sdl3RumbleAllPads(uint16 low, uint16 high, uint32 ms) {
 	int count = 0;

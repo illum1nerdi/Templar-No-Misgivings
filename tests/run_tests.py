@@ -116,6 +116,15 @@ def smoke(exe):
         ok &= r.returncode == 0
     else:
         print("camera: templar-camera-test not built, skipped")
+    # Black frame insertion: refresh rate plans, pacing, missed vsyncs, brightness boost.
+    bfi = exe.parent / ("templar-bfi-test.exe" if exe.suffix == ".exe" else "templar-bfi-test")
+    if bfi.exists():
+        r = run([str(bfi)], 60)
+        fails = [l for l in r.stdout.splitlines() if l.startswith("FAIL")]
+        print(f"bfi: exit {r.returncode}" + ("" if not fails else ": " + "; ".join(fails)))
+        ok &= r.returncode == 0
+    else:
+        print("bfi: templar-bfi-test not built, skipped")
     # Audio stages (resamplers, limiter, music room, remaster cleanup and cache), with made-up signals.
     audio = exe.parent / ("templar-audio-test.exe" if exe.suffix == ".exe" else "templar-audio-test")
     if audio.exists():
