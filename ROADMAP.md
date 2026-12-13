@@ -36,7 +36,7 @@ that landed them.
 | State dumps for Phase 2: input script `state NAME` writes dbxxtender's `dbxx-state 1` format (tick, Silencer and awake NPCs); docs/state-dumps.md | #44 |
 | Release workflow: a tag v<version> builds, packs (RecompLauncher names) and publishes Windows, Linux and Android to GitHub Releases; pull requests that touch it do a dry run | #45 |
 | Linux AppImage in releases (AppRun, desktop file, project-drawn icon) | #47 |
-| Screen filters in Options > Video: Clean, Smooth, Scanlines, and CRT (a 90s PC monitor at 640x480: thin scanlines, a faint RGB aperture grille, a little bloom), all inside the zoom's square pixels; `screen_filter` in templar.ini | #PR |
+| Screen filters in Options > Video: Clean, Smooth, Scanlines, and CRT (a 90s PC monitor at 640x480: thin scanlines, a faint RGB aperture grille, a little bloom), all inside the zoom's square pixels; `screen_filter` in templar.ini | #51 |
 
 ## Phase 1: standalone port, parity with ScummVM
 
