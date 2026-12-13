@@ -1,8 +1,8 @@
 {
   "01-triangles.png": "a6fb3705dd884c12319a2323da6a6cc6",
-  "02-gameplay.png": "0c4c0b6cae77199c1a8dad53ed36e9c9",
-  "03-outline-chosen.png": "b3ba320f5c5479e18eb05dfbf382ffcf",
-  "03b-yellow-chosen.png": "2e0d6161dc4a45ab9db5cbe284cc44b3",
+  "02-gameplay.png": "177dcb19c2d4ffcde999ca151ff13c39",
+  "03-outline-chosen.png": "8cc1780343f40599b5aa0e78efc6392e",
+  "03b-yellow-chosen.png": "6616796c45abe448d2f6f72cb664e47b",
   "04-outline.png": "7f787cae5f990890592e1adf6dd05e23",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
