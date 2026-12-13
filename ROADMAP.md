@@ -27,7 +27,7 @@ that landed them.
 | Controller rumble on hits and explosions (fades with distance), strength setting in Options > Controls | #25 |
 | Keyboard rebinding in Options > Controls > Keyboard keys (30 actions, keys swap, saved to templar.ini's [keyboard]) | #27 |
 | Tank movement option (classic controls: the stick works like the PC arrow keys), LT while holstered = tank, hold A to draw/holster | #31 |
-| Frame profiler (`--profile`: logic/draw time and processes per frame, slowest process classes) and a chained-explosion stress scene; first measurements in docs/performance.md | #PR |
+| Frame profiler (`--profile`: logic/draw time and processes per frame, slowest process classes) and a chained-explosion stress scene; first measurements in docs/performance.md | #37 |
 
 ## Phase 1: standalone port, parity with ScummVM
 
