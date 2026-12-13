@@ -97,6 +97,7 @@ static void printUsage() {
 	"  --resolution=WxH       Window size for this run (e.g. 640x480, 1920x1080)\n"
 	"  --zoom=Z               Zoom for this run: auto, or 1 to 4 in steps of 0.5\n"
 	"  --display-scale=F      Pretend the display's scale is F (1.0 = 96 dpi) for auto zoom\n"
+	"  --refresh-rate=HZ      Pretend the display refreshes HZ times a second (black frame insertion)\n"
 	"  --mute                 No sound at all (no audio device is opened)\n\n"
 	"Debugging and automated testing:\n"
 	"  --headless             No window (SDL dummy video driver); implies --mute\n"
@@ -181,6 +182,7 @@ static bool parseCommandLine(int argc, char **argv, CommandLine &cl) {
 			o.zoom = v;
 		}
 		else if (takeValue(i, argc, argv, "--display-scale", v)) o.displayScale = (float)atof(v.c_str());
+		else if (takeValue(i, argc, argv, "--refresh-rate", v)) o.bfiRefreshHz = (float)atof(v.c_str());
 		else if (takeValue(i, argc, argv, "--dump-gumps", v)) o.dumpGumpsDir = v;
 		else if (!strcmp(a, "--log-events")) o.logEvents = true;
 		else if (takeValue(i, argc, argv, "--profile", v)) o.profilePath = v;
@@ -223,6 +225,8 @@ static void registerBaseDefaults() {
 	ConfMan.registerDefault("pad_tank", false);
 	ConfMan.registerDefault("filtering", false);
 	ConfMan.registerDefault("screen_filter", "clean");
+	ConfMan.registerDefault("bfi", false);
+	ConfMan.registerDefault("bfi_boost", true);
 	ConfMan.registerDefault("zoom", "auto");
 	ConfMan.registerDefault("aspect_ratio", false);
 	ConfMan.registerDefault("gfx_mode", "normal");

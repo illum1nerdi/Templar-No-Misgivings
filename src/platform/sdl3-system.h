@@ -28,6 +28,7 @@
 
 #include "platform/launch-options.h"
 #include "platform/screen-filter.h"
+#include "platform/bfi.h"
 
 struct SDL_Window;
 struct SDL_Renderer;
@@ -148,11 +149,21 @@ public:
 	/** The display's scale (1.0 = 96 dpi), or --display-scale. */
 	float getDisplayScale() const;
 
+	// Black frame insertion (platform/bfi.h)
+	/** Read the bfi settings and the display's refresh rate again. */
+	void refreshBfi();
+	bool bfiActive() const { return _bfiActive; }
+	bool bfiStartsFrame() const { return _bfiPacer.startsFrame(); }
+	/** Present the next refresh without a new picture: the held frame or black. */
+	void presentHeld();
+	const BfiPlan &bfiPlanNow() const { return _bfiPlan; }
+
 private:
 	void createWindow();
 	void openLogFile();
 	void recreateScreenTexture();
 	void convertScreen();
+	void convertScreenColours();
 	void rebuildCursorTexture();
 	void present();
 	bool translateEvent(const SDL_Event &ev, Common::Event &event);
@@ -166,6 +177,8 @@ private:
 	void scaleToOutput(const Graphics::Surface &src, Graphics::Surface &dst) const;
 	void presentFiltered(const SDL_FRect &dst);
 	void destroyFilterTextures();
+	float displayRefreshHz() const;
+	void bfiPresented();
 
 	static unsigned int timerCallback(void *userdata, unsigned int timerID, unsigned int interval);
 	static void audioCallback(void *userdata, SDL_AudioStream *stream, int additional, int total);
@@ -191,6 +204,18 @@ private:
 	bool _screenDirty;
 	bool _fullscreen;
 	int _screenFilter;              // ScreenFilter (platform/screen-filter.h)
+
+	// Black frame insertion (platform/bfi.h)
+	bool _vsync;                    // the renderer waits for vertical blank
+	bool _bfiWanted;                // bfi setting
+	bool _bfiBoostWanted;           // bfi_boost setting
+	bool _bfiActive;                // on and working: the display paces the game
+	bool _boostInTexture;           // the screen texture holds boosted colours
+	BfiPlan _bfiPlan;
+	BfiPacer _bfiPacer;
+	uint32 _bfiCheckFrame;          // _frameCount of the last refresh rate check
+	uint64 _bfiRetryAt;             // SDL ticks (ms) before which a broken vsync isn't retried
+	byte _bfiBoostTable[256];
 
 	// Screen filter (Scanlines, CRT): small tiles multiplied over the picture
 	// and the game halved three times for the bloom.

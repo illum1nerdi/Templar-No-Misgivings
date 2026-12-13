@@ -5,25 +5,57 @@ on:
     branches: [master]
   pull_request:
   workflow_dispatch:
+    inputs:
+      all_platforms:
+        description: "Also build macOS"
+        type: boolean
+        default: true
 
+# A newer push to a pull request cancels its older run; master runs always finish.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# macOS is paused on pull requests and master for now (Ben, 2026-12-13: no Mac to test on).
+# It still builds when run by hand (Actions > Build > Run workflow), when the repository
+# variable CI_ALL_PLATFORMS is "true" (Settings > Secrets and variables > Actions >
+# Variables), and in release.yml on tags.
 jobs:
   windows:
     runs-on: windows-latest
     defaults:
       run:
         shell: msys2 {0}
+    env:
+      CCACHE_DIR: ${{ github.workspace }}\.ccache
+      CCACHE_BASEDIR: ${{ github.workspace }}
+      CCACHE_MAXSIZE: 500M
     steps:
       - uses: actions/checkout@v4
       - uses: msys2/setup-msys2@v2
         with:
           msystem: MINGW64
-          update: true
+          # The runner's MSYS2 is recent enough; a full update took over a minute each run.
+          update: false
+          cache: true
           install: >-
             mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-ninja
+            mingw-w64-x86_64-ccache
             mingw-w64-x86_64-sdl3 mingw-w64-x86_64-zlib mingw-w64-x86_64-libpng
             mingw-w64-x86_64-freetype mingw-w64-x86_64-python
-      - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+      # Compiler cache: a run restores the newest cache of its branch or master, so only
+      # changed files compile.
+      - uses: actions/cache@v4
+        with:
+          path: .ccache
+          key: ccache-windows-${{ github.run_id }}
+          restore-keys: ccache-windows-
+      - run: ccache --zero-stats
+      - run: >-
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
       - run: cmake --build build
+      - run: ccache --show-stats
       - run: python tests/run_tests.py --smoke-only
       - run: python tests/packaging/test_windows_dlls.py
       # The artifact is the same self-contained folder a release ships: templar.exe, ultima8.dat
@@ -47,17 +79,29 @@ jobs:
 
   linux:
     runs-on: ubuntu-22.04
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_BASEDIR: ${{ github.workspace }}
+      CCACHE_MAXSIZE: 500M
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: .ccache
+          key: ccache-linux-${{ github.run_id }}
+          restore-keys: ccache-linux-
       - name: Install packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y ninja-build zlib1g-dev libpng-dev libfreetype-dev \
+          sudo apt-get install -y ninja-build ccache zlib1g-dev libpng-dev libfreetype-dev \
             libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev \
             libxfixes-dev libxtst-dev libxkbcommon-dev libwayland-dev wayland-protocols libegl1-mesa-dev \
             libgl1-mesa-dev libasound2-dev libpulse-dev libdbus-1-dev libudev-dev
-      - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DTEMPLAR_BUNDLED_SDL3=ON
+      - run: >-
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DTEMPLAR_BUNDLED_SDL3=ON
+          -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
       - run: cmake --build build
+      - run: ccache --show-stats
       - run: python3 tests/run_tests.py --smoke-only
       - run: python3 tests/packaging/test_windows_dlls.py
       - run: python3 scripts/stage_release.py --system linux-x64 --build build --out stage
@@ -72,6 +116,7 @@ jobs:
           if-no-files-found: error
 
   macos:
+    if: vars.CI_ALL_PLATFORMS == 'true' || (github.event_name == 'workflow_dispatch' && inputs.all_platforms)
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -134,7 +179,10 @@ jobs:
           path: dist/*.apk
 
   android-emulator:
-    # The same app built for x86_64, started on an emulator with no game data.
+    # The same app built for x86_64, started on an emulator with no game data. Only after
+    # merging (and by hand or with CI_ALL_PLATFORMS): it was half of every PR's wait (Ben,
+    # 2026-12-13). The arm64 APK still builds on every PR.
+    if: github.event_name != 'pull_request' || vars.CI_ALL_PLATFORMS == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
