@@ -58,6 +58,8 @@ const char *searchHighlightName(SearchHighlight h);
 
 /** Lines starting "Event: " on stdout, for the replay tests (--log-events). */
 extern bool g_logEvents;
+/** TEMPLAR_CHECK_PROCESS_INDEX set: the kernel checks its process index against a list walk. */
+extern bool g_checkProcessIndex;
 void logEvent(const char *fmt, ...) GCC_PRINTF(1, 2);
 
 } // End of namespace Templar

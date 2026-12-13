@@ -28,8 +28,20 @@ namespace Ultima8 {
 
 DEFINE_RUNTIME_CLASSTYPE_CODE(Process)
 
+#ifdef TEMPLAR
+int Process::s_itemNumOffset = 0;
+
+Process::~Process() {
+	if (_indexed)
+		Kernel::get_instance()->unindexProcess(this);
+}
+#endif
+
 Process::Process(ObjId it, uint16 ty)
 	: _pid(0xFFFF), _flags(0), _itemNum(it), _type(ty), _result(0), _ticksPerRun(2) {
+#ifdef TEMPLAR
+	s_itemNumOffset = (int)(reinterpret_cast<const char *>(&_itemNum) - reinterpret_cast<const char *>(this));
+#endif
 	Kernel::get_instance()->assignPID(this);
 	if (GAME_IS_CRUSADER) {
 		// Default kernel ticks per run of processes in Crusader
@@ -106,7 +118,7 @@ void Process::suspend() {
 Common::String Process::dumpInfo() const {
 	Common::String info = Common::String::format(
 		"Process %d class %s, item %d, type %x, status ",
-		getPid(), GetClassType()._className, _itemNum, _type);
+		getPid(), GetClassType()._className, (int)getItemNum(), _type);
 
 	if (_flags & PROC_ACTIVE) info += "A";
 	if (_flags & PROC_SUSPENDED) info += "S";

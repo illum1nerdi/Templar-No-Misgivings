@@ -34,6 +34,26 @@ namespace Ultima {
 namespace Ultima8 {
 
 class Debugger;
+class Process;
+
+#ifdef TEMPLAR
+/**
+ * A process's item number. Reads like a plain ObjId; every assignment tells
+ * the kernel, which keeps an index of its processes by item so that
+ * Kernel::getNumProcesses (the usecode "process exclude" check, run by every
+ * usecode process) doesn't walk the whole process list.
+ */
+class ProcItemNum {
+public:
+	ProcItemNum(ObjId v = 0) : _v(v) {}
+	ProcItemNum(const ProcItemNum &) = delete;
+	operator ObjId() const { return _v; }
+	inline ProcItemNum &operator=(ObjId v);
+	ProcItemNum &operator=(const ProcItemNum &o) { return *this = (ObjId)o; }
+private:
+	ObjId _v;
+};
+#endif
 
 class Process {
 	friend class Kernel;
@@ -42,7 +62,11 @@ public:
 	virtual void run() = 0;
 
 	Process(ObjId _itemNum = 0, uint16 type = 0);
+#ifdef TEMPLAR
+	virtual ~Process();
+#else
 	virtual ~Process() { }
+#endif
 
 	ENABLE_RUNTIME_CLASSTYPE_BASE()
 
@@ -139,7 +163,19 @@ protected:
 	uint32 _ticksPerRun;
 
 	//! item we are assigned to
+#ifdef TEMPLAR
+	ProcItemNum _itemNum;
+public:
+	//! in the kernel's process list (and its index by item)
+	bool _indexed = false;
+	//! position in the kernel's index bucket for _itemNum
+	uint32 _indexSlot = 0;
+	//! offset of _itemNum in Process, for ProcItemNum to find its owner
+	static int s_itemNumOffset;
+protected:
+#else
 	ObjId _itemNum;
+#endif
 	uint16 _type;
 
 	//! process result
@@ -163,6 +199,21 @@ public:
 	};
 
 };
+
+#ifdef TEMPLAR
+void processItemNumChanged(Process *p, ObjId oldItem);
+
+inline ProcItemNum &ProcItemNum::operator=(ObjId v) {
+	if (v != _v) {
+		const ObjId old = _v;
+		_v = v;
+		Process *owner = reinterpret_cast<Process *>(reinterpret_cast<char *>(this) - Process::s_itemNumOffset);
+		if (owner->_indexed)
+			processItemNumChanged(owner, old);
+	}
+	return *this;
+}
+#endif
 
 } // End of namespace Ultima8
 } // End of namespace Ultima

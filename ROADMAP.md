@@ -30,6 +30,7 @@ that landed them.
 | Frame profiler (`--profile`: logic/draw time and processes per frame, slowest process classes) and a chained-explosion stress scene; first measurements in docs/performance.md | #37 |
 | Widescreen activation area: a wider view or zoom draws more of the map but wakes enemies, eggs and triggers only in the original 640x480 area; Options > Display > Wake the whole view turns that off | #39 |
 | Mouse button rebinding: middle, side buttons and wheel each get an action (Options > Controls > Keyboard keys > Mouse buttons) | #40 |
+| Chained explosions: processes indexed by item, so usecode's "process exclude" check no longer walks every process; the 400-barrel stall drops from 354 ms to 76 ms with the same results | #41 |
 
 ## Phase 1: standalone port, parity with ScummVM
 
@@ -137,7 +138,7 @@ and with all of them off the game behaves as in Phase 2.
    - Measure first: build scenes that trigger each case (chained explosions, collapsing floors,
      many crates destroyed, many NPCs pathfinding) and log frame time and process counts per
      tick. (Started: `--profile`, the `do barrels` chained-explosion scene and first numbers in
-     `docs/performance.md`; a 400-barrel chain stalls one tick for ~0.3 s in usecode; falling catwalk panels cost
+     `docs/performance.md`; a 400-barrel chain stalled one tick for ~0.35 s, now 76 ms after indexing processes by item (#41); falling catwalk panels cost
      about 3 ms, scene in `tests/stress/catwalk.txt`, #38.) Find each in the original with dbxxtender too, to see whether the stall comes from
      CPU load in DOS (gone on modern hardware) or from game logic that runs work in a series
      of ticks (which a port reproduces exactly).

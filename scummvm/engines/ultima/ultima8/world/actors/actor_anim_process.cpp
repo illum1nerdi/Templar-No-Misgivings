@@ -104,7 +104,7 @@ bool ActorAnimProcess::init() {
 		//! Or maybe wait until the previous one finishes?
 
 		warning("ActorAnimProcess [%u]: ANIMLOCK set on actor %u, skipping anim (%d, %d)",
-			getPid(), _itemNum, _action, _dir);
+			getPid(), (ObjId)_itemNum, _action, _dir);
 
 		// for now, just don't play this one.
 		return false;

@@ -294,7 +294,7 @@ void GravityProcess::terminate() {
 		// Don't reset the item's gravityPID in this case.
 		if (item->getGravityPID() != 0 && item->getGravityPID() != _pid)
 			warning("GravityProcess::terminate %d on item %d which now has gravityPID %d",
-					_pid, _itemNum, item->getGravityPID());
+					_pid, (ObjId)_itemNum, item->getGravityPID());
 		else
 			item->setGravityPID(0);
 

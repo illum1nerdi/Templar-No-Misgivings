@@ -66,7 +66,7 @@ PathfinderProcess::PathfinderProcess(Actor *actor, ObjId itemid, bool hit) :
 
 	if (!ok) {
 		// can't get there...
-		debugC(kDebugPath, "PathfinderProcess: actor %d failed to find path", _itemNum);
+		debugC(kDebugPath, "PathfinderProcess: actor %d failed to find path", (ObjId)_itemNum);
 		_result = PATH_FAILED;
 		terminateDeferred();
 		return;
@@ -91,7 +91,7 @@ PathfinderProcess::PathfinderProcess(Actor *actor, const Point3 &target) :
 
 	if (!ok) {
 		// can't get there...
-		debugC(kDebugPath, "PathfinderProcess: actor %d failed to find path", _itemNum);
+		debugC(kDebugPath, "PathfinderProcess: actor %d failed to find path", (ObjId)_itemNum);
 		_result = PATH_FAILED;
 		terminateDeferred();
 		return;
@@ -195,7 +195,7 @@ void PathfinderProcess::run() {
 		_currentStep = 0;
 		if (!ok) {
 			// can't get there anymore
-			debugC(kDebugPath, "PathfinderProcess: actor %d failed to find path", _itemNum);
+			debugC(kDebugPath, "PathfinderProcess: actor %d failed to find path", (ObjId)_itemNum);
 			_result = PATH_FAILED;
 			terminate();
 			return;

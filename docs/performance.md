@@ -41,6 +41,16 @@ Screenshot frames show 70 ms or more of drawing: that's the PNG being written, n
   slower as the field gets bigger (11 µs each at 144 items, 53 µs at 400). That growth means
   the usecode they run searches the area around it, which holds every other item of the
   field and its debris, so the cost grows with the square of the number of items.
+- Named (callgrind, #41): 77% of that usecode time was the "process exclude" opcode that starts
+  most usecode processes. It asks the kernel how many live processes share its (item, type),
+  and the kernel walked its whole list (5000 processes) for each of the 5000 new ones. The
+  kernel now keeps its processes indexed by item number, so the count looks at one item's
+  processes; the answers are the same (the tests check every count against the list walk).
+
+| Barrels | Next tick before | After the process index |
+| ---: | ---: | ---: |
+| 400 | 354 ms (UCProcess 328 ms) | 76 ms (UCProcess 48 ms, DestroyItemProcess 26 ms) |
+
 - A normal level's few barrels at a time cost well under a millisecond, so on modern hardware
   the stalls of the original don't come back in ordinary play. A big chain still stalls.
 
@@ -59,6 +69,6 @@ down). That points at CPU load in DOS, or at the original running fewer game tic
 while panels fall. The next step is to time the same scene in the DOS original with
 dbxxtender, counting game ticks per second of emulated time.
 
-Next for explosions: name the usecode functions behind those UCProcess runs (class and event), check
-against the DOS original with dbxxtender whether the original spreads this work over several
-ticks, then batch the area searches. Falling floor panels and gravity are measured the same way.
+Next for explosions: the remaining 48 ms of usecode and 26 ms of DestroyItemProcess (profile them
+the same way), and check against the DOS original with dbxxtender whether the original spreads
+this work over several ticks. Falling floor panels and gravity are measured the same way.

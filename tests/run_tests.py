@@ -56,6 +56,9 @@ def md5(path):
 def run(cmd, timeout):
     env = dict(os.environ)
     env.pop("RECOMPLAUNCHER", None)
+    # The kernel checks its process index against a walk of the process list and
+    # logs an Event on any difference, which fails the script's event check.
+    env.setdefault("TEMPLAR_CHECK_PROCESS_INDEX", "1")
     return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=env)
 
 

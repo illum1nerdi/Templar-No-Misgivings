@@ -27,6 +27,7 @@
 #include "ultima/ultima8/ultima8.h"
 #ifdef TEMPLAR
 #include "game/frame-profile.h"
+#include "game/templar-search.h"
 #endif
 
 namespace Ultima {
@@ -48,6 +49,9 @@ Kernel::Kernel() : _loading(false), _tickNum(0), _paused(0),
 	_kernel = this;
 	_pIDs = new idMan(1, 32766, 128);
 	_currentProcess = _processes.end();
+#ifdef TEMPLAR
+	_checkIndex = Templar::g_checkProcessIndex;
+#endif
 }
 
 Kernel::~Kernel() {
@@ -67,9 +71,15 @@ void Kernel::reset() {
 			delete p;
 		} else {
 			p->_flags |= Process::PROC_TERMINATED;
+#ifdef TEMPLAR
+			p->_indexed = false;
+#endif
 		}
 	}
 	_processes.clear();
+#ifdef TEMPLAR
+	_byItem.clear();
+#endif
 	_currentProcess = _processes.end();
 
 	_pIDs->clearAll();
@@ -132,6 +142,9 @@ ProcId Kernel::addProcessExec(Process *proc, bool dispose) {
 		proc->_flags |= Process::PROC_TERM_DISPOSE;
 	}
 	_processes.push_back(proc);
+#ifdef TEMPLAR
+	indexProcess(proc);
+#endif
 	proc->_flags |= Process::PROC_ACTIVE;
 
 	Process *oldrunning = _runningProcess;
@@ -212,6 +225,9 @@ void Kernel::runProcesses() {
 		if (!_paused && (p->_flags & Process::PROC_TERMINATED)) {
 			// process is killed, so remove it from the list
 			_currentProcess = _processes.erase(_currentProcess);
+#ifdef TEMPLAR
+			unindexProcess(p);
+#endif
 
 			// Clear pid
 			_pIDs->clearID(p->_pid);
@@ -262,6 +278,9 @@ void Kernel::setNextProcess(Process *proc) {
 
 		_processes.insert(t, proc);
 	}
+#ifdef TEMPLAR
+	indexProcess(proc);
+#endif
 }
 
 Process *Kernel::getProcess(ProcId pid) {
@@ -288,8 +307,73 @@ void Kernel::processTypes() {
 	}
 }
 
+#ifdef TEMPLAR
+void Kernel::indexProcess(Process *p) {
+	if (p->_indexed)
+		return;
+	p->_indexed = true;
+	Common::Array<Process *> &a = _byItem[p->_itemNum];
+	p->_indexSlot = a.size();
+	a.push_back(p);
+}
+
+void Kernel::unindexProcess(Process *p, ObjId item) {
+	Common::HashMap<uint16, Common::Array<Process *> >::iterator it = _byItem.find(item);
+	if (it == _byItem.end())
+		return;
+	Common::Array<Process *> &a = it->_value;
+	const uint32 i = p->_indexSlot;
+	if (i >= a.size() || a[i] != p)
+		return;
+	a[i] = a.back();
+	a[i]->_indexSlot = i;
+	a.pop_back();
+	if (a.empty())
+		_byItem.erase(it);
+}
+
+void Kernel::unindexProcess(Process *p) {
+	if (!p->_indexed)
+		return;
+	unindexProcess(p, p->_itemNum);
+	p->_indexed = false;
+}
+
+void processItemNumChanged(Process *p, ObjId oldItem) {
+	Kernel *k = Kernel::get_instance();
+	k->unindexProcess(p, oldItem);
+	p->_indexed = false;
+	k->indexProcess(p);
+}
+#endif
+
 uint32 Kernel::getNumProcesses(ObjId objid, uint16 processtype) {
 	uint32 count = 0;
+#ifdef TEMPLAR
+	// Same count as the list walk below, from the processes of that item only.
+	if (objid != 0) {
+		Common::HashMap<uint16, Common::Array<Process *> >::const_iterator it = _byItem.find(objid);
+		if (it != _byItem.end()) {
+			for (const Process *p : it->_value) {
+				if (p->is_terminated()) continue;
+				if (processtype == PROC_TYPE_ALL || processtype == p->_type)
+					count++;
+			}
+		}
+		if (!_checkIndex)
+			return count;
+		const uint32 indexed = count;
+		count = 0;
+		for (const auto *p : _processes) {
+			if (p->is_terminated()) continue;
+			if (objid == p->_itemNum && (processtype == PROC_TYPE_ALL || processtype == p->_type))
+				count++;
+		}
+		if (count != indexed)
+			Templar::logEvent("process index mismatch: item %u type %u: index %u, list %u", objid, processtype, indexed, count);
+		return count;
+	}
+#endif
 
 	for (const auto *p : _processes) {
 		// Don't count us, we are not really here
@@ -425,6 +509,9 @@ bool Kernel::load(Common::ReadStream *rs, uint32 version) {
 		Process *p = loadProcess(rs, version);
 		if (!p) return false;
 		_processes.push_back(p);
+#ifdef TEMPLAR
+		indexProcess(p);
+#endif
 	}
 
 	// Integrity check for processes

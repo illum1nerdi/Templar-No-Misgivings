@@ -81,7 +81,7 @@ void CombatProcess::run() {
 			return;
 		}
 
-		debugC(kDebugActor, "[COMBAT %u] _target found: %u", _itemNum, _target);
+		debugC(kDebugActor, "[COMBAT %u] _target found: %u", (ObjId)_itemNum, _target);
 		_combatMode = CM_WAITING;
 	}
 
@@ -94,7 +94,7 @@ void CombatProcess::run() {
 	if (inAttackRange()) {
 		_combatMode = CM_ATTACKING;
 
-		debugC(kDebugActor, "[COMBAT %u] _target (%u) in range", _itemNum, _target);
+		debugC(kDebugActor, "[COMBAT %u] _target (%u) in range", (ObjId)_itemNum, _target);
 
 		Common::RandomSource &rs = Ultima8Engine::get_instance()->getRandomSource();
 		bool hasidle1 = a->hasAnim(Animation::idle1);

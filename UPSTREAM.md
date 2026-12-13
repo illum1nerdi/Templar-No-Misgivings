@@ -48,6 +48,7 @@ carry across a resync.
 | `engines/ultima/ultima8/metaengine.cpp` | The pad's Start button opens the menu (was Y); a Loadout action (L) opens Templar's loadout / base storage screen (the pad's Back button reaches it through Templar's pad controls). |
 | `engines/ultima/ultima8/metaengine.h` | `ACTION_LOADOUT` for that action. |
 | `engines/ultima/ultima8/world/actors/main_actor.h`, `.cpp` | Setters for the active weapon and inventory item, and a public way to use an item, for the loadout screen. |
+| `engines/ultima/ultima8/kernel/process.h`, `process.cpp`, `kernel.h`, `kernel.cpp` | `Process::_itemNum` is a `ProcItemNum` that tells the kernel when it changes; the kernel keeps its processes indexed by item, so `getNumProcesses` (the usecode "process exclude" check) counts one item's processes instead of walking the whole list. `TEMPLAR_CHECK_PROCESS_INDEX` checks every count against the list walk (the tests set it). Debug/warning format arguments that passed `_itemNum` cast it to `ObjId` (`uc_machine.cpp`, `actor_anim_process.cpp`, `combat_process.cpp`, `pathfinder_process.cpp`, `gravity_process.cpp`). |
 
 ## Resyncing
 

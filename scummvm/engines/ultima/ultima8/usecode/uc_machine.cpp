@@ -160,7 +160,7 @@ void UCMachine::execProcess(UCProcess *p) {
 	bool trace = trace_show(p->_pid, p->_itemNum, p->_classId);
 	if (trace) {
 		debug("tick %u running process %u, item %u, type %u, class %u, offset %u",
-			  Kernel::get_instance()->getTickNum(), p->_pid, p->_itemNum, p->_type, p->_classId, p->_ip);
+			  Kernel::get_instance()->getTickNum(), p->_pid, (ObjId)p->_itemNum, p->_type, p->_classId, p->_ip);
 	}
 
 	bool cede = false;
@@ -1388,7 +1388,7 @@ void UCMachine::execProcess(UCProcess *p) {
 
 			if (trace) {
 				debug("tick %u (still) running process %u, item %u, type %u, class %u, offset %u",
-					  Kernel::get_instance()->getTickNum(), p->_pid, p->_itemNum, p->_type, p->_classId, p->_ip);
+					  Kernel::get_instance()->getTickNum(), p->_pid, (ObjId)p->_itemNum, p->_type, p->_classId, p->_ip);
 			}
 			break;
 		}
@@ -1427,7 +1427,7 @@ void UCMachine::execProcess(UCProcess *p) {
 
 			if (trace) {
 				debug("tick %u (still) running process %u, item %u, type %u, class %u, offset %u",
-					  Kernel::get_instance()->getTickNum(), p->_pid, p->_itemNum, p->_type, p->_classId, p->_ip);
+					  Kernel::get_instance()->getTickNum(), p->_pid, (ObjId)p->_itemNum, p->_type, p->_classId, p->_ip);
 			}
 
 			p->_stack.push2(newpid); //! push pid of new proc
@@ -2004,7 +2004,7 @@ void UCMachine::execProcess(UCProcess *p) {
 
 	if (error) {
 		warning("Process %d caused an error at %04X:%04X (item %d). Killing process.",
-			p->_pid, p->_classId, p->_ip, p->_itemNum);
+			p->_pid, p->_classId, p->_ip, (ObjId)p->_itemNum);
 		p->terminateDeferred();
 	}
 }
