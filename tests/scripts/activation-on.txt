@@ -1,0 +1,13 @@
+#! --resolution=1920x1080 --zoom=1 --set wide_activation=true
+# Widescreen activation area: at 1920x1080 and zoom 1 the view shows about
+# three times the original 640x480. With wide_activation on the fast (awake)
+# area covers the whole view.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1200  key press return             # Loose Cannon
++600   key press escape             # skip the briefing
++300   do fastarea
++5     screenshot 01-view.png
++5     quit

@@ -39,6 +39,10 @@
 #include "ultima/ultima8/misc/box.h"
 #include "ultima/ultima8/misc/direction_util.h"
 #include "ultima/ultima8/world/get_object.h"
+#ifdef TEMPLAR
+#include "common/config-manager.h"
+#include "ultima/ultima8/world/glob_egg.h"
+#endif
 
 // Uncomment to check that a single object doesn't appear in multiple chunks
 // during updates
@@ -457,6 +461,20 @@ void CurrentMap::updateFastArea(const Point3 &from, const Point3 &to) {
 	int32 sright = ((x_max - y_max) / 4)         + (dims.width() / 2 + _mapChunkSize / 4);
 	int32 sbot   = ((x_max + y_max) / 8 - z_min) + (dims.height() / 2 + _mapChunkSize / 8);
 
+#ifdef TEMPLAR
+	// Templar: the activation area is the original 640x480 view around the
+	// same point, unless the view is no bigger or wide activation is on.
+	{
+		const bool wide = ConfMan.hasKey("wide_activation") && ConfMan.getBool("wide_activation");
+		const int aw = MIN<int>(dims.width(), Ultima8Engine::CRUSADER_DEFAULT_SCREEN_WIDTH);
+		const int ah = MIN<int>(dims.height(), Ultima8Engine::CRUSADER_DEFAULT_SCREEN_HEIGHT);
+		_actAll = wide || !GAME_IS_CRUSADER || (aw == dims.width() && ah == dims.height());
+		_actXMin = ((x_min - y_min) / 4)         - (aw / 2 + _mapChunkSize / 4);
+		_actYMin = ((x_min + y_min) / 8 - z_max) - (ah / 2 + _mapChunkSize / 8);
+		_actXMax = ((x_max - y_max) / 4)         + (aw / 2 + _mapChunkSize / 4);
+		_actYMax = ((x_max + y_max) / 8 - z_min) + (ah / 2 + _mapChunkSize / 8);
+	}
+#endif
 	// Don't do anything IF the regions are the same
 	if (_fastXMin == sleft && _fastYMin == stop &&
 	        _fastXMax == sright && _fastYMax == sbot)
@@ -491,6 +509,15 @@ void CurrentMap::updateFastArea(const Point3 &from, const Point3 &to) {
 
 			bool currently_fast = isChunkFast(cx, cy);
 
+#ifdef TEMPLAR
+			// Templar: wake the items still asleep in fast chunks that the
+			// activation area has now reached.
+			if (want_fast && currently_fast) {
+				if (isChunkActive(cx, cy))
+					setChunkFastTemplar(cx, cy, true);
+				continue;
+			}
+#endif
 			// Don't do anything, they are the same
 			if (want_fast == currently_fast)
 				continue;
@@ -498,10 +525,56 @@ void CurrentMap::updateFastArea(const Point3 &from, const Point3 &to) {
 			// leave fast area
 			if (!want_fast) unsetChunkFast(cx, cy);
 			// Enter fast area
+#ifdef TEMPLAR
+			else setChunkFastTemplar(cx, cy, isChunkActive(cx, cy));
+#else
 			else setChunkFast(cx, cy);
+#endif
 		}
 	}
 }
+
+#ifdef TEMPLAR
+bool CurrentMap::isChunkActive(int32 cx, int32 cy) const {
+	if (_actAll)
+		return true;
+	return ChunkOnScreen(cx, cy, _actXMin, _actYMin, _actXMax, _actYMax, _mapChunkSize);
+}
+
+bool CurrentMap::wakesWithView(const Item *item) {
+	// Scenery: glob eggs expand into floors and walls, and their contents
+	// are fast-only items. The Silencer and whatever he controls too.
+	if (!item)
+		return true;
+	if (item->hasFlags(Item::FLG_FAST_ONLY) || dynamic_cast<const GlobEgg *>(item))
+		return true;
+	return item->getObjId() == kMainActorId || item == getControlledActor();
+}
+
+void CurrentMap::setChunkFastTemplar(int32 cx, int32 cy, bool active) {
+	_fast[cy][cx / 32] |= 1 << (cx & 31);
+
+	for (auto *item : _items[cx][cy]) {
+		if (item->hasFlags(Item::FLG_FASTAREA))
+			continue;
+		if (active || wakesWithView(item))
+			item->enterFastArea();
+	}
+}
+
+void CurrentMap::countChunks(int &fast, int &active) const {
+	fast = active = 0;
+	for (int32 cy = 0; cy < MAP_NUM_CHUNKS; cy++) {
+		for (int32 cx = 0; cx < MAP_NUM_CHUNKS; cx++) {
+			if (!isChunkFast(cx, cy))
+				continue;
+			fast++;
+			if (isChunkActive(cx, cy))
+				active++;
+		}
+	}
+}
+#endif
 
 void CurrentMap::setChunkFast(int32 cx, int32 cy) {
 	_fast[cy][cx / 32] |= 1 << (cx & 31);
