@@ -71,8 +71,11 @@ def stage_mac(program: Path, data: Path, out: Path):
         die(f"{program.name} holds {' '.join(archs)}: a universal build needs arm64 and x86_64 "
             "(CMAKE_OSX_ARCHITECTURES)")
     libs = subprocess.run(["otool", "-L", str(program)], capture_output=True, text=True,
-                          check=True).stdout.splitlines()[1:]
+                          check=True).stdout.splitlines()
     for line in libs:
+        # A universal program prints a "<path> (architecture ...):" header per architecture.
+        if line.rstrip().endswith(":"):
+            continue
         lib = line.strip().split(" (")[0]
         if lib and not lib.startswith(MAC_SYSTEM):
             die(f"{program.name} links {lib}, which a player's Mac doesn't have")
