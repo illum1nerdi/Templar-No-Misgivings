@@ -1414,6 +1414,7 @@ void displayGameViewSize(int &w, int &h) { sdlSystem()->getGameViewSize(w, h); }
 void displayOutputSize(int &w, int &h) { sdlSystem()->getOutputSize(w, h); }
 int displayZoomSetting() { return sdlSystem()->getZoomSetting(); }
 int displayZoomHalves() { return sdlSystem()->getZoomHalves(); }
+int displayReadableZoomHalves() { return autoZoomHalves(sdlSystem()->getDisplayScale()); }
 int displayScreenFilter() { return sdlSystem()->getScreenFilter(); }
 void displaySetScreenFilter(int filter) { sdlSystem()->setScreenFilter(filter); }
 bool displayScreenLinesAllowed() { int w, h; displayOutputSize(w, h); return screenLinesAllowed(h); }

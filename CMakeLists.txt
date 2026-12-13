@@ -186,6 +186,10 @@ if(NOT ANDROID)
 	add_executable(templar-camera-test tests/camera/camera-test.cpp src/game/smooth-camera.cpp)
 	set_target_properties(templar-camera-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 	target_include_directories(templar-camera-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+	# The HUD's own scale (tests/hud).
+	add_executable(templar-hud-test tests/hud/hud-test.cpp src/game/hud-scale.cpp)
+	set_target_properties(templar-hud-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
+	target_include_directories(templar-hud-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 endif()
 
 enable_testing()

@@ -26,6 +26,7 @@
 #include "ui/map-data.h"
 #include "game/loadout.h"
 #include "ui/templar-ui.h"
+#include "platform/zoom.h"
 #include "common/system.h"
 
 #include "common/config-manager.h"
@@ -341,12 +342,22 @@ public:
 		: Gump(0, 0, kBoxW[1], kBoxH[1], 0, FLAG_DONT_SAVE, LAYER_ABOVE_NORMAL) {}
 
 	bool PointOnGump(int mx, int my) override { return false; } // clicks go through to the game
+	bool isTemplarHud() const override { return true; } // drawn at the HUD's scale
 	uint16 TraceObjId(int32 mx, int32 my) override { return 0; }
 
 	/** Size and place the box for the current settings and screen size. */
 	void place(const MinimapSettings &s) {
-		_dims.setWidth(kBoxW[s.size]);
-		_dims.setHeight(kBoxH[s.size]);
+		int w = kBoxW[s.size], h = kBoxH[s.size];
+		// Screens under 720 pixels tall (640x480 and the like): 20% smaller,
+		// so the map doesn't crowd the view (Ben, 2026-12-13).
+		int ow = 0, oh = 0;
+		displayOutputSize(ow, oh);
+		if (oh > 0 && oh < 720) {
+			w = (w * 4 / 5 + 2) / 4 * 4; // keeps 4:3 in whole pixels
+			h = w * 3 / 4;
+		}
+		_dims.setWidth(w);
+		_dims.setHeight(h);
 		int bottomGap = kMargin;
 		CruStatusGump *status = CruStatusGump::get_instance();
 		if (status && (s.corner == kMinimapBottomLeft || s.corner == kMinimapBottomRight))

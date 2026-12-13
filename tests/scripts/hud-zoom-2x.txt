@@ -1,0 +1,11 @@
+# HUD zoom 2x on a 1920x1080 window zoomed out to 1x: 3 screen pixels per HUD pixel
+# (a whole step, so plain nearest neighbour).
+#! --resolution=1920x1080 --display-scale=1.0 --zoom=1 --set hud_zoom=2
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1200  key press return               # Loose Cannon (the default)
++600   key press escape               # skip the briefing movie
++1200  screenshot mission1.png
++1     quit

@@ -114,6 +114,13 @@ void CruStatusGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scale
 	// All the painting logic is in the children.
 }
 
+#ifdef TEMPLAR
+void CruStatusGump::templarAnchor() {
+	if (_parent && _parent->getDims().height() > 0 && !_children.empty())
+		setRelativePosition(BOTTOM_LEFT, PX_FROM_LEFT, -PX_FROM_BOTTOM);
+}
+#endif
+
 void CruStatusGump::saveData(Common::WriteStream *ws) {
 	Gump::saveData(ws);
 }

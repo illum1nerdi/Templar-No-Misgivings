@@ -68,6 +68,8 @@ void displayOutputSize(int &w, int &h);
 /** The zoom setting (halves, or kZoomAuto) and the step in use right now. */
 int displayZoomSetting();
 int displayZoomHalves();
+/** The zoom auto picks for this display (whatever the setting): the HUD's 1x. */
+int displayReadableZoomHalves();
 /** Change the zoom; the engine is told to resize through EVENT_SCREEN_CHANGED. */
 void displaySetZoomSetting(int halves);
 /** Resize the window (ignored while full screen, which uses the whole display). */

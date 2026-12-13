@@ -116,6 +116,15 @@ def smoke(exe):
         ok &= r.returncode == 0
     else:
         print("camera: templar-camera-test not built, skipped")
+    # The HUD's own scale (readable at any zoom, HUD zoom, sharp bilinear taps).
+    hud = exe.parent / ("templar-hud-test.exe" if exe.suffix == ".exe" else "templar-hud-test")
+    if hud.exists():
+        r = run([str(hud)], 60)
+        fails = [l for l in r.stdout.splitlines() if l.startswith("FAIL")]
+        print(f"hud: exit {r.returncode}" + ("" if not fails else ": " + "; ".join(fails)))
+        ok &= r.returncode == 0
+    else:
+        print("hud: templar-hud-test not built, skipped")
     # Audio stages (resamplers, limiter, music room, remaster cleanup and cache), with made-up signals.
     audio = exe.parent / ("templar-audio-test.exe" if exe.suffix == ".exe" else "templar-audio-test")
     if audio.exists():

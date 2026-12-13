@@ -46,6 +46,9 @@ public:
 	~CruPickupAreaGump();
 
 	void InitGump(Gump *newparent, bool take_focus = false) override;
+#ifdef TEMPLAR
+	bool isTemplarHud() const override { return true; }
+#endif
 
 	bool loadData(Common::ReadStream *rs, uint32 version);
 	void saveData(Common::WriteStream *ws) override;

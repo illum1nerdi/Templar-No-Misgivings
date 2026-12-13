@@ -46,6 +46,7 @@ carry across a resync.
 | `engines/ultima/ultima8/gumps/game_map_gump.cpp` | With `--profile`, gathering and sorting the map's items and painting them are timed separately. |
 | `gui/debugger.h` | `parseCommand` is public, so input scripts can run debugger commands (`console`). |
 | `engines/ultima/ultima8/gumps/cru_status_gump.cpp` | The status bar stays anchored to the bottom left when the screen size changes (zoom, window size, or a save made at another size). |
+| `engines/ultima/ultima8/gumps/gump.{h,cpp}`, `gumps/cru_status_gump.{h,cpp}`, `gumps/cru_pickup_area_gump.h`, `ultima8.cpp` | The HUD's own scale: HUD gumps on the desktop lay out in HUD pixels and are painted at 1x, then scaled onto the screen (nearest neighbour, or sharp bilinear for half steps), so the HUD stays readable at any zoom (`src/game/hud-scale.h`, `hud_zoom`). |
 | `engines/ultima/ultima8/gumps/keypad_gump.{h,cpp}` | A controller cursor over the keypad's buttons (`padMove`/`padPress`/`padDelete`/`padEnter`), drawn with its button prompts; the value it closes with is kept for test scripts. |
 | `engines/ultima/ultima8/gumps/computer_gump.cpp` | Controller prompts under the terminal. |
 | `engines/ultima/ultima8/metaengine.cpp` | The pad's Start button opens the menu (was Y); a Loadout action (L) opens Templar's loadout / base storage screen (the pad's Back button reaches it through Templar's pad controls). |
