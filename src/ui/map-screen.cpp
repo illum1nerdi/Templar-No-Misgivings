@@ -267,7 +267,6 @@ public:
 		p.hline(r.left + ch, r.left + ch + 16, r.bottom - 2, br);
 		p.hline(r.right - 1 - ch - 16, r.right - 1 - ch, r.bottom - 2, br);
 		p.text(kFontTerminal, "N", r.right - 18, r.top + 6, kAlignLeft, 0);
-		p.text(kFontTerminal, "UNMAPPED AREAS STAY DARK UNTIL YOU SEE THEM", r.left + 12, r.bottom - 14, kAlignLeft, 0);
 	}
 
 private:
