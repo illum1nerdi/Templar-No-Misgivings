@@ -34,6 +34,7 @@ that landed them.
 | Chained explosions: pid lookups from a table instead of a list walk; the stall is now 41 ms | #42 |
 | Explosion drawing: the item sorter's draw-order lists append directly instead of walking to the end; drawing ~800 overlapping sprites 43 → 17 ms per frame, identical pictures | #43 |
 | State dumps for Phase 2: input script `state NAME` writes dbxxtender's `dbxx-state 1` format (tick, Silencer and awake NPCs); docs/state-dumps.md | #44 |
+| Release workflow: a tag v<version> builds, packs (RecompLauncher names) and publishes Windows, Linux and Android to GitHub Releases; pull requests that touch it do a dry run | #45 |
 
 ## Phase 1: standalone port, parity with ScummVM
 
@@ -215,7 +216,8 @@ and with all of them off the game behaves as in Phase 2.
    `scripts/package_release.py`, and submitting the repo on recomplauncher.com (a form, not a
    pull request to their repo).
 3. **Releases**: tagged builds for Windows, Linux (AppImage), macOS (universal) and Android on
-   GitHub Releases, made by CI, with release notes.
+   GitHub Releases, made by CI, with release notes. (Done for Windows, Linux .tar.xz and Android:
+   a tag `v<version>` publishes them, see `docs/RELEASES.md`, #45. Left: macOS and the AppImage.)
 
 ## Phase 5: further enhancements
 
