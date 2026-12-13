@@ -1,7 +1,7 @@
 {
-  "01-minimap.png": "fc82a2960c05f8ef9a78cf6f0de4e2e2",
+  "01-minimap.png": "1c0f3e72aeefebd5215cb5d280c4f3be",
   "02-hidden.png": "503f164be0e358518507071d17fb571d",
-  "03-shown.png": "cd6a5becbc6bf1567182c8ccdb7d2b6d",
+  "03-shown.png": "b32a20f3e8e189806f061a0e1cb98661",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)"
   ]
