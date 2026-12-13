@@ -13,9 +13,9 @@ Button names below are Xbox; the menus show the names of the controller you use.
 | RT (hold) | Fire. Walking and running stop while it is held, but either stick still turns him to aim |
 | LT (hold) | Aim mode: stand still and turn to aim with either stick |
 | A | Use the selected item |
-| Y | Jump (a running leap while walking or running) |
+| Y | Tap: jump (a running leap while walking or running). Hold 1 s: crouch / stand up |
 | B | Roll: left or right when the left stick points that way of where he faces, back step when it points behind, forward dive otherwise |
-| X | Crouch / stand up |
+| X | (free) |
 | RB | Next weapon |
 | LB | Next inventory item |
 | D-pad up | Use the selected inventory item |
