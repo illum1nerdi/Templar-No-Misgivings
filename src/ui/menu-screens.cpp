@@ -838,6 +838,8 @@ private:
 			return "USE, HOLD: HOLSTER";
 		if (a == kPadUseItem)
 			return "USE ITEM, HOLD: WHEEL";
+		if (a == kPadRoll)
+			return "ROLL, HOLD: WEAPONS";
 		return padActionLabel(a);
 	}
 

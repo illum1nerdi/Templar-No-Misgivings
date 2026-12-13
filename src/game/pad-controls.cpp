@@ -61,7 +61,7 @@ static const PadActionInfo kActions[kPadActionCount] = {
 	{ "aim", "AIM", "Hold to stand still and turn to aim with either stick.", kPadInputLeftTrigger },
 	{ "use", "USE", "Use the selected item: doors, switches, terminals and pickups. Hold for a second to draw or holster your weapon.", Common::JOYSTICK_BUTTON_A },
 	{ "search", "SEARCH", "Select the next item in reach.", Common::JOYSTICK_BUTTON_DPAD_RIGHT },
-	{ "roll", "ROLL", "Dive roll the way the left stick points (left or right of where he faces), or forward.", Common::JOYSTICK_BUTTON_B },
+	{ "roll", "ROLL", "Dive roll the way the left stick points (left or right of where he faces), or forward. Hold to bring up the weapon wheel.", Common::JOYSTICK_BUTTON_B },
 	{ "crouch", "CROUCH", "Kneel, or stand up again. Holding Jump for a second does this too.", kPadInputNone },
 	{ "next_weapon", "NEXT WEAPON", "Switch to the next weapon you carry.", Common::JOYSTICK_BUTTON_RIGHT_SHOULDER },
 	{ "next_item", "NEXT ITEM", "Select the next item in your inventory.", Common::JOYSTICK_BUTTON_LEFT_SHOULDER },
@@ -214,10 +214,11 @@ static bool g_walkMode = false;
 // Buttons that do one thing on a tap (on release) and another when held
 // for a second: Jump (hold: crouch) and Use (hold: draw / holster).
 // Use item (hold: the item wheel) is quicker to come up than the others.
-static const int kHoldWheel = -2;
+static const int kHoldWheel = -2, kHoldWeaponWheel = -3;
 struct HoldAction { int action, holdAction; uint32 frames; };
 static const HoldAction kHoldActions[] = {
-	{ kPadJump, kPadCrouch, 60 }, { kPadUse, kPadDrawWeapon, 60 }, { kPadUseItem, kHoldWheel, 15 }
+	{ kPadJump, kPadCrouch, 60 }, { kPadUse, kPadDrawWeapon, 60 }, { kPadUseItem, kHoldWheel, 15 },
+	{ kPadRoll, kHoldWeaponWheel, 15 }
 };
 // For each: the kernel frame it went down (0 = not held), and whether it
 // has been held long enough for the hold action.
@@ -442,6 +443,8 @@ void padTick() {
 			continue;
 		if (kHoldActions[h].holdAction == kHoldWheel)
 			openItemWheel();
+		else if (kHoldActions[h].holdAction == kHoldWeaponWheel)
+			openWeaponWheel();
 		else
 			actionDown(kHoldActions[h].holdAction);
 	}
