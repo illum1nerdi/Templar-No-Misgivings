@@ -24,6 +24,7 @@
 
 #include "ultima/ultima8/gumps/translucent_gump.h"
 #include "ultima/ultima8/misc/classtype.h"
+#include "ultima/ultima8/gfx/render_surface.h"
 
 namespace Ultima {
 namespace Ultima8 {
@@ -44,6 +45,8 @@ public:
 
 	bool loadData(Common::ReadStream *rs, uint32 version);
 	void saveData(Common::WriteStream *ws) override;
+protected:
+	void paintStatNumbers(RenderSurface *surf, int cur, int max);
 };
 
 } // End of namespace Ultima8

@@ -27,6 +27,7 @@
 #include "ultima/ultima8/world/actors/main_actor.h"
 #include "ultima/ultima8/world/get_object.h"
 
+#include "common/config-manager.h"
 namespace Ultima {
 namespace Ultima8 {
 
@@ -66,6 +67,7 @@ void CruEnergyGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scale
 
 	CruStatGump::PaintThis(surf, lerp_factor, scaled);
 
+	if (ConfMan.hasKey("templar_mock_en")) energy = ConfMan.getInt("templar_mock_en");
 	int width = (energy * 67) / max_energy;
 	const Palette *gamepal = PaletteManager::get_instance()->getPalette(PaletteManager::Pal_Game);
 	if (!gamepal)
@@ -73,6 +75,11 @@ void CruEnergyGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scale
 
 	Common::Rect32 rect(34, 7, 34 + width, 21);
 	surf->fillRect(rect, gamepal->_native[ENERGY_BAR_COLOR]);
+	{
+		const MainActor *ma = dynamic_cast<const MainActor *>(a);
+		int shownMax = ma ? const_cast<MainActor *>(ma)->getMaxEnergy() : max_energy;
+		paintStatNumbers(surf, energy, shownMax ? shownMax : max_energy);
+	}
 }
 
 void CruEnergyGump::saveData(Common::WriteStream *ws) {

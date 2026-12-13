@@ -20,6 +20,11 @@
  */
 
 #include "ultima/ultima8/gumps/cru_stat_gump.h"
+#include "ultima/ultima8/gfx/fonts/font_manager.h"
+#include "ultima/ultima8/gfx/fonts/font.h"
+#include "ultima/ultima8/gfx/fonts/rendered_text.h"
+#include "common/config-manager.h"
+#include "ultima/ultima8/gfx/texture.h"
 
 
 namespace Ultima {
@@ -43,6 +48,33 @@ void CruStatGump::InitGump(Gump *newparent, bool take_focus) {
 	TranslucentGump::InitGump(newparent, take_focus);
 
 	UpdateDimsFromShape();
+}
+
+void CruStatGump::paintStatNumbers(RenderSurface *surf, int cur, int max) {
+	Common::String vs = ConfMan.get("templar_hud_nums"); const char *v = vs.c_str();
+	if (!v || !*v || *v == '0')
+		return;
+		int fontno = ConfMan.hasKey("templar_hud_font") ? ConfMan.getInt("templar_hud_font") : 15;
+	Font *font = FontManager::get_instance()->getGameFont(fontno, true);
+	if (!font)
+		return;
+	Common::String s = (*v == '2') ? Common::String::format("%d", cur) : Common::String::format("%d/%d", cur, max);
+	int32 w, h;
+	font->getStringSize(s, w, h);
+	unsigned int rem;
+	RenderedText *t = font->renderText(s, rem);
+	int x, y;
+	// bar area: x 34..101, y 7..21
+	if (*v == '3') { // right-aligned inside the bar
+		x = 101 - w - 2;
+	} else {
+		x = 34 + (67 - w) / 2;
+	}
+	y = 7 + (14 - h) / 2;
+	if (ConfMan.hasKey("templar_hud_yoff")) y += ConfMan.getInt("templar_hud_yoff");
+	t->drawBlended(surf, x + 1, y + 1, TEX32_PACK_RGBA(0, 0, 0, 0xff));
+	t->draw(surf, x, y);
+	delete t;
 }
 
 void CruStatGump::saveData(Common::WriteStream *ws) {
