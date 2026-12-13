@@ -39,6 +39,7 @@ void registerEngineDefaults() {
 	ConfMan.registerDefault("originalsaveload", false);
 	ConfMan.registerDefault("frameSkip", false);
 	ConfMan.registerDefault("frameLimit", true);
+	ConfMan.registerDefault("full_battery_start", true);
 	ConfMan.registerDefault("cheat", false);
 	ConfMan.registerDefault("usehighres", false);
 	ConfMan.registerDefault("footsteps", true);
@@ -46,6 +47,12 @@ void registerEngineDefaults() {
 	ConfMan.registerDefault("font_override", false);
 	ConfMan.registerDefault("font_antialiasing", false);
 	ConfMan.registerDefault("camera_on_player", true);
+	// Templar: the Silencer falls as soon as the floor goes (src/game/falling.h).
+	ConfMan.registerDefault("instant_falling", true);
+	// Templar: smooth scrolling for the follow camera (src/game/smooth-camera.h).
+	ConfMan.registerDefault("camera_smoothing_ms", 120);
+	// Templar: rotating autosaves (src/game/autosave.h).
+	ConfMan.registerDefault("autosave_minutes", 5);
 	// Templar: search auto-target and highlight (src/game/templar-search.h).
 	ConfMan.registerDefault("search_auto_target", true);
 	ConfMan.registerDefault("search_highlight", "triangles");

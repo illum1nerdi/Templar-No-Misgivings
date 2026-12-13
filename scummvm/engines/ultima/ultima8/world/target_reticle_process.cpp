@@ -30,6 +30,10 @@
 #include "ultima/ultima8/world/world.h"
 #include "ultima/ultima8/world/current_map.h"
 #include "ultima/ultima8/world/get_object.h"
+#include "ultima/ultima8/gfx/shape_info.h"
+#ifdef TEMPLAR
+#include "game/templar-search.h"
+#endif
 
 namespace Ultima {
 namespace Ultima8 {
@@ -130,12 +134,50 @@ void TargetReticleProcess::avatarMoved() {
 	_lastUpdate = 0;
 }
 
+#ifdef TEMPLAR
+// Where the DOS original puts the reticle on an item (CRUSADER.EXE 1130:0459
+// when it picks a target, the same sums in 10a0:1531 when the target moves):
+// the item's corner, moved back half a footpad along its longer side only,
+// and raised to about two thirds of an actor's height (less for other items).
+Point3 TargetReticleProcess::getReticlePoint(const Item *item) {
+	Point3 pt = item->getLocation();
+	const ShapeInfo *si = item->getShapeInfo();
+	if (!si)
+		return pt;
+
+	int zfp = si->_z;
+	if (zfp >= 4)
+		zfp = zfp / 2 + 1;
+	else if (zfp > 1)
+		zfp = zfp / 2;
+	const uint16 id = item->getObjId();
+	if (id == 0 || id > 0xff) {
+		// not an NPC
+		if (zfp >= 2)
+			zfp -= 2;
+		else
+			zfp = 0;
+	}
+	pt.z = (pt.z + zfp * 8) & 0xff;
+
+	if (si->_y < si->_x)
+		pt.x -= (si->_x >> 1) * 16;
+	else if (si->_x < si->_y)
+		pt.y -= (si->_y >> 1) * 16;
+	return pt;
+}
+#endif
+
 void TargetReticleProcess::putTargetReticleOnItem(Item *item, bool only_last_frame) {
+#ifdef TEMPLAR
+	const Point3 pt = getReticlePoint(item);
+#else
 	// TODO: the game does a bunch of other maths here to pick the right location.
 	// This is an over-simplification and is usually too high so it's
 	// hacked a little lower.
 	Point3 pt = item->getCentre();
 	pt.z -= 8;
+#endif
 
 	Process *p;
 	const int first_frame = _reticleStyle * 6;
@@ -149,6 +191,9 @@ void TargetReticleProcess::putTargetReticleOnItem(Item *item, bool only_last_fra
 	_lastTargetItem = item->getObjId();
 	item->setExtFlag(Item::EXT_TARGET);
 	debug("New reticle target: %d (%d, %d, %d)", _lastTargetItem, pt.x, pt.y, pt.z);
+#ifdef TEMPLAR
+	Templar::logEvent("reticle on %u shape 0x%X at %d %d %d", _lastTargetItem, item->getShape(), pt.x, pt.y, pt.z);
+#endif
 }
 
 void TargetReticleProcess::itemMoved(Item *item) {
@@ -158,7 +203,11 @@ void TargetReticleProcess::itemMoved(Item *item) {
 		return;
 	}
 
+#ifdef TEMPLAR
+	const Point3 pt = getReticlePoint(item);
+#else
 	Point3 pt = item->getCentre();
+#endif
 
 	Actor *mainactor = getControlledActor();
 	int actordir = -1;

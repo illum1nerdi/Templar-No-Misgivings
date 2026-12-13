@@ -114,9 +114,14 @@ static const SettingKey kSettings[] = {
 	{ "high_resolution", "usehighres", "bool", "Render at a higher resolution than the original 640x480." },
 	{ "wide_activation", "wide_activation", "bool", "Wake enemies, traps and triggers across the whole view. Off (default) keeps the original's\n"
 	                                                  "# 640x480 area, so a wider view or zoom shows more without waking things early." },
+	{ "full_battery_start", "full_battery_start", "bool", "Start a new game with the battery full (2500). Off keeps the original's 2400 from mission 1's start." },
 	{ "frame_limiting", "frameLimit", "bool", "Limit the game's speed so it doesn't run too fast." },
 	{ "frame_skipping", "frameSkip", "bool", "Skip animation frames when the computer is too slow." },
 	{ "camera_with_silencer", "camera_on_player", "bool", "The camera follows the Silencer instead of snapping between areas." },
+	{ "camera_smoothing_ms", "camera_smoothing_ms", "int", "How softly the camera follows the Silencer, in ms (0-1000; about how far behind him it runs).\n"
+	                                                    "# It scrolls evenly at the display's rate instead of jumping with his steps. 0 = locked to him." },
+	{ "autosave_minutes", "autosave_minutes", "int", "Autosave every this many minutes of play (0 = off). The last 3 autosaves are kept, apart\n"
+	                                              "# from your own saves: each new one pushes the others down and the oldest is dropped." },
 	{ "cheats", "cheat", "bool", "Allow cheats (debug console commands and the cheat menu)." },
 	{ "screen_filter", "screen_filter", "text", "How pixels are drawn: clean (sharp), smooth (blended), scanlines, or crt (a 90s PC monitor\n"
 	                                              "# at 640x480: fine scanlines, an RGB grille and a little glow). Scanlines and crt want zoom 2 or more." },
@@ -132,6 +137,8 @@ static const SettingKey kSettings[] = {
 	                                             "# built once from your own game files and kept in cache/)." },
 	{ "music_stereo", "music_stereo", "int", "Spread the music's channels left and right, 0-100 (percent; 0 = the original, all in the middle)." },
 	{ "music_reverb", "music_reverb", "bool", "A small, quiet room reverb on the music." },
+	{ "instant_falling", "instant_falling", "bool", "The Silencer falls as soon as the floor under him gives way. Off waits about 1.4 s first,\n"
+	                                                 "# as the original does." },
 	{ "search_auto_target", "search_auto_target", "bool", "Always mark the nearest item you can search or use. The search button steps through the rest in reach." },
 	{ "search_highlight", "search_highlight", "text", "How the search marks an item: triangles (the game's own marker) or outline (traced around the item)." },
 	{ "search_outline_color", "search_outline_color", "text", "Colour of the outline highlight: red (Crusader red), yellow, cyan, white, green or magenta." },

@@ -420,6 +420,13 @@ public:
 	//! (Crusader only)
 	int32 getTargetZRelativeToAttackerZ(int32 attackerz) const;
 
+#ifdef TEMPLAR
+	//! The point an attacker at attackerz aims for (Crusader only).  As the
+	//! DOS original (CRUSADER.EXE 1128:00ee): x and y go back from the item's
+	//! corner by a quarter of its footpad (flip ignored), z as above.
+	Point3 getTargetPointForAttackerZ(int32 attackerz) const;
+#endif
+
 	//! count nearby objects of a given shape
 	unsigned int countNearby(uint32 shape, uint16 range) const;
 

@@ -1,0 +1,20 @@
+# Targeting reticle and shot aim on guards, placed as the DOS original does
+# (CRUSADER.EXE 1130:0459 / 10a0:1531 for the reticle, 1128:00ee for shots;
+# see docs/accuracy.md). "do targets" logs both points for every NPC in
+# range; the "reticle on" event is where the reticle is drawn. For the guards
+# here (footpad height 10, 80 units) the reticle sits 48 units up, on the
+# chest, and shots aim 64 up; ScummVM put the reticle 8 below their feet.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++200   do targets 4000
++5     pad axis rx 0.7              # aim at the worker by the door (screen down-right)
++1     pad axis ry 0.7
++400   screenshot 01-reticle.png
++5     pad axis rx 0
++5     pad axis ry 0
++100   quit

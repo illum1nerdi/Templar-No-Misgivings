@@ -209,7 +209,7 @@ bool InputScript::parseLine(const Common::String &lineIn, int lineNo, uint32 &la
 		return true;
 	}
 	if ((cmd == "open" && w.size() >= 4 && (w[2] == "keypad" || w[2] == "terminal")) ||
-	    (cmd == "do" && w.size() >= 4 && (w[2] == "hurt" || w[2] == "explode" || w[2] == "barrels" || w[2] == "spawn" || w[2] == "teleport")) ||
+	    (cmd == "do" && w.size() >= 4 && (w[2] == "hurt" || w[2] == "explode" || w[2] == "barrels" || w[2] == "spawn" || w[2] == "teleport" || w[2] == "targets")) ||
 	    (cmd == "do" && w.size() >= 3 && w[2] == "fastarea")) {
 		c.kind = kOpen;
 		c.arg = w[2];
@@ -479,6 +479,10 @@ void InputScript::runCheck(const Command &c, uint32 frame) {
 			ok = dist > 16;
 		else if (check == "still")
 			ok = dist <= 4;
+		else if (check == "fell")
+			ok = now.z < m->z - 8;
+		else if (check == "level")
+			ok = now.z == m->z;
 		else if (check == "turned")
 			ok = now.dir != m->dir;
 		else if (check == "same-dir")

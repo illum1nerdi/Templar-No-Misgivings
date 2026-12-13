@@ -25,6 +25,7 @@
 #include "ui/templar-ui.h"
 #include "game/templar-stats.h"
 #include "game/templar-search.h"
+#include "game/autosave.h"
 #include "game/loadout.h"
 #include "ui/minimap-hud.h"
 #include "game/frame-profile.h"
@@ -692,6 +693,8 @@ Common::Error Ultima8Engine::runGame() {
 		}
 #ifdef TEMPLAR
 		Templar::profileEnd(Templar::kProfileLogic);
+		// Rotating autosaves every few minutes of play (src/game/autosave.h).
+		Templar::autosaveFrame();
 #endif
 
 		// get & handle all events in queue
@@ -760,7 +763,13 @@ void Ultima8Engine::paint() {
 #ifdef TEMPLAR
 	Templar::minimapFrame();
 #endif
+#ifdef TEMPLAR
+	GameMapGump::_templarPainting = true;
+#endif
 	_desktopGump->Paint(_screen, _lerpFactor, false);
+#ifdef TEMPLAR
+	GameMapGump::_templarPainting = false;
+#endif
 #ifdef PAINT_TIMING
 	tpaint += g_system->getMillis();
 
@@ -769,12 +778,18 @@ void Ultima8Engine::paint() {
 	}
 #endif
 
+#ifdef TEMPLAR
+	Templar::profileBegin(Templar::kProfilePresent);
+#endif
 	// End _painting
 	_screen->EndPainting();
 
 	Graphics::Screen *screen = getScreen();
 	if (screen)
 		screen->update();
+#ifdef TEMPLAR
+	Templar::profileEnd(Templar::kProfilePresent);
+#endif
 }
 
 Common::Error Ultima8Engine::changeVideoMode(int width, int height) {
@@ -1400,6 +1415,7 @@ void Ultima8Engine::resetEngine() {
 	Templar::statsReset();
 	Templar::lockerReset();
 	Templar::fogReset();
+	Templar::autosaveReset();
 #endif
 
 	// kill music

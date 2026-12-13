@@ -90,7 +90,7 @@ Options for testing and debugging (`templar --help` lists them all):
 | `-d N`, `--debug-flags=a,b` | engine debug output |
 | `--set key=value` | a `templar.ini` setting for this run only (repeatable), e.g. `--set search_highlight=outline` |
 | `--log-events` | print `Event:` lines (search target changes) for the tests |
-| `--profile=FILE` | write logic/draw time and process count per frame (see `docs/performance.md`) |
+| `--profile=FILE` | write logic/draw time (sorting, sprites, presenting) and process count per frame (see `docs/performance.md`) |
 | `--dump-gumps=<dir>` | write every menu shape and font in the game data as PNGs (for building new art; keep the output out of the repo) |
 | `--storage-anywhere` | the loadout screen opens the base locker on any map (for tests) |
 
@@ -121,6 +121,30 @@ weapons, 40 equipment slots). A moves a weapon or a whole stack to the other sid
 X picks a thing up so you can put it where you want (in the locker, that swaps two cells), LB/RB
 jump between the grids, and B closes. The original carry limits still apply (one of each weapon,
 20 clips, 10 of most items). The locker is kept in the save file (`TPLLOCKER`).
+
+## Camera
+
+**Camera follows Silencer** (Options > Gameplay, on by default) keeps the view on the Silencer instead
+of the original's snapping between areas. The game moves him 30 times a second in uneven steps, so a
+camera locked to him jerks the screen; instead the view trails him on a soft spring, updated at the
+display's rate, so the map scrolls evenly and eases in and out as he starts and stops. It moves in
+whole game pixels (nothing is drawn between pixels or stretched) and only changes what is drawn:
+the game itself, what wakes up and what is "on screen" to the game, still follow the Silencer
+exactly. Teleports and cuts to other cameras jump at once; earthquakes still shake.
+**Camera smoothing** (Options > Gameplay, right under it) sets how softly it follows, from LOCKED to
+300 ms in 20 ms steps (default 120, about how many ms behind him it runs); it takes effect at once,
+no restart. In `templar.ini` it is `camera_smoothing_ms`.
+
+## Autosaves
+
+The game saves by itself every 5 minutes of play and keeps the last three autosaves, apart from your
+own saves. Each new autosave goes to the top and pushes the others down; the oldest is dropped. They
+are listed first in **Load game** (Autosave 1 is the newest) and never shown in **Save game**, so
+they can't be overwritten by hand. Only play counts: time in menus, movies and pauses doesn't. A due
+autosave waits for a safe moment: not while he is falling or dead, during a cutscene, or in the five
+seconds after he is hit. On Android the game also autosaves when it goes to the background (after
+at least 30 seconds of play since the last one). **Autosave** in Options > Gameplay sets the interval
+(off, 5, 10, 15 or 30 minutes); in `templar.ini` it is `autosave_minutes` (0 = off).
 
 ## Searching
 

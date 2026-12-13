@@ -76,6 +76,14 @@ f1200  pad press a                  # Loose Cannon
 +1000  pad up y
 +200   expect kneeling off
 
+# Left stick click: walk mode (pushed all the way, the stick walks).
++5     pad press ls
++1     mark walkmode
++5     pad axis ly 1.0
++150   expect moved walkmode
++1     pad axis ly 0
++60    pad press ls
+
 # B with the stick centred: dive forward (face the open floor first).
 +5     pad axis lt 1.0
 +5     pad axis ly 1.0
@@ -84,14 +92,6 @@ f1200  pad press a                  # Loose Cannon
 +100   mark beforeroll
 +5     pad press b
 +200   expect moved beforeroll
-
-# Left stick click: walk mode (pushed all the way, the stick walks).
-+5     pad press ls
-+1     mark walkmode
-+5     pad axis ly 1.0
-+60    expect moved walkmode
-+1     pad axis ly 0
-+60    pad press ls
 
 # Right stick click: the full map; it closes again on the same click.
 +5     pad press rs

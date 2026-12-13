@@ -289,12 +289,14 @@ void MenuScreen::paintWidget(Painter &p, const Widget &w, bool focused) {
 		value(w.value ? "ON" : "OFF", arrows);
 		break;
 	case Widget::kSlider: {
-		const int pctW = Painter::textWidth(vf, "100%");
+		const int pctW = MAX(Painter::textWidth(vf, "100%"),
+			w.widestDetail.empty() ? 0 : Painter::textWidth(vf, w.widestDetail));
 		const int bw = MIN(150, r.width() / 2 - 20);
 		Common::Rect bar(vx - pctW - 12 - bw, r.top + 5, vx - pctW - 12, r.bottom - 5);
 		p.slider(bar, w.value, w.min, w.max, focused);
 		int pct = w.max > w.min ? (w.value - w.min) * 100 / (w.max - w.min) : 0;
-		value(Common::String::format("%d%%", pct), false);
+		// A slider can name its value (e.g. "120 MS") instead of a percentage.
+		value(w.detail.empty() ? Common::String::format("%d%%", pct) : w.detail, false);
 		break;
 	}
 	case Widget::kChoice:

@@ -27,6 +27,10 @@
 #include "ultima/ultima8/usecode/uc_machine.h"
 #include "ultima/ultima8/usecode/uc_list.h"
 #include "ultima/ultima8/usecode/uc_process.h"
+#ifdef TEMPLAR
+#include "common/config-manager.h"
+#include "ultima/ultima8/usecode/usecode.h"
+#endif
 #include "ultima/ultima8/misc/direction_util.h"
 #include "ultima/ultima8/games/game_data.h"
 #include "ultima/ultima8/world/fire_type.h"
@@ -2291,6 +2295,19 @@ uint32 Actor::I_setMana(const uint8 *args, unsigned int /*argsize*/) {
 	ARG_SINT16(mp);
 	if (!actor) return 0;
 
+#ifdef TEMPLAR
+	// Mission 1's start egg (MISS1EGG) sets the Silencer's energy to 2400, below
+	// the starting battery's 2500. With full_battery_start (default on) a new
+	// game starts with the battery full instead.
+	if (actor->getObjId() == kMainActorId) {
+		const bool full = ConfMan.getBool("full_battery_start");
+		UCProcess *up = dynamic_cast<UCProcess *>(Kernel::get_instance()->getRunningProcess());
+		const char *cls = up ? GameData::get_instance()->getMainUsecode()->get_class_name(up->getClassId()) : nullptr;
+		MainActor *av = dynamic_cast<MainActor *>(actor);
+		if (full && av && cls && !strcmp(cls, "MISS1EGG") && mp < av->getMaxEnergy())
+			mp = av->getMaxEnergy();
+	}
+#endif
 	actor->setMana(mp);
 	return 0;
 }

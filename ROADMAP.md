@@ -34,14 +34,19 @@ that landed them.
 | Chained explosions: pid lookups from a table instead of a list walk; the stall is now 41 ms | #42 |
 | Explosion drawing: the item sorter's draw-order lists append directly instead of walking to the end; drawing ~800 overlapping sprites 43 → 17 ms per frame, identical pictures | #43 |
 | Sprite painting copies runs of opaque pixels (built when a shape loads) instead of testing each pixel: paint time ~20% lower in explosions, ~30% in ordinary frames, identical pictures | #54 |
+| Frame profiler splits drawing into sorting, sprite painting and presenting (`sort_us`, `sprites_us`, `present_us`); during explosions sorting is now two thirds of the drawing. docs/performance.md | #66 |
 | State dumps for Phase 2: input script `state NAME` writes dbxxtender's `dbxx-state 1` format (tick, Silencer and awake NPCs); docs/state-dumps.md | #44 |
 | docs/accuracy.md: first checks against the DOS original through dbxxtender's NE support (start position, hit points, maximum energy per battery, shields before hit points) and where the original keeps item and NPC data | #55 |
+| A new game starts with a full battery (2500 instead of mission 1's 2400); `full_battery_start` in templar.ini turns it off | #57 |
+| Targeting reticle and shot aim placed as the original does (reticle on the chest, not the feet; shots compare against the target's base z); docs/accuracy.md | #61 |
 | Release workflow: a tag v<version> builds, packs (RecompLauncher names) and publishes Windows, Linux and Android to GitHub Releases; pull requests that touch it do a dry run | #45 |
 | Linux AppImage in releases (AppRun, desktop file, project-drawn icon) | #47 |
 | macOS: universal build (arm64 + x86_64) in CI, Templar.app in releases | #48 |
 | Audio quality: 48 kHz float output, sinc resampling instead of the sample-repeating staircase, cubic music interpolation, music stereo spread and room options, Remastered samples (8-bit hiss removed, built in half a second from the player's files); Original choice kept. docs/audio.md | #50 |
 | Steam release (2026, app 3066890): Steam and GOG installs found on their own (`--find-game`, `--prepare --game=auto`, first start), folders holding only a CD image (Steam's `GAME.BIN`) read through it | #52 |
 | Screen filters in Options > Video: Clean, Smooth, Scanlines, and CRT (a 90s PC monitor at 640x480: thin scanlines, a faint RGB aperture grille, a little bloom), all inside the zoom's square pixels; `screen_filter` in templar.ini | #51 |
+| Camera follows Silencer scrolls smoothly: the view trails him on a critically damped spring at display rate in whole game pixels instead of jumping with his uneven 30 Hz steps; drawing only (logic camera, events unchanged); `camera_smoothing_ms` (default 120, 0 = locked); Options > Gameplay > Camera smoothing slider (#65) | #59 |
+| Rotating autosaves: every 5 minutes of play into three slots of their own (newest first, oldest dropped), at a safe moment (not falling, hurt, dead or in a cutscene); listed first in Load game, never in Save game; Android also autosaves on going to the background; `autosave_minutes`, Options > Gameplay > Autosave | #68 |
 
 ## Phase 1: standalone port, parity with ScummVM
 
@@ -158,6 +163,11 @@ and with all of them off the game behaves as in Phase 2.
    - Explosions: `Item::explode`, `FireballProcess`, `SpriteProcess` and the damage pass spawn
      one process each and search the map for everything nearby. Batch the damage searches
      and sprite updates so a chain reaction costs about the same as one blast.
+   - The Silencer reacting late to the floor going away: in the original he falls freely about
+     1.4 s after the panel under him (measured in DOSBox-X from a real save); the engine never
+     noticed while he stood still. (Done: he falls at once; Options > Gameplay > Instant
+     falling off restores the original's wait. He also walks into holes left by fallen panels
+     now, instead of resting on the thin beams around them.)
    - Falling panels and gravity: `GravityProcess` moves each falling item and tests collisions
      against the whole nearby map every tick. Use a spatial grid for the collision tests, settle
      items that have stopped, and let a whole collapsing floor fall as one group.
@@ -215,7 +225,7 @@ and with all of them off the game behaves as in Phase 2.
      controllers. Left: sizing and placing the controls, release signing key.)
    - Performance on slower phones depends on Phase 3 multithreading.
    - Phone screens are widescreen, so this depends on Phase 3 widescreen and HUD anchoring.
-   - Lifecycle: pause on going to the background, autosave, and handle display cutouts.
+   - Lifecycle: pause on going to the background and handle display cutouts (autosave on going to the background is done).
 2. **RecompLauncher**: list the game in RecompLauncher, so players can install and update it
    from there. `recomplauncher.json`, the packaging script and their CI checks are in the repo
    ([docs/RECOMPLAUNCHER.md](docs/RECOMPLAUNCHER.md) has the program's contract and the steps).

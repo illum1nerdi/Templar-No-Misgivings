@@ -1,0 +1,26 @@
+#! --set instant_falling=false
+# Holes left by fallen floor panels: the Silencer walks into the hole and falls,
+# as in the original. He used to rest on the thin beams around the hole (his
+# footprint is much wider than they are) and the step code slid him around it.
+# Classic falling gives him time to step off the panels before he drops with them.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return             # NEW GAME on the main menu
+f1200  key press return             # Loose Cannon
++600   key press escape             # skip the briefing
++600   do teleport 59870 28350 96
++60    do barrels 1 -128 128
++300   do teleport 59700 28440 88
++30    pad axis lx -1.0             # touch the damaged grating: its panels drop...
++12    pad axis lx 0
++200   do teleport 59900 28420 88   # ...but he gets back onto solid grating first
++100   mark edge
++5     screenshot 01-hole.png
++1     pad axis lx -0.7             # walk west (up and left on screen) into the hole
++0     pad axis ly -0.7
++200   pad axis lx 0
++0     pad axis ly 0
++400   expect fell edge
++5     quit

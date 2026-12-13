@@ -67,6 +67,8 @@ struct Widget {
 	bool focusable = true;
 	int value = 0, min = 0, max = 1, step = 1;
 	Common::StringArray choices;
+	// Sliders that name their value in detail: the widest value, so the bar stays put.
+	Common::String widestDetail;
 
 	bool adjustable() const { return kind == kToggle || kind == kSlider || kind == kChoice; }
 };
