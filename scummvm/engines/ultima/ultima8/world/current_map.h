@@ -184,6 +184,19 @@ public:
 
 	void setFastAtPoint(const Point3 &pt);
 
+#ifdef TEMPLAR
+	//! Templar: is the chunk inside the activation area? With a view bigger
+	//! than the original 640x480 the whole view is fast (drawn, globs
+	//! expanded), but NPCs, eggs and other items only wake up (enterFastArea)
+	//! inside the original-size area around the camera, unless the player
+	//! turned on wide activation.
+	bool isChunkActive(int32 cx, int32 cy) const;
+	//! Templar: must this item wake up as soon as its chunk is fast?
+	static bool wakesWithView(const Item *item);
+	//! Templar: count the fast chunks and those of them that are active.
+	void countChunks(int &fast, int &active) const;
+#endif
+
 	// Set the entire map as being 'fast'
 	void setWholeMapFast();
 
@@ -211,6 +224,12 @@ private:
 	// Fast area bit masks -> fast[ry][rx/32]&(1<<(rx&31));
 	uint32 _fast[MAP_NUM_CHUNKS][MAP_NUM_CHUNKS / 32];
 	int32 _fastXMin, _fastYMin, _fastXMax, _fastYMax;
+#ifdef TEMPLAR
+	// Screen-space limits of the activation area; _actAll: no limit.
+	int32 _actXMin = 0, _actYMin = 0, _actXMax = 0, _actYMax = 0;
+	bool _actAll = true;
+	void setChunkFastTemplar(int32 cx, int32 cy, bool active);
+#endif
 
 	int _mapChunkSize;
 

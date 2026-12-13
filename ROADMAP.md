@@ -28,6 +28,7 @@ that landed them.
 | Keyboard rebinding in Options > Controls > Keyboard keys (30 actions, keys swap, saved to templar.ini's [keyboard]) | #27 |
 | Tank movement option (classic controls: the stick works like the PC arrow keys), LT while holstered = tank, hold A to draw/holster | #31 |
 | Frame profiler (`--profile`: logic/draw time and processes per frame, slowest process classes) and a chained-explosion stress scene; first measurements in docs/performance.md | #37 |
+| Widescreen activation area: a wider view or zoom draws more of the map but wakes enemies, eggs and triggers only in the original 640x480 area; Options > Display > Wake the whole view turns that off | #39 |
 
 ## Phase 1: standalone port, parity with ScummVM
 
@@ -113,7 +114,8 @@ and with all of them off the game behaves as in Phase 2.
      them centred.
    - Make sure the wider view doesn't wake NPCs or eggs early: the original activates things
      by what's on screen, so the activation area stays the original size unless the player
-     turns that off.
+     turns that off. (Done: Options > Display > Wake the whole view, off by default; `do fastarea`
+     test, #39.)
    - Cutscenes and fullscreen screens stay 4:3, pillarboxed.
 2. **Controller support** (SDL3 gamepad API):
    - Twin-stick style: left stick moves, right stick aims, triggers fire and use. Also a classic

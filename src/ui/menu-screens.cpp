@@ -1163,7 +1163,7 @@ class OptionsScreen : public MenuScreen {
 public:
 	enum {
 		kTabBase = 900,
-		kFullscreen = 1, kResolution, kFiltering, kFrameSkip, kZoom,
+		kFullscreen = 1, kResolution, kFiltering, kFrameSkip, kZoom, kWideActivation,
 		kMusic = 10, kSfx, kSpeech, kMute,
 		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40,
 		kMinimap = 50, kMinimapSize, kMinimapOpacity,
@@ -1216,6 +1216,9 @@ public:
 			const int setting = displayZoomSetting();
 			z.value = setting == kZoomAuto ? 0 : setting - kZoomMinHalves + 1;
 			z.desc = zoomHelp(ow, oh);
+			row(kWideActivation, Widget::kToggle, "WAKE THE WHOLE VIEW",
+				"Off: enemies and traps wake up as in the original, when they come into the old 640x480 view, even if you see further. "
+				"On: everything you can see wakes up.").value = confBool("wide_activation", false);
 			row(kFiltering, Widget::kToggle, "SMOOTH SCALING", "Smooth the picture when it is scaled up. Off keeps the pixels sharp.").value =
 				g_system->getFeatureState(OSystem::kFeatureFilteringMode);
 			row(kFrameSkip, Widget::kToggle, "FRAME SKIPPING", "Skip animation frames when the computer can't keep up.").value = confBool("frameSkip", false);
@@ -1415,6 +1418,9 @@ public:
 		case kFiltering:
 			g_system->setFeatureState(OSystem::kFeatureFilteringMode, w.value != 0);
 			ConfMan.setBool("filtering", w.value != 0);
+			break;
+		case kWideActivation:
+			ConfMan.setBool("wide_activation", w.value != 0);
 			break;
 		case kFrameSkip:
 			ConfMan.setBool("frameSkip", w.value != 0);

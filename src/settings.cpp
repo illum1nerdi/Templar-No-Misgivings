@@ -112,6 +112,8 @@ struct SettingKey {
 static const SettingKey kSettings[] = {
 	{ "fullscreen", "fullscreen", "bool", "Start in full screen (Alt+Enter toggles it while playing)." },
 	{ "high_resolution", "usehighres", "bool", "Render at a higher resolution than the original 640x480." },
+	{ "wide_activation", "wide_activation", "bool", "Wake enemies, traps and triggers across the whole view. Off (default) keeps the original's\n"
+	                                                  "# 640x480 area, so a wider view or zoom shows more without waking things early." },
 	{ "frame_limiting", "frameLimit", "bool", "Limit the game's speed so it doesn't run too fast." },
 	{ "frame_skipping", "frameSkip", "bool", "Skip animation frames when the computer is too slow." },
 	{ "camera_with_silencer", "camera_on_player", "bool", "The camera follows the Silencer instead of snapping between areas." },

@@ -667,6 +667,14 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		World::get_instance()->getCurrentMap()->updateFastArea(p, p);
 		return true;
 	}
+	else if (!strcmp(what, "fastarea")) {
+		// Log how many map chunks are in view (fast) and how many of them
+		// are inside the activation area, where things wake up.
+		int fast = 0, active = 0;
+		World::get_instance()->getCurrentMap()->countChunks(fast, active);
+		logEvent("chunks in view %d active %d", fast, active);
+		return true;
+	}
 	else if (!strcmp(what, "spawn")) {
 		// Any item by shape, frame and quality at an offset from the Silencer.
 		unsigned shape = 0, frame = 0, quality = 0;

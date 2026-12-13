@@ -262,7 +262,15 @@ void Item::move(int32 X, int32 Y, int32 Z) {
 	// Or if the dest is fast, and we are not, we need to call enterFastArea
 	else if (dest_fast && !(_flags & Item::FLG_FASTAREA)) {
 		_extendedFlags |= EXT_LERP_NOPREV;
+#ifdef TEMPLAR
+		// Templar: outside the original-size activation area of a wide view,
+		// only scenery wakes up; the rest waits until the area reaches it.
+		if (CurrentMap::wakesWithView(this) ||
+		    map->isChunkActive(X / mapChunkSize, Y / mapChunkSize))
+			enterFastArea();
+#else
 		enterFastArea();
+#endif
 	}
 
 	// If we are being followed, notify the camera that we moved
