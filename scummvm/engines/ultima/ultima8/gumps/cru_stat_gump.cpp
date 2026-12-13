@@ -72,8 +72,13 @@ void CruStatGump::paintStatNumbers(RenderSurface *surf, int cur, int max) {
 	}
 	y = 7 + (14 - h) / 2;
 	if (ConfMan.hasKey("templar_hud_yoff")) y += ConfMan.getInt("templar_hud_yoff");
-	t->drawBlended(surf, x + 1, y + 1, TEX32_PACK_RGBA(0, 0, 0, 0xff));
-	t->draw(surf, x, y);
+	int g = ConfMan.hasKey("templar_hud_grey") ? ConfMan.getInt("templar_hud_grey") : -1;
+	int sh = ConfMan.hasKey("templar_hud_shadow") ? ConfMan.getInt("templar_hud_shadow") : 0;
+	t->drawBlended(surf, x + 1, y + 1, TEX32_PACK_RGBA(sh, sh, sh, 0xff));
+	if (g >= 0)
+		t->drawBlended(surf, x, y, TEX32_PACK_RGBA(g, g, g, 0xff));
+	else
+		t->draw(surf, x, y);
 	delete t;
 }
 
