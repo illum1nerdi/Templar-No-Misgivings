@@ -50,6 +50,11 @@ carry across a resync.
 | `engines/ultima/ultima8/world/actors/main_actor.h`, `.cpp` | Setters for the active weapon and inventory item, and a public way to use an item, for the loadout screen. |
 | `engines/ultima/ultima8/kernel/process.h`, `process.cpp`, `kernel.h`, `kernel.cpp` | `Process::_itemNum` is a `ProcItemNum` that tells the kernel when it changes; the kernel keeps its processes indexed by item, so `getNumProcesses` (the usecode "process exclude" check) counts one item's processes instead of walking the whole list, and `getProcess` finds a pid in a table (a walk only for pids shared by several processes). `TEMPLAR_CHECK_PROCESS_INDEX` checks every count against the list walk (the tests set it). Debug/warning format arguments that passed `_itemNum` cast it to `ObjId` (`uc_machine.cpp`, `actor_anim_process.cpp`, `combat_process.cpp`, `pathfinder_process.cpp`, `gravity_process.cpp`). |
 | `engines/ultima/ultima8/world/sort_item.h` | `DependsList::insert_sorted` appends directly when nothing at the end of the (sorted) list sorts after the new entry, instead of walking the whole list to find the same place. |
+| `audio/rate.cpp` | `makeRateConverter` returns Templar's resamplers (`src/audio/templar-audio.h`): a held sample (Original) or a windowed sinc (Enhanced). |
+| `audio/mods/mod_xm_s3m.cpp` | Cubic interpolation in Enhanced (reading across the loop point) and the music stereo spread added to each channel's pan. |
+| `audio/mods/module_mod_xm_s3m.cpp` | `loadAmf` swaps in remastered instrument samples when that mode is on and cached. |
+| `engines/ultima/ultima8/audio/sound_flex.{h,cpp}` | `getSample` returns the remastered 16-bit sample (`RemasteredAudioSample`) when that mode is on and cached; the original stays cached beside it. |
+| `engines/ultima/ultima8/audio/cru_music_process.cpp` | The music stream is wrapped in Templar's room reverb stage. |
 
 ## Resyncing
 

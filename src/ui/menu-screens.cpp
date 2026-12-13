@@ -28,6 +28,7 @@
 #include "ui/minimap-hud.h"
 #include "ui/templar-ui.h"
 #include "platform/zoom.h"
+#include "audio/templar-audio.h"
 
 #include "common/config-manager.h"
 #include "common/system.h"
@@ -1230,12 +1231,25 @@ static const Resolution kResolutions[] = {
 	{ 1366, 768 }, { 1600, 900 }, { 1920, 1080 }, { 1920, 1200 }, { 2560, 1440 }, { 3840, 2160 }
 };
 
+static Common::String audioQualityHelp() {
+	switch (Templar::audioSettings().quality) {
+	case Templar::kAudioOriginal:
+		return "Original: the game's 8-bit sounds played as the DOS game did, steps and hiss included.";
+	case Templar::kAudioEnhanced:
+		return "Enhanced: high-quality 48 kHz resampling and smoother music, without the harsh whine of the original playback.";
+	default:
+		return Templar::remasterReady()
+			? "Remastered: Enhanced, plus every sound cleaned of 8-bit hiss (made once from your own game files)."
+			: "Remastered: Enhanced, plus every sound cleaned of 8-bit hiss. The cleaned sounds are being made from your game files; this takes a few seconds.";
+	}
+}
+
 class OptionsScreen : public MenuScreen {
 public:
 	enum {
 		kTabBase = 900,
 		kFullscreen = 1, kResolution, kFiltering, kFrameSkip, kZoom, kWideActivation,
-		kMusic = 10, kSfx, kSpeech, kMute,
+		kMusic = 10, kSfx, kSpeech, kMute, kAudioQuality, kMusicStereo, kMusicReverb,
 		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40,
 		kMinimap = 50, kMinimapSize, kMinimapOpacity,
 		kPrompts = 25, kPadButtons, kRumble, kDpadMove, kTank, kKeyboardKeys = 60,
@@ -1304,6 +1318,19 @@ public:
 			Widget &sp = row(kSpeech, Widget::kSlider, "SPEECH", "Voices in the briefings and the barks of the WEC.");
 			sp.max = 256; sp.step = 16; sp.value = confInt("speech_volume", 192);
 			row(kMute, Widget::kToggle, "MUTE ALL", "Turn every sound off.").value = muted;
+			{
+				Widget &q = row(kAudioQuality, Widget::kChoice, "AUDIO QUALITY", "");
+				q.desc = audioQualityHelp();
+				q.choices.push_back("ORIGINAL");
+				q.choices.push_back("ENHANCED");
+				q.choices.push_back("REMASTERED");
+				q.value = (int)Templar::audioSettings().quality;
+			}
+			Widget &ms = row(kMusicStereo, Widget::kSlider, "MUSIC STEREO",
+				"Spread the music's channels left and right. All the way down is the original, with every channel in the middle.");
+			ms.max = 100; ms.step = 10; ms.value = Templar::audioSettings().musicStereo;
+			row(kMusicReverb, Widget::kToggle, "MUSIC ROOM", "A small, quiet room reverb on the music.").value =
+				Templar::audioSettings().musicReverb;
 			break;
 		}
 		case 2:
@@ -1501,6 +1528,15 @@ public:
 		case kSfx: ConfMan.setInt("sfx_volume", w.value); g_engine->syncSoundSettings(); break;
 		case kSpeech: ConfMan.setInt("speech_volume", w.value); g_engine->syncSoundSettings(); break;
 		case kMute: ConfMan.setBool("mute", w.value != 0); g_engine->syncSoundSettings(); break;
+		case kAudioQuality:
+			ConfMan.set("audio_quality", Templar::audioQualityKey((Templar::AudioQuality)CLIP(w.value, 0, 2)));
+			Templar::reloadAudioSettings();
+			if (w.value == Templar::kAudioRemastered)
+				Templar::ensureRemasterBuilding();
+			w.desc = audioQualityHelp();
+			break;
+		case kMusicStereo: ConfMan.setInt("music_stereo", w.value); Templar::reloadAudioSettings(); break;
+		case kMusicReverb: ConfMan.setBool("music_reverb", w.value != 0); Templar::reloadAudioSettings(); break;
 		case kCamera: ConfMan.setBool("camera_on_player", w.value != 0); engine->applyGameSettings(); break;
 		case kFrameLimit: ConfMan.setBool("frameLimit", w.value != 0); engine->applyGameSettings(); break;
 		case kDpadMove: ConfMan.setBool("pad_dpad_move", w.value != 0); break;

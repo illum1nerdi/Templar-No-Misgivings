@@ -67,6 +67,10 @@
 #include "common/util.h"
 #include "module_mod_xm_s3m.h"
 
+#ifdef TEMPLAR
+#include "audio/templar-audio.h"
+#endif
+
 namespace Modules {
 
 const int ModuleModXmS3m::FP_SHIFT = 0xF;
@@ -904,6 +908,16 @@ bool ModuleModXmS3m::loadAmf(Common::SeekableReadStream &st) {
 		Sample &sample = instruments[i].samples[0];
 		sample.data = new int16[sample.length];
 		readSampleSint8(st, sample.length, sample.data);
+#ifdef TEMPLAR
+		// Templar: the remastered (cleaned 16-bit) instrument, when that's chosen and cached.
+		if (Templar::remasteredActive() && sample.length) {
+			int8 *raw = new int8[sample.length];
+			for (int j = 0; j < sample.length; j++)
+				raw[j] = (int8)(sample.data[j] >> 8);
+			Templar::remasteredSampleInto(raw, sample.length, sample.data);
+			delete[] raw;
+		}
+#endif
 	}
 
 	// default to panning to middle?

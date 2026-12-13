@@ -36,6 +36,10 @@
 #include "common/debug.h"
 #include "common/util.h"
 
+#ifdef TEMPLAR
+#include "audio/templar-audio.h"
+#endif
+
 namespace Audio {
 
 /**
@@ -571,6 +575,10 @@ int RateConverter_Impl<inStereo, outStereo, reverseStereo>::convert(AudioStream 
 
 RateConverter *makeRateConverter(st_rate_t inRate, st_rate_t outRate, bool inStereo, bool outStereo, bool reverseStereo) {
 	assert(inRate != 0 && outRate != 0);
+#ifdef TEMPLAR
+	// Templar's resamplers: a held sample (Original) or a windowed sinc (Enhanced).
+	return Templar::makeRateConverter(inRate, outRate, inStereo, outStereo, reverseStereo);
+#endif
 
 	if (inStereo) {
 		if (outStereo) {

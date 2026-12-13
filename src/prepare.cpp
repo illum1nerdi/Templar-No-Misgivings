@@ -21,6 +21,7 @@
 #define FORBIDDEN_SYMBOL_ALLOW_ALL
 
 #include "prepare.h"
+#include "audio/remaster.h"
 #include "disc-image.h"
 #include "settings.h"
 #include "templar-metaengine.h"
@@ -203,7 +204,7 @@ static std::string readMarker(const fs::path &gameDir) {
 	return line;
 }
 
-int runPrepare(const Common::String &dataDir, const Common::String &gameCopy, const Common::String &gameId) {
+static int runImport(const Common::String &dataDir, const Common::String &gameCopy, const Common::String &gameId) {
 	const fs::path data = toPath(dataDir);
 	const fs::path gameDir = data / "game";
 	const fs::path tmpDir = data / "game.importing";
@@ -366,6 +367,23 @@ int runPrepare(const Common::String &dataDir, const Common::String &gameCopy, co
 		std::ofstream out(gameDir / kDoneMarker);
 		out << markerWanted << "\n";
 	}
+	progress(1.0, "Done");
+	return 0;
+}
+
+int runPrepare(const Common::String &dataDir, const Common::String &gameCopy, const Common::String &gameId) {
+	const int rc = runImport(dataDir, gameCopy, gameId);
+	if (rc != 0)
+		return rc;
+	// The remastered sounds (audio/remaster.h): cleaned once from the imported files.
+	const fs::path data = toPath(dataDir);
+	const std::string cache = (data / "cache" / "remaster-audio.bin").u8string();
+	// Rebuilt on every prepare (it takes under a second), so a different copy of the game is picked up.
+	progress(0.99, "Cleaning up the sounds");
+	RemasterStats st;
+	if (buildRemasterCache((data / "game").u8string(), cache, &st))
+		printf("Remastered %d sounds (%.1f minutes of audio) in %.1f s on %d threads\n", st.samples,
+		       st.frames / 11025.0 / 60.0, st.seconds, st.threads);
 	progress(1.0, "Done");
 	return 0;
 }
