@@ -6,7 +6,11 @@ they have shown so far.
 ## Tools
 
 - `--profile=FILE` writes one TSV line per presented frame: frame, game tick, live processes,
-  game-logic time (µs, the kernel's process ticks) and drawing time (µs, `paint()`). Frames
+  game-logic time (µs, the kernel's process ticks), drawing time (µs, `paint()`) and three parts
+  of it: `sort_us` (gathering the map's items and sorting them for drawing, `ItemSorter::AddItem`),
+  `sprites_us` (painting the sorted items) and `present_us` (handing the frame to the screen:
+  convert, upload, present; next to nothing in `--headless`). The rest of `paint_us` is gumps,
+  the HUD and clearing the screen. Frames
   whose logic takes over 4 ms get the three slowest process classes in the note column
   (`class:ms/runs`). A summary (averages, 99th percentile, worst frames) is printed on exit
   and written as the file's last line.
@@ -92,6 +96,20 @@ pixels, built once when the shape loads, and Paint copies only those runs.
 
 Ordinary frames gain too (the median is mostly normal map drawing). The 30 explosion
 screenshots and every test screenshot are byte-identical.
+
+### Where the drawing time goes
+
+The profile's drawing parts (#66), 400 barrels, game frames only (screenshot frames left out), cloud runner:
+
+| Frames (640x480) | paint | sort | sprites | present | rest (gumps, HUD) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 826 ordinary | 1.97 ms | 0.33 | 0.72 | 0.40 | 0.52 |
+| 263 during the explosions | 16.5 ms | 11.0 | 5.2 | 0.1 | 0.2 |
+
+At 1280x720 the split is the same (explosions: 14.2 ms, sort 8.1, sprites 5.7). Since the
+painting fix, sorting is two thirds of the drawing during explosions: every new item is tested
+against every item already in the list (`SortItem::overlap`, then `below`), which is quadratic
+in the ~800 sprites. That makes the sorter the next target.
 
 Next for explosions: the sorter's overlap tests (`ItemSorter::AddItem`, `SortItem::below`), the killProcesses walk, and check against the DOS original with dbxxtender whether the original spreads
 this work over several ticks. Falling floor panels and gravity are measured the same way.

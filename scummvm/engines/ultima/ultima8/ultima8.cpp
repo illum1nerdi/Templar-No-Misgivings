@@ -768,12 +768,18 @@ void Ultima8Engine::paint() {
 	}
 #endif
 
+#ifdef TEMPLAR
+	Templar::profileBegin(Templar::kProfilePresent);
+#endif
 	// End _painting
 	_screen->EndPainting();
 
 	Graphics::Screen *screen = getScreen();
 	if (screen)
 		screen->update();
+#ifdef TEMPLAR
+	Templar::profileEnd(Templar::kProfilePresent);
+#endif
 }
 
 Common::Error Ultima8Engine::changeVideoMode(int width, int height) {

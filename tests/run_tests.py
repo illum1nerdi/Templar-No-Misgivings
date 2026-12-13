@@ -148,6 +148,38 @@ def resolve_game(args, exe):
     return ["--game-dir", str(data / "game")]
 
 
+PROFILE_COLUMNS = ["frame", "tick", "processes", "logic_us", "paint_us", "sort_us",
+                   "sprites_us", "present_us", "note"]
+
+
+def check_profile(path):
+    """Check a --profile TSV: its columns, that the parts of drawing fit
+    inside paint(), and that the map was sorted and drawn at all."""
+    if not path.exists():
+        return "not written"
+    lines = path.read_text().splitlines()
+    if not lines or lines[0].split("\t") != PROFILE_COLUMNS:
+        return f"header is {lines[:1]}, want {PROFILE_COLUMNS}"
+    if not lines[-1].startswith("# Profile: "):
+        return "no summary line"
+    rows = [l.split("\t") for l in lines[1:-1]]
+    if not rows:
+        return "no frames"
+    drawn = 0
+    for row in rows:
+        if len(row) != len(PROFILE_COLUMNS):
+            return f"frame line has {len(row)} fields: {row}"
+        paint, sort, sprites, present = (float(v) for v in row[4:8])
+        # present runs inside paint(); the rounding of each column is 0.5 us.
+        if sort + sprites + present > paint + 2:
+            return f"frame {row[0]}: sort+sprites+present {sort + sprites + present:.0f} > paint {paint:.0f}"
+        if sort > 0 and sprites > 0:
+            drawn += 1
+    if drawn == 0:
+        return "no frame sorted and drew the map"
+    return None
+
+
 def run_script(exe, game_args, script, update, timeout):
     name = script.stem
     out = ROOT / "build" / "test-output" / name
@@ -155,6 +187,10 @@ def run_script(exe, game_args, script, update, timeout):
     out.mkdir(parents=True)
     extra = [a for line in script.read_text().splitlines() if line.startswith("#!")
              for a in shlex.split(line[2:])]
+    # "#! --profile" writes the frame profile into the output folder and
+    # checks its columns (times vary, so they're never hashed).
+    profile = out / "profile.tsv" if "--profile" in extra else None
+    extra = [f"--profile={profile}" if a == "--profile" else a for a in extra]
     with tempfile.TemporaryDirectory() as data:
         cmd = [str(exe), f"--data={data}", *game_args, "--headless", "--virtual-time",
                f"--play-input={script}", f"--screenshot-dir={out}", "--log-events", *extra]
@@ -167,6 +203,11 @@ def run_script(exe, game_args, script, update, timeout):
     if r.returncode != 0:
         print(f"FAIL {name}: exit code {r.returncode} (log in {out / 'log.txt'})")
         return False
+    if profile:
+        problem = check_profile(profile)
+        if problem:
+            print(f"FAIL {name}: profile: {problem} ({profile})")
+            return False
     if update:
         EXPECTED.mkdir(exist_ok=True)
         result = dict(shots)

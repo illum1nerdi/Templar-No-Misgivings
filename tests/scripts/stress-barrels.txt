@@ -1,6 +1,7 @@
 # Chained explosions (the small version of tests/stress/barrels.txt): a
 # 6 x 6 field of the game's explosive items next to the Silencer goes off
 # from one corner, and every item in the field blows up in turn.
+#! --profile
 f100   key press escape
 f200   key press escape
 f300   key press escape

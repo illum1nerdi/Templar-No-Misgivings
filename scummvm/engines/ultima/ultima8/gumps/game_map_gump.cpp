@@ -42,6 +42,7 @@
 #include "ultima/ultima8/gfx/texture.h"
 #include "game/templar-search.h"
 #include "game/smooth-camera.h"
+#include "game/frame-profile.h"
 #include "common/config-manager.h"
 #include "common/system.h"
 #endif
@@ -151,6 +152,9 @@ void GameMapGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled)
 	}
 
 	Common::Rect32 clipWindow = surf->getClippingRect();
+#ifdef TEMPLAR
+	Templar::profileBegin(Templar::kProfileSort);
+#endif
 	_displayList->BeginDisplayList(clipWindow, loc);
 
 	uint32 gametick = Kernel::get_instance()->getFrameNum();
@@ -221,7 +225,14 @@ void GameMapGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled)
 		_displayList->SetOutlineItem(outlined, Templar::searchOutlineColor(gametick), TEX32_PACK_RGBA(0, 0, 0, 160));
 	}
 #endif
+#ifdef TEMPLAR
+	Templar::profileEnd(Templar::kProfileSort);
+	Templar::profileBegin(Templar::kProfileSprites);
+#endif
 	_displayList->PaintDisplayList(surf, _highlightItems, _showFootpads, gridlines);
+#ifdef TEMPLAR
+	Templar::profileEnd(Templar::kProfileSprites);
+#endif
 }
 
 // Trace a click, and return ObjId
