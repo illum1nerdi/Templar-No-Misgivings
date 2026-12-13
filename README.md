@@ -135,6 +135,17 @@ exactly. Teleports and cuts to other cameras jump at once; earthquakes still sha
 300 ms in 20 ms steps (default 120, about how many ms behind him it runs); it takes effect at once,
 no restart. In `templar.ini` it is `camera_smoothing_ms`.
 
+## Autosaves
+
+The game saves by itself every 5 minutes of play and keeps the last three autosaves, apart from your
+own saves. Each new autosave goes to the top and pushes the others down; the oldest is dropped. They
+are listed first in **Load game** (Autosave 1 is the newest) and never shown in **Save game**, so
+they can't be overwritten by hand. Only play counts: time in menus, movies and pauses doesn't. A due
+autosave waits for a safe moment: not while he is falling or dead, during a cutscene, or in the five
+seconds after he is hit. On Android the game also autosaves when it goes to the background (after
+at least 30 seconds of play since the last one). **Autosave** in Options > Gameplay sets the interval
+(off, 5, 10, 15 or 30 minutes); in `templar.ini` it is `autosave_minutes` (0 = off).
+
 ## Searching
 
 With **Auto search target** on (Options > Gameplay, on by default), the game always marks the

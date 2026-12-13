@@ -58,7 +58,8 @@ public:
 	const char *getName() const override { return "ultima"; }
 	Common::Error createInstance(OSystem *syst, Engine **engine, const DetectedGame &gameDescriptor, const void *meDescriptor) override;
 	bool hasFeature(MetaEngineFeature f) const override;
-	int getMaximumSaveSlot() const override { return 99; }
+	// 1-99: the player's saves; 100-102: the rotating autosaves (src/game/autosave-logic.h).
+	int getMaximumSaveSlot() const override { return 102; }
 	SaveStateDescriptor querySaveMetaInfos(const char *target, int slot) const override;
 	Common::KeymapArray initKeymaps(const char *target) const override;
 };
