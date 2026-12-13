@@ -25,6 +25,7 @@
 #include "ui/templar-ui.h"
 #include "game/templar-stats.h"
 #include "game/templar-search.h"
+#include "game/autosave.h"
 #include "game/loadout.h"
 #include "ui/minimap-hud.h"
 #include "game/frame-profile.h"
@@ -708,6 +709,8 @@ Common::Error Ultima8Engine::runGame() {
 		}
 #ifdef TEMPLAR
 		Templar::profileEnd(Templar::kProfileLogic);
+		// Rotating autosaves every few minutes of play (src/game/autosave.h).
+		Templar::autosaveFrame();
 #endif
 
 		// get & handle all events in queue
@@ -1431,6 +1434,7 @@ void Ultima8Engine::resetEngine() {
 	Templar::statsReset();
 	Templar::lockerReset();
 	Templar::fogReset();
+	Templar::autosaveReset();
 #endif
 
 	// kill music

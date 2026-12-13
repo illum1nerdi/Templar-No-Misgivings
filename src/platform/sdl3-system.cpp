@@ -26,6 +26,7 @@
 #include "platform/bfi.h"
 #include "platform/touch-controls.h"
 #include "ui/templar-ui.h"
+#include "game/autosave.h"
 
 #include "audio/mixer_intern.h"
 #include "audio/templar-audio.h"
@@ -1142,6 +1143,12 @@ bool OSystem_SDL3::translateEvent(const SDL_Event &evIn, Common::Event &event) {
 	case SDL_EVENT_QUIT:
 		event.type = Common::EVENT_QUIT;
 		return true;
+
+	case SDL_EVENT_WILL_ENTER_BACKGROUND:
+		// Android may stop the app once it's in the background: keep the
+		// player's progress in the rotating autosaves (src/game/autosave.h).
+		autosaveOnBackground();
+		return false;
 
 	case SDL_EVENT_KEY_DOWN:
 		// Android's back button (and gesture) acts as Escape.
