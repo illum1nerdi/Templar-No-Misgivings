@@ -1245,6 +1245,15 @@ static Common::String audioQualityHelp() {
 	}
 }
 
+// Camera smoothing slider (src/game/smooth-camera.h): 0-300 ms in 20 ms steps.
+static const int kCameraSmoothingMax = 300;
+
+static Common::String cameraSmoothingLabel(int ms) {
+	if (ms <= 0)
+		return "LOCKED";
+	return Common::String::format("%d MS", ms);
+}
+
 class OptionsScreen : public MenuScreen {
 public:
 	enum {
@@ -1253,7 +1262,7 @@ public:
 		kMusic = 10, kSfx, kSpeech, kMute, kAudioQuality, kMusicStereo, kMusicReverb,
 		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40,
 		kMinimap = 50, kMinimapSize, kMinimapOpacity,
-		kPrompts = 25, kPadButtons, kRumble, kDpadMove, kTank, kKeyboardKeys = 60, kFullBattery = 70,
+		kPrompts = 25, kPadButtons, kRumble, kDpadMove, kTank, kKeyboardKeys = 60, kFullBattery = 70, kCameraSmoothing,
 		kInfo = 30
 	};
 
@@ -1346,6 +1355,15 @@ public:
 		case 2:
 			row(kCamera, Widget::kToggle, "CAMERA FOLLOWS SILENCER", "Keep the camera on the Silencer instead of snapping between areas.").value =
 				confBool("camera_on_player", true);
+			{
+				Widget &cs = row(kCameraSmoothing, Widget::kSlider, "CAMERA SMOOTHING",
+					"How softly the camera follows the Silencer. Higher scrolls more gently but trails further behind. LOCKED keeps it on him.");
+				cs.max = kCameraSmoothingMax; cs.step = 20;
+				cs.value = CLIP(ConfMan.hasKey("camera_smoothing_ms") ? ConfMan.getInt("camera_smoothing_ms") : 120, 0, kCameraSmoothingMax);
+				cs.detail = cameraSmoothingLabel(cs.value);
+				cs.widestDetail = Painter::textWidth(kFontItem, "LOCKED") > Painter::textWidth(kFontItem, "300 MS") ? "LOCKED" : "300 MS";
+				cs.enabled = confBool("camera_on_player", true);
+			}
 			row(kFullBattery, Widget::kToggle, "FULL BATTERY AT START",
 				"Start a new game with the battery full (2500). Off: the original's 2400.").value =
 				confBool("full_battery_start", true);
@@ -1557,7 +1575,17 @@ public:
 			break;
 		case kMusicStereo: ConfMan.setInt("music_stereo", w.value); Templar::reloadAudioSettings(); break;
 		case kMusicReverb: ConfMan.setBool("music_reverb", w.value != 0); Templar::reloadAudioSettings(); break;
-		case kCamera: ConfMan.setBool("camera_on_player", w.value != 0); engine->applyGameSettings(); break;
+		case kCamera:
+			ConfMan.setBool("camera_on_player", w.value != 0);
+			engine->applyGameSettings();
+			if (Widget *cs = findWidget(kCameraSmoothing))
+				cs->enabled = w.value != 0;
+			break;
+		case kCameraSmoothing:
+			// Read by the map every frame: takes effect at once.
+			ConfMan.setInt("camera_smoothing_ms", w.value);
+			w.detail = cameraSmoothingLabel(w.value);
+			break;
 		case kFrameLimit: ConfMan.setBool("frameLimit", w.value != 0); engine->applyGameSettings(); break;
 		case kDpadMove: ConfMan.setBool("pad_dpad_move", w.value != 0); break;
 		case kTank: ConfMan.setBool("pad_tank", w.value != 0); break;
