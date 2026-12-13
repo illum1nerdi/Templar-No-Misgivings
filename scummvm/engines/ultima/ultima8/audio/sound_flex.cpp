@@ -26,8 +26,39 @@
 #include "ultima/ultima8/audio/sonarc_audio_sample.h"
 #include "ultima/ultima8/audio/raw_audio_sample.h"
 
+#ifdef TEMPLAR
+#include "audio/decoders/raw.h"
+#include "audio/templar-audio.h"
+#endif
+
+
 namespace Ultima {
 namespace Ultima8 {
+
+#ifdef TEMPLAR
+// Templar: a cleaned 16-bit sample from the remaster cache (audio/remaster.h).
+class RemasteredAudioSample : public AudioSample {
+public:
+	RemasteredAudioSample(int16 *data, uint32 len, uint32 rate)
+		: AudioSample(nullptr, 0, 16, false, false), _data(data), _len(len) {
+		_sampleRate = rate;
+		_length = len;
+	}
+	~RemasteredAudioSample() override { delete[] _data; }
+	Audio::SeekableAudioStream *makeStream() const override {
+		Common::MemoryReadStream *stream = new Common::MemoryReadStream((const byte *)_data, _len * 2, DisposeAfterUse::NO);
+		byte flags = Audio::FLAG_16BITS;
+#ifndef SCUMM_BIG_ENDIAN
+		flags |= Audio::FLAG_LITTLE_ENDIAN;
+#endif
+		return Audio::makeRawStream(stream, getRate(), flags, DisposeAfterUse::YES);
+	}
+
+private:
+	int16 *_data;
+	uint32 _len;
+};
+#endif
 
 SoundFlex::SoundFlex(Common::SeekableReadStream *rs) : Archive(rs), _samples(nullptr) {
 	uint32 size = 0;
@@ -70,12 +101,44 @@ SoundFlex::SoundFlex(Common::SeekableReadStream *rs) : Archive(rs), _samples(nul
 SoundFlex::~SoundFlex() {
 	Archive::uncache();
 	delete [] _samples;
+#ifdef TEMPLAR
+	if (_remastered) {
+		for (uint32 i = 0; i < _count; i++)
+			delete _remastered[i];
+		delete [] _remastered;
+		delete [] _noRemaster;
+	}
+#endif
 }
 
 AudioSample *SoundFlex::getSample(uint32 index) {
 	if (index >= _count)
 		return nullptr;
 	cache(index);
+#ifdef TEMPLAR
+	if (Templar::remasteredActive() && _samples[index]) {
+		if (!_remastered) {
+			_remastered = new AudioSample *[_count]();
+			_noRemaster = new bool[_count]();
+		}
+		if (!_remastered[index] && !_noRemaster[index]) {
+			uint32 size = 0;
+			uint8 *buf = getRawObject(index, &size);
+			if (buf && size > 32 && strncmp(reinterpret_cast<const char *>(buf), "ASFX", 4) == 0) {
+				int16 *clean = new int16[size - 32];
+				if (Templar::remasteredSampleInto(reinterpret_cast<const int8 *>(buf + 32), size - 32, clean))
+					_remastered[index] = new RemasteredAudioSample(clean, size - 32, 11025);
+				else
+					delete[] clean;
+			}
+			if (!_remastered[index])
+				_noRemaster[index] = true;
+			delete [] buf;
+		}
+		if (_remastered[index])
+			return _remastered[index];
+	}
+#endif
 	return _samples[index];
 }
 

@@ -127,6 +127,11 @@ static const SettingKey kSettings[] = {
 	{ "sfx_volume", "sfx_volume", "int", "Sound effects volume, 0-256." },
 	{ "speech_volume", "speech_volume", "int", "Speech volume, 0-256." },
 	{ "mute", "mute", "bool", "Turn all sound off." },
+	{ "audio_quality", "audio_quality", "text", "original (the 8-bit samples played as the DOS game did), enhanced (high-quality 48 kHz\n"
+	                                             "# resampling and smoother music) or remastered (enhanced, plus samples cleaned of 8-bit hiss,\n"
+	                                             "# built once from your own game files and kept in cache/)." },
+	{ "music_stereo", "music_stereo", "int", "Spread the music's channels left and right, 0-100 (percent; 0 = the original, all in the middle)." },
+	{ "music_reverb", "music_reverb", "bool", "A small, quiet room reverb on the music." },
 	{ "search_auto_target", "search_auto_target", "bool", "Always mark the nearest item you can search or use. The search button steps through the rest in reach." },
 	{ "search_highlight", "search_highlight", "text", "How the search marks an item: triangles (the game's own marker) or outline (traced around the item)." },
 	{ "search_outline_color", "search_outline_color", "text", "Colour of the outline highlight: red (Crusader red), yellow, cyan, white, green or magenta." },

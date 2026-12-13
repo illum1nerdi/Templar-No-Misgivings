@@ -85,7 +85,7 @@ DiscImage *DiscImage::open(const std::filesystem::path &file, std::string &error
 	byte pvd[2048];
 	if (!d->readBlock(16, pvd) || pvd[0] != 1 || memcmp(pvd + 1, "CD001", 5) != 0) {
 		error = "This file is not a CD image Templar can read (no ISO 9660 file system). "
-		        "Choose GAME.GOG, an .iso, a .bin/.cue, or the GOG install folder.";
+		        "Choose the Steam or GOG install folder, GAME.GOG, GAME.BIN, an .iso or a .bin/.cue.";
 		delete d;
 		return nullptr;
 	}
