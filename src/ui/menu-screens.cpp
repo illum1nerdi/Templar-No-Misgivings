@@ -834,6 +834,8 @@ private:
 			return "-";
 		if (a == kPadJump)
 			return "JUMP, HOLD: CROUCH";
+		if (a == kPadUse)
+			return "USE, HOLD: HOLSTER";
 		return padActionLabel(a);
 	}
 
@@ -845,7 +847,17 @@ private:
 		switch (s) {
 		case kLStick:
 			name = "LEFT STICK";
-			action = dpadMoves ? "D-PAD JOBS" : "MOVE";
+			action = dpadMoves ? "D-PAD JOBS" : padTankMode() ? "MOVE (TANK)" : "MOVE";
+			return;
+		case kLT:
+			name = padInputName(spotInput(s));
+			action = actionText(spotInput(s));
+			if (padActionForInput(spotInput(s)) == kPadAim && !padTankMode())
+				action += " / TANK MOVE";
+			return;
+		case kA: case kB: case kX: case kY:
+			name = padInputName(spotInput(s));
+			action = actionText(spotInput(s));
 			return;
 		case kRStick:
 			name = "RIGHT STICK";
@@ -943,7 +955,7 @@ private:
 			// The D-pad's own line, under the drawing.
 			const Common::Point d(k((spotPos(kDLeft).x + spotPos(kDRight).x) / 2), k(spotPos(kDDown).y));
 			const int y = cy + k(76);
-			p.text(kFontLabel, padWalkMode() ? "MOVE (WALK MODE)" : "MOVE", cx - 60, y, kAlignRight);
+			p.text(kFontLabel, Common::String(padTankMode() ? "MOVE (TANK)" : "MOVE") + (padWalkMode() ? ", WALK MODE" : ""), cx - 60, y, kAlignRight);
 			p.text(kFontSmall, "D-PAD", cx - 60, y + 10, kAlignRight, kColWhite);
 			p.line(cx - 56, y + 9, cx + d.x, cy + d.y, edge);
 		}
@@ -1151,7 +1163,7 @@ public:
 		kMusic = 10, kSfx, kSpeech, kMute,
 		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40,
 		kMinimap = 50, kMinimapSize, kMinimapOpacity,
-		kPrompts = 25, kPadButtons, kRumble, kDpadMove, kKeyboardKeys = 60,
+		kPrompts = 25, kPadButtons, kRumble, kDpadMove, kTank, kKeyboardKeys = 60,
 		kInfo = 30
 	};
 
@@ -1283,6 +1295,9 @@ public:
 			Widget &kk = row(kKeyboardKeys, Widget::kButton, "KEYBOARD KEYS",
 				"See and change the in-game keys: fire, movement, rolls, items, the map and more.");
 			kk.detail = Common::String::format("FIRE %s", keyBindingName(0).c_str());
+			row(kTank, Widget::kToggle, "TANK MOVEMENT",
+				"Left and right on the stick turn the Silencer, forward walks the way he faces and back steps back, like the PC arrow keys. Holding Aim with the weapon holstered does this too.").value =
+				padTankMode();
 			// Button names as printed on the controller in use.
 			static const char *const kNames[3][5] = {
 				// south, east, west, shoulders, start
@@ -1294,7 +1309,6 @@ public:
 			const Common::String rows[][2] = {
 				{ "SELECT", Common::String::format("%s / ENTER", n[0]) },
 				{ "BACK", Common::String::format("%s / ESC", n[1]) },
-				{ "CHANGE PAGE", Common::String::format("%s / Q E", n[3]) },
 				{ "GAME MENU", Common::String::format("%s / ESC", padInputName(padBinding(kPadMenu)).c_str()) },
 			};
 			for (uint i = 0; i < ARRAYSIZE(rows); i++) {
@@ -1409,6 +1423,7 @@ public:
 		case kCamera: ConfMan.setBool("camera_on_player", w.value != 0); engine->applyGameSettings(); break;
 		case kFrameLimit: ConfMan.setBool("frameLimit", w.value != 0); engine->applyGameSettings(); break;
 		case kDpadMove: ConfMan.setBool("pad_dpad_move", w.value != 0); break;
+		case kTank: ConfMan.setBool("pad_tank", w.value != 0); break;
 		case kCheats: ConfMan.setBool("cheat", w.value != 0); engine->applyGameSettings(); break;
 		case kAutoSearch: ConfMan.setBool("search_auto_target", w.value != 0); engine->applyGameSettings(); break;
 		case kOutlineColor:

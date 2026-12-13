@@ -119,6 +119,13 @@ bool padHandleEvent(const Common::Event &ev, bool inGame);
  */
 bool padDpadMoves();
 
+/**
+ * "Tank movement" option: left and right on the moving stick turn the
+ * Silencer, forward walks (or runs) the way he faces and back steps back,
+ * like the PC arrow keys. Holding Aim with the weapon holstered does this too.
+ */
+bool padTankMode();
+
 /** Walk mode: the left stick always walks. Off: pushed most of the way, it runs. */
 bool padWalkMode();
 void padSetWalkMode(bool on);
@@ -135,6 +142,7 @@ struct PadIntent {
 	int32 aimAngle = 0;
 	bool aimHeld = false;   // the Aim action (left trigger) is held
 	bool fireHeld = false;  // the Fire action (right trigger) is held
+	double moveX = 0, moveY = 0; // the moving stick (or D-pad), -1..1, y down; 0 in the deadzone
 };
 
 /** True while the Silencer is under the player's control: a game is running and no menu or dialog is open. */

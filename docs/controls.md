@@ -11,8 +11,8 @@ Button names below are Xbox; the menus show the names of the controller you use.
 | Left stick | Walk the way it points; push it most of the way to run |
 | Right stick | Aim. Alone, the Silencer stands and turns to aim. With the left stick he keeps facing the aim and steps relative to it (advance, retreat, side step) |
 | RT (hold) | Fire. Walking and running stop while it is held, but either stick still turns him to aim |
-| LT (hold) | Aim mode: stand still and turn to aim with either stick |
-| A | Use the selected item |
+| LT (hold) | Aim mode: stand still and turn to aim with either stick. With the weapon holstered: tank movement while held |
+| A | Tap: use the selected item. Hold 1 s: draw / holster weapon |
 | Y | Tap: jump (a running leap while walking or running). Hold 1 s: crouch / stand up |
 | B | Roll: left or right when the left stick points that way of where he faces, back step when it points behind, forward dive otherwise |
 | X | (free) |
@@ -33,6 +33,8 @@ explodes near him (fading with distance, nothing past about two screens' width o
 strength, or turn it off, with **Options > Controls > Rumble** (`pad_rumble` in `templar.ini`,
 0-100). Checked by `tests/scripts/pad-rumble*.txt`.
 
+
+**Tank movement** (Options > Controls, off by default): left and right on the stick turn the Silencer, forward walks (or runs) the way he faces and back steps back, like the PC arrow keys. Holding LT with the weapon holstered gives tank movement for as long as it is held.
 
 **D-pad movement** (Options > Controls, off by default): the D-pad moves the Silencer in eight directions (running, or walking in walk mode), and the left stick takes over the D-pad's jobs: push it up for Use item, down for Medikit, left for Energy cube and right for Search. Left stick click still switches walk / run. By default the D-pad never moves the Silencer.
 

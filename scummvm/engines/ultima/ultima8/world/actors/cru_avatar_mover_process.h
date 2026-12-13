@@ -114,6 +114,8 @@ private:
 	/** Do a pending padJump() when he can. True when it took this tick. */
 	bool runPadJump();
 	uint32 _padJumpUntil = 0; // frame number; 0 = no jump pending
+	uint32 _padTankFlags = 0; // movement flags tank mode set for the controller
+	void setPadTankFlags(uint32 flags);
 #endif
 };
 
