@@ -33,6 +33,7 @@ that landed them.
 | Chained explosions: processes indexed by item, so usecode's "process exclude" check no longer walks every process; the 400-barrel stall drops from 354 ms to 76 ms with the same results | #41 |
 | Chained explosions: pid lookups from a table instead of a list walk; the stall is now 41 ms | #42 |
 | Explosion drawing: the item sorter's draw-order lists append directly instead of walking to the end; drawing ~800 overlapping sprites 43 → 17 ms per frame, identical pictures | #43 |
+| Sprite painting copies runs of opaque pixels (built when a shape loads) instead of testing each pixel: paint time ~20% lower in explosions, ~30% in ordinary frames, identical pictures | #54 |
 | State dumps for Phase 2: input script `state NAME` writes dbxxtender's `dbxx-state 1` format (tick, Silencer and awake NPCs); docs/state-dumps.md | #44 |
 | Release workflow: a tag v<version> builds, packs (RecompLauncher names) and publishes Windows, Linux and Android to GitHub Releases; pull requests that touch it do a dry run | #45 |
 | Linux AppImage in releases (AppRun, desktop file, project-drawn icon) | #47 |

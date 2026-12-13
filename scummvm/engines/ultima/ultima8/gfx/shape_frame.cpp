@@ -41,7 +41,34 @@ ShapeFrame::ShapeFrame(const RawShapeFrame *rawframe) :
 			_keycolor++;
 		}
 	}
+#ifdef TEMPLAR
+	buildSpans();
+#endif
 }
+
+#ifdef TEMPLAR
+void ShapeFrame::buildSpans() {
+	_rowStart.resize(_surface.h + 1);
+	const uint8 *pixels = reinterpret_cast<const uint8 *>(_surface.getPixels());
+	for (int y = 0; y < _surface.h; y++) {
+		_rowStart[y] = _spans.size();
+		const uint8 *row = pixels + y * _surface.pitch;
+		int x = 0;
+		while (x < _surface.w) {
+			while (x < _surface.w && row[x] == _keycolor)
+				x++;
+			const int start = x;
+			while (x < _surface.w && row[x] != _keycolor)
+				x++;
+			if (x > start) {
+				Span sp = { (uint16)start, (uint16)(x - start) };
+				_spans.push_back(sp);
+			}
+		}
+	}
+	_rowStart[_surface.h] = _spans.size();
+}
+#endif
 
 ShapeFrame::~ShapeFrame() {
 	_surface.free();

@@ -672,6 +672,38 @@ void inline paintLogic(uint8 *pixels, int32 pitch,
 	const int srcDelta = src.pitch - (w * srcStep);
 	const int dstDelta = pitch - (w * dstStep);
 
+#ifdef TEMPLAR
+	// Copy only the frame's runs of non-key pixels (ShapeFrame::rowSpans):
+	// the same pixels as the loop below, without a test per pixel.
+	if (w > 0 && h > 0) {
+		uint8 *dstRow = pixels + pitch * y;
+		for (int i = 0; i < h; i++, dstRow += pitch) {
+			const int sy = srcRect.top + i;
+			const uint8 *srcRow = reinterpret_cast<const uint8 *>(src.getBasePtr(0, sy));
+			int count;
+			const ShapeFrame::Span *sp = frame->rowSpans(sy, count);
+			for (int k = 0; k < count; k++) {
+				int a = MAX<int>(sp[k].x, srcRect.left);
+				int b = MIN<int>(sp[k].x + sp[k].len, srcRect.right);
+				if (a >= b)
+					continue;
+				const uint8 *sPix = srcRow + a;
+				const uint8 *sEnd = srcRow + b;
+				if (!mirrored) {
+					uintX *d = reinterpret_cast<uintX *>(dstRow) + x + (a - srcRect.left);
+					while (sPix < sEnd)
+						*d++ = static_cast<uintX>(map[*sPix++]);
+				} else {
+					uintX *d = reinterpret_cast<uintX *>(dstRow) + x - (a - srcRect.left);
+					while (sPix < sEnd)
+						*d-- = static_cast<uintX>(map[*sPix++]);
+				}
+			}
+		}
+	}
+	return;
+#endif
+
 		const uint8 keycolor = frame->_keycolor;
 	const uint8 *srcPixels = reinterpret_cast<const uint8 *>(src.getBasePtr(srcRect.left, srcRect.top));
 	uint8 *dstPixels = reinterpret_cast<uint8 *>(pixels + x * sizeof(uintX) + pitch * y);
