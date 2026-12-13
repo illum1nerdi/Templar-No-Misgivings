@@ -1,0 +1,46 @@
+# Performance: measuring the slowdowns
+
+Phase 3's "no engine slowdowns" starts with measurements. This page has the tools and what
+they have shown so far.
+
+## Tools
+
+- `--profile=FILE` writes one TSV line per presented frame: frame, game tick, live processes,
+  game-logic time (µs, the kernel's process ticks) and drawing time (µs, `paint()`). Frames
+  whose logic takes over 4 ms get the three slowest process classes in the note column
+  (`class:ms/runs`). A summary (averages, 99th percentile, worst frames) is printed on exit
+  and written as the file's last line.
+- Input script `do barrels <n> <dx> <dy>` builds an n x n field (64 units apart) of the game's
+  own explosive item (the first shape whose damage info explodes with damage when destroyed;
+  0x343 in No Remorse) at that offset from the Silencer, then blows up the corner one with
+  damage, so the rest go off as a chain. The chain itself counts as that frame's logic.
+- `tests/stress/barrels.txt`: 20 x 20 barrels at the start of mission 1, for profiling.
+  `tests/scripts/stress-barrels.txt` is a small 6 x 6 version in the normal test run.
+
+```
+templar --game-dir=... --headless --virtual-time --play-input=tests/stress/barrels.txt \
+        --profile=profile.tsv
+```
+
+Screenshot frames show 70 ms or more of drawing: that's the PNG being written, not the game.
+
+## Chained explosions (2026-12-13, cloud runner, Xeon 2.3 GHz, one core, 640x480)
+
+| Barrels | Chain (explode calls) | Next tick | Slowest in that tick | Peak processes |
+| ---: | ---: | ---: | --- | ---: |
+| 36 | 1.2 ms | 0.9 ms | | 320 |
+| 144 | | 17 ms | UCProcess 15.5 ms over 1434 runs | 1570 |
+| 400 | 20 ms | 294 ms | UCProcess 272 ms over 5155 runs, DestroyItemProcess 20 ms over 401 | 5042 |
+
+- The chain reaction itself is cheap: `Item::explode` with damage hits the neighbours straight
+  away, so the whole field goes off in one tick, and that costs 20 ms for 400 items.
+- The stall is the tick after: about 13 usecode processes per destroyed item, and each run gets
+  slower as the field gets bigger (11 µs each at 144 items, 53 µs at 400). That growth means
+  the usecode they run searches the area around it, which holds every other item of the
+  field and its debris, so the cost grows with the square of the number of items.
+- A normal level's few barrels at a time cost well under a millisecond, so on modern hardware
+  the stalls of the original don't come back in ordinary play. A big chain still stalls.
+
+Next: name the usecode functions behind those UCProcess runs (class and event), check
+against the DOS original with dbxxtender whether the original spreads this work over several
+ticks, then batch the area searches. Falling floor panels and gravity are measured the same way.

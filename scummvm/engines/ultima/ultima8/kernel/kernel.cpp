@@ -25,6 +25,9 @@
 #include "ultima/ultima8/misc/id_man.h"
 #include "ultima/ultima8/misc/set.h"
 #include "ultima/ultima8/ultima8.h"
+#ifdef TEMPLAR
+#include "game/frame-profile.h"
+#endif
 
 namespace Ultima {
 namespace Ultima8 {
@@ -163,6 +166,15 @@ void Kernel::runProcesses() {
 		        (!_paused || (p->_flags & Process::PROC_RUNPAUSED)) &&
 				(_paused || _tickNum % p->getTicksPerRun() == 0)) {
 			_runningProcess = p;
+#ifdef TEMPLAR
+			if (Templar::profileEnabled()) {
+				// Time per process class, for the profile's slow-frame notes.
+				const char *cls = p->GetClassType()._className;
+				Templar::profileProcessBegin();
+				p->run();
+				Templar::profileProcessEnd(cls);
+			} else
+#endif
 			p->run();
 			_runningProcess = nullptr;
 

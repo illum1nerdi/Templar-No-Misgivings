@@ -49,6 +49,7 @@ struct LaunchOptions {
 	Common::String zoom;         // --zoom: auto, 1, 1.5 ... 4 for this run
 	float displayScale = 0.0f;   // --display-scale: stand-in display scale for auto zoom (tests)
 	Common::String dumpGumpsDir; // --dump-gumps: write gump shapes and fonts as PNGs
+	Common::String profilePath;  // --profile: per-frame logic/draw times (game/frame-profile.h)
 	bool logEvents = false;      // --log-events: "Event:" lines on stdout for the replay tests
 	Common::Array<Common::String> setValues; // --set KEY=VALUE: settings for this run only
 
