@@ -20,6 +20,7 @@
  */
 
 #include "ultima/ultima8/gumps/cru_status_gump.h"
+#include "common/config-manager.h"
 #include "ultima/ultima8/gumps/cru_weapon_gump.h"
 #include "ultima/ultima8/gumps/cru_ammo_gump.h"
 #include "ultima/ultima8/gumps/cru_inventory_gump.h"
@@ -81,18 +82,22 @@ void CruStatusGump::createStatusItems() {
 	int h = frameShape->getFrame(0)->_height;
 
 	int xoff = 0;
+	const int extra = ConfMan.hasKey("templar_hud_wide") ? ConfMan.getInt("templar_hud_wide") : 0;
+	const int gap = extra ? (ConfMan.hasKey("templar_hud_gap") ? ConfMan.getInt("templar_hud_gap") : 10) : PX_GAP;
 	Gump *weaponGump = new CruWeaponGump(frameShape, xoff);
 	weaponGump->InitGump(this);
-	Gump *ammoGump = new CruAmmoGump(frameShape, xoff + w + PX_GAP);
+	Gump *ammoGump = new CruAmmoGump(frameShape, xoff + w + gap);
 	ammoGump->InitGump(this);
-	Gump *inventoryGump = new CruInventoryGump(frameShape, xoff + (w + PX_GAP) * 2);
+	Gump *inventoryGump = new CruInventoryGump(frameShape, xoff + (w + gap) * 2);
 	inventoryGump->InitGump(this);
-	Gump *health = new CruHealthGump(frameShape, xoff + (w + PX_GAP) * 3);
+	CruHealthGump *health = new CruHealthGump(frameShape, xoff + (w + gap) * 3);
 	health->InitGump(this);
-	Gump *energyGump = new CruEnergyGump(frameShape, xoff + (w + PX_GAP) * 4);
+	health->setExtraWidth(extra);
+	CruEnergyGump *energyGump = new CruEnergyGump(frameShape, xoff + (w + gap) * 4 + extra);
 	energyGump->InitGump(this);
+	energyGump->setExtraWidth(extra);
 
-	_dims.setWidth(w * 5 + PX_GAP * 4);
+	_dims.setWidth(w * 5 + gap * 4 + extra * 2);
 	_dims.setHeight(h);
 	setRelativePosition(BOTTOM_LEFT, PX_FROM_LEFT, -PX_FROM_BOTTOM);
 }

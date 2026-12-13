@@ -59,7 +59,7 @@ void CruHealthGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scale
 	int max_hp = a ? a->getMaxHP() : 1;
 	// max width = 67
 	if (ConfMan.hasKey("templar_mock_hp")) current_hp = ConfMan.getInt("templar_mock_hp");
-	int width = max_hp ? ((current_hp * 67) / max_hp) : 67;
+	int width = max_hp ? ((current_hp * (barRight() - 34)) / max_hp) : (barRight() - 34);
 
 	const Palette *gamepal = PaletteManager::get_instance()->getPalette(PaletteManager::Pal_Game);
 	if (!gamepal)

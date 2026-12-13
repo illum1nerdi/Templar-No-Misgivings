@@ -45,8 +45,14 @@ public:
 
 	bool loadData(Common::ReadStream *rs, uint32 version);
 	void saveData(Common::WriteStream *ws) override;
+	void PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled) override;
+	//! Templar: widen the box by repeating columns from inside the bar (1:1, never stretched)
+	void setExtraWidth(int extra);
+	int getExtraWidth() const { return _extraWidth; }
 protected:
 	void paintStatNumbers(RenderSurface *surf, int cur, int max);
+	int barRight() const { return 101 + _extraWidth; }
+	int _extraWidth = 0;
 };
 
 } // End of namespace Ultima8

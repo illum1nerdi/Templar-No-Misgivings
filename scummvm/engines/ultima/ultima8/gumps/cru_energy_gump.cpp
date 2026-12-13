@@ -68,7 +68,7 @@ void CruEnergyGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scale
 	CruStatGump::PaintThis(surf, lerp_factor, scaled);
 
 	if (ConfMan.hasKey("templar_mock_en")) energy = ConfMan.getInt("templar_mock_en");
-	int width = (energy * 67) / max_energy;
+	int width = (energy * (barRight() - 34)) / max_energy;
 	const Palette *gamepal = PaletteManager::get_instance()->getPalette(PaletteManager::Pal_Game);
 	if (!gamepal)
 		return;
@@ -78,6 +78,7 @@ void CruEnergyGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scale
 	{
 		const MainActor *ma = dynamic_cast<const MainActor *>(a);
 		int shownMax = ma ? const_cast<MainActor *>(ma)->getMaxEnergy() : max_energy;
+		if (ConfMan.hasKey("templar_mock_enmax")) shownMax = ConfMan.getInt("templar_mock_enmax");
 		paintStatNumbers(surf, energy, shownMax ? shownMax : max_energy);
 	}
 }
