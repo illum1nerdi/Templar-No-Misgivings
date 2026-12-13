@@ -755,7 +755,7 @@ public:
 		kMusic = 10, kSfx, kSpeech, kMute,
 		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40,
 		kMinimap = 50, kMinimapSize, kMinimapOpacity,
-		kPrompts = 25, kPadButtons, kRumble,
+		kPrompts = 25, kPadButtons, kRumble, kDpadMove,
 		kInfo = 30
 	};
 
@@ -881,6 +881,9 @@ public:
 				"How hard the controller shakes when you are hit or something explodes nearby. 0 turns it off.");
 			ru.max = 100; ru.step = 10;
 			ru.value = ConfMan.hasKey("pad_rumble") ? CLIP(ConfMan.getInt("pad_rumble"), 0, 100) : 100;
+			row(kDpadMove, Widget::kToggle, "D-PAD MOVEMENT",
+				"Move with the D-pad instead of the left stick. The left stick then does the D-pad's jobs: push it up, down, left or right. Its click still switches walk and run.").value =
+				padDpadMoves();
 			// Button names as printed on the controller in use.
 			static const char *const kNames[3][5] = {
 				// south, east, west, shoulders, start
@@ -894,7 +897,6 @@ public:
 				{ "SELECT", Common::String::format("%s / ENTER", n[0]) },
 				{ "BACK", Common::String::format("%s / ESC", n[1]) },
 				{ "CHANGE PAGE", Common::String::format("%s / Q E", n[3]) },
-				{ "DELETE SAVE", Common::String::format("%s / DEL", n[2]) },
 				{ "GAME MENU", Common::String::format("%s / ESC", padInputName(padBinding(kPadMenu)).c_str()) },
 			};
 			for (uint i = 0; i < ARRAYSIZE(rows); i++) {
@@ -1005,6 +1007,7 @@ public:
 		case kMute: ConfMan.setBool("mute", w.value != 0); g_engine->syncSoundSettings(); break;
 		case kCamera: ConfMan.setBool("camera_on_player", w.value != 0); engine->applyGameSettings(); break;
 		case kFrameLimit: ConfMan.setBool("frameLimit", w.value != 0); engine->applyGameSettings(); break;
+		case kDpadMove: ConfMan.setBool("pad_dpad_move", w.value != 0); break;
 		case kCheats: ConfMan.setBool("cheat", w.value != 0); engine->applyGameSettings(); break;
 		case kAutoSearch: ConfMan.setBool("search_auto_target", w.value != 0); engine->applyGameSettings(); break;
 		case kOutlineColor:

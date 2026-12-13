@@ -1,0 +1,16 @@
+# Y jumps: a standing jump, and a running leap while the left stick moves him.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   pad press y                  # standing jump
++20    screenshot 01-jump.png
++300   mark run
++5     pad axis ly 1.0
++120   pad press y                  # running leap
++20    screenshot 02-leap.png
++200   expect moved run
++1     pad axis ly 0
++5     quit

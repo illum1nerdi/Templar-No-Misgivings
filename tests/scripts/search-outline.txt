@@ -10,8 +10,8 @@ f1200  key press return              # Loose Cannon
 +600   key press escape              # skip the briefing
 +600   console MainActor::teleport 47708 30020 0
 +60    screenshot 01-outline-weapon.png
-+5     pad press y
++5     pad press right
 +30    screenshot 02-outline-ammo.png
-+5     pad press y
++5     pad press right
 +30    screenshot 03-outline-panel.png
 +1     quit

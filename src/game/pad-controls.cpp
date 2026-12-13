@@ -59,7 +59,7 @@ static const PadActionInfo kActions[kPadActionCount] = {
 	{ "fire", "FIRE", "Hold to shoot. The Silencer stops walking while he fires, but either stick still turns him to aim.", kPadInputRightTrigger },
 	{ "aim", "AIM", "Hold to stand still and turn to aim with either stick.", kPadInputLeftTrigger },
 	{ "use", "USE", "Use the selected item: doors, switches, terminals and pickups.", Common::JOYSTICK_BUTTON_A },
-	{ "search", "SEARCH", "Select the next item in reach.", Common::JOYSTICK_BUTTON_Y },
+	{ "search", "SEARCH", "Select the next item in reach.", Common::JOYSTICK_BUTTON_DPAD_RIGHT },
 	{ "roll", "ROLL", "Dive roll the way the left stick points (left or right of where he faces), or forward.", Common::JOYSTICK_BUTTON_B },
 	{ "crouch", "CROUCH", "Kneel, or stand up again.", Common::JOYSTICK_BUTTON_X },
 	{ "next_weapon", "NEXT WEAPON", "Switch to the next weapon you carry.", Common::JOYSTICK_BUTTON_RIGHT_SHOULDER },
@@ -67,7 +67,7 @@ static const PadActionInfo kActions[kPadActionCount] = {
 	{ "use_item", "USE ITEM", "Use the inventory item that is selected.", Common::JOYSTICK_BUTTON_DPAD_UP },
 	{ "medikit", "MEDIKIT", "Use a medikit.", Common::JOYSTICK_BUTTON_DPAD_DOWN },
 	{ "energy_cube", "ENERGY CUBE", "Use an energy cube.", Common::JOYSTICK_BUTTON_DPAD_LEFT },
-	{ "bomb", "DETONATE", "Set off a bomb you placed.", Common::JOYSTICK_BUTTON_DPAD_RIGHT },
+	{ "bomb", "DETONATE", "Set off a bomb you placed.", kPadInputNone },
 	{ "draw_weapon", "DRAW WEAPON", "Draw or holster your weapon.", kPadInputNone },
 	{ "camera", "CAMERA", "Center the screen on the Silencer.", kPadInputNone },
 	{ "highlight", "HIGHLIGHT", "Hold to highlight the items around you.", kPadInputNone },
@@ -78,6 +78,7 @@ static const PadActionInfo kActions[kPadActionCount] = {
 	{ "map", "MINIMAP", "Show or hide the helmet minimap in the corner of the screen.", kPadInputNone },
 	{ "walk_toggle", "WALK / RUN", "Switch between walk mode (the left stick always walks) and run mode (pushed most of the way, it runs).", Common::JOYSTICK_BUTTON_LEFT_STICK },
 	{ "full_map", "FULL MAP", "Open the full-size map of the mission.", Common::JOYSTICK_BUTTON_RIGHT_STICK },
+	{ "jump", "JUMP", "Jump. Walking or running, he leaps forward.", Common::JOYSTICK_BUTTON_Y },
 };
 
 static const struct { int input; const char *key; } kInputKeys[] = {
@@ -209,6 +210,19 @@ static const int kTriggerOn = Common::JOYAXIS_MAX / 2;
 static const int kTriggerOff = Common::JOYAXIS_MAX * 3 / 10;
 
 static bool g_walkMode = false;
+// With "D-pad movement" on, the left stick stands in for the D-pad's buttons:
+// pushed past halfway in one of the four directions, it presses that D-pad
+// input (and so its action). -1 when centred.
+static int g_stickDpad = -1;
+
+bool padDpadMoves() {
+	return ConfMan.hasKey("pad_dpad_move") && ConfMan.getBool("pad_dpad_move");
+}
+
+static bool isDpad(int input) {
+	return input == Common::JOYSTICK_BUTTON_DPAD_UP || input == Common::JOYSTICK_BUTTON_DPAD_DOWN ||
+	       input == Common::JOYSTICK_BUTTON_DPAD_LEFT || input == Common::JOYSTICK_BUTTON_DPAD_RIGHT;
+}
 
 bool padWalkMode() {
 	return g_walkMode;
@@ -223,6 +237,7 @@ void padReset() {
 	memset(g_buttons, 0, sizeof(g_buttons));
 	memset(g_triggers, 0, sizeof(g_triggers));
 	memset(g_pressedInGame, 0, sizeof(g_pressedInGame));
+	g_stickDpad = -1;
 }
 
 static bool inputHeld(int input) {
@@ -230,6 +245,8 @@ static bool inputHeld(int input) {
 		return g_triggers[0];
 	if (input == kPadInputRightTrigger)
 		return g_triggers[1];
+	if (isDpad(input) && padDpadMoves())
+		return g_stickDpad == input;
 	if (input >= 0 && input < (int)ARRAYSIZE(g_buttons))
 		return g_buttons[input];
 	return false;
@@ -281,8 +298,18 @@ bool padIntent(PadIntent &out) {
 	if (modalOpen())
 		return false;
 	double mag = 0;
-	out.move = stick(Common::JOYSTICK_AXIS_LEFT_STICK_X, Common::JOYSTICK_AXIS_LEFT_STICK_Y, out.moveAngle, mag);
-	out.run = out.move && !g_walkMode && mag >= kRunAt;
+	if (padDpadMoves()) {
+		// The D-pad walks or runs in 8 directions; run unless in walk mode.
+		const int sx = (g_buttons[Common::JOYSTICK_BUTTON_DPAD_RIGHT] ? 1 : 0) - (g_buttons[Common::JOYSTICK_BUTTON_DPAD_LEFT] ? 1 : 0);
+		const int sy = (g_buttons[Common::JOYSTICK_BUTTON_DPAD_DOWN] ? 1 : 0) - (g_buttons[Common::JOYSTICK_BUTTON_DPAD_UP] ? 1 : 0);
+		out.move = sx != 0 || sy != 0;
+		if (out.move)
+			out.moveAngle = padScreenToWorldAngle(sx, sy);
+		out.run = out.move && !g_walkMode;
+	} else {
+		out.move = stick(Common::JOYSTICK_AXIS_LEFT_STICK_X, Common::JOYSTICK_AXIS_LEFT_STICK_Y, out.moveAngle, mag);
+		out.run = out.move && !g_walkMode && mag >= kRunAt;
+	}
 	out.aim = stick(Common::JOYSTICK_AXIS_RIGHT_STICK_X, Common::JOYSTICK_AXIS_RIGHT_STICK_Y, out.aimAngle, mag);
 	out.aimHeld = actionHeld(kPadAim);
 	out.fireHeld = actionHeld(kPadFire);
@@ -339,6 +366,10 @@ static void actionDown(int action) {
 	case kPadMap: engineAction(ACTION_MINIMAP, true); break;
 	case kPadWalkToggle: padSetWalkMode(!padWalkMode()); break;
 	case kPadFullMap: engineAction(ACTION_MAP_SCREEN, true); break;
+	case kPadJump:
+		if (CruAvatarMoverProcess *m = cruMover())
+			m->padJump();
+		break;
 	case kPadDropWeapon: engineAction(ACTION_DROP_WEAPON, true); break;
 	case kPadGrab: engineAction(ACTION_GRAB_ITEMS, true); break;
 	case kPadLoadout: engineAction(ACTION_LOADOUT, true); break;
@@ -366,6 +397,37 @@ static void inputChanged(int input, bool down, bool inGame) {
 	}
 }
 
+// D-pad movement: the left stick as four D-pad buttons, with some hysteresis.
+static void stickAsDpad(bool inGame) {
+	const double x = g_axes[Common::JOYSTICK_AXIS_LEFT_STICK_X] / (double)Common::JOYAXIS_MAX;
+	const double y = g_axes[Common::JOYSTICK_AXIS_LEFT_STICK_Y] / (double)Common::JOYAXIS_MAX;
+	int now = g_stickDpad;
+	auto along = [&](int b) {
+		switch (b) {
+		case Common::JOYSTICK_BUTTON_DPAD_UP: return -y;
+		case Common::JOYSTICK_BUTTON_DPAD_DOWN: return y;
+		case Common::JOYSTICK_BUTTON_DPAD_LEFT: return -x;
+		default: return x;
+		}
+	};
+	if (now >= 0 && along(now) < 0.4)
+		now = -1;
+	if (now < 0 && MAX(fabs(x), fabs(y)) > 0.6) {
+		if (fabs(x) > fabs(y))
+			now = x > 0 ? Common::JOYSTICK_BUTTON_DPAD_RIGHT : Common::JOYSTICK_BUTTON_DPAD_LEFT;
+		else
+			now = y > 0 ? Common::JOYSTICK_BUTTON_DPAD_DOWN : Common::JOYSTICK_BUTTON_DPAD_UP;
+	}
+	if (now == g_stickDpad)
+		return;
+	const int old = g_stickDpad;
+	g_stickDpad = now;
+	if (old >= 0)
+		inputChanged(old, false, inGame);
+	if (now >= 0)
+		inputChanged(now, true, inGame);
+}
+
 bool padHandleEvent(const Common::Event &ev, bool inGame) {
 	switch (ev.type) {
 	case Common::EVENT_JOYAXIS_MOTION: {
@@ -381,6 +443,8 @@ bool padHandleEvent(const Common::Event &ev, bool inGame) {
 				g_triggers[t] = now;
 				inputChanged(t == 0 ? kPadInputLeftTrigger : kPadInputRightTrigger, now, inGame);
 			}
+		} else if (padDpadMoves() && (axis == Common::JOYSTICK_AXIS_LEFT_STICK_X || axis == Common::JOYSTICK_AXIS_LEFT_STICK_Y)) {
+			stickAsDpad(inGame);
 		} else if (inGame) {
 			// Moving a stick ends the "press a key" pauses too.
 			PadIntent pad;
@@ -398,6 +462,12 @@ bool padHandleEvent(const Common::Event &ev, bool inGame) {
 		if (g_buttons[b] == down)
 			return inGame;
 		g_buttons[b] = down;
+		if (isDpad(b) && padDpadMoves()) {
+			// The D-pad is moving the Silencer: its actions are on the left stick.
+			if (down && inGame && Ultima8Engine::get_instance())
+				Ultima8Engine::get_instance()->moveKeyEvent();
+			return inGame;
+		}
 		inputChanged(b, down, inGame);
 		return inGame;
 	}

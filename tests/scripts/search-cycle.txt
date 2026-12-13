@@ -11,13 +11,13 @@ f1200  key press return              # Loose Cannon
 +600   key press escape              # skip the briefing
 +600   console MainActor::teleport 47708 30020 0
 +60    screenshot 01-auto-weapon.png   # nearest first: weapon, ammo, wall panel
-+5     pad press y
++5     pad press right
 +30    screenshot 02-ammo.png
-+5     pad press y
++5     pad press right
 +30    screenshot 03-panel.png
-+5     pad press y
++5     pad press right
 +30    screenshot 04-weapon.png        # wrapped around
-+5     pad press y                   # the ammo again
++5     pad press right                   # the ammo again
 +10    console MainActor::teleport 47630 30020 0
 +60    screenshot 05-still-ammo.png  # the weapon is nearer, the pick stays
 +5     console MainActor::teleport 46900 30020 0

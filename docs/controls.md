@@ -13,7 +13,7 @@ Button names below are Xbox; the menus show the names of the controller you use.
 | RT (hold) | Fire. Walking and running stop while it is held, but either stick still turns him to aim |
 | LT (hold) | Aim mode: stand still and turn to aim with either stick |
 | A | Use the selected item |
-| Y | Search (select the next item in reach) |
+| Y | Jump (a running leap while walking or running) |
 | B | Roll: left or right when the left stick points that way of where he faces, back step when it points behind, forward dive otherwise |
 | X | Crouch / stand up |
 | RB | Next weapon |
@@ -21,17 +21,20 @@ Button names below are Xbox; the menus show the names of the controller you use.
 | D-pad up | Use the selected inventory item |
 | D-pad down | Medikit |
 | D-pad left | Energy cube |
-| D-pad right | Detonate bomb |
+| D-pad right | Search (select the next item in reach) |
 | Right stick click | Full-size map screen |
 | Left stick click | Switch walk / run mode (walk mode: the left stick always walks) |
 | Start | Loadout (weapons and items grid; the storage locker on the rebel base) |
 | Back | Game menu |
-| (unbound) | Corner minimap on/off (keyboard N), Draw / holster weapon (Fire and Aim draw it anyway), Center camera, Highlight items, Drop weapon, Grab |
+| (unbound) | Detonate bomb, Corner minimap on/off (keyboard N), Draw / holster weapon (Fire and Aim draw it anyway), Center camera, Highlight items, Drop weapon, Grab |
 
 The controller rumbles when the Silencer is hit (harder for bigger hits) and when something
 explodes near him (fading with distance, nothing past about two screens' width of map). Set the
 strength, or turn it off, with **Options > Controls > Rumble** (`pad_rumble` in `templar.ini`,
 0-100). Checked by `tests/scripts/pad-rumble*.txt`.
+
+
+**D-pad movement** (Options > Controls, off by default): the D-pad moves the Silencer in eight directions (running, or walking in walk mode), and the left stick takes over the D-pad's jobs: push it up for Use item, down for Medikit, left for Energy cube and right for Search. Left stick click still switches walk / run. By default the D-pad never moves the Silencer.
 
 Menus and dialogs use the D-pad or left stick, A to select and B or Back to go back. Start closes a menu and returns to the game. The pause menu also has INVENTORY and MAP.
 
