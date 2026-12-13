@@ -131,12 +131,15 @@ public:
 	/** A horizontal slider bar. */
 	void slider(const Common::Rect &r, int value, int min, int max, bool focused);
 
+	/** A filled disc with a 1px rim. */
+	void disc(int cx, int cy, int r, uint32 col, uint32 rim);
+	/** A 1px line (blended when col has alpha). */
+	void line(int x0, int y0, int x1, int y1, uint32 col);
+
 	/** Blend one pixel (rgba's alpha says how much). */
 	void blendPixel(int x, int y, uint32 rgba);
 
 private:
-	void disc(int cx, int cy, int r, uint32 col, uint32 rim);
-	void line(int x0, int y0, int x1, int y1, uint32 col);
 	void paintMaskedGlyph(const Ultima::Ultima8::ShapeFrame *f, int left, int top, int lineTop, int lineH, uint32 tint);
 
 	RenderSurface *_surf;

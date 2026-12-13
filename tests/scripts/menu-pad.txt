@@ -45,6 +45,7 @@ f1200  screenshot 01-difficulty.png
 +5     pad press a
 +65    pad press b                  # load list (shows the date: no screenshot)
 +10    pad press down
++10    pad press down
 +5     pad press down
 +5     pad press down
 +5     pad press down
