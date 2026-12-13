@@ -12,6 +12,7 @@
    recomplauncher.json at the top, and refuses builds that would install badly.
 """
 
+import os
 import argparse
 import json
 import re
@@ -140,7 +141,7 @@ def test_packaging():
         z = out / f"{NAME}-v1.2.0-macos-universal.zip"
         check(r.returncode == 0 and z.is_file() and "recomplauncher.json" in zipfile.ZipFile(z).namelist(),
               "Mac build packs to " + z.name + " with recomplauncher.json beside the .app (signed bundle)")
-        if z.is_file():
+        if z.is_file() and os.name != "nt":  # Windows files have no executable bit to keep
             mode = zipfile.ZipFile(z).getinfo("Templar.app/Contents/MacOS/templar").external_attr >> 16
             check(mode & 0o111, "the Mac program stays executable in the zip")
 
