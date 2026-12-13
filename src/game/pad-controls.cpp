@@ -213,12 +213,12 @@ static const int kTriggerOff = Common::JOYAXIS_MAX * 3 / 10;
 static bool g_walkMode = false;
 // Buttons that do one thing on a tap (on release) and another when held
 // for a second: Jump (hold: crouch) and Use (hold: draw / holster).
-// Use item (hold: the item wheel) is quicker to come up than the others.
+// The wheels (Use item, Roll) come up after half a second, the others after one.
 static const int kHoldWheel = -2, kHoldWeaponWheel = -3;
 struct HoldAction { int action, holdAction; uint32 frames; };
 static const HoldAction kHoldActions[] = {
-	{ kPadJump, kPadCrouch, 60 }, { kPadUse, kPadDrawWeapon, 60 }, { kPadUseItem, kHoldWheel, 15 },
-	{ kPadRoll, kHoldWeaponWheel, 15 }
+	{ kPadJump, kPadCrouch, 60 }, { kPadUse, kPadDrawWeapon, 60 }, { kPadUseItem, kHoldWheel, 30 },
+	{ kPadRoll, kHoldWeaponWheel, 30 }
 };
 // For each: the kernel frame it went down (0 = not held), and whether it
 // has been held long enough for the hold action.
