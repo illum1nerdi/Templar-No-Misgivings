@@ -30,6 +30,10 @@
 #include "ultima/ultima8/world/world.h"
 #include "ultima/ultima8/world/current_map.h"
 
+#ifdef TEMPLAR
+#include "audio/templar-audio.h"
+#endif
+
 namespace Ultima {
 namespace Ultima8 {
 
@@ -192,7 +196,12 @@ void CruMusicProcess::playMusic_internal(int track) {
 			return;
 		}
 
+#ifdef TEMPLAR
+		// Templar: the stereo spread and room reverb stage (follows the settings live).
+		Audio::AudioStream *stream = Templar::wrapMusicStream(Audio::makeModXmS3mStream(rs, DisposeAfterUse::YES));
+#else
 		Audio::AudioStream *stream = Audio::makeModXmS3mStream(rs, DisposeAfterUse::YES);
+#endif
 		if (!stream) {
 			error("Couldn't create stream from AMF file: %s", fname.c_str());
 			return;

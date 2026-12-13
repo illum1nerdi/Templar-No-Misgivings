@@ -1,6 +1,6 @@
 name: Release
 
-# A tag v<version> (the version in CMakeLists.txt's project()) builds Windows, Linux and
+# A tag v<version> (the version in CMakeLists.txt's project()) builds Windows, Linux, macOS and
 # Android, packs them with scripts/package_release.py and publishes a GitHub release with
 # generated notes. Run by hand, or on a pull request that changes this workflow or the
 # packaging script, it does the same up to the packages (uploaded as an artifact) and
@@ -107,6 +107,28 @@ jobs:
           name: release-linux-x64
           path: dist/*
 
+  macos:
+    needs: version
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install ninja
+      # One program for Apple silicon and Intel Macs. libpng and FreeType stay out: Homebrew's
+      # are one architecture only, and the game needs neither (screenshots fall back to BMP).
+      - run: >-
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DTEMPLAR_BUNDLED_SDL3=ON
+          "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+          -DCMAKE_DISABLE_FIND_PACKAGE_PNG=ON -DCMAKE_DISABLE_FIND_PACKAGE_Freetype=ON
+      - run: cmake --build build
+      - run: python3 scripts/stage_release.py --system macos-universal --build build --out stage
+      - name: The bundled program starts
+        run: stage/Templar.app/Contents/MacOS/templar --version | grep "^templar "
+      - run: python3 scripts/package_release.py --version ${{ needs.version.outputs.version }} --system macos-universal --build stage --out dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-macos-universal
+          path: dist/*
+
   android:
     needs: version
     runs-on: ubuntu-24.04
@@ -144,7 +166,7 @@ jobs:
           path: dist/*
 
   publish:
-    needs: [version, windows, linux, android]
+    needs: [version, windows, linux, macos, android]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -159,7 +181,7 @@ jobs:
         run: |
           ls -l dist
           v=${{ needs.version.outputs.version }}
-          for f in windows-x64.zip linux-x64.tar.xz linux-x86_64.AppImage android-arm64.apk; do
+          for f in windows-x64.zip linux-x64.tar.xz linux-x86_64.AppImage macos-universal.zip android-arm64.apk; do
             test -f "dist/Templar-No-Misgivings-v$v-$f" || { echo "::error::missing $f"; exit 1; }
           done
       - name: Publish the release (tags only)

@@ -20,6 +20,7 @@ The files are named the way RecompLauncher looks for them (see `docs/RECOMPLAUNC
 | `Templar-No-Misgivings-v<version>-windows-x64.zip` | `templar.exe`, `ultima8.dat`, every MinGW DLL it needs, directly or through another DLL (SDL3, libpng, FreeType, zlib, GCC runtime...), `recomplauncher.json` |
 | `Templar-No-Misgivings-v<version>-linux-x64.tar.xz` | `templar`, `ultima8.dat`, `lib/` (libpng, FreeType), `recomplauncher.json`; SDL3 is built in |
 | `Templar-No-Misgivings-v<version>-linux-x86_64.AppImage` | the same folder as one runnable file (AppRun, `templar.desktop` and the icon from `packaging/linux/`) |
+| `Templar-No-Misgivings-v<version>-macos-universal.zip` | `Templar.app` (arm64 and x86_64 in one program, `ultima8.dat` in `Contents/Resources`, ad-hoc signed, macOS 11 or later), `recomplauncher.json`; SDL3 is built in |
 | `Templar-No-Misgivings-v<version>-android-arm64.apk` | the signed APK |
 
 ## Dry runs
@@ -31,7 +32,13 @@ libraries, and uploads the files as the `release-dry-run` artifact. Nothing is p
 
 `scripts/stage_release.py` gathers a build into the folder that gets packed (program, data file
 and the shared libraries a player's PC may lack; on Linux also the AppImage's AppRun, desktop
-file and icon). The icon is drawn for this project, the same shapes as the Android one.
+file and icon; on macOS the `Templar.app` bundle with `packaging/macos/Info.plist`). The icon is
+drawn for this project, the same shapes as the Android one.
+
+The Mac build leaves out libpng and FreeType (Homebrew's are one architecture only); the game uses
+neither, and screenshots it takes are BMP files there. The app is signed ad hoc, not notarized: the
+first start needs right-click > Open (or `xattr -dr com.apple.quarantine Templar.app`).
+
 On Windows it follows the PE import tables of templar.exe and of each DLL it picks up, and
 `scripts/windows_dlls.py check <folder>` fails on any DLL that is imported but neither shipped nor
 part of Windows (`tests/packaging/test_windows_dlls.py` checks both offline).
@@ -45,4 +52,4 @@ it whole: templar.exe needs the DLLs beside it.
 
 ## Not yet
 
-macOS (no macOS build in CI yet).
+A Mac app icon, and notarizing the Mac app (needs an Apple Developer account).

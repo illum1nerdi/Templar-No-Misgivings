@@ -112,8 +112,13 @@ include(cmake/Sources.cmake)
 
 # ScummVM framework (common/, graphics/, audio/, ...) as a static library, so
 # the linker only pulls in the objects the engine actually uses.
-add_library(scummvm_framework STATIC ${SCUMMVM_FRAMEWORK_SOURCES})
+# Templar's audio stages (src/audio/) live here too: ScummVM's mixer calls them.
+file(GLOB TEMPLAR_AUDIO_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/audio/*.cpp)
+add_library(scummvm_framework STATIC ${SCUMMVM_FRAMEWORK_SOURCES} ${TEMPLAR_AUDIO_SOURCES})
 target_link_libraries(scummvm_framework PUBLIC templar_options)
+target_include_directories(scummvm_framework PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+find_package(Threads REQUIRED)
+target_link_libraries(scummvm_framework PUBLIC Threads::Threads)
 
 # The Crusader / Ultima 8 engine.
 file(GLOB_RECURSE ULTIMA8_SOURCES CONFIGURE_DEPENDS ${SVM}/engines/ultima/ultima8/*.cpp)
@@ -169,6 +174,10 @@ endif()
 
 # Touch controls check (tests/touch), run by tests/run_tests.py --smoke-only.
 if(NOT ANDROID)
+	# Audio stages check (tests/audio): resamplers, limiter, music room, remaster.
+	add_executable(templar-audio-test tests/audio/audio-test.cpp)
+	set_target_properties(templar-audio-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
+	target_link_libraries(templar-audio-test PRIVATE scummvm_framework templar_options)
 	add_executable(templar-touch-test tests/touch/touch-test.cpp src/platform/touch-controls.cpp)
 	set_target_properties(templar-touch-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 	target_include_directories(templar-touch-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)

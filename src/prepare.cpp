@@ -21,7 +21,9 @@
 #define FORBIDDEN_SYMBOL_ALLOW_ALL
 
 #include "prepare.h"
+#include "audio/remaster.h"
 #include "disc-image.h"
+#include "installs.h"
 #include "settings.h"
 #include "templar-metaengine.h"
 
@@ -94,7 +96,7 @@ public:
 
 	bool list(std::vector<std::pair<std::string, uint64>> &out) override {
 		std::error_code ec;
-		for (auto it = fs::recursive_directory_iterator(_root, ec); !ec && it != fs::recursive_directory_iterator(); it.increment(ec)) {
+		for (auto it = fs::recursive_directory_iterator(_root, fs::directory_options::follow_directory_symlink, ec); !ec && it != fs::recursive_directory_iterator(); it.increment(ec)) {
 			if (it.depth() > 4) {
 				it.disable_recursion_pending();
 				continue;
@@ -129,6 +131,12 @@ public:
 		std::error_code ec;
 		fs::copy_file(it->second, dst, fs::copy_options::overwrite_existing, ec);
 		return !ec;
+	}
+
+	/** The file's path on disk (the listing's names are lowercase). */
+	fs::path realPath(const std::string &rel) const {
+		auto it = _real.find(rel);
+		return it == _real.end() ? _root / fs::u8path(rel) : it->second;
 	}
 
 private:
@@ -203,7 +211,7 @@ static std::string readMarker(const fs::path &gameDir) {
 	return line;
 }
 
-int runPrepare(const Common::String &dataDir, const Common::String &gameCopy, const Common::String &gameId) {
+static int runImport(const Common::String &dataDir, const Common::String &gameCopy, const Common::String &gameId) {
 	const fs::path data = toPath(dataDir);
 	const fs::path gameDir = data / "game";
 	const fs::path tmpDir = data / "game.importing";
@@ -223,6 +231,17 @@ int runPrepare(const Common::String &dataDir, const Common::String &gameCopy, co
 
 	std::unique_ptr<GameSource> source;
 	fs::path copyPath = reimportOwnCopy ? gameDir : toPath(gameCopy);
+	// "auto": the first store install found on this computer (Steam, then GOG).
+	if (!reimportOwnCopy && gameCopy.equalsIgnoreCase("auto")) {
+		std::vector<InstalledCopy> found = findInstalledCopies(gameId.c_str());
+		if (found.empty()) {
+			failure("No Steam or GOG install of the game was found on this computer. "
+			        "Name your copy with --game=<folder or CD image>.");
+			return 4;
+		}
+		copyPath = found[0].path;
+		printf("found %s %s\n", found[0].store.c_str(), copyPath.u8string().c_str());
+	}
 	// "fd:N": an open file handed over by the system (Android's file picker).
 	const bool fromHandle = gameCopy.hasPrefix("fd:");
 	if (fromHandle) {
@@ -258,6 +277,7 @@ int runPrepare(const Common::String &dataDir, const Common::String &gameCopy, co
 	std::string root;
 	std::string usecodeRel;
 	Common::Array<Common::String> candidates = detectionFiles(gameId);
+	auto findRoot = [&]() {
 	for (const auto &f : files) {
 		for (const auto &c : candidates) {
 			std::string want = lower(c.c_str());
@@ -269,6 +289,32 @@ int runPrepare(const Common::String &dataDir, const Common::String &gameCopy, co
 					root = r;
 					usecodeRel = f.first;
 				}
+			}
+		}
+	}
+	};
+	findRoot();
+	// A store folder that holds only the CD image (GOG's GAME.GOG, the Steam
+	// release's GAME.BIN, or an .iso/.cue): read the game from the image.
+	if (usecodeRel.empty() && dynamic_cast<FolderSource *>(source.get())) {
+		std::string best;
+		for (const auto &f : files) {
+			std::string name = f.first.substr(f.first.rfind('/') + 1);
+			std::string ext = name.size() > 4 ? name.substr(name.size() - 4) : std::string();
+			bool image = name == "game.gog" || name == "game.bin" || ext == ".iso" || ext == ".cue";
+			if (image && (best.empty() || f.first.size() < best.size()))
+				best = f.first;
+		}
+		if (!best.empty()) {
+			fs::path imagePath = static_cast<FolderSource *>(source.get())->realPath(best);
+			std::string err;
+			DiscImage *disc = DiscImage::open(resolveCueSheet(imagePath), err);
+			if (disc) {
+				printf("reading the CD image %s\n", imagePath.u8string().c_str());
+				source.reset(new DiscSource(disc));
+				files.clear();
+				source->list(files);
+				findRoot();
 			}
 		}
 	}
@@ -366,6 +412,23 @@ int runPrepare(const Common::String &dataDir, const Common::String &gameCopy, co
 		std::ofstream out(gameDir / kDoneMarker);
 		out << markerWanted << "\n";
 	}
+	progress(1.0, "Done");
+	return 0;
+}
+
+int runPrepare(const Common::String &dataDir, const Common::String &gameCopy, const Common::String &gameId) {
+	const int rc = runImport(dataDir, gameCopy, gameId);
+	if (rc != 0)
+		return rc;
+	// The remastered sounds (audio/remaster.h): cleaned once from the imported files.
+	const fs::path data = toPath(dataDir);
+	const std::string cache = (data / "cache" / "remaster-audio.bin").u8string();
+	// Rebuilt on every prepare (it takes under a second), so a different copy of the game is picked up.
+	progress(0.99, "Cleaning up the sounds");
+	RemasterStats st;
+	if (buildRemasterCache((data / "game").u8string(), cache, &st))
+		printf("Remastered %d sounds (%.1f minutes of audio) in %.1f s on %d threads\n", st.samples,
+		       st.frames / 11025.0 / 60.0, st.seconds, st.threads);
 	progress(1.0, "Done");
 	return 0;
 }

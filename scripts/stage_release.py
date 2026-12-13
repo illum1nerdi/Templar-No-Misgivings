@@ -3,6 +3,7 @@
 
     python3 scripts/stage_release.py --system linux-x64 --build build --out stage
     python  scripts/stage_release.py --system windows-x64 --build build --out stage   (MSYS2 MINGW64 shell)
+    python3 scripts/stage_release.py --system macos-universal --build build --out stage
 
 The folder gets the program and ultima8.dat, plus the shared libraries the program needs that a
 player's PC may not have:
@@ -16,12 +17,17 @@ player's PC may not have:
   templar.exe. They are read from the PE import tables (scripts/windows_dlls.py) and taken from the
   MinGW bin folder (--dll-dir, default: where gcc is). A DLL found nowhere is an error. Then
   `windows_dlls.py check` confirms the folder is complete.
+- macOS: the folder holds Templar.app (Contents/MacOS/templar, Contents/Resources/ultima8.dat, where
+  SDL_GetBasePath points inside a bundle, and Info.plist from packaging/macos/). The program must
+  hold both arm64 and x86_64 code and link only macOS's own libraries (the CI build leaves libpng
+  and FreeType out); the bundle gets an ad-hoc signature, which Apple silicon requires.
 
 Standard library only.
 """
 
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -88,9 +94,40 @@ def default_dll_dir() -> Path:
     return Path(sys.executable).resolve().parent
 
 
+# Where macOS's own libraries live: anything else would be missing on a player's Mac.
+MAC_SYSTEM = ("/usr/lib/", "/System/Library/")
+
+
+def stage_mac(program: Path, data: Path, out: Path):
+    archs = subprocess.run(["lipo", "-archs", str(program)], capture_output=True, text=True,
+                           check=True).stdout.split()
+    if not {"arm64", "x86_64"} <= set(archs):
+        die(f"{program.name} holds {' '.join(archs)}: a universal build needs arm64 and x86_64 "
+            "(CMAKE_OSX_ARCHITECTURES)")
+    libs = subprocess.run(["otool", "-L", str(program)], capture_output=True, text=True,
+                          check=True).stdout.splitlines()
+    for line in libs:
+        # A universal program prints a "<path> (architecture ...):" header per architecture.
+        if line.rstrip().endswith(":"):
+            continue
+        lib = line.strip().split(" (")[0]
+        if lib and not lib.startswith(MAC_SYSTEM):
+            die(f"{program.name} links {lib}, which a player's Mac doesn't have")
+    app = out / "Templar.app" / "Contents"
+    (app / "MacOS").mkdir(parents=True)
+    (app / "Resources").mkdir()
+    shutil.copy2(program, app / "MacOS" / "templar")
+    shutil.copy2(data, app / "Resources" / data.name)
+    version = re.search(r"project\(\w+ VERSION ([0-9.]+)", (ROOT / "CMakeLists.txt").read_text()).group(1)
+    plist = (ROOT / "packaging" / "macos" / "Info.plist").read_text().replace("@VERSION@", version)
+    (app / "Info.plist").write_text(plist)
+    subprocess.run(["codesign", "--force", "--deep", "--sign", "-", str(out / "Templar.app")], check=True)
+    print(f"staged {out}: Templar.app ({' '.join(archs)}, version {version})")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--system", required=True, choices=("linux-x64", "windows-x64"))
+    ap.add_argument("--system", required=True, choices=("linux-x64", "windows-x64", "macos-universal"))
     ap.add_argument("--build", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--dll-dir", type=Path, help="Windows: where the MinGW DLLs are (default: gcc's folder)")
@@ -105,6 +142,9 @@ def main():
     if a.out.exists():
         shutil.rmtree(a.out)
     a.out.mkdir(parents=True)
+    if a.system.startswith("macos"):
+        stage_mac(program, data, a.out)
+        return
     shutil.copy2(program, a.out / program.name)
     shutil.copy2(data, a.out / data.name)
 

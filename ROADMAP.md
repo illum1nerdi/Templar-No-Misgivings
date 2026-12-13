@@ -36,6 +36,9 @@ that landed them.
 | State dumps for Phase 2: input script `state NAME` writes dbxxtender's `dbxx-state 1` format (tick, Silencer and awake NPCs); docs/state-dumps.md | #44 |
 | Release workflow: a tag v<version> builds, packs (RecompLauncher names) and publishes Windows, Linux and Android to GitHub Releases; pull requests that touch it do a dry run | #45 |
 | Linux AppImage in releases (AppRun, desktop file, project-drawn icon) | #47 |
+| macOS: universal build (arm64 + x86_64) in CI, Templar.app in releases | #48 |
+| Audio quality: 48 kHz float output, sinc resampling instead of the sample-repeating staircase, cubic music interpolation, music stereo spread and room options, Remastered samples (8-bit hiss removed, built in half a second from the player's files); Original choice kept. docs/audio.md | #50 |
+| Steam release (2026, app 3066890): Steam and GOG installs found on their own (`--find-game`, `--prepare --game=auto`, first start), folders holding only a CD image (Steam's `GAME.BIN`) read through it | #52 |
 
 ## Phase 1: standalone port, parity with ScummVM
 
@@ -217,8 +220,9 @@ and with all of them off the game behaves as in Phase 2.
    `scripts/package_release.py`, and submitting the repo on recomplauncher.com (a form, not a
    pull request to their repo).
 3. **Releases**: tagged builds for Windows, Linux (AppImage), macOS (universal) and Android on
-   GitHub Releases, made by CI, with release notes. (Done for Windows, Linux .tar.xz and AppImage, and
-   Android: a tag `v<version>` publishes them, see `docs/RELEASES.md`, #45, #47. Left: macOS.)
+   GitHub Releases, made by CI, with release notes. (Done: Windows, Linux .tar.xz and AppImage, macOS
+   universal and Android; a tag `v<version>` publishes them, see `docs/RELEASES.md`, #45, #47, #48.
+   Left: a Mac icon and notarizing.)
 
 ## Phase 5: further enhancements
 

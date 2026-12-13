@@ -28,8 +28,11 @@
 #include "game/pad-controls.h"
 #include "game/pad-rumble.h"
 #include "settings.h"
+#include "audio/remaster.h"
+#include "audio/templar-audio.h"
 #include "templar-metaengine.h"
 #include "prepare.h"
+#include "installs.h"
 #include "ui/templar-ui.h"
 #include "game/templar-search.h"
 
@@ -83,8 +86,10 @@ static void printUsage() {
 	"  --data=DIR             Settings, saves, logs and the imported game live here\n"
 	"  --game-dir=DIR         Play straight from a folder of game files (e.g. the GOG install)\n"
 	"  --game-id=ID           remorse (default) or regret\n"
-	"  --prepare --game=COPY  Import the game from COPY (GOG folder, CD folder, GAME.GOG,\n"
-	"                         .iso or .bin) into DIR/game, without a window\n"
+	"  --prepare --game=COPY  Import the game from COPY (Steam or GOG folder, CD folder,\n"
+	"                         GAME.GOG, GAME.BIN, .iso or .bin/.cue) into DIR/game,\n"
+	"                         without a window. --game=auto: the Steam or GOG install\n"
+	"  --find-game            List Steam and GOG installs of the game on this computer\n"
 	"  --load-slot=N          Load save slot N at start\n\n"
 	"Display and sound:\n"
 	"  --fullscreen / --windowed\n"
@@ -134,6 +139,7 @@ static bool takeValue(int &i, int argc, char **argv, const char *name, Common::S
 struct CommandLine {
 	LaunchOptions opts;
 	bool prepare = false;
+	bool findGame = false;
 	bool haveGameCopy = false;
 	Common::String gameCopy;
 	bool help = false;
@@ -148,6 +154,7 @@ static bool parseCommandLine(int argc, char **argv, CommandLine &cl) {
 		if (!strcmp(a, "--help") || !strcmp(a, "-h") || !strcmp(a, "/?")) cl.help = true;
 		else if (!strcmp(a, "--version")) cl.version = true;
 		else if (!strcmp(a, "--prepare")) cl.prepare = true;
+		else if (!strcmp(a, "--find-game")) cl.findGame = true;
 		else if (!strcmp(a, "--mute")) o.mute = true;
 		else if (!strcmp(a, "--headless")) { o.headless = true; o.mute = true; }
 		else if (!strcmp(a, "--windowed")) o.windowed = true;
@@ -230,6 +237,9 @@ static void registerBaseDefaults() {
 	ConfMan.registerDefault("sfx_mute", false);
 	ConfMan.registerDefault("speech_mute", false);
 	ConfMan.registerDefault("mute", false);
+	ConfMan.registerDefault("audio_quality", "remastered");
+	ConfMan.registerDefault("music_stereo", 0);
+	ConfMan.registerDefault("music_reverb", false);
 	ConfMan.registerDefault("multi_midi", false);
 	ConfMan.registerDefault("native_mt32", false);
 	ConfMan.registerDefault("enable_gs", false);
@@ -338,11 +348,33 @@ static int runGame(CommandLine &cl) {
 		gameDir = Common::FSNode(Common::Path(gameDirStr, Common::Path::kNativeSeparator));
 		desc = detectGame(gameDir, o.gameId, &file, &md5);
 	}
+	// Nothing imported yet: set up from a Steam or GOG install on this computer.
+	// Not under RecompLauncher (it runs --prepare itself) or in headless test runs.
+	std::vector<InstalledCopy> storeCopies;
+	if (!desc && o.gameDir.empty() && file.empty())
+		storeCopies = findInstalledCopies(o.gameId.c_str());
+	if (!desc && !storeCopies.empty() && !o.headless && !o.underLauncher) {
+		for (const auto &c : storeCopies) {
+			printf("Importing the game from your %s copy in %s\n", c.store.c_str(), c.path.u8string().c_str());
+			fflush(stdout);
+			if (runPrepare(o.dataDir, Common::String(c.path.u8string().c_str()), o.gameId) != 0)
+				continue;
+			gameDir = Common::FSNode(Common::Path(gameDirStr, Common::Path::kNativeSeparator));
+			desc = detectGame(gameDir, o.gameId, &file, &md5);
+			if (desc)
+				break;
+		}
+	}
 	if (!desc) {
 		Common::String msg;
-		if (!gameDir.isDirectory())
+		if (!gameDir.isDirectory() && !storeCopies.empty())
 			msg = Common::String::format("The game's files were not found in %s.\n"
-			      "Import your copy with: templar --prepare --game=<GOG folder, CD folder, GAME.GOG or .iso>\n"
+			      "Your %s copy is in %s: import it with templar --prepare --game=auto",
+			      gameDirStr.c_str(), storeCopies[0].store.c_str(), storeCopies[0].path.u8string().c_str());
+		else if (!gameDir.isDirectory())
+			msg = Common::String::format("The game's files were not found in %s.\n"
+			      "Import your copy with: templar --prepare --game=<Steam or GOG folder, CD folder, GAME.GOG,\n"
+			      "GAME.BIN or .iso> (--game=auto finds a Steam or GOG install)\n"
 			      "or play from a folder with --game-dir=<folder>.", gameDirStr.c_str());
 		else if (file.empty())
 			msg = Common::String::format("%s does not look like Crusader: No Remorse (no usecode/eusecode.flx).", gameDirStr.c_str());
@@ -393,6 +425,12 @@ static int runGame(CommandLine &cl) {
 		ConfMan.set(confKeyForSetting(Common::String(kv.c_str(), eq)), kv.c_str() + eq + 1, Common::ConfigManager::kTransientDomain);
 	}
 
+	// Audio quality; the remastered samples are built once (a few seconds, on a
+	// background thread) the first time the game starts with sound.
+	Templar::reloadAudioSettings();
+	Templar::startRemaster(gameDirStr.c_str(), joinPath(joinPath(o.dataDir, "cache"), "remaster-audio.bin").c_str(),
+		!o.mute && Templar::audioSettings().quality == Templar::kAudioRemastered);
+
 	g_scriptProbe = probeControlledActor;
 	g_scriptOpen = scriptOpenDialog;
 	g_padRumbleHook = sdl3RumbleAllPads;
@@ -439,6 +477,7 @@ static int runGame(CommandLine &cl) {
 		ConfMan.removeKey(confKeyForSetting(Common::String(kv.c_str(), kv.findFirstOf('='))), Common::ConfigManager::kTransientDomain);
 	saveSettings(o.dataDir);
 	ConfMan.flushToDisk();
+	Templar::waitForRemaster();
 
 	int code = kExitOk;
 	if (result.getCode() != Common::kNoError) {
@@ -489,6 +528,15 @@ int main(int argc, char **argv) {
 	if (cl.version) {
 		printf("templar %s (ScummVM %s)\n", TEMPLAR_VERSION, SCUMMVM_UPSTREAM_COMMIT);
 		return kExitOk;
+	}
+
+	if (cl.findGame) {
+		std::vector<InstalledCopy> found = findInstalledCopies(cl.opts.gameId.c_str());
+		for (const auto &c : found)
+			printf("found %s %s\n", c.store.c_str(), c.path.u8string().c_str());
+		if (found.empty())
+			printf("No Steam or GOG install of the game was found.\n");
+		return found.empty() ? kExitGameDataMissing : kExitOk;
 	}
 
 	cl.opts.dataDir = resolveDataDir(cl.opts.dataDir);

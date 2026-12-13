@@ -70,6 +70,10 @@
 #include "audio/mods/mod_xm_s3m.h"
 #include "audio/mods/module_mod_xm_s3m.h"
 
+#ifdef TEMPLAR
+#include "audio/templar-audio.h"
+#endif
+
 namespace Modules {
 
 class ModXmS3mStream : public Audio::RewindableAudioStream {
@@ -1178,8 +1182,15 @@ void ModXmS3mStream::resample(const Channel &channel, int *mixBuf, int offset, i
 	int loopLen = 0, loopEnd = 0, outIdx = 0, outEnd = 0, y = 0, m = 0, c = 0;
 	int16 *sampleData = channel.sample->data;
 	if (channel.ampl > 0) {
+#ifdef TEMPLAR
+		// Templar: the music stereo spread setting moves each channel off the module's own pan.
+		const int pann = CLIP(channel.pann + Templar::musicChannelPanOffset((int)(&channel - _channels)), 0, 255);
+		lGain = channel.ampl * (255 - pann) >> 8;
+		rGain = channel.ampl * pann >> 8;
+#else
 		lGain = channel.ampl * (255 - channel.pann) >> 8;
 		rGain = channel.ampl * channel.pann >> 8;
+#endif
 		samIdx = channel.sampleIdx;
 		samFra = channel.sampleFra;
 		step = (channel.freq << (FP_SHIFT - 3)) / (sampleRate >> 3);
@@ -1187,6 +1198,44 @@ void ModXmS3mStream::resample(const Channel &channel, int *mixBuf, int offset, i
 		loopEnd = sample->loopStart + loopLen;
 		outIdx = offset * 2;
 		outEnd = (offset + count) * 2;
+#ifdef TEMPLAR
+		// Templar: cubic (Catmull-Rom) interpolation in Enhanced, reading across the loop point.
+		if (Templar::musicInterpolation() == 2) {
+			const int length = sample->length;
+			auto at = [&](int j) -> float {
+				if (j < 0)
+					j = 0;
+				if (loopLen > 1) {
+					while (j >= loopEnd)
+						j -= loopLen;
+				} else if (j >= length) {
+					return 0.0f;
+				}
+				return sampleData[j];
+			};
+			const float gl = lGain / (float)(1 << FP_SHIFT), gr = rGain / (float)(1 << FP_SHIFT);
+			const float fraScale = 1.0f / (float)(1 << FP_SHIFT);
+			while (outIdx < outEnd) {
+				if (samIdx >= loopEnd) {
+					if (loopLen > 1) {
+						while (samIdx >= loopEnd)
+							samIdx -= loopLen;
+					} else {
+						break;
+					}
+				}
+				const float p0 = at(samIdx - 1), p1 = at(samIdx), p2 = at(samIdx + 1), p3 = at(samIdx + 2);
+				const float t = samFra * fraScale;
+				const float v = p1 + 0.5f * t * (p2 - p0 + t * (2.0f * p0 - 5.0f * p1 + 4.0f * p2 - p3 + t * (3.0f * (p1 - p2) + p3 - p0)));
+				mixBuf[outIdx++] += (int)(v * gl);
+				mixBuf[outIdx++] += (int)(v * gr);
+				samFra += step;
+				samIdx += samFra >> FP_SHIFT;
+				samFra &= FP_MASK;
+			}
+			return;
+		}
+#endif
 		if (_interpolation) {
 			while (outIdx < outEnd) {
 				if (samIdx >= loopEnd) {

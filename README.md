@@ -10,9 +10,10 @@ GNU GPL, version 3 or later, the same as ScummVM.
 
 ## How to play
 
-You need your own copy of Crusader: No Remorse for DOS: the GOG release (its install folder or its
-`GAME.GOG` file) or the original CD (`.iso`, or `.cue` with its `.bin`). The game's data is never
-included here.
+You need your own copy of Crusader: No Remorse for DOS: the Steam release (2026), the GOG release
+(its install folder or its `GAME.GOG` file) or the original CD (`.iso`, or `.cue` with its `.bin`).
+The game's data is never included here. Templar finds a Steam or GOG install on its own (see
+below).
 
 There is no playable release yet. Once there is, RecompLauncher sets it up for you: install it,
 pick your copy, press Play. See [docs/RECOMPLAUNCHER.md](docs/RECOMPLAUNCHER.md).
@@ -35,12 +36,33 @@ Linux: install your distribution's compiler, CMake, Ninja, and SDL3 (or the X11/
 PulseAudio development packages so the bundled SDL3 can build), then the same two `cmake`
 commands. The program is `build/templar(.exe)` with `ultima8.dat` beside it.
 
+### Always-current local Windows build
+
+```
+powershell -ExecutionPolicy Bypass -File scripts\install_local_autobuild.ps1
+```
+
+builds `origin/master` now and installs a scheduled task (every 10 minutes and at logon, no
+window) that rebuilds it whenever master moves. The result is a standalone folder,
+`build-latest\` (templar.exe, ultima8.dat and the MSYS2 DLLs it needs; `BUILD_INFO.txt` names the
+commit). It builds in a private worktree, `build-auto\`, so your checkout and uncommitted changes
+are never touched; files you add to `build-latest\` (such as `portable.txt`) are kept. If the
+game is running the update waits for the next run. Log: `build-auto\update.log`. Remove the task
+with `-Uninstall`.
+
 ## Running
 
 ```
-templar --prepare --game=<GOG folder, GAME.GOG, .iso, .cue or CD folder> --data=<folder>
+templar --prepare --game=<Steam or GOG folder, GAME.GOG, GAME.BIN, .iso, .cue or CD folder> --data=<folder>
 templar --data=<folder>
 ```
+
+`--game=auto` imports from a Steam or GOG install on this computer, and `templar --find-game` lists
+the ones it sees. A plain `templar` with nothing imported yet does the same by itself. Steam
+libraries come from Steam's `libraryfolders.vdf` (app id 3066890, or 3066900 for No Regret; set
+`TEMPLAR_STEAM_DIR` for a Steam folder in an unusual place), GOG installs from GOG's registry entries
+and default folders. A folder that holds only the CD image (the Steam release's `GAME.BIN`, GOG's
+`GAME.GOG`) is read through the image.
 
 `--prepare` copies the game's files into `<folder>/game` and checks they are a version the
 engine knows. Settings live in `<folder>/templar.ini`, saves in `<folder>/saves`, logs in
