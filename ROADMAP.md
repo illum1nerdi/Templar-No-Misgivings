@@ -134,7 +134,8 @@ and with all of them off the game behaves as in Phase 2.
    - Measure first: build scenes that trigger each case (chained explosions, collapsing floors,
      many crates destroyed, many NPCs pathfinding) and log frame time and process counts per
      tick. (Started: `--profile`, the `do barrels` chained-explosion scene and first numbers in
-     `docs/performance.md`; a 400-barrel chain stalls one tick for ~0.3 s in usecode.) Find each in the original with dbxxtender too, to see whether the stall comes from
+     `docs/performance.md`; a 400-barrel chain stalls one tick for ~0.3 s in usecode; falling catwalk panels cost
+     about 3 ms, scene in `tests/stress/catwalk.txt`, #38.) Find each in the original with dbxxtender too, to see whether the stall comes from
      CPU load in DOS (gone on modern hardware) or from game logic that runs work in a series
      of ticks (which a port reproduces exactly).
    - Explosions: `Item::explode`, `FireballProcess`, `SpriteProcess` and the damage pass spawn

@@ -14,6 +14,9 @@ they have shown so far.
   own explosive item (the first shape whose damage info explodes with damage when destroyed;
   0x343 in No Remorse) at that offset from the Silencer, then blows up the corner one with
   damage, so the rest go off as a chain. The chain itself counts as that frame's logic.
+- Input script `do teleport <x> <y> <z>` moves the Silencer on the current map, camera
+  with him (world coordinates, twice the ones stored in `FIXED.DAT`), and
+  `do spawn <shape> <frame> <quality> <dx> <dy> <dz>` places any item next to him.
 - `tests/stress/barrels.txt`: 20 x 20 barrels at the start of mission 1, for profiling.
   `tests/scripts/stress-barrels.txt` is a small 6 x 6 version in the normal test run.
 
@@ -41,6 +44,21 @@ Screenshot frames show 70 ms or more of drawing: that's the PNG being written, n
 - A normal level's few barrels at a time cost well under a millisecond, so on modern hardware
   the stalls of the original don't come back in ordinary play. A big chain still stalls.
 
-Next: name the usecode functions behind those UCProcess runs (class and event), check
+## Falling floor panels (2026-12-13)
+
+In mission 1 the grating catwalk over the chemical pool (shapes 0x96 and 0x132) has explosive
+barrels on it. An explosion's damage turns the gratings around it into falling panels (shape
+0x5F); once the Silencer steps next to them they drop one after another, about every nine
+game ticks, each falling for about ten ticks (gravity 2 per tick). `tests/stress/catwalk.txt`
+plays it; `tests/scripts/fall-catwalk.txt` is the same scene in the normal test run.
+
+Measured on the same runner: the worst game-logic frame while the panels fall is 3 ms, and
+drawing stays at 2-4 ms. So in this port the falling panels cost almost nothing, unlike what
+the original is remembered for (the frame rate holds while the Silencer and the panels slow
+down). That points at CPU load in DOS, or at the original running fewer game ticks per second
+while panels fall. The next step is to time the same scene in the DOS original with
+dbxxtender, counting game ticks per second of emulated time.
+
+Next for explosions: name the usecode functions behind those UCProcess runs (class and event), check
 against the DOS original with dbxxtender whether the original spreads this work over several
 ticks, then batch the area searches. Falling floor panels and gravity are measured the same way.

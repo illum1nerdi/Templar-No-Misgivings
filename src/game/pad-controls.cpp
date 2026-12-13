@@ -44,6 +44,10 @@
 #include "ultima/ultima8/world/get_object.h"
 #include "ultima/ultima8/world/actors/actor.h"
 #include "ultima/ultima8/kernel/kernel.h"
+#include "ultima/ultima8/world/current_map.h"
+#include "ultima/ultima8/world/world.h"
+#include "ultima/ultima8/world/actors/main_actor.h"
+#include "ultima/ultima8/world/camera_process.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -646,6 +650,34 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		profileBegin(kProfileLogic);
 		first->explode(0, true, true);
 		profileEnd(kProfileLogic);
+		return true;
+	}
+	else if (!strcmp(what, "teleport")) {
+		// Move the Silencer on the current map (world coordinates: twice the
+		// ones in FIXED.DAT), camera and active area with him. Unlike the
+		// debugger's MainActor::teleport this needs no cheats.
+		int x = 0, y = 0, z = 0;
+		if (sscanf(arg, "%d %d %d", &x, &y, &z) != 3)
+			return false;
+		MainActor *av = getMainActor();
+		if (!av)
+			return false;
+		av->teleport(av->getMapNum(), x, y, z);
+		const Point3 p(x, y, z);
+		World::get_instance()->getCurrentMap()->updateFastArea(p, p);
+		return true;
+	}
+	else if (!strcmp(what, "spawn")) {
+		// Any item by shape, frame and quality at an offset from the Silencer.
+		unsigned shape = 0, frame = 0, quality = 0;
+		int dx = 0, dy = 0, dz = 0;
+		if (sscanf(arg, "%i %u %u %d %d %d", (int *)&shape, &frame, &quality, &dx, &dy, &dz) != 6)
+			return false;
+		const Point3 p = getControlledActor()->getLocation();
+		Item *item = ItemFactory::createItem(shape, frame, quality, 0, 0, 0, 0, true);
+		if (!item)
+			return false;
+		item->move(p.x + dx, p.y + dy, p.z + dz);
 		return true;
 	}
 	if (!gump)
