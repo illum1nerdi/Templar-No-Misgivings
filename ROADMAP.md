@@ -40,6 +40,7 @@ that landed them.
 | macOS: universal build (arm64 + x86_64) in CI, Templar.app in releases | #48 |
 | Audio quality: 48 kHz float output, sinc resampling instead of the sample-repeating staircase, cubic music interpolation, music stereo spread and room options, Remastered samples (8-bit hiss removed, built in half a second from the player's files); Original choice kept. docs/audio.md | #50 |
 | Steam release (2026, app 3066890): Steam and GOG installs found on their own (`--find-game`, `--prepare --game=auto`, first start), folders holding only a CD image (Steam's `GAME.BIN`) read through it | #52 |
+| Screen filters in Options > Video: Clean, Smooth, Scanlines, and CRT (a 90s PC monitor at 640x480: thin scanlines, a faint RGB aperture grille, a little bloom), all inside the zoom's square pixels; `screen_filter` in templar.ini | #51 |
 
 ## Phase 1: standalone port, parity with ScummVM
 
@@ -230,8 +231,8 @@ and with all of them off the game behaves as in Phase 2.
 Ideas to take on once the base is solid, each behind a setting:
 
 - Higher quality audio: resampled sound effects, optional replacement music packs.
-- Better lighting and effects: smooth palette fades, optional CRT or scanline shaders, optional
-  smooth sprite scaling.
+- Better lighting and effects: smooth palette fades, optional smooth sprite scaling. (Screen
+  filters done: Options > Video > Screen filter, Clean, Smooth, Scanlines or CRT.)
 - Quality of life: quick save and load at any time, an aim assist option for controllers,
   difficulty options, a level select for completed missions, achievements.
 - Modding: loading replacement shapes, sounds and usecode from a mods folder.

@@ -1,7 +1,7 @@
 {
-  "01-keys.png": "b13ab2021f268f3c7d737f9dd2a1c527",
-  "02-mouse.png": "3ea324e80ef2bcbc4205d9fea11d1d62",
-  "03-middle-fire.png": "7dcfd0176221c02bb260f3ff0ea52895",
+  "01-keys.png": "b199883cc0a3a3d57dc8975cea5268cb",
+  "02-mouse.png": "0c4aa59be857a15cc5a599bcb7e02433",
+  "03-middle-fire.png": "a40d9c87142edb14a7bf1c89546d64b2",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "ini [keyboard] ATTACK=KP0 SPACE MOUSE_MIDDLE",
