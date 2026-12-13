@@ -1,0 +1,37 @@
+# Releases
+
+`.github/workflows/release.yml` builds, packs and publishes a release.
+
+## Making one
+
+1. Set the version in `CMakeLists.txt` (`project(TemplarNoMisgivings VERSION x.y.z ...)`) and
+   merge that to `master`.
+2. Push a tag `vx.y.z` on that commit. The workflow refuses a tag that doesn't match the version.
+3. CI builds Windows (MSYS2 MinGW), Linux (Ubuntu 22.04, bundled SDL3) and Android (arm64, signed
+   with the release key from the repository secrets `ANDROID_KEYSTORE_BASE64`,
+   `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`; a tag without them
+   fails), packs each with `scripts/package_release.py` and publishes a GitHub release with
+   generated notes and a line saying the game files aren't included.
+
+The files are named the way RecompLauncher looks for them (see `docs/RECOMPLAUNCHER.md`):
+
+| File | Contents |
+| --- | --- |
+| `Templar-No-Misgivings-v<version>-windows-x64.zip` | `templar.exe`, `ultima8.dat`, the MinGW DLLs (SDL3, libpng, FreeType, GCC runtime), `recomplauncher.json` |
+| `Templar-No-Misgivings-v<version>-linux-x64.tar.xz` | `templar`, `ultima8.dat`, `lib/` (libpng, FreeType), `recomplauncher.json`; SDL3 is built in |
+| `Templar-No-Misgivings-v<version>-android-arm64.apk` | the signed APK |
+
+## Dry runs
+
+Run the workflow by hand (Actions > Release > Run workflow), or change the workflow or the
+packaging scripts in a pull request: it builds and packs everything, checks that the staged
+Windows program starts with only Windows' own folders on `PATH` and that the Linux one finds its
+libraries, and uploads the files as the `release-dry-run` artifact. Nothing is published.
+
+`scripts/stage_release.py` gathers a build into the folder that gets packed (program, data file
+and the shared libraries a player's PC may lack).
+
+## Not yet
+
+macOS (no macOS build in CI yet) and a Linux AppImage (`package_release.py --appimage` needs an
+AppDir with `AppRun`, a `.desktop` file and an icon).
