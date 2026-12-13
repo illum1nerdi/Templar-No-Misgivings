@@ -118,7 +118,8 @@ static const SettingKey kSettings[] = {
 	{ "frame_skipping", "frameSkip", "bool", "Skip animation frames when the computer is too slow." },
 	{ "camera_with_silencer", "camera_on_player", "bool", "The camera follows the Silencer instead of snapping between areas." },
 	{ "cheats", "cheat", "bool", "Allow cheats (debug console commands and the cheat menu)." },
-	{ "filtering", "filtering", "bool", "Smooth the picture when it is scaled up (off keeps sharp pixels)." },
+	{ "screen_filter", "screen_filter", "text", "How pixels are drawn: clean (sharp), smooth (blended), scanlines, or crt (a 90s PC monitor\n"
+	                                              "# at 640x480: fine scanlines, an RGB grille and a little glow). Scanlines and crt want zoom 2 or more." },
 	{ "zoom", "zoom", "text", "How big the game is drawn: auto, or 1 to 4 in steps of 0.5 (1 = the original pixel size).\n"
 	                            "# auto picks the size closest to (or a little under) how big the game looked on a CRT,\n"
 	                            "# from the display's DPI. The rest of the screen shows more of the map." },
@@ -232,6 +233,13 @@ void loadSettings(const Common::String &dataDir) {
 			ConfMan.set(k->confKey, value);
 		}
 	}
+	// Settings files from before screen_filter: filtering=true was Smooth.
+	{
+		Common::String value;
+		bool b = false;
+		if (!ini.hasKey("screen_filter", kSection) && ini.getKey("filtering", kSection, value) && parseBool(value, b) && b)
+			ConfMan.set("screen_filter", "smooth");
+	}
 	for (int a = 0; a < kPadActionCount; a++) {
 		Common::String value;
 		if (!ini.getKey(padActionKey(a), kPadSection, value))
@@ -285,6 +293,7 @@ void saveSettings(const Common::String &dataDir) {
 		else
 			ini.removeKey(keyActionId(i), kKeySection);
 	}
+	ini.removeKey("filtering", kSection); // now screen_filter
 	ini.saveToFile(Common::Path(path, Common::Path::kNativeSeparator));
 }
 

@@ -22,6 +22,7 @@
 #include "platform/input-script.h"
 #include "platform/sdl3-keys.h"
 #include "platform/zoom.h"
+#include "platform/screen-filter.h"
 #include "platform/touch-controls.h"
 #include "ui/templar-ui.h"
 
@@ -73,7 +74,8 @@ OSystem_SDL3::OSystem_SDL3(const LaunchOptions &options)
 	: _options(options), _window(nullptr), _renderer(nullptr), _screenTexture(nullptr),
 	  _cursorTexture(nullptr), _overlayTexture(nullptr), _screenFormat(Graphics::PixelFormat::createFormatCLUT8()),
 	  _overlayVisible(false), _overlayDirty(false), _screenChangeID(0), _shakeX(0), _shakeY(0),
-	  _screenDirty(true), _fullscreen(false), _filtering(false),
+	  _screenDirty(true), _fullscreen(false), _screenFilter(kFilterClean),
+	  _scanTexture(nullptr), _scanKey(-1), _maskTexture(nullptr), _maskKey(-1), _bloomW(0), _bloomH(0),
 	  _prescaleTexture(nullptr), _prescaleW(0), _prescaleH(0), _zoomSetting(kZoomAuto), _zoomHalves(kZoomMinHalves),
 	  _outW(640), _outH(480), _wantW(640), _wantH(480), _resizePending(false),
 	  _cursorFormat(Graphics::PixelFormat::createFormatCLUT8()), _cursorHasMask(false), _cursorKeyColor(0),
@@ -81,6 +83,7 @@ OSystem_SDL3::OSystem_SDL3(const LaunchOptions &options)
 	  _mouseX(0), _mouseY(0), _mixer(nullptr), _audioStream(nullptr), _startTicks(0), _virtualMillis(0),
 	  _timerID(0), _logFile(nullptr), _frameCount(0), _script(nullptr), _touch(nullptr) {
 	memset(_palette, 0, sizeof(_palette));
+	memset(_bloomTextures, 0, sizeof(_bloomTextures));
 	memset(_cursorPalette, 0, sizeof(_cursorPalette));
 	_prefDir = Common::Path(options.dataDir, Common::Path::kNativeSeparator);
 
@@ -127,6 +130,7 @@ OSystem_SDL3::~OSystem_SDL3() {
 		SDL_DestroyTexture(_overlayTexture);
 	if (_prescaleTexture)
 		SDL_DestroyTexture(_prescaleTexture);
+	destroyFilterTextures();
 	if (_renderer)
 		SDL_DestroyRenderer(_renderer);
 	if (_window)
@@ -211,7 +215,10 @@ void OSystem_SDL3::initBackend() {
 void OSystem_SDL3::createWindow() {
 	SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_HIDDEN;
 	_fullscreen = !_options.windowed && (_options.fullscreen || ConfMan.getBool("fullscreen"));
-	_filtering = ConfMan.getBool("filtering");
+	// screen_filter; older settings files only have filtering (smooth or not).
+	_screenFilter = parseScreenFilter(ConfMan.get("screen_filter"));
+	if (_screenFilter < 0)
+		_screenFilter = ConfMan.getBool("filtering") ? kFilterSmooth : kFilterClean;
 	_zoomSetting = MAX(parseZoom(ConfMan.get("zoom")), (int)kZoomAuto);
 
 	_window = SDL_CreateWindow("Templar: No Misgivings", 640, 480, flags);
@@ -288,6 +295,13 @@ void OSystem_SDL3::setZoomSetting(int halves) {
 	updateLayout();
 }
 
+void OSystem_SDL3::setScreenFilter(int filter) {
+	_screenFilter = CLIP<int>(filter, 0, kFilterCount - 1);
+	if (_screenTexture)
+		SDL_SetTextureScaleMode(_screenTexture, _screenFilter == kFilterSmooth ? SDL_SCALEMODE_LINEAR : SDL_SCALEMODE_NEAREST);
+	_screenDirty = true;
+}
+
 void OSystem_SDL3::updateLayout() {
 	int w = 0, h = 0;
 	if (_window)
@@ -345,9 +359,10 @@ void OSystem_SDL3::setFeatureState(Feature f, bool enable) {
 			SDL_SetWindowFullscreen(_window, enable);
 		break;
 	case kFeatureFilteringMode:
-		_filtering = enable;
-		if (_screenTexture)
-			SDL_SetTextureScaleMode(_screenTexture, enable ? SDL_SCALEMODE_LINEAR : SDL_SCALEMODE_NEAREST);
+		if (enable)
+			setScreenFilter(kFilterSmooth);
+		else if (_screenFilter == kFilterSmooth)
+			setScreenFilter(kFilterClean);
 		break;
 	case kFeatureCursorPalette:
 		_cursorPaletteEnabled = enable;
@@ -363,7 +378,7 @@ bool OSystem_SDL3::getFeatureState(Feature f) {
 	case kFeatureFullscreenMode:
 		return _fullscreen;
 	case kFeatureFilteringMode:
-		return _filtering;
+		return _screenFilter == kFilterSmooth;
 	case kFeatureCursorPalette:
 		return _cursorPaletteEnabled;
 	default:
@@ -417,13 +432,14 @@ void OSystem_SDL3::recreateScreenTexture() {
 	_overlayTexture = SDL_CreateTexture(_renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, _overlay.w, _overlay.h);
 	if (!_screenTexture || !_overlayTexture)
 		error("Could not create screen texture: %s", SDL_GetError());
-	SDL_SetTextureScaleMode(_screenTexture, _filtering ? SDL_SCALEMODE_LINEAR : SDL_SCALEMODE_NEAREST);
+	SDL_SetTextureScaleMode(_screenTexture, _screenFilter == kFilterSmooth ? SDL_SCALEMODE_LINEAR : SDL_SCALEMODE_NEAREST);
 	SDL_SetTextureScaleMode(_overlayTexture, SDL_SCALEMODE_NEAREST);
 	SDL_SetTextureBlendMode(_overlayTexture, SDL_BLENDMODE_BLEND);
-	// The prescale texture follows the screen size; present() makes it.
+	// The prescale and filter textures follow the screen size; present() makes them.
 	if (_prescaleTexture)
 		SDL_DestroyTexture(_prescaleTexture);
 	_prescaleTexture = nullptr;
+	destroyFilterTextures();
 	updateLayout();
 }
 
@@ -544,7 +560,9 @@ void OSystem_SDL3::present() {
 	// game pixel is the same size and only its edges are blended.
 	const SDL_FRect dst = gameRect();
 	const int n = (_zoomHalves + 1) / 2;
-	if (_filtering || _zoomHalves % 2 == 0) {
+	if (_screenFilter >= kFilterScanlines) {
+		presentFiltered(dst);
+	} else if (_screenFilter == kFilterSmooth || _zoomHalves % 2 == 0) {
 		drawScene(_zoomHalves / 2.0f, dst.x, dst.y);
 	} else {
 		const int pw = _screen.w * n, ph = _screen.h * n;
@@ -571,6 +589,133 @@ void OSystem_SDL3::present() {
 		_touch->draw(_renderer);
 
 	SDL_RenderPresent(_renderer);
+}
+
+void OSystem_SDL3::destroyFilterTextures() {
+	if (_scanTexture)
+		SDL_DestroyTexture(_scanTexture);
+	if (_maskTexture)
+		SDL_DestroyTexture(_maskTexture);
+	for (int i = 0; i < 4; i++) {
+		if (_bloomTextures[i])
+			SDL_DestroyTexture(_bloomTextures[i]);
+		_bloomTextures[i] = nullptr;
+	}
+	_scanTexture = _maskTexture = nullptr;
+	_scanKey = _maskKey = -1;
+	_bloomW = _bloomH = 0;
+}
+
+// Scanlines and CRT on the GPU: the same steps as applyScreenFilter() (the
+// screenshot path), see FilterLook in platform/screen-filter.h.
+void OSystem_SDL3::presentFiltered(const SDL_FRect &dst) {
+	FilterLook look = screenFilterLook(_screenFilter, _zoomHalves);
+	const int n = look.prescale;
+	const int pw = _screen.w * n, ph = _screen.h * n;
+	if (!_prescaleTexture || _prescaleW != pw || _prescaleH != ph) {
+		if (_prescaleTexture)
+			SDL_DestroyTexture(_prescaleTexture);
+		_prescaleTexture = SDL_CreateTexture(_renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET, pw, ph);
+		_prescaleW = pw;
+		_prescaleH = ph;
+	}
+	if (!_prescaleTexture || !SDL_SetRenderTarget(_renderer, _prescaleTexture)) {
+		drawScene(_zoomHalves / 2.0f, dst.x, dst.y);
+		return;
+	}
+	SDL_SetTextureScaleMode(_prescaleTexture, SDL_SCALEMODE_LINEAR);
+
+	// The game at n x, hard pixels, then the scanline rows multiplied in.
+	SDL_RenderClear(_renderer);
+	drawScene((float)n, 0.0f, 0.0f);
+	if (look.scanlines) {
+		const int key = n * 1000 + look.rows[n - 1];
+		if (!_scanTexture || _scanKey != key) {
+			if (_scanTexture)
+				SDL_DestroyTexture(_scanTexture);
+			_scanTexture = SDL_CreateTexture(_renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STATIC, 1, n);
+			if (_scanTexture) {
+				uint32 rows[8];
+				for (int k = 0; k < n; k++) {
+					const uint32 v = (uint32)MIN(255, look.rows[k] * 255 / 256);
+					rows[k] = 0xFF000000 | (v << 16) | (v << 8) | v;
+				}
+				SDL_UpdateTexture(_scanTexture, nullptr, rows, 4);
+				SDL_SetTextureBlendMode(_scanTexture, SDL_BLENDMODE_MOD);
+				SDL_SetTextureScaleMode(_scanTexture, SDL_SCALEMODE_NEAREST);
+			}
+			_scanKey = key;
+		}
+		if (_scanTexture)
+			SDL_RenderTextureTiled(_renderer, _scanTexture, nullptr, 1.0f, nullptr);
+	}
+
+	// Bloom: the game at 1x (no scanlines), halved three times.
+	if (look.bloom > 0) {
+		if (!_bloomTextures[0] || _bloomW != _screen.w || _bloomH != _screen.h) {
+			for (int i = 0; i < 4; i++) {
+				if (_bloomTextures[i])
+					SDL_DestroyTexture(_bloomTextures[i]);
+				const int bw = MAX(_screen.w >> i, 1), bh = MAX(_screen.h >> i, 1);
+				_bloomTextures[i] = SDL_CreateTexture(_renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET, bw, bh);
+				if (_bloomTextures[i]) {
+					SDL_SetTextureScaleMode(_bloomTextures[i], SDL_SCALEMODE_LINEAR);
+					SDL_SetTextureBlendMode(_bloomTextures[i], SDL_BLENDMODE_NONE);
+				}
+			}
+			_bloomW = _screen.w;
+			_bloomH = _screen.h;
+		}
+		bool ok = _bloomTextures[3] && SDL_SetRenderTarget(_renderer, _bloomTextures[0]);
+		if (ok) {
+			SDL_RenderClear(_renderer);
+			drawScene(1.0f, 0.0f, 0.0f);
+			for (int i = 1; i < 4 && ok; i++) {
+				SDL_SetTextureBlendMode(_bloomTextures[i - 1], SDL_BLENDMODE_NONE);
+				SDL_SetTextureAlphaModFloat(_bloomTextures[i - 1], 1.0f);
+				ok = SDL_SetRenderTarget(_renderer, _bloomTextures[i]) &&
+				     SDL_RenderTexture(_renderer, _bloomTextures[i - 1], nullptr, nullptr);
+			}
+		}
+		if (!ok)
+			look.bloom = 0; // nothing to add
+	}
+	SDL_SetRenderTarget(_renderer, nullptr);
+
+	// On screen: the picture, again at gain, times the grille, plus bloom.
+	SDL_SetTextureBlendMode(_prescaleTexture, SDL_BLENDMODE_NONE);
+	SDL_SetTextureAlphaModFloat(_prescaleTexture, 1.0f);
+	SDL_RenderTexture(_renderer, _prescaleTexture, nullptr, &dst);
+	if (look.gain > 0) {
+		SDL_SetTextureBlendMode(_prescaleTexture, SDL_BLENDMODE_ADD);
+		SDL_SetTextureAlphaModFloat(_prescaleTexture, look.gain / 256.0f);
+		SDL_RenderTexture(_renderer, _prescaleTexture, nullptr, &dst);
+		SDL_SetTextureBlendMode(_prescaleTexture, SDL_BLENDMODE_NONE);
+		SDL_SetTextureAlphaModFloat(_prescaleTexture, 1.0f);
+	}
+	if (look.grille) {
+		const int key = (int)(look.mask[0] & 0xFF);
+		if (!_maskTexture || _maskKey != key) {
+			if (_maskTexture)
+				SDL_DestroyTexture(_maskTexture);
+			_maskTexture = SDL_CreateTexture(_renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STATIC, 3, 1);
+			if (_maskTexture) {
+				SDL_UpdateTexture(_maskTexture, nullptr, look.mask, 3 * 4);
+				SDL_SetTextureBlendMode(_maskTexture, SDL_BLENDMODE_MOD);
+				SDL_SetTextureScaleMode(_maskTexture, SDL_SCALEMODE_NEAREST);
+			}
+			_maskKey = key;
+		}
+		if (_maskTexture)
+			SDL_RenderTextureTiled(_renderer, _maskTexture, nullptr, 1.0f, &dst);
+	}
+	if (look.bloom > 0) {
+		for (int i = 2; i < 4; i++) {
+			SDL_SetTextureBlendMode(_bloomTextures[i], SDL_BLENDMODE_ADD);
+			SDL_SetTextureAlphaModFloat(_bloomTextures[i], look.bloom / 2 / 256.0f);
+			SDL_RenderTexture(_renderer, _bloomTextures[i], nullptr, &dst);
+		}
+	}
 }
 
 bool OSystem_SDL3::writeScreenshot(const Common::Path &path) {
@@ -643,8 +788,12 @@ void OSystem_SDL3::scaleToOutput(const Graphics::Surface &src, Graphics::Surface
 	}
 	const SDL_FRect r = gameRect();
 	const int rx = (int)r.x, ry = (int)r.y, rw = (int)r.w, rh = (int)r.h;
+	if (_screenFilter >= kFilterScanlines) {
+		applyScreenFilter(screenFilterLook(_screenFilter, _zoomHalves), src, dst, rx, ry, rw, rh);
+		return;
+	}
 	const float zoom = _zoomHalves / 2.0f;
-	const int n = _filtering ? 1 : (_zoomHalves + 1) / 2;
+	const int n = _screenFilter == kFilterSmooth ? 1 : (_zoomHalves + 1) / 2;
 	Common::Array<AxisTap> tx, ty;
 	zoomAxis(src.w, rw, zoom, n, tx);
 	zoomAxis(src.h, rh, zoom, n, ty);
@@ -1256,6 +1405,8 @@ void displayGameViewSize(int &w, int &h) { sdlSystem()->getGameViewSize(w, h); }
 void displayOutputSize(int &w, int &h) { sdlSystem()->getOutputSize(w, h); }
 int displayZoomSetting() { return sdlSystem()->getZoomSetting(); }
 int displayZoomHalves() { return sdlSystem()->getZoomHalves(); }
+int displayScreenFilter() { return sdlSystem()->getScreenFilter(); }
+void displaySetScreenFilter(int filter) { sdlSystem()->setScreenFilter(filter); }
 void displaySetZoomSetting(int halves) { sdlSystem()->setZoomSetting(halves); }
 void displaySetWindowSize(int w, int h) { sdlSystem()->setWindowResolution(w, h); }
 

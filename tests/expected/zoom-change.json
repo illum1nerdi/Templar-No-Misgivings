@@ -1,7 +1,7 @@
 {
-  "01-zoom-auto.png": "c8f6d18c49d7eb9a747c1e832c130db9",
-  "02-zoom-1x.png": "6268c6e078c3aadc8c89936ddb94557a",
-  "03-zoom-2x.png": "7fbd93fd45b64006e3a8504be1a5fb57",
+  "01-zoom-auto.png": "917a2ac113e1798af4bc60240dde53f8",
+  "02-zoom-1x.png": "301ebc3c60f84706184a2cf4b0dd0815",
+  "03-zoom-2x.png": "8504c8a36099e86a88950ff3a694df7b",
   "04-game-2x.png": "6de67aff5df07fd8b9a20e2e1b942c96",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",

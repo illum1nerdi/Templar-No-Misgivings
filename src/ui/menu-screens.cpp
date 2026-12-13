@@ -28,6 +28,7 @@
 #include "ui/minimap-hud.h"
 #include "ui/templar-ui.h"
 #include "platform/zoom.h"
+#include "platform/screen-filter.h"
 
 #include "common/config-manager.h"
 #include "common/system.h"
@@ -1290,8 +1291,13 @@ public:
 			row(kWideActivation, Widget::kToggle, "WAKE THE WHOLE VIEW",
 				"Off: enemies and traps wake up as in the original, when they come into the old 640x480 view, even if you see further. "
 				"On: everything you can see wakes up.").value = confBool("wide_activation", false);
-			row(kFiltering, Widget::kToggle, "SMOOTH SCALING", "Smooth the picture when it is scaled up. Off keeps the pixels sharp.").value =
-				g_system->getFeatureState(OSystem::kFeatureFilteringMode);
+			{
+				Widget &f = row(kFiltering, Widget::kChoice, "SCREEN FILTER", "");
+				for (int i = 0; i < kFilterCount; i++)
+					f.choices.push_back(screenFilterLabel(i));
+				f.value = displayScreenFilter();
+				f.desc = screenFilterHelp(f.value);
+			}
 			row(kFrameSkip, Widget::kToggle, "FRAME SKIPPING", "Skip animation frames when the computer can't keep up.").value = confBool("frameSkip", false);
 			break;
 		}
@@ -1487,8 +1493,9 @@ public:
 			break;
 		}
 		case kFiltering:
-			g_system->setFeatureState(OSystem::kFeatureFilteringMode, w.value != 0);
-			ConfMan.setBool("filtering", w.value != 0);
+			displaySetScreenFilter(w.value);
+			ConfMan.set("screen_filter", screenFilterKey(w.value));
+			w.desc = screenFilterHelp(w.value);
 			break;
 		case kWideActivation:
 			ConfMan.setBool("wide_activation", w.value != 0);

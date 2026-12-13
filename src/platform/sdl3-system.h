@@ -134,6 +134,8 @@ public:
 	// by the zoom, and present() scales it back up with square pixels.
 	void setZoomSetting(int halves);
 	int getZoomSetting() const { return _zoomSetting; }
+	void setScreenFilter(int filter);
+	int getScreenFilter() const { return _screenFilter; }
 	int getZoomHalves() const { return _zoomHalves; }
 	void getGameViewSize(int &w, int &h) const { w = _wantW; h = _wantH; }
 	void getOutputSize(int &w, int &h) const { w = _outW; h = _outH; }
@@ -157,6 +159,8 @@ private:
 	SDL_FRect gameRect() const;
 	void drawScene(float scale, float ox, float oy);
 	void scaleToOutput(const Graphics::Surface &src, Graphics::Surface &dst) const;
+	void presentFiltered(const SDL_FRect &dst);
+	void destroyFilterTextures();
 
 	static unsigned int timerCallback(void *userdata, unsigned int timerID, unsigned int interval);
 	static void audioCallback(void *userdata, SDL_AudioStream *stream, int additional, int total);
@@ -181,7 +185,16 @@ private:
 	int _shakeX, _shakeY;
 	bool _screenDirty;
 	bool _fullscreen;
-	bool _filtering;
+	int _screenFilter;              // ScreenFilter (platform/screen-filter.h)
+
+	// Screen filter (Scanlines, CRT): small tiles multiplied over the picture
+	// and the game halved three times for the bloom.
+	SDL_Texture *_scanTexture;
+	int _scanKey;
+	SDL_Texture *_maskTexture;
+	int _maskKey;
+	SDL_Texture *_bloomTextures[4];
+	int _bloomW, _bloomH;
 
 	// Zoom
 	SDL_Texture *_prescaleTexture;  // the game at a whole-number scale, for sharp bilinear

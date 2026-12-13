@@ -36,6 +36,7 @@ that landed them.
 | State dumps for Phase 2: input script `state NAME` writes dbxxtender's `dbxx-state 1` format (tick, Silencer and awake NPCs); docs/state-dumps.md | #44 |
 | Release workflow: a tag v<version> builds, packs (RecompLauncher names) and publishes Windows, Linux and Android to GitHub Releases; pull requests that touch it do a dry run | #45 |
 | Linux AppImage in releases (AppRun, desktop file, project-drawn icon) | #47 |
+| Screen filters in Options > Video: Clean, Smooth, Scanlines, and CRT (a 90s PC monitor at 640x480: thin scanlines, a faint RGB aperture grille, a little bloom), all inside the zoom's square pixels; `screen_filter` in templar.ini | #PR |
 
 ## Phase 1: standalone port, parity with ScummVM
 
@@ -225,8 +226,8 @@ and with all of them off the game behaves as in Phase 2.
 Ideas to take on once the base is solid, each behind a setting:
 
 - Higher quality audio: resampled sound effects, optional replacement music packs.
-- Better lighting and effects: smooth palette fades, optional CRT or scanline shaders, optional
-  smooth sprite scaling.
+- Better lighting and effects: smooth palette fades, optional smooth sprite scaling. (Screen
+  filters done: Options > Video > Screen filter, Clean, Smooth, Scanlines or CRT.)
 - Quality of life: quick save and load at any time, an aim assist option for controllers,
   difficulty options, a level select for completed missions, achievements.
 - Modding: loading replacement shapes, sounds and usecode from a mods folder.
