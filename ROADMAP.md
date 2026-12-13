@@ -26,6 +26,7 @@ that landed them.
 | Keypads and terminals by controller: cursor over the keypad's buttons, button prompts under both | #18 |
 | Controller rumble on hits and explosions (fades with distance), strength setting in Options > Controls | #25 |
 | Keyboard rebinding in Options > Controls > Keyboard keys (30 actions, keys swap, saved to templar.ini's [keyboard]) | #27 |
+| Tank movement option (classic controls: the stick works like the PC arrow keys), LT while holstered = tank, hold A to draw/holster | #31 |
 
 ## Phase 1: standalone port, parity with ScummVM
 
@@ -117,7 +118,8 @@ and with all of them off the game behaves as in Phase 2.
    - Twin-stick style: left stick moves, right stick aims, triggers fire and use. Also a classic
      mode that maps the original keyboard controls to the pad.
      (Done: left stick moves, right stick aims, RT fires, LT holds still to aim; see
-     `docs/controls.md`. Classic mode left.)
+     `docs/controls.md`. Classic mode done as tank movement: Options > Controls, the stick
+     works like the PC arrow keys, #31.)
    - Combat rolls, side steps, crouch, weapon and item cycling, inventory and datalink on
      buttons, with rumble on hits and explosions. (Done. In No Remorse the datalink is an
      inventory item, so the item buttons cycle to it and use it.)
