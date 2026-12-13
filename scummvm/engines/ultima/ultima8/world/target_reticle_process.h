@@ -24,6 +24,7 @@
 
 #include "ultima/ultima8/kernel/process.h"
 #include "ultima/ultima8/misc/classtype.h"
+#include "ultima/ultima8/misc/point3.h"
 
 namespace Ultima {
 namespace Ultima8 {
@@ -66,6 +67,11 @@ public:
 	}
 
 	void toggleReticleStyle();
+
+#ifdef TEMPLAR
+	//! Where the reticle goes on an item, as in the DOS original.
+	static Point3 getReticlePoint(const Item *item);
+#endif
 
 private:
 	bool findTargetItem();

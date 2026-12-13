@@ -48,6 +48,7 @@
 #include "ultima/ultima8/world/world.h"
 #include "ultima/ultima8/world/actors/main_actor.h"
 #include "ultima/ultima8/world/camera_process.h"
+#include "ultima/ultima8/world/target_reticle_process.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -673,6 +674,31 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		int fast = 0, active = 0;
 		World::get_instance()->getCurrentMap()->countChunks(fast, active);
 		logEvent("chunks in view %d active %d", fast, active);
+		return true;
+	}
+	else if (!strcmp(what, "targets")) {
+		// Log where the reticle and the Silencer's shots go on each live NPC
+		// within the given range (world units), as the DOS original places
+		// them (TargetReticleProcess::getReticlePoint, Item::getTargetPoint-
+		// ForAttackerZ).
+		int range = atoi(arg);
+		const Actor *av = getControlledActor();
+		const Point3 a = av->getLocation();
+		logEvent("targets from %d %d %d", a.x, a.y, a.z);
+		for (uint32 id = 2; id < 0x10000; id++) {
+			const Actor *npc = dynamic_cast<const Actor *>(getObject(id));
+			if (!npc || npc->isDead() || npc->getParent())
+				continue;
+			const Point3 p = npc->getLocation();
+			if (ABS(p.x - a.x) > range || ABS(p.y - a.y) > range)
+				continue;
+			const ShapeInfo *si = npc->getShapeInfo();
+			const Point3 r = TargetReticleProcess::getReticlePoint(npc);
+			const Point3 t = npc->getTargetPointForAttackerZ(a.z);
+			logEvent("target %u shape 0x%X footpad %d %d %d at %d %d %d reticle %d %d %d aim %d %d %d",
+			         id, npc->getShape(), si ? si->_x : 0, si ? si->_y : 0, si ? si->_z : 0,
+			         p.x, p.y, p.z, r.x, r.y, r.z, t.x, t.y, t.z);
+		}
 		return true;
 	}
 	else if (!strcmp(what, "spawn")) {
