@@ -135,7 +135,7 @@ def run_script(exe, game_args, script, update, timeout):
                f"--play-input={script}", f"--screenshot-dir={out}", "--log-events", *extra]
         r = run(cmd, timeout)
     (out / "log.txt").write_text(r.stdout + r.stderr)
-    shots = {p.name: md5(p) for p in sorted(out.glob("*.png"))}
+    shots = {p.name: md5(p) for p in sorted(list(out.glob("*.png")) + list(out.glob("*.state")))}
     events = [line[len("Event: "):] for line in r.stdout.splitlines() if line.startswith("Event: ")]
     (out / "events.txt").write_text("".join(e + "\n" for e in events))
     exp_file = EXPECTED / f"{name}.json"

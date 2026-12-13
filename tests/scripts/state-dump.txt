@@ -1,0 +1,16 @@
+# State dumps for comparing with the DOS original: "state NAME" writes the
+# game state in dbxxtender's "dbxx-state 1" format beside the screenshots
+# (names and units in docs/state-dumps.md). One at the start of mission 1,
+# one after the Silencer turns; the test checks both files.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1200  key press return             # Loose Cannon
++600   key press escape             # skip the briefing
++200   state 01-start.state
++5     key down up
++150   key up up
++5     key press left               # turn
++60    state 02-turned.state
++5     quit
