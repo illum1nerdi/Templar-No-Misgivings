@@ -79,6 +79,8 @@ void Kernel::reset() {
 	_processes.clear();
 #ifdef TEMPLAR
 	_byItem.clear();
+	_byPid.clear();
+	_pidCount.clear();
 #endif
 	_currentProcess = _processes.end();
 
@@ -284,6 +286,26 @@ void Kernel::setNextProcess(Process *proc) {
 }
 
 Process *Kernel::getProcess(ProcId pid) {
+#ifdef TEMPLAR
+	// One process with this pid in the list: the table has it. (Shared pids,
+	// as while loading, take the list walk.)
+	if (!_pidCount.empty() && _pidCount[pid] <= 1) {
+		Process *found = _pidCount[pid] ? _byPid[pid] : nullptr;
+		if (_checkIndex) {
+			Process *walk = nullptr;
+			for (auto *p : _processes) {
+				if (p->_pid == pid) {
+					walk = p;
+					break;
+				}
+			}
+			if (walk != found)
+				Templar::logEvent("process index mismatch: pid %u", pid);
+			return walk;
+		}
+		return found;
+	}
+#endif
 	for (auto *p : _processes) {
 		if (p->_pid == pid)
 			return p;
@@ -312,6 +334,19 @@ void Kernel::indexProcess(Process *p) {
 	if (p->_indexed)
 		return;
 	p->_indexed = true;
+	if (_byPid.empty()) {
+		_byPid.resize(65536);
+		_pidCount.resize(65536);
+	}
+	_byPid[p->_pid] = p;
+	_pidCount[p->_pid]++;
+	Common::Array<Process *> &a = _byItem[p->_itemNum];
+	p->_indexSlot = a.size();
+	a.push_back(p);
+}
+
+void Kernel::reindexItem(Process *p, ObjId oldItem) {
+	unindexProcess(p, oldItem);
 	Common::Array<Process *> &a = _byItem[p->_itemNum];
 	p->_indexSlot = a.size();
 	a.push_back(p);
@@ -337,13 +372,13 @@ void Kernel::unindexProcess(Process *p) {
 		return;
 	unindexProcess(p, p->_itemNum);
 	p->_indexed = false;
+	if (_pidCount[p->_pid] > 0 && --_pidCount[p->_pid] == 0)
+		_byPid[p->_pid] = nullptr;
 }
 
 void processItemNumChanged(Process *p, ObjId oldItem) {
 	Kernel *k = Kernel::get_instance();
-	k->unindexProcess(p, oldItem);
-	p->_indexed = false;
-	k->indexProcess(p);
+	k->reindexItem(p, oldItem);
 }
 #endif
 
