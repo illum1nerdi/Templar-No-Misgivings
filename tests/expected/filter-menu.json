@@ -1,6 +1,6 @@
 {
-  "01-menu-crt.png": "623535950dbae83f585fcee3a2947aec",
-  "02-game-crt.png": "d9b8d62511f3ee92d41007166a7ff36c",
+  "01-menu-crt.png": "fcf07a92eee2c54412883704536ddf22",
+  "02-game-crt.png": "10e6ecbf1a6a0c86f82a62d732831c1e",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "rumble hit low 26882 high 41041 ms 188",
