@@ -19,6 +19,7 @@ The files are named the way RecompLauncher looks for them (see `docs/RECOMPLAUNC
 | --- | --- |
 | `Templar-No-Misgivings-v<version>-windows-x64.zip` | `templar.exe`, `ultima8.dat`, the MinGW DLLs (SDL3, libpng, FreeType, GCC runtime), `recomplauncher.json` |
 | `Templar-No-Misgivings-v<version>-linux-x64.tar.xz` | `templar`, `ultima8.dat`, `lib/` (libpng, FreeType), `recomplauncher.json`; SDL3 is built in |
+| `Templar-No-Misgivings-v<version>-linux-x86_64.AppImage` | the same folder as one runnable file (AppRun, `templar.desktop` and the icon from `packaging/linux/`) |
 | `Templar-No-Misgivings-v<version>-android-arm64.apk` | the signed APK |
 
 ## Dry runs
@@ -29,9 +30,9 @@ Windows program starts with only Windows' own folders on `PATH` and that the Lin
 libraries, and uploads the files as the `release-dry-run` artifact. Nothing is published.
 
 `scripts/stage_release.py` gathers a build into the folder that gets packed (program, data file
-and the shared libraries a player's PC may lack).
+and the shared libraries a player's PC may lack; on Linux also the AppImage's AppRun, desktop
+file and icon). The icon is drawn for this project, the same shapes as the Android one.
 
 ## Not yet
 
-macOS (no macOS build in CI yet) and a Linux AppImage (`package_release.py --appimage` needs an
-AppDir with `AppRun`, a `.desktop` file and an icon).
+macOS (no macOS build in CI yet).

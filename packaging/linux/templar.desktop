@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Templar: No Misgivings
+Comment=Crusader: No Remorse rebuilt for modern systems (needs your own copy of the game)
+Exec=templar
+Icon=templar
+Terminal=false
+Categories=Game;ActionGame;
