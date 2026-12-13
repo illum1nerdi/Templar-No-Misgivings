@@ -22,6 +22,7 @@
  *   mark <name>                  remember the Silencer's position, facing and rounds fired
  *   expect <check> [<name>]      fail the run (exit code 1) unless the check holds:
  *                                moved|still|turned|same-dir|fired|not-fired <name>,
+ *                                fell (more than 8 lower)|level (same height) <name>,
  *                                combat on|off, kneeling on|off,
  *                                open keypad|terminal|none (the dialog on screen),
  *                                keypad <value> (what the last keypad closed with; -1 = cancelled)
