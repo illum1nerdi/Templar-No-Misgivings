@@ -23,6 +23,7 @@
 #include "prepare.h"
 #include "audio/remaster.h"
 #include "disc-image.h"
+#include "installs.h"
 #include "settings.h"
 #include "templar-metaengine.h"
 
@@ -95,7 +96,7 @@ public:
 
 	bool list(std::vector<std::pair<std::string, uint64>> &out) override {
 		std::error_code ec;
-		for (auto it = fs::recursive_directory_iterator(_root, ec); !ec && it != fs::recursive_directory_iterator(); it.increment(ec)) {
+		for (auto it = fs::recursive_directory_iterator(_root, fs::directory_options::follow_directory_symlink, ec); !ec && it != fs::recursive_directory_iterator(); it.increment(ec)) {
 			if (it.depth() > 4) {
 				it.disable_recursion_pending();
 				continue;
@@ -130,6 +131,12 @@ public:
 		std::error_code ec;
 		fs::copy_file(it->second, dst, fs::copy_options::overwrite_existing, ec);
 		return !ec;
+	}
+
+	/** The file's path on disk (the listing's names are lowercase). */
+	fs::path realPath(const std::string &rel) const {
+		auto it = _real.find(rel);
+		return it == _real.end() ? _root / fs::u8path(rel) : it->second;
 	}
 
 private:
@@ -224,6 +231,17 @@ static int runImport(const Common::String &dataDir, const Common::String &gameCo
 
 	std::unique_ptr<GameSource> source;
 	fs::path copyPath = reimportOwnCopy ? gameDir : toPath(gameCopy);
+	// "auto": the first store install found on this computer (Steam, then GOG).
+	if (!reimportOwnCopy && gameCopy.equalsIgnoreCase("auto")) {
+		std::vector<InstalledCopy> found = findInstalledCopies(gameId.c_str());
+		if (found.empty()) {
+			failure("No Steam or GOG install of the game was found on this computer. "
+			        "Name your copy with --game=<folder or CD image>.");
+			return 4;
+		}
+		copyPath = found[0].path;
+		printf("found %s %s\n", found[0].store.c_str(), copyPath.u8string().c_str());
+	}
 	// "fd:N": an open file handed over by the system (Android's file picker).
 	const bool fromHandle = gameCopy.hasPrefix("fd:");
 	if (fromHandle) {
@@ -259,6 +277,7 @@ static int runImport(const Common::String &dataDir, const Common::String &gameCo
 	std::string root;
 	std::string usecodeRel;
 	Common::Array<Common::String> candidates = detectionFiles(gameId);
+	auto findRoot = [&]() {
 	for (const auto &f : files) {
 		for (const auto &c : candidates) {
 			std::string want = lower(c.c_str());
@@ -270,6 +289,32 @@ static int runImport(const Common::String &dataDir, const Common::String &gameCo
 					root = r;
 					usecodeRel = f.first;
 				}
+			}
+		}
+	}
+	};
+	findRoot();
+	// A store folder that holds only the CD image (GOG's GAME.GOG, the Steam
+	// release's GAME.BIN, or an .iso/.cue): read the game from the image.
+	if (usecodeRel.empty() && dynamic_cast<FolderSource *>(source.get())) {
+		std::string best;
+		for (const auto &f : files) {
+			std::string name = f.first.substr(f.first.rfind('/') + 1);
+			std::string ext = name.size() > 4 ? name.substr(name.size() - 4) : std::string();
+			bool image = name == "game.gog" || name == "game.bin" || ext == ".iso" || ext == ".cue";
+			if (image && (best.empty() || f.first.size() < best.size()))
+				best = f.first;
+		}
+		if (!best.empty()) {
+			fs::path imagePath = static_cast<FolderSource *>(source.get())->realPath(best);
+			std::string err;
+			DiscImage *disc = DiscImage::open(resolveCueSheet(imagePath), err);
+			if (disc) {
+				printf("reading the CD image %s\n", imagePath.u8string().c_str());
+				source.reset(new DiscSource(disc));
+				files.clear();
+				source->list(files);
+				findRoot();
 			}
 		}
 	}

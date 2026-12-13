@@ -59,6 +59,8 @@ def run(cmd, timeout):
     # The kernel checks its process index against a walk of the process list and
     # logs an Event on any difference, which fails the script's event check.
     env.setdefault("TEMPLAR_CHECK_PROCESS_INDEX", "1")
+    # Don't import from a Steam or GOG install of the machine running the tests.
+    env.setdefault("TEMPLAR_NO_STORE_SEARCH", "1")
     return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=env)
 
 
@@ -91,6 +93,11 @@ def smoke(exe):
             last = (r.stdout.strip().splitlines() or [""])[-1]
             print(f"prepare from an open file: exit {r.returncode}, last line: {last}")
             ok &= r.returncode == 5 and "not a CD image" in last
+    # Steam/GOG installs: a fake Steam library with a GAME.BIN (tests/store).
+    r = subprocess.run([sys.executable, str(ROOT / "tests" / "store" / "test_store_installs.py"), str(exe)],
+                       capture_output=True, text=True, timeout=300)
+    print(r.stdout.rstrip())
+    ok &= r.returncode == 0
     # On-screen touch controls (Android), checked with SDL's dummy video driver.
     touch = exe.parent / ("templar-touch-test.exe" if exe.suffix == ".exe" else "templar-touch-test")
     if touch.exists():
