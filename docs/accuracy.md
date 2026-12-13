@@ -27,8 +27,10 @@ are kept in this repository.
 | Maximum energy per battery type | none 0, chemical 2500, fission 5000, fusion 10000 (battery type in `1478:7E33`) | decompiled `10e8:3483` | same (`MainActor::getMaxEnergy`; ScummVM's comment "docs say 2500, code says otherwise" is wrong: the code says 2500 too) |
 | Energy is drained by shield hits before hit points | energy 2000 → 1440 → 960 → 320 → 0, then hit points 150 → 68 → 0 while guards fire | NPC record sampled every 3 s | same order (`MainActor::receiveShieldHit`) |
 
-## Open
+## Deliberate differences
 
-- Energy at the start of mission 1: the mission's usecode sets 2400 in Templar on every
-  difficulty; the original read 2000 in a state saved after the briefing, likely after a shield
-  hit. Needs a state saved at the moment of control, before any guard fires.
+- Energy at the start of a new game: mission 1's start egg (`MISS1EGG`) sets the Silencer's
+  energy to 2400, below the starting battery's 2500. Templar starts a new game with the battery
+  full (setting `full_battery_start`, on by default; off keeps 2400). The original read 2000 in a
+  state saved after the briefing, likely after a shield hit; not confirmed at the moment of
+  control.
