@@ -10,7 +10,7 @@ on:
   push:
     tags: ["v*"]
   pull_request:
-    paths: [".github/workflows/release.yml", "scripts/package_release.py", "scripts/stage_release.py", "packaging/**"]
+    paths: [".github/workflows/release.yml", "scripts/package_release.py", "scripts/stage_release.py", "scripts/windows_dlls.py", "packaging/**"]
   workflow_dispatch:
 
 permissions:
@@ -53,6 +53,8 @@ jobs:
       - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build
       - run: python scripts/stage_release.py --system windows-x64 --build build --out stage
+      - name: Every DLL is shipped
+        run: python scripts/windows_dlls.py check stage
       - name: The staged program starts without MSYS2 on PATH
         shell: pwsh
         run: |

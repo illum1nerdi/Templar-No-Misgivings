@@ -25,12 +25,25 @@ jobs:
       - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build
       - run: python tests/run_tests.py --smoke-only
+      - run: python tests/packaging/test_windows_dlls.py
+      # The artifact is the same self-contained folder a release ships: templar.exe, ultima8.dat
+      # and every DLL it needs that isn't part of Windows (stage_release.py fails otherwise).
+      - run: python scripts/stage_release.py --system windows-x64 --build build --out stage
+      - name: Every DLL is shipped
+        run: python scripts/windows_dlls.py check stage
+      - name: The staged program starts without MSYS2 on PATH
+        shell: pwsh
+        run: |
+          $env:PATH = "C:\Windows\System32;C:\Windows"
+          $p = Start-Process -FilePath .\stage\templar.exe -ArgumentList "--version" -NoNewWindow -Wait -PassThru -RedirectStandardOutput version.txt
+          Get-Content version.txt
+          if ($p.ExitCode -ne 0 -or -not (Select-String -Path version.txt -Pattern "^templar " -Quiet)) { exit 1 }
+          exit 0
       - uses: actions/upload-artifact@v4
         with:
           name: templar-windows-x64
-          path: |
-            build/templar.exe
-            build/ultima8.dat
+          path: stage/
+          if-no-files-found: error
 
   linux:
     runs-on: ubuntu-22.04
@@ -46,14 +59,17 @@ jobs:
       - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DTEMPLAR_BUNDLED_SDL3=ON
       - run: cmake --build build
       - run: python3 tests/run_tests.py --smoke-only
+      - run: python3 tests/packaging/test_windows_dlls.py
+      - run: python3 scripts/stage_release.py --system linux-x64 --build build --out stage
+      - name: The staged program finds its libraries
+        run: |
+          ! ldd stage/templar | grep "not found"
+          stage/templar --version
       - uses: actions/upload-artifact@v4
         with:
           name: templar-linux-x64
-          path: |
-            build/templar
-            build/ultima8.dat
-            build/lib/
-          if-no-files-found: warn
+          path: stage/
+          if-no-files-found: error
 
   macos:
     runs-on: macos-latest
