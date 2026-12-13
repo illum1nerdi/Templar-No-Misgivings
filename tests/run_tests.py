@@ -10,6 +10,7 @@ point the tests at your own copy.
   python tests/run_tests.py start-new-game       # one script
   python tests/run_tests.py --update             # accept the current screenshots
   python tests/run_tests.py --smoke-only         # command line checks only (no game data)
+  python tests/run_tests.py -j 1                 # one script at a time (default: one per CPU)
 
 Game data: --game-dir, or $TEMPLAR_GAME_DIR, or a folder imported with
 `templar --prepare` (--data / $TEMPLAR_DATA), or game-data/ (imported on first use).
@@ -31,6 +32,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -190,6 +193,16 @@ def check_profile(path):
 
 
 def run_script(exe, game_args, script, update, timeout):
+    """Run one script; returns (ok, report lines), so scripts can run side by side."""
+    lines = []
+    start = time.monotonic()
+    ok = _run_script(exe, game_args, script, update, timeout, lines.append)
+    if lines:
+        lines[0] += f" [{time.monotonic() - start:.1f} s]"
+    return ok, lines
+
+
+def _run_script(exe, game_args, script, update, timeout, print):
     name = script.stem
     out = ROOT / "build" / "test-output" / name
     shutil.rmtree(out, ignore_errors=True)
@@ -256,6 +269,8 @@ def main():
     ap.add_argument("--update", action="store_true")
     ap.add_argument("--smoke-only", action="store_true")
     ap.add_argument("--timeout", type=int, default=600)
+    ap.add_argument("-j", "--jobs", type=int, default=os.cpu_count() or 1,
+                    help="scripts run at once (default: one per CPU; each has its own data and output folders)")
     args = ap.parse_args()
 
     exe = find_exe(args.exe)
@@ -267,8 +282,17 @@ def main():
     scripts = sorted(SCRIPTS.glob("*.txt"))
     if args.scripts:
         scripts = [s for s in scripts if s.stem in args.scripts]
-    for s in scripts:
-        ok &= run_script(exe, game_args, s, args.update, args.timeout)
+    # Each script gets its own temporary data folder and output folder, and --virtual-time
+    # makes its screenshots independent of how busy the machine is, so they run side by side.
+    # Reports come out in script order.
+    started = time.monotonic()
+    with ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
+        results = pool.map(lambda s: run_script(exe, game_args, s, args.update, args.timeout), scripts)
+        for script_ok, lines in results:
+            for line in lines:
+                print(line, flush=True)
+            ok &= script_ok
+    print(f"{len(scripts)} scripts in {time.monotonic() - started:.0f} s with {max(1, args.jobs)} at once")
     sys.exit(0 if ok else 1)
 
 

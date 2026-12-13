@@ -285,6 +285,38 @@ void RenderSurface::fillBlended(uint32 rgba, const Common::Rect32 &r) {
 	Common::Rect rect(r.left, r.top, r.right, r.bottom);
 	rect.clip(_clipWindow);
 
+#ifdef TEMPLAR
+	// 32-bit pixels with 8-bit colour channels (every Templar screen): the same blend through
+	// per-channel tables, without decoding each pixel through PixelFormat. The darkening behind
+	// modal menus covers the whole screen every frame, which made it most of a frame at 4K.
+	const Graphics::PixelFormat &f = _surface->format;
+	if (f.bytesPerPixel == 4 && f.rLoss == 0 && f.gLoss == 0 && f.bLoss == 0 &&
+	        (f.aLoss == 0 || f.aLoss == 8) && !rect.isEmpty()) {
+		uint32 sa = TEX32_A(rgba), ia = 256 - sa;
+		uint8 tr[256], tg[256], tb[256];
+		for (uint32 v = 0; v < 256; ++v) {
+			tr[v] = (uint8)((v * ia + TEX32_R(rgba) * sa) >> 8);
+			tg[v] = (uint8)((v * ia + TEX32_G(rgba) * sa) >> 8);
+			tb[v] = (uint8)((v * ia + TEX32_B(rgba) * sa) >> 8);
+		}
+		// With no alpha channel colorToARGB reports 0xFF (always blend) and ARGBToColor
+		// writes zeros there; with one, pixels of alpha 0 are left alone.
+		const bool hasAlpha = f.aLoss == 0;
+		const uint32 amask = hasAlpha ? 0xFFu << f.aShift : 0;
+		for (int y = rect.top; y < rect.bottom; ++y) {
+			uint32 *px = reinterpret_cast<uint32 *>(_pixels + y * _pitch) + rect.left;
+			for (int x = rect.width(); x > 0; --x, ++px) {
+				uint32 c = *px;
+				if (hasAlpha && !(c & amask))
+					continue;
+				*px = (c & amask) | ((uint32)tr[(c >> f.rShift) & 0xFF] << f.rShift) |
+				      ((uint32)tg[(c >> f.gShift) & 0xFF] << f.gShift) |
+				      ((uint32)tb[(c >> f.bShift) & 0xFF] << f.bShift);
+			}
+		}
+		return;
+	}
+#endif
 	if (_surface->format.bytesPerPixel == 4)
 		fillBlendedLogic<uint32>(_pixels, _pitch, rgba, rect, _surface->format);
 	else if (_surface->format.bytesPerPixel == 2)
