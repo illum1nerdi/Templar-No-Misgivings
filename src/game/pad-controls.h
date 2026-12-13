@@ -140,6 +140,9 @@ struct PadIntent {
 /** True while the Silencer is under the player's control: a game is running and no menu or dialog is open. */
 bool padGameplayActive();
 
+/** Once a game tick: held-button timing (holding Jump crouches). */
+void padTick();
+
 /** False when the controller is idle, so the keyboard and mouse controls apply. */
 bool padIntent(PadIntent &out);
 
