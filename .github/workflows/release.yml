@@ -57,8 +57,11 @@ jobs:
         shell: pwsh
         run: |
           $env:PATH = "C:\Windows\System32;C:\Windows"
-          & .\stage\templar.exe --version
-          if ($LASTEXITCODE -ne 0) { exit 1 }
+          # Start-Process waits for it and gives its exit code (templar.exe is a GUI program).
+          $p = Start-Process -FilePath .\stage\templar.exe -ArgumentList "--version" -NoNewWindow -Wait -PassThru -RedirectStandardOutput version.txt
+          Get-Content version.txt
+          if ($p.ExitCode -ne 0 -or -not (Select-String -Path version.txt -Pattern "^templar " -Quiet)) { exit 1 }
+          exit 0
       - run: python scripts/package_release.py --version ${{ needs.version.outputs.version }} --system windows-x64 --build stage --out dist
       - uses: actions/upload-artifact@v4
         with:
