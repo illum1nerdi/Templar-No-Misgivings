@@ -34,6 +34,9 @@ extern void (*g_prepareMessageHook)(const char *text);
 /** Import the game into <dataDir>/game. Returns the process exit code. */
 int runPrepare(const Common::String &dataDir, const Common::String &gameCopy, const Common::String &gameId);
 
+/** The name of a CD image (GAME.GOG, GAME.BIN, .iso, .cue) directly in dir, or "". */
+Common::String findDiscImageIn(const Common::String &dir);
+
 } // End of namespace Templar
 
 #endif

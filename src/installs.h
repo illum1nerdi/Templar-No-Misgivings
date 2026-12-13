@@ -40,7 +40,10 @@ unsigned steamAppId(const std::string &gameId);
  * come from each Steam folder's steamapps/libraryfolders.vdf; Steam folders
  * from $TEMPLAR_STEAM_DIR (one or more, separated like PATH), the registry on
  * Windows and the usual places elsewhere. GOG installs come from the registry
- * and GOG's default folders. $TEMPLAR_NO_STORE_SEARCH=1 turns all of it off.
+ * (by name or product id), GOG's default folders and a look one folder deep on
+ * each fixed drive (the home folder elsewhere; $TEMPLAR_SEARCH_ROOTS replaces
+ * the list) for a folder with goggame-<id>.info or GAME.GOG.
+ * $TEMPLAR_NO_STORE_SEARCH=1 turns all of it off.
  */
 std::vector<InstalledCopy> findInstalledCopies(const std::string &gameId);
 
