@@ -11,19 +11,25 @@ player's PC may not have:
   dependencies come from the system: a run path isn't inherited by libraries;
 - Linux also gets AppRun, templar.desktop and templar.svg from packaging/linux/, so the same folder
   is an AppDir that package_release.py --appimage can pack;
-- Windows: every DLL ldd finds under the MinGW prefix (SDL3, libpng, FreeType, the GCC runtime)
-  goes beside templar.exe.
+- Windows: every DLL templar.exe imports that isn't Windows' own, and every DLL those import in
+  turn (SDL3, libpng, FreeType, zlib, bzip2, brotli, HarfBuzz, the GCC runtime...), goes beside
+  templar.exe. They are read from the PE import tables (scripts/windows_dlls.py) and taken from the
+  MinGW bin folder (--dll-dir, default: where gcc is). A DLL found nowhere is an error. Then
+  `windows_dlls.py check` confirms the folder is complete.
 
 Standard library only.
 """
 
 import argparse
+import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import windows_dlls  # noqa: E402
 
 # Linux libraries every desktop has (C runtime, compiler runtime, zlib): never shipped.
 LINUX_SYSTEM = ("linux-vdso", "ld-linux", "libc.so", "libm.so", "libpthread", "libdl.so", "librt.so",
@@ -54,11 +60,40 @@ def needed(program: Path) -> set[str]:
     return {line.split("[", 1)[1].split("]", 1)[0] for line in out.splitlines() if "(NEEDED)" in line}
 
 
+def windows_deps(program: Path, dll_dir: Path) -> list[Path]:
+    """Every non-Windows DLL the program needs, directly or through other DLLs, from dll_dir."""
+    system = windows_dlls.system_dlls()
+    available = {p.name.lower(): p for p in dll_dir.glob("*.dll")}
+    found, todo = {}, [program]
+    while todo:
+        for dll in windows_dlls.pe_imports(todo.pop()):
+            key = dll.lower()
+            if key in found or windows_dlls.is_system(dll, system):
+                continue
+            if key not in available:
+                die(f"needs {dll}, which is neither in {dll_dir} nor part of Windows")
+            found[key] = available[key]
+            todo.append(available[key])
+    return sorted(found.values())
+
+
+def default_dll_dir() -> Path:
+    gcc = shutil.which("gcc")
+    if gcc:
+        return Path(gcc).resolve().parent
+    prefix = os.environ.get("MINGW_PREFIX")
+    if prefix:
+        return Path(subprocess.run(["cygpath", "-w", prefix + "/bin"], capture_output=True, text=True,
+                                   check=True).stdout.strip())
+    return Path(sys.executable).resolve().parent
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--system", required=True, choices=("linux-x64", "windows-x64"))
     ap.add_argument("--build", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--dll-dir", type=Path, help="Windows: where the MinGW DLLs are (default: gcc's folder)")
     a = ap.parse_args()
 
     windows = a.system.startswith("windows")
@@ -74,22 +109,22 @@ def main():
     shutil.copy2(data, a.out / data.name)
 
     shipped = []
-    direct = set() if windows else needed(program)
-    for name, path in ldd(program):
-        if windows:
-            # MSYS2's ldd shows Windows' own DLLs under /c/Windows; ship only MinGW ones.
-            if "/mingw64/" not in path.lower():
-                continue
-            dest = a.out / Path(path).name
-            # ldd prints MSYS paths (/mingw64/bin/...); MinGW's Python wants Windows ones.
-            path = subprocess.run(["cygpath", "-w", path], capture_output=True, text=True, check=True).stdout.strip()
-        else:
+    if windows:
+        for path in windows_deps(program, a.dll_dir or default_dll_dir()):
+            shutil.copy2(path, a.out / path.name)
+            shipped.append(path.name)
+        problems = windows_dlls.check(a.out)
+        if problems:
+            die("; ".join(problems))
+    else:
+        direct = needed(program)
+        for name, path in ldd(program):
             if name not in direct or any(name.startswith(s) for s in LINUX_SYSTEM):
                 continue
             (a.out / "lib").mkdir(exist_ok=True)
             dest = a.out / "lib" / name
-        shutil.copy2(path, dest)
-        shipped.append(dest.relative_to(a.out).as_posix())
+            shutil.copy2(path, dest)
+            shipped.append(dest.relative_to(a.out).as_posix())
     if not windows:
         for f in ("AppRun", "templar.desktop", "templar.svg"):
             shutil.copy2(ROOT / "packaging" / "linux" / f, a.out / f)
