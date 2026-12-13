@@ -19,7 +19,9 @@
 #define FORBIDDEN_SYMBOL_ALLOW_ALL
 
 #include "settings.h"
+#include "game/key-bindings.h"
 #include "game/pad-controls.h"
+#include "game/templar-search.h"
 
 #include "common/config-manager.h"
 #include "common/formats/ini-file.h"
@@ -141,6 +143,8 @@ static const SettingKey kSettings[] = {
 static const char *kSection = "settings";
 // [controller]: one key per in-game controller action (see game/pad-controls.h).
 static const char *kPadSection = "controller";
+// [keyboard]: changed in-game keys only, one line per action (game/key-bindings.h).
+static const char *kKeySection = "keyboard";
 
 static Common::String padConfKey(int action) {
 	return Common::String("pad_") + padActionKey(action);
@@ -186,6 +190,10 @@ static void writeDefaultIni(const Common::String &path) {
 	           "# moves and the right stick always aims.\n", kPadSection);
 	for (int a = 0; a < kPadActionCount; a++)
 		fprintf(f, "%s=%s\n", padActionKey(a), padInputKey(padDefaultBinding(a)));
+	fprintf(f, "\n[%s]\n"
+	           "# Keyboard keys you changed (Options > Controls > Keyboard keys). Actions not listed\n"
+	           "# keep their standard keys. Example: ATTACK=SPACE  or  MAP_SCREEN=S+m\n"
+	           "# (several keys: separate them with spaces; S+ shift, C+ ctrl, A+ alt).\n", kKeySection);
 	fclose(f);
 }
 
@@ -236,6 +244,19 @@ void loadSettings(const Common::String &dataDir) {
 		}
 		ConfMan.set(padConfKey(a), value);
 	}
+	// The keymapper reads its changes from the game's config domain (the
+	// active one) when the game's keymap is added.
+	for (int i = 0; i < keyActionCount(); i++) {
+		Common::String value;
+		if (!ini.getKey(keyActionId(i), kKeySection, value))
+			continue;
+		int hash = value.findFirstOf('#');
+		if (hash >= 0)
+			value = Common::String(value.c_str(), hash);
+		value.trim();
+		if (!value.empty())
+			ConfMan.set(keyConfKey(i), value);
+	}
 }
 
 void saveSettings(const Common::String &dataDir) {
@@ -252,6 +273,15 @@ void saveSettings(const Common::String &dataDir) {
 	}
 	for (int a = 0; a < kPadActionCount; a++)
 		ini.setKey(padActionKey(a), kPadSection, padInputKey(padBinding(a)));
+	for (int i = 0; i < keyActionCount(); i++) {
+		const Common::String key = keyConfKey(i);
+		if (ConfMan.hasKey(key)) {
+			ini.setKey(keyActionId(i), kKeySection, ConfMan.get(key));
+			logEvent("ini [%s] %s=%s", kKeySection, keyActionId(i), ConfMan.get(key).c_str());
+		}
+		else
+			ini.removeKey(keyActionId(i), kKeySection);
+	}
 	ini.saveToFile(Common::Path(path, Common::Path::kNativeSeparator));
 }
 

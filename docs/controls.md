@@ -46,3 +46,13 @@ closes. Both show these buttons under the screen while you use a controller.
 The rules are checked by `tests/scripts/pad-move-aim-fire.txt`, `tests/scripts/pad-remap.txt` and
 `tests/scripts/pad-keypad.txt`,
 which use the input scripts' `mark` and `expect` commands.
+
+## Keyboard
+
+**Options > Controls > Keyboard keys** lists 30 in-game actions with their keys. Pick one and
+press its new key (modifiers count: Shift+M is a different key from M); Escape cancels. If
+another action had that key, the two swap, so nothing is left without a key by accident.
+RESET TO DEFAULTS puts every action back. Escape always opens the game menu and can't be
+bound. Changed keys are saved to `templar.ini`'s `[keyboard]` section, one line per action,
+for example `ATTACK=v` (several keys: separate them with spaces). Checked by
+`tests/scripts/key-remap.txt`.
