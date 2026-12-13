@@ -4,7 +4,10 @@
   "03-map.png": "e35b45ef0858bad71f7c62eee33d817d",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
+    "reticle on 3 shape 0x2FD at 61470 60290 48",
     "tick 1063: search none (out of reach)",
+    "reticle on 9101 shape 0xBD at 60926 59134 136",
+    "reticle on 3 shape 0x2FD at 61798 60290 48",
     "tick 1691: search auto 9263 shape 0x102 (nearest)"
   ]
 }

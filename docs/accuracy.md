@@ -25,7 +25,13 @@ are kept in this repository.
 | Silencer's position and shape at the start of mission 1 | x/2 30328, y/2 29656, z 16, shape 1 | item arrays read after the briefing | same (`state-dump` test) |
 | Silencer's hit points at the start of mission 1 | 150 | NPC record | 150 |
 | Maximum energy per battery type | none 0, chemical 2500, fission 5000, fusion 10000 (battery type in `1478:7E33`) | decompiled `10e8:3483` | same (`MainActor::getMaxEnergy`; ScummVM's comment "docs say 2500, code says otherwise" is wrong: the code says 2500 too) |
+| Targeting reticle position | item's x, y (moved back `(fx>>1)*16` along the longer footpad side only), z + 8·h', where h' = h for footpad height h < 2, h/2 for 2-3, h/2+1 for 4 and up, and 2 less again for items that aren't NPCs (object number above 255). Guards (h 10): 48 up, on the chest | decompiled `1130:0459` (picks the target, sprite shape 0x59A) and `10a0:1531` (moves it with the target) | same (`TargetReticleProcess::getReticlePoint`, `reticle-aim` test). ScummVM used the footpad centre at the item's base z minus 8, so the reticle sat at the guards' feet |
+| Where shots aim at a target | x − fx·8, y − fy·8 (footpad from the shape, flip ignored), z from footpad height h: base + 8h, −8 for h 1-2, −16 for h ≥ 3, then +8 if the attacker's z is more than 0x2F below the target's base z, or −16 (h 6) / −24 (h ≥ 7) if more than 0x2F above it | decompiled `1128:00ee` (used by firing, `1128:11da`, and the fire-distance check, `1128:1755`) | same (`Item::getTargetPointForAttackerZ`). ScummVM compared the attacker's z with the top of the target instead of its base, so on level ground shots at guards aimed 8 higher, and took x and y from its centre with half the height added to y (`Item::getCentre`) |
 | Energy is drained by shield hits before hit points | energy 2000 → 1440 → 960 → 320 → 0, then hit points 150 → 68 → 0 while guards fire | NPC record sampled every 3 s | same order (`MainActor::receiveShieldHit`) |
+
+Input script `do targets <range>` logs both points (reticle and shot aim) for every live NPC
+within range of the Silencer, and the game logs a `reticle on` event when the reticle picks a
+target; `tests/scripts/reticle-aim.txt` checks them on mission 1's first room.
 
 ## Deliberate differences
 
