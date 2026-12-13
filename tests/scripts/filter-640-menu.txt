@@ -1,0 +1,27 @@
+# Screen filter at 640x480 with screen_filter=crt in the settings: 480p has
+# no room for scanlines, so the game draws Clean (same picture as
+# zoom-640-auto) and the options only offer CLEAN and SMOOTH.
+#! --resolution=640x480 --display-scale=1.0 --set screen_filter=crt
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1200  key press return               # Loose Cannon (the default)
++600   key press escape               # skip the briefing movie
++1200  screenshot 01-game-clean.png
++1200  pad press back                 # game menu
++30    pad press down
++5     pad press down               # (past inventory and map)
++5     pad press down
++5     pad press down
++5     pad press down
++5     pad press down
++5     pad press a                    # options
++30    pad press down
++5     pad press down
++5     pad press down                 # screen filter
++20    screenshot 02-menu.png
++5     pad press right                # SMOOTH
++5     pad press right                # wraps or stops: never SCANLINES
++20    screenshot 03-menu-right.png
++1     quit

@@ -94,6 +94,12 @@ public:
 	/** Draw the screen. The default draws every widget. */
 	virtual void paint(Painter &p);
 	virtual void paintWidget(Painter &p, const Widget &w, bool focused);
+	/**
+	 * The font for the values on the right: the item font, or on screens
+	 * where some value would not fit beside its label (the two-column
+	 * binding lists), the small font for every value on the screen.
+	 */
+	int valueFont() const;
 	/** The default moves focus, changes values and calls activate/changed/back. */
 	virtual bool input(MenuInput in);
 	virtual void activate(Widget &w) {}

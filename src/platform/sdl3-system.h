@@ -27,6 +27,7 @@
 #include "graphics/surface.h"
 
 #include "platform/launch-options.h"
+#include "platform/screen-filter.h"
 
 struct SDL_Window;
 struct SDL_Renderer;
@@ -136,6 +137,10 @@ public:
 	int getZoomSetting() const { return _zoomSetting; }
 	void setScreenFilter(int filter);
 	int getScreenFilter() const { return _screenFilter; }
+	/** The filter drawn: Scanlines and CRT fall back to Clean on 480p-class outputs. */
+	int activeScreenFilter() const {
+		return _screenFilter >= kFilterScanlines && !screenLinesAllowed(_outH) ? (int)kFilterClean : _screenFilter;
+	}
 	int getZoomHalves() const { return _zoomHalves; }
 	void getGameViewSize(int &w, int &h) const { w = _wantW; h = _wantH; }
 	void getOutputSize(int &w, int &h) const { w = _outW; h = _outH; }

@@ -560,7 +560,7 @@ void OSystem_SDL3::present() {
 	// game pixel is the same size and only its edges are blended.
 	const SDL_FRect dst = gameRect();
 	const int n = (_zoomHalves + 1) / 2;
-	if (_screenFilter >= kFilterScanlines) {
+	if (activeScreenFilter() >= kFilterScanlines) {
 		presentFiltered(dst);
 	} else if (_screenFilter == kFilterSmooth || _zoomHalves % 2 == 0) {
 		drawScene(_zoomHalves / 2.0f, dst.x, dst.y);
@@ -609,7 +609,7 @@ void OSystem_SDL3::destroyFilterTextures() {
 // Scanlines and CRT on the GPU: the same steps as applyScreenFilter() (the
 // screenshot path), see FilterLook in platform/screen-filter.h.
 void OSystem_SDL3::presentFiltered(const SDL_FRect &dst) {
-	FilterLook look = screenFilterLook(_screenFilter, _zoomHalves);
+	FilterLook look = screenFilterLook(activeScreenFilter(), _zoomHalves);
 	const int n = look.prescale;
 	const int pw = _screen.w * n, ph = _screen.h * n;
 	if (!_prescaleTexture || _prescaleW != pw || _prescaleH != ph) {
@@ -788,8 +788,8 @@ void OSystem_SDL3::scaleToOutput(const Graphics::Surface &src, Graphics::Surface
 	}
 	const SDL_FRect r = gameRect();
 	const int rx = (int)r.x, ry = (int)r.y, rw = (int)r.w, rh = (int)r.h;
-	if (_screenFilter >= kFilterScanlines) {
-		applyScreenFilter(screenFilterLook(_screenFilter, _zoomHalves), src, dst, rx, ry, rw, rh);
+	if (activeScreenFilter() >= kFilterScanlines) {
+		applyScreenFilter(screenFilterLook(activeScreenFilter(), _zoomHalves), src, dst, rx, ry, rw, rh);
 		return;
 	}
 	const float zoom = _zoomHalves / 2.0f;
@@ -1407,6 +1407,7 @@ int displayZoomSetting() { return sdlSystem()->getZoomSetting(); }
 int displayZoomHalves() { return sdlSystem()->getZoomHalves(); }
 int displayScreenFilter() { return sdlSystem()->getScreenFilter(); }
 void displaySetScreenFilter(int filter) { sdlSystem()->setScreenFilter(filter); }
+bool displayScreenLinesAllowed() { int w, h; displayOutputSize(w, h); return screenLinesAllowed(h); }
 void displaySetZoomSetting(int halves) { sdlSystem()->setZoomSetting(halves); }
 void displaySetWindowSize(int w, int h) { sdlSystem()->setWindowResolution(w, h); }
 

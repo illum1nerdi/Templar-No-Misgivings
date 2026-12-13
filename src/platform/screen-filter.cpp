@@ -33,7 +33,7 @@ static const char *const kLabels[kFilterCount] = { "CLEAN", "SMOOTH", "SCANLINES
 static const char *const kHelp[kFilterCount] = {
 	"Sharp, square pixels, as the game draws them.",
 	"Blend neighbouring pixels when the picture is scaled up. Softer, less blocky.",
-	"A thin dark line under every row of pixels. Needs a zoom of 2x or more.",
+	"A thin dark line under every row of pixels. Best at 2x zoom or more.",
 	"A 90s PC monitor at 640x480: fine scanlines, an RGB grille and a little glow. Best at 2x zoom or more."
 };
 

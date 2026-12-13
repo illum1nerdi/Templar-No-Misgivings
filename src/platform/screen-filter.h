@@ -41,8 +41,9 @@ namespace Templar {
  *    and steady: no curvature, phosphor trails or flicker.
  *
  * Scanlines need at least two screen pixels per game pixel, and the grille
- * at least 1.5, so at 1x zoom Scanlines looks like Clean and CRT only adds
- * its bloom.
+ * at least 1.5, so they are off on 480p-class screens (see below), and at a
+ * chosen 1x zoom on a bigger screen Scanlines looks like Clean and CRT only
+ * adds its bloom.
  */
 enum ScreenFilter {
 	kFilterClean = 0,
@@ -51,6 +52,15 @@ enum ScreenFilter {
 	kFilterCrt,
 	kFilterCount
 };
+
+/**
+ * Scanlines and CRT need an output (window or full screen) at least this
+ * many pixels tall. Below it (640x480, 854x480, 800x600 ...) the zoom is 1x,
+ * there is no room for a line inside a pixel, and they are drawn as Clean
+ * and left out of the menu. The setting itself is kept for bigger screens.
+ */
+enum { kScreenLinesMinHeight = 720 };
+inline bool screenLinesAllowed(int outputHeight) { return outputHeight >= kScreenLinesMinHeight; }
 
 /** "clean", "smooth", "scanlines", "crt" (any case) -> filter; -1 if not one. */
 int parseScreenFilter(const Common::String &s);
@@ -98,6 +108,8 @@ void applyScreenFilter(const FilterLook &look, const Graphics::Surface &src,
  */
 int displayScreenFilter();
 void displaySetScreenFilter(int filter);
+/** Whether the output is big enough for Scanlines and CRT right now. */
+bool displayScreenLinesAllowed();
 
 } // End of namespace Templar
 
