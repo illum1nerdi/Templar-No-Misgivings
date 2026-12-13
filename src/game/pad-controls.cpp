@@ -38,6 +38,7 @@
 #include "ultima/ultima8/world/actors/cru_avatar_mover_process.h"
 #include "ultima/ultima8/world/get_object.h"
 #include "ultima/ultima8/world/actors/actor.h"
+#include "ultima/ultima8/kernel/kernel.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -61,7 +62,7 @@ static const PadActionInfo kActions[kPadActionCount] = {
 	{ "use", "USE", "Use the selected item: doors, switches, terminals and pickups.", Common::JOYSTICK_BUTTON_A },
 	{ "search", "SEARCH", "Select the next item in reach.", Common::JOYSTICK_BUTTON_DPAD_RIGHT },
 	{ "roll", "ROLL", "Dive roll the way the left stick points (left or right of where he faces), or forward.", Common::JOYSTICK_BUTTON_B },
-	{ "crouch", "CROUCH", "Kneel, or stand up again.", Common::JOYSTICK_BUTTON_X },
+	{ "crouch", "CROUCH", "Kneel, or stand up again. Holding Jump for a second does this too.", kPadInputNone },
 	{ "next_weapon", "NEXT WEAPON", "Switch to the next weapon you carry.", Common::JOYSTICK_BUTTON_RIGHT_SHOULDER },
 	{ "next_item", "NEXT ITEM", "Select the next item in your inventory.", Common::JOYSTICK_BUTTON_LEFT_SHOULDER },
 	{ "use_item", "USE ITEM", "Use the inventory item that is selected.", Common::JOYSTICK_BUTTON_DPAD_UP },
@@ -78,7 +79,7 @@ static const PadActionInfo kActions[kPadActionCount] = {
 	{ "map", "MINIMAP", "Show or hide the helmet minimap in the corner of the screen.", kPadInputNone },
 	{ "walk_toggle", "WALK / RUN", "Switch between walk mode (the left stick always walks) and run mode (pushed most of the way, it runs).", Common::JOYSTICK_BUTTON_LEFT_STICK },
 	{ "full_map", "FULL MAP", "Open the full-size map of the mission.", Common::JOYSTICK_BUTTON_RIGHT_STICK },
-	{ "jump", "JUMP", "Jump. Walking or running, he leaps forward.", Common::JOYSTICK_BUTTON_Y },
+	{ "jump", "JUMP", "Tap to jump; walking or running, he leaps forward. Hold for a second to crouch, or stand up again.", Common::JOYSTICK_BUTTON_Y },
 };
 
 static const struct { int input; const char *key; } kInputKeys[] = {
@@ -210,6 +211,11 @@ static const int kTriggerOn = Common::JOYAXIS_MAX / 2;
 static const int kTriggerOff = Common::JOYAXIS_MAX * 3 / 10;
 
 static bool g_walkMode = false;
+// Jump held: the kernel frame it went down (0 = not held), and whether it
+// has been held long enough to crouch instead of jumping.
+static uint32 g_jumpHeldSince = 0;
+static bool g_jumpHeldLong = false;
+static const uint32 kJumpHoldFrames = 60; // one second
 // With "D-pad movement" on, the left stick stands in for the D-pad's buttons:
 // pushed past halfway in one of the four directions, it presses that D-pad
 // input (and so its action). -1 when centred.
@@ -238,6 +244,8 @@ void padReset() {
 	memset(g_triggers, 0, sizeof(g_triggers));
 	memset(g_pressedInGame, 0, sizeof(g_pressedInGame));
 	g_stickDpad = -1;
+	g_jumpHeldSince = 0;
+	g_jumpHeldLong = false;
 }
 
 static bool inputHeld(int input) {
@@ -367,8 +375,9 @@ static void actionDown(int action) {
 	case kPadWalkToggle: padSetWalkMode(!padWalkMode()); break;
 	case kPadFullMap: engineAction(ACTION_MAP_SCREEN, true); break;
 	case kPadJump:
-		if (CruAvatarMoverProcess *m = cruMover())
-			m->padJump();
+		// Jumps on release; held for a second it crouches instead (padTick).
+		g_jumpHeldSince = MAX<uint32>(1, Kernel::get_instance()->getFrameNum());
+		g_jumpHeldLong = false;
 		break;
 	case kPadDropWeapon: engineAction(ACTION_DROP_WEAPON, true); break;
 	case kPadGrab: engineAction(ACTION_GRAB_ITEMS, true); break;
@@ -380,6 +389,24 @@ static void actionDown(int action) {
 static void actionUp(int action) {
 	if (action == kPadHighlight)
 		engineAction(ACTION_HIGHLIGHT_ITEMS, false);
+	if (action == kPadJump) {
+		const bool tap = g_jumpHeldSince && !g_jumpHeldLong;
+		g_jumpHeldSince = 0;
+		if (tap && !modalOpen()) {
+			if (CruAvatarMoverProcess *m = cruMover())
+				m->padJump();
+		}
+	}
+}
+
+void padTick() {
+	if (!g_jumpHeldSince || g_jumpHeldLong)
+		return;
+	if (Kernel::get_instance()->getFrameNum() - g_jumpHeldSince < kJumpHoldFrames)
+		return;
+	g_jumpHeldLong = true;
+	if (!modalOpen())
+		actionDown(kPadCrouch);
 }
 
 static void inputChanged(int input, bool down, bool inGame) {

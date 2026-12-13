@@ -67,6 +67,7 @@ void CruAvatarMoverProcess::run() {
 
 #ifdef TEMPLAR
 	// Templar: the controller's twin-stick moves, when it is in use.
+	Templar::padTick();
 	if (runPadJump() || runPad())
 		return;
 #endif

@@ -67,10 +67,12 @@ f1200  pad press a                  # Loose Cannon
 +5     pad axis lt 0
 +200   mark beforecrouch
 
-# X: crouch and stand up again.
-+5     pad press x
+# Hold Y (jump) for a second: crouch, and again to stand up. No jump.
++5     pad down y
++1000  pad up y
 +200   expect kneeling on
-+1     pad press x
++1     pad down y
++1000  pad up y
 +200   expect kneeling off
 
 # B with the stick centred: dive forward (face the open floor first).
