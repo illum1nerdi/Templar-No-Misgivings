@@ -210,6 +210,7 @@ static void registerBaseDefaults() {
 	ConfMan.registerDefault("button_prompts", "auto");
 	ConfMan.registerDefault("pad_rumble", 100);
 	ConfMan.registerDefault("pad_dpad_move", false);
+	ConfMan.registerDefault("pad_tank", false);
 	ConfMan.registerDefault("filtering", false);
 	ConfMan.registerDefault("zoom", "auto");
 	ConfMan.registerDefault("aspect_ratio", false);

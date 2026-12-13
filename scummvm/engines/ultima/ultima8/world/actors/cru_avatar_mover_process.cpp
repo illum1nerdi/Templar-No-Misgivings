@@ -853,12 +853,43 @@ bool CruAvatarMoverProcess::runPadJump() {
 	return true;
 }
 
+void CruAvatarMoverProcess::setPadTankFlags(uint32 flags) {
+	if (flags == _padTankFlags)
+		return;
+	const uint32 off = _padTankFlags & ~flags;
+	const uint32 on = flags & ~_padTankFlags;
+	_padTankFlags = flags;
+	if (off)
+		clearMovementFlag(off);
+	if (on)
+		setMovementFlag(on);
+}
+
 bool CruAvatarMoverProcess::runPad() {
 	Templar::PadIntent pad;
-	if (!Templar::padIntent(pad))
+	const bool active = Templar::padIntent(pad);
+	Actor *avatar = getControlledActor();
+
+	// Tank movement (the option, or Aim held with the weapon holstered):
+	// the stick works like the PC arrow keys, so it sets the same movement
+	// flags and the keyboard code does the rest.
+	const bool tank = active && !pad.fireHeld &&
+		(Templar::padTankMode() || (pad.aimHeld && !avatar->isInCombat()));
+	uint32 flags = 0;
+	if (tank && pad.move) {
+		if (pad.moveX <= -0.5)
+			flags |= MOVE_TURN_LEFT;
+		else if (pad.moveX >= 0.5)
+			flags |= MOVE_TURN_RIGHT;
+		if (pad.moveY <= -0.5)
+			flags |= MOVE_FORWARD | (pad.run ? MOVE_RUN : 0);
+		else if (pad.moveY >= 0.5)
+			flags |= MOVE_BACK;
+	}
+	setPadTankFlags(flags);
+	if (!active || tank)
 		return false;
 
-	Actor *avatar = getControlledActor();
 	MainActor *mainactor = dynamic_cast<MainActor *>(avatar);
 	const bool rebelBase = (avatar->getMapNum() == REBEL_BASE_MAP);
 	// Fire and Aim hold the Silencer in place; he can still turn.

@@ -1,0 +1,22 @@
+#! --set pad_tank=true
+# Tank movement: left / right turn on the spot, forward walks the way he faces.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   mark start
++5     pad axis lx 1.0              # turn right on the spot
++50    expect turned start
++50    expect turned start
++50    expect turned start
++50    expect turned start
++1     expect still start
++1     pad axis lx 0
++60    mark turnedright
++5     pad axis ly -1.0             # forward
++300   expect moved turnedright
++1     expect same-dir turnedright
++1     pad axis ly 0
++5     quit

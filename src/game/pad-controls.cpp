@@ -59,7 +59,7 @@ struct PadActionInfo {
 static const PadActionInfo kActions[kPadActionCount] = {
 	{ "fire", "FIRE", "Hold to shoot. The Silencer stops walking while he fires, but either stick still turns him to aim.", kPadInputRightTrigger },
 	{ "aim", "AIM", "Hold to stand still and turn to aim with either stick.", kPadInputLeftTrigger },
-	{ "use", "USE", "Use the selected item: doors, switches, terminals and pickups.", Common::JOYSTICK_BUTTON_A },
+	{ "use", "USE", "Use the selected item: doors, switches, terminals and pickups. Hold for a second to draw or holster your weapon.", Common::JOYSTICK_BUTTON_A },
 	{ "search", "SEARCH", "Select the next item in reach.", Common::JOYSTICK_BUTTON_DPAD_RIGHT },
 	{ "roll", "ROLL", "Dive roll the way the left stick points (left or right of where he faces), or forward.", Common::JOYSTICK_BUTTON_B },
 	{ "crouch", "CROUCH", "Kneel, or stand up again. Holding Jump for a second does this too.", kPadInputNone },
@@ -211,15 +211,30 @@ static const int kTriggerOn = Common::JOYAXIS_MAX / 2;
 static const int kTriggerOff = Common::JOYAXIS_MAX * 3 / 10;
 
 static bool g_walkMode = false;
-// Jump held: the kernel frame it went down (0 = not held), and whether it
-// has been held long enough to crouch instead of jumping.
-static uint32 g_jumpHeldSince = 0;
-static bool g_jumpHeldLong = false;
-static const uint32 kJumpHoldFrames = 60; // one second
+// Buttons that do one thing on a tap (on release) and another when held
+// for a second: Jump (hold: crouch) and Use (hold: draw / holster).
+struct HoldAction { int action, holdAction; };
+static const HoldAction kHoldActions[] = { { kPadJump, kPadCrouch }, { kPadUse, kPadDrawWeapon } };
+// For each: the kernel frame it went down (0 = not held), and whether it
+// has been held long enough for the hold action.
+static uint32 g_heldSince[ARRAYSIZE(kHoldActions)];
+static bool g_heldLong[ARRAYSIZE(kHoldActions)];
+static const uint32 kHoldFrames = 60; // one second
+
+static int holdIndex(int action) {
+	for (int i = 0; i < (int)ARRAYSIZE(kHoldActions); i++)
+		if (kHoldActions[i].action == action)
+			return i;
+	return -1;
+}
 // With "D-pad movement" on, the left stick stands in for the D-pad's buttons:
 // pushed past halfway in one of the four directions, it presses that D-pad
 // input (and so its action). -1 when centred.
 static int g_stickDpad = -1;
+
+bool padTankMode() {
+	return ConfMan.hasKey("pad_tank") && ConfMan.getBool("pad_tank");
+}
 
 bool padDpadMoves() {
 	return ConfMan.hasKey("pad_dpad_move") && ConfMan.getBool("pad_dpad_move");
@@ -244,8 +259,8 @@ void padReset() {
 	memset(g_triggers, 0, sizeof(g_triggers));
 	memset(g_pressedInGame, 0, sizeof(g_pressedInGame));
 	g_stickDpad = -1;
-	g_jumpHeldSince = 0;
-	g_jumpHeldLong = false;
+	memset(g_heldSince, 0, sizeof(g_heldSince));
+	memset(g_heldLong, 0, sizeof(g_heldLong));
 }
 
 static bool inputHeld(int input) {
@@ -314,9 +329,15 @@ bool padIntent(PadIntent &out) {
 		if (out.move)
 			out.moveAngle = padScreenToWorldAngle(sx, sy);
 		out.run = out.move && !g_walkMode;
+		out.moveX = sx;
+		out.moveY = sy;
 	} else {
 		out.move = stick(Common::JOYSTICK_AXIS_LEFT_STICK_X, Common::JOYSTICK_AXIS_LEFT_STICK_Y, out.moveAngle, mag);
 		out.run = out.move && !g_walkMode && mag >= kRunAt;
+		if (out.move) {
+			out.moveX = g_axes[Common::JOYSTICK_AXIS_LEFT_STICK_X] / (double)Common::JOYAXIS_MAX;
+			out.moveY = g_axes[Common::JOYSTICK_AXIS_LEFT_STICK_Y] / (double)Common::JOYAXIS_MAX;
+		}
 	}
 	out.aim = stick(Common::JOYSTICK_AXIS_RIGHT_STICK_X, Common::JOYSTICK_AXIS_RIGHT_STICK_Y, out.aimAngle, mag);
 	out.aimHeld = actionHeld(kPadAim);
@@ -375,9 +396,8 @@ static void actionDown(int action) {
 	case kPadWalkToggle: padSetWalkMode(!padWalkMode()); break;
 	case kPadFullMap: engineAction(ACTION_MAP_SCREEN, true); break;
 	case kPadJump:
-		// Jumps on release; held for a second it crouches instead (padTick).
-		g_jumpHeldSince = MAX<uint32>(1, Kernel::get_instance()->getFrameNum());
-		g_jumpHeldLong = false;
+		if (CruAvatarMoverProcess *m = cruMover())
+			m->padJump();
 		break;
 	case kPadDropWeapon: engineAction(ACTION_DROP_WEAPON, true); break;
 	case kPadGrab: engineAction(ACTION_GRAB_ITEMS, true); break;
@@ -389,24 +409,35 @@ static void actionDown(int action) {
 static void actionUp(int action) {
 	if (action == kPadHighlight)
 		engineAction(ACTION_HIGHLIGHT_ITEMS, false);
-	if (action == kPadJump) {
-		const bool tap = g_jumpHeldSince && !g_jumpHeldLong;
-		g_jumpHeldSince = 0;
-		if (tap && !modalOpen()) {
-			if (CruAvatarMoverProcess *m = cruMover())
-				m->padJump();
-		}
+	const int h = holdIndex(action);
+	if (h >= 0) {
+		const bool tap = g_heldSince[h] && !g_heldLong[h];
+		g_heldSince[h] = 0;
+		if (tap && !modalOpen())
+			actionDown(action); // the tap's own job
 	}
 }
 
+/** A hold button went down: its job waits for the release (or the hold). */
+static bool holdPressed(int action) {
+	const int h = holdIndex(action);
+	if (h < 0)
+		return false;
+	g_heldSince[h] = MAX<uint32>(1, Kernel::get_instance()->getFrameNum());
+	g_heldLong[h] = false;
+	return true;
+}
+
 void padTick() {
-	if (!g_jumpHeldSince || g_jumpHeldLong)
-		return;
-	if (Kernel::get_instance()->getFrameNum() - g_jumpHeldSince < kJumpHoldFrames)
-		return;
-	g_jumpHeldLong = true;
-	if (!modalOpen())
-		actionDown(kPadCrouch);
+	for (int h = 0; h < (int)ARRAYSIZE(kHoldActions); h++) {
+		if (!g_heldSince[h] || g_heldLong[h])
+			continue;
+		if (Kernel::get_instance()->getFrameNum() - g_heldSince[h] < kHoldFrames)
+			continue;
+		g_heldLong[h] = true;
+		if (!modalOpen())
+			actionDown(kHoldActions[h].holdAction);
+	}
 }
 
 static void inputChanged(int input, bool down, bool inGame) {
@@ -415,7 +446,7 @@ static void inputChanged(int input, bool down, bool inGame) {
 	const int action = padActionForInput(input);
 	if (down) {
 		g_pressedInGame[input] = inGame;
-		if (inGame && action >= 0)
+		if (inGame && action >= 0 && !holdPressed(action))
 			actionDown(action);
 	} else {
 		if (g_pressedInGame[input] && action >= 0)
