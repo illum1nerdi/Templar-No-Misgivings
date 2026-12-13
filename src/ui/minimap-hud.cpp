@@ -668,8 +668,7 @@ void TemplarMinimapGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool 
 		line(br, brY, cxp, cyp, kMarker);
 	}
 
-	// The frame: a chamfered outline with bright corner ticks, and a north
-	// mark on the edge where north (up and to the right) leaves the box.
+	// The frame: a chamfered outline with bright corner ticks.
 	const Rgba frame = withAlpha(kPhosphor, 210);
 	line(ch, 0, w - 1 - ch, 0, frame);
 	line(ch, h - 1, w - 1 - ch, h - 1, frame);
@@ -684,17 +683,6 @@ void TemplarMinimapGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool 
 	line(w - 1 - ch - tick2, 1, w - 1 - ch, 1, kPhosphorBright);
 	line(ch, h - 2, ch + tick2, h - 2, kPhosphorBright);
 	line(w - 1 - ch - tick2, h - 2, w - 1 - ch, h - 2, kPhosphorBright);
-	{
-		// North is (+2, -1) on screen; it meets the top edge first.
-		const int nx = MIN(w - ch - 8, cxp + cyp * 2 - 2);
-		line(nx - 2, 3, nx, 1, kPhosphorBright);
-		line(nx, 1, nx + 2, 3, kPhosphorBright);
-		// A small "N" under the caret.
-		const Rgba n = withAlpha(kPhosphorBright, 220);
-		line(nx - 2, 9, nx - 2, 5, n);
-		line(nx - 2, 5, nx + 2, 9, n);
-		line(nx + 2, 9, nx + 2, 5, n);
-	}
 
 	_raw = nullptr;
 }
