@@ -1,14 +1,14 @@
 {
-  "01-run.png": "8286d272fb3c1e3fe99e204f19bfeccc",
-  "02-walk.png": "473fdc6fe5f72a5bc8f84c5913c023fc",
-  "03-tactical.png": "7b5234c0c154ac6f1be468da9a23c09e",
+  "01-run.png": "cd21ad60389ba3058a38671f15e31192",
+  "02-walk.png": "492e3cba3d725c9db142e563380db03f",
+  "03-tactical.png": "b60e86c8225dbe9bb605eb80adacee43",
   "04-crouch.png": "23e7c96e8ea6dacf43a29175d05d9bff",
   "05-crouch-no-lt.png": "6ae6d732ebd500e7b5820abb210fccd7",
   "06-option.png": "dd822f82193036dd30e2eb5c34d1b486",
-  "07-off.png": "b53962ec01e4a810ac231cf662ca8a7c",
+  "07-off.png": "ef9f5853b28e13b641c4f0fb364fa05b",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
-    "tick 116: search auto 9263 shape 0x102 (nearest)"
+    "tick 114: search auto 9263 shape 0x102 (nearest)"
   ]
 }
