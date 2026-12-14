@@ -1,0 +1,18 @@
+# Gunfire alerts NPCs near the Silencer (CRUSADER.EXE 1130:2db6, docs/accuracy.md),
+# but a surrendering NPC stays surrendered: the original refuses activity changes
+# while the surrender process lives (10e8:2cfa). Mission 1's worker (npc 4) has
+# surrender as his default activity, so here firing must simply leave him be.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++2400  do guards 4000               # worker surrendered (7)
++1     mark before
++5     pad axis rt 1.0              # fire
++120   expect fired before
++1     pad axis rt 0
++600   do guards 4000               # worker still surrendered (7)
++5     quit

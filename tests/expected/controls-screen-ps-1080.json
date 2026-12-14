@@ -1,8 +1,8 @@
 {
-  "01-controls.png": "2dfad9c0a32d4512ecdcc53dad36a6dc",
+  "01-controls.png": "629b07c087d421288cf229a0a7678ced",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
-    "tick 116: search auto 9263 shape 0x102 (nearest)"
+    "tick 114: search auto 9263 shape 0x102 (nearest)"
   ]
 }

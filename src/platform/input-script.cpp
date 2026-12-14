@@ -210,7 +210,7 @@ bool InputScript::parseLine(const Common::String &lineIn, int lineNo, uint32 &la
 		return true;
 	}
 	if ((cmd == "open" && w.size() >= 4 && (w[2] == "keypad" || w[2] == "terminal")) ||
-	    (cmd == "do" && w.size() >= 4 && (w[2] == "hurt" || w[2] == "explode" || w[2] == "barrels" || w[2] == "spawn" || w[2] == "teleport" || w[2] == "targets" || w[2] == "sight" || w[2] == "items" || w[2] == "room" || w[2] == "roomstate" || w[2] == "stance")) ||
+	    (cmd == "do" && w.size() >= 4 && (w[2] == "hurt" || w[2] == "explode" || w[2] == "barrels" || w[2] == "spawn" || w[2] == "teleport" || w[2] == "targets" || w[2] == "sight" || w[2] == "guards" || w[2] == "items" || w[2] == "room" || w[2] == "roomstate" || w[2] == "stance")) ||
 	    (cmd == "do" && w.size() >= 3 && (w[2] == "fastarea" || w[2] == "where" || w[2] == "minimap" || w[2] == "inventory"))) {
 		c.kind = kOpen;
 		c.arg = w[2];

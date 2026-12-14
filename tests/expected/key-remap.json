@@ -6,9 +6,9 @@
   "05-jump-swap.png": "5be3a3070dfc50f5761c57a2840c680e",
   "06-controls-after.png": "b5956d5ee1b7dd9fcefe3d9042ea2d23",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
-    "tick 116: search auto 9263 shape 0x102 (nearest)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
     "ini [keyboard] ATTACK=v",
     "ini [keyboard] JUMP=j",
     "ini [keyboard] SHORT_JUMP=LCTRL TAB",

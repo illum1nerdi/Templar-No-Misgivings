@@ -28,7 +28,7 @@ that landed them.
 | Keyboard rebinding in Options > Controls > Keyboard keys (30 actions, keys swap, saved to templar.ini's [keyboard]) | #27 |
 | Tank movement option (classic controls: the stick works like the PC arrow keys), LT while holstered = tank, hold A to draw/holster | #31 |
 | Frame profiler (`--profile`: logic/draw time and processes per frame, slowest process classes) and a chained-explosion stress scene; first measurements in docs/performance.md | #37 |
-| Widescreen activation area: a wider view or zoom draws more of the map but wakes enemies, eggs and triggers only in the original 640x480 area; Options > Display > Wake the whole view turns that off | #39 |
+| Widescreen activation area: a wider view or zoom draws more of the map but wakes enemies, eggs and triggers only in a 1280x720 area (the original's was 640x480); Options > Display > Wake the whole view turns that off | #39, #117 |
 | Mouse button rebinding: middle, side buttons and wheel each get an action (Options > Controls > Keyboard keys > Mouse buttons) | #40 |
 | Chained explosions: processes indexed by item, so usecode's "process exclude" check no longer walks every process; the 400-barrel stall drops from 354 ms to 76 ms with the same results | #41 |
 | Chained explosions: pid lookups from a table instead of a list walk; the stall is now 41 ms | #42 |
@@ -72,6 +72,7 @@ that landed them.
 | Palette cycling pauses during fades and after "jump to all black", and resumes when the fade ends or the normal palette returns, as in the original; docs/accuracy.md | #93 |
 | Script sounds as in the original: "play sound" no longer cuts off the item's other sounds, and the second variant restarts the same sound on the item (ScummVM stopped every sound of the item for both); docs/accuracy.md | #94 |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
+| Briefing backdrop as in the original: black while the grey fade runs at a mission start (no glimpse of the map), then flat dark grey (8,8,8) around the movie over the whole window at any size; tests briefing-backdrop-640/-1080p | #109 |
 | Crusader pathfinder step choice checked against the original (`1110:08e4`): skipped and last detour directions, both direction tables, blocked/turn flags and the shot check all match; no code change; docs/accuracy.md | #96 |
 | Loading a save straight after starting the game sets the difficulty's BA-40 ammo data (the ammo box was missing and the pistol never ran out); test load-after-restart, with `#= first` setup runs in tests/run_tests.py | #110 |
 | Stance icon above the HUD boxes (walk, run, tactical with the BA-40, crouch), built at runtime from the Silencer's own frames: white edge, grey fill, smoothed at screen resolution; Options > Gameplay > Stance icon (`stance_icon`); minimap top left by default | #89 |

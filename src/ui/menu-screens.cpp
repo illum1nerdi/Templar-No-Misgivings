@@ -1468,7 +1468,8 @@ public:
 				cs.enabled = confBool("camera_on_player", true);
 			}
 			row(kWideActivation, Widget::kToggle, "WAKE THE WHOLE VIEW",
-				"Off: enemies and traps wake up as in the original, when they come into the old 640x480 view, even if you see further. "
+				"Off: enemies and traps wake up when they come within a 1280x720 area around the centre of the view, even if you see further "
+				"(the original woke only its 640x480 view). "
 				"On: everything you can see wakes up.").value = confBool("wide_activation", false);
 			row(kInstantFalling, Widget::kToggle, "INSTANT FALLING",
 				"On: the Silencer falls as soon as the floor under him gives way. "
