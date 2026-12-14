@@ -137,6 +137,10 @@ public:
 	// Zoom (see platform/zoom.h): the engine draws at the output size divided
 	// by the zoom, and present() scales it back up with square pixels.
 	void setZoomSetting(int quarters);
+	/** Full screen aspect ratio (platform/aspect.h index); bars over the rest of the display. */
+	void setAspectRatio(int index);
+	int getAspectRatio() const { return _aspect; }
+	int confAspectRatio() const;
 	void setMenuOpen(bool open);
 	int getZoomSetting() const { return _zoomSetting; }
 	void setScreenFilter(int filter);
@@ -262,10 +266,12 @@ private:
 	SDL_Texture *_prescaleTexture;  // the game at a whole-number scale, for sharp bilinear
 	int _prescaleW, _prescaleH;
 	int _zoomSetting;               // quarters (4 = 1x, the original's size)
+	int _aspect;                    // full screen aspect ratio (platform/aspect.h), 0 = the display's
 	int _zoomScale16;               // screen pixels per game pixel in use, sixteenths
 	bool _menuOpen;                 // a menu is open: zoom held at 1x or below
 	int _outW, _outH;               // window or full screen size in pixels
-	PixelRect _safe;                // the part of it clear of display cutouts (pixels)
+	PixelRect _safe;                // the part of it the game gets: clear of display cutouts and,
+	                                // in full screen, inside the aspect ratio box (pixels)
 	int _wantW, _wantH;             // the game size that fits _out at _zoomScale16
 	bool _resizePending;
 

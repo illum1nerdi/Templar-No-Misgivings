@@ -244,6 +244,7 @@ static void registerBaseDefaults() {
 	ConfMan.registerDefault("bfi_boost", true);
 	ConfMan.registerDefault("refresh_rate", 0);
 	ConfMan.registerDefault("view_zoom", "1");
+	ConfMan.registerDefault("fullscreen_aspect", "display");
 	ConfMan.registerDefault("aspect_ratio", false);
 	ConfMan.registerDefault("gfx_mode", "normal");
 	ConfMan.registerDefault("render_mode", "default");
@@ -462,6 +463,10 @@ static int runGame(CommandLine &cl) {
 	}
 	if (!o.zoom.empty())
 		ConfMan.set("view_zoom", o.zoom, Common::ConfigManager::kTransientDomain);
+	// --fullscreen / --windowed win over the setting (the engine applies
+	// "fullscreen" when it starts, which would otherwise undo them).
+	if (o.windowed || o.fullscreen)
+		ConfMan.setBool("fullscreen", !o.windowed, Common::ConfigManager::kTransientDomain);
 	if (o.storageAnywhere)
 		ConfMan.setBool("templar_storage_anywhere", true, Common::ConfigManager::kTransientDomain);
 	if (!o.dumpGumpsDir.empty())
@@ -527,6 +532,7 @@ static int runGame(CommandLine &cl) {
 	ConfMan.removeKey("width", Common::ConfigManager::kTransientDomain);
 	ConfMan.removeKey("height", Common::ConfigManager::kTransientDomain);
 	ConfMan.removeKey("view_zoom", Common::ConfigManager::kTransientDomain);
+	ConfMan.removeKey("fullscreen", Common::ConfigManager::kTransientDomain);
 	for (const Common::String &kv : o.setValues)
 		ConfMan.removeKey(confKeyForSetting(Common::String(kv.c_str(), kv.findFirstOf('='))), Common::ConfigManager::kTransientDomain);
 	saveSettings(o.dataDir);

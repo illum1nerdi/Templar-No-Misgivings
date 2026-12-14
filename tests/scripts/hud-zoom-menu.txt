@@ -17,6 +17,7 @@ f1200  key press return               # Loose Cannon (the default)
 +5     pad press down
 +5     pad press a                    # options
 +30    pad press down
++5     pad press down                 # (past aspect ratio)
 +5     pad press down
 +5     pad press down                 # HUD zoom
 +20    screenshot 01-hud-zoom-1x.png

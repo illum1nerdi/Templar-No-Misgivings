@@ -111,7 +111,8 @@ struct SettingKey {
 };
 
 static const SettingKey kSettings[] = {
-	{ "fullscreen", "fullscreen", "bool", "Start in full screen (Alt+Enter toggles it while playing)." },
+	{ "fullscreen", "fullscreen", "bool", "Start in full screen (Alt+Enter toggles it while playing). Borderless, filling the desktop;\n"
+	                                      "# exclusive only when refresh_rate picks a rate other than the desktop's." },
 	{ "high_resolution", "usehighres", "bool", "Render at a higher resolution than the original 640x480." },
 	{ "wide_activation", "wide_activation", "bool", "Wake enemies, traps and triggers across the whole view. Off (default) wakes them in a\n"
 	                                                  "# 1280x720 area around the centre (the original woke 640x480), so a wider view or zoom shows more\n"
@@ -149,6 +150,9 @@ static const SettingKey kSettings[] = {
 	{ "bfi_boost", "bfi_boost", "bool", "With black frame insertion: brighten the picture to make up for the black frames." },
 	{ "refresh_rate", "refresh_rate", "int", "Full screen refresh rate in Hz (one the display offers at its desktop resolution), 0 = the desktop's.\n"
 	                                        "# Black frame insertion wants 60, 120 or 240. Windows always run at the desktop's rate." },
+	{ "aspect_ratio", "fullscreen_aspect", "text", "Full screen only: the shape the game is drawn in: display (the whole screen), 4:3, 5:4, 3:2,\n"
+	                                               "# 16:10, 16:9, 21:9 or 32:9. The rest of the screen is black (pillarboxes at the sides, or bars\n"
+	                                               "# above and below for a ratio wider than the screen). Never stretched: pixels stay square." },
 	{ "view_zoom", "view_zoom", "text", "How big the game is drawn: 0.5 to 2 in steps of 0.25. 1 = the original's size: 480 game\n"
 	                                      "# lines top to bottom, as 640x480 filled the screen's height (3 screen pixels per game pixel\n"
 	                                      "# at 1440p, 2.25 at 1080p). A wider screen shows more at the sides; lower shows more, higher less." },
