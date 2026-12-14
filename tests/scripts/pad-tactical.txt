@@ -1,0 +1,52 @@
+# Tactical mode (hold LT): the weapon comes out; the left stick's four
+# directions step relative to where he faces (forward, back, side steps), the
+# left stick click crouches, crouched left and right roll, LB / RB roll, and
+# he is crouched after every roll (as in the original). LB alone holsters.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   expect combat off
++1     pad axis lt 1.0              # LT draws the weapon
++200   expect combat on
++1     mark drawn
++5     pad axis ly -1.0             # step forward
++100   expect moved drawn
++1     expect same-dir drawn
++1     pad axis ly 0
++100   mark fwd
++5     pad axis ly 1.0              # back off
++100   expect moved fwd
++1     expect same-dir fwd
++1     pad axis ly 0
++100   mark back
++5     pad axis lx 1.0              # his right: side step
++100   expect moved back
++1     expect same-dir back
++1     pad axis lx 0
++100   pad press ls                 # L3 with LT: crouch
++200   expect kneeling on
++1     mark crouched
++5     pad axis lx -1.0             # crouched: roll to his left
++20    pad axis lx 0
++250   expect moved crouched
++1     expect kneeling on
++1     expect same-dir crouched
++1     pad press ls                 # stand up
++200   expect kneeling off
++1     mark standing
++5     pad press rb                 # RB with LT: roll right, standing too
++250   expect moved standing
++1     expect kneeling on
++1     screenshot 01-rolled.png
++1     pad axis lt 0
++5     pad axis ly 1.0              # the stick alone stands him up and walks
++300   pad axis ly 0
++100   expect kneeling off
++1     expect combat on             # stopping a run draws the weapon (the original's stop-and-draw)
++1     pad press lb                 # LB alone: holster
++200   expect combat off
++5     quit

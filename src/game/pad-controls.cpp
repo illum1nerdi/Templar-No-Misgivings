@@ -69,13 +69,13 @@ struct PadActionInfo {
 
 static const PadActionInfo kActions[kPadActionCount] = {
 	{ "fire", "FIRE", "Hold to shoot. The Silencer stops walking while he fires, but either stick still turns him to aim.", kPadInputRightTrigger },
-	{ "aim", "AIM", "Hold to stand still and turn to aim with either stick.", kPadInputLeftTrigger },
+	{ "aim", "TACTICAL", "Hold for tactical mode: weapon drawn, the left stick steps forward, backs off and side steps relative to where he faces (rolls when crouched), the right stick turns him, LB and RB roll, and the left stick click crouches.", kPadInputLeftTrigger },
 	{ "use", "USE", "Use the selected item: doors, switches, terminals and pickups. Hold for a second to draw or holster your weapon.", Common::JOYSTICK_BUTTON_A },
 	{ "search", "SEARCH", "Select the next item in reach.", Common::JOYSTICK_BUTTON_DPAD_RIGHT },
-	{ "roll", "ROLL", "Dive roll the way the left stick points (left or right of where he faces), or forward. Hold to bring up the weapon wheel.", Common::JOYSTICK_BUTTON_B },
-	{ "crouch", "CROUCH", "Kneel, or stand up again. Holding Jump for a second does this too.", kPadInputNone },
+	{ "roll", "ROLL", "Combat roll the way the left stick points (with no stick, to his right). He ends up crouched, as in the original. Hold to bring up the weapon wheel.", Common::JOYSTICK_BUTTON_B },
+	{ "crouch", "CROUCH", "Kneel, or stand up again. Clicking the left stick while holding Tactical does this too.", kPadInputNone },
 	{ "next_weapon", "NEXT WEAPON", "Switch to the next weapon you carry.", Common::JOYSTICK_BUTTON_RIGHT_SHOULDER },
-	{ "next_item", "NEXT ITEM", "Select the next item in your inventory.", Common::JOYSTICK_BUTTON_LEFT_SHOULDER },
+	{ "next_item", "NEXT ITEM", "Select the next item in your inventory.", kPadInputNone },
 	{ "use_item", "USE ITEM", "Use the inventory item that is selected. Hold to bring up the item wheel: point the left stick at an item and let go to select it.", Common::JOYSTICK_BUTTON_X },
 	{ "medikit", "MEDIKIT", "Use a medikit.", Common::JOYSTICK_BUTTON_DPAD_DOWN },
 	{ "energy_cube", "ENERGY CUBE", "Use an energy cube.", Common::JOYSTICK_BUTTON_DPAD_LEFT },
@@ -90,7 +90,8 @@ static const PadActionInfo kActions[kPadActionCount] = {
 	{ "map", "MINIMAP", "Show or hide the helmet minimap in the corner of the screen.", kPadInputNone },
 	{ "walk_toggle", "WALK / RUN", "Switch between walk mode (the left stick always walks) and run mode (pushed most of the way, it runs).", Common::JOYSTICK_BUTTON_LEFT_STICK },
 	{ "full_map", "FULL MAP", "Open the full-size map of the mission.", Common::JOYSTICK_BUTTON_RIGHT_STICK },
-	{ "jump", "JUMP", "Tap to jump; walking or running, he leaps forward. Hold for a second to crouch, or stand up again.", Common::JOYSTICK_BUTTON_Y },
+	{ "jump", "JUMP", "Tap for a short hop, hold for a long jump, the way the left stick points (else the way he faces).", Common::JOYSTICK_BUTTON_Y },
+	{ "holster", "HOLSTER", "Put the weapon away. Holding Tactical draws it again.", Common::JOYSTICK_BUTTON_LEFT_SHOULDER },
 };
 
 static const struct { int input; const char *key; } kInputKeys[] = {
@@ -230,16 +231,24 @@ static const int kTriggerOn = Common::JOYAXIS_MAX / 2;
 static const int kTriggerOff = Common::JOYAXIS_MAX * 3 / 10;
 
 static bool g_walkMode = false;
-// Buttons that do one thing on a tap (on release) and another when held
-// for a second: Jump (hold: crouch) and Use (hold: draw / holster).
-// The wheels (Use item, Roll) come up after half a second, the others after one.
-static const int kHoldWheel = -2, kHoldWeaponWheel = -3;
-struct HoldAction { int action, holdAction; uint32 frames; };
+// Buttons that do one thing on a tap (on release) and another when held:
+// Jump (tap: short hop, hold: long jump), Use (hold a second: draw /
+// holster) and the wheels (Use item, Roll: half a second). Times are kernel
+// ticks, 60 a second (Kernel::getTickNum; getFrameNum counts 30 a second).
+static const int kHoldWheel = -2, kHoldWeaponWheel = -3, kHoldLongJump = -4;
+struct HoldAction { int action, holdAction; uint32 ticks; };
 static const HoldAction kHoldActions[] = {
-	{ kPadJump, kPadCrouch, 60 }, { kPadUse, kPadDrawWeapon, 60 }, { kPadUseItem, kHoldWheel, 30 },
+	{ kPadJump, kHoldLongJump, 15 }, { kPadUse, kPadDrawWeapon, 60 }, { kPadUseItem, kHoldWheel, 30 },
 	{ kPadRoll, kHoldWeaponWheel, 30 }
 };
-// For each: the kernel frame it went down (0 = not held), and whether it
+
+uint32 padHoldTicks(int action) {
+	for (const HoldAction &h : kHoldActions)
+		if (h.action == action)
+			return h.ticks;
+	return 0;
+}
+// For each: the kernel tick it went down (0 = not held), and whether it
 // has been held long enough for the hold action.
 static uint32 g_heldSince[ARRAYSIZE(kHoldActions)];
 static bool g_heldLong[ARRAYSIZE(kHoldActions)];
@@ -405,7 +414,12 @@ static void actionDown(int action) {
 		if (mover && engine && !engine->isAvatarInStasis()) {
 			PadIntent pad;
 			padIntent(pad);
-			mover->padRoll(pad.move, pad.moveAngle);
+			if (pad.aimHeld) {
+				// Tactical mode: his own left or right, from the stick's x.
+				mover->padRollSide(pad.moveX < -0.3 ? -1 : 1);
+			} else {
+				mover->padRoll(pad.move, pad.moveAngle, pad.aim);
+			}
 			engine->moveKeyEvent();
 		}
 		break;
@@ -428,13 +442,23 @@ static void actionDown(int action) {
 	case kPadHighlight: engineAction(ACTION_HIGHLIGHT_ITEMS, true); break;
 	case kPadMenu: engineAction(ACTION_MENU, true); break;
 	case kPadMap: engineAction(ACTION_MINIMAP, true); break;
-	case kPadWalkToggle: padSetWalkMode(!padWalkMode()); break;
+	case kPadWalkToggle:
+		// Tactical mode: the left stick click crouches instead.
+		if (actionHeld(kPadAim) && padBinding(kPadAim) != Common::JOYSTICK_BUTTON_LEFT_STICK)
+			actionDown(kPadCrouch);
+		else
+			padSetWalkMode(!padWalkMode());
+		break;
 	case kPadFullMap: engineAction(ACTION_MAP_SCREEN, true); break;
-	case kPadJump:
-		if (CruAvatarMoverProcess *m = cruMover())
-			m->padJump();
+	case kPadJump: // a tap (the hold is a long jump: padTick)
+		if (mover)
+			mover->padJump(false);
 		break;
 	case kPadDropWeapon: engineAction(ACTION_DROP_WEAPON, true); break;
+	case kPadHolster:
+		if (engine && getControlledActor() && getControlledActor()->isInCombat())
+			engineAction(ACTION_COMBAT, true);
+		break;
 	case kPadGrab: engineAction(ACTION_GRAB_ITEMS, true); break;
 	case kPadLoadout: engineAction(ACTION_LOADOUT, true); break;
 	default: break;
@@ -458,7 +482,7 @@ static bool holdPressed(int action) {
 	const int h = holdIndex(action);
 	if (h < 0)
 		return false;
-	g_heldSince[h] = MAX<uint32>(1, Kernel::get_instance()->getFrameNum());
+	g_heldSince[h] = MAX<uint32>(1, Kernel::get_instance()->getTickNum());
 	g_heldLong[h] = false;
 	return true;
 }
@@ -468,7 +492,7 @@ void padTick() {
 	for (int h = 0; h < (int)ARRAYSIZE(kHoldActions); h++) {
 		if (!g_heldSince[h] || g_heldLong[h])
 			continue;
-		if (Kernel::get_instance()->getFrameNum() - g_heldSince[h] < kHoldActions[h].frames)
+		if (Kernel::get_instance()->getTickNum() - g_heldSince[h] < kHoldActions[h].ticks)
 			continue;
 		g_heldLong[h] = true;
 		if (modalOpen())
@@ -477,6 +501,10 @@ void padTick() {
 			openItemWheel();
 		else if (kHoldActions[h].holdAction == kHoldWeaponWheel)
 			openWeaponWheel();
+		else if (kHoldActions[h].holdAction == kHoldLongJump) {
+			if (CruAvatarMoverProcess *m = cruMover())
+				m->padJump(true);
+		}
 		else
 			actionDown(kHoldActions[h].holdAction);
 	}
@@ -485,7 +513,19 @@ void padTick() {
 static void inputChanged(int input, bool down, bool inGame) {
 	if (input < 0 || input >= (int)ARRAYSIZE(g_pressedInGame))
 		return;
-	const int action = padActionForInput(input);
+	int action = padActionForInput(input);
+	// Tactical mode (Aim held): LB and RB roll left and right instead.
+	if (down && inGame && (input == Common::JOYSTICK_BUTTON_LEFT_SHOULDER || input == Common::JOYSTICK_BUTTON_RIGHT_SHOULDER) &&
+	    action != kPadAim && actionHeld(kPadAim)) {
+		g_pressedInGame[input] = false; // nothing to do on the release
+		Ultima8Engine *engine = Ultima8Engine::get_instance();
+		CruAvatarMoverProcess *mover = cruMover();
+		if (mover && engine && !engine->isAvatarInStasis()) {
+			mover->padRollSide(input == Common::JOYSTICK_BUTTON_LEFT_SHOULDER ? -1 : 1);
+			engine->moveKeyEvent();
+		}
+		return;
+	}
 	if (down) {
 		g_pressedInGame[input] = inGame;
 		if (inGame && action >= 0 && !holdPressed(action))

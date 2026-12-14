@@ -289,6 +289,14 @@ void loadSettings(const Common::String &dataDir) {
 		}
 		ConfMan.set(padConfKey(a), value);
 	}
+	// LB was Next item until Holster took it: a templar.ini written before
+	// Holster existed lists next_item=lb, which would keep LB from holstering.
+	{
+		Common::String v;
+		if (!ini.getKey(padActionKey(kPadHolster), kPadSection, v) &&
+		    ConfMan.hasKey(padConfKey(kPadNextItem)) && ConfMan.get(padConfKey(kPadNextItem)) == "lb")
+			ConfMan.set(padConfKey(kPadNextItem), "none");
+	}
 	// The keymapper reads its changes from the game's config domain (the
 	// active one) when the game's keymap is added.
 	for (int i = 0; i < keyActionCount(); i++) {

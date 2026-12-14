@@ -14,8 +14,11 @@
  *  - Right stick: aim. Alone, the Silencer stands and turns to aim. With the
  *    left stick, he keeps facing the aim and steps relative to it (advance,
  *    retreat, side step).
- *  - Aim (left trigger) held: he stays where he is and turns to aim with
- *    either stick.
+ *  - Tactical (the Aim action, left trigger) held: weapon drawn. The left
+ *    stick's four directions step forward, back off, and side step left or
+ *    right relative to where he faces (crouched: crawl forward and back, roll
+ *    left and right); the right stick turns him. LB and RB roll left and
+ *    right, and the left stick click crouches or stands.
  *  - Fire (right trigger) held: shoots. Walking and running stop while it is
  *    held, but either stick still turns him to aim.
  *
@@ -66,6 +69,7 @@ enum PadAction {
 	kPadWalkToggle,
 	kPadFullMap,
 	kPadJump,
+	kPadHolster,
 	kPadActionCount
 };
 
@@ -122,7 +126,7 @@ bool padDpadMoves();
 /**
  * "Tank movement" option: left and right on the moving stick turn the
  * Silencer, forward walks (or runs) the way he faces and back steps back,
- * like the PC arrow keys. Holding Aim with the weapon holstered does this too.
+ * like the PC arrow keys.
  */
 bool padTankMode();
 
@@ -134,6 +138,9 @@ double padRunAt();
 bool padWalkMode();
 void padSetWalkMode(bool on);
 
+/** How long a button with a hold job must be held, in kernel ticks (60 a second); 0 if none. */
+uint32 padHoldTicks(int action);
+
 /** Forget held inputs (a new game or a load). */
 void padReset();
 
@@ -144,7 +151,7 @@ struct PadIntent {
 	bool run = false;       // left stick pushed most of the way
 	bool aim = false;       // right stick out of the deadzone
 	int32 aimAngle = 0;
-	bool aimHeld = false;   // the Aim action (left trigger) is held
+	bool aimHeld = false;   // the Aim action (left trigger) is held: tactical mode
 	bool fireHeld = false;  // the Fire action (right trigger) is held
 	double moveX = 0, moveY = 0; // the moving stick (or D-pad), -1..1, y down; 0 in the deadzone
 };
@@ -152,7 +159,7 @@ struct PadIntent {
 /** True while the Silencer is under the player's control: a game is running and no menu or dialog is open. */
 bool padGameplayActive();
 
-/** Once a game tick: held-button timing (holding Jump crouches). */
+/** Once a game tick: held-button timing (holding Jump long jumps). */
 void padTick();
 
 /** False when the controller is idle, so the keyboard and mouse controls apply. */

@@ -59,17 +59,20 @@ public:
 
 #ifdef TEMPLAR
 	/**
-	 * Templar: the controller's roll button. Rolls left or right when the
-	 * left stick points that way of where the Silencer faces, steps back when
-	 * it points behind him, and dives forward otherwise.
+	 * Templar: the controller's roll button. With the left stick pushed and
+	 * no aim, he rolls the way it points (turning side-on to it, whichever
+	 * way is nearer his facing). Aiming with the right stick, he keeps facing
+	 * the aim and rolls to the side the left stick is on. No stick: to his right.
 	 */
-	void padRoll(bool haveDir, int32 moveAngle);
+	void padRoll(bool haveDir, int32 moveAngle, bool aiming);
+	/** Templar: roll to his own left (side < 0) or right, keeping his facing. */
+	void padRollSide(int side);
 
 	/**
-	 * Templar: the controller's jump button. A standing jump, or a running
-	 * leap when he is walking or running. Kept for a moment if he is busy.
+	 * Templar: the controller's jump button. A tap is a short hop
+	 * (jumpForward), a hold a long jump (jump). Kept for a moment if he is busy.
 	 */
-	void padJump();
+	void padJump(bool longJump);
 #endif
 
 private:
@@ -149,7 +152,11 @@ private:
 	bool padFaceAim(Animation::Sequence idleanim);
 	/** Do a pending padJump() when he can. True when it took this tick. */
 	bool runPadJump();
-	uint32 _padJumpUntil = 0; // frame number; 0 = no jump pending
+	uint32 _padJumpUntil = 0; // kernel tick; 0 = no jump pending
+	bool _padJumpLong = false;
+	int32 _padRollFace = -1; // facing (centidegrees) for a pending controller roll; -1 = his own
+	/** Tactical mode (Aim held) with the left stick pushed: step, back off, side step or roll. */
+	bool runPadTactical(const Templar::PadIntent &pad);
 	uint32 _padTankFlags = 0; // movement flags tank mode set for the controller
 	void setPadTankFlags(uint32 flags);
 #endif

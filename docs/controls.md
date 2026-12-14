@@ -11,13 +11,13 @@ Button names below are Xbox; the menus show the names of the controller you use.
 | Left stick | Walk the way it points; push it most of the way to run |
 | Right stick | Aim. Alone, the Silencer stands and turns to aim. With the left stick he keeps facing the aim and steps relative to it (advance, retreat, side step) |
 | RT (hold) | Fire. Walking and running stop while it is held, but either stick still turns him to aim |
-| LT (hold) | Aim mode: stand still and turn to aim with either stick. With the weapon holstered: tank movement while held |
+| LT (hold) | Tactical mode (draws the weapon). Left stick, relative to where he faces: up steps forward, down backs off, left and right side step (crouched: left and right roll, up or down stands him up). Right stick turns him. LB / RB roll left / right. Left stick click crouches / stands up |
 | A | Tap: use the selected item. Hold 1 s: draw / holster weapon |
-| Y | Tap: jump (a running leap while walking or running). Hold 1 s: crouch / stand up |
-| B | Tap: roll (the way the left stick points, or forward). Hold: weapon wheel (point the left stick at a weapon, let go of B to take it) |
-| X | Tap: use the selected item. Hold: item wheel (point the left stick at an item, let go of X to select it) |
-| RB | Next weapon |
-| LB | Next inventory item |
+| Y | Tap: short hop. Hold (a quarter of a second): long jump. Both go the way the left stick points, else the way he faces |
+| B | Tap: combat roll the way the left stick points (he turns side-on to it; aiming with the right stick, he keeps facing the aim and rolls to that side; no stick: to his right). He ends up crouched, as in the original. Hold half a second: weapon wheel (point the left stick at a weapon, let go of B to take it) |
+| X | Tap: use the selected item (the HUD's item box shows this button). Hold half a second: item wheel (point the left stick at an item, let go of X to select it) |
+| RB | Next weapon (with LT held: roll right) |
+| LB | Holster the weapon (with LT held: roll left) |
 | D-pad up | Detonate (sets off the DetPacs you placed) |
 | D-pad down | Medikit |
 | D-pad left | Energy cube |
@@ -26,7 +26,7 @@ Button names below are Xbox; the menus show the names of the controller you use.
 | Left stick click | Switch walk / run mode (walk mode: the left stick always walks) |
 | Start | Loadout (weapons and items grid; the storage locker on the rebel base). In the grid, X drops the weapon under the cursor at his feet (the pistol only on the two harder difficulties, as in the original) |
 | Back | Game menu |
-| (unbound) | Corner minimap on/off (keyboard N), Draw / holster weapon (Fire and Aim draw it anyway), Center camera, Highlight items, Drop weapon (or X in the loadout), Grab |
+| (unbound) | Corner minimap on/off (keyboard N), Next inventory item, Crouch, Draw / holster weapon (Fire and LT draw it anyway), Center camera, Highlight items, Drop weapon (or X in the loadout), Grab |
 
 The controller rumbles when the Silencer is hit (harder for bigger hits) and when something
 explodes near him (fading with distance, nothing past about two screens' width of map). Set the
@@ -34,7 +34,7 @@ strength, or turn it off, with **Options > Controls > Rumble** (`pad_rumble` in 
 0-100). Checked by `tests/scripts/pad-rumble*.txt`.
 
 
-**Tank movement** (Options > Controls, off by default): left and right on the stick turn the Silencer, forward walks (or runs) the way he faces and back steps back, like the PC arrow keys. Holding LT with the weapon holstered gives tank movement for as long as it is held.
+**Tank movement** (Options > Controls, off by default): left and right on the stick turn the Silencer, forward walks (or runs) the way he faces and back steps back, like the PC arrow keys. Holding LT switches to tactical mode as usual.
 
 **Movement** (Options > Controls): Modern (the default: quicker stops, starts and turns) or
 Classic (the original's, every step and stop played in full). See [movement.md](movement.md);
@@ -49,7 +49,7 @@ around), A presses the button under it, X deletes the last digit, Start (or Y) e
 and B or Back cancels. Terminals: A skips the typing, then shows the next page or closes the last one; B
 closes. Both show these buttons under the screen while you use a controller.
 
-The rules are checked by `tests/scripts/pad-move-aim-fire.txt`, `tests/scripts/pad-remap.txt` and
+The rules are checked by `tests/scripts/pad-move-aim-fire.txt`, `tests/scripts/pad-tactical.txt`, `tests/scripts/pad-jump.txt`, `tests/scripts/pad-remap.txt` and
 `tests/scripts/pad-keypad.txt`,
 which use the input scripts' `mark` and `expect` commands.
 

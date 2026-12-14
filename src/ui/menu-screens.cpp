@@ -893,7 +893,7 @@ private:
 		if (a < 0)
 			return "-";
 		if (a == kPadJump)
-			return "JUMP, HOLD: CROUCH";
+			return "HOP, HOLD: LONG JUMP";
 		if (a == kPadUse)
 			return "USE, HOLD: HOLSTER";
 		if (a == kPadUseItem)
@@ -916,8 +916,6 @@ private:
 		case kLT:
 			name = padInputName(spotInput(s));
 			action = actionText(spotInput(s));
-			if (padActionForInput(spotInput(s)) == kPadAim && !padTankMode())
-				action += " / TANK MOVE";
 			return;
 		case kA: case kB: case kX: case kY:
 			name = padInputName(spotInput(s));
@@ -1542,7 +1540,7 @@ public:
 				"See and change the in-game keys: fire, movement, rolls, items, the map and more.");
 			kk.detail = Common::String::format("FIRE %s", keyBindingName(0).c_str());
 			row(kTank, Widget::kToggle, "TANK MOVEMENT",
-				"Left and right on the stick turn the Silencer, forward walks the way he faces and back steps back, like the PC arrow keys. Holding Aim with the weapon holstered does this too.").value =
+				"Left and right on the stick turn the Silencer, forward walks the way he faces and back steps back, like the PC arrow keys.").value =
 				padTankMode();
 			{
 				Widget &mv = row(kMovement, Widget::kChoice, "MOVEMENT",
@@ -1607,7 +1605,7 @@ public:
 		if (f && !f->desc.empty())
 			p.textWrapped(kFontTerminal, f->desc, _helpPanel.left + 12, _helpPanel.top + 10, _helpPanel.width() - 24);
 		else if (_tab == 3)
-			p.textWrapped(kFontTerminal, "Plug in a controller at any time. In the game the left stick moves, the right stick aims, the right trigger fires and the left trigger holds you still to aim.",
+			p.textWrapped(kFontTerminal, "Plug in a controller at any time. In the game the left stick moves, the right stick aims, the right trigger fires and holding the left trigger is tactical mode (step, side step and roll with the weapon drawn).",
 			              _helpPanel.left + 12, _helpPanel.top + 10, _helpPanel.width() - 24);
 	}
 
