@@ -88,7 +88,7 @@ public:
 	void record(uint32 frame, const Common::Event &event);
 
 private:
-	enum Kind { kEvent, kScreenshot, kLog, kConsole, kMark, kExpect, kOpen, kQuit, kState };
+	enum Kind { kEvent, kScreenshot, kLog, kConsole, kMark, kExpect, kOpen, kQuit, kState, kApp };
 	struct Command {
 		bool byTime;
 		uint32 when;

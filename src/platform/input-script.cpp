@@ -23,6 +23,7 @@
 #include "platform/script-probe.h"
 #include "platform/sdl3-keys.h"
 #include "platform/sdl3-system.h"
+#include <SDL3/SDL.h>
 
 #include "common/file.h"
 #include "common/fs.h"
@@ -221,6 +222,13 @@ bool InputScript::parseLine(const Common::String &lineIn, int lineNo, uint32 &la
 		_commands.push_back(c);
 		return true;
 	}
+	if (cmd == "app" && w.size() >= 3 && (w[2] == "background" || w[2] == "foreground" || w[2] == "focus-lost" || w[2] == "focus-gained")) {
+		// The window system's app events, through SDL like real ones.
+		c.kind = kApp;
+		c.arg = w[2];
+		_commands.push_back(c);
+		return true;
+	}
 	if (cmd == "log") {
 		c.kind = kLog;
 		for (uint i = 2; i < w.size(); i++)
@@ -407,6 +415,25 @@ void InputScript::pump(uint32 frame, uint32 millis, Common::Queue<Common::Event>
 			Common::Event ev;
 			ev.type = Common::EVENT_QUIT;
 			out.push(ev);
+		} else if (c.kind == kApp) {
+			// Pushed into SDL's queue, so they arrive through the same
+			// translation as the real ones (and in the same order).
+			Common::Array<Uint32> types;
+			if (c.arg == "background")
+				types = {SDL_EVENT_WILL_ENTER_BACKGROUND, SDL_EVENT_DID_ENTER_BACKGROUND};
+			else if (c.arg == "foreground")
+				types = {SDL_EVENT_WILL_ENTER_FOREGROUND, SDL_EVENT_DID_ENTER_FOREGROUND};
+			else if (c.arg == "focus-lost")
+				types = {SDL_EVENT_WINDOW_FOCUS_LOST};
+			else
+				types = {SDL_EVENT_WINDOW_FOCUS_GAINED};
+			for (Uint32 t : types) {
+				SDL_Event ev;
+				SDL_zero(ev);
+				ev.type = t;
+				SDL_PushEvent(&ev);
+			}
+			debug("Script: app %s at frame %u", c.arg.c_str(), frame);
 		} else if (c.kind == kConsole) {
 			// An engine debugger command, run between frames like input.
 			GUI::Debugger *dbg = g_engine ? g_engine->getDebugger() : nullptr;
