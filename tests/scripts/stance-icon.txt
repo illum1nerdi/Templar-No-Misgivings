@@ -1,7 +1,7 @@
 # Stance icon (stance_icon, on by default) above the bottom left HUD box at
 # 1920x1080: run mode, walk mode (L3), tactical (LT held), crouched (L3 with
 # LT) and still crouched once LT is let go. Then Options > Gameplay > STANCE
-# ICON off brings back the HUD without it. The icon is Ben's art
+# ICON off brings back the HUD without it. The icon is Illuminerdi's art
 # (data/stance-art), grey with a white edge, smoothed at the screen's
 # resolution; with a menu open it's drawn plain, under the menu.
 #! --resolution=1920x1080 --display-scale=1.0

@@ -1,4 +1,4 @@
-# Stance icon at 640x480: Ben's art at 75% (62 px walk figure), grey with a
+# Stance icon at 640x480: Illuminerdi's art at 75% (62 px walk figure), grey with a
 # 1 px white edge outside, drawn crisp (no smoothing at one screen pixel per
 # HUD pixel), lined up with the weapon box; the four stances forced with
 # "do stance".

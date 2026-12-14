@@ -211,7 +211,7 @@ int mapScale(int viewW) {
 }
 // Gap from the screen edges, in the HUD's pixels: the same as the weapon
 // box's from the left, so the map's left edge lines up with the box's and
-// the gap above it matches (Ben, 2026-12-14).
+// the gap above it matches (Illuminerdi, 2026-12-14).
 const int kMarginHud = 15;
 
 int marginInMapPixels() {

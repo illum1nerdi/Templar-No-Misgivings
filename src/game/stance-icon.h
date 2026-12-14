@@ -113,7 +113,7 @@ ArgbImage smoothMask(const std::vector<unsigned char> &mask, int w, int h, doubl
                      unsigned int fill, unsigned int border);
 
 // ---------------------------------------------------------------------------
-// Stance art: Ben's silhouettes (data/stance-art, cut by scripts/stance_art.py)
+// Stance art: Illuminerdi's silhouettes (data/stance-art, cut by scripts/stance_art.py)
 // ---------------------------------------------------------------------------
 
 /** One figure of the art: w x h, run lengths alternating off/on from off. */

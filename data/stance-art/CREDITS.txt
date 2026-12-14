@@ -2,7 +2,7 @@ Stance icon silhouettes for the HUD
 
 stance-icons.png  walk, run, tactical (pistol drawn) and crouched, left to right
 
-Generated for this project by Ben (illum1nerdi) with ChatGPT image
+Generated for this project by Illuminerdi with ChatGPT image
 generation, 2026. Not taken from Crusader: No Remorse. Distributed with the
 game as-is.
 

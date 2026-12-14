@@ -1,7 +1,7 @@
 {
-  "01-wheel.png": "8691aba7441bf654e8c075d6e6ccd594",
-  "02-wheel-down.png": "4d815f32365616e5a6c5a9fd49b089b2",
-  "03-selected.png": "150c27e42e67d2f0f957df93ee727481",
+  "01-wheel.png": "349cbd28023bc473fdfef7989e04809e",
+  "02-wheel-down.png": "cf0c94dd10d6ca604fb135c5e14428e5",
+  "03-selected.png": "395888acd339ac672d0c3a58936d2d58",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

@@ -57,7 +57,7 @@ namespace Templar {
 
 using namespace Ultima::Ultima8;
 
-// Ben's stance art (data/stance-art): grey inside, white edge, black visor.
+// Illuminerdi's stance art (data/stance-art): grey inside, white edge, black visor.
 static const unsigned int kArtFill = 0xFF4C4C4Cu, kArtEdge = 0xFFFFFFFFu, kArtHole = 0xFF000000u;
 // Walk figure height in HUD pixels at 100% (the Silencer's sprite height):
 // the scale settings are percentages of it.
@@ -130,7 +130,7 @@ void stanceIconScale(int &num, int &den) {
 		if (pct == 66 || pct == 67) { num = 2; den = 3; return; }
 		if (pct > 0 && pct <= 100) { num = pct; den = 100; return; }
 	}
-	// Ben's picks: 75% below 720 px tall (a 62 px walk figure at 640x480),
+	// Illuminerdi's picks: 75% below 720 px tall (a 62 px walk figure at 640x480),
 	// 77% from 720 up (96 screen pixels at 1080p and its 1.5x zoom).
 	int ow = 0, oh = 0;
 	displayOutputSize(ow, oh);
@@ -345,7 +345,7 @@ void paintStanceIcon(Gump *owner, RenderSurface *surf, int slotH, int num, int d
 		auto it = smoothCache.find(key);
 		if (it == smoothCache.end()) {
 			// One screen pixel of white inside the outline and the border
-			// setting's outside it (Ben: 1 + 1), the visor left black.
+			// setting's outside it (Illuminerdi: 1 + 1), the visor left black.
 			it = smoothCache.emplace(key, stanceArtSmooth(stance, artScale(num, den) * outScale, 1.0,
 			                                              stanceIconBorder(), kArtFill, kArtEdge, kArtHole)).first;
 		}
