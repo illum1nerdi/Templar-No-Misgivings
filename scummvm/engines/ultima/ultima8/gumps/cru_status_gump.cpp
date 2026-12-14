@@ -19,6 +19,9 @@
  *
  */
 
+// ui/stance-hud.h pulls in <vector>, which Android's libc++ builds on time.h.
+#define FORBIDDEN_SYMBOL_ALLOW_ALL
+
 #include "ultima/ultima8/gumps/cru_status_gump.h"
 #ifdef TEMPLAR
 #include "common/config-manager.h"
