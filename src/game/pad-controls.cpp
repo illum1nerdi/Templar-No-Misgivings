@@ -50,6 +50,7 @@
 #include "ultima/ultima8/world/actors/actor.h"
 #include "ultima/ultima8/kernel/kernel.h"
 #include "ultima/ultima8/world/current_map.h"
+#include "ultima/ultima8/world/camera_process.h"
 #include "ultima/ultima8/world/position_info.h"
 #include "ultima/ultima8/world/world.h"
 #include "ultima/ultima8/world/actors/main_actor.h"
@@ -512,7 +513,7 @@ static bool holdPressed(int action) {
 	g_heldSinceMs[h] = g_system->getMillis();
 	g_heldLong[h] = false;
 	// Jump while running: a long jump at once, the whole of it, however
-	// short the press (Ben). Counted as the hold, so the release does nothing.
+	// short the press (Illuminerdi). Counted as the hold, so the release does nothing.
 	if (action == kPadJump && !modalOpen()) {
 		CruAvatarMoverProcess *m = cruMover();
 		if (m && m->padRunning()) {
@@ -828,6 +829,26 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 			av->setDir(static_cast<Direction>(dir));
 		const Point3 p(x, y, z);
 		World::get_instance()->getCurrentMap()->updateFastArea(p, p);
+		return true;
+	}
+	else if (!strcmp(what, "map")) {
+		// Load another map with the Silencer at x y z (world coordinates).
+		// Things in view enter the fast area as on any map change.
+		int map = 0, x = 0, y = 0, z = 0;
+		if (sscanf(arg, "%d %d %d %d", &map, &x, &y, &z) < 4)
+			return false;
+		MainActor *av = getMainActor();
+		if (!av)
+			return false;
+		av->teleport(map, x, y, z);
+		if (av->getMapNum() != map)
+			return false;
+		CameraProcess *cam = CameraProcess::GetCameraProcess();
+		if (cam)
+			cam->moveToLocation(x, y, z);
+		const Point3 p(x, y, z);
+		World::get_instance()->getCurrentMap()->updateFastArea(p, p);
+		logEvent("map %d at %d %d %d", map, x, y, z);
 		return true;
 	}
 	else if (!strcmp(what, "stance")) {

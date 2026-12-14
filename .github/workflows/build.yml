@@ -16,7 +16,7 @@ concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# macOS is paused on pull requests and master for now (Ben, 2026-12-13: no Mac to test on).
+# macOS is paused on pull requests and master for now (Illuminerdi, 2026-12-13: no Mac to test on).
 # It still builds when run by hand (Actions > Build > Run workflow), when the repository
 # variable CI_ALL_PLATFORMS is "true" (Settings > Secrets and variables > Actions >
 # Variables), and in release.yml on tags.
@@ -180,7 +180,7 @@ jobs:
 
   android-emulator:
     # The same app built for x86_64, started on an emulator with no game data. Only after
-    # merging (and by hand or with CI_ALL_PLATFORMS): it was half of every PR's wait (Ben,
+    # merging (and by hand or with CI_ALL_PLATFORMS): it was half of every PR's wait (Illuminerdi,
     # 2026-12-13). The arm64 APK still builds on every PR.
     if: github.event_name != 'pull_request' || vars.CI_ALL_PLATFORMS == 'true'
     runs-on: ubuntu-24.04

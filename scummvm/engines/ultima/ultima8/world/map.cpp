@@ -30,6 +30,9 @@
 #include "ultima/ultima8/world/container.h"
 #include "ultima/ultima8/world/coord_utils.h"
 #include "ultima/ultima8/world/item_factory.h"
+#ifdef TEMPLAR
+#include "ultima/ultima8/world/monster_egg.h"
+#endif
 
 namespace Ultima {
 namespace Ultima8 {
@@ -202,12 +205,22 @@ void Map::loadFixedFormatObjects(Common::List<Item *> &itemlist,
 
 	Common::Stack<Container *> cont;
 	int contdepth = 0;
+#ifdef TEMPLAR
+	// Crusader spawners (family 7) hold one data item, like a container in
+	// the DOS original (popToEnd 10a8:2533). MonsterEgg isn't a Container
+	// here, so keep the data item where it was and copy its fields onto
+	// the egg for Item::enterFastArea.
+	MonsterEgg *lastEgg = nullptr;
+#endif
 
 	for (uint32 i = 0; i < itemcount; ++i) {
 		// These are ALL unsigned on disk
 		int32 x = static_cast<int32>(rs->readUint16LE());
 		int32 y = static_cast<int32>(rs->readUint16LE());
 		int32 z = static_cast<int32>(rs->readByte());
+#ifdef TEMPLAR
+		const int32 fileX = x;
+#endif
 
 		World_FromUsecodeXY(x, y);
 
@@ -244,6 +257,14 @@ void Map::loadFixedFormatObjects(Common::List<Item *> &itemlist,
 			continue;
 		}
 		item->setLocation(x, y, z);
+
+#ifdef TEMPLAR
+		if (GAME_IS_REMORSE && lastEgg && fileX == 1 && (flags & Item::FLG_CONTAINED))
+			lastEgg->setCruSpawnData(npcNum, quality, mapNum);
+		lastEgg = nullptr;
+		if (GAME_IS_REMORSE && contdepth == 0)
+			lastEgg = dynamic_cast<MonsterEgg *>(item);
+#endif
 
 		if (contdepth > 0) {
 			cont.top()->addItem(item);

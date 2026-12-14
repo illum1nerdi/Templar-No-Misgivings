@@ -497,7 +497,7 @@ void CruAvatarMoverProcess::handleNormalMode() {
 #ifdef TEMPLAR
 		// Templar: Modern movement can stop with the weapon holstered, or
 		// play only the end of the stop-and-draw (game/movement.h). A run
-		// begun with the weapon holstered also ends holstered (Ben).
+		// begun with the weapon holstered also ends holstered (Illuminerdi).
 		if (!rebelBase && (Templar::moveTuning().stopHolstered ||
 			(Templar::modernMovement() && !_modernRunDrawn))) {
 			modernWait(avatar->doAnim(Animation::stand, direction));
@@ -1094,7 +1094,7 @@ bool CruAvatarMoverProcess::runPad() {
 	const bool hold = !rebelBase && (pad.fireHeld || pad.aimHeld);
 	// Outside tactical mode (and not firing) the left stick overrides the
 	// right: while it moves him he just walks or runs, the right stick
-	// ignored (Ben: mixing them stuttered between run and advance).
+	// ignored (Illuminerdi: mixing them stuttered between run and advance).
 	const bool aiming = !rebelBase && (hold || (pad.aim && !pad.move));
 	if (!aiming && !pad.move)
 		return false; // only the right stick, in the rebel base

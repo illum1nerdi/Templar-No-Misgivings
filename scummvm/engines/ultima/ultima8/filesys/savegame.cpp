@@ -28,7 +28,12 @@ namespace Ultima8 {
 
 #define SAVEGAME_IDENT MKTAG('V', 'M', 'U', '8')
 #define PKZIP_IDENT MKTAG('P', 'K', 3, 4)
+#ifdef TEMPLAR
+// Templar 7: Crusader spawners (MonsterEgg) save their data item.
+#define SAVEGAME_VERSION 7
+#else
 #define SAVEGAME_VERSION 6
+#endif
 #define SAVEGAME_MIN_VERSION 2
 
 class FileEntryArchive : public Common::Archive {

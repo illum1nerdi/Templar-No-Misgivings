@@ -267,7 +267,7 @@ int moveAnimSpeed(int action) {
 		return t.runSpeed;
 	case Anim::readyWeapon:
 		return t.drawSpeed;
-	// unreadyWeapon (holstering) plays at the original speed (Ben).
+	// unreadyWeapon (holstering) plays at the original speed (Illuminerdi).
 	case Anim::kneelStartCru:
 	case Anim::kneelEndCru:
 		return t.kneelSpeed;

@@ -41,7 +41,7 @@ only reads the controls again when it ends. Measured from the game's own animati
   running); Classic (like the original port) puts it away in both cases.
 
 Free analog movement (any stick angle, speed from how far it is pushed) was tried and
-mothballed (Ben, 2026-12-14: it doesn't look good): `runAnalog` and its maths are still in the
+mothballed (Illuminerdi, 2026-12-14: it doesn't look good): `runAnalog` and its maths are still in the
 code but always off and not in the menu.
 
 Only the Silencer's animations change, and only while he is under the player's control (not in

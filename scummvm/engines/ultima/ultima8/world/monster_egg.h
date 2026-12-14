@@ -48,11 +48,35 @@ public:
 
 	uint16 hatch();
 
+#ifdef TEMPLAR
+	//! Crusader: the data item a family 7 spawner holds in FIXED.DAT
+	//! (MonsterEgg isn't a Container here, so the map loader copies it).
+	void setCruSpawnData(uint16 npcNum, uint16 quality, uint16 mapNum) {
+		_cruSpawnSet = true;
+		_cruSpawnNpcNum = npcNum;
+		_cruSpawnQuality = quality;
+		_cruSpawnMapNum = mapNum;
+	}
+	bool hasCruSpawnData() const {
+		return _cruSpawnSet;
+	}
+	//! DOS original 10d8:0247: spawn the NPC once (frame 1 = done).
+	uint16 cruSpawn();
+#endif
+
 	bool loadData(Common::ReadStream *rs, uint32 version);
 	void saveData(Common::WriteStream *ws) override;
 
 	INTRINSIC(I_monsterEggHatch);
 	INTRINSIC(I_getMonId);
+
+#ifdef TEMPLAR
+private:
+	bool _cruSpawnSet = false;
+	uint16 _cruSpawnNpcNum = 0;
+	uint16 _cruSpawnQuality = 0;
+	uint16 _cruSpawnMapNum = 0;
+#endif
 };
 
 } // End of namespace Ultima8
