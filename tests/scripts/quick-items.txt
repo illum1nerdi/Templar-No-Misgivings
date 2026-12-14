@@ -1,0 +1,21 @@
+# D-pad quick items: in the item wheel (hold B) a D-pad direction puts the
+# highlighted item on it; in the game the direction selects that item (it
+# doesn't use it). The HUD cross at the bottom right shows them.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   pad down b                   # item wheel
++200   pad press up                 # the highlighted item on D-pad up
++30    screenshot 01-wheel-bound.png
++5     pad axis lx 1.0              # point at another item
++30    pad press left               # ...on D-pad left
++30    pad axis lx 0
++5     pad up b                     # select it
++60    screenshot 02-hud.png
++5     pad press up                 # D-pad up selects the first again
++60    screenshot 03-selected-up.png
++5     quit

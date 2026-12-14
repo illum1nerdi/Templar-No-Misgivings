@@ -110,6 +110,11 @@ public:
 
 	/** Draw a gump shape frame with its top-left corner at x,y. */
 	void shape(Shape *s, uint32 frame, int x, int y);
+	/**
+	 * A gump shape frame at half size (each 2x2 block of its pixels averaged,
+	 * edges blended by how much of the block is covered), top-left at x,y.
+	 */
+	void shapeHalf(Shape *s, uint32 frame, int x, int y);
 	/** Size of a shape frame (0,0 if missing). */
 	static Common::Point shapeSize(Shape *s, uint32 frame);
 

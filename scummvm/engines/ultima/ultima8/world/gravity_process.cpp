@@ -20,6 +20,9 @@
  */
 
 #include "ultima/ultima8/world/gravity_process.h"
+#ifdef TEMPLAR
+#include "game/falling.h"
+#endif
 
 #include "ultima/ultima8/audio/audio_process.h"
 #include "ultima/ultima8/kernel/kernel.h"
@@ -160,7 +163,28 @@ void GravityProcess::run() {
 			termFlag = false;
 			_zSpeed = 0;
 
+#ifdef TEMPLAR
+			// Templar: slide from the middle of the footprint. getCentre() is
+			// shifted in y by the item's height (a screen centre), so a tall
+			// actor whose middle was just off an edge got no slide speed at all
+			// and hung there for ever (the Silencer after a jump onto a chest).
+			pt = item->getLocation();
+			{
+				int32 fx, fy, fz;
+				item->getFootpadWorld(fx, fy, fz);
+				pt.x -= fx / 2;
+				pt.y -= fy / 2;
+			}
+			// If the slide can't get him off (something blocks the open side,
+			// so he bounces back each time), let him rest where he is. A real
+			// slide is over in a few steps.
+			if (++_slipCount >= 30) {
+				restOnEdge(item);
+				return;
+			}
+#else
 			pt = item->getCentre();
+#endif
 			target = hititem->getWorldBox();
 			if (ABS(_xSpeed) < 16) {
 				if (pt.x + 16 > target._x)
@@ -256,6 +280,15 @@ void GravityProcess::run() {
 	} else {
 
 		// blocked in some other direction than strictly downward
+
+#ifdef TEMPLAR
+		// Templar: sliding off an edge into something solid: it would only
+		// bounce back onto the edge and try again, for ever. Rest there.
+		if (_slipCount > 0 && _zSpeed == 0 && (dirs & 3) && ++_slipBlocked >= 2) {
+			restOnEdge(item);
+			return;
+		}
+#endif
 
 		// invert and decrease speed in all blocked directions
 
@@ -396,6 +429,18 @@ Common::String GravityProcess::dumpInfo() const {
 		Common::String::format(", _gravity: %d, speed: (%d, %d, %d)", _gravity, _xSpeed, _ySpeed, _zSpeed);
 }
 
+
+#ifdef TEMPLAR
+void GravityProcess::restOnEdge(Item *item) {
+	if (_itemNum == World::get_instance()->getControlledNPCNum()) {
+		const Point3 at = item->getLocation();
+		Templar::setRestSpot(at.x, at.y, at.z);
+	}
+	item->clearFlag(Item::FLG_BOUNCING);
+	terminateDeferred();
+	fallStopped();
+}
+#endif
 
 void GravityProcess::saveData(Common::WriteStream *ws) {
 	Process::saveData(ws);

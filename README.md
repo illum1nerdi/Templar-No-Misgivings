@@ -212,3 +212,6 @@ Pentagram team; see [scummvm/AUTHORS](scummvm/AUTHORS) and
 copyright and licence header. [UPSTREAM.md](UPSTREAM.md) records the ScummVM commit this is
 based on and every change made to its files. *Crusader: No Remorse* is a trademark of Electronic
 Arts; this project is not affiliated with EA or Origin Systems.
+
+The controller drawings on the Controls screen are "Controller style 1, 3 and 4" by xUMR
+(OpenGameArt, CC-BY 4.0), recoloured; see [data/pad-art/CREDITS.txt](data/pad-art/CREDITS.txt).

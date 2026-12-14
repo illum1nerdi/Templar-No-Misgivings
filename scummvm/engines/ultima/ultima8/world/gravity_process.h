@@ -59,6 +59,14 @@ protected:
 
 	int _gravity;
 	int _xSpeed, _ySpeed, _zSpeed;
+#ifdef TEMPLAR
+	// How many times this fall has tried to slide off an edge, and how many
+	// of those slides ran into something.
+	int _slipCount = 0;
+	int _slipBlocked = 0;
+	//! Stop a slide that can't get off the edge: the item rests there.
+	void restOnEdge(Item *item);
+#endif
 };
 
 } // End of namespace Ultima8

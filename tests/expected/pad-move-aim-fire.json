@@ -1,14 +1,14 @@
 {
-  "01-moved.png": "d7cc689dde47055194dfd2a5d9230497",
-  "02-firing.png": "ded6c4547784bfacc5096d0a40cc3ece",
-  "03-map.png": "e43e602143b311bef2035ecbf2ec3ed7",
+  "01-moved.png": "775899f3b2bf11435cce624d44bfc5f3",
+  "02-firing.png": "01ed0f83b40e22722baeb0314d691bc8",
+  "03-map.png": "49090ae28acbd9a216770fdec754f2c5",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "reticle on 9286 shape 0xAA at 62102 60338 16",
     "reticle on 9269 shape 0xAA at 60858 60278 16",
     "rumble explosion low 24292 high 12146 ms 463",
-    "tick 1063: search none (out of reach)",
-    "tick 1614: search auto 9263 shape 0x102 (nearest)",
-    "reticle on 3 shape 0x2FD at 61798 60290 48"
+    "reticle on 3 shape 0x2FD at 61798 60290 48",
+    "reticle on 9284 shape 0xAA at 62012 60068 16",
+    "tick 932: search none (out of reach)"
   ]
 }

@@ -1,7 +1,7 @@
 # The auto-target turned off (search_auto_target=false): nothing is marked
 # until the search button is pressed, and then it steps through all three
 # items in reach. (ScummVM's version only ever reached the first two.)
-#! --set cheat=true --set search_auto_target=false
+#! --set cheat=true --set search_auto_target=false --set pad_search=dpad_right
 f100   key press escape
 f200   key press escape
 f300   key press escape

@@ -441,6 +441,45 @@ void Painter::shape(Shape *s, uint32 frameNum, int x, int y) {
 	_surf->Paint(s, frameNum, x + f->_xoff, y + f->_yoff);
 }
 
+void Painter::shapeHalf(Shape *s, uint32 frameNum, int x, int y) {
+	if (!s)
+		return;
+	const ShapeFrame *f = s->getFrame(frameNum);
+	if (!f || f->_width <= 0 || f->_height <= 0)
+		return;
+	const int w = f->_width, h = f->_height;
+	const Graphics::PixelFormat &fmt = _surf->getRawSurface()->format;
+	RenderSurface tmp(w, h, fmt);
+	// Paint the frame over a key colour; the key marks its see-through pixels.
+	tmp.fill32(TEX32_PACK_RGBA(0xFF, 0x00, 0xFF, 0xFF), 0, 0, w, h);
+	tmp.Paint(s, frameNum, f->_xoff, f->_yoff);
+	const uint32 key = fmt.RGBToColor(0xFF, 0x00, 0xFF);
+	Graphics::ManagedSurface *src = tmp.getRawSurface();
+	int32 ox, oy;
+	_surf->GetOrigin(ox, oy);
+	for (int by = 0; by < (h + 1) / 2; by++) {
+		for (int bx = 0; bx < (w + 1) / 2; bx++) {
+			int n = 0, r = 0, g = 0, b = 0;
+			for (int dy = 0; dy < 2; dy++) {
+				for (int dx = 0; dx < 2; dx++) {
+					const int sx = bx * 2 + dx, sy = by * 2 + dy;
+					if (sx >= w || sy >= h)
+						continue;
+					const uint32 c = fmt.bytesPerPixel == 4 ? *(const uint32 *)src->getBasePtr(sx, sy) : *(const uint16 *)src->getBasePtr(sx, sy);
+					if (c == key)
+						continue;
+					uint8 cr, cg, cb;
+					fmt.colorToRGB(c, cr, cg, cb);
+					r += cr; g += cg; b += cb;
+					n++;
+				}
+			}
+			if (n)
+				blendPixel(ox + x + bx, oy + y + by, rgba(r / n, g / n, b / n, n >= 3 ? 255 : n * 80));
+		}
+	}
+}
+
 Common::Point Painter::shapeSize(Shape *s, uint32 frameNum) {
 	if (!s)
 		return Common::Point();

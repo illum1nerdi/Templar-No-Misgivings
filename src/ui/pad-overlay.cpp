@@ -21,6 +21,7 @@
 
 #include "ui/ui-draw.h"
 #include "ui/templar-ui.h"
+#include "game/pad-controls.h"
 
 #include "ultima/ultima8/gfx/render_surface.h"
 
@@ -86,6 +87,23 @@ void drawPrompts(Painter &p, const PromptItem *items, int n, int cx, int y) {
 }
 
 } // namespace
+
+void paintInputGlyph(Ultima::Ultima8::RenderSurface *surf, int x, int y, int input) {
+	AbsoluteOrigin o(surf);
+	Painter p(surf);
+	Glyph g = kGlyphKey;
+	switch (input) {
+	case Common::JOYSTICK_BUTTON_A: g = kGlyphA; break;
+	case Common::JOYSTICK_BUTTON_B: g = kGlyphB; break;
+	case Common::JOYSTICK_BUTTON_X: g = kGlyphX; break;
+	case Common::JOYSTICK_BUTTON_Y: g = kGlyphY; break;
+	case Common::JOYSTICK_BUTTON_LEFT_SHOULDER: g = kGlyphLB; break;
+	case Common::JOYSTICK_BUTTON_RIGHT_SHOULDER: g = kGlyphRB; break;
+	case Common::JOYSTICK_BUTTON_START: g = kGlyphStart; break;
+	default: break;
+	}
+	p.glyph(g, o.x(x), o.y(y), g == kGlyphKey ? padInputName(input) : Common::String());
+}
 
 void paintKeypadPad(Ultima::Ultima8::RenderSurface *surf, const Common::Rect &sel, int cx, int y) {
 	AbsoluteOrigin o(surf);

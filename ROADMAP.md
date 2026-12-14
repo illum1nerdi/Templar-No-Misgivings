@@ -56,6 +56,7 @@ that landed them.
 | HUD keeps a readable size at any zoom: its 1x is the size auto zoom picks for the display, scaled on its own (nearest neighbour, sharp bilinear for half steps) instead of shrinking with the zoom; Options > Video > HUD zoom and Minimap zoom, 0.5x-3x each (`hud_zoom`, `minimap_zoom`); minimap 20% smaller under 720p, no dotted view frame | #71 |
 | HUD meter numbers: health and energy as current/max in the border's grey, meters 20 px wider (border pixels repeated, never stretched) with narrower gaps; energy bar measured against the battery while they're on; Options > Gameplay > Meter numbers (`hud_meter_numbers`) brings back the original meters | #74 |
 | Movement: Modern (default) cuts the stop-and-draw to its end and lets moving cancel it, cuts walking and running steps short to stop or turn (keeping the stride), turns sharply without slowing to a walk, skips the run wind-up, speeds up draw, holster, kneel, rolls and turns; optional free analog movement (off); Classic keeps the original; every value tunable live in a debug menu (L3 + R3 / Ctrl+Alt+D, debug builds only). docs/movement.md | #73 |
+| Jumping onto a chest no longer freezes the Silencer (solid tops hold him like land; a slide off an edge that can't finish ends); the minimap stays on the floor he jumped from while he is in the air and changes only if he lands on another | #84 |
 | Drop on the loadout screen (X / Delete) for the weapon under the cursor, same rule as Drop weapon (the pistol only on the two harder difficulties); dropping the last weapon empties his hands; debug menu moved to Ctrl+Alt+D so Drop weapon keeps Ctrl+D | #77 |
 | Movement tuning round 2: stop-and-draw 5 frames at 125%; turn to face before setting off from a standstill (150%, switchable); side step distance (150%) and back step distance settings; a run that ends against something stops with the weapon out; free analog movement mothballed | #80 |
 
@@ -181,7 +182,8 @@ and with all of them off the game behaves as in Phase 2.
      1.4 s after the panel under him (measured in DOSBox-X from a real save); the engine never
      noticed while he stood still. (Done: he falls at once; Options > Gameplay > Instant
      falling off restores the original's wait. He also walks into holes left by fallen panels
-     now, instead of resting on the thin beams around them.)
+     now, instead of resting on the thin beams around them. Chests and crates still hold him:
+     jumping onto one no longer leaves him stuck in a fall that never ends.)
    - Falling panels and gravity: `GravityProcess` moves each falling item and tests collisions
      against the whole nearby map every tick. Use a spatial grid for the collision tests, settle
      items that have stopped, and let a whole collapsing floor fall as one group.

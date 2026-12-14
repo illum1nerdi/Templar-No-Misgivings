@@ -80,7 +80,8 @@ void CruAvatarMoverProcess::checkFooting() {
 	const Box box = avatar->getWorldBox();
 	const PositionInfo info = World::get_instance()->getCurrentMap()->getPositionInfo(
 		box, box, avatar->getShapeInfo()->_flags, avatar->getObjId());
-	if (info.supported) {
+	const Point3 at = avatar->getLocation();
+	if (info.supported || Templar::atRestSpot(at.x, at.y, at.z)) {
 		_unsupportedSince = 0;
 		return;
 	}
@@ -244,6 +245,17 @@ bool CruAvatarMoverProcess::checkOneShotMove(Direction direction) {
 			}
 
 			clearMovementFlag(oneShotFlags[i]);
+
+#ifdef TEMPLAR
+			// A controller roll says which way he faces for it (padRoll).
+			if ((oneShotFlags[i] == MOVE_ROLL_LEFT || oneShotFlags[i] == MOVE_ROLL_RIGHT) && _padRollFace >= 0) {
+				direction = Direction_FromCentidegrees(_padRollFace);
+				if (avatar->animDirMode(anim) == dirmode_8dirs)
+					direction = static_cast<Direction>(direction - (static_cast<uint32>(direction) % 2));
+				_avatarAngle = _padRollFace;
+			}
+			_padRollFace = -1;
+#endif
 
 			if (anim == Animation::advance || anim == Animation::retreat ||
 				anim == Animation::kneelingAdvance || anim == Animation::kneelingRetreat) {
@@ -869,16 +881,36 @@ void CruAvatarMoverProcess::turnAngleToward(int32 target) {
 	_avatarAngle = ((_avatarAngle % 36000) + 36000) % 36000;
 }
 
-void CruAvatarMoverProcess::padRoll(bool haveDir, int32 moveAngle) {
+void CruAvatarMoverProcess::padRoll(bool haveDir, int32 moveAngle, bool aiming) {
 	if (!getControlledActor())
 		return;
-	const int32 rel = haveDir ? angleDiff(moveAngle, facingCentidegrees()) : 0;
-	if (ABS(rel) <= 4500)
-		setMovementFlag(MOVE_SHORT_JUMP); // the forward dive roll
-	else if (ABS(rel) >= 13500)
-		setMovementFlag(MOVE_STEP_BACK);
-	else
-		setMovementFlag(rel < 0 ? MOVE_ROLL_LEFT : MOVE_ROLL_RIGHT);
+	const int32 face = facingCentidegrees();
+	if (!haveDir) {
+		padRollSide(1);
+		return;
+	}
+	const int32 rel = angleDiff(moveAngle, face);
+	if (aiming) {
+		padRollSide(rel < 0 ? -1 : 1);
+		return;
+	}
+	// A roll carries him to his side: rolling left while facing moveAngle + 90
+	// (or right while facing moveAngle - 90) takes him the way the stick
+	// points. Take the one that turns him less.
+	const int32 faceLeft = (moveAngle + 9000) % 36000;
+	const int32 faceRight = (moveAngle + 27000) % 36000;
+	const bool left = ABS(angleDiff(faceLeft, face)) < ABS(angleDiff(faceRight, face));
+	clearMovementFlag(MOVE_ROLL_LEFT | MOVE_ROLL_RIGHT);
+	_padRollFace = left ? faceLeft : faceRight;
+	setMovementFlag(left ? MOVE_ROLL_LEFT : MOVE_ROLL_RIGHT);
+}
+
+void CruAvatarMoverProcess::padRollSide(int side) {
+	if (!getControlledActor())
+		return;
+	clearMovementFlag(MOVE_ROLL_LEFT | MOVE_ROLL_RIGHT);
+	_padRollFace = facingCentidegrees();
+	setMovementFlag(side < 0 ? MOVE_ROLL_LEFT : MOVE_ROLL_RIGHT);
 }
 
 bool CruAvatarMoverProcess::padFaceAim(Animation::Sequence idleanim) {
@@ -908,15 +940,16 @@ bool CruAvatarMoverProcess::padFaceAim(Animation::Sequence idleanim) {
 	return false;
 }
 
-void CruAvatarMoverProcess::padJump() {
-	// Buffered for about a third of a second, so a press during a step counts.
-	_padJumpUntil = Kernel::get_instance()->getFrameNum() + 20;
+void CruAvatarMoverProcess::padJump(bool longJump) {
+	// Buffered for a third of a second, so a press during a step counts.
+	_padJumpUntil = Kernel::get_instance()->getTickNum() + 20;
+	_padJumpLong = longJump;
 }
 
 bool CruAvatarMoverProcess::runPadJump() {
 	if (!_padJumpUntil)
 		return false;
-	if (Kernel::get_instance()->getFrameNum() > _padJumpUntil) {
+	if (Kernel::get_instance()->getTickNum() > _padJumpUntil) {
 		_padJumpUntil = 0;
 		return false;
 	}
@@ -934,11 +967,10 @@ bool CruAvatarMoverProcess::runPadJump() {
 	}
 	_padJumpUntil = 0;
 
-	const Animation::Sequence lastanim = avatar->getLastAnim();
-	Animation::Sequence anim = Animation::jump;
-	if (lastanim == Animation::walk || _isAnimRunningJumping(lastanim) || _isAnimStartRunning(lastanim) ||
-		!avatar->hasAnim(Animation::jump))
-		anim = Animation::jumpForward;
+	// A tap hops (jumpForward), a hold jumps long (jump).
+	Animation::Sequence anim = _padJumpLong ? Animation::jump : Animation::jumpForward;
+	if (!avatar->hasAnim(anim))
+		anim = avatar->hasAnim(Animation::jumpForward) ? Animation::jumpForward : Animation::jump;
 
 	// Jump the way the left stick points, else the way he faces.
 	Direction dir = avatar->getDir();
@@ -974,11 +1006,10 @@ bool CruAvatarMoverProcess::runPad() {
 	const bool active = Templar::padIntent(pad);
 	Actor *avatar = getControlledActor();
 
-	// Tank movement (the option, or Aim held with the weapon holstered):
+	// Tank movement (the option; not in tactical mode):
 	// the stick works like the PC arrow keys, so it sets the same movement
 	// flags and the keyboard code does the rest.
-	const bool tank = active && !pad.fireHeld &&
-		(Templar::padTankMode() || (pad.aimHeld && !avatar->isInCombat()));
+	const bool tank = active && !pad.fireHeld && !pad.aimHeld && Templar::padTankMode();
 	uint32 flags = 0;
 	if (tank && pad.move) {
 		if (pad.moveX <= -0.5)
@@ -1008,7 +1039,7 @@ bool CruAvatarMoverProcess::runPad() {
 		int32 target = facingCentidegrees();
 		if (pad.aim)
 			target = pad.aimAngle;
-		else if (hold && pad.move)
+		else if (pad.fireHeld && pad.move)
 			target = pad.moveAngle;
 		turnAngleToward(target);
 	} else {
@@ -1041,6 +1072,9 @@ bool CruAvatarMoverProcess::runPad() {
 		return true;
 
 	const Animation::Sequence idleanim = kneeling ? Animation::kneel : Animation::combatStand;
+
+	if (!rebelBase && pad.aimHeld && !pad.fireHeld && pad.move)
+		return runPadTactical(pad);
 
 	if (aiming && (hold || !pad.move)) {
 		// Stand (or kneel) and aim; fire when facing the aim.
@@ -1104,6 +1138,32 @@ bool CruAvatarMoverProcess::runPad() {
 	return true;
 }
 
+
+bool CruAvatarMoverProcess::runPadTactical(const Templar::PadIntent &pad) {
+	Actor *avatar = getControlledActor();
+	const bool kneeling = avatar->isKneeling();
+	const Animation::Sequence idleanim = kneeling ? Animation::kneel : Animation::combatStand;
+	if (padFaceAim(idleanim))
+		return true;
+	const Direction dir = Direction_FromCentidegrees(_avatarAngle);
+	// The stick's four directions, relative to where he faces (not the map):
+	// up forward, down back, left and right his own left and right.
+	// Crouched, left and right roll; forward and back stand him up first (the
+	// game's kneeling advance and retreat don't move him).
+	if (ABS(pad.moveY) >= ABS(pad.moveX)) {
+		if (kneeling) {
+			avatar->doAnim(Animation::kneelEndCru, dir);
+			avatar->clearActorFlag(Actor::ACT_KNEELING);
+		} else {
+			step(pad.moveY < 0 ? Animation::advance : Animation::retreat, dir);
+		}
+	} else if (kneeling) {
+		avatar->doAnim(pad.moveX < 0 ? Animation::kneelCombatRollLeft : Animation::kneelCombatRollRight, dir);
+	} else {
+		avatar->doAnim(pad.moveX < 0 ? Animation::slideLeft : Animation::slideRight, dir);
+	}
+	return true;
+}
 
 // ---------------------------------------------------------------------------
 // Templar: Modern movement (game/movement.h)
@@ -1178,12 +1238,12 @@ bool CruAvatarMoverProcess::modernInterrupt() {
 	Direction wantDir = avatar->getDir();
 	Templar::PadIntent pad;
 	const bool padActive = Templar::padIntent(pad);
-	const bool tank = padActive && !pad.fireHeld &&
-		(Templar::padTankMode() || (pad.aimHeld && !avatar->isInCombat()));
+	const bool tank = padActive && !pad.fireHeld && !pad.aimHeld && Templar::padTankMode();
 	if (padActive && !tank) {
 		const bool hold = !rebelBase && (pad.fireHeld || pad.aimHeld);
 		const bool aiming = !rebelBase && (hold || pad.aim);
-		if (pad.move && !hold) {
+		// Tactical mode (Aim without Fire) steps with the left stick too.
+		if (pad.move && !pad.fireHeld) {
 			want = aiming ? 2 : 1;
 			if (want == 1) {
 				dirKnown = true;

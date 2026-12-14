@@ -69,7 +69,7 @@ bool debugMenuShowing();
 
 /** The item wheel (hold the Use item button): pick the active item. */
 void openItemWheel();
-/** The weapon wheel (hold the Roll button): pick the weapon in hand. */
+/** The weapon wheel (hold the Use button): pick the weapon in hand. */
 void openWeaponWheel();
 /**
  * Controller and mouse wheel events the engine doesn't handle itself.
@@ -104,6 +104,13 @@ void paintKeypadPad(Ultima::Ultima8::RenderSurface *surf, const Common::Rect &se
  * still typing (A skips), 1 another page waits (A: more), 2 last page (A: done).
  */
 void paintTerminalPad(Ultima::Ultima8::RenderSurface *surf, int cx, int y, int state);
+/**
+ * A controller input's button prompt (game/pad-controls.h input values) with
+ * its top-left at x,y in the surface's current coordinates: the face and
+ * shoulder buttons and Start as drawn in the menus, anything else as a cap
+ * with its name.
+ */
+void paintInputGlyph(Ultima::Ultima8::RenderSurface *surf, int x, int y, int input);
 /** What the last keypad closed with (-1 cancelled, -2 none yet); for test scripts. */
 extern int g_lastKeypadResult;
 
