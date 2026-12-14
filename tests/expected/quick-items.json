@@ -1,9 +1,9 @@
 {
-  "01-wheel-bound.png": "573dd8f11a1aad792f0fbe5bb7f0b70b",
-  "02-hud.png": "035a447791aca67f3f606661868dc5e4",
-  "03-selected-up.png": "029470afc873e3f6038fb039c3303e97",
-  "04-selected-left.png": "8280fc715cbee82da325d719f23d9aa3",
-  "05-brackets-gone.png": "17f83391fbfce2fe59c62bdba6bacd94",
+  "01-wheel-bound.png": "e871794f7876e2f989cbf79f254e13f4",
+  "02-hud.png": "ebbd08453695d4ee125ba31b781c5aec",
+  "03-selected-up.png": "05f75383138d9060ff87a26cf884cb71",
+  "04-selected-left.png": "4622fca54db56f4d7d8b4836e402aa7f",
+  "05-brackets-gone.png": "e5191a27fd347faa3883473110ab406a",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
