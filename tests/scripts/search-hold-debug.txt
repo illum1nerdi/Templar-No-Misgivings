@@ -1,0 +1,16 @@
+# The debug menu's AIM page has SEARCH HOLD (search_hold_ms): set here to
+# 1000 ms, a 0.5 s hold of X now only fills half the ring and searches nothing.
+#! --set cheat=true --set search_hold_ms=1000
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   console MainActor::teleport 47708 30020 0
++60    pad down x
++150   screenshot 01-half-ring.png     # about 0.5 s: half the ring
++5     pad up x
++30    screenshot 02-not-searched.png  # still there
++1     quit

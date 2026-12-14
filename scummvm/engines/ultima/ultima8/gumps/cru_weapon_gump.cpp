@@ -26,6 +26,10 @@
 #include "ultima/ultima8/gfx/shape.h"
 #include "ultima/ultima8/world/actors/main_actor.h"
 #include "ultima/ultima8/world/get_object.h"
+#ifdef TEMPLAR
+#include "game/pad-controls.h"
+#include "ui/templar-ui.h"
+#endif
 
 namespace Ultima {
 namespace Ultima8 {
@@ -106,6 +110,15 @@ void CruWeaponGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scale
 	}
 
 	CruStatGump::PaintThis(surf, lerp_factor, scaled);
+#ifdef TEMPLAR
+	// Templar: with a controller in use, the weapon wheel's button (RB, as a
+	// round button) where the item box shows Use item's, with its hold ring.
+	if (Templar::g_lastInputWasPad && active) {
+		const int input = Templar::padBinding(Templar::padWeaponWheelAction());
+		if (input != Templar::kPadInputNone)
+			Templar::paintInputGlyphHold(surf, -3, -3, input, Templar::padWeaponWheelAction(), true);
+	}
+#endif
 }
 
 void CruWeaponGump::saveData(Common::WriteStream *ws) {

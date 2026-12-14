@@ -30,6 +30,7 @@
 
 #include "common/events.h"
 #include "common/stream.h"
+#include "common/system.h"
 
 #include "ultima/ultima8/games/game_data.h"
 #include "ultima/ultima8/gfx/gump_shape_archive.h"
@@ -79,6 +80,11 @@ void quickSetSlot(int slot, uint16 shape) {
 	logEvent("quick slot %s shape 0x%X", quickSlotName(slot), shape);
 }
 
+// The brackets round a D-pad selection show for this long after it (Illuminerdi).
+static const uint32 kSelectShowMs = 2000;
+static int g_selectedSlot = -1;
+static uint32 g_selectedAt = 0;
+
 bool quickSelect(int slot) {
 	const uint16 shape = quickSlotShape(slot);
 	MainActor *av = getMainActor();
@@ -88,6 +94,8 @@ bool quickSelect(int slot) {
 	if (!it)
 		return false;
 	av->setActiveInvItem(it->getObjId());
+	g_selectedSlot = slot;
+	g_selectedAt = g_system->getMillis();
 	logEvent("quick select %s shape 0x%X", quickSlotName(slot), shape);
 	return true;
 }
@@ -219,7 +227,8 @@ void TemplarQuickItemsGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bo
 				p.shapeHalfTint(sh, gf, ix, iy, UI::rgba(0, 0, 0, 150));
 		}
 		// No stack counts here (Illuminerdi): the icons alone.
-		if (it && active && it->getShape() == active->getShape())
+		if (it && active && it->getShape() == active->getShape() && s == g_selectedSlot &&
+		    g_system->getMillis() - g_selectedAt < kSelectShowMs)
 			p.brackets(Common::Rect(r.left - 1, r.top - 1, r.right + 1, r.bottom + 1), UI::kColRedBright, 4);
 	}
 	// The D-pad in the middle.

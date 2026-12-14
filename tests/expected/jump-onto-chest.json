@@ -1,6 +1,6 @@
 {
-  "01-on-chest.png": "45fb036eb0093c311d7f6bd4f0185fb3",
-  "02-edge.png": "8ba63adb0a0172cde2b54a64702b6fce",
+  "01-on-chest.png": "459875a2290acea3188c6dbde0abb746",
+  "02-edge.png": "0a4262c05a8f39773706aa31e3bd63bb",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

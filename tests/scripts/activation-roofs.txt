@@ -18,7 +18,8 @@ f1200  key press return             # Loose Cannon
 +1     do teleport 53664 61712 96   # by the door with the switch
 +120   do roofs 4000
 +1     screenshot 02-door-closed.png
-+5     pad press x                  # use the switch (auto search target)
-+300   do roofs 4000
++5     pad down x                   # hold X: use the switch (auto search target)
++200   pad up x
++100   do roofs 4000
 +1     screenshot 03-door-open.png
 +1     quit

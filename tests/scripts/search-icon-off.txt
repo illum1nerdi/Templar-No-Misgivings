@@ -1,0 +1,17 @@
+# Options > Gameplay > SEARCH ICON off (search_icon=false): the marked item
+# keeps its triangles but no X button is drawn on it. Holding X still searches.
+#! --set cheat=true --set search_icon=false
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   console MainActor::teleport 47708 30020 0
++60    screenshot 01-no-icon.png
++5     pad down x
++70    screenshot 02-no-ring.png
++200   pad up x
++10    screenshot 03-searched.png
++1     quit

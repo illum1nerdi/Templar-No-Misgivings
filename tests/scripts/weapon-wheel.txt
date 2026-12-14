@@ -1,5 +1,5 @@
-# Hold B (Roll): the weapon wheel; the left stick points at a weapon and
-# letting go of B puts it in hand. A tap still rolls.
+# Hold RB (out of tactical mode): the weapon wheel; the left stick points at
+# a weapon and letting go of RB puts it in hand.
 f100   pad press b
 f200   pad press b
 f300   pad press b
@@ -7,11 +7,18 @@ f400   pad press b
 f1100  pad press a                  # NEW GAME on the main menu
 f1200  pad press a                  # Loose Cannon
 +600   pad press b                  # skip the briefing
-+600   pad down x                   # hold Use (X): weapon wheel
-+300   screenshot 01-wheel.png
++600   pad down rb                  # hold RB: weapon wheel
++75    screenshot 00-rb-ring.png    # the ring round the weapon box's RB fills
++225   screenshot 01-wheel.png
 +5     pad axis ly 1.0              # point down
 +30    screenshot 02-wheel-down.png
-+5     pad up x                     # select
++5     pad up rb                    # select
 +1     pad axis ly 0
 +60    screenshot 03-selected.png
++5     pad axis lt 1.0              # with LT (tactical) held, RB is roll:
++60    pad down rb                  # held long, no wheel and no ring
++300   expect open none
++1     screenshot 04-lt-rb-no-wheel.png
++1     pad up rb
++5     pad axis lt 0
 +5     quit

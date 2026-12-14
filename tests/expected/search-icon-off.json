@@ -1,0 +1,13 @@
+{
+  "01-no-icon.png": "24f6758c0749bb5bcaacf9e088a73638",
+  "02-no-ring.png": "468bef7b4135cca84abfe42496d3d5d6",
+  "03-searched.png": "1816d1a357a2286b0c86021eb850509d",
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "tick 169: search auto 3512 shape 0x332 (previous out of reach)",
+    "tick 216: search none (cleared)",
+    "tick 217: search auto 3511 shape 0x33e (nearest)"
+  ]
+}

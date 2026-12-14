@@ -1,7 +1,7 @@
 {
   "01-spawned.png": "fdf217d9bf9b3394a164d7b45c17d3ba",
   "02-later.png": "48fb0945bb9dd23b16f796298f52cc76",
-  "spawned.state": "72934d315ca59e2fe15fb7d0e1fbc09e",
+  "spawned.state": "f98b8791a2fdc7c6ddfce54e21024d3c",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

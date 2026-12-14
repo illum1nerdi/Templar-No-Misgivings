@@ -289,6 +289,35 @@ def bumper(style, left):
     return keycap(label, 19, 'left' if left else 'right')
 
 
+# 3x5 letters for the round bumper glyphs (two letters in a 13 px button).
+SMALL = {
+    'L': ["#..", "#..", "#..", "#..", "###"],
+    'R': ["##.", "#.#", "##.", "#.#", "#.#"],
+    'B': ["##.", "#.#", "##.", "#.#", "##."],
+    '1': [".#.", "##.", ".#.", ".#.", "###"],
+}
+
+
+def round_bumper(style, left):
+    """A bumper as a round button (the HUD's weapon box: Illuminerdi)."""
+    label = {'ps': ('L1', 'R1'), 'nintendo': ('L', 'R')}.get(style, ('LB', 'RB'))[0 if left else 1]
+    img = gun(disc_mask(H, H))
+    if len(label) == 1:
+        draw_text(img, label, 4, 3, LABEL, SHADOW)
+        return img
+    w = 3 * len(label) + (len(label) - 1)
+    x0, y0 = (H - w) // 2, (H - 5) // 2
+    for pass_, col, dy in ((0, SHADOW, 1), (1, LABEL, 0)):
+        x = x0
+        for ch in label:
+            for r, row in enumerate(SMALL[ch]):
+                for c, v in enumerate(row):
+                    if v == '#':
+                        img.set(x + c, y0 + r + dy, col)
+            x += 4
+    return img
+
+
 def start(style):
     if style == 'nintendo':
         img = gun(disc_mask(H, H))
@@ -315,6 +344,7 @@ def all_glyphs(style, look):
         'X': face(style, 'X', look), 'Y': face(style, 'Y', look),
         'LB': bumper(style, True), 'RB': bumper(style, False),
         'START': start(style), 'DPAD': dpad(),
+        'LBR': round_bumper(style, True), 'RBR': round_bumper(style, False),
     }
 
 
@@ -331,7 +361,7 @@ def to_pil(img, scale=1):
 
 
 STYLES = ('xbox', 'ps', 'nintendo')
-NAMES = ('A', 'B', 'X', 'Y', 'LB', 'RB', 'START', 'DPAD')
+NAMES = ('A', 'B', 'X', 'Y', 'LB', 'RB', 'START', 'DPAD', 'LBR', 'RBR')
 
 
 def argb(c):

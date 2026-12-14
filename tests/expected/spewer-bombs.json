@@ -1,7 +1,7 @@
 {
-  "01-no-reticle.png": "5417a09cee5f51a9baef5f72261d3080",
-  "02-flying.png": "323f2d0f0b1c4aad188927fdf1c82eec",
-  "03-landed.png": "5426e73e542e2706f11530e6b44c5c61",
+  "01-no-reticle.png": "756db61c69ea03e3ccf07a52aaf9a812",
+  "02-flying.png": "e955d8c9b8cc37ba4e83a9ed4d72de71",
+  "03-landed.png": "9a6fc83c1cd120071c3be3c02a00e9d0",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

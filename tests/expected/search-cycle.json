@@ -1,11 +1,11 @@
 {
   "01-auto-weapon.png": "c9b1198afcf3dd557b56f5fa70b6c263",
-  "02-ammo.png": "dad045c3d856f1b5097c75620ccc2621",
-  "03-panel.png": "5e6fdc4f11f275148f807149f12fc508",
-  "04-weapon.png": "1b25b01e1b69ba088433e88c31e325bd",
-  "05-still-ammo.png": "50ca29470cd4394fdc591606a035e00d",
-  "06-auto-again.png": "359a31ca01ae6f6dcdfd02262e25ec00",
-  "07-picked-up.png": "82fbfa7461ef25a307f93ef299ac4203",
+  "02-ammo.png": "c13707e22827668661b4c0c81ba2449f",
+  "03-panel.png": "c73a57bad0428e2e45ba2f015323db9c",
+  "04-weapon.png": "4f6ab29f51dca25da73011a59a38d2a6",
+  "05-still-ammo.png": "c07429fc2c5f929246f14679a2a3b128",
+  "06-auto-again.png": "946bae70c8a273a3ae5fb47a8acac43d",
+  "07-picked-up.png": "8032e18af8dbc406033cf5fc165b93b8",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
@@ -17,7 +17,7 @@
     "tick 216: search manual 3511 shape 0x33e (search button)",
     "tick 239: search none (out of reach)",
     "tick 255: search auto 3512 shape 0x332 (nearest)",
-    "tick 272: search none (cleared)",
-    "tick 273: search auto 3511 shape 0x33e (nearest)"
+    "tick 302: search none (cleared)",
+    "tick 303: search auto 3511 shape 0x33e (nearest)"
   ]
 }
