@@ -132,6 +132,9 @@ static const SettingKey kSettings[] = {
 	{ "zoom", "zoom", "text", "How big the game is drawn: auto, or 1 to 4 in steps of 0.5 (1 = the original pixel size).\n"
 	                            "# auto picks the size closest to (or a little under) how big the game looked on a CRT,\n"
 	                            "# from the display's DPI. The rest of the screen shows more of the map." },
+	{ "minimap_zoom", "minimap_zoom", "text", "How big the minimap is drawn, separately from the HUD: 0.5 to 3 in steps of 0.5 (default 1)." },
+	{ "hud_zoom", "hud_zoom", "text", "How big the HUD (status bar, pickups) is drawn: 0.5 to 3 in steps of 0.5 (default 1).\n"
+	                                    "# 1 is a readable size for the display (the size auto zoom picks), whatever the zoom." },
 	{ "music_volume", "music_volume", "int", "Music volume, 0-256." },
 	{ "sfx_volume", "sfx_volume", "int", "Sound effects volume, 0-256." },
 	{ "speech_volume", "speech_volume", "int", "Speech volume, 0-256." },
@@ -154,7 +157,7 @@ static const SettingKey kSettings[] = {
 	{ "hud_meter_numbers", "hud_meter_numbers", "bool", "Show health and energy as current/max numbers on the HUD meters (drawn wider to fit). Off keeps the original meters." },
 	{ "minimap", "minimap", "bool", "Show the helmet HUD minimap in a corner of the screen (N, or a controller button, toggles it)." },
 	{ "minimap_corner", "minimap_corner", "text", "Where the minimap sits: top_left, top_right, bottom_left or bottom_right." },
-	{ "minimap_size", "minimap_size", "text", "How big the minimap is: small, medium or large." },
+	{ "minimap_size", "minimap_size", "text", "How big the minimap is: small, medium or large (each 20% smaller on screens under 720 pixels tall)." },
 	{ "minimap_opacity", "minimap_opacity", "int", "How solid the minimap is drawn, 20-100 (percent)." },
 	{ "minimap_blips", "minimap_blips", "bool", "Show the people the Silencer can see on the minimap (red for enemies, grey for others)." },
 	{ "minimap_fog", "minimap_fog", "bool", "Fog of war: the minimap only shows what the Silencer has seen (walls block his view)." },

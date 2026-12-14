@@ -50,6 +50,11 @@ public:
 
 	// Paint this Gump
 	void PaintThis(RenderSurface *, int32 lerp_factor, bool scaled) override;
+#ifdef TEMPLAR
+	bool isTemplarHud() const override { return true; }
+	//! Keep to the bottom left of the screen (the screen and HUD scale change).
+	void templarAnchor();
+#endif
 
 	bool loadData(Common::ReadStream *rs, uint32 version);
 	void saveData(Common::WriteStream *ws) override;

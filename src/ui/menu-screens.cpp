@@ -29,6 +29,7 @@
 #include "ui/minimap-hud.h"
 #include "ui/templar-ui.h"
 #include "platform/zoom.h"
+#include "ui/hud-zoom.h"
 #include "platform/screen-filter.h"
 #include "platform/bfi.h"
 #include "audio/templar-audio.h"
@@ -1322,7 +1323,7 @@ public:
 		kFullscreen = 1, kResolution, kFiltering, kFrameSkip, kZoom, kWideActivation, kBfi, kBfiBoost,
 		kMusic = 10, kSfx, kSpeech, kMute, kAudioQuality, kMusicStereo, kMusicReverb,
 		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40, kInstantFalling = 45,
-		kMinimap = 50, kMinimapSize, kMinimapOpacity, kMeterNumbers = 55,
+		kMinimap = 50, kMinimapSize, kMinimapOpacity, kMeterNumbers = 55, kHudZoom = 80, kMinimapZoom,
 		kPrompts = 25, kPadButtons, kRumble, kDpadMove, kTank, kKeyboardKeys = 60, kCameraSmoothing = 70, kAutosave = 75,
 		kInfo = 30
 	};
@@ -1374,6 +1375,18 @@ public:
 			const int setting = displayZoomSetting();
 			z.value = setting == kZoomAuto ? 0 : setting - kZoomMinHalves + 1;
 			z.desc = zoomHelp(ow, oh);
+			Widget &hz = row(kHudZoom, Widget::kChoice, "HUD ZOOM", "");
+			for (int i = kHudZoomMinHalves; i <= kHudZoomMaxHalves; i++) {
+				char buf[16];
+				formatHudZoom(i, buf, sizeof(buf));
+				hz.choices.push_back(Common::String(buf) + "X");
+			}
+			hz.value = hudZoomSetting() - kHudZoomMinHalves;
+			hz.desc = hudZoomHelp();
+			Widget &mz = row(kMinimapZoom, Widget::kChoice, "MINIMAP ZOOM", "");
+			mz.choices = hz.choices;
+			mz.value = minimapZoomSetting() - kHudZoomMinHalves;
+			mz.desc = minimapZoomHelp();
 			{
 				// Scanlines and CRT only on screens 720 pixels tall or more.
 				Widget &f = row(kFiltering, Widget::kChoice, "SCREEN FILTER", "");
@@ -1630,8 +1643,17 @@ public:
 			int ow, oh;
 			displayOutputSize(ow, oh);
 			w.desc = zoomHelp(ow, oh);
+			updateHudZoomHelp();
 			break;
 		}
+		case kHudZoom:
+			setHudZoomSetting(w.value + kHudZoomMinHalves);
+			w.desc = hudZoomHelp();
+			break;
+		case kMinimapZoom:
+			setMinimapZoomSetting(w.value + kHudZoomMinHalves);
+			w.desc = minimapZoomHelp();
+			break;
 		case kFiltering:
 			displaySetScreenFilter(w.value);
 			ConfMan.set("screen_filter", screenFilterKey(w.value));
@@ -1749,6 +1771,33 @@ private:
 		return s;
 	}
 
+	static Common::String hudZoomHelp() {
+		return zoomSettingHelp("How big the status bar and pickups are drawn. 1X is a readable size for your display "
+		                       "(the size AUTO zoom picks), whatever the zoom.", hudZoomSetting());
+	}
+	static Common::String minimapZoomHelp() {
+		return zoomSettingHelp("How big the minimap is drawn, on its own. 1X is a readable size for your display, "
+		                       "whatever the zoom; MINIMAP SIZE sets how much of the map it shows.", minimapZoomSetting());
+	}
+	static Common::String zoomSettingHelp(const char *what, int setting) {
+		Common::String s = what;
+		const HudScale hs = hudScaleFor(displayReadableZoomHalves(), displayZoomHalves(), setting,
+		                                gameViewW(), gameViewH());
+		s += Common::String::format(" Now %s screen pixels per pixel", hudScaleLabel(hs).c_str());
+		const HudScale want = hudScaleFor(displayReadableZoomHalves(), displayZoomHalves(), setting, 1 << 16, 1 << 16);
+		s += (long)want.num * hs.den > (long)hs.num * want.den ? " (lowered to fit the screen)." : ".";
+		if (!hs.isWhole())
+			s += " Half steps are blended at the pixel edges to stay even.";
+		return s;
+	}
+	static int gameViewW() { int w, h; displayGameViewSize(w, h); return w; }
+	static int gameViewH() { int w, h; displayGameViewSize(w, h); return h; }
+	void updateHudZoomHelp() {
+		if (Widget *wd = findWidget(kHudZoom))
+			wd->desc = hudZoomHelp();
+		if (Widget *wd = findWidget(kMinimapZoom))
+			wd->desc = minimapZoomHelp();
+	}
 	static Common::String bfiHelp() {
 		Common::String s = "WARNING: FLICKERS 30 TIMES A SECOND. Leave off if you are sensitive to flashing light (photosensitive epilepsy). "
 		                   "Clearer motion, like a CRT: each game frame is shown, then black for as long.";
