@@ -29,6 +29,7 @@
 #include "ultima/ultima8/world/get_object.h"
 #include "ultima/ultima8/world/item_factory.h"
 #include "ultima/ultima8/world/weapon_info.h"
+#include "ultima/ultima8/world/world.h"
 #include "ultima/ultima8/world/fire_type.h"
 
 namespace Templar {
@@ -230,6 +231,27 @@ void useItem(Item *item) {
 	MainActor *av = getMainActor();
 	if (av && item && familyOf(item->getShape()) != ShapeInfo::SF_CRUAMMO)
 		av->useItemFromLoadout(item);
+}
+
+bool canDropWeapon(const Item *weapon) {
+	MainActor *av = getMainActor();
+	if (!av || !weapon || familyOf(weapon->getShape()) != ShapeInfo::SF_CRUWEAPON || weapon->getParent() != av->getObjId())
+		return false;
+	// MainActor::dropWeapon's rule: no dropping the pistol on the easier difficulties.
+	return !(weapon->getShape() == 0x32e && World::get_instance()->getGameDifficulty() < 2);
+}
+
+bool dropCarriedWeapon(Item *weapon) {
+	if (!canDropWeapon(weapon))
+		return false;
+	MainActor *av = getMainActor();
+	if (weapon->getObjId() == av->getActiveWeapon()) {
+		av->dropWeapon();
+		return weapon->getParent() != av->getObjId();
+	}
+	av->removeItem(weapon);
+	weapon->move(av->getLocation());
+	return true;
 }
 
 int storeCarried(Item *item, int count) {

@@ -1,0 +1,20 @@
+# Drop on the loadout screen (controller X): the weapon under the cursor lands
+# at his feet and the grid closes up. On Loose Cannon even the pistol can go
+# (the original's rule: not on the two easier difficulties, loadout-keep-pistol).
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing movie
++1200  pad press start
++30    screenshot 01-loadout.png    # on the pistol: X DROP prompt
++5     pad press x                  # drop it
++30    screenshot 02-dropped.png    # no weapons left
++5     pad press b
++30    screenshot 03-closed.png     # the pistol at his feet, empty hands
++5     pad axis rt 1.0              # firing with nothing in hand does nothing
++60    pad axis rt 0
++30    screenshot 04-fired.png
++1     quit

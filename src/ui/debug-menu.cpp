@@ -1,7 +1,7 @@
 /* Templar: No Misgivings
  *
  * The debug menu (debug builds only: TEMPLAR_DEBUG_MENU). Opened over the
- * game with L3 + R3 together on a controller, or Ctrl+D on the keyboard. For
+ * game with L3 + R3 together on a controller, or Ctrl+Alt+D on the keyboard. For
  * now it holds the movement tuning (game/movement.h): every number and
  * switch takes effect at once, so the feel can be tried while playing, and is
  * saved to templar.ini's [movement] section when the menu closes.

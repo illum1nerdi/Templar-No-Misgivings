@@ -755,6 +755,12 @@ void MainActor::dropWeapon() {
 	nextWeapon();
 	removeItem(wpn);
 	wpn->move(_x, _y, _z);
+#ifdef TEMPLAR
+	// Templar: with no other weapon, nextWeapon kept the dropped one active:
+	// he would go on firing the gun lying on the floor. Empty hands instead.
+	if (_activeWeapon == oldweapon)
+		setActiveWeapon(0);
+#endif
 }
 
 void MainActor::nextInvItem() {

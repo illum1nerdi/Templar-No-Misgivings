@@ -1,4 +1,4 @@
-# The debug menu (debug builds): L3 + R3 together, or Ctrl+D, opens the
+# The debug menu (debug builds): L3 + R3 together, or Ctrl+Alt+D, opens the
 # movement tuning over the game; changes apply at once. Turns on free analog
 # movement from the menu and walks at an angle between the eight directions.
 f100   pad press b
@@ -24,9 +24,9 @@ f1200  pad press a                  # Loose Cannon
 +30    screenshot 03-analog.png
 +5     pad press b                  # close
 +30    expect open none
-+5     key press d ctrl             # Ctrl+D opens it too...
++5     key press d ctrl alt         # Ctrl+Alt+D opens it too...
 +30    expect open debug
-+5     key press d ctrl             # ...and closes it
++5     key press d ctrl alt         # ...and closes it
 +30    expect open none
 +5     mark start
 +5     pad axis lx -1.0             # free analog: screen-left and a little up,
@@ -35,4 +35,7 @@ f1200  pad press a                  # Loose Cannon
 +1     screenshot 04-analog-walk.png
 +1     pad axis lx 0
 +0     pad axis ly 0
++5     key press d ctrl             # plain Ctrl+D is Drop weapon (the pistol lands
+#                                       nearby and becomes the search target), not the menu
++30    expect open none
 +60    quit

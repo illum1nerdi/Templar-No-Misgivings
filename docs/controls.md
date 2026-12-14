@@ -24,9 +24,9 @@ Button names below are Xbox; the menus show the names of the controller you use.
 | D-pad right | Search (select the next item in reach) |
 | Right stick click | Full-size map screen |
 | Left stick click | Switch walk / run mode (walk mode: the left stick always walks) |
-| Start | Loadout (weapons and items grid; the storage locker on the rebel base) |
+| Start | Loadout (weapons and items grid; the storage locker on the rebel base). In the grid, X drops the weapon under the cursor at his feet (the pistol only on the two harder difficulties, as in the original) |
 | Back | Game menu |
-| (unbound) | Corner minimap on/off (keyboard N), Draw / holster weapon (Fire and Aim draw it anyway), Center camera, Highlight items, Drop weapon, Grab |
+| (unbound) | Corner minimap on/off (keyboard N), Draw / holster weapon (Fire and Aim draw it anyway), Center camera, Highlight items, Drop weapon (or X in the loadout), Grab |
 
 The controller rumbles when the Silencer is hit (harder for bigger hits) and when something
 explodes near him (fading with distance, nothing past about two screens' width of map). Set the
@@ -38,7 +38,7 @@ strength, or turn it off, with **Options > Controls > Rumble** (`pad_rumble` in 
 
 **Movement** (Options > Controls): Modern (the default: quicker stops, starts and turns) or
 Classic (the original's, every step and stop played in full). See [movement.md](movement.md);
-in debug builds, L3 + R3 together (or Ctrl+D) opens the debug menu to tune it while playing.
+in debug builds, L3 + R3 together (or Ctrl+Alt+D) opens the debug menu to tune it while playing.
 
 **D-pad movement** (Options > Controls, off by default): the D-pad moves the Silencer in eight directions (running, or walking in walk mode), and the left stick takes over the D-pad's jobs: push it up for Detonate, down for Medikit, left for Energy cube and right for Search. Left stick click still switches walk / run. By default the D-pad never moves the Silencer.
 
