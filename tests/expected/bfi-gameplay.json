@@ -1,0 +1,29 @@
+{
+  "01-menu.png": "52f991ac5ebdbd5c6eac68947ed3afed",
+  "02-wheel.png": "ef110c33acc1944967bdd248acb0d8cc",
+  "03-map.png": "24317ef10d448edb09aa0849418111a2",
+  "04-pause-menu.png": "f03c5c514fd0bc948341a2d59df0c32f",
+  "05-game.png": "b67d52317688d1a0895dcdeb8aee793f",
+  "events": [
+    "bfi paused: menu or movie",
+    "bfi back on: gameplay",
+    "bfi paused: menu or movie",
+    "bfi back on: gameplay",
+    "bfi paused: menu or movie",
+    "bfi back on: gameplay",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "bfi paused: menu or movie",
+    "movie starts after the grey fade (40 frames)",
+    "bfi back on: gameplay",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "bfi paused: menu or movie",
+    "bfi back on: gameplay",
+    "bfi paused: menu or movie",
+    "item wheel: shape 0x582",
+    "bfi back on: gameplay",
+    "bfi paused: menu or movie",
+    "bfi back on: gameplay",
+    "bfi paused: menu or movie",
+    "bfi back on: gameplay"
+  ]
+}

@@ -154,6 +154,10 @@ public:
 	/** Read the bfi settings and the display's refresh rate again. */
 	void refreshBfi();
 	bool bfiActive() const { return _bfiActive; }
+	/** BFI is drawing black frames now: active, and the game is being played (not a menu). */
+	bool bfiRunning() const { return _bfiActive && _bfiGameplay; }
+	/** The engine says whether the game is being played (no menu, map, wheel or movie up). */
+	void setBfiGameplay(bool gameplay);
 	bool bfiStartsFrame() const { return _bfiPacer.startsFrame(); }
 	/** Present the next refresh without a new picture: the held frame or black. */
 	void presentHeld();
@@ -228,7 +232,8 @@ private:
 	bool _vsync;                    // the renderer waits for vertical blank
 	bool _bfiWanted;                // bfi setting
 	bool _bfiBoostWanted;           // bfi_boost setting
-	bool _bfiActive;                // on and working: the display paces the game
+	bool _bfiActive;                // on and working
+	bool _bfiGameplay;              // the game is being played: black frames only then
 	bool _boostInTexture;           // the screen texture holds boosted colours
 	BfiPlan _bfiPlan;
 	BfiPacer _bfiPacer;
