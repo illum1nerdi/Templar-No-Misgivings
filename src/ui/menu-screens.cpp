@@ -128,7 +128,8 @@ enum DialogTag {
 	kTagOverwrite,
 	kTagDelete,
 	kTagLoad,
-	kTagNewGame
+	kTagNewGame,
+	kTagMainMenu
 };
 
 class ConfirmScreen : public MenuScreen {
@@ -2002,7 +2003,7 @@ public:
 			{ kOptions, "OPTIONS", "Video, sound, gameplay and controls.", true },
 			{ kControls, "CONTROLS", "The controller and what each button does. You can change them here too.", true },
 			{ kCredits, "CREDITS", "The people who made Crusader: No Remorse.", true },
-			{ kQuit, "QUIT", "Leave the game.", true },
+			{ kQuit, "QUIT", _title ? "Leave the game." : "Leave the mission and go back to the main menu.", true },
 		};
 		const int rowH = 24, gap = 4;
 		int n = 0;
@@ -2144,13 +2145,19 @@ public:
 			}
 			_menu->Close();
 			s_focusCredits = true;
-			// At boot the start process opens the menu again; in a mission, the credits do.
-			if (!playCredits(!_title))
+			// The start process opens the menu again after them.
+			if (!playCredits())
 				warning("Credits: the game's credits files could not be read");
 			break;
 		}
 		case kQuit:
-			_menu->push(new ConfirmScreen(kTagQuit, "QUIT", "Quit Crusader and go back to the desktop?", true));
+			// In a mission (Ben): back to the main menu, not the desktop.
+			if (_title)
+				_menu->push(new ConfirmScreen(kTagQuit, "QUIT", "Quit Crusader and go back to the desktop?", true));
+			else if (avatarAlive())
+				_menu->push(new ConfirmScreen(kTagMainMenu, "QUIT", "Go back to the main menu? Anything since your last save will be lost.", false));
+			else
+				toMainMenu();
 			break;
 		default:
 			break;
@@ -2160,6 +2167,8 @@ public:
 	void dialogResult(int tag, bool yes) override {
 		if (tag == kTagNewGame && yes)
 			startNewGame(); // last: the menu is gone after this
+		else if (tag == kTagMainMenu && yes)
+			toMainMenu(); // last, as above
 	}
 
 	void prompts(Common::Array<Prompt> &out) const override {
@@ -2175,11 +2184,24 @@ private:
 	bool shown(int id, bool alive) const {
 		if (_title && id == kSave)
 			return false;
+		// Credits only on the main menu (Ben).
+		if (!_title && id == kCredits)
+			return false;
 		// Paused in a mission (Ben): no New Game. It stays at boot and when
 		// the Silencer is down.
 		if (!_title && alive && id == kNewGame)
 			return false;
 		return alive || (id != kResume && id != kInventory && id != kMap);
+	}
+
+	/** Leave the mission: the game starts again at the main menu, without the intro movie. */
+	void toMainMenu() {
+		_menu->Close();
+		s_skipTitle = false;
+		Ultima8Engine::get_instance()->newGame(-1);
+		CruGame *game = dynamic_cast<CruGame *>(Game::get_instance());
+		if (game)
+			game->setSkipIntroMovie();
 	}
 
 	void startNewGame() {
