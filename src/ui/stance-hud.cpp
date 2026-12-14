@@ -84,6 +84,12 @@ Stance currentStance() {
 }
 
 void stanceIconScale(int &num, int &den) {
+	// stance_icon_scale: a percentage (50, 66, 75, 100) instead of the default.
+	if (ConfMan.hasKey("stance_icon_scale")) {
+		const int pct = ConfMan.getInt("stance_icon_scale");
+		if (pct == 66 || pct == 67) { num = 2; den = 3; return; }
+		if (pct > 0 && pct <= 100) { num = pct; den = 100; return; }
+	}
 	int ow = 0, oh = 0;
 	displayOutputSize(ow, oh);
 	if (oh > 0 && oh < 720) {
