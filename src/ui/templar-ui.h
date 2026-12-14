@@ -49,6 +49,18 @@ void openLoadout();
 /** The full map screen: the level as far as he has seen it (fog of war). */
 void openMapScreen();
 
+/** True in builds with the debug menu (TEMPLAR_DEBUG_MENU; every build but releases). */
+extern const bool kDebugMenuBuilt;
+/**
+ * The debug menu (movement tuning) over the game: L3 + R3, or Ctrl+D. Does
+ * nothing in release builds or when a menu or dialog is already open.
+ */
+bool openDebugMenu();
+/** Open the debug menu, or close it when it is the screen showing. */
+bool toggleDebugMenu();
+/** True while the debug menu is the screen showing. */
+bool debugMenuShowing();
+
 /** The item wheel (hold the Use item button): pick the active item. */
 void openItemWheel();
 /** The weapon wheel (hold the Roll button): pick the weapon in hand. */

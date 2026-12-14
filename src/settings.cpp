@@ -20,6 +20,7 @@
 
 #include "settings.h"
 #include "game/key-bindings.h"
+#include "game/movement.h"
 #include "game/pad-controls.h"
 #include "game/templar-search.h"
 
@@ -148,6 +149,7 @@ static const SettingKey kSettings[] = {
 	{ "search_outline_color", "search_outline_color", "text", "Colour of the outline highlight: red (Crusader red), yellow, cyan, white, green or magenta." },
 	{ "search_sticky_ms", "search_sticky_ms", "int", "How long (in ms, 0-5000) a nearer item must stay nearer before the auto-target moves to it." },
 	{ "button_prompts", "button_prompts", "text", "Controller button prompts: auto (match the controller), xbox, playstation or nintendo." },
+	{ "movement", "movement", "text", "How the Silencer moves: modern (quicker stops, starts and turns; tuned in [movement]) or classic (the original)." },
 	{ "pad_tank", "pad_tank", "bool", "Tank movement: left/right on the stick turn the Silencer, forward walks the way he faces, back steps back (like the PC arrow keys)." },
 	{ "pad_dpad_move", "pad_dpad_move", "bool", "The D-pad moves the Silencer and the left stick presses the D-pad's actions (medikit, items) instead." },
 	{ "pad_rumble", "pad_rumble", "int", "Controller rumble when the Silencer is hit or something explodes nearby, 0-100 (percent; 0 = off)." },
@@ -165,6 +167,8 @@ static const char *kSection = "settings";
 static const char *kPadSection = "controller";
 // [keyboard]: changed in-game keys only, one line per action (game/key-bindings.h).
 static const char *kKeySection = "keyboard";
+// [movement]: Modern movement's tuning (game/movement.h; the debug menu changes it).
+static const char *kMoveSection = "movement";
 
 static Common::String padConfKey(int action) {
 	return Common::String("pad_") + padActionKey(action);
@@ -214,6 +218,12 @@ static void writeDefaultIni(const Common::String &path) {
 	           "# Keyboard keys you changed (Options > Controls > Keyboard keys). Actions not listed\n"
 	           "# keep their standard keys. Example: ATTACK=SPACE  or  MAP_SCREEN=S+m\n"
 	           "# (several keys: separate them with spaces; S+ shift, C+ ctrl, A+ alt).\n", kKeySection);
+	fprintf(f, "\n[%s]\n"
+	           "# Tuning for movement=modern (the debug menu changes these too). Speeds are percent.\n", kMoveSection);
+	for (const MoveSetting *m = moveSettings(); m->key; m++) {
+		const int v = moveSettingValue(*m);
+		fprintf(f, "# %s\n%s=%s\n", m->help, m->key, m->kind == kMoveToggle ? (v ? "true" : "false") : Common::String::format("%d", v).c_str());
+	}
 	fclose(f);
 }
 
@@ -284,6 +294,21 @@ void loadSettings(const Common::String &dataDir) {
 		if (!value.empty())
 			ConfMan.set(keyConfKey(i), value);
 	}
+	for (const MoveSetting *m = moveSettings(); m->key; m++) {
+		Common::String value;
+		if (!ini.getKey(m->key, kMoveSection, value))
+			continue;
+		int hash = value.findFirstOf('#');
+		if (hash >= 0)
+			value = Common::String(value.c_str(), hash);
+		value.trim();
+		value.toLowercase();
+		if (m->kind == kMoveToggle)
+			ConfMan.setBool(m->key, value == "true" || value == "1" || value == "on" || value == "yes");
+		else if (!value.empty())
+			ConfMan.setInt(m->key, atoi(value.c_str()));
+	}
+	moveTuningChanged();
 }
 
 void saveSettings(const Common::String &dataDir) {
@@ -308,6 +333,10 @@ void saveSettings(const Common::String &dataDir) {
 		}
 		else
 			ini.removeKey(keyActionId(i), kKeySection);
+	}
+	for (const MoveSetting *m = moveSettings(); m->key; m++) {
+		const int v = moveSettingValue(*m);
+		ini.setKey(m->key, kMoveSection, m->kind == kMoveToggle ? (v ? "true" : "false") : Common::String::format("%d", v));
 	}
 	ini.removeKey("filtering", kSection); // now screen_filter
 	ini.saveToFile(Common::Path(path, Common::Path::kNativeSeparator));

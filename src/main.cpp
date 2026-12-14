@@ -25,6 +25,7 @@
 #include "platform/android.h"
 #include "platform/zoom.h"
 #include "game/frame-profile.h"
+#include "game/movement.h"
 #include "game/pad-controls.h"
 #include "game/pad-rumble.h"
 #include "settings.h"
@@ -223,6 +224,7 @@ static void registerBaseDefaults() {
 	ConfMan.registerDefault("pad_rumble", 100);
 	ConfMan.registerDefault("pad_dpad_move", false);
 	ConfMan.registerDefault("pad_tank", false);
+	Templar::moveRegisterDefaults();
 	ConfMan.registerDefault("filtering", false);
 	ConfMan.registerDefault("screen_filter", "clean");
 	ConfMan.registerDefault("bfi", false);

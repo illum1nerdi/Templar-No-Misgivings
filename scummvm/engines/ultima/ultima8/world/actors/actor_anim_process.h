@@ -55,6 +55,12 @@ public:
 		return _action;
 	}
 
+#ifdef TEMPLAR
+	//! Templar: the animation frame shown now (for keeping the stride when a
+	//! step is cut short), or -1 before the first frame.
+	int getCurrentAnimFrame() const;
+#endif
+
 	bool loadData(Common::ReadStream *rs, uint32 version);
 	void saveData(Common::WriteStream *ws) override;
 
@@ -86,6 +92,13 @@ protected:
 
 	//! Interpolate position on repeated frames
 	bool _interpolate;
+
+#ifdef TEMPLAR
+	//! Templar: one tick of the animation (the original run()); run() calls
+	//! it more or less often when Modern movement changes the speed.
+	void runTick();
+	int _speedAcc = 0;
+#endif
 };
 
 } // End of namespace Ultima8

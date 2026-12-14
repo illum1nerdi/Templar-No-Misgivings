@@ -25,6 +25,12 @@
 #include "ultima/ultima8/world/actors/avatar_mover_process.h"
 #include "ultima/ultima8/world/actors/animation.h"
 
+#ifdef TEMPLAR
+namespace Templar {
+struct PadIntent;
+}
+#endif
+
 namespace Ultima {
 namespace Ultima8 {
 
@@ -79,6 +85,22 @@ private:
 	 * sleep he drops about 1.45 s after the floor panel does, as in the DOS original.
 	 */
 	static constexpr uint32 kClassicFallFrames = 33;
+
+	// Templar: Modern movement (game/movement.h).
+	/** Cut a walking or running step, a pose or the stop-and-draw short when the controls want something else. */
+	bool modernInterrupt();
+	/** The animation for stopping a run (the stop-and-draw, or straight to the stance). */
+	Animation::Sequence modernStopAnim(Animation::Sequence stop) const;
+	/** The animation for starting to run (the wind-up, or straight into the run when it is all skipped). */
+	Animation::Sequence modernStartAnim(Animation::Sequence start, Animation::Sequence run) const;
+	/** waitFor(pid), except in Modern movement, where the mover keeps watching the controls. */
+	void modernWait(ProcId pid);
+	/** Free analog movement for the left stick alone. False when it doesn't apply. */
+	bool runAnalog(const Templar::PadIntent &pad);
+	bool analogStep(int32 mx, int32 my, Direction face);
+	double _analogFx = 0, _analogFy = 0, _analogPhase = 0;
+	int _analogAnim = -1;
+	int _modernLastWant = 0; // what the controls asked for last tick (see modernInterrupt)
 #endif
 
 	/** Try readying or firing weapon. */

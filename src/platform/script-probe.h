@@ -30,8 +30,9 @@ struct ScriptProbe {
 	int anim = 0;         // last animation (Animation::Sequence)
 	bool combat = false;  // weapon drawn
 	bool kneeling = false;
+	bool busy = false;     // playing an animation (not ready for a new move)
 	uint32 roundsFired = 0;
-	int openDialog = 0;   // 0 none, 1 keypad, 2 terminal
+	int openDialog = 0;   // 0 none, 1 keypad, 2 terminal, 3 debug menu
 	int32 keypadResult = -2; // value the last keypad closed with (-1 cancelled, -2 none yet)
 };
 

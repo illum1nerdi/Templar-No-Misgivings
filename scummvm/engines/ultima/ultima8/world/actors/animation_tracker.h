@@ -88,6 +88,13 @@ public:
 	//! get the current AnimFrame
 	const AnimFrame *getAnimFrame() const;
 
+#ifdef TEMPLAR
+	//! Templar: the frame number shown now (valid after the first step)
+	unsigned int getCurrentFrame() const {
+		return _currentFrame;
+	}
+#endif
+
 	void setTargetedMode(const Point3 &pt);
 
 	bool isDone() const {

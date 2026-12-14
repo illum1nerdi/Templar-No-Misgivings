@@ -1,0 +1,16 @@
+{
+  "01-stop-start.png": "ce061f6b7e7e2125ac00f8cd3b19a19f",
+  "02-speeds.png": "b5843efbd5e5f44ccfe9b6d6b5417703",
+  "03-analog.png": "09d806c252570af477d5d36fe5df2d6f",
+  "04-analog-walk.png": "8080d328ce6af904a3721dcd5449280c",
+  "events": [
+    "tick 116: search auto 9263 shape 0x102 (nearest)",
+    "tick 169: search none (out of reach)",
+    "debug menu opened",
+    "debug menu: move_stop_frames=4",
+    "debug menu: move_analog=1",
+    "debug menu closed",
+    "debug menu opened",
+    "debug menu closed"
+  ]
+}

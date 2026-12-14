@@ -16,6 +16,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # Release builds leave out the in-game debug menu (CMakeLists.txt: TEMPLAR_DEBUG_MENU).
+  TEMPLAR_RELEASE_BUILD: "1"
+
 jobs:
   version:
     runs-on: ubuntu-latest

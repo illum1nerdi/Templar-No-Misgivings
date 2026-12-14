@@ -435,8 +435,8 @@ void InputScript::runCheck(const Command &c, uint32 frame) {
 		g_scriptFailures++;
 		return;
 	}
-	const Common::String state = Common::String::format("at %d,%d,%d dir %d anim %d%s%s rounds %u dialog %d keypad %d",
-		now.x, now.y, now.z, now.dir, now.anim, now.combat ? " combat" : "", now.kneeling ? " kneeling" : "", now.roundsFired,
+	const Common::String state = Common::String::format("at %d,%d,%d dir %d anim %d%s%s%s rounds %u dialog %d keypad %d",
+		now.x, now.y, now.z, now.dir, now.anim, now.combat ? " combat" : "", now.kneeling ? " kneeling" : "", now.busy ? " busy" : "", now.roundsFired,
 		now.openDialog, now.keypadResult);
 
 	if (c.kind == kMark) {
@@ -456,13 +456,15 @@ void InputScript::runCheck(const Command &c, uint32 frame) {
 	const Common::String &check = w[0];
 	bool ok = false, known = true;
 	if (check == "open" && w.size() >= 2) {
-		static const char *const names[] = { "none", "keypad", "terminal" };
-		ok = now.openDialog >= 0 && now.openDialog < 3 && w[1] == names[now.openDialog];
+		static const char *const names[] = { "none", "keypad", "terminal", "debug" };
+		ok = now.openDialog >= 0 && now.openDialog < 4 && w[1] == names[now.openDialog];
+	} else if (check == "anim" && w.size() >= 2) {
+		ok = now.anim == (int)atol(w[1].c_str());
 	} else if (check == "keypad" && w.size() >= 2) {
 		ok = now.keypadResult == (int32)atol(w[1].c_str());
-	} else if (check == "combat" || check == "kneeling") {
+	} else if (check == "combat" || check == "kneeling" || check == "busy") {
 		const bool want = w.size() >= 2 && w[1] == "on";
-		ok = (check == "combat" ? now.combat : now.kneeling) == want;
+		ok = (check == "combat" ? now.combat : check == "kneeling" ? now.kneeling : now.busy) == want;
 	} else if (w.size() >= 2) {
 		const ScriptProbe *m = nullptr;
 		for (uint i = 0; i < _markNames.size(); i++)

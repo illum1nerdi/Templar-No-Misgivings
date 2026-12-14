@@ -126,6 +126,10 @@ bool padDpadMoves();
  */
 bool padTankMode();
 
+/** How far the stick must be pushed to count (0..1), and to run. */
+double padStickDeadzone();
+double padRunAt();
+
 /** Walk mode: the left stick always walks. Off: pushed most of the way, it runs. */
 bool padWalkMode();
 void padSetWalkMode(bool on);
