@@ -1,0 +1,14 @@
+{
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "sound on 2 at 61412 61692 (dx 756 dy 2380) volume 31 balance -127",
+    "sound on 3 at 61006 60290 (dx 350 dy 978) volume 255 balance -116",
+    "sound on 4 at 61464 59776 (dx 808 dy 464) volume 255 balance 76",
+    "tick 171: search none (out of reach)",
+    "sound on 5 at 59678 29102 (dx -192 dy 752) volume 255 balance -127",
+    "sound on 6 at 58610 28718 (dx -1260 dy 368) volume 127 balance -127",
+    "sound on 7 at 59838 28222 (dx -32 dy -128) volume 255 balance 26"
+  ]
+}

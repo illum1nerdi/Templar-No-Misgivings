@@ -52,10 +52,12 @@
 #include "ultima/ultima8/kernel/kernel.h"
 #include "ultima/ultima8/world/current_map.h"
 #include "ultima/ultima8/world/camera_process.h"
+#include "ultima/ultima8/audio/audio_process.h"
 #include "ultima/ultima8/world/position_info.h"
 #include "ultima/ultima8/world/world.h"
 #include "ultima/ultima8/world/actors/main_actor.h"
 #include "ultima/ultima8/world/camera_process.h"
+#include "ultima/ultima8/audio/audio_process.h"
 #include "ultima/ultima8/world/target_reticle_process.h"
 
 #include <math.h>
@@ -931,6 +933,31 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 			         (int)npc->getDir(), npc->getCurrentActivityNo(), npc->getDefaultActivity(0),
 			         npc->getDefaultActivity(1), npc->getDefaultActivity(2), fully ? "full" : mostly ? "most" : partly ? "part" : "off",
 			         sees ? 1 : 0);
+		}
+		return true;
+	}
+	else if (!strcmp(what, "sounds")) {
+		// Log the volume (0-255) and balance a sound on each live NPC within
+		// range (world units) would play at, to check the DOS original's
+		// distance steps (CRUSADER.EXE 1450:0000, docs/accuracy.md).
+		int range = atoi(arg);
+		AudioProcess *ap = AudioProcess::get_instance();
+		const MainActor *av = getMainActor();
+		if (!ap || !av)
+			return false;
+		const Point3 a = av->getLocation();
+		for (uint32 id = 2; id < 256; id++) {
+			const Actor *npc = getActor(id);
+			if (!npc || npc->getParent())
+				continue;
+			const Point3 p = npc->getLocation();
+			if (ABS(p.x - a.x) > range || ABS(p.y - a.y) > range)
+				continue;
+			int16 vol = 0;
+			int8 bal = 0;
+			ap->soundVolumeFor(id, vol, bal);
+			logEvent("sound on %u at %d %d (dx %d dy %d) volume %d balance %d", id, p.x, p.y, p.x - a.x, p.y - a.y,
+			         vol, bal);
 		}
 		return true;
 	}
