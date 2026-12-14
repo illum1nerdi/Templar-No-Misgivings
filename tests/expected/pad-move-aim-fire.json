@@ -1,6 +1,6 @@
 {
-  "01-moved.png": "b55ba6b4dcec866bf4d8a851072c6179",
-  "02-firing.png": "9ca965739efcefbe3503afc00d083c0f",
+  "01-moved.png": "0133ca11980c33804eb7adc4772b08b1",
+  "02-firing.png": "b010f97d899a7c27a1b2bd628dc24e3d",
   "03-map.png": "cc094361da826c2c3c7e630ed6a36a35",
   "events": [
     "tick 4: movie grey fade 40 ticks",

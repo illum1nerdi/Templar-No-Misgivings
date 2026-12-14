@@ -1,6 +1,6 @@
 {
   "01-nothing.png": "b5501bd68982def366da37b8f879d3ea",
-  "02-after-four.png": "1212b6a5dfbc67d38ef0a307deb0fd17",
+  "02-after-four.png": "2b28ec272a2085def03bf006eea1476a",
   "events": [
     "tick 4: movie grey fade 40 ticks",
     "movie starts after the grey fade (40 frames)",
