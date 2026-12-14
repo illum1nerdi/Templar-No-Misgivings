@@ -1,6 +1,6 @@
 {
-  "01-nothing.png": "e93e3c05d2a8bb8a9e06e48cf38f09ee",
-  "02-after-four.png": "18be4ca2fe7bc21f0fa2a276ef527e68",
+  "01-nothing.png": "35dcb9db8c545f9632f1c882726b7cc8",
+  "02-after-four.png": "52b7468ddecdb76cf4821b64d561d8c0",
   "events": [
     "tick 186: search manual 3495 shape 0x81 (search button)",
     "tick 194: search manual 3511 shape 0x33e (search button)",

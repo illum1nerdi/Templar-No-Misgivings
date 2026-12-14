@@ -1,9 +1,9 @@
 {
-  "01-loadout.png": "6d29ea72811ec6e678da928614ce3645",
-  "02-equipment.png": "e11fced4a5f9f4260380a63ebfa055e9",
-  "02b-stats-hidden.png": "91cf9f818cee443f596d1e2dc1a3050b",
-  "03-keyboard.png": "fb79c19b86e7ab6f24769d798b5d7251",
-  "04-closed.png": "94aa53cc45c938c28f6b31ffcd7ba445",
+  "01-loadout.png": "a8931f373e3151d6a0f690f91df378b3",
+  "02-equipment.png": "67b906fc8f2c47d374d48810dffed00b",
+  "02b-stats-hidden.png": "210bde420ddd2ad3f307d9f5cd9f2f6d",
+  "03-keyboard.png": "f0c944a9e69c1203acdaf9f68000ac18",
+  "04-closed.png": "2a7521ba01cb0d03b88cb22fb5f21517",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)"
   ]
