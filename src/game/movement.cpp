@@ -89,7 +89,7 @@ static const MoveSetting kSettings[] = {
 	  kMoveToggle, 1, nullptr, 0, "", 2 },
 	{ "move_start_turn_speed", "SETTING-OFF TURN SPEED",
 	  "How fast that turn plays (0.1 s per eighth of a turn at 100%, the original).",
-	  kMoveChoice, 150, CHOICES(kStartTurnSpeed), "%", 2 },
+	  kMoveChoice, 300, CHOICES(kStartTurnSpeed), "%", 2 },
 	{ "move_turn_speed", "TURN-ON-THE-SPOT SPEED",
 	  "How fast he turns on the spot without moving off (0.1 s per eighth of a turn at 100%). INSTANT faces the new way at once.",
 	  kMoveChoice, 200, CHOICES(kTurnSpeed), "%", 2 },
