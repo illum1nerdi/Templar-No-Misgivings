@@ -3,7 +3,7 @@
   "02-gameplay.png": "e82095534bf4844f467f0e4c1823a772",
   "03-outline-chosen.png": "190694dc1e9af376b765b83259ec1139",
   "03b-yellow-chosen.png": "d023cc6ede8f3f7ba20100b4222ca4d9",
-  "04-outline.png": "e123ea3b28f5d9ba1b094d71e1f83ccc",
+  "04-outline.png": "2ce368f64c1a7aa0c63e3c9d3ee3361c",
   "events": [
     "tick 4: movie grey fade 40 ticks",
     "movie starts after the grey fade (40 frames)",

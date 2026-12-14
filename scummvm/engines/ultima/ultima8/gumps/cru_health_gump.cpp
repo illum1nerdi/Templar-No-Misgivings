@@ -27,6 +27,11 @@
 #include "ultima/ultima8/world/actors/main_actor.h"
 #include "ultima/ultima8/world/get_object.h"
 
+#ifdef TEMPLAR
+#include "game/pad-controls.h"
+#include "ui/templar-ui.h"
+#endif
+
 namespace Ultima {
 namespace Ultima8 {
 
@@ -73,6 +78,14 @@ void CruHealthGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scale
 #ifdef TEMPLAR
 	if (_extraWidth > 0)
 		paintMeterNumbers(surf, current_hp, max_hp);
+	// With a controller in use, the button that uses a medikit, at the same
+	// spot as the item box's Use item button. Read each frame, so it follows
+	// remapping.
+	if (Templar::g_lastInputWasPad && a) {
+		const int input = Templar::padBinding(Templar::kPadMedikit);
+		if (input != Templar::kPadInputNone)
+			Templar::paintInputGlyph(surf, 0, 0, input);
+	}
 #endif
 }
 

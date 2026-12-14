@@ -62,6 +62,7 @@ that landed them.
 | Movement tuning round 2: stop-and-draw 5 frames at 125%; turn to face before setting off from a standstill (150%, switchable); side step distance (150%) and back step distance settings; a run that ends against something stops with the weapon out; free analog movement mothballed | #80 |
 | Movement: setting-off turn 300%; letting go of the stick after a run (passing the walk zone) no longer stops holstered | #97 |
 | Controller button glyphs redrawn as pixel art (scripts/pad_glyphs.py, no outside art): bevelled metal buttons and key caps, bumper/trigger shapes, Xbox buttons in their colours (`--set pad_glyphs=dark` for dark ones), own 5x7 letters so labels sit in the exact centre; HUD item box glyph centred on the box's top-left corner | #101 |
+| HUD: Use item and Medikit button glyphs half a glyph inside the item and health boxes' top-left corners; both follow remapping (test hud-glyphs-remap) | #103 |
 | Starting inventory checked against the DOS original (same items); a newly picked-up item becomes the selected one, as in the original (a new game starts on the energy cube, not the datalink); input script `do inventory`; docs/accuracy.md | #88 |
 | Actors stepping off a ledge are thrown with their whole last step, as in the original (ScummVM used a quarter); docs/accuracy.md | #90 |
 | Pickup notice as wide as the original's: the item name plus 15 pixels in whole 28-pixel pieces, plus two (ScummVM always drew five); docs/accuracy.md | #92 |

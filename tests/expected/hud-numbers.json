@@ -2,7 +2,7 @@
   "01-numbers.png": "95bf644ea99078ddf50c6ff4ff688be9",
   "02-option.png": "ecb3af7da077b478752d5c7c6b9dcc88",
   "03-option-off.png": "090e0618115458733ceba3ba2c84218e",
-  "04-classic.png": "95a603d39a7ea19547f188e5a8169041",
+  "04-classic.png": "bf089cb3c83938e60d0ca515fa032c5b",
   "events": [
     "tick 4: movie grey fade 40 ticks",
     "movie starts after the grey fade (40 frames)",
