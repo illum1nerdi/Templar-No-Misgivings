@@ -1,0 +1,19 @@
+{
+  "01-drawing-off.png": "04ad8680a26f6efab265ede7341352a8",
+  "02-drawing-on.png": "53c520eceb8d1e836159f3d47072ce7c",
+  "03-running.png": "17c8e78fff53c4186309e8b2f4f65609",
+  "04-turning.png": "cf4f3b16b9d42bc0025f38af2e58b001",
+  "05-settled.png": "553999ddf04af79d151ab05e55dbfcba",
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "tick 251: search none (out of reach)",
+    "debug menu opened",
+    "debug menu: actor_motion_smoothing=1",
+    "debug menu: turn_blend=1",
+    "debug menu closed",
+    "tick 295: search auto 9223 shape 0x30 (nearest)",
+    "tick 308: search none (out of reach)"
+  ]
+}

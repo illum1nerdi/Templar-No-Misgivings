@@ -126,6 +126,14 @@ static const SettingKey kSettings[] = {
 	                                                    "# empty space past a level's edge instead of panning past it. Off by default." },
 	{ "camera_edge_return_ms", "camera_edge_return_ms", "int", "Debug, with camera_stop_at_edges: once an edge stops holding the camera back, it eases back onto the\n"
 	                                                      "# Silencer over about this many ms instead of snapping (0 = at once). Default 400." },
+	{ "actor_motion_smoothing", "actor_motion_smoothing", "bool", "Draw the Silencer moving at an even speed instead of in the game's uneven 30 Hz steps\n"
+	                                                          "# (drawing only: where he really is, and everything the game does, is unchanged)." },
+	{ "actor_motion_all", "actor_motion_all", "bool", "With actor_motion_smoothing (and turn_blend): smooth every actor on screen, not only the Silencer." },
+	{ "actor_motion_window_ms", "actor_motion_window_ms", "int", "With actor_motion_smoothing: how long a stretch of his path is averaged, in ms (0-400), to even\n"
+	                                                           "# out his stride. Larger is steadier but he trails further behind. 0 = only the 30 Hz steps glided." },
+	{ "turn_blend", "turn_blend", "int", "How a turn while moving is drawn: 0 = snap to the new facing (the original), 1 = show the\n"
+	                                      "# facings in between, 2 = fade the old facing out over the new one." },
+	{ "turn_blend_ms", "turn_blend_ms", "int", "With turn_blend: how long a half turn (180 degrees) takes to draw, in ms (smaller turns take their share)." },
 	{ "autosave_minutes", "autosave_minutes", "int", "Autosave every this many minutes of play (0 = off). The last 3 autosaves are kept, apart\n"
 	                                              "# from your own saves: each new one pushes the others down and the oldest is dropped." },
 	{ "touch_size", "touch_size", "int", "Size of the on-screen touch controls in percent (60-160, default 100)." },

@@ -63,6 +63,15 @@ struct SortItem {
 	uint32                  _extFlags;  // Item extended flags
 
 	Common::Rect32          _sr; // Screenspace rect for shape frame
+#ifdef TEMPLAR
+	// Templar: drawing only (src/game/actor-smoothing.h): where the shape
+	// is painted relative to its sorted position, in whole screen pixels,
+	// and a second frame faded over it (a turn's crossfade; -1 for none).
+	int32                   _drawDx = 0, _drawDy = 0;
+	int32                   _fadeFrame = -1;
+	uint32                  _fadeAlpha = 0;
+	bool                    _noOverlay = false;
+#endif
 	/*
 	            Bounding Box layout
 

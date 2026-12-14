@@ -1,6 +1,6 @@
 {
   "01-weapon.png": "a9ad02a819889028031c8653d1295db4",
-  "02-at-ammo-still-weapon.png": "e483214f7a8aa6d0c7e0bd3b9c2ef896",
+  "02-at-ammo-still-weapon.png": "ec4039086ac8447dcca68c7c90de3b88",
   "03-ammo.png": "3be250080d0754f1343982e86f7a3aae",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",

@@ -48,6 +48,9 @@ class ItemSorter {
 #ifdef TEMPLAR
 	uint16      _outlineItem = 0;
 	uint32      _outlineCol = 0, _outlineEdge = 0;
+	int32       _nextDx = 0, _nextDy = 0, _nextFadeFrame = -1;
+	uint32      _nextFadeAlpha = 0;
+	bool        _nextNoOverlay = false;
 #endif
 
 public:
@@ -71,6 +74,18 @@ public:
 		_outlineItem = itemNum;
 		_outlineCol = col32;
 		_outlineEdge = edge32;
+	}
+
+	//! Templar: the next AddItem is painted dx, dy screen pixels from where
+	//! it sorts, with fadeFrame (if >= 0) painted over it at fadeAlpha
+	//! (0-255), and without the weapon overlay if noOverlay. Drawing only:
+	//! sorting uses the item's own position (src/game/actor-smoothing.h).
+	void SetNextDraw(int32 dx, int32 dy, int32 fadeFrame = -1, uint32 fadeAlpha = 0, bool noOverlay = false) {
+		_nextDx = dx;
+		_nextDy = dy;
+		_nextFadeFrame = fadeFrame;
+		_nextFadeAlpha = fadeAlpha;
+		_nextNoOverlay = noOverlay;
 	}
 #endif
 
