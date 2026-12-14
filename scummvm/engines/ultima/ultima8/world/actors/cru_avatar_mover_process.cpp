@@ -1044,7 +1044,10 @@ bool CruAvatarMoverProcess::runPad() {
 	const bool rebelBase = (avatar->getMapNum() == REBEL_BASE_MAP);
 	// Fire and Aim hold the Silencer in place; he can still turn.
 	const bool hold = !rebelBase && (pad.fireHeld || pad.aimHeld);
-	const bool aiming = !rebelBase && (hold || pad.aim);
+	// Outside tactical mode (and not firing) the left stick overrides the
+	// right: while it moves him he just walks or runs, the right stick
+	// ignored (Ben: mixing them stuttered between run and advance).
+	const bool aiming = !rebelBase && (hold || (pad.aim && !pad.move));
 	if (!aiming && !pad.move)
 		return false; // only the right stick, in the rebel base
 
@@ -1281,7 +1284,7 @@ bool CruAvatarMoverProcess::modernInterrupt() {
 	const bool tank = padActive && !pad.fireHeld && !pad.aimHeld && Templar::padTankMode();
 	if (padActive && !tank) {
 		const bool hold = !rebelBase && (pad.fireHeld || pad.aimHeld);
-		const bool aiming = !rebelBase && (hold || pad.aim);
+		const bool aiming = !rebelBase && (hold || (pad.aim && !pad.move)); // as runPad
 		// Tactical mode (Aim without Fire) steps with the left stick too.
 		if (pad.move && !pad.fireHeld) {
 			want = aiming ? 2 : 1;
