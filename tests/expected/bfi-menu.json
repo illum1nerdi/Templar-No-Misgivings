@@ -1,7 +1,7 @@
 {
-  "01-bfi-off.png": "4cbff9b71a72b814bad375cfb5bdd5c7",
-  "02-bfi-on.png": "3fab8612f7b3977fc8294ce7eec27fd4",
-  "03-boost-off.png": "0f9a6be647d2ef525be417484628a139",
+  "01-bfi-off.png": "8f33b7bec8551b21d722e55b95ab9f38",
+  "02-bfi-on.png": "07c795d259752e0df1fbcbaa6e49197b",
+  "03-boost-off.png": "30be693c68e7e3918827ceab04f3111a",
   "04-game.png": "e0d2562f194cb1c3cd92ea227e96f0a9",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
