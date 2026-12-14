@@ -24,6 +24,7 @@
 #include "game/templar-stats.h"
 #include "ui/menu-gump.h"
 #include "ui/map-data.h"
+#include "ui/map-rooms.h"
 #include "ui/minimap-hud.h"
 #include "ui/templar-ui.h"
 
@@ -84,6 +85,8 @@ public:
 		for (const MapBlip &b : blips)
 			if (lineOfSight(_grid, _gridW, _gridH, _gridX, _gridY, _playerX, _playerY, b.x, b.y))
 				_blips.push_back(b);
+		// Rooms he can never get into, and rooms flipped by hand, stay off.
+		roomsHide(map, av, mapFloorZ(av), height, _gridX, _gridY, _gridW, _gridH, _grid, false);
 		for (int gy = 0; gy < _gridH; gy++)
 			for (int gx = 0; gx < _gridW; gx++)
 				if (fog && !fogSeen(_mapNum, _gridX + gx * kCell + kCell / 2, _gridY + gy * kCell + kCell / 2))

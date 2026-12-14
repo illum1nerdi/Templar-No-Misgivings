@@ -1,0 +1,31 @@
+{
+  "01-panels-shut.png": "4ffe52142c92e20b5511f6de97c54a79",
+  "02-panels-open.png": "88f2530473138994187220e882b2d1b1",
+  "03-hall-blinks.png": "40ae0ccfc9fac06eb882a843907d4b64",
+  "04-hall-hidden.png": "e5d1263888a1f548369bed5cc42f8346",
+  "05-map-screen.png": "3996d9e5c91e86da088edb75fc432f0d",
+  "events": [
+    "tick 4: movie grey fade 40 ticks",
+    "movie starts after the grey fade (40 frames)",
+    "room at 59258 61686 0: reachable, shown",
+    "room at 59590 62738 0: unreachable, hidden",
+    "room at 59250 61400 0: reachable, shown",
+    "tick 169: search auto 9985 shape 0x477 (nearest)",
+    "alert on",
+    "sight 9955 shape 0x1B8 frame 4 range 12 fire 11",
+    "tick 279: search none (out of reach)",
+    "rumble hit low 29572 high 43171 ms 196",
+    "rumble hit low 29572 high 43171 ms 196",
+    "sight 9909 shape 0x1B8 frame 7 range 20 fire 19",
+    "room map 1 at 59598 62746 0 (4929 cells, was unreachable) now shown",
+    "room at 59590 62738 0: unreachable, shown",
+    "room map 1 at 59590 62738 0 (4929 cells, was unreachable) now hidden",
+    "room at 59590 62738 0: unreachable, hidden",
+    "room map 1 at 59774 61842 0 (15041 cells, was reachable) now hidden",
+    "room map 1 at 59770 61838 0 (15041 cells, was reachable) now shown",
+    "rumble hit low 28211 high 42106 ms 192",
+    "rumble hit low 28211 high 42106 ms 192",
+    "room at 59258 61686 0: reachable, shown",
+    "rumble hit low 33847 high 46366 ms 208"
+  ]
+}

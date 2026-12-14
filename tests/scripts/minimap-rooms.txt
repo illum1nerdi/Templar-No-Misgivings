@@ -1,0 +1,42 @@
+# Rooms on the minimap. Rooms he can never get into (here the strip of tanks
+# and pipes south of the first hall, scenery at the edge of the map) stay off
+# the maps; rooms behind doors and sliding wall panels count as reachable but
+# show only once their door opens (the fog of war). Ctrl+A over a floor tile
+# (debug builds) flips a room between shown and hidden and saves the mark to
+# minimap-rooms.txt; "do room X Y Z" does the same at a world point.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++300   do teleport 59258 61686 0 0  # by the wall panels that hide the turrets
++30    do roomstate 59258 61686 0   # the hall he stands in
++1     do roomstate 59590 62738 0   # the tanks beyond the south wall: no way in
++1     do roomstate 59250 61400 0   # behind the panels: reachable through them
++5     screenshot 01-panels-shut.png  # the turret alcoves don't show yet
+# The cameras raise the alarm, the panels drop: the alcoves show.
++263   do teleport 60256 61908 0 12
++400   do sight 9955
++5     do teleport 59440 61908 0 12
++600   do sight 9909
++5     do teleport 59258 61686 0 0
++60    screenshot 02-panels-open.png
+# Ctrl+A over the tanks: shown; again with "do room": hidden again (no mark left).
++5     mouse move 150 420
++5     key press a ctrl
++1     do roomstate 59590 62738 0
++1     do room 59590 62738 0
++1     do roomstate 59590 62738 0
+# Ctrl+A over the hall: hidden, with its walls (it blinks red first).
++5     mouse move 420 330
++5     key press a ctrl
++36    screenshot 03-hall-blinks.png
++200   screenshot 04-hall-hidden.png
++5     key press a ctrl             # and back
++200   do roomstate 59258 61686 0
++5     key press m shift            # the full map
++30    screenshot 05-map-screen.png
++5     key press escape
++30    quit

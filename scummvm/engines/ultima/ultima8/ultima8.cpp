@@ -28,6 +28,7 @@
 #include "game/autosave.h"
 #include "game/loadout.h"
 #include "ui/minimap-hud.h"
+#include "ui/map-rooms.h"
 #include "game/quick-items.h"
 #include "ui/hud-zoom.h"
 #include "game/frame-profile.h"
@@ -902,6 +903,13 @@ void Ultima8Engine::handleEvent(const Common::Event &event) {
 			if (Templar::toggleDebugMenu())
 				break;
 		}
+		// Templar: Ctrl+A flips the room under the mouse between shown and
+		// hidden on the minimap (marks saved to minimap-rooms.txt).
+		if (!modal && event.kbd.keycode == Common::KEYCODE_a && (event.kbd.flags & Common::KBD_CTRL) &&
+			!(event.kbd.flags & (Common::KBD_ALT | Common::KBD_SHIFT)) && !event.kbdRepeat) {
+			Templar::roomsToggleUnderMouse();
+			break;
+		}
 #endif
 		if (modal) {
 			// Paste from Clip-Board on Ctrl-V - Note this should be a flag of some sort
@@ -1445,6 +1453,10 @@ Common::Error Ultima8Engine::saveGameStream(Common::WriteStream *stream, bool is
 	sgw->writeFile(Templar::kFogSaveMember, &buf);
 	buf.seek(0);
 
+	Templar::roomsSave(&buf);
+	sgw->writeFile(Templar::kRoomsSaveMember, &buf);
+	buf.seek(0);
+
 	Templar::quickSave(&buf);
 	sgw->writeFile(Templar::kQuickSaveMember, &buf);
 	buf.seek(0);
@@ -1471,6 +1483,7 @@ void Ultima8Engine::resetEngine() {
 	Templar::statsReset();
 	Templar::lockerReset();
 	Templar::fogReset();
+	Templar::roomsReset();
 	Templar::quickReset();
 	Templar::autosaveReset();
 #endif
@@ -1757,6 +1770,10 @@ Common::Error Ultima8Engine::loadGameStream(Common::SeekableReadStream *stream) 
 
 	ds = sg->getDataSource(Templar::kFogSaveMember);
 	Templar::fogLoad(ds);
+	delete ds;
+
+	ds = sg->getDataSource(Templar::kRoomsSaveMember);
+	Templar::roomsLoad(ds);
 	delete ds;
 
 	ds = sg->getDataSource(Templar::kQuickSaveMember);
