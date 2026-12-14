@@ -632,7 +632,12 @@ void AttackProcess::genericAttack() {
 #endif
 
 	Actor *target = getActor(_target);
+#ifdef TEMPLAR
+	// 1108:14f6: the target must be at least partly on screen (10a0:40c8).
+	if (!target || !target->isPartlyOnScreen() || target->isDead()) {
+#else
 	if (!target || !target->isOnScreen() || target->isDead()) {
+#endif
 		// Walk around randomly in hope of finding target
 		_target = 0;
 		if (!_isActivity9orB) {
@@ -729,7 +734,13 @@ void AttackProcess::genericAttack() {
 				}
 			} else {
 				_timer3set = false;
+#ifdef TEMPLAR
+				// 1108:1765 only records activity 5 (10e8:2cbe); ScummVM's
+				// setActivity restarted the attack for activities 9-11.
+				a->recordActivityNo(5);
+#else
 				a->setActivity(5);
+#endif
 			}
 		}
 		if (targetdir == dir_invalid) {
@@ -738,9 +749,19 @@ void AttackProcess::genericAttack() {
 
 		Point3 apt = a->getLocation();
 		Point3 tpt = target->getLocation();
+#ifdef TEMPLAR
+		// 1108:14f6: distance in the original's halved x and y (10d0:00ca)
+		// against twice the height difference, and the attacker must be
+		// mostly on screen (10a0:41f0). ScummVM used full x and y against
+		// the plain height difference, and "partly on screen".
+		const int32 dist = cruDistance(apt, tpt);
+		const int32 zdiff = abs(a->getZ() - target->getZ()) * 2;
+		const bool onscreen = a->isMajorityOnScreen();
+#else
 		const int32 dist = apt.maxDistXYZ(tpt);
 		const int32 zdiff = abs(a->getZ() - target->getZ());
 		const bool onscreen = a->isPartlyOnScreen(); // note: original uses "isMajorityOnScreen", this is close enough.
+#endif
 		if ((!_isActivity9orB && !onscreen) || (dist <= zdiff)) {
 #ifdef WATCHACTOR
 			if (_itemNum == WATCHACTOR)
@@ -755,7 +776,12 @@ void AttackProcess::genericAttack() {
 				debug("Attack: targetdir == currentdir");
 #endif
 			const uint16 rnd = rs.getRandomNumber(9);
+#ifdef TEMPLAR
+			// 1128:1180: the dodge window is in kernel ticks.
+			const uint32 frameno = Kernel::get_instance()->getTickNum();
+#else
 			const uint32 frameno = Kernel::get_instance()->getFrameNum();
+#endif
 			const uint32 timeoutfinish = target->getAttackMoveTimeoutFinishFrame();
 
 			if (!onscreen ||

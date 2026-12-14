@@ -5,7 +5,6 @@
     "tick 114: search auto 9263 shape 0x102 (nearest)",
     "reticle on 9101 shape 0xBD at 60926 59134 136",
     "reticle on 9101 shape 0xBD at 60926 59134 136",
-    "alert on",
-    "rumble hit low 23086 high 37846 ms 176"
+    "alert on"
   ]
 }
