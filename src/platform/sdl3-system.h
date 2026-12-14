@@ -177,6 +177,9 @@ private:
 	void initialWindowSize(int &w, int &h) const;
 	void updateLayout();
 	SDL_FRect gameRect() const;
+	/** The part of a w x h output clear of display cutouts (--safe-insets in tests). */
+	struct PixelRect { int x, y, w, h; };
+	PixelRect safeArea(int w, int h) const;
 	void drawScene(float scale, float ox, float oy);
 	void scaleToOutput(const Graphics::Surface &src, Graphics::Surface &dst) const;
 	void presentFiltered(const SDL_FRect &dst);
@@ -236,6 +239,7 @@ private:
 	int _zoomSetting;               // halves or kZoomAuto
 	int _zoomHalves;                // the step in use
 	int _outW, _outH;               // window or full screen size in pixels
+	PixelRect _safe;                // the part of it clear of display cutouts (pixels)
 	int _wantW, _wantH;             // the game size that fits _out at _zoomHalves
 	bool _resizePending;
 
