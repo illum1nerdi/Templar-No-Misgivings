@@ -95,7 +95,7 @@ void MenuScreen::focusFirst() {
 
 int MenuScreen::widgetAt(const Common::Point &p) const {
 	for (uint i = 0; i < _widgets.size(); i++)
-		if (_widgets[i].focusable && _widgets[i].rect.contains(p))
+		if (_widgets[i].focusable && !_widgets[i].hidden && _widgets[i].rect.contains(p))
 			return i;
 	return -1;
 }
@@ -228,7 +228,8 @@ void MenuScreen::prompts(Common::Array<Prompt> &out) const {
 
 void MenuScreen::paint(Painter &p) {
 	for (uint i = 0; i < _widgets.size(); i++)
-		paintWidget(p, _widgets[i], (int)i == _focus);
+		if (!_widgets[i].hidden)
+			paintWidget(p, _widgets[i], (int)i == _focus);
 }
 
 int MenuScreen::valueFont() const {
@@ -711,6 +712,8 @@ void TemplarMenuGump::onMouseUp(int button, int32 mx, int32 my) {
 		return;
 	Common::Point c = toCanvas(mx, my);
 	int i = s->widgetAt(c);
+	if (i < 0 && _pressedWidget < 0 && s->click(c))
+		return;
 	if (i < 0 || i != _pressedWidget)
 		return;
 	s->_focus = i;

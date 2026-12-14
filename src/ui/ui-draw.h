@@ -148,6 +148,18 @@ public:
 	 */
 	int glyphScaled(Glyph g, int x, int y, int scale, int alpha, const Common::String &keyLabel = Common::String());
 
+	/**
+	 * A vertical scroll bar for a list showing rows first..first+visible-1 of
+	 * total: an up arrow at the top of r, a down arrow at the bottom (each lit
+	 * while there is more that way) and a thumb on the track between them.
+	 * kScrollBarWidth is the width to leave for it.
+	 */
+	void scrollBar(const Common::Rect &r, int first, int visible, int total);
+	static const int kScrollBarWidth = 11;
+	/** The arrow boxes scrollBar() draws in r (for mouse clicks). */
+	static Common::Rect scrollBarUp(const Common::Rect &r);
+	static Common::Rect scrollBarDown(const Common::Rect &r);
+
 	/** A horizontal slider bar. */
 	void slider(const Common::Rect &r, int value, int min, int max, bool focused);
 

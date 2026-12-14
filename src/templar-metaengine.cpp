@@ -72,7 +72,7 @@ void registerEngineDefaults() {
 	ConfMan.registerDefault("autosave_minutes", 5);
 	// Templar: search auto-target and highlight (src/game/templar-search.h).
 	ConfMan.registerDefault("search_auto_target", true);
-	ConfMan.registerDefault("search_highlight", "triangles");
+	ConfMan.registerDefault("search_highlight", "outline");
 	ConfMan.registerDefault("search_sticky_ms", 500);
 	ConfMan.registerDefault("search_outline_color", "red");
 	ConfMan.registerDefault("search_hold_ms", 500);

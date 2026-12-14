@@ -415,9 +415,13 @@ public:
 			_scroll = _index - _visible + 1;
 		_scroll = CLIP(_scroll, 0, MAX(0, (int)_ids.size() - _visible));
 
+		// A scroll bar on the right when the slots don't all fit.
+		const int sw = Painter::kScrollBarWidth;
+		_scrollBar = Common::Rect(_listPanel.right - 8 - sw, listTop, _listPanel.right - 8, listTop + _visible * (rowH + 2) - 2);
+		const int rowRight = (int)_ids.size() > _visible ? _scrollBar.left - 9 : _listPanel.right - 14;
 		for (int i = 0; i < _visible && _scroll + i < (int)_ids.size(); i++) {
 			const int id = _ids[_scroll + i];
-			Common::Rect r(_listPanel.left + 14, listTop + i * (rowH + 2), _listPanel.right - 14, listTop + i * (rowH + 2) + rowH);
+			Common::Rect r(_listPanel.left + 14, listTop + i * (rowH + 2), rowRight, listTop + i * (rowH + 2) + rowH);
 			if (id == kNewSaveId) {
 				add(id, Widget::kSlot, r, "NEW SAVE", "Save into a free slot.");
 				continue;
@@ -449,15 +453,23 @@ public:
 		p.panelHeader(Common::Rect(_listPanel.left + 4, _listPanel.top + 4, _listPanel.right - 4, _listPanel.top + 22),
 		              _save ? "CHOOSE A SLOT" : "SAVED GAMES");
 		MenuScreen::paint(p);
-		// Scroll marks.
-		if (_scroll > 0)
-			p.text(kFontSmall, "MORE ^", _listPanel.right - 14, _listPanel.top + 8, kAlignRight, kColGrey);
-		if (_scroll + _visible < (int)_ids.size())
-			p.text(kFontSmall, "MORE v", _listPanel.right - 14, _listPanel.bottom - 14, kAlignRight, kColGrey);
+		if ((int)_ids.size() > _visible)
+			p.scrollBar(_scrollBar, _scroll, _visible, _ids.size());
 
 		p.panel(_detailPanel);
 		p.panelHeader(Common::Rect(_detailPanel.left + 4, _detailPanel.top + 4, _detailPanel.right - 4, _detailPanel.top + 22), "DETAILS");
 		paintDetails(p);
+	}
+
+	bool click(const Common::Point &pt) override {
+		// The scroll arrows step through the slots.
+		if ((int)_ids.size() <= _visible)
+			return false;
+		if (Painter::scrollBarUp(_scrollBar).contains(pt))
+			return input(kInUp);
+		if (Painter::scrollBarDown(_scrollBar).contains(pt))
+			return input(kInDown);
+		return false;
 	}
 
 	void paintDetails(Painter &p) {
@@ -664,6 +676,7 @@ private:
 	SaveStateList _saves;
 	Common::Array<int> _ids;
 	int _scroll, _index, _visible = 1;
+	Common::Rect _scrollBar;
 	int _pendingSlot = -1;
 	int _metaSlot;
 	SaveStateDescriptor _meta;
@@ -1364,8 +1377,8 @@ public:
 		_rowY = top + 40;
 		_rowX = x0 + 16;
 		_rowW = pw - 32;
-		// The panel holds 10 rows at the usual spacing; the video page has 11, gameplay 12.
-		_rowStep = _tab == 2 || _tab == 0 ? 22 : 26;
+		// 22 pixel rows with a 4 pixel gap, so the focus bar never touches the next row.
+		_rowStep = 26;
 		switch (_tab) {
 		case 0: {
 			row(kFullscreen, Widget::kToggle, "FULL SCREEN",
@@ -1494,9 +1507,9 @@ public:
 					"How the searched item is marked: the game's triangles, or an outline traced around the item.");
 				hl.choices.push_back("TRIANGLES");
 				hl.choices.push_back("OUTLINE");
-				Common::String cur = ConfMan.hasKey("search_highlight") ? ConfMan.get("search_highlight") : Common::String("triangles");
+				Common::String cur = ConfMan.hasKey("search_highlight") ? ConfMan.get("search_highlight") : Common::String("outline");
 				cur.toLowercase();
-				hl.value = cur == "outline" ? 1 : 0;
+				hl.value = cur == "triangles" ? 0 : 1;
 			}
 			{
 				Widget &oc = row(kOutlineColor, Widget::kChoice, "OUTLINE COLOUR",
@@ -1606,31 +1619,35 @@ public:
 		}
 
 		// More rows than the panel holds: make it taller, as far as the screen
-		// allows (help panel moved down with it), then close up the spacing.
+		// allows (help panel moved down with it). The rows keep their spacing;
+		// if they still don't fit, the list scrolls, with a scroll bar on the right.
 		{
 			const int firstRow = top + 40;
-			int n = 0;
-			for (const Widget &w : _widgets)
-				if (w.id < kTabBase && w.rect.top >= firstRow)
-					n++;
+			_listRows.clear();
+			for (uint k = 0; k < _widgets.size(); k++)
+				if (_widgets[k].id < kTabBase)
+					_listRows.push_back(k);
+			const int n = _listRows.size();
 			const int needH = 40 + n * _rowStep + 8;
-			if (n > 0 && needH > panelH) {
-				const int maxH = MAX(panelH, h - top - 8 - helpH - 8);
-				int step = _rowStep;
-				if (needH > maxH)
-					step = MAX(16, (maxH - 48) / n);
-				const int newH = MIN(maxH, 40 + n * step + 8);
-				_panel.bottom = _panel.top + newH;
+			const int maxH = MAX(panelH, h - 20 - 6 - helpH - 8 - top); // above the prompt bar
+			const int newH = needH > panelH ? MIN(maxH, needH) : panelH;
+			_listTop = firstRow;
+			_visibleRows = MAX(1, (newH - 48 + (_rowStep - 22)) / _rowStep);
+			_scrolls = n > _visibleRows;
+			_panel.bottom = _panel.top + newH;
+			_helpPanel = Common::Rect(x0, _panel.bottom + 8, x0 + pw, _panel.bottom + 8 + helpH);
+			if (_scrolls) {
+				// Trim the panel to the rows it shows.
+				_panel.bottom = _panel.top + 40 + (_visibleRows - 1) * _rowStep + 22 + 10;
 				_helpPanel = Common::Rect(x0, _panel.bottom + 8, x0 + pw, _panel.bottom + 8 + helpH);
-				int i = 0;
-				for (Widget &w : _widgets) {
-					if (w.id >= kTabBase || w.rect.top < firstRow)
-						continue;
-					const int dy = firstRow + i * step - w.rect.top;
-					w.rect.translate(0, dy);
-					i++;
-				}
+				const int sw = Painter::kScrollBarWidth;
+				_scrollBar = Common::Rect(x0 + pw - 8 - sw, firstRow, x0 + pw - 8, firstRow + (_visibleRows - 1) * _rowStep + 22);
+				for (int k : _listRows)
+					_widgets[k].rect.right = _scrollBar.left - 9;
+			} else {
+				_scrollRow = 0;
 			}
+			applyScroll();
 		}
 
 		static const char *const kTabs[] = { "VIDEO", "AUDIO", "GAMEPLAY", "CONTROLS" };
@@ -1643,6 +1660,7 @@ public:
 	}
 
 	void paint(Painter &p) override {
+		applyScroll(); // the focus may have moved since (after a relayout)
 		paintTitle(p, _titleX, 16, "OPTIONS", Common::String());
 		p.panel(_panel);
 		// Tabs: the current page is lit, the rest are dim.
@@ -1658,10 +1676,12 @@ public:
 					p.brackets(Common::Rect(w.rect.left - 2, w.rect.top - 2, w.rect.right + 2, w.rect.bottom + 2), kColRedBright, 6);
 				p.text(kFontItem, w.label, (w.rect.left + w.rect.right) / 2, w.rect.top + 5, kAlignCenter,
 				       cur || f ? kColGreenBright : kColGreenDim);
-			} else {
+			} else if (!w.hidden) {
 				paintWidget(p, w, (int)i == _focus);
 			}
 		}
+		if (_scrolls)
+			p.scrollBar(_scrollBar, _scrollRow, _visibleRows, _listRows.size());
 		p.panel(_helpPanel);
 		Widget *f = const_cast<OptionsScreen *>(this)->focused();
 		if (f && !f->desc.empty())
@@ -1681,7 +1701,38 @@ public:
 			switchTab((_tab + (in == kInRight ? 1 : 3)) % 4, true);
 			return true;
 		}
-		return MenuScreen::input(in);
+		if (_scrolls && w && w->id >= kTabBase && in == kInDown && !_listRows.empty()) {
+			// From the tabs down to the top row in view.
+			_focus = _listRows[CLIP(_scrollRow, 0, (int)_listRows.size() - 1)];
+			_menu->playSound(0);
+			return true;
+		}
+		const bool used = MenuScreen::input(in);
+		applyScroll();
+		return used;
+	}
+
+	bool click(const Common::Point &pt) override {
+		// The scroll arrows move the focus a row, and the list with it.
+		if (!_scrolls)
+			return false;
+		MenuInput in = kInNone;
+		if (Painter::scrollBarUp(_scrollBar).contains(pt))
+			in = kInUp;
+		else if (Painter::scrollBarDown(_scrollBar).contains(pt))
+			in = kInDown;
+		if (in == kInNone)
+			return false;
+		const Widget *w = focused();
+		const int cur = w && w->id < kTabBase ? listIndex(_focus) : -1;
+		int next = cur < 0 ? (in == kInDown ? _scrollRow : _scrollRow + _visibleRows - 1) : cur + (in == kInDown ? 1 : -1);
+		next = CLIP(next, 0, (int)_listRows.size() - 1);
+		if (next != cur) {
+			_focus = _listRows[next];
+			_menu->playSound(0);
+		}
+		applyScroll();
+		return true;
 	}
 
 	void activate(Widget &w) override {
@@ -2014,8 +2065,42 @@ private:
 		return w;
 	}
 
+	int listIndex(int widget) const {
+		for (uint k = 0; k < _listRows.size(); k++)
+			if (_listRows[k] == widget)
+				return k;
+		return -1;
+	}
+
+	/**
+	 * Scroll the list so the focused row is in view, and place the rows: the
+	 * ones out of view are hidden (still reached with up/down).
+	 */
+	void applyScroll() {
+		if (!_scrolls) {
+			for (int k : _listRows)
+				_widgets[k].hidden = false;
+			return;
+		}
+		const int n = _listRows.size();
+		const int fi = listIndex(_focus);
+		if (fi >= 0) {
+			if (fi < _scrollRow)
+				_scrollRow = fi;
+			if (fi >= _scrollRow + _visibleRows)
+				_scrollRow = fi - _visibleRows + 1;
+		}
+		_scrollRow = CLIP(_scrollRow, 0, MAX(0, n - _visibleRows));
+		for (int k = 0; k < n; k++) {
+			Widget &w = _widgets[_listRows[k]];
+			w.rect.moveTo(w.rect.left, _listTop + (k - _scrollRow) * _rowStep);
+			w.hidden = k < _scrollRow || k >= _scrollRow + _visibleRows;
+		}
+	}
+
 	void switchTab(int tab, bool keepFocusOnTab) {
 		_tab = tab;
+		_scrollRow = 0;
 		_menu->playSound(0);
 		relayout();
 		// After the relayout, focus the tab itself or the first option.
@@ -2042,6 +2127,11 @@ private:
 	Common::Array<int> _aspectChoices; // the ASPECT RATIO choices, as platform/aspect.h indexes
 	Common::Rect _panel, _helpPanel;
 	int _rowX = 0, _rowY = 0, _rowW = 0, _titleX = 0, _rowStep = 26;
+	// The option rows (indexes into _widgets) and their scrolling.
+	Common::Array<int> _listRows;
+	int _listTop = 0, _visibleRows = 1, _scrollRow = 0;
+	bool _scrolls = false;
+	Common::Rect _scrollBar;
 };
 
 // ---------------------------------------------------------------------------
