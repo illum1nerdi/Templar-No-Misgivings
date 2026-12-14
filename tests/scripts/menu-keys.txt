@@ -20,7 +20,6 @@ f1200  key press down
 +30    key press down
 +5     key press down
 +5     key press down
-+5     key press down
 +5     key press down                 # SAVE GAME
 +10    key press return
 +30    key press return               # NEW SAVE

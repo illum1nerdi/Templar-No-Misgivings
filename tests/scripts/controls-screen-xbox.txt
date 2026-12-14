@@ -7,9 +7,8 @@ f400   pad press b
 f1100  pad press a                  # NEW GAME on the main menu
 f1200  pad press a                  # Loose Cannon
 +600   pad press b                  # skip the briefing
-+600   pad press back               # game menu
++600   pad press start               # game menu
 +30    pad press down
-+5     pad press down
 +5     pad press down
 +5     pad press down
 +5     pad press down

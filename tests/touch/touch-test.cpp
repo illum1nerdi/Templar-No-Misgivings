@@ -147,24 +147,34 @@ int main(int argc, char **argv) {
 	check(SDL_GetGamepadAxis(g_pad, SDL_GAMEPAD_AXIS_LEFTX) == 0, "menus: no stick");
 	finger(SDL_EVENT_FINGER_DOWN, 7, W - 0.8f * u, 0.8f * u);
 	pump(tc);
-	check(SDL_GetGamepadButton(g_pad, SDL_GAMEPAD_BUTTON_BACK), "menus: MENU presses Back (game menu)");
+	check(SDL_GetGamepadButton(g_pad, SDL_GAMEPAD_BUTTON_BACK) && !SDL_GetGamepadButton(g_pad, SDL_GAMEPAD_BUTTON_START),
+	      "menus: MENU presses Back (goes back a screen)");
 	finger(SDL_EVENT_FINGER_UP, 7, W - 0.8f * u, 0.8f * u);
 	pump(tc);
+	check(!SDL_GetGamepadButton(g_pad, SDL_GAMEPAD_BUTTON_BACK), "menus: MENU releases Back");
 
-	// LOADOUT (Start) is a gameplay button: with a menu open that spot clicks.
+	// LOADOUT (Back / Select) is a gameplay button: with a menu open that spot clicks.
 	g_mouseDowns = 0;
 	finger(SDL_EVENT_FINGER_DOWN, 10, W - 2.2f * u, 0.8f * u);
 	pump(tc);
-	check(!SDL_GetGamepadButton(g_pad, SDL_GAMEPAD_BUTTON_START) && g_mouseDowns == 1, "menus: LOADOUT hidden");
+	check(!SDL_GetGamepadButton(g_pad, SDL_GAMEPAD_BUTTON_BACK) && g_mouseDowns == 1, "menus: LOADOUT hidden");
 	finger(SDL_EVENT_FINGER_UP, 10, W - 2.2f * u, 0.8f * u);
 	pump(tc);
 	g_playing = true;
 	finger(SDL_EVENT_FINGER_DOWN, 11, W - 2.2f * u, 0.8f * u);
 	pump(tc);
-	check(SDL_GetGamepadButton(g_pad, SDL_GAMEPAD_BUTTON_START), "LOADOUT presses Start");
+	check(SDL_GetGamepadButton(g_pad, SDL_GAMEPAD_BUTTON_BACK), "LOADOUT presses Back / Select");
 	finger(SDL_EVENT_FINGER_UP, 11, W - 2.2f * u, 0.8f * u);
 	pump(tc);
+	// While playing, MENU is Start (the game menu). The menu it opens takes
+	// over before the finger lifts: the release still lets go of Start.
+	finger(SDL_EVENT_FINGER_DOWN, 12, W - 0.8f * u, 0.8f * u);
+	pump(tc);
+	check(SDL_GetGamepadButton(g_pad, SDL_GAMEPAD_BUTTON_START), "MENU presses Start while playing");
 	g_playing = false;
+	finger(SDL_EVENT_FINGER_UP, 12, W - 0.8f * u, 0.8f * u);
+	pump(tc);
+	check(!SDL_GetGamepadButton(g_pad, SDL_GAMEPAD_BUTTON_START), "MENU releases Start after the menu opened");
 
 	// A controller connected: the on-screen controls hide, touches are clicks.
 	g_playing = true;

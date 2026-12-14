@@ -1,7 +1,7 @@
 {
   "01-moved.png": "d7cc689dde47055194dfd2a5d9230497",
   "02-firing.png": "ded6c4547784bfacc5096d0a40cc3ece",
-  "03-map.png": "07d2b80eb9086a1b2eaf6df834135fb1",
+  "03-map.png": "e43e602143b311bef2035ecbf2ec3ed7",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "reticle on 9286 shape 0xAA at 62102 60338 16",

@@ -1,0 +1,19 @@
+# Start / Select in a mission: Start opens the game menu (no NEW GAME while
+# playing) and the level music carries on where it was when it closes; Select
+# held for half a second opens the full map, titled with the mission number.
+#! --set music_log=true
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++1200  pad down back                # hold Select ...
++600   pad up back
++30    screenshot 01-map.png        # MISSION 1
++5     pad press b
++60    pad press start              # game menu
++60    screenshot 02-pause-menu.png # RESUME, INVENTORY, MAP, LOAD GAME ...
++5     pad press start              # back to the game
++60    quit
