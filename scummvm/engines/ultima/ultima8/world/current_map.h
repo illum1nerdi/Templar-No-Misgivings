@@ -42,6 +42,13 @@ class EggHatcherProcess;
 #define MAP_NUM_CHUNKS  64
 #define MAP_NUM_TARGET_ITEMS 200
 
+#ifdef TEMPLAR
+//! Templar: the smallest wake (activation) area, in game pixels: things
+//! inside it wake up even when the view is wider (CurrentMap::updateFastArea).
+static const int kWakeWidth = 1280;
+static const int kWakeHeight = 720;
+#endif
+
 class CurrentMap {
 	friend class World;
 public:

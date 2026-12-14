@@ -462,12 +462,14 @@ void CurrentMap::updateFastArea(const Point3 &from, const Point3 &to) {
 	int32 sbot   = ((x_max + y_max) / 8 - z_min) + (dims.height() / 2 + _mapChunkSize / 8);
 
 #ifdef TEMPLAR
-	// Templar: the activation area is the original 640x480 view around the
-	// same point, unless the view is no bigger or wide activation is on.
+	// Templar: the activation (wake) area is 1280x720 game pixels around the
+	// same point (Ben's minimum, 2026-12-14; the original woke only its
+	// 640x480 view), the whole view when it is no bigger or wide activation
+	// is on.
 	{
 		const bool wide = ConfMan.hasKey("wide_activation") && ConfMan.getBool("wide_activation");
-		const int aw = MIN<int>(dims.width(), Ultima8Engine::CRUSADER_DEFAULT_SCREEN_WIDTH);
-		const int ah = MIN<int>(dims.height(), Ultima8Engine::CRUSADER_DEFAULT_SCREEN_HEIGHT);
+		const int aw = MIN<int>(dims.width(), kWakeWidth);
+		const int ah = MIN<int>(dims.height(), kWakeHeight);
 		_actAll = wide || !GAME_IS_CRUSADER || (aw == dims.width() && ah == dims.height());
 		_actXMin = ((x_min - y_min) / 4)         - (aw / 2 + _mapChunkSize / 4);
 		_actYMin = ((x_min + y_min) / 8 - z_max) - (ah / 2 + _mapChunkSize / 8);

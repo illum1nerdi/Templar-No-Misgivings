@@ -113,8 +113,9 @@ struct SettingKey {
 static const SettingKey kSettings[] = {
 	{ "fullscreen", "fullscreen", "bool", "Start in full screen (Alt+Enter toggles it while playing)." },
 	{ "high_resolution", "usehighres", "bool", "Render at a higher resolution than the original 640x480." },
-	{ "wide_activation", "wide_activation", "bool", "Wake enemies, traps and triggers across the whole view. Off (default) keeps the original's\n"
-	                                                  "# 640x480 area, so a wider view or zoom shows more without waking things early." },
+	{ "wide_activation", "wide_activation", "bool", "Wake enemies, traps and triggers across the whole view. Off (default) wakes them in a\n"
+	                                                  "# 1280x720 area around the centre (the original woke 640x480), so a wider view or zoom shows more\n"
+	                                                  "# without waking things early." },
 	{ "full_battery_start", "full_battery_start", "bool", "Start a new game with the battery full (2500). Off keeps the original's 2400 from mission 1's start." },
 	{ "frame_limiting", "frameLimit", "bool", "Limit the game's speed so it doesn't run too fast." },
 	{ "frame_skipping", "frameSkip", "bool", "Skip animation frames when the computer is too slow." },
