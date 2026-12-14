@@ -1,6 +1,6 @@
 {
-  "01-two-bombs.png": "bd096a2d72a95e4ff9b9642b91e23edb",
-  "02-detonated.png": "7bb8ad7b00517c67344e576a142ca364",
+  "01-two-bombs.png": "b5de0f072fdbfdb26c84365e1025d2bd",
+  "02-detonated.png": "a925987616ce46c6fbbb7ce83bef1cd5",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

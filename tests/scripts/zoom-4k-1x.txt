@@ -1,5 +1,5 @@
-# Zoom: 2560x1440 at a 100% display scale. Auto zoom is 1.5x (1706x960).
-#! --resolution=2560x1440 --display-scale=1.0
+# Zoom: 3840x2160 at 1x: 4.5 screen pixels per game pixel (853x480).
+#! --resolution=3840x2160 --display-scale=1.5
 f100   key press escape
 f200   key press escape
 f300   key press escape

@@ -1,5 +1,6 @@
-# Zoom: a 640x480 window with auto zoom on a high-DPI display stays 1x.
-#! --resolution=640x480 --display-scale=2.0
+# Zoom: 2560x1440 at 0.5x: 1.5 screen pixels per game pixel (1706x960 of
+# the game), sharp bilinear. Smaller pixels show more of the playing field.
+#! --resolution=2560x1440 --zoom=0.5
 f100   key press escape
 f200   key press escape
 f300   key press escape

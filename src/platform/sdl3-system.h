@@ -29,6 +29,7 @@
 #include "platform/launch-options.h"
 #include "platform/screen-filter.h"
 #include "platform/bfi.h"
+#include "platform/zoom-math.h"
 
 struct SDL_Window;
 struct SDL_Renderer;
@@ -135,7 +136,8 @@ public:
 
 	// Zoom (see platform/zoom.h): the engine draws at the output size divided
 	// by the zoom, and present() scales it back up with square pixels.
-	void setZoomSetting(int halves);
+	void setZoomSetting(int quarters);
+	void setMenuOpen(bool open);
 	int getZoomSetting() const { return _zoomSetting; }
 	void setScreenFilter(int filter);
 	int getScreenFilter() const { return _screenFilter; }
@@ -143,7 +145,13 @@ public:
 	int activeScreenFilter() const {
 		return _screenFilter >= kFilterScanlines && !screenLinesAllowed(_outH) ? (int)kFilterClean : _screenFilter;
 	}
-	int getZoomHalves() const { return _zoomHalves; }
+	int getZoomScale16() const { return _zoomScale16; }
+	/** Screen pixels per game pixel. */
+	float zoomFactor() const { return (float)_zoomScale16 / kScaleOne; }
+	/** The original's size on this output (sixteenths): 1x zoom, the HUD's 1x. */
+	int getOriginalScale16() const { return originalScale16(_safe.h); }
+	int getMaxZoomSetting() const { return maxZoomQuarters(_safe.w, _safe.h); }
+	int getMinZoomSetting() const { return minZoomQuarters(_safe.w, _safe.h); }
 	void getGameViewSize(int &w, int &h) const { w = _wantW; h = _wantH; }
 	void getOutputSize(int &w, int &h) const { w = _outW; h = _outH; }
 	void setWindowResolution(int w, int h);
@@ -253,11 +261,12 @@ private:
 	// Zoom
 	SDL_Texture *_prescaleTexture;  // the game at a whole-number scale, for sharp bilinear
 	int _prescaleW, _prescaleH;
-	int _zoomSetting;               // halves or kZoomAuto
-	int _zoomHalves;                // the step in use
+	int _zoomSetting;               // quarters (4 = 1x, the original's size)
+	int _zoomScale16;               // screen pixels per game pixel in use, sixteenths
+	bool _menuOpen;                 // a menu is open: zoom held at 1x or below
 	int _outW, _outH;               // window or full screen size in pixels
 	PixelRect _safe;                // the part of it clear of display cutouts (pixels)
-	int _wantW, _wantH;             // the game size that fits _out at _zoomHalves
+	int _wantW, _wantH;             // the game size that fits _out at _zoomScale16
 	bool _resizePending;
 
 	// Cursor

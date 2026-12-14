@@ -1,5 +1,5 @@
-#! --resolution=1920x1080 --zoom=1
-# Guards' sight check at 1920x1080, zoom 1 (about three times the original's
+#! --resolution=1920x1080 --zoom=0.25
+# Guards' sight check at 1920x1080, zoom 0.25 (1 screen pixel per game pixel, about three times the original's
 # view): with wide_activation off (default) game logic still tests the
 # original's 640x480 rectangle, so guards outside it don't see the Silencer
 # (guard-sight-wide: on, the whole view counts).

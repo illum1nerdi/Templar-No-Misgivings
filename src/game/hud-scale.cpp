@@ -18,6 +18,8 @@
 
 #include "game/hud-scale.h"
 
+#include "platform/zoom-math.h"
+
 #include <ctype.h>
 #include <math.h>
 #include <stdio.h>
@@ -71,18 +73,18 @@ static HudScale reduce(int num, int den) {
 	return s;
 }
 
-HudScale hudScaleFor(int readableHalves, int zoomHalves, int hudZoomHalves, int viewW, int viewH) {
-	if (readableHalves < 2)
-		readableHalves = 2;
-	if (zoomHalves < 2)
-		zoomHalves = 2;
+HudScale hudScaleFor(int original16, int zoom16, int hudZoomHalves, int viewW, int viewH) {
+	if (original16 < kScaleOne)
+		original16 = kScaleOne;
+	if (zoom16 < kScaleOne)
+		zoom16 = kScaleOne;
 	if (hudZoomHalves < kHudZoomMinHalves || hudZoomHalves > kHudZoomMaxHalves)
 		hudZoomHalves = kHudZoomDefaultHalves;
-	// The HUD's 1x: the readable size, or the zoom when that's bigger (a
-	// zoom past the readable size never shrinks the HUD under a game pixel).
-	const int base = readableHalves > zoomHalves ? readableHalves : zoomHalves;
-	// Screen pixels per HUD pixel: base/2 * hudZoom/2; per game pixel: zoom/2.
-	int num = base * hudZoomHalves, den = 2 * zoomHalves;
+	// The HUD's 1x: the original size, or the zoom when that's bigger (a
+	// zoom past the original size never shrinks the HUD under a game pixel).
+	const int base = original16 > zoom16 ? original16 : zoom16;
+	// Screen pixels per HUD pixel: base/16 * hudZoom/2; per game pixel: zoom/16.
+	int num = base * hudZoomHalves, den = 2 * zoom16;
 	// Fit: the largest half step that still leaves kHudMinWidth x kHudMinHeight.
 	if ((long)num * kHudMinWidth > (long)den * viewW || (long)num * kHudMinHeight > (long)den * viewH) {
 		int fit = 2 * viewW / kHudMinWidth;

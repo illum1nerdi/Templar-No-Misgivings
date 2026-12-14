@@ -1,6 +1,6 @@
-# HUD: zoomed out to 1x on a 4K screen at 150% (auto zoom 2.5x). The HUD stays
-# at 2.5 screen pixels per HUD pixel instead of shrinking to 1.
-#! --resolution=3840x2160 --display-scale=1.5 --zoom=1
+# HUD: zoomed out to 0.5 on a 4K screen (2.25 screen pixels per game pixel). The
+# HUD stays at the original's 4.5 screen pixels per HUD pixel instead of shrinking.
+#! --resolution=3840x2160 --display-scale=1.5 --zoom=0.5
 f100   key press escape
 f200   key press escape
 f300   key press escape

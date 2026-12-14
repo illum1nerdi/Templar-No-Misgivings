@@ -1,7 +1,7 @@
 # Minimap fog of war: only what the Silencer has seen is mapped, and walls
 # block his view. The start room first, then a jump into the next area (the
 # start room stays mapped), then a walk that maps more of it.
-#! --resolution=1280x720 --zoom=1 --set cheat=true
+#! --resolution=1280x720 --zoom=0.25 --set cheat=true
 f100   pad press b
 f200   pad press b
 f300   pad press b

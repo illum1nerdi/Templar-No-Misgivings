@@ -1382,10 +1382,9 @@ public:
 				res.value = res.choices.size() - 1;
 			}
 			Widget &z = row(kZoom, Widget::kChoice, "ZOOM", "");
-			for (int i = kZoomMinHalves - 1; i <= kZoomMaxHalves; i++)
-				z.choices.push_back(zoomLabel(i < kZoomMinHalves ? kZoomAuto : i));
-			const int setting = displayZoomSetting();
-			z.value = setting == kZoomAuto ? 0 : setting - kZoomMinHalves + 1;
+			for (int q = kZoomMinQuarters; q <= kZoomMaxQuarters; q++)
+				z.choices.push_back(zoomLabel(q));
+			z.value = displayZoomSetting() - kZoomMinQuarters;
 			z.desc = zoomHelp(ow, oh);
 			Widget &hz = row(kHudZoom, Widget::kChoice, "HUD ZOOM", "");
 			for (int i = kHudZoomMinHalves; i <= kHudZoomMaxHalves; i++) {
@@ -1702,9 +1701,9 @@ public:
 			}
 			break;
 		case kZoom: {
-			const int halves = w.value <= 0 ? (int)kZoomAuto : w.value + kZoomMinHalves - 1;
-			ConfMan.set("zoom", formatZoom(halves));
-			displaySetZoomSetting(halves); // the engine resizes on EVENT_SCREEN_CHANGED
+			const int quarters = CLIP<int>(w.value + kZoomMinQuarters, kZoomMinQuarters, kZoomMaxQuarters);
+			ConfMan.set("view_zoom", formatZoom(quarters));
+			displaySetZoomSetting(quarters); // the engine resizes on EVENT_SCREEN_CHANGED
 			int ow, oh;
 			displayOutputSize(ow, oh);
 			w.desc = zoomHelp(ow, oh);
@@ -1845,22 +1844,22 @@ private:
 	}
 
 	static Common::String hudZoomHelp() {
-		return zoomSettingHelp("How big the status bar and pickups are drawn. 1X is a readable size for your display "
-		                       "(the size AUTO zoom picks), whatever the zoom.", hudZoomSetting());
+		return zoomSettingHelp("How big the status bar and pickups are drawn. 1X is the original's size on this screen "
+		                       "(as at 1X zoom), whatever the zoom.", hudZoomSetting());
 	}
 	static Common::String minimapZoomHelp() {
-		return zoomSettingHelp("How big the minimap is drawn, on its own. 1X is a readable size for your display, "
+		return zoomSettingHelp("How big the minimap is drawn, on its own. 1X is the original's size on this screen, "
 		                       "whatever the zoom; MINIMAP SIZE sets how much of the map it shows.", minimapZoomSetting());
 	}
 	static Common::String zoomSettingHelp(const char *what, int setting) {
 		Common::String s = what;
-		const HudScale hs = hudScaleFor(displayReadableZoomHalves(), displayZoomHalves(), setting,
+		const HudScale hs = hudScaleFor(displayOriginalScale16(), displayZoomScale16(), setting,
 		                                gameViewW(), gameViewH());
 		s += Common::String::format(" Now %s screen pixels per pixel", hudScaleLabel(hs).c_str());
-		const HudScale want = hudScaleFor(displayReadableZoomHalves(), displayZoomHalves(), setting, 1 << 16, 1 << 16);
+		const HudScale want = hudScaleFor(displayOriginalScale16(), displayZoomScale16(), setting, 1 << 16, 1 << 16);
 		s += (long)want.num * hs.den > (long)hs.num * want.den ? " (lowered to fit the screen)." : ".";
 		if (!hs.isWhole())
-			s += " Half steps are blended at the pixel edges to stay even.";
+			s += " Pixels that aren't a whole number of screen pixels are blended at their edges to stay even.";
 		return s;
 	}
 	static int gameViewW() { int w, h; displayGameViewSize(w, h); return w; }
@@ -1925,14 +1924,19 @@ private:
 	}
 
 	static Common::String zoomHelp(int ow, int oh) {
-		int gw, gh;
-		displayGameViewSize(gw, gh);
-		const int halves = displayZoomHalves();
-		Common::String s = "How big the game is drawn. 1X is the original pixel size. AUTO picks the size it had on a CRT, from your display's DPI.";
-		s += Common::String::format(" Now %s: %d x %d of the game on a %d x %d screen.", zoomLabel(halves).c_str(), gw, gh, ow, oh);
+		// What the setting draws in play (menus hold it at 1x or below).
 		const int setting = displayZoomSetting();
-		if (setting != kZoomAuto && setting != halves)
-			s += " (Bigger zooms need a bigger screen.)";
+		const int s16 = zoomScale16(setting, ow, oh);
+		const int gw = ow * kScaleOne / s16, gh = oh * kScaleOne / s16;
+		Common::String s = "1X is the size characters were in the original at 480p. Smaller values make pixels smaller "
+		                   "and show more of the playing field; larger values make pixels bigger.";
+		s += Common::String::format(" Now %s screen pixels per game pixel: %d x %d of the game", scaleLabel(s16).c_str(), gw, gh);
+		if (setting > displayMaxZoomSetting())
+			s += " (the most this screen allows).";
+		else if (setting < displayMinZoomSetting())
+			s += " (pixels never get smaller than a screen pixel).";
+		else
+			s += ".";
 		return s;
 	}
 

@@ -1,8 +1,8 @@
 # Display cutouts: a 2400x1080 phone held landscape with a 120-pixel notch
-# on the left. The game stays inside the safe area (2280x1080, zoom 2 draws
-# 1140x540 game pixels) and the notch side gets a black band; the HUD sits
+# on the left. The game stays inside the safe area (2280x1080, zoom 1 draws
+# 1013x480 game pixels) and the notch side gets a black band; the HUD sits
 # inside the safe area too.
-#! --resolution=2400x1080 --zoom=2 --safe-insets=120,0,0,0
+#! --resolution=2400x1080 --zoom=1 --safe-insets=120,0,0,0
 f100   key press escape
 f200   key press escape
 f300   key press escape

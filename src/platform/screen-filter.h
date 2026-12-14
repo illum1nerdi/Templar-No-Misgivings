@@ -33,7 +33,8 @@ namespace Templar {
  * Every filter keeps the zoom's square pixels and the game's view: they only
  * change how each game pixel is lit inside its own square.
  *
- *  - Clean: hard pixels (sharp bilinear at half zoom steps).
+ *  - Clean: hard pixels (sharp bilinear when a game pixel isn't a whole
+ *    number of screen pixels).
  *  - Smooth: plain bilinear scaling.
  *  - Scanlines: a thin dark gap at the bottom of every game pixel row.
  *  - CRT: a mid-90s PC monitor showing 640x480 VGA (31 kHz): thinner
@@ -41,9 +42,9 @@ namespace Templar {
  *    and steady: no curvature, phosphor trails or flicker.
  *
  * Scanlines need at least two screen pixels per game pixel, and the grille
- * at least 1.5, so they are off on 480p-class screens (see below), and at a
- * chosen 1x zoom on a bigger screen Scanlines looks like Clean and CRT only
- * adds its bloom.
+ * at least 1.5, so they are off on 480p-class screens (see below), and when
+ * a small zoom leaves under 2 screen pixels per game pixel Scanlines looks
+ * like Clean and CRT only adds its bloom.
  */
 enum ScreenFilter {
 	kFilterClean = 0,
@@ -55,8 +56,8 @@ enum ScreenFilter {
 
 /**
  * Scanlines and CRT need an output (window or full screen) at least this
- * many pixels tall. Below it (640x480, 854x480, 800x600 ...) the zoom is 1x,
- * there is no room for a line inside a pixel, and they are drawn as Clean
+ * many pixels tall. Below it (640x480, 854x480, 800x600 ...) a game pixel is
+ * under 2 screen pixels at 1x zoom, there is no room for a line inside a pixel, and they are drawn as Clean
  * and left out of the menu. The setting itself is kept for bigger screens.
  */
 enum { kScreenLinesMinHeight = 720 };
@@ -92,8 +93,8 @@ struct FilterLook {
 	int bloom;
 };
 
-/** The look of filter at a zoom step (halves). Only for Scanlines and CRT. */
-FilterLook screenFilterLook(int filter, int zoomHalves);
+/** The look of filter at a pixel scale (screen pixels per game pixel, in sixteenths). Only for Scanlines and CRT. */
+FilterLook screenFilterLook(int filter, int scale16);
 
 /**
  * The screenshot path: draw src (the game, ARGB8888) into the rect

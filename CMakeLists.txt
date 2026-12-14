@@ -202,8 +202,8 @@ if(NOT ANDROID)
 	add_executable(templar-motion-test tests/motion/motion-test.cpp src/game/actor-smoothing.cpp)
 	set_target_properties(templar-motion-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 	target_include_directories(templar-motion-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-	# The HUD's own scale (tests/hud).
-	add_executable(templar-hud-test tests/hud/hud-test.cpp src/game/hud-scale.cpp)
+	# The zoom and the HUD's own scale (tests/hud).
+	add_executable(templar-hud-test tests/hud/hud-test.cpp src/game/hud-scale.cpp src/platform/zoom-math.cpp)
 	set_target_properties(templar-hud-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 	target_include_directories(templar-hud-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 	# Stance icon shapes (tests/stance): scaling, outline, Scale3x smoothing, no engine.

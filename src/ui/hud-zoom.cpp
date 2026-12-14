@@ -59,7 +59,7 @@ static HudScale scaleFor(int zoomHalves) {
 	} else {
 		displayGameViewSize(w, h);
 	}
-	return hudScaleFor(displayReadableZoomHalves(), displayZoomHalves(), zoomHalves, w, h);
+	return hudScaleFor(displayOriginalScale16(), displayZoomScale16(), zoomHalves, w, h);
 }
 
 HudScale currentHudScale() { return scaleFor(hudZoomSetting()); }
@@ -67,14 +67,7 @@ HudScale currentMinimapScale() { return scaleFor(minimapZoomSetting()); }
 
 Common::String hudScaleLabel(HudScale s) {
 	// Screen pixels per HUD pixel, to two places at most.
-	const int hundredths = (s.num * displayZoomHalves() * 100 + s.den) / (2 * s.den);
-	Common::String v = Common::String::format("%d", hundredths / 100);
-	if (hundredths % 100) {
-		v += Common::String::format(".%02d", hundredths % 100);
-		while (v.lastChar() == '0')
-			v.deleteLastChar();
-	}
-	return v + "X";
+	return scaleLabel((int)((long)s.num * displayZoomScale16() / s.den)) + "X";
 }
 
 void hudFrame() {
