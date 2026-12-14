@@ -24,6 +24,7 @@
 
 #include "ultima/ultima8/kernel/process.h"
 #include "ultima/ultima8/usecode/intrinsics.h"
+#include "ultima/ultima8/misc/point3.h"
 
 namespace Ultima {
 namespace Ultima8 {
@@ -64,6 +65,12 @@ public:
 
 	//! Move the sprite to a new location
 	void move(int x, int y, int z);
+#ifdef TEMPLAR
+	//! Where the sprite is (world units)
+	Point3 getPosition() const {
+		return Point3(_x, _y, _z);
+	}
+#endif
 
 	//! The SpriteProcess run function
 	void run() override;
