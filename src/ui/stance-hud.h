@@ -30,7 +30,7 @@ namespace Ultima { namespace Ultima8 { class RenderSurface; } }
 
 namespace Templar {
 
-/** stance_icon_border in templar.ini (1 or 2): the white edge outside the figure. */
+/** stance_icon_border in templar.ini (1 or 2): the grey edge outside the figure. */
 int stanceIconBorder();
 
 /** stance_icon in templar.ini. */

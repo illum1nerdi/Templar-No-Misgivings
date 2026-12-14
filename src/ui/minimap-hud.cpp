@@ -214,10 +214,10 @@ int mapScale(int viewW) {
 	const int k = (viewW * 4 * 2 / kBoxW[1] + 4) / 8 * 8;
 	return CLIP(k, 32, 64);
 }
-// Gap from the screen edges, in the HUD's pixels: the same as the weapon
-// box's from the left, so the map's left edge lines up with the box's and
-// the gap above it matches (Illuminerdi, 2026-12-14).
-const int kMarginHud = 15;
+// Gap from the screen edges, in the HUD's pixels: 6, the same as the weapon
+// box's from the left, so the map's left edge lines up with the box's
+// (Illuminerdi, 2026-12-14).
+const int kMarginHud = 6;
 
 int marginInMapPixels() {
 	const int64 num = (int64)kMarginHud * Gump::_templarHudNum * Gump::_templarMapDen;
