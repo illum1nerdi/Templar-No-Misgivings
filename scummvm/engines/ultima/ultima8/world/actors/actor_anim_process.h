@@ -59,6 +59,9 @@ public:
 	//! Templar: the animation frame shown now (for keeping the stride when a
 	//! step is cut short), or -1 before the first frame.
 	int getCurrentAnimFrame() const;
+	//! Templar: the animation being played (drawing a turn's in-between
+	//! facings, src/game/actor-smoothing.h), or null.
+	const AnimAction *getAnimAction() const;
 #endif
 
 	bool loadData(Common::ReadStream *rs, uint32 version);

@@ -174,6 +174,10 @@ int ActorAnimProcess::getCurrentAnimFrame() const {
 	return _tracker && !_firstFrame ? _tracker->getCurrentFrame() : -1;
 }
 
+const AnimAction *ActorAnimProcess::getAnimAction() const {
+	return _tracker ? _tracker->getAnimAction() : nullptr;
+}
+
 void ActorAnimProcess::runTick() {
 #else
 void ActorAnimProcess::run() {

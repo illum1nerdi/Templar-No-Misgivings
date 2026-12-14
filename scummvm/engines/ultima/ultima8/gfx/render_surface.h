@@ -168,6 +168,11 @@ public:
 	//! that (both TEX32 colours, alpha is the blend level). The shape itself is
 	//! not drawn.
 	void PaintOutline(const Shape *s, uint32 frame, int32 x, int32 y, bool mirrored, uint32 col32, uint32 edge32);
+
+	//! Templar: paint a shape blended over what is there at alpha (0-255):
+	//! a turn's crossfade (src/game/actor-smoothing.h). Translucent pixels
+	//! are drawn as their plain colour.
+	void PaintFaded(const Shape *s, uint32 frame, int32 x, int32 y, bool mirrored, uint32 alpha);
 #endif
 
 	//

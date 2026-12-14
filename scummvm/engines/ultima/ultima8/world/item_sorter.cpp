@@ -128,6 +128,17 @@ void ItemSorter::AddItem(const Point3 &pt, uint32 shapeNum, uint32 frame_num, ui
 
 	si->_flags = flags;
 	si->_extFlags = ext_flags;
+#ifdef TEMPLAR
+	si->_drawDx = _nextDx;
+	si->_drawDy = _nextDy;
+	si->_fadeFrame = _nextFadeFrame;
+	si->_fadeAlpha = _nextFadeAlpha;
+	si->_noOverlay = _nextNoOverlay;
+	_nextDx = _nextDy = 0;
+	_nextFadeFrame = -1;
+	_nextFadeAlpha = 0;
+	_nextNoOverlay = false;
+#endif
 
 	const ShapeInfo *info = _shapes->getShapeInfo(shapeNum);
 	// Dimensions
@@ -150,6 +161,10 @@ void ItemSorter::AddItem(const Point3 &pt, uint32 shapeNum, uint32 frame_num, ui
 		si->_sr.right = si->_sr.left + frame->_width;
 		si->_sr.bottom = si->_sr.top + frame->_height;
 	}
+
+#ifdef TEMPLAR
+	si->_sr.translate(si->_drawDx, si->_drawDy);
+#endif
 
 	// Do Clipping here
 	if (!_clipWindow.intersects(si->_sr)) {
@@ -380,7 +395,7 @@ void ItemSorter::PaintDisplayList(RenderSurface *surf, bool item_highlight, bool
 	if (_outlineItem && surf) {
 		for (it = _items; it != end; it = it->_next) {
 			if (it->_itemNum == _outlineItem) {
-				surf->PaintOutline(it->_shape, it->_frame, it->_sxBot, it->_syBot,
+				surf->PaintOutline(it->_shape, it->_frame, it->_sxBot + it->_drawDx, it->_syBot + it->_drawDy,
 				                   (it->_flags & Item::FLG_FLIPPED) != 0, _outlineCol, _outlineEdge);
 				break;
 			}
@@ -437,6 +452,11 @@ bool ItemSorter::PaintSortItem(RenderSurface *surf, SortItem *si, bool showFootp
 
 	// Now paint us!
 	if (surf) {
+#ifdef TEMPLAR
+		// Templar: paint at the smoothed position (drawing only).
+		si->_sxBot += si->_drawDx;
+		si->_syBot += si->_drawDy;
+#endif
 		if (si->_extFlags & Item::EXT_HIGHLIGHT && si->_extFlags & Item::EXT_TRANSPARENT)
 			surf->PaintHighlightInvis(si->_shape, si->_frame, si->_sxBot, si->_syBot, si->_trans, (si->_flags & Item::FLG_FLIPPED) != 0, TRANSPARENT_COLOR);
 		if (si->_extFlags & Item::EXT_HIGHLIGHT)
@@ -447,6 +467,10 @@ bool ItemSorter::PaintSortItem(RenderSurface *surf, SortItem *si, bool showFootp
 			surf->PaintTranslucent(si->_shape, si->_frame, si->_sxBot, si->_syBot, (si->_flags & Item::FLG_FLIPPED) != 0);
 		else
 			surf->Paint(si->_shape, si->_frame, si->_sxBot, si->_syBot, (si->_flags & Item::FLG_FLIPPED) != 0);
+#ifdef TEMPLAR
+		if (si->_fadeFrame >= 0 && si->_fadeAlpha > 0 && !(si->_extFlags & (Item::EXT_TRANSPARENT | Item::EXT_HIGHLIGHT)))
+			surf->PaintFaded(si->_shape, si->_fadeFrame, si->_sxBot, si->_syBot, (si->_flags & Item::FLG_FLIPPED) != 0, si->_fadeAlpha);
+#endif
 
 		// Draw wire frame footpads
 		if (showFootpad) {
@@ -512,7 +536,11 @@ bool ItemSorter::PaintSortItem(RenderSurface *surf, SortItem *si, bool showFootp
 
 		// weapon overlay
 		// FIXME: use highlight/invisibility, also add to Trace() ?
+#ifdef TEMPLAR
+		if (si->_shapeNum == 1 && si->_itemNum == kMainActorId && !si->_noOverlay) {
+#else
 		if (si->_shapeNum == 1 && si->_itemNum == kMainActorId) {
+#endif
 			MainActor *av = getMainActor();
 			const WeaponOverlayFrame *wo_frame = nullptr;
 			uint32 wo_shapenum;
@@ -525,6 +553,14 @@ bool ItemSorter::PaintSortItem(RenderSurface *surf, SortItem *si, bool showFootp
 			}
 		}
 	}
+
+#ifdef TEMPLAR
+	if (surf) {
+		// Back to the sorted position: hit tests and the outline use it.
+		si->_sxBot -= si->_drawDx;
+		si->_syBot -= si->_drawDy;
+	}
+#endif
 
 	// Set our painting _order based on previously painted item
 	si->_order = _painted ? _painted->_order + 1 : 0;
