@@ -508,7 +508,14 @@ uint16 Actor::doAnim(Animation::Sequence anim, Direction dir, unsigned int steps
 			clearActorFlag(ACT_KNEELING);
 		}
 
+#ifdef TEMPLAR
+		// CRUSADER.EXE 10e8:0252 starts the dodge window (1478:27df) at the
+		// kernel tick, with timeouts of 120/60/75 ticks; ScummVM counted
+		// frames (2 ticks each), so dodges lasted twice as long.
+		const uint32 frameno = Kernel::get_instance()->getTickNum();
+#else
 		const uint32 frameno = Kernel::get_instance()->getFrameNum();
+#endif
 		switch(anim) {
 			case Animation::walk:
 			case Animation::retreat: // SmallWeapon

@@ -1,7 +1,8 @@
 {
-  "loaded.png": "137de9155387571eb553df3b83dca728",
+  "loaded.png": "6a883bc5f72ccc8a3cebfaf80699f9fc",
   "events": [
     "load list: 2",
+    "rumble hit low 29572 high 43171 ms 196",
     "tick 666: search none (cleared)"
   ]
 }
