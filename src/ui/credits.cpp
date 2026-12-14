@@ -30,7 +30,6 @@
 #include "installs.h"
 #include "prepare.h"
 #include "settings.h"
-#include "ui/templar-ui.h"
 
 #include "common/archive.h"
 #include "common/config-manager.h"
@@ -39,11 +38,8 @@
 #include "common/memstream.h"
 
 #include "ultima/ultima8/gfx/xform_blend.h"
-#include "ultima/ultima8/audio/music_process.h"
 #include "ultima/ultima8/gfx/palette_manager.h"
 #include "ultima/ultima8/gumps/cru_credits_gump.h"
-#include "ultima/ultima8/gumps/gump_notify_process.h"
-#include "ultima/ultima8/kernel/kernel.h"
 #include "ultima/ultima8/ultima8.h"
 
 namespace Templar {
@@ -67,25 +63,6 @@ static const char *const kTemplarCredits[] = {
 	"@CONTROLLER DRAWINGS", "$XUMR, OPENGAMEART", "$CREATIVE COMMONS ATTRIBUTION", "***",
 	"@PLATFORM", "$SIMPLE DIRECTMEDIA LAYER", "***",
 	nullptr
-};
-
-/** Runs when the credits close in a mission: the level music back, then the game menu again. */
-class CreditsEndProcess : public Process {
-public:
-	explicit CreditsEndProcess(bool restoreMusic) : _restoreMusic(restoreMusic) {
-		_flags |= PROC_PREVENT_SAVE;
-	}
-
-	void run() override {
-		MusicProcess *music = MusicProcess::get_instance();
-		if (_restoreMusic && music)
-			music->restoreTrackState();
-		openMainMenu();
-		terminate();
-	}
-
-private:
-	bool _restoreMusic;
 };
 
 static bool creditsFilesPresent() {
@@ -148,7 +125,7 @@ bool findCreditsFiles(Common::String &problem) {
 	return false;
 }
 
-bool playCredits(bool reopenMenu) {
+bool playCredits() {
 	Common::File txt, bmp;
 	if (!txt.open("static/credits.dat") || !bmp.open("static/cred.dat"))
 		return false;
@@ -176,19 +153,8 @@ bool playCredits(bool reopenMenu) {
 	text.push_back(0);
 
 	Common::MemoryReadStream txtStream(text.data(), text.size());
-	// In a mission: keep the level track's place under the credits music, as
-	// the game menu does.
-	MusicProcess *music = reopenMenu ? MusicProcess::get_instance() : nullptr;
-	if (music)
-		music->saveTrackState();
 	Gump *gump = new CruCreditsGump(&txtStream, &bmp);
 	gump->InitGump(nullptr);
-	if (reopenMenu) {
-		gump->CreateNotifier();
-		Process *after = new CreditsEndProcess(music != nullptr);
-		Kernel::get_instance()->addProcess(after);
-		after->waitFor(gump->GetNotifyProcess()->getPid());
-	}
 	return true;
 }
 
