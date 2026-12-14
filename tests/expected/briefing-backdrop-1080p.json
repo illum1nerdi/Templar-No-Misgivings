@@ -1,0 +1,8 @@
+{
+  "fade.png": "9a75d29acc68e3346e73715c6266002e",
+  "movie.png": "547a57d2363e98af59513936c1e98a1f",
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)"
+  ]
+}

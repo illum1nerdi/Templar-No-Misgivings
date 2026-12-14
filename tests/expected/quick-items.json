@@ -3,7 +3,7 @@
   "02-hud.png": "30b9e3b2a60c0df32053afdc4566e0dc",
   "03-selected-up.png": "abaa86509c094c6a84ee35bf69eb18cf",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 114: search auto 9263 shape 0x102 (nearest)",
     "quick slot D-PAD UP shape 0x582",

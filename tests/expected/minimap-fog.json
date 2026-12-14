@@ -7,7 +7,7 @@
   "05-map-wide.png": "fd882453069f6d1d96b129b7b26916b2",
   "06-back.png": "23ee2002ac9f77f45078cbc7aaa631e1",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 114: search auto 9263 shape 0x102 (nearest)",
     "tick 179: search auto 3512 shape 0x332 (previous out of reach)",

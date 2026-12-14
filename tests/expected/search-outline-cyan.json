@@ -1,9 +1,9 @@
 {
-  "01-cyan-weapon.png": "079dd8fe53f3e81ee86078283d0f23e9",
+  "01-cyan-weapon.png": "519c53dedc81eb1d630a6911d1ec87ee",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
-    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 169: search auto 3512 shape 0x332 (previous out of reach)"
   ]
 }

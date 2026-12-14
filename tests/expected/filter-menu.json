@@ -2,7 +2,7 @@
   "01-menu-crt.png": "6748c154f281a167045aa44312f470b5",
   "02-game-crt.png": "04e60d24d7dd00b012376f96805a6e46",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 114: search auto 9263 shape 0x102 (nearest)",
     "alert on",

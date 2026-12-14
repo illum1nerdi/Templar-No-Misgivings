@@ -1,11 +1,11 @@
 {
-  "01-weapon.png": "431866796f4919a6a14957b30d0bde81",
-  "02-at-ammo.png": "8395cc5af44aa4ee7cd9c56c46ac2b87",
-  "03-ammo.png": "69f96906920867da917c2919c5af269d",
+  "01-weapon.png": "9f515d006ba73b4c9f80158940b9ecf5",
+  "02-at-ammo.png": "16717d284d4c66296156b0e1ceac8fca",
+  "03-ammo.png": "89f6fd5f674712364de6c75cedc7e198",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
-    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 169: search auto 3512 shape 0x332 (previous out of reach)",
     "tick 193: search nearer 3511 shape 0x33e, waiting",
     "tick 193: search auto 3511 shape 0x33e (nearer)",

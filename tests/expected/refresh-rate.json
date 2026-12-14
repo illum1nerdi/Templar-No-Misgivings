@@ -3,7 +3,7 @@
   "02-120hz.png": "07263ede9f58b52ed601b792d39fa9b6",
   "03-bfi-at-120hz.png": "e8e2749ba0da9839e753f26691082f19",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 114: search auto 9263 shape 0x102 (nearest)",
     "refresh rate 60 (display now 60 Hz)",

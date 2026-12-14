@@ -1,9 +1,9 @@
 {
-  "01-stopped.png": "235afd1c088e14a04072fe9b5fc75248",
+  "01-stopped.png": "fb5173f5a553362e18bbe4974dd07bfa",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
-    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 169: search none (out of reach)",
     "reticle on 9467 shape 0x152 at 62014 60894 8",
     "tick 295: search auto 9985 shape 0x477 (nearest)",

@@ -1,7 +1,7 @@
 {
   "01-rolled.png": "8a01ab82d74386a1d76b5c6c38c680c0",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 114: search auto 9263 shape 0x102 (nearest)",
     "alert on",

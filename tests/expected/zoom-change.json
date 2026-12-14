@@ -4,7 +4,7 @@
   "03-zoom-2x.png": "0d8bcef471c32be3c933e94ac1944d14",
   "04-game-2x.png": "b504e2a5d326e397f3f41306c5de7e92",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 114: search auto 9263 shape 0x102 (nearest)",
     "alert on",

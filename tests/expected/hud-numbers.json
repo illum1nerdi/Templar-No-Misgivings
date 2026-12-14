@@ -1,10 +1,10 @@
 {
   "01-numbers.png": "95bf644ea99078ddf50c6ff4ff688be9",
-  "02-option.png": "ecb3af7da077b478752d5c7c6b9dcc88",
-  "03-option-off.png": "090e0618115458733ceba3ba2c84218e",
+  "02-option.png": "d7fcba56b5159ede58b612ec6c3ee7b3",
+  "03-option-off.png": "a787dcdc04b5fe0f959c993da751319f",
   "04-classic.png": "bf089cb3c83938e60d0ca515fa032c5b",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 114: search auto 9263 shape 0x102 (nearest)",
     "rumble hit low 61502 high 63405 ms 272"

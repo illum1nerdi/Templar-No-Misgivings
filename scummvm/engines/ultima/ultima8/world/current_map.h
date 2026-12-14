@@ -68,6 +68,14 @@ public:
 	//! Get the map number of the CurrentMap
 	uint32 getNum() const;
 
+#ifdef TEMPLAR
+	//! Kernel tick of the last map load (loadMap), for things that happen
+	//! before the first frame of a map is shown.
+	uint32 getLoadTick() const {
+		return _templarLoadTick;
+	}
+#endif
+
 	unsigned int getChunkSize() const {
 		return _mapChunkSize;
 	}
@@ -220,6 +228,9 @@ private:
 	//! clip the given map chunk numbers to iterate over them safely
 	static void clipMapChunks(int &minx, int &maxx, int &miny, int &maxy);
 
+#ifdef TEMPLAR
+	uint32 _templarLoadTick = 0;
+#endif
 	Map *_currentMap;
 
 	// item lists. Lots of them :-)
