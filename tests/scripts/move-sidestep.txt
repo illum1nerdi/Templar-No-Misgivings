@@ -1,5 +1,6 @@
 # Side steps carry him 150% as far in Modern (move_sidestep_distance), and the
-# back step with the weapon out by move_backstep_distance (100%). The state
+# back and forward steps with the weapon out by move_backstep_distance and
+# move_forward_step_distance (100%). The state
 # dumps record where each step left him.
 f100   pad press b
 f200   pad press b
@@ -18,4 +19,8 @@ f1200  pad press a                  # Loose Cannon
 +1     key press end                # step back
 +120   expect moved side
 +1     state 02-backstep.state
++1     mark back
++1     key press home               # step forward
++120   expect moved back
++1     state 03-forward-step.state
 +5     quit

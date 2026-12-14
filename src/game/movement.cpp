@@ -71,8 +71,8 @@ static const MoveSetting kSettings[] = {
 	{ "move_run_speed", "RUN ANIMATION SPEED",
 	  "How fast running plays. Faster also runs faster.",
 	  kMoveChoice, 100, CHOICES(kPercents), "%", 1 },
-	{ "move_draw_speed", "DRAW / HOLSTER SPEED",
-	  "How fast drawing and holstering the weapon play (0.37 s for the pistol, 0.5 s for large weapons at 100%).",
+	{ "move_draw_speed", "DRAW SPEED",
+	  "How fast drawing the weapon plays (0.37 s for the pistol, 0.5 s for large weapons at 100%). Holstering always plays in full at the original speed.",
 	  kMoveChoice, 150, CHOICES(kPercents), "%", 1 },
 	{ "move_kneel_speed", "KNEEL / STAND SPEED",
 	  "How fast kneeling down and standing up play (0.3 s each at 100%).",
@@ -80,8 +80,11 @@ static const MoveSetting kSettings[] = {
 	{ "move_roll_speed", "ROLL SPEED",
 	  "How fast the combat rolls play (0.7 s at 100%). They cover the same ground, just quicker.",
 	  kMoveChoice, 125, CHOICES(kPercents), "%", 1 },
-	{ "move_step_speed", "SIDE STEP / ADVANCE SPEED",
-	  "How fast the side steps, advance and retreat play (0.35-0.4 s at 100%).",
+	{ "move_step_speed", "SIDE / BACK STEP SPEED",
+	  "How fast the side steps and the step back with the weapon out play (0.35-0.4 s at 100%).",
+	  kMoveChoice, 100, CHOICES(kPercents), "%", 1 },
+	{ "move_forward_step_speed", "FORWARD STEP SPEED",
+	  "How fast the step forward with the weapon out plays (100% is the original's).",
 	  kMoveChoice, 100, CHOICES(kPercents), "%", 1 },
 
 	{ "move_start_turn", "TURN BEFORE SETTING OFF",
@@ -99,6 +102,9 @@ static const MoveSetting kSettings[] = {
 	{ "move_sidestep_distance", "SIDE STEP DISTANCE",
 	  "How far a side step carries him. 100% is the original's.",
 	  kMoveChoice, 150, CHOICES(kDistance), "%", 2 },
+	{ "move_forward_step_distance", "FORWARD STEP DISTANCE",
+	  "How far a step forward with the weapon out carries him. 100% is the original's.",
+	  kMoveChoice, 100, CHOICES(kDistance), "%", 2 },
 	{ "move_backstep_distance", "BACK STEP DISTANCE",
 	  "How far a step back with the weapon out carries him. 100% is the original's.",
 	  kMoveChoice, 100, CHOICES(kDistance), "%", 2 },
@@ -203,6 +209,8 @@ const MoveTuning &moveTuning() {
 	t.kneelSpeed = value("move_kneel_speed");
 	t.rollSpeed = value("move_roll_speed");
 	t.stepSpeed = value("move_step_speed");
+	t.forwardStepSpeed = value("move_forward_step_speed");
+	t.forwardStepDistance = value("move_forward_step_distance");
 	t.turnSpeed = value("move_turn_speed");
 	t.quickTurns = value("move_quick_turns") != 0;
 	t.startTurn = value("move_start_turn") != 0;
@@ -230,6 +238,9 @@ int moveAnimDistance(int action) {
 	case Anim::retreat:
 	case Anim::kneelingRetreat:
 		return t.backstepDistance;
+	case Anim::advance:
+	case Anim::kneelingAdvance:
+		return t.forwardStepDistance;
 	default:
 		return 100;
 	}
@@ -255,8 +266,8 @@ int moveAnimSpeed(int action) {
 	case Anim::combatRunLargeWeapon:
 		return t.runSpeed;
 	case Anim::readyWeapon:
-	case Anim::unreadyWeapon:
 		return t.drawSpeed;
+	// unreadyWeapon (holstering) plays at the original speed (Ben).
 	case Anim::kneelStartCru:
 	case Anim::kneelEndCru:
 		return t.kneelSpeed;
@@ -272,10 +283,11 @@ int moveAnimSpeed(int action) {
 			return t.startTurnSpeed;
 		return t.turnSpeed > 0 ? t.turnSpeed : 100;
 	case Anim::advance:
+	case Anim::kneelingAdvance:
+		return t.forwardStepSpeed;
 	case Anim::retreat:
 	case Anim::slideLeft:
 	case Anim::slideRight:
-	case Anim::kneelingAdvance:
 	case Anim::kneelingRetreat:
 		return t.stepSpeed;
 	default:
