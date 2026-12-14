@@ -26,6 +26,7 @@
 #include "game/templar-stats.h"
 #include "game/autosave-logic.h"
 #include "ui/menu-gump.h"
+#include "ui/pad-art.h"
 #include "game/templar-search.h"
 #include "ui/minimap-hud.h"
 #include "ui/templar-ui.h"
@@ -809,13 +810,26 @@ public:
 	Backdrop backdrop() const override { return kBackdropTech; }
 
 	void layout(int w, int h) override {
-		const int pw = MIN(w - 32, 600);
+		const int pw = MIN(w - 32, 1000);
 		const int x0 = (w - pw) / 2;
 		_titleX = x0;
-		const int top = 16 + Painter::fontHeight(kFontTitle) + Painter::fontHeight(kFontSmall) + 22;
-		_panel = Common::Rect(x0, top, x0 + pw, MIN(h - 30, top + 330));
+		const int top = 16 + Painter::fontHeight(kFontTitle) + Painter::fontHeight(kFontSmall) + 14;
+		_panel = Common::Rect(x0, top, x0 + pw, h - 30);
 		add(kChange, Widget::kButton, Common::Rect(x0 + pw / 2 - 110, _panel.bottom - 30, x0 + pw / 2 + 110, _panel.bottom - 8),
 		    "CHANGE BUTTONS", "Pick an action, then press its new button.");
+		// The drawing gets what the callout columns leave, within limits.
+		const int colW = 150;
+		const int areaTop = _panel.top + 10, areaBottom = _panel.bottom - 40;
+		_artW = CLIP(pw - 2 * colW - 36, 280, 560);
+		while (_artW > 280 && padArtHeight(_artW) > (areaBottom - areaTop) * 4 / 5)
+			_artW -= 4;
+		const int artH = padArtHeight(_artW);
+		_artX = x0 + (pw - _artW) / 2;
+		_artY = areaTop + MAX(0, (areaBottom - areaTop - artH) / 2);
+		// The callouts spread over the drawing's height, or more if they need it.
+		const int rowsH = MIN(areaBottom - areaTop, MAX(artH + 24, 10 * 24));
+		_rowsTop = _artY + artH / 2 - rowsH / 2;
+		_rowsBottom = _rowsTop + rowsH;
 	}
 
 	void paint(Painter &p) override {
@@ -838,225 +852,188 @@ public:
 	}
 
 private:
-	enum Spot { kLT, kLB, kLStick, kLClick, kDUp, kDLeft, kDRight, kDDown, kBack,
-	            kRT, kRB, kY, kX, kB, kA, kRStick, kRClick, kStart, kSpotCount };
+	/** One callout: what it points at, its button badge and what it does. */
+	struct Callout {
+		int spot;        // PadArtSpot
+		int input;       // the button, for the badge (kPadInputNone: label only)
+		Common::String badge; // key cap text when the button has no glyph of its own
+		Common::String action, hold;
+		int y;           // where the target is, for sorting
+	};
 
-	/** Where each control sits on the drawing, from its centre. */
-	Common::Point spotPos(int s) const {
-		const bool ps = padStyle() == kPadPlayStation; // D-pad and left stick swap places
-		const Common::Point ls = ps ? Common::Point(-38, 22) : Common::Point(-66, -16);
-		const Common::Point dp = ps ? Common::Point(-66, -16) : Common::Point(-38, 22);
-		switch (s) {
-		case kLT: return Common::Point(-82, -74);
-		case kLB: return Common::Point(-80, -58);
-		case kLStick: case kLClick: return ls;
-		case kDUp: return Common::Point(dp.x, dp.y - 9);
-		case kDDown: return Common::Point(dp.x, dp.y + 9);
-		case kDLeft: return Common::Point(dp.x - 9, dp.y);
-		case kDRight: return Common::Point(dp.x + 9, dp.y);
-		case kBack: return Common::Point(-20, -24);
-		case kRT: return Common::Point(82, -74);
-		case kRB: return Common::Point(80, -58);
-		case kY: return Common::Point(66, -31);
-		case kX: return Common::Point(51, -16);
-		case kB: return Common::Point(81, -16);
-		case kA: return Common::Point(66, -1);
-		case kRStick: case kRClick: return Common::Point(38, 22);
-		default: return Common::Point(20, -24); // start
-		}
-	}
-
-	static int spotInput(int s) {
-		switch (s) {
-		case kLT: return kPadInputLeftTrigger;
-		case kLB: return Common::JOYSTICK_BUTTON_LEFT_SHOULDER;
-		case kLClick: return Common::JOYSTICK_BUTTON_LEFT_STICK;
-		case kDUp: return Common::JOYSTICK_BUTTON_DPAD_UP;
-		case kDLeft: return Common::JOYSTICK_BUTTON_DPAD_LEFT;
-		case kDRight: return Common::JOYSTICK_BUTTON_DPAD_RIGHT;
-		case kDDown: return Common::JOYSTICK_BUTTON_DPAD_DOWN;
-		case kBack: return Common::JOYSTICK_BUTTON_BACK;
-		case kRT: return kPadInputRightTrigger;
-		case kRB: return Common::JOYSTICK_BUTTON_RIGHT_SHOULDER;
-		case kY: return Common::JOYSTICK_BUTTON_Y;
-		case kX: return Common::JOYSTICK_BUTTON_X;
-		case kB: return Common::JOYSTICK_BUTTON_B;
-		case kA: return Common::JOYSTICK_BUTTON_A;
-		case kRClick: return Common::JOYSTICK_BUTTON_RIGHT_STICK;
-		case kStart: return Common::JOYSTICK_BUTTON_START;
-		default: return kPadInputNone;
-		}
-	}
-
-	static Common::String actionText(int input) {
+	/** What a button does on a press, and on a hold if anything. */
+	static Common::String actionText(int input, Common::String *hold = nullptr) {
 		const int a = padActionForInput(input);
 		if (a < 0)
 			return "-";
-		if (a == kPadJump)
-			return "JUMP, HOLD: CROUCH";
-		if (a == kPadUse)
-			return "USE, HOLD: HOLSTER";
-		if (a == kPadUseItem)
-			return "USE ITEM, HOLD: WHEEL";
-		if (a == kPadRoll)
-			return "ROLL, HOLD: WEAPONS";
-		return padActionLabel(a);
+		const char *h = nullptr;
+		const char *press = nullptr;
+		if (a == kPadJump) { press = "JUMP"; h = "CROUCH"; }
+		else if (a == kPadUse) { press = "USE"; h = "HOLSTER"; }
+		else if (a == kPadUseItem) { press = "USE ITEM"; h = "ITEMS"; }
+		else if (a == kPadRoll) { press = "ROLL"; h = "WEAPONS"; }
+		if (!press)
+			return padActionLabel(a);
+		if (hold)
+			*hold = Common::String("HOLD: ") + h;
+		else
+			return Common::String::format("%s, HOLD: %s", press, h);
+		return press;
 	}
 
-	/** The button name and what it does, for one callout. */
-	void spotText(int s, Common::String &name, Common::String &action) const {
+	void callouts(Common::Array<Callout> &left, Common::Array<Callout> &right) const {
+		const PadStyle style = padStyle();
+		const bool ps = style == kPadPlayStation;
 		const bool dpadMoves = padDpadMoves();
-		const bool ps = padStyle() == kPadPlayStation;
-		static const char *const kDirs[] = { "UP", "LEFT", "RIGHT", "DOWN" };
-		switch (s) {
-		case kLStick:
-			name = "LEFT STICK";
-			action = dpadMoves ? "D-PAD JOBS" : padTankMode() ? "MOVE (TANK)" : "MOVE";
-			return;
-		case kLT:
-			name = padInputName(spotInput(s));
-			action = actionText(spotInput(s));
-			if (padActionForInput(spotInput(s)) == kPadAim && !padTankMode())
-				action += " / TANK MOVE";
-			return;
-		case kA: case kB: case kX: case kY:
-			name = padInputName(spotInput(s));
-			action = actionText(spotInput(s));
-			return;
-		case kRStick:
-			name = "RIGHT STICK";
-			action = "AIM";
-			return;
-		case kDUp: case kDLeft: case kDRight: case kDDown:
-			if (dpadMoves) {
-				name = Common::String::format("%s %s", ps ? "L STICK" : "LS", kDirs[s - kDUp]);
-				action = actionText(spotInput(s));
-				return;
+		auto add = [&](Common::Array<Callout> &to, int spot, int input, const Common::String &badge, const Common::String &action) {
+			Callout c;
+			c.spot = spot;
+			c.input = input;
+			c.badge = badge;
+			c.action = action;
+			// Buttons with a hold action show it on a second line.
+			if (input != kPadInputNone && action.contains(", HOLD: ")) {
+				c.action = actionText(input, &c.hold);
 			}
-			break;
-		default:
-			break;
+			c.y = padArtSpot(style, spot, 0, 0, 400).y;
+			to.push_back(c);
+		};
+		Common::String lt = actionText(kPadInputLeftTrigger);
+		if (padActionForInput(kPadInputLeftTrigger) == kPadAim && !padTankMode())
+			lt += " / TANK MOVE";
+		add(left, kArtLT, kPadInputLeftTrigger, padInputName(kPadInputLeftTrigger), lt);
+		add(left, kArtLB, Common::JOYSTICK_BUTTON_LEFT_SHOULDER, "", actionText(Common::JOYSTICK_BUTTON_LEFT_SHOULDER));
+		add(left, kArtLStick, kPadInputNone, ps ? "L STICK" : "LS",
+		    dpadMoves ? "D-PAD JOBS" : padTankMode() ? "MOVE (TANK)" : "MOVE");
+		add(left, kArtLStick, Common::JOYSTICK_BUTTON_LEFT_STICK, ps ? "L3" : "LS CLICK", actionText(Common::JOYSTICK_BUTTON_LEFT_STICK));
+		static const struct { int spot, stickSpot, input; const char *dir; } kDirs[] = {
+			{ kArtDUp, kArtLSUp, Common::JOYSTICK_BUTTON_DPAD_UP, "UP" },
+			{ kArtDLeft, kArtLSLeft, Common::JOYSTICK_BUTTON_DPAD_LEFT, "LEFT" },
+			{ kArtDRight, kArtLSRight, Common::JOYSTICK_BUTTON_DPAD_RIGHT, "RIGHT" },
+			{ kArtDDown, kArtLSDown, Common::JOYSTICK_BUTTON_DPAD_DOWN, "DOWN" }
+		};
+		for (const auto &d : kDirs) {
+			if (dpadMoves)
+				add(left, d.stickSpot, kPadInputNone, Common::String::format("LS %s", d.dir), actionText(d.input));
+			else
+				add(left, d.spot, Common::JOYSTICK_BUTTON_DPAD_UP, d.dir, actionText(d.input));
 		}
-		name = padInputName(spotInput(s));
-		action = actionText(spotInput(s));
+		if (dpadMoves)
+			add(left, kArtDpad, kPadInputNone, "D-PAD",
+			    Common::String(padTankMode() ? "MOVE (TANK)" : "MOVE") + (padWalkMode() ? ", WALK MODE" : ""));
+		add(left, kArtBack, Common::JOYSTICK_BUTTON_BACK, padInputName(Common::JOYSTICK_BUTTON_BACK), actionText(Common::JOYSTICK_BUTTON_BACK));
+
+		add(right, kArtRT, kPadInputRightTrigger, padInputName(kPadInputRightTrigger), actionText(kPadInputRightTrigger));
+		add(right, kArtRB, Common::JOYSTICK_BUTTON_RIGHT_SHOULDER, "", actionText(Common::JOYSTICK_BUTTON_RIGHT_SHOULDER));
+		add(right, kArtStart, Common::JOYSTICK_BUTTON_START, padInputName(Common::JOYSTICK_BUTTON_START), actionText(Common::JOYSTICK_BUTTON_START));
+		add(right, kArtY, Common::JOYSTICK_BUTTON_Y, "", actionText(Common::JOYSTICK_BUTTON_Y));
+		add(right, kArtX, Common::JOYSTICK_BUTTON_X, "", actionText(Common::JOYSTICK_BUTTON_X));
+		add(right, kArtB, Common::JOYSTICK_BUTTON_B, "", actionText(Common::JOYSTICK_BUTTON_B));
+		add(right, kArtA, Common::JOYSTICK_BUTTON_A, "", actionText(Common::JOYSTICK_BUTTON_A));
+		add(right, kArtRStick, kPadInputNone, ps ? "R STICK" : "RS", "AIM");
+		add(right, kArtRStick, Common::JOYSTICK_BUTTON_RIGHT_STICK, ps ? "R3" : "RS CLICK", actionText(Common::JOYSTICK_BUTTON_RIGHT_STICK));
+		// Top to bottom by where they point, so the leader lines don't cross.
+		for (Common::Array<Callout> *side : { &left, &right }) {
+			Common::Array<Callout> &a = *side;
+			for (uint i = 1; i < a.size(); i++)
+				for (uint j = i; j > 0 && a[j].y < a[j - 1].y; j--)
+					SWAP(a[j], a[j - 1]);
+		}
+	}
+
+	/** The button badge: the prompt glyph, or a key cap. */
+	static Glyph badgeGlyph(const Callout &c) {
+		switch (c.input) {
+		case Common::JOYSTICK_BUTTON_A: return kGlyphA;
+		case Common::JOYSTICK_BUTTON_B: return kGlyphB;
+		case Common::JOYSTICK_BUTTON_X: return kGlyphX;
+		case Common::JOYSTICK_BUTTON_Y: return kGlyphY;
+		case Common::JOYSTICK_BUTTON_LEFT_SHOULDER: return kGlyphLB;
+		case Common::JOYSTICK_BUTTON_RIGHT_SHOULDER: return kGlyphRB;
+		case Common::JOYSTICK_BUTTON_DPAD_UP: return kGlyphDpad;
+		default: return kGlyphKey;
+		}
+	}
+
+	static int badgeWidth(const Callout &c) {
+		const Glyph g = badgeGlyph(c);
+		if (g == kGlyphDpad)
+			return Painter::glyphWidth(kGlyphDpad) + 2 + Painter::glyphWidth(kGlyphKey, c.badge);
+		return Painter::glyphWidth(g, c.badge);
+	}
+
+	static void paintBadge(Painter &p, const Callout &c, int x, int y) {
+		const Glyph g = badgeGlyph(c);
+		if (g == kGlyphDpad) {
+			x += p.glyph(kGlyphDpad, x, y) + 2;
+			p.glyph(kGlyphKey, x, y, c.badge);
+			return;
+		}
+		p.glyph(g, x, y, c.badge);
 	}
 
 	void paintController(Painter &p) {
-		auto k = [](int v) { return v * 5 / 4; }; // the drawing's scale
-		const int cx = (_panel.left + _panel.right) / 2;
-		const int cy = _panel.top + 136;
-		const uint32 edge = kColGreenDim;
-		const uint32 body = rgb(0x1A, 0x1C, 0x20);
-		const uint32 part = rgb(0x30, 0x33, 0x3A);
-		auto rect = [&](int l, int t, int r, int b) { return Common::Rect(cx + k(l), cy + k(t), cx + k(r), cy + k(b)); };
-
-		// The body: shapes drawn grown by a pixel in the edge colour, then
-		// again in the body colour, so their union gets one outline.
-		for (int pass = 0; pass < 2; pass++) {
-			const int g = pass == 0 ? 1 : 0;
-			const uint32 c = pass == 0 ? edge : body;
-			Common::Rect r;
-			const Common::Rect rs[] = {
-				rect(-74, -76, -40, -62), rect(40, -76, 74, -62), // triggers
-				rect(-104, -64, -46, -48), rect(46, -64, 104, -48), // bumpers
-				rect(-92, -52, 92, 30)
-			};
-			for (Common::Rect q : rs) {
-				q.grow(g);
-				p.fill(q, c);
-			}
-			p.disc(cx - k(92), cy - k(22), k(30) + g, c, c);
-			p.disc(cx + k(92), cy - k(22), k(30) + g, c, c);
-			p.disc(cx - k(80), cy + k(34), k(34) + g, c, c);
-			p.disc(cx + k(80), cy + k(34), k(34) + g, c, c);
-		}
-		// Triggers and bumpers stand out a little.
-		const Common::Rect parts[] = { rect(-73, -75, -41, -64), rect(41, -75, 73, -64), rect(-103, -63, -47, -52), rect(47, -63, 103, -52) };
-		for (const Common::Rect &q : parts)
-			p.fill(q, part);
 		const PadStyle style = padStyle();
-		const char *names[4] = {
-			style == kPadPlayStation ? "L2" : style == kPadNintendo ? "ZL" : "LT",
-			style == kPadPlayStation ? "R2" : style == kPadNintendo ? "ZR" : "RT",
-			style == kPadPlayStation ? "L1" : style == kPadNintendo ? "L" : "LB",
-			style == kPadPlayStation ? "R1" : style == kPadNintendo ? "R" : "RB"
-		};
-		for (int i = 0; i < 4; i++) {
-			const Common::Rect &q = parts[i];
-			p.text(kFontSmall, names[i], (q.left + q.right) / 2, q.top + (q.height() - Painter::fontHeight(kFontSmall)) / 2 + 1, kAlignCenter, kColWhite);
+		const uint32 lineCol = kColGreenDim;
+		Common::Array<Callout> sides[2];
+		callouts(sides[0], sides[1]);
+
+		const int gap = 18; // the drawing's edge to the callout column
+		const int lineL = _artX - gap, lineR = _artX + _artW + gap;
+		const int glyphH = 13;
+		const int textH = Painter::fontHeight(kFontSmall);
+
+		// Leader lines first; the drawing then covers their ends inside it
+		// and the dots go on top.
+		struct Row { Common::Point anchor, target; };
+		Common::Array<Row> rows[2];
+		for (int side = 0; side < 2; side++) {
+			const Common::Array<Callout> &cs = sides[side];
+			const int n = cs.size();
+			const int span = _rowsBottom - _rowsTop;
+			const int rowH = MIN(40, span / MAX(1, n));
+			const int top = _rowsTop + (span - rowH * n) / 2;
+			for (int i = 0; i < n; i++) {
+				Row r;
+				r.anchor = Common::Point(side ? lineR : lineL, top + i * rowH + rowH / 2);
+				r.target = padArtSpot(style, cs[i].spot, _artX, _artY, _artW);
+				rows[side].push_back(r);
+			}
 		}
 
-		// Callouts, ordered top to bottom the way the controls sit, so the
-		// leader lines don't cross much. Drawn before the buttons, which
-		// then cover the lines' ends.
-		static const int kLeft[] = { kLT, kLB, kBack, kLStick, kLClick, kDUp, kDLeft, kDRight, kDDown };
-		static const int kRight[] = { kRT, kRB, kStart, kY, kX, kB, kA, kRStick, kRClick };
-		const bool dpadMoves = padDpadMoves();
-		const int rowH = 24;
-		const int top = cy - 9 * rowH / 2 - 4;
-		const int lineL = cx - k(150), lineR = cx + k(150);
+		paintPadArt(p, style, _artX, _artY, _artW);
+
 		for (int side = 0; side < 2; side++) {
 			const bool right = side == 1;
-			for (int row = 0; row < 9; row++) {
-				const int s = right ? kRight[row] : kLeft[row];
-				const int y = top + row * rowH;
-				Common::String name, action;
-				spotText(s, name, action);
-				Common::Point at = spotPos(s);
-				if (dpadMoves && s >= kDUp && s <= kDDown)
-					at = spotPos(kLStick); // the stick does these then
-				at = Common::Point(k(at.x), k(at.y));
-				const bool unused = action == "-";
-				const int tx = right ? lineR + 4 : lineL - 4;
+			for (uint i = 0; i < sides[side].size(); i++) {
+				const Callout &c = sides[side][i];
+				const Row &r = rows[side][i];
+				// Horizontal out of the column, then straight to the part.
+				const int elbow = right ? r.anchor.x - 8 : r.anchor.x + 8;
+				p.line(r.anchor.x, r.anchor.y, elbow, r.anchor.y, lineCol);
+				p.line(elbow, r.anchor.y, r.target.x, r.target.y, lineCol);
+				if (badgeGlyph(c) > kGlyphY) // face buttons get their glyph on top instead
+					p.fill(Common::Rect(r.target.x - 1, r.target.y - 1, r.target.x + 2, r.target.y + 2), kColGreenBright);
+
+				const bool unused = c.action == "-";
+				const int bw = badgeWidth(c);
+				const int gy = r.anchor.y - glyphH / 2;
+				const int ty = r.anchor.y - textH / 2 - (c.hold.empty() ? 0 : (textH + 1) / 2);
+				const int tx = right ? r.anchor.x + 3 + bw + 5 : r.anchor.x - 3 - bw - 5;
 				const Align al = right ? kAlignLeft : kAlignRight;
-				p.text(kFontLabel, unused ? Common::String("NOT USED") : action, tx, y, al, unused ? kColGrey : 0);
-				p.text(kFontSmall, name, tx, y + 10, al, kColWhite);
-				const int lx = right ? lineR : lineL;
-				p.line(lx, y + 9, cx + at.x, cy + at.y, edge);
+				paintBadge(p, c, right ? r.anchor.x + 3 : r.anchor.x - 3 - bw, gy);
+				p.text(kFontSmall, unused ? Common::String("NOT USED") : c.action, tx, ty, al, unused ? kColGrey : kColGreen);
+				if (!c.hold.empty())
+					p.text(kFontSmall, c.hold, tx, ty + textH + 1, al, kColGrey);
 			}
 		}
-		if (dpadMoves) {
-			// The D-pad's own line, under the drawing.
-			const Common::Point d(k((spotPos(kDLeft).x + spotPos(kDRight).x) / 2), k(spotPos(kDDown).y));
-			const int y = cy + k(76);
-			p.text(kFontLabel, Common::String(padTankMode() ? "MOVE (TANK)" : "MOVE") + (padWalkMode() ? ", WALK MODE" : ""), cx - 60, y, kAlignRight);
-			p.text(kFontSmall, "D-PAD", cx - 60, y + 10, kAlignRight, kColWhite);
-			p.line(cx - 56, y + 9, cx + d.x, cy + d.y, edge);
-		}
-
-		// Sticks.
-		for (int s : { (int)kLStick, (int)kRStick }) {
-			const Common::Point at = spotPos(s);
-			p.disc(cx + k(at.x), cy + k(at.y), k(12), part, edge);
-			p.disc(cx + k(at.x), cy + k(at.y), k(7), rgb(0x22, 0x24, 0x2A), rgb(0x44, 0x48, 0x50));
-		}
-		// D-pad.
-		{
-			const int x = cx + k((spotPos(kDLeft).x + spotPos(kDRight).x) / 2), y = cy + k(spotPos(kDLeft).y);
-			const int a = k(13), w = k(4);
-			p.fill(Common::Rect(x - a, y - w, x + a + 1, y + w + 1), edge);
-			p.fill(Common::Rect(x - w, y - a, x + w + 1, y + a + 1), edge);
-			p.fill(Common::Rect(x - a + 1, y - w + 1, x + a, y + w), part);
-			p.fill(Common::Rect(x - w + 1, y - a + 1, x + w, y + a), part);
-		}
-		// Face buttons, by position: the glyphs know each controller's markings.
-		const struct { int spot; Glyph g; } faces[] = { { kY, kGlyphY }, { kX, kGlyphX }, { kB, kGlyphB }, { kA, kGlyphA } };
-		for (const auto &f : faces) {
-			const Common::Point at = spotPos(f.spot);
-			p.disc(cx + k(at.x), cy + k(at.y), 8, edge, edge);
-			p.glyph(f.g, cx + k(at.x) - 6, cy + k(at.y) - 6);
-		}
-		// Back and Start.
-		for (int s : { (int)kBack, (int)kStart }) {
-			const Common::Point at = spotPos(s);
-			const int x = cx + k(at.x), y = cy + k(at.y);
-			p.fill(Common::Rect(x - 6, y - 4, x + 7, y + 5), edge);
-			p.fill(Common::Rect(x - 5, y - 3, x + 6, y + 4), part);
-		}
+		paintPadArtFaces(p, style, _artX, _artY, _artW);
 	}
 
 	Common::Rect _panel;
 	int _titleX = 0;
+	int _artX = 0, _artY = 0, _artW = 300;
+	int _rowsTop = 0, _rowsBottom = 0;
 };
 
 
