@@ -27,6 +27,7 @@ f1200  key press return               # Loose Cannon (the default)
 +5     key press down
 +5     key press down
 +5     key press down                 # (instant falling)
++5     key press down                 # (meter numbers)
 +5     key press down                 # MINIMAP
 +5     key press right                # TOP RIGHT -> BOTTOM LEFT
 +30    screenshot 02-options.png

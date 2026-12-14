@@ -66,13 +66,33 @@ void CruEnergyGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scale
 
 	CruStatGump::PaintThis(surf, lerp_factor, scaled);
 
-	int width = (energy * 67) / max_energy;
+#ifdef TEMPLAR
+	const int barw = barRight() - 34;
+	// With the meter numbers on, the bar and the numbers both measure against
+	// the battery's capacity (2500, 5000 or 10000); off keeps the original's
+	// scale (max mana, 10000 for the Silencer).
+	int scale = max_energy;
+	if (_extraWidth > 0) {
+		MainActor *ma = dynamic_cast<MainActor *>(const_cast<Actor *>(a));
+		const int16 capacity = ma ? ma->getMaxEnergy() : 0;
+		if (capacity > 0)
+			scale = capacity;
+	}
+	int width = MIN((energy * barw) / scale, barw);
+#else
+	const int barw = 67;
+	int width = (energy * barw) / max_energy;
+#endif
 	const Palette *gamepal = PaletteManager::get_instance()->getPalette(PaletteManager::Pal_Game);
 	if (!gamepal)
 		return;
 
 	Common::Rect32 rect(34, 7, 34 + width, 21);
 	surf->fillRect(rect, gamepal->_native[ENERGY_BAR_COLOR]);
+#ifdef TEMPLAR
+	if (_extraWidth > 0)
+		paintMeterNumbers(surf, energy, scale);
+#endif
 }
 
 void CruEnergyGump::saveData(Common::WriteStream *ws) {

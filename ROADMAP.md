@@ -50,6 +50,7 @@ that landed them.
 | Black frame insertion in Options > Video (`bfi`, `bfi_boost`): one game frame lit, then black for as long (1:1 at 60 Hz, 2+2 at 120 Hz, 4+4 at 240 Hz); the display paces the game, so every 30 Hz frame is painted once on its lit refreshes (camera sampled there); off with an explanation at rates that aren't a multiple of 60 Hz; brightness boost doubles linear light with a roll-off; photosensitivity warning | #70 |
 | Rotating autosaves: every 5 minutes of play into three slots of their own (newest first, oldest dropped), at a safe moment (not falling, hurt, dead or in a cutscene); listed first in Load game, never in Save game; Android also autosaves on going to the background; `autosave_minutes`, Options > Gameplay > Autosave | #68 |
 | HUD keeps a readable size at any zoom: its 1x is the size auto zoom picks for the display, scaled on its own (nearest neighbour, sharp bilinear for half steps) instead of shrinking with the zoom; Options > Video > HUD zoom and Minimap zoom, 0.5x-3x each (`hud_zoom`, `minimap_zoom`); minimap 20% smaller under 720p, no dotted view frame | #71 |
+| HUD meter numbers: health and energy as current/max in the border's grey, meters 20 px wider (border pixels repeated, never stretched) with narrower gaps; energy bar measured against the battery while they're on; Options > Gameplay > Meter numbers (`hud_meter_numbers`) brings back the original meters | #74 |
 
 ## Phase 1: standalone port, parity with ScummVM
 

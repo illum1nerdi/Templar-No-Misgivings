@@ -20,6 +20,9 @@
  */
 
 #include "ultima/ultima8/gumps/cru_status_gump.h"
+#ifdef TEMPLAR
+#include "common/config-manager.h"
+#endif
 #include "ultima/ultima8/gumps/cru_weapon_gump.h"
 #include "ultima/ultima8/gumps/cru_ammo_gump.h"
 #include "ultima/ultima8/gumps/cru_inventory_gump.h"
@@ -39,6 +42,10 @@ DEFINE_RUNTIME_CLASSTYPE_CODE(CruStatusGump)
 static const int PX_FROM_BOTTOM = 2;	//! gap (y) between bottom of screen and bottom of a single item
 static const int PX_FROM_LEFT = 15;  	//! gap (x) from left of screen to weapon box
 static const int PX_GAP = 17;			//! gap (x) between boxes in status bar
+#ifdef TEMPLAR
+static const int PX_GAP_NUMBERS = 10;	//! gap with the meter numbers on
+static const int PX_METER_EXTRA = 20;	//! extra width of the health/energy boxes then
+#endif
 
 static const int FRAME_GUMP_SHAPE = 1;
 
@@ -81,23 +88,47 @@ void CruStatusGump::createStatusItems() {
 	int h = frameShape->getFrame(0)->_height;
 
 	int xoff = 0;
+#ifdef TEMPLAR
+	// Meter numbers (hud_meter_numbers): the health and energy boxes are
+	// 20 px wider (bar 67 -> 87 px) and the gaps shrink to fit 640 wide.
+	_meterNumbers = ConfMan.getBool("hud_meter_numbers");
+	const int extra = _meterNumbers ? PX_METER_EXTRA : 0;
+	const int gap = _meterNumbers ? PX_GAP_NUMBERS : PX_GAP;
+#else
+	const int extra = 0;
+	const int gap = PX_GAP;
+#endif
 	Gump *weaponGump = new CruWeaponGump(frameShape, xoff);
 	weaponGump->InitGump(this);
-	Gump *ammoGump = new CruAmmoGump(frameShape, xoff + w + PX_GAP);
+	Gump *ammoGump = new CruAmmoGump(frameShape, xoff + w + gap);
 	ammoGump->InitGump(this);
-	Gump *inventoryGump = new CruInventoryGump(frameShape, xoff + (w + PX_GAP) * 2);
+	Gump *inventoryGump = new CruInventoryGump(frameShape, xoff + (w + gap) * 2);
 	inventoryGump->InitGump(this);
-	Gump *health = new CruHealthGump(frameShape, xoff + (w + PX_GAP) * 3);
+	CruHealthGump *health = new CruHealthGump(frameShape, xoff + (w + gap) * 3);
 	health->InitGump(this);
-	Gump *energyGump = new CruEnergyGump(frameShape, xoff + (w + PX_GAP) * 4);
+	CruEnergyGump *energyGump = new CruEnergyGump(frameShape, xoff + (w + gap) * 4 + extra);
 	energyGump->InitGump(this);
+#ifdef TEMPLAR
+	health->setExtraWidth(extra);
+	energyGump->setExtraWidth(extra);
+#endif
 
-	_dims.setWidth(w * 5 + PX_GAP * 4);
+	_dims.setWidth(w * 5 + gap * 4 + extra * 2);
 	_dims.setHeight(h);
 	setRelativePosition(BOTTOM_LEFT, PX_FROM_LEFT, -PX_FROM_BOTTOM);
 }
 
 void CruStatusGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled) {
+#ifdef TEMPLAR
+	// The options menu can turn the meter numbers on or off: lay out again.
+	if (!_children.empty() && ConfMan.getBool("hud_meter_numbers") != _meterNumbers) {
+		Common::List<Gump *> old = _children;
+		for (Gump *child : old) {
+			RemoveChild(child);
+			delete child;
+		}
+	}
+#endif
 	if (_children.empty()) {
 		// children deliberately aren't saved, recreate them if needed.
 		createStatusItems();

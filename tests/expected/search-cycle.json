@@ -1,11 +1,11 @@
 {
-  "01-auto-weapon.png": "7114b38980eab61738abde13ff4d0cef",
-  "02-ammo.png": "7d159f6e59ad6407e9754cb6e9265a32",
-  "03-panel.png": "18ad6042196fa1236a048793c033a18e",
-  "04-weapon.png": "a87577e63b91b86a5cde68cf631c607d",
-  "05-still-ammo.png": "f71a3ecc2f67744f38fb089b41f77e88",
-  "06-auto-again.png": "edb16164846d5d4cfbf333c850fead8c",
-  "07-picked-up.png": "b2111f217da0d60f8d3b0d6dfdf841a3",
+  "01-auto-weapon.png": "abe85c01a32341fb7c5ecb16224e675e",
+  "02-ammo.png": "db652c9355411b272d4b61893ef777f2",
+  "03-panel.png": "a921995fe9c5b9f4831795de56514e98",
+  "04-weapon.png": "158fdad631cce815c8f80d9da3a8e468",
+  "05-still-ammo.png": "4742915fc96cd081cad1ab39353f1d08",
+  "06-auto-again.png": "e67eb60cc561dde2ec5e705de95ef557",
+  "07-picked-up.png": "e4f7432246f2e97544a3ecb21adda2c9",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 169: search auto 3512 shape 0x332 (previous out of reach)",
