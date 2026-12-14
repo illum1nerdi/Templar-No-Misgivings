@@ -1,0 +1,15 @@
+# Sound volume by distance as in the DOS original (CRUSADER.EXE 1450:0000):
+# full volume while the item is partly on screen, else steps by the larger
+# of |dx| and |dy| to the Silencer: 196 near, 127 past 760 world units,
+# 63 past 1280, 31 past 1920 (0x32/0x20/0x10/8 of 0x40). Never silent.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return             # NEW GAME on the main menu
+f1200  key press return             # Loose Cannon
++600   key press escape             # skip the briefing
++600   do sounds 8000
++5     do teleport 59870 28350 96
++60    do sounds 8000
++5     quit
