@@ -28,7 +28,8 @@ void LevelGrid::reset(int32_t worldSize, int32_t cellSize) {
 	_n = (worldSize + _cell - 1) / _cell;
 	if (_n < 1)
 		_n = 1;
-	_cells.assign((size_t)_n * _n, 0);
+	delete[] _cells;
+	_cells = new uint8_t[(size_t)_n * _n]();
 }
 
 void LevelGrid::addItem(int32_t x, int32_t y, int32_t xd, int32_t yd) {

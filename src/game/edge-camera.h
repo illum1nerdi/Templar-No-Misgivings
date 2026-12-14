@@ -40,16 +40,22 @@
 #include "game/smooth-camera.h"
 
 #include <stdint.h>
-#include <vector>
 
 namespace Templar {
 
 /** Where a level has something to draw: a grid of world floor cells. */
 class LevelGrid {
 public:
+	// No standard containers here: the engine includes this header after
+	// ScummVM's forbidden-symbol guard (std headers break on Android).
+	LevelGrid() {}
+	~LevelGrid() { delete[] _cells; }
+	LevelGrid(const LevelGrid &) = delete;
+	LevelGrid &operator=(const LevelGrid &) = delete;
+
 	/** A grid covering world x and y from 0 to worldSize, cells cellSize wide. */
 	void reset(int32_t worldSize, int32_t cellSize = 64);
-	void clear() { _cells.clear(); _n = 0; }
+	void clear() { delete[] _cells; _cells = nullptr; _n = 0; }
 	bool empty() const { return _n == 0; }
 
 	/** Mark the cells under an item at (x, y) (its maximum corner), footprint xd by yd. */
@@ -68,7 +74,7 @@ public:
 	double emptyArea(int32_t sx, int32_t sy, int32_t z, int32_t halfW, int32_t halfH) const;
 
 private:
-	std::vector<uint8_t> _cells;
+	uint8_t *_cells = nullptr;
 	int32_t _n = 0, _cell = 64;
 };
 

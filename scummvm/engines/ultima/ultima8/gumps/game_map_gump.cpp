@@ -43,7 +43,6 @@
 #include "game/templar-search.h"
 #include "game/smooth-camera.h"
 #include "game/edge-camera.h"
-#include <math.h>
 #include "game/frame-profile.h"
 #include "common/config-manager.h"
 #include "common/system.h"
