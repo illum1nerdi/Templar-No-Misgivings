@@ -79,9 +79,11 @@ bool displayFullscreen();
  * with the game picture it was set with: set it again every frame the game
  * draws that should keep it.
  * pixels are ARGB8888 (alpha 0 = transparent), w * h, rows of pitch pixels.
- * Used for HUD parts smoothed at screen resolution (the stance icon).
+ * Used for HUD parts smoothed at screen resolution: one image per slot
+ * (kHudImageStance, kHudImageMinimap), drawn in slot order.
  */
-void displaySetHudImage(const uint32 *pixels, int w, int h, int pitch, int gameX, int gameY);
+enum { kHudImageStance = 0, kHudImageMinimap = 1, kHudImageSlots = 2 };
+void displaySetHudImage(const uint32 *pixels, int w, int h, int pitch, int gameX, int gameY, int slot = kHudImageStance);
 /** Output pixels per game pixel (the zoom in use). */
 float displayZoom();
 

@@ -136,10 +136,12 @@ OSystem_SDL3::~OSystem_SDL3() {
 		SDL_DestroyTexture(_cursorTexture);
 	if (_overlayTexture)
 		SDL_DestroyTexture(_overlayTexture);
-	if (_hudImageTexture)
-		SDL_DestroyTexture(_hudImageTexture);
-	_hudImageTexture = nullptr;
-	_hudImage.free();
+	for (HudImage &h : _hudImages) {
+		if (h.texture)
+			SDL_DestroyTexture(h.texture);
+		h.texture = nullptr;
+		h.image.free();
+	}
 	if (_prescaleTexture)
 		SDL_DestroyTexture(_prescaleTexture);
 	destroyFilterTextures();
@@ -694,7 +696,7 @@ void OSystem_SDL3::present() {
 		}
 	}
 
-	drawHudImage(dst);
+	drawHudImages(dst);
 
 	if (_touch)
 		_touch->draw(_renderer);
@@ -704,71 +706,78 @@ void OSystem_SDL3::present() {
 		bfiPresented();
 }
 
-void OSystem_SDL3::setHudImage(const uint32 *pixels, int w, int h, int pitch, int gameX, int gameY) {
-	if (w <= 0 || h <= 0 || !pixels)
+void OSystem_SDL3::setHudImage(int slot, const uint32 *pixels, int w, int h, int pitch, int gameX, int gameY) {
+	if (slot < 0 || slot >= ARRAYSIZE(_hudImages) || w <= 0 || h <= 0 || !pixels)
 		return;
-	if (_hudImage.w != w || _hudImage.h != h) {
-		_hudImage.free();
-		_hudImage.create(w, h, kTextureFormat);
-		if (_hudImageTexture) {
-			SDL_DestroyTexture(_hudImageTexture);
-			_hudImageTexture = nullptr;
+	HudImage &hi = _hudImages[slot];
+	if (hi.image.w != w || hi.image.h != h) {
+		hi.image.free();
+		hi.image.create(w, h, kTextureFormat);
+		if (hi.texture) {
+			SDL_DestroyTexture(hi.texture);
+			hi.texture = nullptr;
 		}
 	}
 	for (int y = 0; y < h; y++)
-		memcpy(_hudImage.getBasePtr(0, y), pixels + y * pitch, w * 4);
-	_hudImageX = gameX;
-	_hudImageY = gameY;
-	_hudImageFrame = _frameCount;
-	_hudImageDirty = true;
+		memcpy(hi.image.getBasePtr(0, y), pixels + y * pitch, w * 4);
+	hi.x = gameX;
+	hi.y = gameY;
+	hi.frame = _frameCount;
+	hi.dirty = true;
 }
 
 // At output resolution: whole output pixels from the game rect's corner.
-void OSystem_SDL3::drawHudImage(const SDL_FRect &game) {
-	if (!hudImageShown() || !_renderer)
+void OSystem_SDL3::drawHudImages(const SDL_FRect &game) {
+	if (!_renderer)
 		return;
-	if (!_hudImageTexture) {
-		_hudImageTexture = SDL_CreateTexture(_renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING,
-		                                     _hudImage.w, _hudImage.h);
-		if (!_hudImageTexture)
-			return;
-		SDL_SetTextureScaleMode(_hudImageTexture, SDL_SCALEMODE_NEAREST);
-		SDL_SetTextureBlendMode(_hudImageTexture, SDL_BLENDMODE_BLEND);
-		_hudImageDirty = true;
-	}
-	if (_hudImageDirty) {
-		SDL_UpdateTexture(_hudImageTexture, nullptr, _hudImage.getPixels(), _hudImage.pitch);
-		_hudImageDirty = false;
-	}
 	const float zoom = zoomFactor();
-	const SDL_FRect r = { floorf(game.x + _hudImageX * zoom + 0.5f), floorf(game.y + _hudImageY * zoom + 0.5f),
-	                      (float)_hudImage.w, (float)_hudImage.h };
-	SDL_RenderTexture(_renderer, _hudImageTexture, nullptr, &r);
+	for (HudImage &hi : _hudImages) {
+		if (!hudImageShown(hi))
+			continue;
+		if (!hi.texture) {
+			hi.texture = SDL_CreateTexture(_renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING,
+			                               hi.image.w, hi.image.h);
+			if (!hi.texture)
+				continue;
+			SDL_SetTextureScaleMode(hi.texture, SDL_SCALEMODE_NEAREST);
+			SDL_SetTextureBlendMode(hi.texture, SDL_BLENDMODE_BLEND);
+			hi.dirty = true;
+		}
+		if (hi.dirty) {
+			SDL_UpdateTexture(hi.texture, nullptr, hi.image.getPixels(), hi.image.pitch);
+			hi.dirty = false;
+		}
+		const SDL_FRect r = { floorf(game.x + hi.x * zoom + 0.5f), floorf(game.y + hi.y * zoom + 0.5f),
+		                      (float)hi.image.w, (float)hi.image.h };
+		SDL_RenderTexture(_renderer, hi.texture, nullptr, &r);
+	}
 }
 
-void OSystem_SDL3::compositeHudImage(Graphics::Surface &shot, int rx, int ry) const {
-	if (!hudImageShown())
-		return;
+void OSystem_SDL3::compositeHudImages(Graphics::Surface &shot, int rx, int ry) const {
 	const float zoom = zoomFactor();
-	const int x0 = (int)floorf(rx + _hudImageX * zoom + 0.5f), y0 = (int)floorf(ry + _hudImageY * zoom + 0.5f);
-	for (int y = 0; y < _hudImage.h; y++) {
-		if (y0 + y < 0 || y0 + y >= shot.h)
+	for (const HudImage &hi : _hudImages) {
+		if (!hudImageShown(hi))
 			continue;
-		const uint32 *in = (const uint32 *)_hudImage.getBasePtr(0, y);
-		uint32 *out = (uint32 *)shot.getBasePtr(0, y0 + y);
-		for (int x = 0; x < _hudImage.w; x++) {
-			if (x0 + x < 0 || x0 + x >= shot.w)
+		const int x0 = (int)floorf(rx + hi.x * zoom + 0.5f), y0 = (int)floorf(ry + hi.y * zoom + 0.5f);
+		for (int y = 0; y < hi.image.h; y++) {
+			if (y0 + y < 0 || y0 + y >= shot.h)
 				continue;
-			const uint32 a = in[x] >> 24;
-			if (!a)
-				continue;
-			const uint32 o = out[x0 + x], p = in[x];
-			uint32 c = 0xFF000000;
-			for (int sh = 0; sh <= 16; sh += 8) {
-				const uint32 oc = (o >> sh) & 0xFF, pc = (p >> sh) & 0xFF;
-				c |= ((oc * (255 - a) + pc * a + 127) / 255) << sh;
+			const uint32 *in = (const uint32 *)hi.image.getBasePtr(0, y);
+			uint32 *out = (uint32 *)shot.getBasePtr(0, y0 + y);
+			for (int x = 0; x < hi.image.w; x++) {
+				if (x0 + x < 0 || x0 + x >= shot.w)
+					continue;
+				const uint32 a = in[x] >> 24;
+				if (!a)
+					continue;
+				const uint32 o = out[x0 + x], p = in[x];
+				uint32 c = 0xFF000000;
+				for (int sh = 0; sh <= 16; sh += 8) {
+					const uint32 oc = (o >> sh) & 0xFF, pc = (p >> sh) & 0xFF;
+					c |= ((oc * (255 - a) + pc * a + 127) / 255) << sh;
+				}
+				out[x0 + x] = c;
 			}
-			out[x0 + x] = c;
 		}
 	}
 }
@@ -1057,7 +1066,7 @@ bool OSystem_SDL3::writeScreenshot(const Common::Path &path) {
 	}
 	{
 		const SDL_FRect r = gameRect();
-		compositeHudImage(zoomed, (int)r.x, (int)r.y);
+		compositeHudImages(zoomed, (int)r.x, (int)r.y);
 	}
 	const Graphics::Surface *shot = &zoomed;
 	Common::DumpFile out;
@@ -1769,8 +1778,8 @@ void displaySetWindowSize(int w, int h) { sdlSystem()->setWindowResolution(w, h)
 int displayAspectRatio() { return sdlSystem()->getAspectRatio(); }
 void displaySetAspectRatio(int index) { sdlSystem()->setAspectRatio(index); }
 bool displayFullscreen() { return sdlSystem()->getFeatureState(OSystem::kFeatureFullscreenMode); }
-void displaySetHudImage(const uint32 *pixels, int w, int h, int pitch, int gameX, int gameY) {
-	sdlSystem()->setHudImage(pixels, w, h, pitch, gameX, gameY);
+void displaySetHudImage(const uint32 *pixels, int w, int h, int pitch, int gameX, int gameY, int slot) {
+	sdlSystem()->setHudImage(slot, pixels, w, h, pitch, gameX, gameY);
 }
 float displayZoom() { return sdlSystem()->zoomFactor(); }
 

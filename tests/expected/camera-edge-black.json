@@ -1,7 +1,7 @@
 {
-  "02-running.png": "b55cf509a79860ad52edf6ae514abc28",
-  "03-at-edge.png": "3366f8e366cd923e92688a19b797cbb5",
-  "04-past-edge.png": "c85462d4c76323aafdb56723a500b7b7",
+  "02-running.png": "0f5ce7775814da1564ba42c833354418",
+  "03-at-edge.png": "0179d43cfea646e723bf5c4c4db5b587",
+  "04-past-edge.png": "72138e2f0580d3b01d82b585bd0b0610",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

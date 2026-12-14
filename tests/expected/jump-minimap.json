@@ -1,6 +1,6 @@
 {
-  "01-mid-jump.png": "adaafc8c7b6fbc7160725cf80c21731e",
-  "02-on-chest.png": "6833ce58923164c89f8c57a06016085d",
+  "01-mid-jump.png": "08840575a42b035c513b1679a553ec73",
+  "02-on-chest.png": "d97f58d1e74afe5d0a6266a95f808995",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
