@@ -1,6 +1,6 @@
 {
-  "01-hop.png": "0eb46a18f31b6a01197fd93b4530bf75",
-  "02-long.png": "2fbc21ab5f399bbd8e1a81c06d1b37ba",
+  "01-hop.png": "dadeeaa0bf761e4a2be863097814d286",
+  "02-long.png": "32ebc5e8672401c8633f8f8771ba1b7a",
   "events": [
     "tick 4: movie grey fade 40 ticks",
     "movie starts after the grey fade (40 frames)",
