@@ -121,7 +121,9 @@ dumps between the original and a rebuild.
    - Placement checks (`CurrentMap` "is valid position" for a shape) approximate the original's
      method of swapping in a test shape.
    - Item family 7 is not treated as a container, and items aren't popped into containers
-     for type 7, both of which the original does.
+     for type 7, both of which the original does. (Checked: only the fixed-item loader puts
+     anything there, one data item per spawner shape 0x24F, and nothing in the program or the
+     usecode reads it, so it changes no behaviour; docs/accuracy.md.)
    - Egg reset, NPC info reset and the avatar-move checks in `Item::move` are marked as
      differing from the original.
    - Actor hurl distance is reduced by a hack ("hurl people a bit less hard in crusader")
