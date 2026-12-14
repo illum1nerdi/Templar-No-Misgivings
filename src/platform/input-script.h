@@ -25,12 +25,16 @@
  *                                fell (more than 8 lower)|level (same height) <name>,
  *                                combat on|off, kneeling on|off, busy on|off (animating),
  *                                anim <n> (the animation playing, an Animation::Sequence number),
+ *                                z <n> (the Silencer's height),
  *                                open keypad|terminal|debug|none (the dialog on screen),
  *                                keypad <value> (what the last keypad closed with; -1 = cancelled)
  *   open keypad <code>           show the game's keypad (as a door would) expecting <code>
  *   open terminal <text>         show a computer terminal with <text> ('^' starts a new screen)
  *   do hurt <damage>             the Silencer takes a hit (as from a bullet)
  *   do explode <dx> <dy>         an explosion (no damage) at that offset from the Silencer
+ *   do where                     log the Silencer's position, facing, animation, footing and processes
+ *   do items <range>             log the solid items within <range> world units of him
+ *   do minimap                   log the height the minimap was last drawn for
  *   quit
  * Example:
  *   f60   key press escape

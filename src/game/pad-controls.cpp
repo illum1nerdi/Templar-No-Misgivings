@@ -23,6 +23,7 @@
 #include "game/templar-search.h"
 #include "game/templar-stats.h"
 #include "platform/script-probe.h"
+#include "ui/map-data.h"
 #include "ui/templar-ui.h"
 
 #include "common/config-manager.h"
@@ -34,6 +35,7 @@
 #include "ultima/ultima8/gumps/keypad_gump.h"
 #include "ultima/ultima8/misc/point3.h"
 #include "ultima/ultima8/world/item_factory.h"
+#include "ultima/ultima8/world/container.h"
 #include "ultima/ultima8/world/weapon_info.h"
 #include "ultima/ultima8/games/game_data.h"
 #include "ultima/ultima8/gfx/main_shape_archive.h"
@@ -46,6 +48,7 @@
 #include "ultima/ultima8/world/actors/actor.h"
 #include "ultima/ultima8/kernel/kernel.h"
 #include "ultima/ultima8/world/current_map.h"
+#include "ultima/ultima8/world/position_info.h"
 #include "ultima/ultima8/world/world.h"
 #include "ultima/ultima8/world/actors/main_actor.h"
 #include "ultima/ultima8/world/camera_process.h"
@@ -792,6 +795,54 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 			         id, npc->getShape(), si ? si->_x : 0, si ? si->_y : 0, si ? si->_z : 0,
 			         p.x, p.y, p.z, r.x, r.y, r.z, t.x, t.y, t.z);
 		}
+		return true;
+	}
+	else if (!strcmp(what, "items")) {
+		// Log the items within the given range (world units) that are not
+		// flat floor or walls: containers, crates, movable things.
+		int range = atoi(arg);
+		const Actor *av = getControlledActor();
+		const Point3 a = av->getLocation();
+		for (uint32 id = 2; id < 0x10000; id++) {
+			const Item *it = dynamic_cast<const Item *>(getObject(id));
+			if (!it || it == av || it->getParent() || dynamic_cast<const Actor *>(it))
+				continue;
+			const Point3 p = it->getLocation();
+			if (ABS(p.x - a.x) > range || ABS(p.y - a.y) > range)
+				continue;
+			const ShapeInfo *si = it->getShapeInfo();
+			if (!si || !si->is_solid())
+				continue;
+			logEvent("item %u shape 0x%X frame %u family %u footpad %d %d %d at %d %d %d screen %+d %+d%s%s", id, it->getShape(),
+			         it->getFrame(), si->_family, si->_x, si->_y, si->_z, p.x, p.y, p.z, (p.x - a.x - p.y + a.y) / 4,
+			         (p.x - a.x + p.y - a.y) / 8 - (p.z - a.z), si->is_solid() ? " solid" : "",
+			         dynamic_cast<const Container *>(it) ? " container" : "");
+		}
+		return true;
+	}
+	else if (!strcmp(what, "minimap")) {
+		// The height the minimap was last drawn for.
+		logEvent("minimap floor %d", minimapDrawnZ());
+		return true;
+	}
+	else if (!strcmp(what, "where")) {
+		// The Silencer's position, direction, animation, falling process,
+		// footing and the processes working on him.
+		const Actor *av = getControlledActor();
+		const Point3 p = av->getLocation();
+		Common::String procs;
+		for (const Process *proc : Kernel::get_instance()->getProcesses())
+			if (proc->getItemNum() == av->getObjId() && !proc->is_terminated())
+				procs += Common::String::format(" %s%s", proc->GetClassType()._className,
+				                                proc->is_suspended() ? "(waiting)" : "");
+		const Box box = av->getWorldBox();
+		const PositionInfo info = World::get_instance()->getCurrentMap()->getPositionInfo(
+			box, box, av->getShapeInfo()->_flags, av->getObjId());
+		Common::String pos = info.supported ? "supported" : "unsupported";
+		if (info.land)
+			pos += Common::String::format(" land 0x%X", info.land->getShape());
+		logEvent("where %d %d %d dir %d anim %d gravity %u %s procs%s", p.x, p.y, p.z, (int)av->getDir(),
+		         (int)av->getLastAnim(), av->getGravityPID(), pos.c_str(), procs.c_str());
 		return true;
 	}
 	else if (!strcmp(what, "spawn")) {

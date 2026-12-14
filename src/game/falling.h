@@ -30,6 +30,34 @@ inline bool instantFalling() {
 	return !ConfMan.hasKey("instant_falling") || ConfMan.getBool("instant_falling");
 }
 
+/**
+ * Where a fall of the Silencer gave up sliding off an edge it couldn't leave
+ * (walls on the open side). He rests there: the footing check leaves him alone
+ * until he moves, instead of starting the same endless slide again.
+ */
+struct RestSpot {
+	bool set = false;
+	int32 x = 0, y = 0, z = 0;
+};
+
+inline RestSpot &restSpot() {
+	static RestSpot spot;
+	return spot;
+}
+
+inline void setRestSpot(int32 x, int32 y, int32 z) {
+	RestSpot &r = restSpot();
+	r.set = true;
+	r.x = x;
+	r.y = y;
+	r.z = z;
+}
+
+inline bool atRestSpot(int32 x, int32 y, int32 z) {
+	const RestSpot &r = restSpot();
+	return r.set && r.x == x && r.y == y && r.z == z;
+}
+
 } // namespace Templar
 
 #endif

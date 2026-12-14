@@ -774,6 +774,9 @@ PositionInfo CurrentMap::getPositionInfo(const Box &target, const Box &start, ui
 	int32 supportz = INT_MIN_VALUE;
 	int32 landz = INT_MIN_VALUE;
 	int32 roofz = INT_MAX_VALUE;
+#ifdef TEMPLAR
+	int32 midsupportz = INT_MIN_VALUE;
+#endif
 
 	int32 midx = target._x - target._xd / 2;
 	int32 midy = target._y - target._yd / 2;
@@ -830,6 +833,12 @@ PositionInfo CurrentMap::getPositionInfo(const Box &target, const Box &start, ui
 						info.land = item;
 						landz = ib._z + ib._zd;
 					}
+#ifdef TEMPLAR
+					// Any solid top counts under his middle: crates and chests
+					// aren't "land", but he stands on them.
+					if (si->_flags & supportmask && ib._z + ib._zd > midsupportz)
+						midsupportz = ib._z + ib._zd;
+#endif
 				}
 			}
 		}
@@ -840,16 +849,22 @@ PositionInfo CurrentMap::getPositionInfo(const Box &target, const Box &start, ui
 	// position adjustments in scanForValidPosition.  In Crusader, we don't
 	// require land - just support.
 #ifdef TEMPLAR
-	// Templar: the Silencer needs land under the middle of his feet, as in U8. With
+	// Templar: the Silencer needs something under the middle of his feet. With
 	// ScummVM's "any support" rule his 96x96 footprint rested on the thin beams
 	// around a hole, so he walked over holes left by fallen floor panels. In the DOS
 	// original he drops once his middle is over the hole (checked in DOSBox-X).
-	const bool needLand = !GAME_IS_CRUSADER || id == World::get_instance()->getControlledNPCNum();
-#else
-	const bool needLand = !GAME_IS_CRUSADER;
-#endif
-	if (supportz == target._z && (landz + 8 >= target._z || !needLand))
+	// Solid tops count as well as land: chests and crates aren't land, and asking
+	// for land there left him slipping on the spot for ever after jumping onto one.
+	const bool needMid = GAME_IS_CRUSADER && id == World::get_instance()->getControlledNPCNum();
+	if (needMid) {
+		if (supportz == target._z && MAX(landz, midsupportz) + 8 >= target._z)
+			info.supported = true;
+	} else if (supportz == target._z && (landz + 8 >= target._z || GAME_IS_CRUSADER))
 		info.supported = true;
+#else
+	if (supportz == target._z && (landz + 8 >= target._z || GAME_IS_CRUSADER))
+		info.supported = true;
+#endif
 
 	// Mark supported at minimum z
 	if (target._z <= 0)

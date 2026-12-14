@@ -1,0 +1,27 @@
+{
+  "01-on-chest.png": "05eab38e90a84f5f4fc6fbe3de8b1aa5",
+  "02-edge.png": "5c550517166a9215599c6e77c31345d6",
+  "events": [
+    "tick 116: search auto 9263 shape 0x102 (nearest)",
+    "tick 251: search nearer 9203 shape 0x550, waiting",
+    "tick 281: search auto 9203 shape 0x550 (nearer)",
+    "where 60702 59742 24 dir 12 anim 2 gravity 0 supported land 0xCC procs",
+    "tick 408: search auto 9263 shape 0x102 (previous out of reach)",
+    "tick 411: search none (out of reach)",
+    "tick 421: search auto 9280 shape 0x54f (nearest)",
+    "tick 424: search auto 9223 shape 0x30 (previous out of reach)",
+    "rumble hit low 26882 high 41041 ms 188",
+    "where 61308 59870 0 dir 4 anim 15 gravity 0 supported land 0xCC procs",
+    "tick 481: search auto 9203 shape 0x550 (previous out of reach)",
+    "rumble hit low 26882 high 41041 ms 188",
+    "rumble hit low 28211 high 42106 ms 192",
+    "rumble hit low 26882 high 41041 ms 188",
+    "where 60690 59710 24 dir 0 anim 2 gravity 0 unsupported land 0xCC procs",
+    "tick 607: search auto 9263 shape 0x102 (previous out of reach)",
+    "tick 615: search nearer 9203 shape 0x550, waiting",
+    "tick 617: search none (out of reach)",
+    "rumble hit low 25584 high 39976 ms 184",
+    "tick 631: search auto 9223 shape 0x30 (nearest)",
+    "where 61570 59885 0 dir 4 anim 15 gravity 0 supported land 0xCC procs"
+  ]
+}
