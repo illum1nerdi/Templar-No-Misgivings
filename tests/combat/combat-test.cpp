@@ -2,7 +2,8 @@
  *
  * Checks the shot spread rules (src/game/combat-logic.h): the original's
  * dodge windows by Crusader action number (CRUSADER.EXE 10e8:0252) and the
- * crouched aim bonus. Prints "FAIL ..." lines and exits 1 on a failure.
+ * crouched aim bonus, the Silencer's spread by fire type (1138:09c9) and
+ * the accuracy reticle's hit chance and size. Prints "FAIL ..." lines and exits 1 on a failure.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -80,6 +81,30 @@ static void expectSpread(int spread, int pct, int want) {
 	}
 }
 
+static void expectInt(const char *what, int got, int want) {
+	if (got != want) {
+		printf("FAIL %s: got %d, want %d\n", what, got, want);
+		g_fails++;
+	}
+}
+
+static void expectTrue(const char *what, bool ok) {
+	if (!ok) {
+		printf("FAIL %s\n", what);
+		g_fails++;
+	}
+}
+
+// Chance that a shot from 640 units west, aimed at the middle of a guard
+// sized box (64 x 64 x 80) at the origin, hits it with spread rxy/rz.
+static double guardChance(int dist, int rxy, int rz, int aimDy = 0) {
+	const int start[3] = { -dist, 0, 48 };
+	const int aim[3] = { 0, aimDy, 48 };
+	const int lo[3] = { -32, -32, 0 };
+	const int hi[3] = { 32, 32, 80 };
+	return shotHitChance(start, aim, rxy, rz, lo, hi);
+}
+
 int main() {
 	// The full table from 10e8:0252; every other action opens no window.
 	const int f3long[] = { 0x01, 0x02 };
@@ -116,6 +141,62 @@ int main() {
 	expectHurl(70, 4, 0, 4, 1, 3, 0, 3, 1);    // gravity never rounds to 0
 	for (int zs = 31; zs <= 43; zs++)
 		expectSameArc(25, zs, 8);
+
+	// The Silencer's spread (1138:09c9): distance / 8 (fire types 2, 13),
+	// / 12 (5), / 5 (10), else / 10; capped 0x50; none for accurate types.
+	expectInt("spread type 1 at 400", playerShotSpread(400, 1, false, false, 50), 40);
+	expectInt("spread type 2 at 400", playerShotSpread(400, 2, false, false, 50), 50);
+	expectInt("spread type 13 at 400", playerShotSpread(400, 13, false, false, 50), 50);
+	expectInt("spread type 5 at 400", playerShotSpread(400, 5, false, false, 50), 33);
+	expectInt("spread type 10 at 300", playerShotSpread(300, 10, false, false, 50), 60);
+	expectInt("spread capped", playerShotSpread(2000, 1, false, false, 50), 0x50);
+	expectInt("spread uncapped", playerShotSpreadUncapped(2000, 1, false, false, 50), 200);
+	expectInt("spread accurate", playerShotSpread(400, 3, true, false, 50), 0);
+	expectInt("spread kneeling +50%", playerShotSpread(300, 1, false, true, 50), 20);
+	expectInt("spread kneeling +0%", playerShotSpread(300, 1, false, true, 0), 30);
+	expectInt("z spread", shotSpreadZ(40), 13);
+	expectInt("z spread capped", shotSpreadZ(300), 0x18);
+
+	// Hit chance: no spread straight at the box is a sure hit, a box well to
+	// the side a sure miss; more spread or a smaller box, less chance.
+	expectTrue("no spread hits", guardChance(640, 0, 0) == 1.0);
+	expectTrue("aimed past it misses", guardChance(640, 0, 0, 200) == 0.0);
+	expectTrue("small spread hits", guardChance(640, 20, 6) == 1.0);
+	const double c40 = guardChance(640, 40, 13), c80 = guardChance(640, 80, 24);
+	expectTrue("more spread, less chance", c40 < 1.0 && c80 < c40 && c80 > 0.0);
+	// 0x50 spread on a 64 wide box at 640: about 64 / 160 of shots pass
+	// (the side offset only counts; diagonal shots see a bit more box).
+	expectTrue("spread 0x50 about 40%", c80 > 0.35 && c80 < 0.6);
+	{
+		const int start[3] = { -640, 0, 48 }, aim[3] = { 0, 0, 48 };
+		const int lo[3] = { -8, -8, 0 }, hi[3] = { 8, 8, 80 };
+		expectTrue("smaller box, less chance", shotHitChance(start, aim, 40, 13, lo, hi) < c40);
+	}
+
+	// Reticle size: the smallest at a sure hit, the largest at no chance.
+	expectInt("size sure hit", reticleSizePct(1.0, 80, 200, 0), 80);
+	expectInt("size no chance", reticleSizePct(0.0, 80, 200, 0), 200);
+	expectInt("size half", reticleSizePct(0.5, 80, 200, 0), 140);
+	expectInt("size clamped", reticleSizePct(2.0, 80, 200, 0), 80);
+	// Largest from maxAt down: at 50%, 75% is half way.
+	expectInt("size at max-at", reticleSizePct(0.5, 80, 200, 50), 200);
+	expectInt("size under max-at", reticleSizePct(0.2, 80, 200, 50), 200);
+	expectInt("size 75% with max-at 50", reticleSizePct(0.75, 80, 200, 50), 140);
+	expectInt("size sure hit with max-at 50", reticleSizePct(1.0, 80, 200, 50), 80);
+	// The lock-on frames' widths (shape 0x59A, frames 0-5).
+	const int widths[6] = { 72, 62, 54, 44, 34, 24 };
+	struct { int pct, frame, shift; } fr[] = {
+		{ 100, 5, 0 }, { 80, 5, -3 }, { 50, 5, -6 }, { 140, 4, 0 }, { 150, 4, 1 },
+		{ 200, 3, 2 }, { 225, 2, 0 }, { 300, 0, 0 }, { 400, 0, 12 },
+	};
+	for (const auto &f : fr) {
+		int frame = -1, shift = -99;
+		reticleFrameFor(f.pct, widths, 6, frame, shift);
+		if (frame != f.frame || shift != f.shift) {
+			printf("FAIL reticle at %d%%: frame %d shift %d, want frame %d shift %d\n", f.pct, frame, shift, f.frame, f.shift);
+			g_fails++;
+		}
+	}
 
 	printf("combat: %s\n", g_fails ? "failed" : "ok");
 	return g_fails ? 1 : 0;

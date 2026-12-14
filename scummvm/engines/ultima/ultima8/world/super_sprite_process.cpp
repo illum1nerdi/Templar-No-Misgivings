@@ -70,6 +70,15 @@ SuperSpriteProcess::SuperSpriteProcess(int shape, int frame, int sx, int sy, int
 		int rng = _startpt.maxDistXYZ(_destpt);
 		Item *srcitem = getItem(source);
 		if (srcitem == getControlledActor()) {
+#ifdef TEMPLAR
+			// The divisors by fire type, plus Templar's tweak (not in the
+			// original, which never checks kneeling for the player's own
+			// shots, 1138:09c9): a steadier aim crouched. Shared with the
+			// accuracy reticle (game/combat-logic.h) so both agree.
+			const Actor *srcactor = dynamic_cast<Actor *>(srcitem);
+			rng = Templar::playerShotSpreadUncapped(rng, firetype, false, srcactor && srcactor->isKneeling(),
+			                                        ConfMan.getInt("crouch_aim_bonus"));
+#else
 			if (firetype == 2 || firetype == 13)
 				rng /= 8;
 			else if (firetype == 5)
@@ -78,12 +87,6 @@ SuperSpriteProcess::SuperSpriteProcess(int shape, int frame, int sx, int sy, int
 				rng /= 5;
 			else
 				rng /= 10;
-#ifdef TEMPLAR
-			// Templar tweak (not in the original, which never checks kneeling
-			// for the player's own shots, 1138:09c9): a steadier aim crouched.
-			const Actor *srcactor = dynamic_cast<Actor *>(srcitem);
-			if (srcactor && srcactor->isKneeling())
-				rng = Templar::crouchedAimSpread(rng, ConfMan.getInt("crouch_aim_bonus"));
 #endif
 		} else {
 			Actor *srcnpc = dynamic_cast<Actor *>(srcitem);

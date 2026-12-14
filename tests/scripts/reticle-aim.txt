@@ -4,6 +4,8 @@
 # range; the "reticle on" event is where the reticle is drawn. For the guards
 # here (footpad height 10, 80 units) the reticle sits 48 units up, on the
 # chest, and shots aim 64 up; ScummVM put the reticle 8 below their feet.
+# The original reticle and its lock-on (reticle-accuracy tests Templar's).
+#! --set reticle_accuracy=false
 f100   pad press b
 f200   pad press b
 f300   pad press b

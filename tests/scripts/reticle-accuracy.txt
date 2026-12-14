@@ -1,0 +1,32 @@
+# Accuracy reticle (reticle_accuracy, on by default): the targeting reticle
+# is drawn bigger when the Silencer's next shot is unlikely to hit and
+# smaller when it is likely to, worked out from the game's own spread rules
+# (CRUSADER.EXE 1138:09c9: distance / fire type divisor, capped; Templar's
+# crouched aim bonus) against the target's box. No lock-on animation plays.
+# "do reticle" logs the chance and size; "do reticle ID" the chance on an NPC.
+# On the worker by the door (80% to hit) it is drawn at 140%: the lock-on's
+# fifth frame (34 px wide) as it is. The guards further off
+# get less; crouched, the spread shrinks and the chance on guard 3 goes up
+# (guard 2 is far enough that his spread is still at the 0x50 cap).
+# reticle-aim checks the original reticle (reticle_accuracy=false).
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++200   pad axis rx 0.7              # aim at the worker by the door (screen down-right)
++1     pad axis ry 0.7
++400   do reticle
++1     screenshot 01-standing.png
++1     do reticle 2
++1     do reticle 3
++5     pad axis lt 1.0              # LT: tactical
++5     pad press ls                 # L3 with LT: crouch
++250   do reticle 2
++1     do reticle 3
++5     pad axis lt 0
++5     pad axis rx 0
++5     pad axis ry 0
++100   quit

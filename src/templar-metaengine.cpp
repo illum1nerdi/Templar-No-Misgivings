@@ -68,6 +68,11 @@ void registerEngineDefaults() {
 	ConfMan.registerDefault("crouch_aim_bonus", 50);
 	// Templar: the floor-hatch spewer's bombs fly at this percent of their speed.
 	ConfMan.registerDefault("bomb_speed", 70);
+	// Templar: the reticle grows and shrinks with the chance to hit (game/combat-logic.h).
+	ConfMan.registerDefault("reticle_accuracy", true);
+	ConfMan.registerDefault("reticle_min_size", 100);
+	ConfMan.registerDefault("reticle_max_size", 200);
+	ConfMan.registerDefault("reticle_max_at", 50);
 	// Templar: rotating autosaves (src/game/autosave.h).
 	ConfMan.registerDefault("autosave_minutes", 5);
 	// Templar: search auto-target and highlight (src/game/templar-search.h).

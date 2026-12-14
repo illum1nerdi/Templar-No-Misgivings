@@ -87,4 +87,112 @@ void slowedHurl(int speedPct, int &xs, int &ys, int &zs, int &grav) {
 	}
 }
 
+int playerShotSpreadUncapped(int dist, int fireType, bool accurate, bool kneeling, int crouchBonusPct) {
+	if (accurate || dist <= 0)
+		return 0;
+	int rng = dist;
+	if (fireType == 2 || fireType == 13)
+		rng /= 8;
+	else if (fireType == 5)
+		rng /= 12;
+	else if (fireType == 10)
+		rng /= 5;
+	else
+		rng /= 10;
+	if (kneeling)
+		rng = crouchedAimSpread(rng, crouchBonusPct);
+	return rng;
+}
+
+int playerShotSpread(int dist, int fireType, bool accurate, bool kneeling, int crouchBonusPct) {
+	const int rng = playerShotSpreadUncapped(dist, fireType, accurate, kneeling, crouchBonusPct);
+	return rng > 0x50 ? 0x50 : rng;
+}
+
+int shotSpreadZ(int uncappedSpread) {
+	// 1138:09c9 divides the capped x/y spread by 3.
+	int rng = uncappedSpread > 0x50 ? 0x50 : uncappedSpread;
+	rng /= 3;
+	return rng > 0x18 ? 0x18 : rng;
+}
+
+// Does the ray from s along d (t >= 0) pass through the box lo..hi?
+static bool rayHitsBox(const double s[3], const double d[3], const int lo[3], const int hi[3]) {
+	double tmin = 0.0, tmax = 1e30;
+	for (int i = 0; i < 3; i++) {
+		if (d[i] == 0.0) {
+			if (s[i] < lo[i] || s[i] > hi[i])
+				return false;
+			continue;
+		}
+		double t0 = (lo[i] - s[i]) / d[i];
+		double t1 = (hi[i] - s[i]) / d[i];
+		if (t0 > t1) {
+			const double t = t0;
+			t0 = t1;
+			t1 = t;
+		}
+		if (t0 > tmin)
+			tmin = t0;
+		if (t1 < tmax)
+			tmax = t1;
+		if (tmin > tmax)
+			return false;
+	}
+	return true;
+}
+
+double shotHitChance(const int start[3], const int aim[3], int rxy, int rz, const int lo[3], const int hi[3]) {
+	// Even samples over the spread box (the game picks whole numbers evenly).
+	const int nxy = rxy > 0 ? 16 : 1;
+	const int nz = rz > 0 ? 6 : 1;
+	const double s[3] = { (double)start[0], (double)start[1], (double)start[2] };
+	int hits = 0;
+	for (int ix = 0; ix < nxy; ix++) {
+		const double ox = nxy == 1 ? 0.0 : -rxy + (ix + 0.5) * 2.0 * rxy / nxy;
+		for (int iy = 0; iy < nxy; iy++) {
+			const double oy = nxy == 1 ? 0.0 : -rxy + (iy + 0.5) * 2.0 * rxy / nxy;
+			for (int iz = 0; iz < nz; iz++) {
+				const double oz = nz == 1 ? 0.0 : -rz + (iz + 0.5) * 2.0 * rz / nz;
+				const double d[3] = { aim[0] + ox - s[0], aim[1] + oy - s[1], aim[2] + oz - s[2] };
+				if (rayHitsBox(s, d, lo, hi))
+					hits++;
+			}
+		}
+	}
+	return (double)hits / (nxy * nxy * nz);
+}
+
+int reticleSizePct(double chance, int minPct, int maxPct, int maxAtPct) {
+	if (maxAtPct < 0)
+		maxAtPct = 0;
+	if (maxAtPct > kReticleMaxAtHigh)
+		maxAtPct = kReticleMaxAtHigh;
+	const double lo = maxAtPct / 100.0;
+	double t = (chance - lo) / (1.0 - lo);
+	if (t < 0.0)
+		t = 0.0;
+	if (t > 1.0)
+		t = 1.0;
+	const double v = maxPct + (minPct - maxPct) * t;
+	return (int)(v >= 0 ? v + 0.5 : v - 0.5);
+}
+
+void reticleFrameFor(int sizePct, const int *widths, int count, int &frame, int &shift) {
+	frame = count - 1;
+	shift = 0;
+	if (count <= 0)
+		return;
+	const int want = roundedScale(widths[count - 1], sizePct, 100);
+	int best = count - 1;
+	for (int i = 0; i < count; i++) {
+		const int d = want - widths[i], bd = want - widths[best];
+		if ((d < 0 ? -d : d) < (bd < 0 ? -bd : bd))
+			best = i;
+	}
+	frame = best;
+	// Each side moves by half the difference.
+	shift = roundedScale(want - widths[best], 1, 2);
+}
+
 } // namespace Templar

@@ -35,6 +35,11 @@
 #include "ultima/ultima8/world/actors/weapon_overlay.h"
 #include "ultima/ultima8/world/actors/main_actor.h"
 #include "ultima/ultima8/world/get_object.h"
+#ifdef TEMPLAR
+#include "ultima/ultima8/world/target_reticle_process.h"
+#include "game/combat-logic.h"
+static const uint32 kReticleShape = 0x59A;
+#endif
 // --
 
 #include "ultima/ultima8/world/sort_item.h"
@@ -456,6 +461,49 @@ bool ItemSorter::PaintSortItem(RenderSurface *surf, SortItem *si, bool showFootp
 		// Templar: paint at the smoothed position (drawing only).
 		si->_sxBot += si->_drawDx;
 		si->_syBot += si->_drawDy;
+
+		// Templar's accuracy reticle: draw the reticle (shape 0x59A) at the
+		// size it asks for with the original's own lock-on frames (the same
+		// reticle drawn smaller each frame), the nearest one, its four quarters
+		// moved out or in to make up the rest. Every pixel stays as drawn:
+		// nothing is resampled or stretched.
+		int quarterShift = 0;
+		int qcx = 0, qcy = 0;
+		const Common::Rect32 oldClip = surf->getClippingRect();
+		const uint32 oldFrame = si->_frame;
+		const int reticlePct = si->_shapeNum == kReticleShape && si->_shape && si->_shape->frameCount() >= 6
+			? TargetReticleProcess::getDrawSizePct() : -1;
+		if (reticlePct > 0) {
+			int widths[6];
+			for (int i = 0; i < 6; i++) {
+				const ShapeFrame *f = si->_shape->getFrame(i);
+				widths[i] = f ? f->_width : 0;
+			}
+			int frame = 5;
+			Templar::reticleFrameFor(reticlePct, widths, 6, frame, quarterShift);
+			si->_frame = frame;
+			const ShapeFrame *fr = si->_shape->getFrame(frame);
+			qcx = si->_sxBot - fr->_xoff + fr->_width / 2;
+			qcy = si->_syBot - fr->_yoff + fr->_height / 2;
+		}
+		const int32 baseSx = si->_sxBot, baseSy = si->_syBot;
+		for (int quarter = 0; quarter < (quarterShift ? 4 : 1); quarter++) {
+		if (quarterShift) {
+			const bool right = (quarter & 1) != 0, down = (quarter & 2) != 0;
+			const int dx = right ? quarterShift : -quarterShift;
+			const int dy = down ? quarterShift : -quarterShift;
+			const int big = 0x4000;
+			Common::Rect32 q(right ? qcx : qcx - big, down ? qcy : qcy - big,
+			                 right ? qcx + big : qcx, down ? qcy + big : qcy);
+			q.translate(dx, dy);
+			Common::Rect32 c = oldClip;
+			c.clip(q);
+			if (c.isEmpty())
+				continue;
+			surf->setClippingRect(c);
+			si->_sxBot = baseSx + dx;
+			si->_syBot = baseSy + dy;
+		}
 #endif
 		if (si->_extFlags & Item::EXT_HIGHLIGHT && si->_extFlags & Item::EXT_TRANSPARENT)
 			surf->PaintHighlightInvis(si->_shape, si->_frame, si->_sxBot, si->_syBot, si->_trans, (si->_flags & Item::FLG_FLIPPED) != 0, TRANSPARENT_COLOR);
@@ -470,6 +518,13 @@ bool ItemSorter::PaintSortItem(RenderSurface *surf, SortItem *si, bool showFootp
 #ifdef TEMPLAR
 		if (si->_fadeFrame >= 0 && si->_fadeAlpha > 0 && !(si->_extFlags & (Item::EXT_TRANSPARENT | Item::EXT_HIGHLIGHT)))
 			surf->PaintFaded(si->_shape, si->_fadeFrame, si->_sxBot, si->_syBot, (si->_flags & Item::FLG_FLIPPED) != 0, si->_fadeAlpha);
+		}
+		if (quarterShift) {
+			surf->setClippingRect(oldClip);
+			si->_sxBot = baseSx;
+			si->_syBot = baseSy;
+		}
+		si->_frame = oldFrame;
 #endif
 
 		// Draw wire frame footpads
