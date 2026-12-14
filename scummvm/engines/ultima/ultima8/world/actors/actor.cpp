@@ -626,8 +626,20 @@ void Actor::setToStartOfAnim(Animation::Sequence anim) {
 	}
 }
 
+#ifdef TEMPLAR
 Animation::Result Actor::tryAnim(Animation::Sequence anim, Direction dir,
 								 unsigned int steps, PathfindingState *state) {
+	return tryAnim(anim, dir, steps, state, nullptr);
+}
+
+Animation::Result Actor::tryAnim(Animation::Sequence anim, Direction dir,
+								 unsigned int steps, PathfindingState *state, ObjId *blocker) {
+	if (blocker)
+		*blocker = 0;
+#else
+Animation::Result Actor::tryAnim(Animation::Sequence anim, Direction dir,
+								 unsigned int steps, PathfindingState *state) {
+#endif
 	if (dir < 0 || dir > 16) return Animation::FAILURE;
 
 	if (dir == dir_current)
@@ -647,6 +659,10 @@ Animation::Result Actor::tryAnim(Animation::Sequence anim, Direction dir,
 		curstep++;
 	}
 
+#ifdef TEMPLAR
+	if (blocker && tracker.isBlocked())
+		*blocker = tracker.getBlocker();
+#endif
 	if (tracker.isBlocked() &&
 	        !animaction->hasFlags(AnimAction::AAF_UNSTOPPABLE)) {
 		return Animation::FAILURE;

@@ -66,7 +66,13 @@ CruPathfinderProcess::CruPathfinderProcess(Actor *actor, Item *target, int maxst
 	Point3 pt = actor->getLocation();
 	_currentDistance = MAX(abs(pt.x - _target.x), abs(pt.y - _target.y));
 
+#ifdef TEMPLAR
+	// CRUSADER.EXE 1110:0000 sets +0x40 from the TARGET's type info (solid,
+	// height above 0); ScummVM used the walking actor's own shape.
+	const ShapeInfo *si = target->getShapeInfo();
+#else
 	const ShapeInfo *si = actor->getShapeInfo();
+#endif
 	_solidObject = (si->_flags & ShapeInfo::SI_SOLID) && si->_z > 0;
 
 	// TODO: check if flag already set? kill other pathfinders?
@@ -91,8 +97,13 @@ CruPathfinderProcess::CruPathfinderProcess(Actor *actor, const Point3 &target, i
 	Point3 pt = actor->getLocation();
 	_currentDistance = MAX(abs(pt.x - _target.x), abs(pt.y - _target.y));
 
+#ifdef TEMPLAR
+	// CRUSADER.EXE 1110:01dc: a point has no target item, so no solid stop.
+	_solidObject = false;
+#else
 	const ShapeInfo *si = actor->getShapeInfo();
 	_solidObject = (si->_flags & ShapeInfo::SI_SOLID) && si->_z > 0;
+#endif
 
 	// TODO: check if flag already set? kill other pathfinders?
 	assert(!actor->hasActorFlags(Actor::ACT_PATHFINDING));
@@ -213,12 +224,25 @@ Direction CruPathfinderProcess::nextDirFromPoint(struct Point3 &npcpt) {
 		state._point = npcpt;
 		state._direction = _nextDir2;
 		state._combat = npc->isInCombat();
+#ifdef TEMPLAR
+		// CRUSADER.EXE 1110:08e4 stops when bit 1 of the test step's result
+		// is set: the sweep's first collision was the target item (10e0:0228
+		// sets +0x31). ScummVM stopped on any step that succeeded.
+		ObjId blocker = 0;
+		animresult = npc->tryAnim(anim, _nextDir2, 0, &state, &blocker);
+
+		if (_solidObject && _targetItem && blocker == _targetItem) {
+			_turnAtEnd = true;
+			return dir_invalid;
+		}
+#else
 		animresult = npc->tryAnim(anim, _nextDir2, 0, &state);
 
 		if (_solidObject && (animresult == Animation::SUCCESS)) {
 			_turnAtEnd = true;
 			return dir_invalid;
 		}
+#endif
 
 		if (_stopDistance && (MAX(abs(_target.x - state._point.x), abs(_target.y - state._point.y)) <= _stopDistance)) {
 			_turnAtEnd = true;

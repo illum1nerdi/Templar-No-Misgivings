@@ -338,6 +338,9 @@ bool AnimationTracker::step() {
 				}
 #endif
 				_blocked = true;
+#ifdef TEMPLAR
+				_blocker = collision._item;
+#endif
 				_curr = collision.GetInterpolatedCoords(start, end);
 				return false;
 			}
@@ -393,6 +396,9 @@ bool AnimationTracker::step() {
 
 			if (!targetok) {
 				_blocked = true;
+#ifdef TEMPLAR
+				_blocker = info.blocker ? info.blocker->getObjId() : 0;
+#endif
 				return false;
 			} else {
 #ifdef WATCHACTOR
@@ -405,6 +411,9 @@ bool AnimationTracker::step() {
 		} else {
 			if (!info.valid) {
 				_blocked = true;
+#ifdef TEMPLAR
+				_blocker = info.blocker ? info.blocker->getObjId() : 0;
+#endif
 				return false;
 			}
 		}

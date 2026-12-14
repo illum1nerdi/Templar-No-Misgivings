@@ -93,6 +93,10 @@ public:
 	unsigned int getCurrentFrame() const {
 		return _currentFrame;
 	}
+	//! Templar: the item that blocked the last step (0 if none known)
+	ObjId getBlocker() const {
+		return _blocker;
+	}
 #endif
 
 	void setTargetedMode(const Point3 &pt);
@@ -153,6 +157,7 @@ private:
 	// the fractions of a world unit carried between frames.
 	int _distPct = 100;
 	int32 _distFx = 0, _distFy = 0;
+	ObjId _blocker = 0;
 #endif
 };
 

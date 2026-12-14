@@ -81,6 +81,7 @@ that landed them.
 | Usecode "can exist at point" as in the original (`10a0:406b`); both placement tests now share the original's `10e0:00d9`: zero-height shapes count as 1 high unless fixed, shape numbers from 0x800 fail | #138 |
 | Big shield zap sprite as in the original (`1128:026b`, `10a8:1df5`): placed +32 +48 from the Silencer (ScummVM +16 +24) and moved by his offset when he moves (ScummVM: onto his position); `do shieldhit` / `do shieldmove`, test shield-zap-sprite | #143 |
 | Small shields' zap sprites at the hit point as in the original (`1128:026b`): shots hand over their point (`1138:1098`), splashes their centre (`1120:039c`); `do shieldhit TYPE DX DY DZ`, test shield-zap-sprite | #151 |
+| Pathfinder solid-target stop as in the original (`1110:0000`, `1110:08e4`, `10e0:0228`): target's shape decides, stop only when the test step hits the target; guards no longer give up at their first detour step | #PR |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
 | Briefing backdrop as in the original: black while the grey fade runs at a mission start (no glimpse of the map), then flat dark grey (8,8,8) around the movie over the whole window at any size; tests briefing-backdrop-640/-1080p | #109 |
 | Enemy spawners in missions 2 and later (shape 0x24F, 199 of them) hatch their NPC once when they come into view, as in the original (`10a0:2b30` → `10d8:0247`): difficulty check, template from the spawner's data item, default activity started; saves keep the data (save version 7); `do map N x y z` script command; test spawner-hatch | #124 |
@@ -165,7 +166,7 @@ dumps between the original and a rebuild.
    - Actor hurl distance is reduced by a hack ("hurl people a bit less hard in crusader")
      until the real values are known. (Done: the original throws with the whole step, #90.)
    - Pathfinder flag handling in `CruPathfinderProcess` is marked "double-check in disasm".
-     (Checked, #96: the same as the original's `1110:08e4`, including both direction tables; docs/accuracy.md.)
+     (Checked, #96: the same as the original's `1110:08e4`, including both direction tables; docs/accuracy.md. Solid-target stop fixed, #PR: the flag is the target's, and the stop needs the test step to hit the target.)
    - Loading a save calls every item's cache-in event, and the source isn't sure that matches.
      (Checked, #102: ScummVM calls cache-in for the whole map on map entry and never on a save load.
      The original caches items in chunk by chunk around the camera (`10a8:13dd` → `10a8:02c7` →

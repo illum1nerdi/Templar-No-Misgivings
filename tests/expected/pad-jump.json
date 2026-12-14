@@ -1,20 +1,13 @@
 {
   "01-hop.png": "681b9c22e1bcce99fb98b8f5a18b0eec",
-  "02-long.png": "ccd3432854a146fe98b86d61f751d46a",
+  "02-long.png": "b0b36d0af8725e84f056b28ccf7715a4",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 114: search auto 9263 shape 0x102 (nearest)",
     "tick 254: search none (out of reach)",
     "tick 263: search auto 9280 shape 0x54f (nearest)",
-    "rumble hit low 23086 high 37846 ms 176",
-    "rumble hit low 30965 high 44236 ms 200",
-    "rumble hit low 28211 high 42106 ms 192",
     "alert on",
-    "rumble hit low 25584 high 39976 ms 184",
-    "rumble hit low 25584 high 39976 ms 184",
-    "rumble hit low 23086 high 37846 ms 176",
-    "tick 520: search none (out of reach)",
-    "rumble hit low 26882 high 41041 ms 188"
+    "tick 520: search none (out of reach)"
   ]
 }
