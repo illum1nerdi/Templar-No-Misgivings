@@ -758,6 +758,14 @@ uint16 Actor::setActivityCru(int activity) {
 	if (isDead() || World::get_instance()->getControlledNPCNum() == _objId
 		|| hasActorFlags(ACT_WEAPONREADY) || activity == 0)
 		return 0;
+#ifdef TEMPLAR
+	// CRUSADER.EXE 10e8:2cfa refuses any change while the NPC surrenders:
+	// the surrender process sets NPC record +0x5a bit 0 when it is created
+	// (1100:0383) and clears it when it ends. ScummVM let alerts and
+	// scripts pull surrendered workers out of it.
+	if (GAME_IS_REMORSE && Kernel::get_instance()->findProcess(_objId, 0x25f))
+		return 0;
+#endif
 
 	Common::RandomSource &rs = Ultima8Engine::get_instance()->getRandomSource();
 	if ((World::get_instance()->getGameDifficulty() == 4) && rs.getRandomBit()) {
@@ -1894,7 +1902,101 @@ void Actor::clearInCombat() {
 	clearActorFlag(ACT_INCOMBAT);
 }
 
+#ifdef TEMPLAR
+// CRUSADER.EXE 10d0:0120: the direction from one point to another in
+// 8 steps (even values of the 16 directions), a step being diagonal when
+// neither side is more than twice the other. Coordinates are the original's
+// (world / 2).
+static Direction cruDirTo(int32 fromx, int32 fromy, int32 tox, int32 toy) {
+	const int32 dx = fromx - tox;
+	const int32 dy = fromy - toy;
+	const int32 ax = ABS(dx);
+	const int32 ay = ABS(dy);
+	if (dx == 0 && dy == 0)
+		return dir_current;
+	if (ay < ax / 2 || ax * 2 < ay) {
+		if (ax * 2 > ay)
+			return dx >= 0 ? dir_west : dir_east;
+		return dy >= 0 ? dir_north : dir_south;
+	}
+	if (dx > 0 && dy > 0)
+		return dir_northwest;
+	if (dx < 0 && dy < 0)
+		return dir_southeast;
+	if (dx > 0 && dy < 0)
+		return dir_southwest;
+	return dir_northeast;
+}
+
+// CRUSADER.EXE 1100:00c2 (the guards', pacers' and look-around sight
+// check). The NPC must be mostly on screen (in the original's 640x480 view,
+// Item::isMajorityOnScreen), facing the controlled actor within two of the
+// 16 directions (turned a quarter while looking left or right). Then it
+// sees him if it could shoot him (fireDistance from its gun's attack
+// frame), or, for NPCs whose fire animation has no attack frame, if
+// nothing blocks the line between them within range 48 (as the
+// getRangeIfVisible intrinsic, 1128:1c01).
 bool Actor::canSeeControlledActor(bool forcombat) {
+	const Actor *controlled = getControlledActor();
+	if (!controlled)
+		return false;
+
+	if (!GAME_IS_CRUSADER)
+		return canSeeControlledActorScummVM(forcombat);
+
+	if (!isMajorityOnScreen())
+		return false;
+
+	Direction curdir = getDir();
+	if (forcombat) {
+		Animation::Sequence lastanim = getLastAnim();
+		if ((lastanim == Animation::lookLeftCru || lastanim == Animation::lookRightCru) && _animFrame > 1) {
+			bool left;
+			if (lastanim == Animation::lookLeftCru) {
+				left = false;
+				if (((curdir != 8) && (curdir != 10)) && (curdir != 0xc))
+					left = true;
+			} else {
+				left = true;
+				if (((curdir != 8) && (curdir != 10)) && (curdir != 0xc))
+					left = false;
+			}
+			if (left) {
+				curdir = Direction_TurnByDelta(curdir, -4, dirmode_16dirs);
+			} else {
+				curdir = Direction_TurnByDelta(curdir, 4, dirmode_16dirs);
+			}
+		}
+	}
+
+	const Point3 me = getLocationAbsolute();
+	const Point3 him = controlled->getLocationAbsolute();
+	const Direction dirtocontrolled = cruDirTo(me.x / 2, me.y / 2, him.x / 2, him.y / 2);
+	if (dirtocontrolled == dir_current)
+		return false;
+
+	if (dirtocontrolled != curdir &&
+		dirtocontrolled != Direction_OneLeft(curdir, dirmode_16dirs) &&
+		dirtocontrolled != Direction_OneRight(curdir, dirmode_16dirs) &&
+		dirtocontrolled != Direction_TurnByDelta(curdir, 2, dirmode_16dirs) &&
+		dirtocontrolled != Direction_TurnByDelta(curdir, -2, dirmode_16dirs))
+		return false;
+
+	if (fireDistance(controlled, dirtocontrolled, 0, 0, 0))
+		return true;
+	if (s_fireLineTested)
+		return false;
+
+	int range = getRangeIfVisible(*controlled) / 32;
+	if ((range & 0xf) != 0)
+		range++;
+	return range > 0 && range <= 48;
+}
+
+bool Actor::canSeeControlledActorScummVM(bool forcombat) {
+#else
+bool Actor::canSeeControlledActor(bool forcombat) {
+#endif
 	const Actor *controlled = getControlledActor();
 	if (!controlled)
 		return false;

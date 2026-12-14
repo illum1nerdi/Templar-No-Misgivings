@@ -3,10 +3,10 @@
   "difficulty.png": "400e23f36e0d08e8619a060bf1fd7ce5",
   "main-menu.png": "92bdc4bb7f26f22ffd2144e803e8e4e8",
   "mission1-a.png": "dd7958955b451105b92c8f39882f873b",
-  "mission1-b.png": "ccb41f9ba091f94f314cb81d4a39ea5e",
+  "mission1-b.png": "bb4a08adaa5d0e92642b594b8b2b41a6",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
-    "tick 116: search auto 9263 shape 0x102 (nearest)"
+    "tick 114: search auto 9263 shape 0x102 (nearest)"
   ]
 }
