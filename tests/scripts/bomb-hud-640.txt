@@ -1,0 +1,16 @@
+# Placed bombs on the HUD at 640x480 with the stance icon off: the
+# indicator sits above the weapon box instead.
+#! --resolution=640x480 --set stance_icon=false
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return              # NEW GAME on the main menu
+f1200  key press return              # Loose Cannon
++600   key press escape              # skip the briefing
++600   pad axis lt 1.0               # a controller is in use; weapon drawn
++200   pad axis lt 0
++5     do spawn 0x55F 0 0 -400 0 0
++1     do spawn 0x55F 0 0 0 -400 0
++100   screenshot 01-two-bombs.png
++5     quit

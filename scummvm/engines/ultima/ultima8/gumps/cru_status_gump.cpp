@@ -114,6 +114,7 @@ void CruStatusGump::createStatusItems() {
 	const int totalH = slotH > 0 ? slotH + PX_STANCE_GAP + h : h;
 	yoff = totalH - h;
 	_stanceSlotH = slotW > 0 ? slotH : 0;
+	_stanceSlotW = slotW;
 #else
 	const int extra = 0;
 	const int gap = PX_GAP;
@@ -182,6 +183,12 @@ void CruStatusGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scale
 	// take an object number and shift every item's).
 	if (_stanceSlotH > 0)
 		Templar::paintStanceIcon(this, surf, _stanceSlotH, _stanceNum, _stanceDen);
+	// Placed DetPacs: at the stance icon's bottom right (above the weapon
+	// box's top right corner when the stance icon is off).
+	if (_stanceSlotH > 0)
+		Templar::paintBombIndicator(surf, _stanceSlotW + 2, _stanceSlotH);
+	else
+		Templar::paintBombIndicator(surf, 0, -4);
 #endif
 
 	// All the painting logic is in the children.
