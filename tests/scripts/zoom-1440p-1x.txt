@@ -1,5 +1,6 @@
-# Zoom: 3840x2160 at the maximum, 4x (960x540).
-#! --resolution=3840x2160 --zoom=4
+# Zoom: 2560x1440 at 1x (the default): 3 screen pixels per game pixel
+# (853x480), as big as 640x480 shown full height. Whole-number scale.
+#! --resolution=2560x1440 --display-scale=1.0
 f100   key press escape
 f200   key press escape
 f300   key press escape

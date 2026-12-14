@@ -2,9 +2,9 @@
  *
  * The HUD's own scale. The world is drawn in game pixels and zoomed; the HUD
  * (status boxes, pickup notices, minimap) is scaled on top of that so it
- * stays a readable size whatever the zoom: its 1x is the size auto zoom
- * would draw it at (the size the game had on a CRT, from the display's
- * DPI), and the HUD zoom setting (0.5x to 3x) multiplies that.
+ * stays a readable size whatever the zoom: its 1x is the original's size
+ * on this screen (as big as on 640x480 shown full height, the size 1x zoom
+ * draws the world at), and the HUD zoom setting (0.5x to 3x) multiplies that.
  *
  * No engine code here, so tests/hud can check it on its own.
  *
@@ -60,15 +60,15 @@ void formatHudZoom(int halves, char *buf, size_t size);
 
 /**
  * The HUD's scale for a game view of viewW x viewH game pixels drawn at
- * zoomHalves (the zoom in use), where readableHalves is the zoom auto picks
- * for the display (the HUD's 1x) and hudZoomHalves the HUD zoom setting.
- * The HUD's 1x is the larger of the readable size and the zoom (so it is
- * never under one game pixel at 1x); one HUD pixel covers
- * max(readable, zoom) * hudZoom / (2 * zoom) game pixels, lowered (to a
- * half step, not below 1) when the HUD would not fit kHudMinWidth x
- * kHudMinHeight.
+ * zoom16 screen pixels per game pixel (sixteenths, platform/zoom-math.h),
+ * where original16 is the original's size on this screen (the HUD's 1x)
+ * and hudZoomHalves the HUD zoom setting. The HUD's 1x is the larger of the
+ * original size and the zoom (so it is never under one game pixel at 1x);
+ * one HUD pixel covers max(original, zoom) * hudZoom / (2 * zoom) game
+ * pixels, lowered (to a half step, not below 1) when the HUD would not fit
+ * kHudMinWidth x kHudMinHeight.
  */
-HudScale hudScaleFor(int readableHalves, int zoomHalves, int hudZoomHalves, int viewW, int viewH);
+HudScale hudScaleFor(int original16, int zoom16, int hudZoomHalves, int viewW, int viewH);
 
 /**
  * One axis of the HUD's sharp bilinear scale: for destination pixel u

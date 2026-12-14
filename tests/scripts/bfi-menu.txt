@@ -3,7 +3,7 @@
 # split (2 lit + 2 black refreshes), the brightness boost is greyed out until
 # BFI is on, and both settings are logged. Headless runs never black out
 # frames (no vsync), so the game after the menu looks as without BFI.
-#! --resolution=1920x1080 --display-scale=1.0 --zoom=2 --refresh-rate=120
+#! --resolution=1920x1080 --display-scale=1.0 --zoom=1 --refresh-rate=120
 f100   key press escape
 f200   key press escape
 f300   key press escape

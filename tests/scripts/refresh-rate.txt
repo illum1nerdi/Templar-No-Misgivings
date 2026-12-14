@@ -3,7 +3,7 @@
 # from --refresh-rates, which also let the row be chosen in a window, since
 # headless runs stay windowed): DESKTOP comes first and BFI can't run at
 # 144 Hz; picking 120 HZ is logged and BFI's help line follows (2 lit + 2 black).
-#! --resolution=1920x1080 --display-scale=1.0 --zoom=2 --refresh-rate=144 --refresh-rates=59.94,60,120,144,240
+#! --resolution=1920x1080 --display-scale=1.0 --zoom=1 --refresh-rate=144 --refresh-rates=59.94,60,120,144,240
 f100   key press escape
 f200   key press escape
 f300   key press escape

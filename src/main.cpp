@@ -99,8 +99,8 @@ static void printUsage() {
 	"  --scale=N              Initial window size as a multiple of the game resolution\n"
 	"  --resolution=WxH       Window size for this run (e.g. 640x480, 1920x1080)\n"
 	"  --safe-insets=L,T,R,B  Stand-in display cutouts in pixels (tests): the game stays inside\n"
-	"  --zoom=Z               Zoom for this run: auto, or 1 to 4 in steps of 0.5\n"
-	"  --display-scale=F      Pretend the display's scale is F (1.0 = 96 dpi) for auto zoom\n"
+	"  --zoom=Z               Zoom for this run: 0.5 to 2 in steps of 0.25 (1 = the original's size)\n"
+	"  --display-scale=F      Pretend the display's scale is F (1.0 = 96 dpi) for the first window size\n"
 	"  --refresh-rate=HZ      Pretend the display refreshes HZ times a second (black frame insertion)\n"
 	"  --refresh-rates=A,B    Pretend the display's full screen modes offer these rates\n"
 	"  --mute                 No sound at all (no audio device is opened)\n\n"
@@ -189,7 +189,7 @@ static bool parseCommandLine(int argc, char **argv, CommandLine &cl) {
 		}
 		else if (takeValue(i, argc, argv, "--zoom", v)) {
 			if (parseZoom(v) < 0) {
-				fprintf(stderr, "--zoom wants auto or 1, 1.5, 2, 2.5, 3, 3.5 or 4\n");
+				fprintf(stderr, "--zoom wants 0.5, 0.75, 1, 1.25, 1.5, 1.75 or 2\n");
 				return false;
 			}
 			o.zoom = v;
@@ -243,7 +243,7 @@ static void registerBaseDefaults() {
 	ConfMan.registerDefault("bfi", false);
 	ConfMan.registerDefault("bfi_boost", true);
 	ConfMan.registerDefault("refresh_rate", 0);
-	ConfMan.registerDefault("zoom", "auto");
+	ConfMan.registerDefault("view_zoom", "1");
 	ConfMan.registerDefault("aspect_ratio", false);
 	ConfMan.registerDefault("gfx_mode", "normal");
 	ConfMan.registerDefault("render_mode", "default");
@@ -461,7 +461,7 @@ static int runGame(CommandLine &cl) {
 		ConfMan.setInt("height", o.height, Common::ConfigManager::kTransientDomain);
 	}
 	if (!o.zoom.empty())
-		ConfMan.set("zoom", o.zoom, Common::ConfigManager::kTransientDomain);
+		ConfMan.set("view_zoom", o.zoom, Common::ConfigManager::kTransientDomain);
 	if (o.storageAnywhere)
 		ConfMan.setBool("templar_storage_anywhere", true, Common::ConfigManager::kTransientDomain);
 	if (!o.dumpGumpsDir.empty())
@@ -526,7 +526,7 @@ static int runGame(CommandLine &cl) {
 	ConfMan.removeKey("mute", Common::ConfigManager::kTransientDomain);
 	ConfMan.removeKey("width", Common::ConfigManager::kTransientDomain);
 	ConfMan.removeKey("height", Common::ConfigManager::kTransientDomain);
-	ConfMan.removeKey("zoom", Common::ConfigManager::kTransientDomain);
+	ConfMan.removeKey("view_zoom", Common::ConfigManager::kTransientDomain);
 	for (const Common::String &kv : o.setValues)
 		ConfMan.removeKey(confKeyForSetting(Common::String(kv.c_str(), kv.findFirstOf('='))), Common::ConfigManager::kTransientDomain);
 	saveSettings(o.dataDir);

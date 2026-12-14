@@ -3,7 +3,7 @@
 # globs themselves, so walls he has seen don't drop out as he walks away.
 # He steps west along the first big hall: at the end the wall at its east end
 # is out of the fast area but still on the minimap (it used to drop out).
-#! --resolution=1280x720 --zoom=1 --set cheat=true
+#! --resolution=1280x720 --zoom=0.25 --set cheat=true
 f100   pad press b
 f200   pad press b
 f300   pad press b

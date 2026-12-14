@@ -36,6 +36,7 @@
 #include "ultima/ultima8/gfx/texture.h"
 #include "ultima/ultima8/kernel/mouse.h"
 #include "ultima/ultima8/ultima8.h"
+#include "platform/zoom.h"
 
 namespace Templar {
 namespace UI {
@@ -340,6 +341,10 @@ TemplarMenuGump::~TemplarMenuGump() {
 	delete _canvasSurf;
 }
 
+// Open menus (one can open over another): the zoom stays at 1x or below
+// while any is open, since menus are laid out for 480 lines.
+static int g_openMenus = 0;
+
 TemplarMenuGump *TemplarMenuGump::open(MenuScreen *root) {
 	TemplarMenuGump *g = new TemplarMenuGump(root);
 	g->InitGump(nullptr, true);
@@ -348,6 +353,8 @@ TemplarMenuGump *TemplarMenuGump::open(MenuScreen *root) {
 
 void TemplarMenuGump::InitGump(Gump *newparent, bool take_focus) {
 	ModalGump::InitGump(newparent, take_focus);
+	g_openMenus++;
+	displaySetMenuOpen(true);
 	Mouse::get_instance()->pushMouseCursor(Mouse::MOUSE_HAND);
 	if (g_lastInputWasPad)
 		setDevice(kDevicePad);
@@ -372,6 +379,10 @@ void TemplarMenuGump::Close(bool no_del) {
 		MusicProcess *music = MusicProcess::get_instance();
 		if (music)
 			music->restoreTrackState();
+	}
+	if (--g_openMenus <= 0) {
+		g_openMenus = 0;
+		displaySetMenuOpen(false);
 	}
 	ModalGump::Close(no_del);
 }

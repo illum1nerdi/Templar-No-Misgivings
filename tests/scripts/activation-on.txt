@@ -1,5 +1,5 @@
-#! --resolution=1920x1080 --zoom=1 --set wide_activation=true
-# Widescreen activation area: at 1920x1080 and zoom 1 the view shows about
+#! --resolution=1920x1080 --zoom=0.25 --set wide_activation=true
+# Widescreen activation area: at 1920x1080 and zoom 0.25 (1 screen pixel per game pixel) the view shows about
 # three times the original 640x480. With wide_activation on the fast (awake)
 # area covers the whole view.
 f100   key press escape

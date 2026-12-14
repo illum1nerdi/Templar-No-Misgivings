@@ -142,19 +142,19 @@ static const SettingKey kSettings[] = {
 	{ "pause_on_focus_loss", "pause_on_focus_loss", "bool", "Open the game menu (pausing the game) when the game's window loses focus on a PC." },
 	{ "cheats", "cheat", "bool", "Allow cheats (debug console commands and the cheat menu)." },
 	{ "screen_filter", "screen_filter", "text", "How pixels are drawn: clean (sharp), smooth (blended), scanlines, or crt (a 90s PC monitor\n"
-	                                              "# at 640x480: fine scanlines, an RGB grille and a little glow). Scanlines and crt want zoom 2 or more." },
+	                                              "# at 640x480: fine scanlines, an RGB grille and a little glow). Scanlines and crt want 2 or more screen pixels per game pixel." },
 	{ "bfi", "bfi", "bool", "Black frame insertion: each game frame is shown, then a black frame as long, for clearer motion.\n"
 	                        "# Needs vsync and a display at a multiple of 60 Hz (60, 120, 240 ...). It flickers 30 times a\n"
 	                        "# second: leave it off if flicker bothers you (photosensitive epilepsy)." },
 	{ "bfi_boost", "bfi_boost", "bool", "With black frame insertion: brighten the picture to make up for the black frames." },
 	{ "refresh_rate", "refresh_rate", "int", "Full screen refresh rate in Hz (one the display offers at its desktop resolution), 0 = the desktop's.\n"
 	                                        "# Black frame insertion wants 60, 120 or 240. Windows always run at the desktop's rate." },
-	{ "zoom", "zoom", "text", "How big the game is drawn: auto, or 1 to 4 in steps of 0.5 (1 = the original pixel size).\n"
-	                            "# auto picks the size closest to (or a little under) how big the game looked on a CRT,\n"
-	                            "# from the display's DPI. The rest of the screen shows more of the map." },
+	{ "view_zoom", "view_zoom", "text", "How big the game is drawn: 0.5 to 2 in steps of 0.25. 1 = the original's size: 480 game\n"
+	                                      "# lines top to bottom, as 640x480 filled the screen's height (3 screen pixels per game pixel\n"
+	                                      "# at 1440p, 2.25 at 1080p). A wider screen shows more at the sides; lower shows more, higher less." },
 	{ "minimap_zoom", "minimap_zoom", "text", "How big the minimap is drawn, separately from the HUD: 0.5 to 3 in steps of 0.5 (default 1)." },
 	{ "hud_zoom", "hud_zoom", "text", "How big the HUD (status bar, pickups) is drawn: 0.5 to 3 in steps of 0.5 (default 1).\n"
-	                                    "# 1 is a readable size for the display (the size auto zoom picks), whatever the zoom." },
+	                                    "# 1 is the original's size on the screen (as at zoom 1), whatever the zoom." },
 	{ "music_volume", "music_volume", "int", "Music volume, 0-256." },
 	{ "sfx_volume", "sfx_volume", "int", "Sound effects volume, 0-256." },
 	{ "speech_volume", "speech_volume", "int", "Speech volume, 0-256." },

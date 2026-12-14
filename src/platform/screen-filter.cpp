@@ -59,10 +59,10 @@ const char *screenFilterHelp(int filter) {
 	return kHelp[CLIP<int>(filter, 0, kFilterCount - 1)];
 }
 
-FilterLook screenFilterLook(int filter, int zoomHalves) {
+FilterLook screenFilterLook(int filter, int scale16) {
 	FilterLook look;
 	const bool crt = filter == kFilterCrt;
-	look.prescale = CLIP<int>((zoomHalves + 1) / 2, 1, 8);
+	look.prescale = CLIP<int>((scale16 + 15) / 16, 1, 8);
 	const int n = look.prescale;
 
 	// Scanlines: the bottom screen row of each game row is the gap, the row
@@ -83,9 +83,9 @@ FilterLook screenFilterLook(int filter, int zoomHalves) {
 
 	// Aperture grille: vertical red, green and blue stripes one screen pixel
 	// wide. The real thing was finer than a game pixel; to stay a texture
-	// rather than a pattern it is kept faint, fainter still at 1.5x.
-	look.grille = crt && zoomHalves >= 3;
-	const int keep = zoomHalves >= 4 ? 190 : 215; // the other two colours' light (of 255)
+	// rather than a pattern it is kept faint, fainter still under 2x.
+	look.grille = crt && scale16 >= 24;
+	const int keep = scale16 >= 32 ? 190 : 215; // the other two colours' light (of 255)
 	look.mask[0] = 0xFF000000 | 0xFF0000 | (keep << 8) | keep;
 	look.mask[1] = 0xFF000000 | (keep << 16) | 0x00FF00 | keep;
 	look.mask[2] = 0xFF000000 | (keep << 16) | (keep << 8) | 0x0000FF;
@@ -94,7 +94,7 @@ FilterLook screenFilterLook(int filter, int zoomHalves) {
 	// halo a bright pixel had on the glass.
 	look.gain = !look.scanlines ? 0 : crt ? 26 : 51;
 	if (crt && look.grille)
-		look.gain += zoomHalves >= 4 ? 26 : 13;
+		look.gain += scale16 >= 32 ? 26 : 13;
 	look.bloom = crt ? 32 : 0;
 	return look;
 }

@@ -1,5 +1,5 @@
-# Screen filter: Scanlines at 2x on a 1920x1080 window: one dark row under each game row.
-#! --resolution=1920x1080 --display-scale=1.0 --zoom=2 --set screen_filter=scanlines
+# Screen filter: Scanlines at 1x (2.25 screen pixels per game pixel) on a 1920x1080 window: one dark row under each game row.
+#! --resolution=1920x1080 --display-scale=1.0 --zoom=1 --set screen_filter=scanlines
 f100   key press escape
 f200   key press escape
 f300   key press escape
