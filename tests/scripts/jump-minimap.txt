@@ -1,0 +1,35 @@
+# The minimap during a jump: it stays drawn for the floor he jumped from while
+# he is in the air, instead of redrawing for every height he passes through.
+# It changes only when he lands somewhere else (here, on top of a chest).
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return             # NEW GAME on the main menu
+f1200  key press return             # Loose Cannon
++600   key press escape             # skip the briefing
++900   do teleport 60800 59742 0
++30    do minimap
++1     pad press y                  # standing jump east
++40    do where
++1     do minimap
++20    screenshot 01-mid-jump.png
++20    do where
++1     do minimap
++400   do where
++1     do minimap                   # landed on the same floor
+# Onto the chest by the console: a real change of height once he lands.
++5     do teleport 60780 59742 0
++60    pad axis lx -0.7             # face west (up and left on screen)
++0     pad axis ly -0.7
++10    pad axis lx 0
++0     pad axis ly 0
++30    pad press y
++50    do where
++1     do minimap
++25    do where
++1     do minimap
++400   do where
++1     do minimap
++1     screenshot 02-on-chest.png
++5     quit

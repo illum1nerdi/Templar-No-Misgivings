@@ -1,0 +1,49 @@
+# Jumping onto a chest: the green chest by the console near the start of
+# mission 1 (it isn't "land", only solid). He used to hang on it for ever in a
+# fall that never ended, unable to turn, move or jump: landing on top asked for
+# land under his middle, and a landing with his middle just past the edge got no
+# slide speed. Now he stands on the chest, and walks or slides off it.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return             # NEW GAME on the main menu
+f1200  key press return             # Loose Cannon
++600   key press escape             # skip the briefing
+# From the east side: a standing jump west lands him on top.
++900   do teleport 60780 59742 0
++5     pad axis lx -0.7             # face west (up and left on screen)
++0     pad axis ly -0.7
++6     pad axis lx 0
++0     pad axis ly 0
++20    pad press y
++400   expect z 24                  # on the chest
++1     do where
++1     screenshot 01-on-chest.png
++1     mark top
++1     pad axis lx 0.7              # walk east, off the chest
++0     pad axis ly 0.7
++200   pad axis lx 0
++0     pad axis ly 0
++200   expect moved top
++1     expect fell top
++1     do where
+# From the south side: the jump north ends with his middle just past the far
+# edge, against the desk behind it. He rests on the edge, then walks away.
++5     do teleport 60690 59900 0
++5     pad axis lx 0.7              # face north (up and right on screen)
++0     pad axis ly -0.7
++6     pad axis lx 0
++0     pad axis ly 0
++20    pad press y
++400   mark edge
++1     do where
++1     screenshot 02-edge.png
++1     pad axis lx 0.7              # walk east along the chest and off it
++0     pad axis ly 0.7
++200   pad axis lx 0
++0     pad axis ly 0
++200   expect moved edge
++1     expect fell edge
++1     do where
++5     quit

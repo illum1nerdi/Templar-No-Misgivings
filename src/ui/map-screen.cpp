@@ -77,7 +77,7 @@ public:
 		_gridW = (x1 - _gridX) / kCell + 4;
 		_gridH = (y1 - _gridY) / kCell + 4;
 		Common::Array<MapBlip> blips;
-		rasterizeMap(map, av, p.z, height, _gridX, _gridY, _gridW, _gridH, _grid, minimapSettings().blips ? &blips : nullptr);
+		rasterizeMap(map, av, mapFloorZ(av), height, _gridX, _gridY, _gridW, _gridH, _grid, minimapSettings().blips ? &blips : nullptr);
 		const bool fog = minimapSettings().fog;
 		// People he can see right now (before the fog hides any walls).
 		for (const MapBlip &b : blips)
