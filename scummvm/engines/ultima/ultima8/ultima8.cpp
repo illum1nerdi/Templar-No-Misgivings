@@ -878,11 +878,17 @@ void Ultima8Engine::handleEvent(const Common::Event &event) {
 	keymapper->setEnabledKeymapType(modal ? Common::Keymap::kKeymapTypeGui : Common::Keymap::kKeymapTypeGame);
 
 	switch (event.type) {
+#ifdef TEMPLAR_DEBUG_MENU
+	case Common::EVENT_DEBUGGER:
+		// Templar: the backend's Ctrl+Alt+D (its "Open Debugger" key).
+		Templar::toggleDebugMenu();
+		break;
+#endif
 	case Common::EVENT_KEYDOWN:
 #ifdef TEMPLAR_DEBUG_MENU
-		// Templar: Ctrl+D opens (and closes) the debug menu in debug builds.
+		// Templar: Ctrl+Alt+D opens (and closes) the debug menu in debug builds.
 		if (event.kbd.keycode == Common::KEYCODE_d && (event.kbd.flags & Common::KBD_CTRL) &&
-			!(event.kbd.flags & (Common::KBD_ALT | Common::KBD_SHIFT)) && !event.kbdRepeat) {
+			(event.kbd.flags & Common::KBD_ALT) && !(event.kbd.flags & Common::KBD_SHIFT) && !event.kbdRepeat) {
 			if (Templar::toggleDebugMenu())
 				break;
 		}

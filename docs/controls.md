@@ -38,7 +38,7 @@ strength, or turn it off, with **Options > Controls > Rumble** (`pad_rumble` in 
 
 **Movement** (Options > Controls): Modern (the default: quicker stops, starts and turns) or
 Classic (the original's, every step and stop played in full). See [movement.md](movement.md);
-in debug builds, L3 + R3 together (or Ctrl+D) opens the debug menu to tune it while playing.
+in debug builds, L3 + R3 together (or Ctrl+Alt+D) opens the debug menu to tune it while playing.
 
 **D-pad movement** (Options > Controls, off by default): the D-pad moves the Silencer in eight directions (running, or walking in walk mode), and the left stick takes over the D-pad's jobs: push it up for Detonate, down for Medikit, left for Energy cube and right for Search. Left stick click still switches walk / run. By default the D-pad never moves the Silencer.
 

@@ -86,13 +86,7 @@ static const KeybindingRecord CRUSADER_KEYS[] = {
 	{ ACTION_USE_ENERGYCUBE, "USE_ENERGYCUBE", _s("Use energy cube"), "e", nullptr },
 	{ ACTION_DETONATE_BOMB, "DETONATE_BOMB", _s("Detonate bomb"), "b", nullptr },
 	// TODO: The same key should be "use datalink" in no regret.
-#ifdef TEMPLAR_DEBUG_MENU
-	// Templar: Ctrl+D opens the debug menu in debug builds, so drop weapon has no
-	// standard key there (it can still be given one in Options > Controls).
-	{ ACTION_DROP_WEAPON, "DROP_WEAPON", _s("Drop weapon"), nullptr, nullptr },
-#else
 	{ ACTION_DROP_WEAPON, "DROP_WEAPON", _s("Drop weapon"), "C+d", nullptr },
-#endif
 	{ ACTION_SELECT_ITEMS, "SELECT_ITEM", _s("Search / Select item"), "s", "KP_PLUS" },
 	{ ACTION_USE_SELECTION, "USE_SELECTION", _s("Use selection"), "RETURN", "KP_ENTER" },
 	{ ACTION_GRAB_ITEMS, "GRAB_ITEM", _s("Grab items"), "g", nullptr },

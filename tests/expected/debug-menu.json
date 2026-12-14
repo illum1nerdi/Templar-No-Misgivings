@@ -11,6 +11,7 @@
     "debug menu: move_analog=1",
     "debug menu closed",
     "debug menu opened",
-    "debug menu closed"
+    "debug menu closed",
+    "tick 249: search auto 10121 shape 0x32e (nearest)"
   ]
 }

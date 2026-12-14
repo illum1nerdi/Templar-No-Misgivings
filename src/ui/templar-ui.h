@@ -58,7 +58,7 @@ void openMapScreen();
 /** True in builds with the debug menu (TEMPLAR_DEBUG_MENU; every build but releases). */
 extern const bool kDebugMenuBuilt;
 /**
- * The debug menu (movement tuning) over the game: L3 + R3, or Ctrl+D. Does
+ * The debug menu (movement tuning) over the game: L3 + R3, or Ctrl+Alt+D. Does
  * nothing in release builds or when a menu or dialog is already open.
  */
 bool openDebugMenu();

@@ -39,7 +39,7 @@ scripted scenes). Classic plays exactly as before: every gameplay test matches w
 
 Every number and switch of Modern movement is a setting in `templar.ini`'s `[movement]`
 section, and can be changed while playing in the **debug menu**: press **L3 and R3 together**
-on a controller, or **Ctrl+D** on the keyboard (the same keys close it). Changes apply at once
+on a controller, or **Ctrl+Alt+D** on the keyboard (the same keys close it). Changes apply at once
 and are saved when the menu closes. Pages:
 
 - **STOP / START**: Classic or Modern; stop-and-draw frames (0-10, from its end) and speed;
@@ -52,9 +52,7 @@ and are saved when the menu closes. Pages:
   tick; the animations average about 8 and 17); speed follows the stick (or two speeds).
 
 The debug menu is in every build except releases (`TEMPLAR_DEBUG_MENU` in CMakeLists.txt;
-release.yml sets `TEMPLAR_RELEASE_BUILD`). In those builds Ctrl+D is taken, so Drop weapon has no
-standard key (give it one in Options > Controls > Keyboard keys); releases keep the original's
-Ctrl+D.
+release.yml sets `TEMPLAR_RELEASE_BUILD`). Drop weapon keeps the original's Ctrl+D everywhere.
 
 ## Code and tests
 

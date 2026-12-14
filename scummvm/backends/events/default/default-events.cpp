@@ -245,6 +245,10 @@ bool DefaultEventManager::pollEvent(Common::Event &event) {
 		break;
 
 	case Common::EVENT_DEBUGGER: {
+#ifdef TEMPLAR_DEBUG_MENU
+		// Templar: Ctrl+Alt+D goes to the engine, which opens its debug menu.
+		break;
+#endif
 		GUI::Debugger *debugger = g_engine ? g_engine->getOrCreateDebugger() : nullptr;
 		if (debugger && !debugger->isActive()) {
 			debugger->attach();
