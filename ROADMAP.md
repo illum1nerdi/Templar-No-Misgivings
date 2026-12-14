@@ -143,6 +143,11 @@ dumps between the original and a rebuild.
    - Pathfinder flag handling in `CruPathfinderProcess` is marked "double-check in disasm".
      (Checked, #96: the same as the original's `1110:08e4`, including both direction tables; docs/accuracy.md.)
    - Loading a save calls every item's cache-in event, and the source isn't sure that matches.
+     (Checked, #102: ScummVM calls cache-in for the whole map on map entry and never on a save load.
+     The original caches items in chunk by chunk around the camera (`10a8:13dd` → `10a8:02c7` →
+     `10a8:2b30`), on map entry and again as the view moves. After a load, `10a8:1612` resets the
+     map number so the view area is cached in again. Matching it means cache-in by view area,
+     which is still open; docs/accuracy.md.)
    - The pickup gump uses a fixed number of text boxes where the original varies it by text
      length (Done, #92.)
 4. **Mission-breaking bugs**: ScummVM has fixed several (for example the Mission 12 softlocks,
