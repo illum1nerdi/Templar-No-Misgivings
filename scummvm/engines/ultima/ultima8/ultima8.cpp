@@ -32,6 +32,8 @@
 #include "ui/hud-zoom.h"
 #include "game/frame-profile.h"
 #include "platform/bfi.h"
+#include "ultima/ultima8/world/world.h"
+#include "ultima/ultima8/gumps/modal_gump.h"
 #endif
 
 #include "common/file.h"
@@ -657,6 +659,20 @@ Common::Error Ultima8Engine::runGame() {
 		// Templar: black frame insertion (platform/bfi.h). The display paces
 		// the game: one game frame, painted once, at the first of every N
 		// refreshes; the rest only show that picture again or black.
+		{
+			// Black frames only while the game is played: never over a menu,
+			// the loadout, the map, the wheels, a terminal or a movie (all modal).
+			const World *world = World::get_instance();
+			const bool gameplay = world && world->getCurrentMap() && _desktopGump &&
+			                      !_desktopGump->FindGump<ModalGump>();
+			static int lastGameplay = -1;
+			if (gameplay != (lastGameplay == 1)) {
+				if (ConfMan.getBool("bfi") && lastGameplay >= 0)
+					Templar::logEvent("bfi %s", gameplay ? "back on: gameplay" : "paused: menu or movie");
+				lastGameplay = gameplay ? 1 : 0;
+			}
+			Templar::bfiSetGameplay(gameplay);
+		}
 		const bool bfiLocked = _frameLimit && Templar::bfiFrameLocked();
 		if (bfiLocked && !Templar::bfiStartsFrame()) {
 			while (_isRunning && pollEvent(event))
