@@ -1,0 +1,11 @@
+# HUD: zoomed out to 1x on a 1920x1080 window at a 100% display scale. The world
+# draws 1920x1080 game pixels; the HUD keeps its readable 1.5x size (sharp bilinear).
+#! --resolution=1920x1080 --display-scale=1.0 --zoom=1
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1200  key press return               # Loose Cannon (the default)
++600   key press escape               # skip the briefing movie
++1200  screenshot mission1.png
++1     quit

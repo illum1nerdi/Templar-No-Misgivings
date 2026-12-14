@@ -28,6 +28,7 @@
 #include "game/autosave.h"
 #include "game/loadout.h"
 #include "ui/minimap-hud.h"
+#include "ui/hud-zoom.h"
 #include "game/frame-profile.h"
 #include "platform/bfi.h"
 #endif
@@ -539,7 +540,10 @@ Common::Error Ultima8Engine::startupGame() {
 
 	// Show the splash screen immediately now that the screen has been set up
 	_mouse->setMouseCursor(Mouse::MOUSE_NONE);
+#ifndef TEMPLAR
+	// Templar: no Pentagram splash (it flashed for a moment while the data loaded).
 	showSplashScreen();
+#endif
 
 	_gameData = new GameData(_gameInfo);
 
@@ -618,8 +622,12 @@ Common::Error Ultima8Engine::startupGame() {
 		_audioMixer->openMidiOutput();
 
 	int saveSlot = ConfMan.hasKey("save_slot") ? ConfMan.getInt("save_slot") : -1;
+#ifndef TEMPLAR
+	// Templar: a restart goes to the main menu, not back into the last save
+	// (--load-slot still loads one).
 	if (saveSlot == -1 && ConfMan.hasKey("lastSave"))
 		saveSlot = ConfMan.getInt("lastSave");
+#endif
 
 	if (!newGame(saveSlot))
 		return Common::kNoGameDataFoundError;
@@ -780,6 +788,7 @@ void Ultima8Engine::paint() {
 #endif
 
 #ifdef TEMPLAR
+	Templar::hudFrame();
 	Templar::minimapFrame();
 #endif
 #ifdef TEMPLAR

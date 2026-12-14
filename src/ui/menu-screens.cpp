@@ -30,6 +30,7 @@
 #include "ui/minimap-hud.h"
 #include "ui/templar-ui.h"
 #include "platform/zoom.h"
+#include "ui/hud-zoom.h"
 #include "platform/screen-filter.h"
 #include "platform/bfi.h"
 #include "audio/templar-audio.h"
@@ -244,10 +245,17 @@ private:
 // Difficulty
 // ---------------------------------------------------------------------------
 
+// How the start process (StartCrusaderProcess) goes on: see startMenuDone().
+static bool s_difficultyChosen = false; // a difficulty was picked: start the mission
+static bool s_skipTitle = false;        // a new game from the game menu: no main menu first
+static bool s_titleShowing = false;     // the boot main menu is open (nothing to resume)
+
 class DifficultyScreen : public MenuScreen {
 public:
+	explicit DifficultyScreen(bool fromTitle = false) : _fromTitle(fromTitle) {}
 	Backdrop backdrop() const override { return kBackdropTech; }
-	bool back() override { return false; } // a difficulty has to be chosen
+	// A difficulty has to be chosen, unless this came from the main menu.
+	bool back() override { return _fromTitle; }
 
 	void layout(int w, int h) override {
 		GumpShapeArchive *gumps = GameData::get_instance()->getGumps();
@@ -306,16 +314,21 @@ public:
 
 	void activate(Widget &w) override {
 		World::get_instance()->setGameDifficulty(w.id);
-		_menu->pop();
+		s_difficultyChosen = true;
+		s_titleShowing = false;
+		_menu->Close(); // the main menu below it too
 	}
 
 	void prompts(Common::Array<Prompt> &out) const override {
 		out.push_back({kInUp, "CHOOSE"});
 		out.push_back({kInAccept, "START MISSION"});
+		if (_fromTitle)
+			out.push_back({kInBack, "BACK"});
 	}
 
 private:
 	static const char *const kDescriptions[4];
+	bool _fromTitle;
 	Shape *_shapes[5] = {};
 	Common::Point _titlePos;
 	Common::Rect _descPanel;
@@ -369,7 +382,10 @@ public:
 				                                                                     : Common::String::format(" %d", id);
 			logEvent("%s list:%s", _save ? "save" : "load", list.c_str());
 		}
-		relayout();
+		if (_ids.empty())
+			relayout();
+		else
+			requestFocus(_ids[_index]);
 	}
 
 	void layout(int w, int h) override {
@@ -437,6 +453,7 @@ public:
 	}
 
 	void paintDetails(Painter &p) {
+		syncIndex();
 		const int x = _detailPanel.left + 12;
 		int y = _detailPanel.top + 32;
 		if (_ids.empty())
@@ -479,11 +496,12 @@ public:
 	}
 
 	bool input(MenuInput in) override {
+		syncIndex();
 		if ((in == kInUp || in == kInDown) && !_ids.empty()) {
 			const int n = _ids.size();
 			_index = (_index + (in == kInDown ? 1 : -1) + n) % n;
 			_menu->playSound(0);
-			relayout();
+			requestFocus(_ids[_index]);
 			return true;
 		}
 		if (in == kInTabPrev || in == kInTabNext) {
@@ -492,7 +510,7 @@ public:
 				return true;
 			_index = CLIP(_index + (in == kInTabNext ? _visible : -_visible), 0, (int)_ids.size() - 1);
 			_menu->playSound(0);
-			relayout();
+			requestFocus(_ids[_index]);
 			return true;
 		}
 		if (in == kInAction) {
@@ -520,7 +538,7 @@ public:
 				_menu->push(new ConfirmScreen(kTagOverwrite, "OVERWRITE",
 					Common::String::format("Replace \"%s\" with your current game?", w.label.c_str()), false));
 		} else {
-			if (avatarAlive() && getMainActor())
+			if (!s_titleShowing && avatarAlive() && getMainActor())
 				_menu->push(new ConfirmScreen(kTagLoad, "LOAD GAME", "Load this game? Anything since your last save will be lost.", true));
 			else
 				doLoad(w.id);
@@ -551,6 +569,16 @@ public:
 	}
 
 private:
+	/** The mouse moves the highlight by itself: keep the list position on it. */
+	void syncIndex() {
+		Widget *f = focused();
+		if (!f)
+			return;
+		for (uint i = 0; i < _ids.size(); i++)
+			if (_ids[i] == f->id)
+				_index = i;
+	}
+
 	const SaveStateDescriptor *find(int slot) const {
 		for (const auto &s : _saves)
 			if (s.getSaveSlot() == slot)
@@ -612,11 +640,12 @@ private:
 		refresh();
 		for (uint i = 0; i < _ids.size(); i++)
 			if (_ids[i] == slot)
-				_index = i;
+				requestFocus(_ids[_index = i]); // highlight the new save
 		_menu->push(new NoticeScreen("GAME SAVED", Common::String::format("Saved to slot %d.", slot)));
 	}
 
 	void doLoad(int slot) {
+		s_titleShowing = false;
 		_menu->Close();
 		Common::Error err = Ultima8Engine::get_instance()->loadGameState(slot);
 		if (err.getCode() != Common::kNoError)
@@ -1295,9 +1324,9 @@ public:
 		kFullscreen = 1, kResolution, kFiltering, kFrameSkip, kZoom, kWideActivation, kBfi, kBfiBoost,
 		kMusic = 10, kSfx, kSpeech, kMute, kAudioQuality, kMusicStereo, kMusicReverb,
 		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40, kInstantFalling = 45,
-		kMinimap = 50, kMinimapSize, kMinimapOpacity,
+		kMinimap = 50, kMinimapSize, kMinimapOpacity, kHudZoom = 80, kMinimapZoom,
 		kPrompts = 25, kPadButtons, kRumble, kDpadMove, kTank, kKeyboardKeys = 60, kCameraSmoothing = 70, kAutosave = 75,
-		kMovement = 80,
+		kMovement = 85,
 		kInfo = 30
 	};
 
@@ -1348,6 +1377,18 @@ public:
 			const int setting = displayZoomSetting();
 			z.value = setting == kZoomAuto ? 0 : setting - kZoomMinHalves + 1;
 			z.desc = zoomHelp(ow, oh);
+			Widget &hz = row(kHudZoom, Widget::kChoice, "HUD ZOOM", "");
+			for (int i = kHudZoomMinHalves; i <= kHudZoomMaxHalves; i++) {
+				char buf[16];
+				formatHudZoom(i, buf, sizeof(buf));
+				hz.choices.push_back(Common::String(buf) + "X");
+			}
+			hz.value = hudZoomSetting() - kHudZoomMinHalves;
+			hz.desc = hudZoomHelp();
+			Widget &mz = row(kMinimapZoom, Widget::kChoice, "MINIMAP ZOOM", "");
+			mz.choices = hz.choices;
+			mz.value = minimapZoomSetting() - kHudZoomMinHalves;
+			mz.desc = minimapZoomHelp();
 			{
 				// Scanlines and CRT only on screens 720 pixels tall or more.
 				Widget &f = row(kFiltering, Widget::kChoice, "SCREEN FILTER", "");
@@ -1610,8 +1651,17 @@ public:
 			int ow, oh;
 			displayOutputSize(ow, oh);
 			w.desc = zoomHelp(ow, oh);
+			updateHudZoomHelp();
 			break;
 		}
+		case kHudZoom:
+			setHudZoomSetting(w.value + kHudZoomMinHalves);
+			w.desc = hudZoomHelp();
+			break;
+		case kMinimapZoom:
+			setMinimapZoomSetting(w.value + kHudZoomMinHalves);
+			w.desc = minimapZoomHelp();
+			break;
 		case kFiltering:
 			displaySetScreenFilter(w.value);
 			ConfMan.set("screen_filter", screenFilterKey(w.value));
@@ -1732,6 +1782,33 @@ private:
 		return s;
 	}
 
+	static Common::String hudZoomHelp() {
+		return zoomSettingHelp("How big the status bar and pickups are drawn. 1X is a readable size for your display "
+		                       "(the size AUTO zoom picks), whatever the zoom.", hudZoomSetting());
+	}
+	static Common::String minimapZoomHelp() {
+		return zoomSettingHelp("How big the minimap is drawn, on its own. 1X is a readable size for your display, "
+		                       "whatever the zoom; MINIMAP SIZE sets how much of the map it shows.", minimapZoomSetting());
+	}
+	static Common::String zoomSettingHelp(const char *what, int setting) {
+		Common::String s = what;
+		const HudScale hs = hudScaleFor(displayReadableZoomHalves(), displayZoomHalves(), setting,
+		                                gameViewW(), gameViewH());
+		s += Common::String::format(" Now %s screen pixels per pixel", hudScaleLabel(hs).c_str());
+		const HudScale want = hudScaleFor(displayReadableZoomHalves(), displayZoomHalves(), setting, 1 << 16, 1 << 16);
+		s += (long)want.num * hs.den > (long)hs.num * want.den ? " (lowered to fit the screen)." : ".";
+		if (!hs.isWhole())
+			s += " Half steps are blended at the pixel edges to stay even.";
+		return s;
+	}
+	static int gameViewW() { int w, h; displayGameViewSize(w, h); return w; }
+	static int gameViewH() { int w, h; displayGameViewSize(w, h); return h; }
+	void updateHudZoomHelp() {
+		if (Widget *wd = findWidget(kHudZoom))
+			wd->desc = hudZoomHelp();
+		if (Widget *wd = findWidget(kMinimapZoom))
+			wd->desc = minimapZoomHelp();
+	}
 	static Common::String bfiHelp() {
 		Common::String s = "WARNING: FLICKERS 30 TIMES A SECOND. Leave off if you are sensitive to flashing light (photosensitive epilepsy). "
 		                   "Clearer motion, like a CRT: each game frame is shown, then black for as long.";
@@ -1810,21 +1887,25 @@ class MainScreen : public MenuScreen {
 public:
 	enum { kResume = 1, kNewGame, kLoad, kSave, kOptions, kCredits, kQuit, kInventory, kMap, kControls };
 
+	/** title: the menu at boot, before any game is running. */
+	explicit MainScreen(bool title = false) : _title(title) {}
+
 	void layout(int w, int h) override {
 		const int aw = 640, ah = 480;
 		const int ax = (w - aw) / 2, ay = (h - 20 - ah) / 2;
 		const bool wide = ax > 0;
 		const int pw = 264;
 		const int px = wide ? MAX(24, ax - 96) : 22;
-		const bool alive = avatarAlive();
-		const bool canSave = Ultima8Engine::get_instance()->canSaveGameStateCurrently();
+		const bool alive = playing();
+		const bool canSave = !_title && Ultima8Engine::get_instance()->canSaveGameStateCurrently();
 
 		struct Entry { int id; const char *label; const char *desc; bool enabled; };
 		const Entry entries[] = {
 			{ kResume, "RESUME", "Back to the mission.", alive },
 			{ kInventory, "INVENTORY", "Your weapons and items. Switch weapons or pick an item to use. On the rebel base, the storage locker too.", alive },
 			{ kMap, "MAP", "The full-size map of the mission.", alive },
-			{ kNewGame, "NEW GAME", "Start again from the first mission. Choose how hard the WEC hits back.", true },
+			{ kNewGame, "NEW GAME", _title ? "Start from the first mission. Choose how hard the WEC hits back."
+			                               : "Start again from the first mission. Choose how hard the WEC hits back.", true },
 			{ kLoad, "LOAD GAME", "Continue from one of your saved games.", true },
 			{ kSave, "SAVE GAME", canSave ? "Save your progress." : "You can't save right now.", canSave },
 			{ kOptions, "OPTIONS", "Video, sound, gameplay and controls.", true },
@@ -1835,7 +1916,7 @@ public:
 		const int rowH = 24, gap = 4;
 		int n = 0;
 		for (const auto &e : entries)
-			if (alive || (e.id != kResume && e.id != kInventory && e.id != kMap))
+			if (shown(e.id, alive))
 				n++;
 		const int titleH = Painter::fontHeight(kFontTitle) * 2 + 18;
 		const int ph = 16 + titleH + n * (rowH + gap) + 12;
@@ -1844,7 +1925,7 @@ public:
 		_titleY = py + 12;
 		int y = py + 16 + titleH;
 		for (const auto &e : entries) {
-			if (!alive && (e.id == kResume || e.id == kInventory || e.id == kMap))
+			if (!shown(e.id, alive))
 				continue;
 			Widget &wd = add(e.id, Widget::kButton, Common::Rect(px + 18, y, px + pw - 14, y + rowH), e.label, e.desc);
 			wd.enabled = e.enabled;
@@ -1854,7 +1935,7 @@ public:
 		// Info panel on the right, over the old button holes in the picture.
 		const int iw = 236;
 		const int ix = wide ? MIN(w - 24 - iw, ax + aw + 96 - iw) : w - 22 - iw;
-		_info = Common::Rect(ix, py, ix + iw, py + 156 + (World::get_instance() ? 86 : 0));
+		_info = Common::Rect(ix, py, ix + iw, py + (_title ? 110 : 156 + (World::get_instance() ? 86 : 0)));
 	}
 
 	void paint(Painter &p) override {
@@ -1874,6 +1955,10 @@ public:
 			y += 14;
 			y += p.textWrapped(kFontTerminal, f->desc, x, y, _info.width() - 24) + 6;
 		}
+		if (_title) {
+			p.text(kFontSmall, "TEMPLAR: NO MISGIVINGS " TEMPLAR_VERSION, 8, p.height() - 14, kAlignLeft, rgba(0x70, 0x70, 0x78, 0xC0));
+			return;
+		}
 		p.hline(x, _info.right - 12, y, kColRedDark);
 		y += 8;
 		const int diff = World::get_instance() ? World::get_instance()->getGameDifficulty() : 0;
@@ -1884,7 +1969,7 @@ public:
 		p.text(kFontLabel, "PLAY TIME", x, y);
 		p.text(kFontSmall, Common::String::format("%u:%02u:%02u", secs / 3600, (secs / 60) % 60, secs % 60), _info.right - 12, y, kAlignRight, kColWhite);
 		y += 14;
-		if (!avatarAlive()) {
+		if (!playing()) {
 			p.text(kFontLabel, "SILENCER DOWN", x, y);
 			y += 14;
 		}
@@ -1912,7 +1997,7 @@ public:
 	}
 
 	bool input(MenuInput in) override {
-		if (in == kInStart && avatarAlive()) {
+		if (in == kInStart && playing()) {
 			_menu->playSound(2);
 			_menu->pop();
 			return true;
@@ -1921,7 +2006,8 @@ public:
 	}
 
 	bool back() override {
-		return avatarAlive(); // no escaping the menu when the Silencer is dead
+		// No escaping the menu at boot or when the Silencer is dead.
+		return playing();
 	}
 
 	void activate(Widget &w) override {
@@ -1936,7 +2022,9 @@ public:
 			_menu->push(createMapScreen());
 			break;
 		case kNewGame:
-			if (avatarAlive())
+			if (_title)
+				_menu->push(new DifficultyScreen(true));
+			else if (avatarAlive())
 				_menu->push(new ConfirmScreen(kTagNewGame, "NEW GAME", "Start a new game? Anything since your last save will be lost.", false));
 			else
 				startNewGame();
@@ -1954,6 +2042,7 @@ public:
 			_menu->push(new OptionsScreen());
 			break;
 		case kCredits: {
+			// At boot the start process opens this menu again after them.
 			_menu->Close();
 			CruGame *game = dynamic_cast<CruGame *>(Game::get_instance());
 			if (game)
@@ -1975,13 +2064,23 @@ public:
 
 	void prompts(Common::Array<Prompt> &out) const override {
 		out.push_back({kInAccept, "SELECT"});
-		if (avatarAlive())
+		if (playing())
 			out.push_back({kInBack, "RESUME"});
 	}
 
 private:
+	/** A mission is under way (something to resume). */
+	bool playing() const { return !_title && avatarAlive(); }
+
+	bool shown(int id, bool alive) const {
+		if (_title && id == kSave)
+			return false;
+		return alive || (id != kResume && id != kInventory && id != kMap);
+	}
+
 	void startNewGame() {
 		_menu->Close();
+		s_skipTitle = true; // straight to the difficulty
 		Ultima8Engine::get_instance()->newGame(-1);
 		// When starting a new game from the menu, skip the intro movies.
 		CruGame *game = dynamic_cast<CruGame *>(Game::get_instance());
@@ -1989,6 +2088,7 @@ private:
 			game->setSkipIntroMovie();
 	}
 
+	bool _title;
 	Common::Rect _panel, _info;
 	int _titleY = 0;
 };
@@ -2013,6 +2113,25 @@ void openMainMenu() {
 
 void openDifficultyMenu() {
 	TemplarMenuGump::open(new DifficultyScreen());
+}
+
+bool startMenuDone() {
+	if (s_difficultyChosen) {
+		s_difficultyChosen = false;
+		return true;
+	}
+	// Nothing is open (the start process only runs then): open the menu, or
+	// open it again after the credits or a load that failed.
+	if (s_skipTitle) {
+		s_skipTitle = false;
+		openDifficultyMenu();
+		return false;
+	}
+	s_titleShowing = true;
+	TemplarMenuGump *g = new TemplarMenuGump(new MainScreen(true));
+	g->setMenuMusic(true);
+	g->InitGump(nullptr, true);
+	return false;
 }
 
 void openSaveLoadMenu(bool save) {

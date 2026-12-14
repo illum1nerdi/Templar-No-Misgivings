@@ -146,6 +146,16 @@ seconds after he is hit. On Android the game also autosaves when it goes to the 
 at least 30 seconds of play since the last one). **Autosave** in Options > Gameplay sets the interval
 (off, 5, 10, 15 or 30 minutes); in `templar.ini` it is `autosave_minutes` (0 = off).
 
+## Pausing when you switch away
+
+On Android, going to the background (another app, the home button, the screen turning off) opens
+the game menu, so you come back to a paused game and pick **Resume** when ready. It does this while
+you're playing, not during a cutscene or with a menu, keypad or terminal already open. On a PC the
+same can happen when the window loses focus. In `templar.ini` these are `pause_on_background`
+(on by default) and `pause_on_focus_loss` (off by default). Input scripts test them with
+`app background`, `app foreground`, `app focus-lost` and `app focus-gained`, which go through SDL
+like the real events.
+
 ## Searching
 
 With **Auto search target** on (Options > Gameplay, on by default), the game always marks the

@@ -1,0 +1,14 @@
+#! --set pause_on_focus_loss=true --set pause_on_background=false
+# On a PC, pause_on_focus_loss opens the game menu when the window loses
+# focus; with pause_on_background off, going to the background doesn't.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return             # NEW GAME on the main menu
+f1200  key press return             # Loose Cannon
++600   key press escape             # skip the briefing
++500   app background               # pause_on_background off: keeps playing
++60    app focus-lost
++30    screenshot 01-focus-lost.png
++1     quit

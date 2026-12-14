@@ -26,6 +26,7 @@
 #include "platform/bfi.h"
 #include "platform/touch-controls.h"
 #include "ui/templar-ui.h"
+#include "game/app-pause.h"
 #include "game/autosave.h"
 
 #include "audio/mixer_intern.h"
@@ -1146,8 +1147,10 @@ bool OSystem_SDL3::translateEvent(const SDL_Event &evIn, Common::Event &event) {
 
 	case SDL_EVENT_WILL_ENTER_BACKGROUND:
 		// Android may stop the app once it's in the background: keep the
-		// player's progress in the rotating autosaves (src/game/autosave.h).
-		autosaveOnBackground();
+		// player's progress in the rotating autosaves (src/game/autosave.h),
+		// and open the game menu so the player comes back to a paused game
+		// (src/game/app-pause.h).
+		appEnteringBackground();
 		return false;
 
 	case SDL_EVENT_KEY_DOWN:
@@ -1241,6 +1244,7 @@ bool OSystem_SDL3::translateEvent(const SDL_Event &evIn, Common::Event &event) {
 	}
 
 	case SDL_EVENT_WINDOW_FOCUS_LOST:
+		appFocusLost();
 		event.type = Common::EVENT_FOCUS_LOST;
 		return true;
 
@@ -1516,6 +1520,7 @@ void displayGameViewSize(int &w, int &h) { sdlSystem()->getGameViewSize(w, h); }
 void displayOutputSize(int &w, int &h) { sdlSystem()->getOutputSize(w, h); }
 int displayZoomSetting() { return sdlSystem()->getZoomSetting(); }
 int displayZoomHalves() { return sdlSystem()->getZoomHalves(); }
+int displayReadableZoomHalves() { return autoZoomHalves(sdlSystem()->getDisplayScale()); }
 int displayScreenFilter() { return sdlSystem()->getScreenFilter(); }
 void displaySetScreenFilter(int filter) { sdlSystem()->setScreenFilter(filter); }
 bool displayScreenLinesAllowed() { int w, h; displayOutputSize(w, h); return screenLinesAllowed(h); }

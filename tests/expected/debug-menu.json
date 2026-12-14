@@ -1,8 +1,8 @@
 {
-  "01-stop-start.png": "ce061f6b7e7e2125ac00f8cd3b19a19f",
-  "02-speeds.png": "b5843efbd5e5f44ccfe9b6d6b5417703",
-  "03-analog.png": "09d806c252570af477d5d36fe5df2d6f",
-  "04-analog-walk.png": "8080d328ce6af904a3721dcd5449280c",
+  "01-stop-start.png": "58fd5fc5d81fd26ddc46ea04156c2960",
+  "02-speeds.png": "2e94f4624842a8e1b154f98bdb8db877",
+  "03-analog.png": "ae20f3d7739f88581b71553fabe3305d",
+  "04-analog-walk.png": "bc1735e9697ec4452c20445ec3527e59",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 169: search none (out of reach)",

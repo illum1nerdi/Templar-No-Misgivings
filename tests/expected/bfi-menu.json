@@ -1,8 +1,8 @@
 {
-  "01-bfi-off.png": "eff72b4577cb946004fd57697bca93df",
-  "02-bfi-on.png": "426820231ece52312bf178dc4fdfc5a2",
-  "03-boost-off.png": "a2d50cd0746c2d7044450b0a8f39ebd1",
-  "04-game.png": "01ae9f230590693194ccef5adb796f96",
+  "01-bfi-off.png": "a4d92e47db6779f6fcc69e19ab11d251",
+  "02-bfi-on.png": "2c14894b4aebc787b74cba3136612155",
+  "03-boost-off.png": "d1dbcb251c39ee7b58a474928bc71f9a",
+  "04-game.png": "e6504f3d9e6d8478a7c64d2a937793ae",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "bfi on: 120.00 Hz, 2 lit + 2 black refreshes per game frame, not running",

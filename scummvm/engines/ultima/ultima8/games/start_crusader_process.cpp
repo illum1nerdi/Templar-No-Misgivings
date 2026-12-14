@@ -82,16 +82,24 @@ void StartCrusaderProcess::run() {
 		return;
 	}
 
+#ifdef TEMPLAR
+	// Templar: the main menu at boot (New Game leads on to the difficulty),
+	// or the difficulty alone for a new game started from the game menu.
+	// This only runs while no menu is open, so it reopens the main menu after
+	// the credits or a failed load, until a difficulty has been chosen.
+	if (_initStage == ShowDifficultyMenu) {
+		if (!Templar::startMenuDone())
+			return;
+		_initStage = StartGame;
+	}
+#else
 	if (_initStage == ShowDifficultyMenu) {
 		_initStage = StartGame;
-#ifdef TEMPLAR
-		Templar::openDifficultyMenu();
-#else
 		DifficultyGump *gump = new DifficultyGump();
 		gump->InitGump(nullptr, true);
-#endif
 		return;
 	}
+#endif
 
 	Gump *statusGump = new CruStatusGump(true);
 	statusGump->InitGump(nullptr, false);

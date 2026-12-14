@@ -1,0 +1,20 @@
+# Going to the background (Android) opens the game menu, so the player comes
+# back to a paused game (src/game/app-pause.h, pause_on_background, on by
+# default). A second background with the menu already up does nothing,
+# closing the menu resumes play, and losing the window's focus doesn't pause
+# unless pause_on_focus_loss is on (app-pause-focus.txt).
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return             # NEW GAME on the main menu
+f1200  key press return             # Loose Cannon
++600   key press escape             # skip the briefing
++500   app background
++30    screenshot 01-background.png
++10    app foreground
++10    app background               # menu already open: no second pause
++30    key press escape             # back to the game
++60    app focus-lost               # off by default: keeps playing
++60    screenshot 02-focus-lost.png
++1     quit

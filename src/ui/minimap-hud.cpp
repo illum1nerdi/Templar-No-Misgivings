@@ -26,6 +26,7 @@
 #include "ui/map-data.h"
 #include "game/loadout.h"
 #include "ui/templar-ui.h"
+#include "platform/zoom.h"
 #include "common/system.h"
 
 #include "common/config-manager.h"
@@ -41,7 +42,6 @@
 #include "ultima/ultima8/misc/direction.h"
 #include "ultima/ultima8/ultima8.h"
 #include "ultima/ultima8/world/actors/main_actor.h"
-#include "ultima/ultima8/world/camera_process.h"
 #include "ultima/ultima8/world/current_map.h"
 #include "ultima/ultima8/world/get_object.h"
 #include "ultima/ultima8/world/item.h"
@@ -341,16 +341,29 @@ public:
 		: Gump(0, 0, kBoxW[1], kBoxH[1], 0, FLAG_DONT_SAVE, LAYER_ABOVE_NORMAL) {}
 
 	bool PointOnGump(int mx, int my) override { return false; } // clicks go through to the game
+	bool isTemplarHud() const override { return true; } // drawn at the HUD's scale...
+	bool isTemplarMap() const override { return true; } // ...with its own zoom (minimap_zoom)
 	uint16 TraceObjId(int32 mx, int32 my) override { return 0; }
 
 	/** Size and place the box for the current settings and screen size. */
 	void place(const MinimapSettings &s) {
-		_dims.setWidth(kBoxW[s.size]);
-		_dims.setHeight(kBoxH[s.size]);
+		int w = kBoxW[s.size], h = kBoxH[s.size];
+		// Screens under 720 pixels tall (640x480 and the like): 20% smaller,
+		// so the map doesn't crowd the view (Ben, 2026-12-13).
+		int ow = 0, oh = 0;
+		displayOutputSize(ow, oh);
+		if (oh > 0 && oh < 720) {
+			w = (w * 4 / 5 + 2) / 4 * 4; // keeps 4:3 in whole pixels
+			h = w * 3 / 4;
+		}
+		_dims.setWidth(w);
+		_dims.setHeight(h);
 		int bottomGap = kMargin;
 		CruStatusGump *status = CruStatusGump::get_instance();
 		if (status && (s.corner == kMinimapBottomLeft || s.corner == kMinimapBottomRight))
-			bottomGap += status->getDims().height() + 2 + 4; // above the status bar
+			// Above the status bar, whose height is in the HUD's pixels, not the map's.
+			bottomGap += (int)((int64)(status->getDims().height() + 2) * _templarHudNum * _templarMapDen /
+			                   ((int64)_templarHudDen * _templarMapNum)) + 4;
 		switch (s.corner) {
 		case kMinimapTopLeft: setRelativePosition(TOP_LEFT, kMargin, kMargin); break;
 		case kMinimapTopRight: setRelativePosition(TOP_RIGHT, -kMargin, kMargin); break;
@@ -608,27 +621,6 @@ void TemplarMinimapGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool 
 			else if (y > 0 && kinds[(y - 1) * w + x] < k) edge = true;
 			else if (y < h - 1 && kinds[(y + 1) * w + x] < k) edge = true;
 			blend(x, y, edge ? kEdge[k] : kFill[k]);
-		}
-	}
-
-	// The part of the world the screen shows, as a dotted frame: a screen
-	// pixel is 4 world units across x - y, so it is 4 / scale map pixels.
-	{
-		const Common::Rect32 &view = _parent ? _parent->getDims() : Common::Rect32(640, 480);
-		const Point3 cam = CameraProcess::GetCameraLocation();
-		const int32 cdx = cam.x - _centerX, cdy = cam.y - _centerY;
-		const int vcx = cxp + (cdx - cdy) / _scale;
-		const int vcy = cyp + (cdx + cdy) / (2 * _scale);
-		const int vw = view.width() * 4 / _scale, vh = view.height() * 4 / _scale;
-		const Common::Rect vr(vcx - vw / 2, vcy - vh / 2, vcx + vw / 2, vcy + vh / 2);
-		const Rgba dot = withAlpha(kPhosphor, 110);
-		for (int x = vr.left; x <= vr.right; x += 3) {
-			if (inside(x, vr.top)) blend(x, vr.top, dot);
-			if (inside(x, vr.bottom)) blend(x, vr.bottom, dot);
-		}
-		for (int y = vr.top; y <= vr.bottom; y += 3) {
-			if (inside(vr.left, y)) blend(vr.left, y, dot);
-			if (inside(vr.right, y)) blend(vr.right, y, dot);
 		}
 	}
 

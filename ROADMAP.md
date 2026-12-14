@@ -35,6 +35,7 @@ that landed them.
 | Explosion drawing: the item sorter's draw-order lists append directly instead of walking to the end; drawing ~800 overlapping sprites 43 → 17 ms per frame, identical pictures | #43 |
 | Sprite painting copies runs of opaque pixels (built when a shape loads) instead of testing each pixel: paint time ~20% lower in explosions, ~30% in ordinary frames, identical pictures | #54 |
 | Frame profiler splits drawing into sorting, sprite painting and presenting (`sort_us`, `sprites_us`, `present_us`); during explosions sorting is now two thirds of the drawing. docs/performance.md | #66 |
+| Going to the background on Android opens the game menu, so the player comes back to a paused game (`pause_on_background`); `pause_on_focus_loss` does the same on a PC when the window loses focus (off by default); input script `app background|foreground|focus-lost|focus-gained` | #72 |
 | State dumps for Phase 2: input script `state NAME` writes dbxxtender's `dbxx-state 1` format (tick, Silencer and awake NPCs); docs/state-dumps.md | #44 |
 | docs/accuracy.md: first checks against the DOS original through dbxxtender's NE support (start position, hit points, maximum energy per battery, shields before hit points) and where the original keeps item and NPC data | #55 |
 | A new game starts with a full battery (2500 instead of mission 1's 2400); `full_battery_start` in templar.ini turns it off | #57 |
@@ -48,6 +49,7 @@ that landed them.
 | Camera follows Silencer scrolls smoothly: the view trails him on a critically damped spring at display rate in whole game pixels instead of jumping with his uneven 30 Hz steps; drawing only (logic camera, events unchanged); `camera_smoothing_ms` (default 120, 0 = locked); Options > Gameplay > Camera smoothing slider (#65) | #59 |
 | Black frame insertion in Options > Video (`bfi`, `bfi_boost`): one game frame lit, then black for as long (1:1 at 60 Hz, 2+2 at 120 Hz, 4+4 at 240 Hz); the display paces the game, so every 30 Hz frame is painted once on its lit refreshes (camera sampled there); off with an explanation at rates that aren't a multiple of 60 Hz; brightness boost doubles linear light with a roll-off; photosensitivity warning | #70 |
 | Rotating autosaves: every 5 minutes of play into three slots of their own (newest first, oldest dropped), at a safe moment (not falling, hurt, dead or in a cutscene); listed first in Load game, never in Save game; Android also autosaves on going to the background; `autosave_minutes`, Options > Gameplay > Autosave | #68 |
+| HUD keeps a readable size at any zoom: its 1x is the size auto zoom picks for the display, scaled on its own (nearest neighbour, sharp bilinear for half steps) instead of shrinking with the zoom; Options > Video > HUD zoom and Minimap zoom, 0.5x-3x each (`hud_zoom`, `minimap_zoom`); minimap 20% smaller under 720p, no dotted view frame | #71 |
 | Movement: Modern (default) cuts the stop-and-draw to its end and lets moving cancel it, cuts walking and running steps short to stop or turn (keeping the stride), turns sharply without slowing to a walk, skips the run wind-up, speeds up draw, holster, kneel, rolls and turns; optional free analog movement (off); Classic keeps the original; every value tunable live in a debug menu (L3 + R3 / Ctrl+D, debug builds only). docs/movement.md | #73 |
 
 ## Phase 1: standalone port, parity with ScummVM
@@ -227,7 +229,8 @@ and with all of them off the game behaves as in Phase 2.
      controllers. Left: sizing and placing the controls, release signing key.)
    - Performance on slower phones depends on Phase 3 multithreading.
    - Phone screens are widescreen, so this depends on Phase 3 widescreen and HUD anchoring.
-   - Lifecycle: pause on going to the background and handle display cutouts (autosave on going to the background is done).
+   - Lifecycle: handle display cutouts. (Done: autosave on going to the background, and the game menu opens
+     so the player comes back paused, #72.)
 2. **RecompLauncher**: list the game in RecompLauncher, so players can install and update it
    from there. `recomplauncher.json`, the packaging script and their CI checks are in the repo
    ([docs/RECOMPLAUNCHER.md](docs/RECOMPLAUNCHER.md) has the program's contract and the steps).

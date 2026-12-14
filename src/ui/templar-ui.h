@@ -37,6 +37,12 @@ namespace Templar {
 void openMainMenu();
 /** The difficulty choice at the start of a new game (replaces DifficultyGump). */
 void openDifficultyMenu();
+/**
+ * Called by the start process (StartCrusaderProcess) while no menu is open:
+ * true once a difficulty has been chosen. Until then it opens the main menu
+ * (at boot) or the difficulty choice (a new game from the game menu).
+ */
+bool startMenuDone();
 /** The save or load screen on its own (the save/load hotkeys). */
 void openSaveLoadMenu(bool save);
 /** "Quit the game?" over the paused game (replaces QuitGump). */
