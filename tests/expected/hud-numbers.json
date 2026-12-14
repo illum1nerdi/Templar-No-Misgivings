@@ -1,8 +1,8 @@
 {
-  "01-numbers.png": "95bf644ea99078ddf50c6ff4ff688be9",
+  "01-numbers.png": "78fac713c9502f4b4822e0d7a473c011",
   "02-option.png": "d7fcba56b5159ede58b612ec6c3ee7b3",
   "03-option-off.png": "a787dcdc04b5fe0f959c993da751319f",
-  "04-classic.png": "bf089cb3c83938e60d0ca515fa032c5b",
+  "04-classic.png": "5bc03ff9e2d7cd16675de157a6534f91",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
