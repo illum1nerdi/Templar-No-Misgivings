@@ -277,6 +277,10 @@ bool padTankMode() {
 	return ConfMan.hasKey("pad_tank") && ConfMan.getBool("pad_tank");
 }
 
+bool padTacticalRelative() {
+	return ConfMan.hasKey("tactical_relative") && ConfMan.getBool("tactical_relative");
+}
+
 bool padDpadMoves() {
 	return ConfMan.hasKey("pad_dpad_move") && ConfMan.getBool("pad_dpad_move");
 }

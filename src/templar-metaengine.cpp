@@ -68,6 +68,7 @@ void registerEngineDefaults() {
 	ConfMan.registerDefault("minimap", true);
 	ConfMan.registerDefault("minimap_corner", "top_left");
 	ConfMan.registerDefault("stance_icon", true);
+	ConfMan.registerDefault("tactical_relative", false);
 	ConfMan.registerDefault("minimap_size", "medium");
 	ConfMan.registerDefault("minimap_opacity", 90);
 	ConfMan.registerDefault("minimap_blips", true);

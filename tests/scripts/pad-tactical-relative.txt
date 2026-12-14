@@ -1,0 +1,30 @@
+#! --set tactical_relative=true
+# Tactical mode with "Relative movement" on: the stick's up, down, left and
+# right are his forward, back, left and right, whichever way he faces.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   pad axis lt 1.0              # LT draws the weapon
++200   expect combat on
++1     pad axis rx 1.0              # face screen right
++100   pad axis rx 0
++50    mark right
++1     pad axis ly -1.0             # up: forward
++10    expect anim 8
++1     pad axis ly 0
++100   expect same-dir right
++1     pad axis ly 1.0              # down: back
++10    expect anim 9
++1     pad axis ly 0
++100   pad axis lx 1.0              # right: side step right
++10    expect anim 29
++1     pad axis lx 0
++100   pad axis lx -1.0             # left: side step left
++10    expect anim 28
++1     pad axis lx 0
++100   expect same-dir right
++5     quit
