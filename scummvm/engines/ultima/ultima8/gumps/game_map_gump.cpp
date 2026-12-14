@@ -48,6 +48,8 @@
 #include "ultima/ultima8/world/actors/actor_anim_process.h"
 #include "ultima/ultima8/world/actors/anim_action.h"
 #include "common/hashmap.h"
+#include "ultima/ultima8/gfx/shape.h"
+#include "ultima/ultima8/gfx/shape_frame.h"
 #include "game/frame-profile.h"
 #include "common/config-manager.h"
 #include "common/system.h"
@@ -190,6 +192,60 @@ Common::HashMap<uint16, ActorDraw> g_actorDraw;
 ActorDrawSettings g_ads;
 uint32 g_adLastTick = 0xFFFFFFFF, g_adTickRealMs = 0, g_adPurgeTick = 0;
 
+// Where a shape frame puts the head and shoulders, in screen pixels from the
+// item's foot point: the middle of the frame's pixels in its top third.
+// Smooth motion averages this point rather than the feet while an actor
+// moves (src/game/actor-smoothing.h). Cached per shape and frame.
+struct Anchor {
+	int16 x, y;
+};
+Common::HashMap<uint32, Anchor> g_anchors;
+
+bool frameAnchor(const Item *item, uint32 frameNum, double &ax, double &ay) {
+	const uint32 key = (item->getShape() << 12) ^ frameNum;
+	auto it = g_anchors.find(key);
+	if (it == g_anchors.end()) {
+		int16 cx = 0x7fff, cy = 0;
+		const Shape *shape = item->getShapeObject();
+		const ShapeFrame *frame = shape ? shape->getFrame(frameNum) : nullptr;
+		if (frame) {
+			const Graphics::Surface &src = frame->getSurface();
+			const uint8 key8 = frame->_keycolor;
+			int top = -1, bottom = -1;
+			for (int y = 0; y < src.h && top < 0; y++) {
+				const uint8 *row = static_cast<const uint8 *>(src.getBasePtr(0, y));
+				for (int x = 0; x < src.w; x++)
+					if (row[x] != key8) { top = y; break; }
+			}
+			for (int y = src.h - 1; y >= 0 && bottom < 0; y--) {
+				const uint8 *row = static_cast<const uint8 *>(src.getBasePtr(0, y));
+				for (int x = 0; x < src.w; x++)
+					if (row[x] != key8) { bottom = y; break; }
+			}
+			if (top >= 0) {
+				const int end = top + MAX(1, (bottom - top + 1) / 3);
+				long sx = 0, sy = 0, n = 0;
+				for (int y = top; y < end; y++) {
+					const uint8 *row = static_cast<const uint8 *>(src.getBasePtr(0, y));
+					for (int x = 0; x < src.w; x++)
+						if (row[x] != key8) { sx += x; sy += y; n++; }
+				}
+				if (n) {
+					cx = (int16)(sx / n - frame->_xoff);
+					cy = (int16)(sy / n - frame->_yoff);
+				}
+			}
+		}
+		g_anchors.setVal(key, Anchor{cx, cy});
+		it = g_anchors.find(key);
+	}
+	if (it->_value.x == 0x7fff)
+		return false;
+	ax = item->hasFlags(Item::FLG_FLIPPED) ? -it->_value.x : it->_value.x;
+	ay = it->_value.y;
+	return true;
+}
+
 // Read the settings and the clocks once per paint.
 void beginActorDraw() {
 	ActorDrawSettings &a = g_ads;
@@ -253,7 +309,9 @@ uint32 prepareActorDraw(ItemSorter *list, const Actor *actor) {
 	const Point3 p = actor->getLocation();
 	int32 dx = 0, dy = 0;
 	if (a.motion) {
-		d.motion.update(p.x, p.y, p.z, a.logicMs, a.nowMs, a.windowMs);
+		double ax = 0, ay = 0;
+		frameAnchor(actor, actor->getFrame(), ax, ay);
+		d.motion.update(p.x, p.y, p.z, a.logicMs, a.nowMs, a.windowMs, ax, ay);
 		dx = d.motion.offsetX();
 		dy = d.motion.offsetY();
 	} else {

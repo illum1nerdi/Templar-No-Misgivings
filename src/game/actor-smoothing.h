@@ -68,9 +68,17 @@ public:
 	 * (kernel ticks in ms; it only advances while the game runs). nowMs: the
 	 * time being drawn on the same clock (logicMs plus the time since that
 	 * tick, at most one logic frame). windowMs: the averaging window (0 =
-	 * only the glide over each logic frame). Returns the position to draw.
+	 * only the glide over each logic frame). anchorX, anchorY: where the
+	 * frame shown now puts a steady part of the body (the head and
+	 * shoulders), in screen pixels from his logic position. Each animation
+	 * frame's art is drawn to go with the step taken with it, so while he
+	 * moves it is that point, not his feet, that is averaged: the head then
+	 * glides at an even speed and the legs animate under it, instead of the
+	 * art's own sway being added on top of an even glide. Returns the
+	 * averaged logic position (without the anchor).
 	 */
-	MotionPos update(int32_t x, int32_t y, int32_t z, double logicMs, double nowMs, double windowMs);
+	MotionPos update(int32_t x, int32_t y, int32_t z, double logicMs, double nowMs, double windowMs,
+	                 double anchorX = 0.0, double anchorY = 0.0);
 
 	/**
 	 * The whole game pixel offset on screen from the logic position to the
@@ -88,14 +96,19 @@ private:
 	struct Sample {
 		double ms;
 		int32_t x, y, z;
+		double ax, ay;
+	};
+	struct PathPoint {
+		double x, y, z, ax, ay;
 	};
 	static const int kMaxSamples = 32; // more than kMaxWindowMs of logic frames
 
-	MotionPos pathAt(double ms) const;
+	PathPoint pathAt(double ms) const;
 
 	Sample _s[kMaxSamples];
 	int _count = 0;                   // samples kept, oldest first
 	double _lastMoveMs = 0;
+	double _moveStartMs = 0;          // when the current spell of moving began
 	bool _moved = false;
 	int32_t _offX = 0, _offY = 0;
 };

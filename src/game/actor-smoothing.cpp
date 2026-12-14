@@ -32,38 +32,40 @@ double clampd(double v, double lo, double hi) { return v < lo ? lo : (v > hi ? h
 } // namespace
 
 // The drawn path: sample i (logic position P_i taken at time t_i) is
-// reached at t_i + one frame, moving in a straight line from P_(i-1).
-MotionPos MotionSmoother::pathAt(double ms) const {
+// reached at t_i + one frame, moving in a straight line from P_(i-1). The
+// anchor follows the same path, so the two stay in step.
+MotionSmoother::PathPoint MotionSmoother::pathAt(double ms) const {
 	const Sample *s = _s;
 	const int n = _count;
-	MotionPos p = { (double)s[0].x, (double)s[0].y, (double)s[0].z };
-	if (ms <= s[0].ms + kFrameMs)
+	auto at = [](const Sample &a) {
+		PathPoint p = { (double)a.x, (double)a.y, (double)a.z, a.ax, a.ay };
 		return p;
+	};
+	if (ms <= s[0].ms + kFrameMs)
+		return at(s[0]);
 	for (int i = 1; i < n; i++) {
 		const double end = s[i].ms + kFrameMs;
 		if (ms >= end)
 			continue;
 		const double start = s[i - 1].ms + kFrameMs;
 		const double begin = start > end - kFrameMs ? start : end - kFrameMs;
-		if (ms <= begin) {
-			p.x = s[i - 1].x;
-			p.y = s[i - 1].y;
-			p.z = s[i - 1].z;
-			return p;
-		}
+		if (ms <= begin)
+			return at(s[i - 1]);
 		const double t = (ms - begin) / (end - begin);
-		p.x = s[i - 1].x + (s[i].x - s[i - 1].x) * t;
-		p.y = s[i - 1].y + (s[i].y - s[i - 1].y) * t;
-		p.z = s[i - 1].z + (s[i].z - s[i - 1].z) * t;
+		const PathPoint a = at(s[i - 1]), b = at(s[i]);
+		PathPoint p;
+		p.x = a.x + (b.x - a.x) * t;
+		p.y = a.y + (b.y - a.y) * t;
+		p.z = a.z + (b.z - a.z) * t;
+		p.ax = a.ax + (b.ax - a.ax) * t;
+		p.ay = a.ay + (b.ay - a.ay) * t;
 		return p;
 	}
-	p.x = s[n - 1].x;
-	p.y = s[n - 1].y;
-	p.z = s[n - 1].z;
-	return p;
+	return at(s[n - 1]);
 }
 
-MotionPos MotionSmoother::update(int32_t x, int32_t y, int32_t z, double logicMs, double nowMs, double windowMs) {
+MotionPos MotionSmoother::update(int32_t x, int32_t y, int32_t z, double logicMs, double nowMs, double windowMs,
+                                 double anchorX, double anchorY) {
 	windowMs = clampd(windowMs, 0.0, kMaxWindowMs);
 	const MotionPos logic = { (double)x, (double)y, (double)z };
 
@@ -76,6 +78,10 @@ MotionPos MotionSmoother::update(int32_t x, int32_t y, int32_t z, double logicMs
 			if (fabs(dsx) > kSnapPixels || fabs(dsy) > kSnapPixels) {
 				snap = true;
 			} else {
+				// A move after a still spell longer than the window starts
+				// a new spell of moving.
+				if (!_moved || logicMs - _lastMoveMs > windowMs + kFrameMs)
+					_moveStartMs = logicMs;
 				_lastMoveMs = logicMs;
 				_moved = true;
 			}
@@ -88,22 +94,21 @@ MotionPos MotionSmoother::update(int32_t x, int32_t y, int32_t z, double logicMs
 	}
 	// One sample per logic clock value; a change within the same tick
 	// replaces it.
-	if (_count > 0 && _s[_count - 1].ms == logicMs) {
-		_s[_count - 1].x = x;
-		_s[_count - 1].y = y;
-		_s[_count - 1].z = z;
-	} else {
+	if (!(_count > 0 && _s[_count - 1].ms == logicMs)) {
 		if (_count == kMaxSamples) {
 			for (int i = 1; i < kMaxSamples; i++)
 				_s[i - 1] = _s[i];
 			_count--;
 		}
-		_s[_count].ms = logicMs;
-		_s[_count].x = x;
-		_s[_count].y = y;
-		_s[_count].z = z;
 		_count++;
 	}
+	Sample &cur = _s[_count - 1];
+	cur.ms = logicMs;
+	cur.x = x;
+	cur.y = y;
+	cur.z = z;
+	cur.ax = anchorX;
+	cur.ay = anchorY;
 	// Drop samples older than the window needs (keeping one before it).
 	const double oldest = nowMs - windowMs - 2.0 * kFrameMs;
 	int drop = 0;
@@ -115,7 +120,7 @@ MotionPos MotionSmoother::update(int32_t x, int32_t y, int32_t z, double logicMs
 		_count -= drop;
 	}
 
-	MotionPos p;
+	PathPoint p;
 	if (windowMs <= 0.0) {
 		p = pathAt(nowMs);
 	} else {
@@ -125,16 +130,31 @@ MotionPos MotionSmoother::update(int32_t x, int32_t y, int32_t z, double logicMs
 		int steps = (int)(windowMs / 2.0);
 		if (steps < 4)
 			steps = 4;
-		p.x = p.y = p.z = 0.0;
+		p.x = p.y = p.z = p.ax = p.ay = 0.0;
 		for (int i = 0; i < steps; i++) {
-			const MotionPos q = pathAt(nowMs - windowMs + windowMs * (i + 0.5) / steps);
+			const PathPoint q = pathAt(nowMs - windowMs + windowMs * (i + 0.5) / steps);
 			p.x += q.x;
 			p.y += q.y;
 			p.z += q.z;
+			p.ax += q.ax;
+			p.ay += q.ay;
 		}
 		p.x /= steps;
 		p.y /= steps;
 		p.z /= steps;
+		p.ax /= steps;
+		p.ay /= steps;
+	}
+
+	// How much of the anchor to average: all of it while he moves, easing
+	// in over the window as he sets off and out over the window after he
+	// stops, so a still actor's own animation (breathing, firing, reloading)
+	// is drawn exactly as the art has it.
+	double w = 0.0;
+	if (_moved && windowMs > 0.0) {
+		const double in = clampd((nowMs - _moveStartMs) / windowMs, 0.0, 1.0);
+		const double out = clampd(1.0 - (nowMs - _lastMoveMs - kFrameMs) / windowMs, 0.0, 1.0);
+		w = in < out ? in : out;
 	}
 
 	// The sorter puts the logic position at x/4 - y/4, x/8 + y/8 - z (whole
@@ -142,11 +162,14 @@ MotionPos MotionSmoother::update(int32_t x, int32_t y, int32_t z, double logicMs
 	// nearest whole pixel.
 	const int32_t lsx = x / 4 - y / 4;
 	const int32_t lsy = x / 8 + y / 8 - z;
-	_offX = (int32_t)floor(screenX(p.x, p.y) + 0.5) - lsx;
-	_offY = (int32_t)floor(screenY(p.x, p.y, p.z) + 0.5) - lsy;
-	if (fabs(p.x - logic.x) < 0.01 && fabs(p.y - logic.y) < 0.01 && fabs(p.z - logic.z) < 0.01)
+	const double sx = screenX(p.x, p.y) + w * (p.ax - anchorX);
+	const double sy = screenY(p.x, p.y, p.z) + w * (p.ay - anchorY);
+	_offX = (int32_t)floor(sx + 0.5) - lsx;
+	_offY = (int32_t)floor(sy + 0.5) - lsy;
+	if (w == 0.0 && fabs(p.x - logic.x) < 0.01 && fabs(p.y - logic.y) < 0.01 && fabs(p.z - logic.z) < 0.01)
 		_offX = _offY = 0; // still: exactly where the logic draws him
-	return p;
+	MotionPos out = { p.x, p.y, p.z };
+	return out;
 }
 
 int dirDelta(int a, int b) {
