@@ -11,6 +11,4 @@
 /android/app/build/
 /android/app/.cxx/
 /android/local.properties
-
-# Ben's own AI-generated art (stance icon sources): kept out of git
-/generated_assets/
+__pycache__/

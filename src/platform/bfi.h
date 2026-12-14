@@ -148,8 +148,14 @@ int pickRefreshRate(const float *rates, int count, int wantHz);
 // The platform layer's BFI state, for the engine and the menus
 // (sdl3-system.cpp).
 
-/** BFI is on and working: the display paces the game (see the top of the file). */
+/**
+ * BFI is on, working and the game is being played: the display paces the
+ * game (see the top of the file). Menus, the loadout, the map, the item and
+ * weapon wheels, terminals, keypads and movies get no black frames.
+ */
 bool bfiFrameLocked();
+/** The engine, every loop: is the game being played (no modal gump: menu, map, wheel, movie ...)? */
+void bfiSetGameplay(bool gameplay);
 /** While bfiFrameLocked(): the next present starts a game frame. */
 bool bfiStartsFrame();
 /** While bfiFrameLocked(): show the next refresh without a new picture from the engine. */
