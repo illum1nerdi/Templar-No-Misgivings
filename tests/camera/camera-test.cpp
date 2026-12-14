@@ -5,7 +5,9 @@
  * in uneven steps (2-10 pixels, with pauses), as the walk animation carries
  * him. The camera locked to him jumps; the smoothed camera must scroll
  * evenly, in whole pixels, without falling far behind, settle exactly on him
- * when he stops, and cut at once for a teleport.
+ * when he stops, and cut at once for a teleport. Then "Stop camera at level
+ * edges" (src/game/edge-camera.cpp) on a made-up square room: the camera
+ * stops at the walls, slides along them, and never loses the Silencer.
  * Run by tests/run_tests.py --smoke-only; exits 0 when every check passes.
  *
  * This program is free software: you can redistribute it and/or modify
@@ -23,6 +25,7 @@
  */
 
 #include "game/smooth-camera.h"
+#include "game/edge-camera.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -156,6 +159,83 @@ int main() {
 		c.update(fromScreen(0, 0, 0), 0);
 		c.update(fromScreen(37, 11, 0), 16);
 		check(c.screenX() == 37 && c.screenY() == 11, "smoothing 0 stays locked to the Silencer");
+	}
+
+
+	// ---- Stop camera at level edges ----
+	{
+		// A square room, world x and y 8192..16384, in a 65536 map; a
+		// 640x480 view.
+		LevelGrid g;
+		g.reset(65536);
+		for (int y = 8192 + 256; y <= 16384; y += 256)
+			for (int x = 8192 + 256; x <= 16384; x += 256)
+				g.addItem(x, y, 256, 256); // floor tiles
+		const int hw = 320, hh = 240, z = 0;
+		const CamPoint centre = { 12288, 12288, 0 };
+		const int csx = (int)camScreenX(centre), csy = (int)camScreenY(centre);
+
+		check(g.emptyArea(csx, csy, z, hw, hh) == 0.0, "edges: the room's middle shows no emptiness");
+		const double all = g.emptyArea(-20000, 0, z, hw, hh);
+		check(fabs(all - 640.0 * 480.0) < 1.0, "edges: a view outside the level is all emptiness (640x480 px)");
+		const CamPoint east = { 16384, 12288, 0 };
+		const double edge = g.emptyArea((int)camScreenX(east), (int)camScreenY(east), z, hw, hh);
+		check(edge > 640.0 * 480.0 * 0.3 && edge < 640.0 * 480.0 * 0.7, "edges: a view centred on a wall shows about half emptiness");
+
+		// Walk east (world +x) up to and past the wall: the camera stops
+		// showing no emptiness, and keeps the Silencer on screen. In a
+		// 640x480 view the camera's last clear place is 1600 world units from
+		// the wall (the view's corner reaches that far); keeping him in the
+		// middle 70% of the view (224 px each side) lets him get 896 units
+		// ahead of it.
+		EdgeCamera e;
+		CamPoint t = centre;
+		e.update(g, t, csx, csy, hw, hh);
+		bool shown = false, lost = false;
+		int lastX = 0, stoppedAt = 0;
+		for (int i = 0; i < 400; i++) {
+			t.x += 16; // 4 px right, 2 px down a step
+			const int psx = (int)camScreenX(t), psy = (int)camScreenY(t);
+			CamPoint c = e.update(g, t, psx, psy, hw, hh);
+			if (g.emptyArea(e.screenX(), e.screenY(), z, hw, hh) > 0.5 && t.x <= 16384 - 1600 + 896)
+				shown = true;
+			if (abs(psx - e.screenX()) > hw * 7 / 10 || abs(psy - e.screenY()) > hh * 7 / 10)
+				lost = true;
+			if (t.x == 16384 - 1600 + 896)
+				stoppedAt = c.x;
+			lastX = c.x;
+		}
+		check(!shown, "edges: walking toward a wall, the camera shows no emptiness while it can help it");
+		check(stoppedAt <= 16384 - 1600 && stoppedAt > 16384 - 1700, "edges: the camera stops short of the wall while the Silencer walks on");
+		check(!lost, "edges: the Silencer stays in the middle 70% of the view, even past the wall");
+		check(lastX > stoppedAt, "edges: past the stop the camera moves only as much as keeping him on screen needs");
+
+		// Walk along the wall (world +y) while pressing into it (+x): the
+		// camera slides along y, stopped in x.
+		EdgeCamera s;
+		CamPoint w = { 14400, 10000, 0 };
+		s.update(g, w, (int)camScreenX(w), (int)camScreenY(w), hw, hh);
+		for (int i = 0; i < 60; i++) { // into the wall until stopped
+			w.x += 16;
+			s.update(g, w, (int)camScreenX(w), (int)camScreenY(w), hw, hh);
+		}
+		CamPoint before = s.update(g, w, (int)camScreenX(w), (int)camScreenY(w), hw, hh);
+		CamPoint after = before;
+		for (int i = 0; i < 100; i++) {
+			w.x += 2;
+			w.y += 32;
+			after = s.update(g, w, (int)camScreenX(w), (int)camScreenY(w), hw, hh);
+		}
+		check(after.y - before.y > 2400 && abs(after.x - before.x) < 300,
+		      "edges: walking along a wall the camera slides along it instead of stopping");
+		check(g.emptyArea(s.screenX(), s.screenY(), z, hw, hh) < 0.5, "edges: sliding along a wall shows no emptiness");
+
+		// A teleport is taken at once.
+		EdgeCamera j;
+		j.update(g, centre, csx, csy, hw, hh);
+		const CamPoint far = { 30000, 30000, 0 };
+		j.update(g, far, (int)camScreenX(far), (int)camScreenY(far), hw, hh);
+		check(j.screenX() == (int)camScreenX(far) && j.screenY() == (int)camScreenY(far), "edges: a teleport moves the camera at once");
 	}
 
 	printf("%s\n", g_failures ? "camera: FAILED" : "camera: all checks passed");

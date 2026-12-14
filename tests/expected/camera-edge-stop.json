@@ -1,0 +1,14 @@
+{
+  "01-debug-camera.png": "99e15ffae79a57cd3ee7ff41f501a331",
+  "02-running.png": "f25b81c6619cac9b1a64c4950c79cae4",
+  "03-at-edge.png": "52f2ad04e93f911fc03bde77f3faf4ca",
+  "04-past-edge.png": "afd7941db52680c792495c91a69e9c03",
+  "events": [
+    "tick 116: search auto 9263 shape 0x102 (nearest)",
+    "debug menu opened",
+    "debug menu: camera_stop_at_edges=1",
+    "debug menu closed",
+    "tick 179: search auto 9279 shape 0x477 (previous out of reach)",
+    "tick 234: search none (out of reach)"
+  ]
+}
