@@ -1,0 +1,11 @@
+Stance icon silhouettes for the HUD
+
+stance-icons.png  walk, run, tactical (pistol drawn) and crouched, left to right
+
+Generated for this project by Ben (illum1nerdi) with ChatGPT image
+generation, 2026. Not taken from Crusader: No Remorse. Distributed with the
+game as-is.
+
+Changes: scripts/stance_art.py cuts the four figures apart and stores their
+shapes run-length encoded in src/game/stance-art-data.h; the game draws them
+grey with a white edge, scaled to the HUD (src/game/stance-icon.cpp).

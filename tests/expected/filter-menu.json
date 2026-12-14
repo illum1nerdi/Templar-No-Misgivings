@@ -1,6 +1,6 @@
 {
   "01-menu-crt.png": "6748c154f281a167045aa44312f470b5",
-  "02-game-crt.png": "3ee01e75b573417133ae3b80f7e9c8a3",
+  "02-game-crt.png": "92bef7473d10c6ac564e74ccb88ef971",
   "events": [
     "tick 4: movie grey fade 40 ticks",
     "movie starts after the grey fade (40 frames)",

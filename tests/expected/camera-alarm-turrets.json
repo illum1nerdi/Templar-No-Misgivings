@@ -1,6 +1,6 @@
 {
-  "01-hidden.png": "12fcf641d5104196419970c154e2c25d",
-  "02-turret.png": "013d840df0df4a5d7d0f1c54f07d7e78",
+  "01-hidden.png": "4e505f240b1bbb21f0bd9c96f169fbfb",
+  "02-turret.png": "6085a3bd1153b4f9c98317fa89609d73",
   "events": [
     "tick 4: movie grey fade 40 ticks",
     "movie starts after the grey fade (40 frames)",

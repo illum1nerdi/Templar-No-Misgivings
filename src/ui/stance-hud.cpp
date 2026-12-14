@@ -57,8 +57,27 @@ namespace Templar {
 
 using namespace Ultima::Ultima8;
 
-// White edge, mid grey inside, black shadow.
-static const uint8 kBorderGrey = 255, kFillGrey = 104;
+// Ben's stance art (data/stance-art): grey inside, white edge, black visor.
+static const unsigned int kArtFill = 0xFF4C4C4Cu, kArtEdge = 0xFFFFFFFFu, kArtHole = 0xFF000000u;
+// Walk figure height in HUD pixels at 100% (the Silencer's sprite height):
+// the scale settings are percentages of it.
+static const int kArtFullHeight = 83;
+
+/** Art pixels to HUD pixels at a scale. */
+static double artScale(int num, int den) {
+	return kArtFullHeight * (double)num / den / stanceArtWalkHeight();
+}
+
+/** The art's icon at HUD size: hard pixels, a ring of stance_icon_border px around it. */
+static const ArgbImage *artIcon(Stance s, int num, int den) {
+	static std::map<long, ArgbImage> cache;
+	const int ring = stanceIconBorder();
+	const long key = (((long)num * 1024 + den) * 4 + ring) * kStanceCount + s;
+	auto it = cache.find(key);
+	if (it == cache.end())
+		it = cache.emplace(key, stanceArtCrisp(s, artScale(num, den), ring, kArtFill, kArtEdge)).first;
+	return it->second.w ? &it->second : nullptr;
+}
 
 bool stanceIconOn() {
 	return !ConfMan.hasKey("stance_icon") || ConfMan.getBool("stance_icon");
@@ -111,15 +130,12 @@ void stanceIconScale(int &num, int &den) {
 		if (pct == 66 || pct == 67) { num = 2; den = 3; return; }
 		if (pct > 0 && pct <= 100) { num = pct; den = 100; return; }
 	}
+	// Ben's picks: 75% below 720 px tall (a 62 px walk figure at 640x480),
+	// 77% from 720 up (96 screen pixels at 1080p and its 1.5x zoom).
 	int ow = 0, oh = 0;
 	displayOutputSize(ow, oh);
-	if (oh > 0 && oh < 720) {
-		num = 1;
-		den = 2;
-	} else {
-		num = 2;
-		den = 3;
-	}
+	num = (oh > 0 && oh < 720) ? 75 : 77;
+	den = 100;
 }
 
 // Each stance's animation (Ben picked frame 3 of walk and run), facing down-right on screen
@@ -293,18 +309,18 @@ bool buildStanceIcon(Stance s, uint32 weaponShape, int num, int den, int border,
 void stanceSlotSize(int num, int den, int &w, int &h) {
 	w = h = 0;
 	for (int s = 0; s < kStanceCount; s++)
-		if (const StanceIcon *i = stanceIcon((Stance)s, num, den)) {
+		if (const ArgbImage *i = artIcon((Stance)s, num, den)) {
 			w = MAX(w, i->w);
 			h = MAX(h, i->h);
 		}
 }
 
 void paintStanceIcon(Gump *owner, RenderSurface *surf, int slotH, int num, int den) {
-	const int _num = num, _den = den;
 	const MainActor *av = getMainActor();
 	if (!av || av->isDead())
 		return;
-	const StanceIcon *icon = stanceIcon(currentStance(), _num, _den);
+	const Stance stance = currentStance();
+	const ArgbImage *icon = artIcon(stance, num, den);
 	if (!icon)
 		return;
 	Graphics::ManagedSurface *raw = surf->getRawSurface();
@@ -312,35 +328,26 @@ void paintStanceIcon(Gump *owner, RenderSurface *surf, int slotH, int num, int d
 	surf->GetOrigin(ox, oy);
 	const Common::Rect32 clip = surf->getClippingRect();
 	const Graphics::PixelFormat &fmt = raw->format;
-	const uint32 cols[4] = { 0, fmt.RGBToColor(0, 0, 0), fmt.RGBToColor(kFillGrey, kFillGrey, kFillGrey),
-	                         fmt.RGBToColor(kBorderGrey, kBorderGrey, kBorderGrey) };
-	// At the left of the slot, standing on its bottom edge.
+	// At the left of the slot (the weapon box's left edge: the icon's
+	// leftmost pixel, edge included, lines up with the box's), standing on
+	// the slot's bottom edge.
 	const int x0 = 0, y0 = slotH - icon->h;
 
 	// Drawn bigger than one game pixel per icon pixel (the HUD's scale times
-	// the zoom): smoothed at the screen's own resolution instead (Scale3x,
-	// then shrunk to size), handed to the platform layer to draw on top.
+	// the zoom): smoothed at the screen's own resolution instead, handed to
+	// the platform layer to draw on top. Only while nothing can cover it (no
+	// menu or dialog open): otherwise the plain icon goes into the HUD with
+	// everything else.
 	const double outScale = displayZoom() * (double)Gump::_templarHudNum / Gump::_templarHudDen;
-	// Only while nothing can cover it (no menu or dialog open): the image is
-	// drawn on top of the whole picture. Otherwise the plain icon goes into
-	// the HUD with everything else.
 	if (outScale > 1.01 && padGameplayActive()) {
 		static std::map<long, ArgbImage> smoothCache;
-		const long key = (((long)(outScale * 1000 + 0.5) * 8 + currentStance()) * 4 + stanceIconBorder()) * 128 + _num * 8 + _den;
+		const long key = ((((long)(outScale * 1000 + 0.5) * 8 + stance) * 4 + stanceIconBorder()) * 1024 + num) * 128 + den;
 		auto it = smoothCache.find(key);
 		if (it == smoothCache.end()) {
-			const unsigned int fill = 0xFF000000u | (kFillGrey << 16) | (kFillGrey << 8) | kFillGrey;
-			const unsigned int border = 0xFF000000u | (kBorderGrey << 16) | (kBorderGrey << 8) | kBorderGrey;
-			// Smoothed from the full-size sprite (cleaned of specks), the
-			// outline drawn at the final size: see smoothMask.
-			ArgbImage img;
-			std::vector<unsigned char> mask;
-			int w = 0, h = 0;
-			if (spriteMask(currentStance(), kPistolShape, mask, w, h)) {
-				cleanSpecks(mask, w, h);
-				img = smoothMask(mask, w, h, outScale * _num / _den, stanceIconBorder() * outScale, outScale, fill, border);
-			}
-			it = smoothCache.emplace(key, img).first;
+			// One screen pixel of white inside the outline and the border
+			// setting's outside it (Ben: 1 + 1), the visor left black.
+			it = smoothCache.emplace(key, stanceArtSmooth(stance, artScale(num, den) * outScale, 1.0,
+			                                              stanceIconBorder(), kArtFill, kArtEdge, kArtHole)).first;
 		}
 		const ArgbImage &img = it->second;
 		const double zoom = displayZoom();
@@ -354,16 +361,17 @@ void paintStanceIcon(Gump *owner, RenderSurface *surf, int slotH, int num, int d
 
 	for (int y = 0; y < icon->h; y++)
 		for (int x = 0; x < icon->w; x++) {
-			const unsigned char k = icon->at(x, y);
-			if (!k || !clip.contains(x0 + x, y0 + y))
+			const unsigned int c = icon->px[y * icon->w + x];
+			if (!(c >> 24) || !clip.contains(x0 + x, y0 + y))
 				continue;
 			const int px = x0 + x + ox, py = y0 + y + oy;
 			if (px < 0 || py < 0 || px >= raw->w || py >= raw->h)
 				continue;
+			const uint32 col = fmt.RGBToColor((c >> 16) & 0xFF, (c >> 8) & 0xFF, c & 0xFF);
 			if (fmt.bytesPerPixel == 4)
-				*(uint32 *)raw->getBasePtr(px, py) = cols[k];
+				*(uint32 *)raw->getBasePtr(px, py) = col;
 			else
-				*(uint16 *)raw->getBasePtr(px, py) = (uint16)cols[k];
+				*(uint16 *)raw->getBasePtr(px, py) = (uint16)col;
 		}
 }
 

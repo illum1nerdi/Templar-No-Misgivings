@@ -122,6 +122,43 @@ int main() {
 		ArgbImage s4 = smoothIcon(icon, 4.0, 0xFF686868u, 0xFFFFFFFFu);
 		check(s4.w == 44 && s4.h == 84, "smoothIcon at 4x (Scale3x then Scale2x, shrunk)");
 	}
+	// Stance art: the four figures decode to their stated sizes, the walk
+	// figure scaled to 62 px is 62 px of fill plus the 1 px ring above and
+	// below, and the crisp icon is fill grey inside, white around, nothing
+	// else.
+	{
+		bool sizes = true;
+		for (int s = 0; s < kStanceCount; s++) {
+			int w = 0, h = 0;
+			std::vector<unsigned char> m = stanceArtMask((Stance)s, w, h);
+			int on = 0;
+			for (unsigned char v : m)
+				on += v;
+			sizes = sizes && w > 100 && h > 100 && (int)m.size() == w * h && on > w * h / 8;
+		}
+		check(sizes, "stance art decodes to four figures");
+		const unsigned int fill = 0xFF4C4C4Cu, edge = 0xFFFFFFFFu;
+		const double k = 62.0 / stanceArtWalkHeight();
+		ArgbImage walk = stanceArtCrisp(kStanceWalk, k, 1, fill, edge);
+		check(walk.h == 64, "crisp walk icon: 62 px figure + 1 px ring top and bottom");
+		bool colours = true, edgeLeft = false;
+		for (int y = 0; y < walk.h; y++)
+			for (int x = 0; x < walk.w; x++) {
+				const unsigned int p = walk.px[y * walk.w + x];
+				colours = colours && (p == 0 || p == fill || p == edge);
+				if (x == 0 && p == edge)
+					edgeLeft = true;
+			}
+		check(colours, "crisp icon: only fill, edge and clear pixels");
+		check(edgeLeft, "crisp icon: its leftmost column is the white edge (lines up with the weapon box)");
+		ArgbImage smooth = stanceArtSmooth(kStanceWalk, 96.0 / stanceArtWalkHeight(), 1, 1, fill, edge, 0xFF000000u);
+		check(smooth.h >= 97 && smooth.h <= 99, "smooth walk icon: 96 px figure plus its outer edge");
+		bool leftVisible = false;
+		for (int y = 0; y < smooth.h; y++)
+			leftVisible = leftVisible || (smooth.px[y * smooth.w] >> 24) != 0;
+		check(leftVisible, "smooth icon: trimmed to its visible pixels");
+	}
+
 	printf("%d failure(s)\n", g_failures);
 	return g_failures ? 1 : 0;
 }

@@ -1,11 +1,11 @@
 {
-  "01-start-room.png": "49d88bbd6c0e70e2cdb4a1e916f44466",
+  "01-start-room.png": "d4274c2b1f0642c5fee751225ae196ab",
   "01b-map-start.png": "31a007c006022d24a6fbf82daa5b7c0c",
-  "02-new-area.png": "157582ce7954c30c60972c905a130245",
-  "03-walked.png": "8d02e3d5b00d77797f32b637b0046c9a",
+  "02-new-area.png": "4518425607cd97be41d0a8a0666f132e",
+  "03-walked.png": "66c7413525478c036c8670e64fc88c4a",
   "04-map-screen.png": "77fe6568f9a55a5530c2c080e5352a6d",
   "05-map-wide.png": "e4b3d0c6b6e6bfbe27d433e58dc5836e",
-  "06-back.png": "8b192665541eae0a1522154005ffb4d2",
+  "06-back.png": "f9d6f59cfd6e033aa37b6a6b467c896b",
   "events": [
     "tick 4: movie grey fade 40 ticks",
     "movie starts after the grey fade (40 frames)",

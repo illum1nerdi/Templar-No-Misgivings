@@ -1,7 +1,7 @@
 {
-  "01-wheel-bound.png": "dfeb06c88fad9db2cf183e37a54a2085",
-  "02-hud.png": "30b9e3b2a60c0df32053afdc4566e0dc",
-  "03-selected-up.png": "abaa86509c094c6a84ee35bf69eb18cf",
+  "01-wheel-bound.png": "d21bceafd0d23de60916dcc1cf1cc28b",
+  "02-hud.png": "192592fe3c61176129f925e35280a8ab",
+  "03-selected-up.png": "7857b5f33e39d735efbb23ab8a454117",
   "events": [
     "tick 4: movie grey fade 40 ticks",
     "movie starts after the grey fade (40 frames)",
