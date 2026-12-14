@@ -71,6 +71,14 @@ target; `tests/scripts/reticle-aim.txt` checks them on mission 1's first room.
   in a wider view a guard who is drawn and awake can spot the Silencer from further away. He
   still needs a clear line of fire (walls block him). In mission 1 at 1080p the pacing guard
   sees the Silencer at once, which at 640x480 waits for the trigger (`guard-sight-1080p`).
+  Unopened rooms stay asleep: the original hides a room behind a closed door under black roof
+  pieces (shape 0x21A, 512x512 each; CRUSADER.EXE never names the shape, the DOOR usecode
+  removes them when the door opens, and Templar runs the same usecode, so the same rooms show
+  in both). The original still woke what was under them inside its 640x480 area, and so does
+  Templar; in the wider wake area beyond that, things under a black roof wait until the roof
+  goes or the original-size area reaches them (`CurrentMap::canWake`, test `activation-roofs`,
+  input script `do roofs <range>`). Checked against the original on a mission 1 save by the
+  door with a wall switch: before and after flipping it, the same parts are black.
 
 - Energy at the start of a new game: mission 1's start egg (`MISS1EGG`) sets the Silencer's
   energy to 2400, below the starting battery's 2500. Templar starts a new game with the battery

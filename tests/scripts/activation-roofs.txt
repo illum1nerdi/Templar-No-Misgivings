@@ -1,0 +1,24 @@
+# Unopened rooms are covered by black roof pieces (shape 0x21A) that the
+# door's usecode removes, as in the original. The original woke everything in
+# its 640x480 view, roofed or not; Templar's wider wake area (1280x720) leaves
+# what is under a black roof asleep outside that original area. Flipping the
+# switch by the door removes the roof over the room behind it: the room
+# appears (as in DOS, owner's save 1) and what was under that roof wakes.
+#! --resolution=1920x1080
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return             # NEW GAME on the main menu
+f1200  key press return             # Loose Cannon
++600   key press escape             # skip the briefing
++600   do teleport 56700 61400 0
++120   do roofs 3000                # rooms up the screen: asleep beyond 640x480
++1     screenshot 01-far.png
++1     do teleport 53664 61712 96   # by the door with the switch
++120   do roofs 4000
++1     screenshot 02-door-closed.png
++5     pad press x                  # use the switch (auto search target)
++300   do roofs 4000
++1     screenshot 03-door-open.png
++1     quit

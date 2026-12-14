@@ -210,6 +210,15 @@ public:
 	static bool wakesWithView(const Item *item);
 	//! Templar: count the fast chunks and those of them that are active.
 	void countChunks(int &fast, int &active) const;
+	//! Templar: is the item below one of the black roof pieces (shape 0x21A)
+	//! that hide unopened rooms until their door's usecode removes them?
+	bool isUnderBlackRoof(const Item *item) const;
+	//! Templar: may this item wake (enterFastArea) in chunk cx, cy? The
+	//! original woke everything in its 640x480 area, drawn or not; the wider
+	//! Templar area leaves unopened rooms (under black roofs) asleep.
+	bool canWake(const Item *item, int32 cx, int32 cy) const;
+	//! Templar: is the chunk inside the original's 640x480 activation area?
+	bool isChunkInOriginalArea(int32 cx, int32 cy) const;
 #endif
 
 	// Set the entire map as being 'fast'
@@ -246,6 +255,8 @@ private:
 	// Screen-space limits of the activation area; _actAll: no limit.
 	int32 _actXMin = 0, _actYMin = 0, _actXMax = 0, _actYMax = 0;
 	bool _actAll = true;
+	// Screen-space limits of the original's 640x480 activation area.
+	int32 _dosXMin = 0, _dosYMin = 0, _dosXMax = 0, _dosYMax = 0;
 	void setChunkFastTemplar(int32 cx, int32 cy, bool active);
 #endif
 

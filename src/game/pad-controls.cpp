@@ -938,6 +938,43 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		}
 		return true;
 	}
+	else if (!strcmp(what, "roofs")) {
+		// Log each item within range (world units) of the Silencer that is
+		// under a black roof piece (shape 0x21A: an unopened room) and does
+		// not wake with the view (NPCs, eggs, pickups...), and whether it is
+		// awake (in the fast area): a count of those awake, a line for each
+		// one asleep.
+		int range = atoi(arg);
+		Actor *av = getControlledActor();
+		CurrentMap *map = World::get_instance()->getCurrentMap();
+		const Point3 a = av->getLocation();
+		int awake = 0, asleep = 0, roofs = 0;
+		for (uint32 id = 2; id < 0x10000; id++) {
+			const Item *it = dynamic_cast<const Item *>(getObject(id));
+			if (!it || it->getParent())
+				continue;
+			const Point3 p = it->getLocation();
+			if (ABS(p.x - a.x) > range || ABS(p.y - a.y) > range)
+				continue;
+			if (it->getShape() == 0x21A) {
+				roofs++;
+				continue;
+			}
+			if (CurrentMap::wakesWithView(it) || !map->isUnderBlackRoof(it))
+				continue;
+			const bool on = it->hasFlags(Item::FLG_FASTAREA);
+			(on ? awake : asleep)++;
+			if (on)
+				continue;
+			const ShapeInfo *si = it->getShapeInfo();
+			const int32 cs = map->getChunkSize();
+			logEvent("asleep under roof %u shape 0x%X family %u at %d %d %d original area %d", id, it->getShape(),
+			         si ? si->_family : 0, p.x, p.y, p.z,
+			         map->isChunkInOriginalArea(p.x / cs, p.y / cs) ? 1 : 0);
+		}
+		logEvent("roofed items from %d %d %d awake %d asleep %d (black roof pieces %d)", a.x, a.y, a.z, awake, asleep, roofs);
+		return true;
+	}
 	else if (!strcmp(what, "eggs")) {
 		// Log each egg within range (world units) of the Silencer and whether
 		// he would be in its hatch area (EggHatcherProcess::inHatchRange,
