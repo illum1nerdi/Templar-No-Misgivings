@@ -1,0 +1,29 @@
+# Modern: a run begun with the weapon holstered ends holstered (no
+# stop-and-draw); begun with it drawn, it ends drawn. Holstering (LB) plays
+# the holster animation in full before he stands.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   do teleport 61328 60808 0    # a long corridor
++600   do teleport 61328 60808 0    # a long corridor
++100   expect combat off            # holstered at the start
++1     pad axis lx -1.0             # run screen-left
++250   pad axis lx 0                # stop
++60    expect anim 2                # stand
++1     expect combat off            # still holstered
++5     key press c                  # draw
++100   expect combat on
++1     pad axis lx 1.0              # run back
++250   pad axis lx 0
++60    expect anim 15               # combatStand: stopped drawn
++1     expect combat on
++30    pad press lb                 # holster
++10    expect anim 6                # unreadyWeapon playing
++1     expect busy on
++120   expect anim 2                # then standing
++1     expect combat off
++1     quit

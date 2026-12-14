@@ -105,6 +105,7 @@ private:
 	int _analogAnim = -1;
 	bool _modernRan = false; // ran, then only stood since (a blocked run): stops like a run
 	uint32 _modernRunTick = 0; // the last tick he was running
+	bool _modernRunDrawn = true; // the weapon was out before this run (it ends the same way)
 	// A walk this soon after running is the stick passing the walk zone on
 	// its way back to the centre (a third of a second).
 	static const uint32 kModernRunGraceTicks = 20;

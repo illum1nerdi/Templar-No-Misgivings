@@ -1,6 +1,7 @@
 {
   "01-sidestep.state": "43ecf34221c685c3f738e0f813d510e1",
   "02-backstep.state": "377e66dfa97e3e5054d888bbf8ce7c71",
+  "03-forward-step.state": "1244b99fb0a50e4fb7a83215f09e0f6b",
   "events": [
     "tick 4: movie grey fade 40 ticks",
     "movie starts after the grey fade (40 frames)",
