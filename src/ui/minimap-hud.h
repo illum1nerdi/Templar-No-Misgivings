@@ -61,6 +61,8 @@ void fogLoad(Common::ReadStream *rs);
 
 /** Called every frame before painting: creates, places or removes the map. */
 void minimapFrame();
+/** HUD y just under the minimap when it is on in the top left, else -1. */
+int minimapBottomHud();
 
 } // End of namespace Templar
 

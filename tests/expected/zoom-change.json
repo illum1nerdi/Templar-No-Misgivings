@@ -2,7 +2,7 @@
   "01-zoom-1x.png": "2577f8629029b5ce9c89d68fa7273213",
   "02-zoom-0.75x.png": "78067398246489b4949ca9fb15ebb43d",
   "03-zoom-1.5x.png": "f8f3367bfc92c9d4a8695e631563e1f2",
-  "04-game-1.5x.png": "05bb55ac2eec797f307e16d974f715d1",
+  "04-game-1.5x.png": "d7d298f6708000fac52e61233d611f5a",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

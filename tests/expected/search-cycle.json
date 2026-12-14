@@ -1,11 +1,11 @@
 {
   "01-auto-weapon.png": "c9b1198afcf3dd557b56f5fa70b6c263",
-  "02-ammo.png": "aa2e40f50333380b6be2bc14a781e351",
-  "03-panel.png": "6501c5f92439af45970fdf6f88140b51",
-  "04-weapon.png": "d5c87cca7ca66a0a11e4ac32b25c4093",
-  "05-still-ammo.png": "d666df6c523dbb0fba7c5b385a8a4de6",
-  "06-auto-again.png": "6e2d9027a6f1e7e22b521513ed0f1864",
-  "07-picked-up.png": "b3e3c11cd7399c125c14897fb150841d",
+  "02-ammo.png": "dad045c3d856f1b5097c75620ccc2621",
+  "03-panel.png": "5e6fdc4f11f275148f807149f12fc508",
+  "04-weapon.png": "1b25b01e1b69ba088433e88c31e325bd",
+  "05-still-ammo.png": "50ca29470cd4394fdc591606a035e00d",
+  "06-auto-again.png": "359a31ca01ae6f6dcdfd02262e25ec00",
+  "07-picked-up.png": "82fbfa7461ef25a307f93ef299ac4203",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

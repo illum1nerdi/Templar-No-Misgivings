@@ -484,6 +484,38 @@ void Painter::shapeHalf(Shape *s, uint32 frameNum, int x, int y) {
 	}
 }
 
+void Painter::shapeHalfTint(Shape *s, uint32 frameNum, int x, int y, uint32 col) {
+	if (!s)
+		return;
+	const ShapeFrame *f = s->getFrame(frameNum);
+	if (!f || f->_width <= 0 || f->_height <= 0)
+		return;
+	const int w = f->_width, h = f->_height;
+	const Graphics::PixelFormat &fmt = _surf->getRawSurface()->format;
+	RenderSurface tmp(w, h, fmt);
+	tmp.fill32(TEX32_PACK_RGBA(0xFF, 0x00, 0xFF, 0xFF), 0, 0, w, h);
+	tmp.Paint(s, frameNum, f->_xoff, f->_yoff);
+	const uint32 key = fmt.RGBToColor(0xFF, 0x00, 0xFF);
+	Graphics::ManagedSurface *src = tmp.getRawSurface();
+	int32 ox, oy;
+	_surf->GetOrigin(ox, oy);
+	for (int by = 0; by < (h + 1) / 2; by++)
+		for (int bx = 0; bx < (w + 1) / 2; bx++) {
+			int n = 0;
+			for (int dy = 0; dy < 2; dy++)
+				for (int dx = 0; dx < 2; dx++) {
+					const int sx = bx * 2 + dx, sy = by * 2 + dy;
+					if (sx >= w || sy >= h)
+						continue;
+					const uint32 c = fmt.bytesPerPixel == 4 ? *(const uint32 *)src->getBasePtr(sx, sy) : *(const uint16 *)src->getBasePtr(sx, sy);
+					if (c != key)
+						n++;
+				}
+			if (n >= 2)
+				blendPixel(ox + x + bx, oy + y + by, col);
+		}
+}
+
 void Painter::shapeGlow(Shape *s, uint32 frameNum, int x, int y, int radius, uint32 col, bool half) {
 	if (!s || radius <= 0)
 		return;

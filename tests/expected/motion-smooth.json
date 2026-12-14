@@ -1,9 +1,9 @@
 {
-  "01-drawing-off.png": "ae0daf524f288ae5eabb4aaa2d326908",
-  "02-drawing-on.png": "cc858785bc20634a6f88af1cd5482374",
-  "03-running.png": "954eda6368cd60c40378dac94fa86fd8",
-  "04-turning.png": "46f229265a3443915681c4027f5f8b2b",
-  "05-settled.png": "5f5484a07af05350c2d198fc8de1f85d",
+  "01-drawing-off.png": "3af035adb38b9f85972f8e78a209b436",
+  "02-drawing-on.png": "8e85901f4cf172b41fd60f554ab09cb3",
+  "03-running.png": "f9f8baa8487ffb6129cb64068334f024",
+  "04-turning.png": "3df240189f4cac5dc57bac209c139f8a",
+  "05-settled.png": "10d67569a3316b28d26e05e9b0f96dcc",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

@@ -115,6 +115,8 @@ public:
 	 * edges blended by how much of the block is covered), top-left at x,y.
 	 */
 	void shapeHalf(Shape *s, uint32 frame, int x, int y);
+	/** shapeHalf's silhouette in one colour (for shadows and outlines). */
+	void shapeHalfTint(Shape *s, uint32 frame, int x, int y, uint32 rgba);
 	/**
 	 * A glow around shape's picture (shapeHalf's when half) at the same x,y:
 	 * col (its alpha at full strength) fading out over radius pixels from

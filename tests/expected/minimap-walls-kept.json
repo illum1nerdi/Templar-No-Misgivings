@@ -1,6 +1,6 @@
 {
-  "01-east.png": "80a37e873bfb5edc636c3fec00e96478",
-  "02-west.png": "620943ccd1878d24854d43b4bdb9c2fc",
+  "01-east.png": "f6f6b0a92c9910153cc7a5a50c4f6e5c",
+  "02-west.png": "cc808566b5a8abd259736f44cf6d0045",
   "03-map-screen.png": "dfe96123225fad5e35618064c7b62bf5",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",

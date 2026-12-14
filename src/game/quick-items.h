@@ -51,6 +51,8 @@ void quickSave(Common::WriteStream *ws);
 void quickLoad(Common::ReadStream *rs);
 
 /** Called every frame before painting: creates or removes the HUD element. */
+/** HUD pixels the D-pad cross takes under the minimap (gap included), 0 when it isn't there. */
+int quickItemsUnderMapHeight();
 void quickItemsFrame();
 
 } // End of namespace Templar
