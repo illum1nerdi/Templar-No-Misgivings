@@ -132,6 +132,11 @@ public:
 		_shieldType = shieldtype;
 	}
 
+#ifdef TEMPLAR
+	uint16 getShieldSpriteProc() const {
+		return _shieldSpriteProc;
+	}
+#endif
 	uint16 getShieldType() {
 		return _shieldType;
 	}
