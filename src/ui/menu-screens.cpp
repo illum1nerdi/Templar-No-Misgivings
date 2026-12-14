@@ -2132,6 +2132,10 @@ private:
 	bool shown(int id, bool alive) const {
 		if (_title && id == kSave)
 			return false;
+		// Paused in a mission (Ben): no New Game. It stays at boot and when
+		// the Silencer is down.
+		if (!_title && alive && id == kNewGame)
+			return false;
 		return alive || (id != kResume && id != kInventory && id != kMap);
 	}
 

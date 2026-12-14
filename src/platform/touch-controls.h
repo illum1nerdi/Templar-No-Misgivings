@@ -90,6 +90,7 @@ private:
 	Control _buttons[16];
 	int _buttonCount;
 	int _buttonDown[16];
+	int _sentTarget[16]; // the button a press sent, so its release matches
 	Finger _fingers[kMaxFingers];
 	float _stickR;
 	float _leftIdleX, _leftIdleY, _rightIdleX, _rightIdleY;

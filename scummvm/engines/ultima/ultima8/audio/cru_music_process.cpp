@@ -32,6 +32,7 @@
 
 #ifdef TEMPLAR
 #include "audio/templar-audio.h"
+#include "game/templar-search.h"
 #endif
 
 namespace Ultima {
@@ -110,6 +111,12 @@ CruMusicProcess::CruMusicProcess() : MusicProcess(), _currentTrack(0), _savedTra
 CruMusicProcess::~CruMusicProcess() {
 	// We shouldn't need to do anything here - the mixer will
 	// clean up the stream for us.
+#ifdef TEMPLAR
+	// ... except the level track kept paused under the menu's (a game
+	// loaded from the menu replaces this process).
+	if (_hasSavedHandle && Ultima8Engine::get_instance() && Ultima8Engine::get_instance()->_mixer)
+		Ultima8Engine::get_instance()->_mixer->stopHandle(_savedHandle);
+#endif
 }
 
 void CruMusicProcess::playMusic(int track) {
@@ -153,11 +160,42 @@ void CruMusicProcess::restoreMusic() {
 void CruMusicProcess::saveTrackState() {
 	assert(!_savedTrack);
 	_savedTrack = _currentTrack;
+#ifdef TEMPLAR
+	// Keep the level track's place: pause it and let the menu track play
+	// on a handle of its own.
+	Audio::Mixer *mixer = Ultima8Engine::get_instance()->_mixer;
+	if (_currentTrack > 0 && !_hasSavedHandle && mixer && mixer->isSoundHandleActive(_soundHandle)) {
+		mixer->pauseHandle(_soundHandle, true);
+		_savedHandle = _soundHandle;
+		_hasSavedHandle = true;
+		_soundHandle = Audio::SoundHandle();
+		_currentTrack = 0;
+		if (ConfMan.hasKey("music_log") && ConfMan.getBool("music_log"))
+			Templar::logEvent("music held track %d", _savedTrack);
+	}
+#endif
 }
 
 void CruMusicProcess::restoreTrackState() {
 	int saved = _savedTrack;
 	_savedTrack = 0;
+#ifdef TEMPLAR
+	if (_hasSavedHandle) {
+		_hasSavedHandle = false;
+		Audio::Mixer *mixer = Ultima8Engine::get_instance()->_mixer;
+		if (mixer && mixer->isSoundHandleActive(_savedHandle)) {
+			mixer->stopHandle(_soundHandle); // the menu track
+			_soundHandle = _savedHandle;
+			_currentTrack = saved;
+			mixer->pauseHandle(_soundHandle, false);
+			if (ConfMan.hasKey("music_log") && ConfMan.getBool("music_log"))
+				Templar::logEvent("music resumed track %d", saved);
+			return;
+		}
+	}
+	if (saved && ConfMan.hasKey("music_log") && ConfMan.getBool("music_log"))
+		Templar::logEvent("music restarted track %d", saved);
+#endif
 	playMusic_internal(saved);
 }
 

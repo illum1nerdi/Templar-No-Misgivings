@@ -8,10 +8,9 @@ f400   key press escape
 f1100  key press return             # NEW GAME on the main menu
 f1200  key press return               # Loose Cannon (the default)
 +600   key press escape               # skip the briefing movie
-+2400  pad press back                 # game menu
++2400  pad press start                 # game menu
 +30    pad press down
 +5     pad press down               # (past inventory and map)
-+5     pad press down
 +5     pad press down
 +5     pad press down
 +5     pad press down

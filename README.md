@@ -111,8 +111,8 @@ at the largest whole-number scale that fits (2x at 1080p) with square pixels, ne
 
 ### Loadout and base storage
 
-The controller's Back button (or L on the keyboard; Back can be rebound in Options > Controls,
-and Highlight, which Back used to do, is now unbound by default) pauses the game and opens the loadout: a
+The controller's Back / Select button (or L on the keyboard; it can be rebound in Options > Controls;
+held for half a second it opens the full map instead, and Start opens the game menu) pauses the game and opens the loadout: a
 grid of every weapon and item the Silencer carries, each cell the size of the HUD's weapon box.
 A equips the weapon (or selects the item) and goes straight back to the game; Y uses an item
 such as a medikit. Under the selected weapon it shows its numbers from the game data: damage per

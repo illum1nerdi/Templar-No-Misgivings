@@ -45,6 +45,7 @@ TouchControls::TouchControls()
 	  _leftIdleX(0), _leftIdleY(0), _rightIdleX(0), _rightIdleY(0) {
 	memset(&_safe, 0, sizeof(_safe));
 	memset(_buttonDown, 0, sizeof(_buttonDown));
+	memset(_sentTarget, 0, sizeof(_sentTarget));
 
 	// Default actions of the buttons (docs/controls.md). The labels name the
 	// default action; rebinding in Options > Controls moves the action, not the label.
@@ -59,8 +60,8 @@ TouchControls::TouchControls()
 		{ "INV",      kButton,  SDL_GAMEPAD_BUTTON_LEFT_SHOULDER,  0, 0, 0 },
 		{ "USE INV",  kButton,  SDL_GAMEPAD_BUTTON_DPAD_UP,     0, 0, 0 },
 		{ "MEDIKIT",  kButton,  SDL_GAMEPAD_BUTTON_DPAD_DOWN,   0, 0, 0 },
-		{ "MENU",     kButton,  SDL_GAMEPAD_BUTTON_BACK,        0, 0, 0 },
-		{ "LOADOUT",  kButton,  SDL_GAMEPAD_BUTTON_START,       0, 0, 0 },
+		{ "MENU",     kButton,  SDL_GAMEPAD_BUTTON_START,       0, 0, 0 },
+		{ "LOADOUT",  kButton,  SDL_GAMEPAD_BUTTON_BACK,        0, 0, 0 },
 	};
 	_buttonCount = (int)(sizeof(kControls) / sizeof(kControls[0]));
 	memcpy(_buttons, kControls, sizeof(kControls));
@@ -170,8 +171,9 @@ void TouchControls::layout() {
 		case SDL_GAMEPAD_BUTTON_LEFT_SHOULDER:  c.x = right - 2.4f * u; c.y = bottom - 4.9f * u; c.r = 0.55f * u; break;
 		case SDL_GAMEPAD_BUTTON_DPAD_UP:   c.x = left + 0.9f * u;  c.y = top + 0.9f * u; c.r = 0.62f * u; break;
 		case SDL_GAMEPAD_BUTTON_DPAD_DOWN: c.x = left + 2.4f * u;  c.y = top + 0.9f * u; c.r = 0.62f * u; break;
-		case SDL_GAMEPAD_BUTTON_BACK:      c.x = right - 0.8f * u; c.y = top + 0.8f * u; c.r = 0.55f * u; break;
-		case SDL_GAMEPAD_BUTTON_START:     c.x = right - 2.2f * u; c.y = top + 0.8f * u; c.r = 0.62f * u; break;
+		// MENU (Start) in the corner, LOADOUT (Back / Select) beside it.
+		case SDL_GAMEPAD_BUTTON_START:     c.x = right - 0.8f * u; c.y = top + 0.8f * u; c.r = 0.55f * u; break;
+		case SDL_GAMEPAD_BUTTON_BACK:      c.x = right - 2.2f * u; c.y = top + 0.8f * u; c.r = 0.62f * u; break;
 		default: break;
 		}
 	}
@@ -194,10 +196,16 @@ void TouchControls::press(int control, bool down) {
 	if (wasDown == isDown)
 		return;
 	const Control &c = _buttons[control];
-	if (c.kind == kTrigger)
+	if (c.kind == kTrigger) {
 		SDL_SetJoystickVirtualAxis(_pad, c.target, isDown ? kTriggerDown : kTriggerUp);
-	else
-		SDL_SetJoystickVirtualButton(_pad, c.target, isDown);
+		return;
+	}
+	if (isDown) {
+		// MENU is Start (game menu) while playing; in the menus it goes back
+		// a screen, like the controller's Back / B.
+		_sentTarget[control] = c.target == SDL_GAMEPAD_BUTTON_START && !_gameplay ? SDL_GAMEPAD_BUTTON_BACK : c.target;
+	}
+	SDL_SetJoystickVirtualButton(_pad, _sentTarget[control], isDown);
 }
 
 void TouchControls::updateStick(const Finger &f) {
@@ -294,7 +302,7 @@ bool TouchControls::handleEvent(const SDL_Event &ev) {
 		// Buttons first (MENU is always there; the rest only while playing).
 		for (int i = 0; _visible && i < _buttonCount; i++) {
 			const Control &c = _buttons[i];
-			if (!_gameplay && c.target != SDL_GAMEPAD_BUTTON_BACK)
+			if (!_gameplay && c.target != SDL_GAMEPAD_BUTTON_START)
 				continue;
 			const float hit = c.r * 1.15f;
 			if ((px - c.x) * (px - c.x) + (py - c.y) * (py - c.y) <= hit * hit) {
@@ -430,7 +438,7 @@ void TouchControls::draw(SDL_Renderer *renderer) {
 
 	for (int i = 0; i < _buttonCount; i++) {
 		const Control &c = _buttons[i];
-		if (!_gameplay && c.target != SDL_GAMEPAD_BUTTON_BACK)
+		if (!_gameplay && c.target != SDL_GAMEPAD_BUTTON_START)
 			continue;
 		fillCircle(renderer, c.x, c.y, c.r, _buttonDown[i] ? fillDown : fill);
 		ring(renderer, c.x, c.y, c.r, line, edge);
