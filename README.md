@@ -65,7 +65,10 @@ GOG's default folders and a look one folder deep on each drive (`D:\Games\Crusad
 GOG's `goggame-*.info` or `GAME.GOG` in it). A folder that holds only the CD image (the Steam release's
 `GAME.BIN`, GOG's `GAME.GOG`) is read through the image. A CD image copied straight into
 `<folder>/game` is extracted there on the next launch (the image stays). GOG's installed files are
-version 1.21; its `GAME.GOG` holds version 1.01, which runs but is less tested, so installs are tried first.
+version 1.21; its `GAME.GOG` holds version 1.01, which runs but is less tested, so installs are tried first. The
+credits files are only on the CD (the DOS game reads them from the CD drive): an import from a GOG
+folder takes them from its `GAME.GOG`, and Credits in the menu copies them out of a CD image on
+first use when they are missing.
 
 `--prepare` copies the game's files into `<folder>/game` and checks they are a version the
 engine knows. Settings live in `<folder>/templar.ini`, saves in `<folder>/saves`, logs in
@@ -201,6 +204,8 @@ TEMPLAR_GAME_DIR="D:/Games/Crusader No Remorse" python tests/run_tests.py
 
 The full run replays every script in `tests/scripts/` headless with `--virtual-time` and compares
 its screenshots with the hashes in `tests/expected/` (made from the GOG release, v1.21).
+The game folder needs the CD's credits files (`static/credits.dat`, `cred.dat`, `cred.pal`) for the
+`credits-*` scripts: an import from a GOG folder with its `GAME.GOG` has them.
 `--update` accepts new screenshots. The script format is described at the top of
 [src/platform/input-script.h](src/platform/input-script.h).
 

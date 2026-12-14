@@ -1,0 +1,16 @@
+# The same at 1920x1080: the 640x480 credits picture in the middle of a black screen.
+#! --resolution=1920x1080
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press down
++5     pad press down
++5     pad press down
++5     pad press down
++10    screenshot 01-menu-credits.png
++5     pad press a
++300   screenshot 02-directed-by.png
++10    pad press b
++60    screenshot 03-back-on-credits.png
++1     quit
