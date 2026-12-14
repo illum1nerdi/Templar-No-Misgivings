@@ -105,7 +105,11 @@ const Intrinsic RemorseIntrinsics[] = {
 	CameraProcess::I_moveTo, // void Intrinsic040(8 bytes)
 	CameraProcess::I_setCenterOn, // void Intrinsic041(2 bytes)
 	Item::I_getRangeIfVisible, // int Intrinsic042(6 bytes)
+#ifdef TEMPLAR
+	AudioProcess::I_playSFXCruRestart, // Intrinsic045: restarts the same sound on the item (DOS 1450:03ad)
+#else
 	AudioProcess::I_playSFXCru, // TODO: Work out how this is different from Int015 - to a first approximation they are quite similar.
+#endif
 	Item::I_isOn,
 	Item::I_getQHi,  // based on same coff set as 026
 	Item::I_isOn,
@@ -444,7 +448,11 @@ const Intrinsic RemorseDemoIntrinsics[] = {
 	CameraProcess::I_moveTo,        // Intrinsic042 1180:0cba
 	CameraProcess::I_setCenterOn,   // Intrinsic043 1180:1aa5
 	Item::I_getRangeIfVisible,      // Intrinsic044 1128:1c01
+#ifdef TEMPLAR
+	AudioProcess::I_playSFXCruRestart,     // Intrinsic045 10a0:3991
+#else
 	AudioProcess::I_playSFXCru,     // Intrinsic045 10a0:3991
+#endif
 	Item::I_isOn,                   // Intrinsic046 10a0:1eea
 	Item::I_getQHi,                 // Intrinsic047 10a0:383e
 	Item::I_isOn,                   // Intrinsic048 10a0:1eea
@@ -784,7 +792,11 @@ const Intrinsic RemorseEsIntrinsics[] = {
 	CameraProcess::I_moveTo,        // Intrinsic047 1188:0cba
 	CameraProcess::I_setCenterOn,   // Intrinsic048 1188:1aa5
 	Item::I_getRangeIfVisible,      // Intrinsic049 1130:1c01
+#ifdef TEMPLAR
+	AudioProcess::I_playSFXCruRestart,     // Intrinsic04A 10a8:3991
+#else
 	AudioProcess::I_playSFXCru,     // Intrinsic04A 10a8:3991
+#endif
 	Item::I_isOn,                   // Intrinsic04B 10a8:1eea
 	Item::I_getQHi,                 // Intrinsic04C 10a8:383e
 	Item::I_isOn,                   // Intrinsic04D 10a8:1eea
@@ -1111,7 +1123,11 @@ const Intrinsic RemorseFrIntrinsics[] = {
 	CameraProcess::I_moveTo,        // Intrinsic042 1188:0cba
 	CameraProcess::I_setCenterOn,   // Intrinsic043 1188:1aa5
 	Item::I_getRangeIfVisible,      // Intrinsic044 1130:1c01
+#ifdef TEMPLAR
+	AudioProcess::I_playSFXCruRestart,     // Intrinsic045 10a8:3991
+#else
 	AudioProcess::I_playSFXCru,     // Intrinsic045 10a8:3991
+#endif
 	Item::I_isOn,                   // Intrinsic046 10a8:1eea
 	Item::I_getQHi,                 // Intrinsic047 10a8:383e
 	Item::I_isOn,                   // Intrinsic048 10a8:1eea

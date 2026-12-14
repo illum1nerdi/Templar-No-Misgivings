@@ -67,6 +67,7 @@ carry across a resync.
 | `engines/ultima/ultima8/audio/cru_music_process.cpp` | The music stream is wrapped in Templar's room reverb stage. |
 | `engines/ultima/ultima8/gfx/palette_fader_process.{h,cpp}` | Crusader: fades pause the palette cycler until they end (`terminate` override), `I_jumpToAllBlack` pauses it and `I_jumpToNormalPalette` resumes it, as the original does. |
 | `engines/ultima/ultima8/gumps/cru_pickup_gump.cpp` | The pickup notice is as wide as the original's (item name width plus 15 in whole 28-pixel pieces, plus two) instead of always five pieces. |
+| `engines/ultima/ultima8/audio/audio_process.{h,cpp}`, `usecode/remorse_intrinsics.h` | No Remorse: `I_playSFXCru` (Intrinsic015) no longer stops the item's other sounds; new `I_playSFXCruRestart` for Intrinsic045 restarts only the same sound on the item, as the original does. |
 
 ## Resyncing
 

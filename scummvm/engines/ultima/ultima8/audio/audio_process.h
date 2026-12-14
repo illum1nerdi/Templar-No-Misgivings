@@ -79,6 +79,9 @@ public:
 	INTRINSIC(I_playSFX);
 	INTRINSIC(I_playAmbientSFX);
 	INTRINSIC(I_playSFXCru);
+#ifdef TEMPLAR
+	INTRINSIC(I_playSFXCruRestart);
+#endif
 	INTRINSIC(I_playAmbientSFXCru);
 	INTRINSIC(I_isSFXPlaying);
 	INTRINSIC(I_isSFXPlayingForObject);

@@ -63,6 +63,7 @@ that landed them.
 | Actors stepping off a ledge are thrown with their whole last step, as in the original (ScummVM used a quarter); docs/accuracy.md | #90 |
 | Pickup notice as wide as the original's: the item name plus 15 pixels in whole 28-pixel pieces, plus two (ScummVM always drew five); docs/accuracy.md | #92 |
 | Palette cycling pauses during fades and after "jump to all black", and resumes when the fade ends or the normal palette returns, as in the original; docs/accuracy.md | #93 |
+| Script sounds as in the original: "play sound" no longer cuts off the item's other sounds, and the second variant restarts the same sound on the item (ScummVM stopped every sound of the item for both); docs/accuracy.md | #PR |
 
 ## Phase 1: standalone port, parity with ScummVM
 
@@ -117,7 +118,8 @@ dumps between the original and a rebuild.
    - The intrinsic tables for the original v1.01 release and the Japanese release are
      placeholders that reuse the patched English table.
    - `I_playSFXCru` stands in for two different sound intrinsics that the source says are "not
-     exactly the same".
+     exactly the same". (Done for No Remorse, #PR: Intrinsic015 starts the sound without stopping
+     the item's others; Intrinsic045 restarts the same sound if the item already has it.)
    - `PaletteFaderProcess::I_jumpToAllBlack` / `I_jumpToNormalPalette` don't resume or stop the
      palette cycler, and `I_playMovieCutsceneAlt` doesn't do the original's fade (Palette cycler done, #93: the original
      pauses it for fades and all-black and resumes it after, the other way round from the source
