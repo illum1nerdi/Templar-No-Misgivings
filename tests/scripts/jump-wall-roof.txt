@@ -1,0 +1,27 @@
+# A standing jump into a wall must not cut the map. The roof test (what is
+# over the Silencer's head; everything from the roof's height up is left out
+# of the drawing) used U8's camera box, which in Crusader hung half a body
+# past him into the wall and only reached his knees: landing against this
+# wall, a wall part at chest height (shape 0x3D, z 24) counted as a roof and
+# the walls and machinery above it vanished until he walked a tile away.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return             # NEW GAME on the main menu
+f1200  key press return             # Loose Cannon
++600   key press escape             # skip the briefing
++900   do teleport 60886 60928 0
++30    pad axis lx -0.7             # face west (up and left on screen)
++0     pad axis ly -0.7
++10    pad axis lx 0
++0     pad axis ly 0
++30    do roof
++1     pad down a                   # standing jump into the wall
++3     pad up a
++45    do where
++1     do roof
++300   do where
++1     do roof                      # landed against the wall: still no roof
++1     screenshot 01-landed.png
++5     quit

@@ -964,6 +964,20 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		roomsLogState(x, y, z);
 		return true;
 	}
+	else if (!strcmp(what, "roof")) {
+		// The roof the map is cut at (everything at or above its height is
+		// left out of the drawing), or "none". Same call as GameMapGump.
+		CameraProcess *cam = CameraProcess::GetCameraProcess();
+		const Item *roof = cam ? getItem(cam->findRoof(256)) : nullptr;
+		if (roof) {
+			const Box b = roof->getWorldBox();
+			logEvent("roof item %u shape 0x%X frame %u box %d %d %d size %d %d %d", roof->getObjId(), roof->getShape(),
+			         roof->getFrame(), b._x, b._y, b._z, b._xd, b._yd, b._zd);
+		} else {
+			logEvent("roof none");
+		}
+		return true;
+	}
 	else if (!strcmp(what, "minimap")) {
 		// The height the minimap was last drawn for.
 		logEvent("minimap floor %d", minimapDrawnZ());
