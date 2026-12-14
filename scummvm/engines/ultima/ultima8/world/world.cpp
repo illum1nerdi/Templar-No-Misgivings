@@ -41,6 +41,9 @@
 #include "ultima/ultima8/audio/audio_process.h"
 #include "ultima/ultima8/world/snap_process.h"
 #include "ultima/ultima8/gfx/main_shape_archive.h"
+#ifdef TEMPLAR
+#include "game/templar-search.h"
+#endif
 
 namespace Ultima {
 namespace Ultima8 {
@@ -435,6 +438,11 @@ bool World::loadMaps(Common::ReadStream *rs, uint32 version) {
 void World::setAlertActive(bool active)
 {
 	assert(GAME_IS_CRUSADER);
+#ifdef TEMPLAR
+	// Templar: input-script tests check when the alarm goes on and off.
+	if (active != _alertActive)
+		Templar::logEvent("alert %s", active ? "on" : "off");
+#endif
 	_alertActive = active;
 
 	if (GAME_IS_REMORSE) {
