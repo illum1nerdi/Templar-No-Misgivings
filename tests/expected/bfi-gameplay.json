@@ -11,7 +11,7 @@
     "bfi back on: gameplay",
     "bfi paused: menu or movie",
     "bfi back on: gameplay",
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "bfi paused: menu or movie",
     "movie starts after the grey fade (40 frames)",
     "bfi back on: gameplay",
