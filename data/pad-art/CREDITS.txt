@@ -1,0 +1,19 @@
+Controller drawings for the Controls screen
+
+controller-style-1.png  "Controller style 1" (Xbox layout)
+controller-style-3.png  "Controller style 3" (Switch Pro layout)
+controller-style-4.png  "Controller style 4" (PlayStation layout)
+
+By xUMR, from OpenGameArt:
+  https://opengameart.org/content/controller-style-1
+  https://opengameart.org/content/controller-style-3
+  https://opengameart.org/content/controller-style-4
+Licence: Creative Commons Attribution 4.0 (CC-BY 4.0),
+  https://creativecommons.org/licenses/by/4.0/
+
+Changes: scripts/pad_art.py crops and halves each drawing and splits it into
+regions; the game recolours it (green lines, dark body) and scales it to fit.
+The generated data is src/ui/pad-art-data.h.
+
+CC-BY 4.0 is compatible with the GPL v3 this project is under: the drawings
+stay under CC-BY 4.0 and must keep this credit.
