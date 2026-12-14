@@ -1,5 +1,5 @@
 # Black frame insertion only while the game is played (Ben): with bfi on,
-# it pauses for the game menu, the item wheel, the full map and the loadout,
+# it pauses for the game menu, the item wheel, the full map and the Start menu,
 # and comes back each time play resumes. Logged as events (headless runs
 # never draw black frames, but the gameplay switch is the same).
 #! --refresh-rate=120 --set bfi=true
@@ -19,8 +19,8 @@ f1200  pad press a                  # Loose Cannon
 +60    pad press rs                 # full map: paused
 +60    screenshot 03-map.png
 +5     pad press rs                 # on
-+60    pad press start              # loadout: paused
-+60    screenshot 04-loadout.png
++60    pad press start              # pause menu (Start): paused
++60    screenshot 04-pause-menu.png
 +5     pad press b                  # on
 +60    screenshot 05-game.png
 +1     quit
