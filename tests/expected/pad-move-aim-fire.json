@@ -1,6 +1,6 @@
 {
-  "01-moved.png": "775899f3b2bf11435cce624d44bfc5f3",
-  "02-firing.png": "01ed0f83b40e22722baeb0314d691bc8",
+  "01-moved.png": "87e669f16ecff135d9efbd72cb2534cf",
+  "02-firing.png": "5fca5793690c48215517c69d6f64fd07",
   "03-map.png": "49090ae28acbd9a216770fdec754f2c5",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",

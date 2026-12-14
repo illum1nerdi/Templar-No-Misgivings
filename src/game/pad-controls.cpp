@@ -845,6 +845,22 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		}
 		return true;
 	}
+	else if (!strcmp(what, "inventory")) {
+		// Log what the Silencer carries (shape, frame, quality = count for
+		// ammo and items) and which weapon and item are selected, to compare
+		// with the DOS original's arrays (docs/accuracy.md).
+		const MainActor *av = getMainActor();
+		if (!av)
+			return false;
+		logEvent("inventory difficulty %u weapon 0x%X item 0x%X", World::get_instance()->getGameDifficulty(), av->getActiveWeapon() ? getItem(av->getActiveWeapon())->getShape() : 0,
+		         av->getActiveInvItem() ? getItem(av->getActiveInvItem())->getShape() : 0);
+		for (uint32 id = 2; id < 0x10000; id++) {
+			const Item *it = getItem(id);
+			if (it && it->getParent() == kMainActorId)
+				logEvent("carries shape 0x%X frame %u quality %u", it->getShape(), it->getFrame(), it->getQuality());
+		}
+		return true;
+	}
 	else if (!strcmp(what, "items")) {
 		// Log the items within the given range (world units) that are not
 		// flat floor or walls: containers, crates, movable things.
