@@ -79,7 +79,7 @@ OSystem_SDL3::OSystem_SDL3(const LaunchOptions &options)
 	  _cursorTexture(nullptr), _overlayTexture(nullptr), _screenFormat(Graphics::PixelFormat::createFormatCLUT8()),
 	  _overlayVisible(false), _overlayDirty(false), _screenChangeID(0), _shakeX(0), _shakeY(0),
 	  _screenDirty(true), _fullscreen(false), _screenFilter(kFilterClean),
-	  _vsync(false), _bfiWanted(false), _bfiBoostWanted(true), _bfiActive(false), _boostInTexture(false),
+	  _vsync(false), _bfiWanted(false), _bfiBoostWanted(true), _bfiActive(false), _bfiGameplay(false), _boostInTexture(false),
 	  _bfiCheckFrame(0), _bfiRetryAt(0),
 	  _scanTexture(nullptr), _scanKey(-1), _maskTexture(nullptr), _maskKey(-1), _bloomW(0), _bloomH(0),
 	  _prescaleTexture(nullptr), _prescaleW(0), _prescaleH(0), _zoomSetting(kZoomAuto), _zoomHalves(kZoomMinHalves),
@@ -515,7 +515,7 @@ void OSystem_SDL3::grabPalette(byte *colors, uint start, uint num) const {
 void OSystem_SDL3::convertScreen() {
 	convertScreenColours();
 	// BFI brightness boost: every channel through the boost table (platform/bfi.h).
-	_boostInTexture = _bfiActive && _bfiBoostWanted;
+	_boostInTexture = bfiRunning() && _bfiBoostWanted;
 	if (_boostInTexture) {
 		const byte *t = _bfiBoostTable;
 		for (int y = 0; y < _converted.h; y++) {
@@ -606,7 +606,7 @@ void OSystem_SDL3::present() {
 		return;
 
 	// Black frame insertion: the second half of every game frame's refreshes is black.
-	if (_bfiActive && !_bfiPacer.lit()) {
+	if (bfiRunning() && !_bfiPacer.lit()) {
 		SDL_SetRenderDrawColor(_renderer, 0, 0, 0, 255);
 		SDL_RenderClear(_renderer);
 		if (_touch)
@@ -616,7 +616,7 @@ void OSystem_SDL3::present() {
 		return;
 	}
 
-	if (_screenDirty || _boostInTexture != (_bfiActive && _bfiBoostWanted)) {
+	if (_screenDirty || _boostInTexture != (bfiRunning() && _bfiBoostWanted)) {
 		convertScreen();
 		SDL_UpdateTexture(_screenTexture, nullptr, _converted.getPixels(), _converted.pitch);
 		_screenDirty = false;
@@ -662,7 +662,7 @@ void OSystem_SDL3::present() {
 		_touch->draw(_renderer);
 
 	SDL_RenderPresent(_renderer);
-	if (_bfiActive)
+	if (bfiRunning())
 		bfiPresented();
 }
 
@@ -860,6 +860,14 @@ void OSystem_SDL3::bfiPresented() {
 		_bfiActive = false;
 		_bfiPacer.reset(_bfiPlan);
 	}
+}
+
+void OSystem_SDL3::setBfiGameplay(bool gameplay) {
+	if (gameplay == _bfiGameplay)
+		return;
+	_bfiGameplay = gameplay;
+	// Black frames start again with a lit refresh; the boost follows.
+	_bfiPacer.reset(_bfiPlan);
 }
 
 void OSystem_SDL3::presentHeld() {
@@ -1719,7 +1727,8 @@ void displaySetHudImage(const uint32 *pixels, int w, int h, int pitch, int gameX
 }
 float displayZoom() { return sdlSystem()->getZoomHalves() / 2.0f; }
 
-bool bfiFrameLocked() { return sdlSystem()->bfiActive(); }
+bool bfiFrameLocked() { return sdlSystem()->bfiRunning(); }
+void bfiSetGameplay(bool gameplay) { sdlSystem()->setBfiGameplay(gameplay); }
 bool bfiStartsFrame() { return sdlSystem()->bfiStartsFrame(); }
 void bfiPresentHeld() { sdlSystem()->presentHeld(); }
 BfiPlan displayBfiPlan() { return sdlSystem()->bfiPlanNow(); }
