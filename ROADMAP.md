@@ -78,6 +78,7 @@ that landed them.
 | Egg hatch area checked against the original (`1090:0718`): the lowest height (egg z − 48) now counts as in range; `do eggs` script command, test egg-hatch-range | #130 |
 | Usecode "can exist at" as in the original (`1148:0b67`): every shape is tested as a solid block of its size (shape 0x31A's flags), so non-solid shapes no longer fit anywhere; `do canexist` script command, test can-exist-at | #133 |
 | Usecode "can exist at point" as in the original (`10a0:406b`); both placement tests now share the original's `10e0:00d9`: zero-height shapes count as 1 high unless fixed, shape numbers from 0x800 fail | #138 |
+| Big shield zap sprite as in the original (`1128:026b`, `10a8:1df5`): placed +32 +48 from the Silencer (ScummVM +16 +24) and moved by his offset when he moves (ScummVM: onto his position); `do shieldhit` / `do shieldmove`, test shield-zap-sprite | #143 |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
 | Briefing backdrop as in the original: black while the grey fade runs at a mission start (no glimpse of the map), then flat dark grey (8,8,8) around the movie over the whole window at any size; tests briefing-backdrop-640/-1080p | #109 |
 | Enemy spawners in missions 2 and later (shape 0x24F, 199 of them) hatch their NPC once when they come into view, as in the original (`10a0:2b30` → `10d8:0247`): difficulty check, template from the spawner's data item, default activity started; saves keep the data (save version 7); `do map N x y z` script command; test spawner-hatch | #124 |
@@ -156,7 +157,7 @@ dumps between the original and a rebuild.
      differing from the original. (Egg hatching checked, #130: the same as the original's egg
      process `1090:0718` except the lowest height, now included. The "NPC info reset" global is
      `1478:085f`, cleared only while the developer cheat screen is open, so it never applies in
-     play.)
+     play. Avatar move, #143: the big shield's zap sprite moves by his offset, as in `10a8:1df5`.)
    - Actor hurl distance is reduced by a hack ("hurl people a bit less hard in crusader")
      until the real values are known. (Done: the original throws with the whole step, #90.)
    - Pathfinder flag handling in `CruPathfinderProcess` is marked "double-check in disasm".

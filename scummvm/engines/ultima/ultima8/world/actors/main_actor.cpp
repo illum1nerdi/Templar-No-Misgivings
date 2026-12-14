@@ -367,6 +367,22 @@ const ShapeInfo *MainActor::getShapeInfoFromGameInstance() const {
 }
 
 void MainActor::move(int32 x, int32 y, int32 z) {
+#ifdef TEMPLAR
+	// CRUSADER.EXE 10a8:1df5 (the item move): when object 1 moves and the
+	// big shield's zap sprite (1478:27eb) lives, the sprite moves by the same
+	// offset (1138:0684), so it keeps its place beside him. ScummVM put it
+	// on his position, losing the offset it was made with.
+	const Point3 old = getLocation();
+	Actor::move(x, y, z);
+	if (_shieldSpriteProc != 0) {
+		SpriteProcess *sprite = dynamic_cast<SpriteProcess *>(
+			Kernel::get_instance()->getProcess(_shieldSpriteProc));
+		if (sprite) {
+			const Point3 sp = sprite->getPosition();
+			sprite->move(sp.x + x - old.x, sp.y + y - old.y, sp.z + z - old.z);
+		}
+	}
+#else
 	Actor::move(x, y, z);
 	if (_shieldSpriteProc != 0) {
 		SpriteProcess *sprite = dynamic_cast<SpriteProcess *>(
@@ -375,6 +391,7 @@ void MainActor::move(int32 x, int32 y, int32 z) {
 			sprite->move(x, y, z);
 		}
 	}
+#endif
 }
 
 void MainActor::teleport(int mapNum, int32 x, int32 y, int32 z) {
@@ -1107,8 +1124,15 @@ int MainActor::receiveShieldHit(int damage, uint16 damage_type) {
 				shieldstartframe = 0;
 				shieldendframe = 8;
 				pt = getLocation();
+#ifdef TEMPLAR
+				// CRUSADER.EXE 1128:026b adds 0x10, 0x18 to his halved x, y
+				// (10a0:013e / 0176), so 0x20, 0x30 in world units.
+				pt.x += 0x20;
+				pt.y += 0x30;
+#else
 				pt.x += 0x10;
 				pt.y += 0x18;
+#endif
 				remembersprite = true;
 				break;
 			}
