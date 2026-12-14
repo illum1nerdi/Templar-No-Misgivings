@@ -1,7 +1,7 @@
 # The outline style of the search highlight (search_highlight=outline): an
 # outline traced around the selected item's own sprite instead of the
 # triangles. Cycling with Y moves the outline.
-#! --set cheat=true --set search_highlight=outline
+#! --set cheat=true --set search_highlight=outline --set pad_search=dpad_right
 f100   key press escape
 f200   key press escape
 f300   key press escape

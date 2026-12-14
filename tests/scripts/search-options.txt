@@ -2,7 +2,7 @@
 # and its colour from Crusader red to yellow with the controller, and go back
 # to the game, where the selected item now has a yellow outline instead of
 # the triangles.
-#! --set cheat=true
+#! --set cheat=true --set pad_search=dpad_right
 f100   key press escape
 f200   key press escape
 f300   key press escape

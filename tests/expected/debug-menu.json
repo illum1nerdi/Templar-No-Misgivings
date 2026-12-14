@@ -1,7 +1,7 @@
 {
-  "01-stop-start.png": "34b831521aefa5ddeccad60a4e1af70a",
-  "02-speeds.png": "db74fb1fc0e14225269eed0e40b102cc",
-  "03-turns-steps.png": "aca12845214ce19a7bafbb7b65ea0424",
+  "01-stop-start.png": "c6c5f532c4bd2f3ecb092b80c5922a98",
+  "02-speeds.png": "b87fec28a188155f1e32b88b9f5360fd",
+  "03-turns-steps.png": "74e4d7052fa6d96c99c4bddaa3af35a8",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 169: search none (out of reach)",
@@ -10,6 +10,6 @@
     "debug menu closed",
     "debug menu opened",
     "debug menu closed",
-    "tick 205: search auto 10121 shape 0x32e (nearest)"
+    "tick 205: search auto 10122 shape 0x32e (nearest)"
   ]
 }
