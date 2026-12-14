@@ -19,6 +19,7 @@
 #define FORBIDDEN_SYMBOL_ALLOW_ALL
 
 #include "game/pad-controls.h"
+#include "ui/stance-hud.h"
 #include "game/frame-profile.h"
 #include "game/quick-items.h"
 #include "game/templar-search.h"
@@ -287,6 +288,12 @@ static bool isDpad(int input) {
 
 bool padWalkMode() {
 	return g_walkMode;
+}
+
+static bool actionHeld(int action);
+
+bool padAimHeld() {
+	return actionHeld(kPadAim);
 }
 
 void padSetWalkMode(bool on) {
@@ -811,6 +818,10 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		const Point3 p(x, y, z);
 		World::get_instance()->getCurrentMap()->updateFastArea(p, p);
 		return true;
+	}
+	else if (!strcmp(what, "stance")) {
+		// Show one stance icon whatever the Silencer is doing ("off": the real one).
+		return forceStance(arg);
 	}
 	else if (!strcmp(what, "fastarea")) {
 		// Log how many map chunks are in view (fast) and how many of them

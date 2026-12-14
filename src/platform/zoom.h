@@ -75,6 +75,18 @@ void displaySetZoomSetting(int halves);
 /** Resize the window (ignored while full screen, which uses the whole display). */
 void displaySetWindowSize(int w, int h);
 
+/**
+ * A HUD image drawn over the game at the output's own resolution (not
+ * zoomed), its top left corner at game pixel (gameX, gameY). It shows only
+ * with the game picture it was set with: set it again every frame the game
+ * draws that should keep it.
+ * pixels are ARGB8888 (alpha 0 = transparent), w * h, rows of pitch pixels.
+ * Used for HUD parts smoothed at screen resolution (the stance icon).
+ */
+void displaySetHudImage(const uint32 *pixels, int w, int h, int pitch, int gameX, int gameY);
+/** Output pixels per game pixel (the zoom in use). */
+float displayZoom();
+
 } // End of namespace Templar
 
 #endif

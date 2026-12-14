@@ -65,6 +65,7 @@ that landed them.
 | Palette cycling pauses during fades and after "jump to all black", and resumes when the fade ends or the normal palette returns, as in the original; docs/accuracy.md | #93 |
 | Script sounds as in the original: "play sound" no longer cuts off the item's other sounds, and the second variant restarts the same sound on the item (ScummVM stopped every sound of the item for both); docs/accuracy.md | #94 |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
+| Stance icon above the HUD boxes (walk, run, tactical with the BA-40, crouch), built at runtime from the Silencer's own frames: white edge, grey fill, smoothed at screen resolution; Options > Gameplay > Stance icon (`stance_icon`); minimap top left by default | #89 |
 
 ## Phase 1: standalone port, parity with ScummVM
 

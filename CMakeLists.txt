@@ -202,6 +202,10 @@ if(NOT ANDROID)
 	add_executable(templar-hud-test tests/hud/hud-test.cpp src/game/hud-scale.cpp)
 	set_target_properties(templar-hud-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 	target_include_directories(templar-hud-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+	# Stance icon shapes (tests/stance): scaling, outline, Scale3x smoothing, no engine.
+	add_executable(templar-stance-test tests/stance/stance-test.cpp src/game/stance-icon.cpp)
+	set_target_properties(templar-stance-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
+	target_include_directories(templar-stance-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 	# Black frame insertion check (tests/bfi): pure math, no engine.
 	add_executable(templar-bfi-test tests/bfi/bfi-test.cpp src/platform/bfi.cpp)
 	set_target_properties(templar-bfi-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})

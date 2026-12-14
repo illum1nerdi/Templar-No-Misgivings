@@ -54,6 +54,8 @@ public:
 	bool isTemplarHud() const override { return true; }
 	//! Keep to the bottom left of the screen (the screen and HUD scale change).
 	void templarAnchor();
+	//! Height of the row of boxes alone (without the stance icon above them).
+	int boxesHeight() const { return _boxesHeight; }
 #endif
 
 	bool loadData(Common::ReadStream *rs, uint32 version);
@@ -71,6 +73,12 @@ public:
 private:
 #ifdef TEMPLAR
 	bool _meterNumbers = false;
+	bool _stanceOn = false;
+	int _stanceNum = 0, _stanceDen = 1;
+	int _leftMargin = 15;
+	int _stanceBorder = 1;
+	int _boxesHeight = 28;
+	int _stanceSlotH = 0;
 #endif
 	static CruStatusGump *_instance;
 };

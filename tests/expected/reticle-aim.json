@@ -1,5 +1,5 @@
 {
-  "01-reticle.png": "81bdda1db04e692a4f40281784c3f2a5",
+  "01-reticle.png": "e4a2a44d7ba9b215f47ff6906018677a",
   "events": [
     "tick 4: movie grey fade 40 ticks",
     "movie starts after the grey fade (40 frames)",

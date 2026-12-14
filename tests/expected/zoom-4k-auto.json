@@ -1,5 +1,5 @@
 {
-  "mission1.png": "675c55295104e52621ea87dc980b0537",
+  "mission1.png": "4e9eb629e37c4466e5d2c5359d52e98d",
   "events": [
     "tick 4: movie grey fade 40 ticks",
     "movie starts after the grey fade (40 frames)",
