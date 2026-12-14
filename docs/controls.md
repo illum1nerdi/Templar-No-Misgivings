@@ -9,7 +9,7 @@ Button names below are Xbox; the menus show the names of the controller you use.
 | Input | Action |
 | --- | --- |
 | Left stick | Walk the way it points; push it most of the way to run |
-| Right stick | Aim. Alone, the Silencer stands and turns to aim. With the left stick he keeps facing the aim and steps relative to it (advance, retreat, side step) |
+| Right stick | Aim. Alone, the Silencer stands and turns to aim. While the left stick moves him it is ignored (he just walks or runs), except in tactical mode (LT) or while firing |
 | RT (hold) | Fire. Walking and running stop while it is held, but either stick still turns him to aim |
 | LT (hold) | Tactical mode (draws the weapon). Left stick: he steps whichever of his four ways (forward, back, side step left or right) is nearest to where the stick points on screen; facing right, up is a side step to his left (crouched: side steps roll, forward or back stands him up). With **Relative movement** on (Options > Gameplay), the stick is relative to where he faces instead: up steps forward, down backs off, left and right side step. Right stick turns him. RB with the left stick left or right rolls that way, standing too (he ends up crouched). Left stick click crouches / stands up |
 | A | Tap: short hop. Hold (a quarter of a second): long jump. While running, any press is a long jump at once, played in full. All go the way the left stick points, else the way he faces |

@@ -1,7 +1,7 @@
 # In-game controller rules, checked with "expect" against the Silencer's
 # position, facing and rounds fired (a failed check fails the run):
-#   left stick walks/runs; right stick aims (in place, or stepping relative
-#   to the aim while the left stick moves); right trigger fires and stops
+#   left stick walks/runs; right stick aims in place (while the left stick
+#   moves him the right stick is ignored: he just runs); right trigger fires and stops
 #   walking but not turning. Tactical mode (LT) is pad-tactical.txt.
 # The game is started and played from the controller alone.
 f100   pad press b
@@ -46,12 +46,15 @@ f1200  pad press a                  # Loose Cannon
 +300   expect still firing
 +1     expect turned firing
 
-# Fire released, both sticks: step relative to the aim (side step here).
+# Fire released, both sticks: the left stick wins, he just runs the way it
+# points (screen down) and the right stick is ignored.
 +5     pad axis rt 0
-+5     pad axis rx -1.0
 +60    mark strafing
-+300   expect moved strafing
-+1     expect combat on
++1     pad axis ly 1.0
++1     pad axis rx -1.0
++40    expect anim 1                # running, no advance step
++160   expect moved strafing
++1     expect turned strafing
 +1     expect not-fired strafing
 +1     pad axis ly 0
 +5     pad axis rx 0
