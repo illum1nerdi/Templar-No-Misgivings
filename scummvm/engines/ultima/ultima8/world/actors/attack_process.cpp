@@ -646,8 +646,16 @@ void AttackProcess::genericAttack() {
 				debug("Attack: genericAttack walking around looking for target %d", _target);
 #endif
 			Point3 pt = a->getLocation();
+#ifdef TEMPLAR
+			// 1108:167c: up to 0x200 either way in the original's halved x and
+			// y (12d8:0293, both ends included), so 0x400 in world units;
+			// ScummVM walked a quarter as far.
+			pt.x += rs.getRandomNumberRngSigned(-0x200, 0x200) * 2;
+			pt.y += rs.getRandomNumberRngSigned(-0x200, 0x200) * 2;
+#else
 			pt.x += rs.getRandomNumberRngSigned(-0x1ff, 0x1ff);
 			pt.y += rs.getRandomNumberRngSigned(-0x1ff, 0x1ff);
+#endif
 			_field96 = true;
 			const ProcId pid = Kernel::get_instance()->addProcess(
 								new CruPathfinderProcess(a, pt, 12, 0x80, true));
@@ -1133,7 +1141,13 @@ void AttackProcess::setTimer3() {
 	Common::RandomSource &rs = Ultima8Engine::get_instance()->getRandomSource();
 	const int32 now = Kernel::get_instance()->getTickNum();
 	_timer3set = true;
+#ifdef TEMPLAR
+	// CRUSADER.EXE 1108:1485: (rand() * 10 >> 15) + 8 seconds, so 8-17 s;
+	// ScummVM left out the 8.
+	_timer3 = (rs.getRandomNumber(9) + 8) * 60 + now;
+#else
 	_timer3 = rs.getRandomNumber(9) * 60 + now;
+#endif
 	return;
 }
 
