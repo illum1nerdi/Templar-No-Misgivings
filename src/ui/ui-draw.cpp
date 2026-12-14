@@ -20,8 +20,10 @@
 
 #include "ui/ui-draw.h"
 #include "ui/templar-ui.h"
+#include "ui/pad-glyphs-data.h"
 
 #include "common/array.h"
+#include "common/config-manager.h"
 #include "common/util.h"
 #include "graphics/managed_surface.h"
 
@@ -524,124 +526,124 @@ void Painter::line(int x0, int y0, int x1, int y1, uint32 col) {
 	}
 }
 
-static const char *shoulderLabel(Glyph g, PadStyle style) {
-	const bool left = g == kGlyphLB;
-	switch (style) {
-	case kPadPlayStation: return left ? "L1" : "R1";
-	case kPadNintendo: return left ? "L" : "R";
-	default: return left ? "LB" : "RB";
+namespace {
+
+// The glyph art is pixel art from scripts/pad_glyphs.py (drawn from scratch,
+// no outside art). Its 5x7 font keeps labels in the exact centre.
+
+uint32 glyphCol(uint32 argb) {
+	return TEX32_PACK_RGBA((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF, argb >> 24);
+}
+
+const PadGlyphs::Char *fontChar(char c) {
+	for (const PadGlyphs::Char &ch : PadGlyphs::kFont)
+		if (ch.c == c)
+			return &ch;
+	return nullptr;
+}
+
+/** True when every character of s is in the glyph font. */
+bool glyphFontHas(const Common::String &s) {
+	for (uint i = 0; i < s.size(); i++)
+		if (!fontChar(s[i]))
+			return false;
+	return true;
+}
+
+int glyphTextWidth(const Common::String &s) {
+	int w = 0;
+	for (uint i = 0; i < s.size(); i++)
+		w += fontChar(s[i])->w + (i ? 1 : 0);
+	return w;
+}
+
+/** Which key cap shape a label gets: 0 key, 1 left trigger, 2 right trigger. */
+int capShape(const Common::String &label) {
+	for (const char *t : PadGlyphs::kTriggerLeft)
+		if (label == t)
+			return 1;
+	for (const char *t : PadGlyphs::kTriggerRight)
+		if (label == t)
+			return 2;
+	return 0;
+}
+
+int glyphSet(PadStyle style) {
+	if (style == kPadPlayStation)
+		return 1;
+	if (style == kPadNintendo)
+		return 2;
+	// --set pad_glyphs=colour: Xbox buttons in their own colours.
+	static int colour = -1;
+	if (colour < 0)
+		colour = ConfMan.hasKey("pad_glyphs") && ConfMan.get("pad_glyphs") == "colour" ? 1 : 0;
+	return colour ? 3 : 0;
+}
+
+int glyphIndex(Glyph g) {
+	switch (g) {
+	case kGlyphA: return 0;
+	case kGlyphB: return 1;
+	case kGlyphX: return 2;
+	case kGlyphY: return 3;
+	case kGlyphLB: return 4;
+	case kGlyphRB: return 5;
+	case kGlyphStart: return 6;
+	case kGlyphDpad: return 7;
+	default: return -1;
 	}
 }
 
+} // anonymous namespace
+
 int Painter::glyphWidth(Glyph g, const Common::String &keyLabel) {
-	switch (g) {
-	case kGlyphA: case kGlyphB: case kGlyphX: case kGlyphY: case kGlyphDpad:
-		return kGlyphH;
-	case kGlyphLB: case kGlyphRB:
-		return MAX(kGlyphH, textWidth(kFontSmall, shoulderLabel(g, padStyle())) + 8);
-	case kGlyphStart:
-		return 17;
-	case kGlyphKey:
-	default:
-		return MAX(kGlyphH, textWidth(kFontSmall, keyLabel) + 8);
-	}
+	const int i = glyphIndex(g);
+	if (i >= 0)
+		return PadGlyphs::kImages[glyphSet(padStyle())][i].w;
+	const int tw = glyphFontHas(keyLabel) ? glyphTextWidth(keyLabel) : textWidth(kFontSmall, keyLabel);
+	return MAX(kGlyphH, tw + 8);
 }
 
 int Painter::glyph(Glyph g, int x, int y, const Common::String &keyLabel) {
+	const int i = glyphIndex(g);
+	if (i >= 0) {
+		const PadGlyphs::Image &im = PadGlyphs::kImages[glyphSet(padStyle())][i];
+		for (int py = 0; py < im.h; py++)
+			for (int px = 0; px < im.w; px++)
+				if (uint32 c = im.px[py * im.w + px])
+					blendPixel(x + px, y + py, glyphCol(c));
+		return im.w;
+	}
+	// Key cap: both ends of the cap art with its middle column repeated.
 	const int w = glyphWidth(g, keyLabel);
-	const int h = kGlyphH;
-	const PadStyle style = padStyle();
-	const bool face = g == kGlyphA || g == kGlyphB || g == kGlyphX || g == kGlyphY;
-	if (face) {
-		const int r = h / 2;
-		const int cx = x + r, cy = y + r;
-		const uint32 rim = rgb(0x10, 0x10, 0x10);
-		if (style == kPadPlayStation) {
-			// Dark button with the coloured shape.
-			disc(cx, cy, r, rgb(0x26, 0x26, 0x2C), rim);
-			switch (g) {
-			case kGlyphA: { // cross
-				const uint32 c = rgb(0x80, 0xB4, 0xF0);
-				line(cx - 3, cy - 3, cx + 3, cy + 3, c);
-				line(cx - 2, cy - 3, cx + 3, cy + 2, c);
-				line(cx + 3, cy - 3, cx - 3, cy + 3, c);
-				line(cx + 2, cy - 3, cx - 3, cy + 2, c);
-				break;
-			}
-			case kGlyphB: { // circle
-				const uint32 c = rgb(0xFF, 0x68, 0x68);
-				// A 1px ring, radius 3.5.
-				static const char *const kRing[] = {
-					"..###..", ".#...#.", "#.....#", "#.....#", "#.....#", ".#...#.", "..###.."
-				};
-				for (int ry = 0; ry < 7; ry++)
-					for (int rx = 0; rx < 7; rx++)
-						if (kRing[ry][rx] == '#')
-							fill(Common::Rect(cx - 3 + rx, cy - 3 + ry, cx - 2 + rx, cy - 2 + ry), c);
-				break;
-			}
-			case kGlyphX: // square
-				frame(Common::Rect(cx - 3, cy - 3, cx + 4, cy + 4), rgb(0xF0, 0x90, 0xD8));
-				break;
-			default: { // triangle
-				const uint32 c = rgb(0x48, 0xE0, 0xB8);
-				line(cx, cy - 4, cx - 4, cy + 3, c);
-				line(cx, cy - 4, cx + 4, cy + 3, c);
-				line(cx - 4, cy + 3, cx + 4, cy + 3, c);
-				break;
-			}
-			}
-			return w;
+	const uint32 *cap = PadGlyphs::kCaps[capShape(keyLabel)];
+	const int cw = PadGlyphs::kCapW, sl = PadGlyphs::kSlice;
+	for (int py = 0; py < PadGlyphs::kHeight; py++)
+		for (int px = 0; px < w; px++) {
+			const int sx = px < sl ? px : px >= w - sl ? cw - (w - px) : sl;
+			if (uint32 c = cap[py * cw + sx])
+				blendPixel(x + px, y + py, glyphCol(c));
 		}
-		uint32 col;
-		const char *letter;
-		if (style == kPadNintendo) {
-			// Grey buttons; the letters sit where Nintendo prints them.
-			col = rgb(0x48, 0x48, 0x50);
-			letter = g == kGlyphA ? "B" : g == kGlyphB ? "A" : g == kGlyphX ? "Y" : "X";
-		} else {
-			switch (g) {
-			case kGlyphA: col = rgb(0x2A, 0x9C, 0x2A); letter = "A"; break;
-			case kGlyphB: col = rgb(0xC0, 0x24, 0x18); letter = "B"; break;
-			case kGlyphX: col = rgb(0x28, 0x5C, 0xC8); letter = "X"; break;
-			default: col = rgb(0xC8, 0xA0, 0x1C); letter = "Y"; break;
-			}
-		}
-		disc(cx, cy, r, col, rim);
-		text(kFontSmall, letter, cx + 1, y + (h - fontHeight(kFontSmall)) / 2 + 1, kAlignCenter, rgba(0xFF, 0xFF, 0xFF, 0xF0));
+	if (!glyphFontHas(keyLabel)) {
+		// A key the glyph font lacks: the game's small font, centred.
+		const int tw = textWidth(kFontSmall, keyLabel);
+		text(kFontSmall, keyLabel, x + (w - tw) / 2, y + (kGlyphH - fontHeight(kFontSmall)) / 2, kAlignLeft, rgba(0xFF, 0xFF, 0xFF, 0xE0));
 		return w;
 	}
-	if (g == kGlyphDpad) {
-		const int c = x + w / 2, m = y + h / 2;
-		fill(Common::Rect(c - 2, y, c + 3, y + h), rgb(0x60, 0x60, 0x68));
-		fill(Common::Rect(x, m - 2, x + w, m + 3), rgb(0x60, 0x60, 0x68));
-		fill(Common::Rect(c - 1, m - 1, c + 2, m + 2), rgb(0x20, 0x20, 0x24));
-		return w;
-	}
-	Common::Rect r(x, y, x + w, y + h);
-	if (g == kGlyphStart) {
-		if (style == kPadNintendo) {
-			// The round + button.
-			const int cx = x + w / 2, cy = y + h / 2;
-			disc(cx, cy, h / 2, rgb(0x30, 0x30, 0x36), rgb(0x80, 0x80, 0x88));
-			fill(Common::Rect(cx - 3, cy, cx + 4, cy + 1), rgb(0xF0, 0xF0, 0xF0));
-			fill(Common::Rect(cx, cy - 3, cx + 1, cy + 4), rgb(0xF0, 0xF0, 0xF0));
-			return w;
+	int tx = x + (w - glyphTextWidth(keyLabel)) / 2;
+	const int ty = y + (PadGlyphs::kHeight - 7) / 2;
+	for (int pass = 0; pass < 2; pass++) {
+		const uint32 col = glyphCol(pass ? PadGlyphs::kLabel : PadGlyphs::kShadow);
+		int cx = tx;
+		for (uint k = 0; k < keyLabel.size(); k++) {
+			const PadGlyphs::Char *ch = fontChar(keyLabel[k]);
+			for (int r = 0; r < 7; r++)
+				for (int b = 0; b < ch->w; b++)
+					if (ch->rows[r] & (1 << b))
+						blendPixel(cx + b, ty + r + (pass ? 0 : 1), col);
+			cx += ch->w + 1;
 		}
-		// Xbox menu / PlayStation options: three lines on a small cap.
-		fill(r, rgb(0x30, 0x30, 0x36));
-		frame(r, rgb(0x80, 0x80, 0x88));
-		for (int i = 0; i < 3; i++)
-			fill(Common::Rect(x + 5, y + 4 + i * 2, x + w - 5, y + 5 + i * 2), rgb(0xF0, 0xF0, 0xF0));
-		return w;
 	}
-	const char *label = keyLabel.c_str();
-	if (g == kGlyphLB || g == kGlyphRB)
-		label = shoulderLabel(g, style);
-	fill(r, rgb(0x30, 0x30, 0x36));
-	frame(r, rgb(0x80, 0x80, 0x88));
-	hline(r.left + 1, r.right - 1, r.bottom - 2, rgb(0x18, 0x18, 0x1C));
-	text(kFontSmall, label, x + w / 2 + 1, y + (h - fontHeight(kFontSmall)) / 2, kAlignCenter, rgba(0xFF, 0xFF, 0xFF, 0xE0));
 	return w;
 }
 
