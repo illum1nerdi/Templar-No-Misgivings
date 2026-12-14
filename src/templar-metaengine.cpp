@@ -61,9 +61,6 @@ void registerEngineDefaults() {
 	ConfMan.registerDefault("actor_motion_window_ms", 133);
 	ConfMan.registerDefault("turn_blend", 1);
 	ConfMan.registerDefault("turn_blend_ms", 120);
-	ConfMan.registerDefault("motion_blur", false);
-	ConfMan.registerDefault("motion_blur_strength", 35);
-	ConfMan.registerDefault("motion_blur_length", 2);
 	// Templar: rotating autosaves (src/game/autosave.h).
 	ConfMan.registerDefault("autosave_minutes", 5);
 	// Templar: search auto-target and highlight (src/game/templar-search.h).
