@@ -1,8 +1,8 @@
 {
-  "01-loadout.png": "fafc8d3454915ffdf428be230334a4b6",
-  "02-dropped.png": "1467c6f18af3c07c2c03eae82a8f09ea",
-  "03-closed.png": "8d5c10a6c5e741c60618c3dd4974ec2d",
-  "04-fired.png": "3e03b6452aebd667f3d8d60658b6a157",
+  "01-loadout.png": "d650bef5806d4b55366000521e27a62e",
+  "02-dropped.png": "363be8ffd1a4d6ea48eb8fc41b1a80ce",
+  "03-closed.png": "60bee653d3fb72b04ea9d4848a4735f3",
+  "04-fired.png": "0e2b10c5a106b7bf60d38d2d374b9d65",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
