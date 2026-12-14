@@ -58,8 +58,8 @@ namespace Templar {
 using namespace Ultima::Ultima8;
 
 // Illuminerdi's stance art (data/stance-art): black inside, light grey (192)
-// edge, the visor drawn in the edge's grey so it still shows.
-static const unsigned int kArtFill = 0xFF000000u, kArtEdge = 0xFFC0C0C0u, kArtHole = 0xFFC0C0C0u;
+// edge; the visor is black too, a flat helmet (Illuminerdi's pick).
+static const unsigned int kArtFill = 0xFF000000u, kArtEdge = 0xFFC0C0C0u, kArtHole = 0xFF000000u;
 
 /** stance_icon_opacity: percent, 10 to 100 (default 60). */
 static int stanceIconOpacity() {
