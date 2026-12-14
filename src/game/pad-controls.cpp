@@ -20,6 +20,7 @@
 
 #include "game/pad-controls.h"
 #include "game/frame-profile.h"
+#include "game/quick-items.h"
 #include "game/templar-search.h"
 #include "game/templar-stats.h"
 #include "platform/script-probe.h"
@@ -74,15 +75,15 @@ static const PadActionInfo kActions[kPadActionCount] = {
 	{ "fire", "FIRE", "Hold to shoot. The Silencer stops walking while he fires, but either stick still turns him to aim.", kPadInputRightTrigger },
 	{ "aim", "TACTICAL", "Hold for tactical mode: weapon drawn, the left stick steps forward, backs off and side steps relative to where he faces (rolls when crouched), the right stick turns him, LB and RB roll, and the left stick click crouches.", kPadInputLeftTrigger },
 	{ "use", "USE", "Use the selected item: doors, switches, terminals and pickups. Hold for half a second to bring up the weapon wheel: point the left stick at a weapon and let go to take it.", Common::JOYSTICK_BUTTON_X },
-	{ "search", "SEARCH", "Select the next item in reach.", Common::JOYSTICK_BUTTON_DPAD_RIGHT },
+	{ "search", "SEARCH", "Select the next item in reach.", kPadInputNone },
 	{ "roll", "ROLL", "Combat roll the way the left stick points (with no stick, to his right). He ends up crouched, as in the original. In tactical mode LB and RB roll too.", kPadInputNone },
 	{ "crouch", "CROUCH", "Kneel, or stand up again. Clicking the left stick while holding Tactical does this too.", kPadInputNone },
 	{ "next_weapon", "NEXT WEAPON", "Switch to the next weapon you carry.", kPadInputNone },
 	{ "next_item", "NEXT ITEM", "Select the next item in your inventory.", kPadInputNone },
 	{ "use_item", "USE ITEM", "Use the inventory item that is selected. Hold for half a second to bring up the item wheel: point the left stick at an item and let go to select it.", Common::JOYSTICK_BUTTON_B },
 	{ "medikit", "MEDIKIT", "Use a medikit. Hold for half a second to set off the DetPacs you placed.", Common::JOYSTICK_BUTTON_Y },
-	{ "energy_cube", "ENERGY CUBE", "Use an energy cube.", Common::JOYSTICK_BUTTON_DPAD_LEFT },
-	{ "bomb", "DETONATE", "Set off the DetPacs you placed.", Common::JOYSTICK_BUTTON_DPAD_UP },
+	{ "energy_cube", "ENERGY CUBE", "Use an energy cube.", kPadInputNone },
+	{ "bomb", "DETONATE", "Set off the DetPacs you placed.", kPadInputNone },
 	{ "draw_weapon", "DRAW WEAPON", "Draw or holster your weapon.", kPadInputNone },
 	{ "camera", "CAMERA", "Center the screen on the Silencer.", kPadInputNone },
 	{ "highlight", "HIGHLIGHT", "Hold to highlight the items around you.", kPadInputNone },
@@ -535,6 +536,13 @@ static void inputChanged(int input, bool down, bool inGame) {
 			mover->padRollSide(input == Common::JOYSTICK_BUTTON_LEFT_SHOULDER ? -1 : 1);
 			engine->moveKeyEvent();
 		}
+		return;
+	}
+	// A D-pad direction with no action of its own: its quick item (selected, not used).
+	if (action < 0 && quickSlotForInput(input) >= 0) {
+		if (down && inGame)
+			quickSelect(quickSlotForInput(input));
+		g_pressedInGame[input] = false;
 		return;
 	}
 	if (down) {

@@ -1,7 +1,7 @@
 {
   "01-outline-weapon.png": "ce674a5b06e9a7a1af2a9be51b8bd1f6",
-  "02-outline-ammo.png": "ca4187c205f682ca0a9a9f324a3a46e0",
-  "03-outline-panel.png": "8b2b022dd3d6e1fca5f186e1a08a5802",
+  "02-outline-ammo.png": "e10a4a74c10425bcc8745a1c0014bcac",
+  "03-outline-panel.png": "969caf4e03ed413ecb1033c198746a9d",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 169: search auto 3512 shape 0x332 (previous out of reach)",

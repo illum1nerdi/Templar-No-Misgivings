@@ -22,6 +22,7 @@
 #include "game/key-bindings.h"
 #include "game/movement.h"
 #include "game/pad-controls.h"
+#include "game/quick-items.h"
 #include "game/pad-rumble.h"
 #include "game/templar-stats.h"
 #include "game/autosave-logic.h"
@@ -869,6 +870,8 @@ private:
 	/** What a button does on a press, and on a hold if anything. */
 	static Common::String actionText(int input, Common::String *hold = nullptr) {
 		const int a = padActionForInput(input);
+		if (a < 0 && quickSlotForInput(input) >= 0 && !padDpadMoves())
+			return "QUICK ITEM"; // set from the item wheel
 		if (a < 0)
 			return "-";
 		const char *h = nullptr;

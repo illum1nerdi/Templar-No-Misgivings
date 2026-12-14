@@ -23,6 +23,8 @@
 
 #include "game/loadout.h"
 #include "game/pad-controls.h"
+#include "game/quick-items.h"
+#include "common/system.h"
 #include "game/templar-search.h"
 #include "ui/menu-gump.h"
 #include "ui/templar-ui.h"
@@ -115,13 +117,19 @@ public:
 				const Common::Point sz = Painter::shapeSize(sh, gf);
 				p.shape(sh, gf, x - sz.x / 2, y - sz.y / 2);
 			}
+			if (!_weapons)
+				quickMark(p, it->getShape(), r.left + 3, r.top + 3);
 			if (!_weapons && isStackable(it->getShape()) && it->getQuality() > 1)
 				p.text(kFontYellow, Common::String::format("%d", stackCount(it->getShape(), it->getQuality())),
 				       r.right - 3, r.bottom - Painter::fontHeight(kFontYellow) - 2, kAlignRight);
 		}
 		// The highlighted item's name in the middle.
 		Item *it = _items[_sel];
-		p.text(kFontLabel, _weapons ? "SELECT WEAPON" : "SELECT ITEM", _cx, centre.top + 7, kAlignCenter);
+		const bool justBound = !_weapons && _boundSlot >= 0 && g_system->getMillis() - _boundAt < 1500;
+		p.text(kFontLabel, justBound ? Common::String::format("SET ON %s", quickSlotName(_boundSlot)) :
+		       Common::String(_weapons ? "SELECT WEAPON" : "SELECT ITEM"), _cx, centre.top + 7, kAlignCenter);
+		if (!_weapons)
+			p.text(kFontSmall, "D-PAD: PUT IT ON THAT DIRECTION AS A QUICK ITEM", _cx, p.height() - 34, kAlignCenter, kColGreen);
 		p.text(kFontItem, itemName(it->getShape()), _cx, centre.top + 21, kAlignCenter, kColGreenBright);
 	}
 
@@ -159,6 +167,18 @@ public:
 			pointAt();
 			return true;
 		}
+		// Item wheel: a D-pad direction puts the highlighted item on it.
+		if (!_weapons && ev.type == Common::EVENT_JOYBUTTON_DOWN && quickSlotForInput(ev.joystick.button) >= 0) {
+			if (_sel < (int)_items.size()) {
+				_boundSlot = quickSlotForInput(ev.joystick.button);
+				_boundAt = g_system->getMillis();
+				quickSetSlot(_boundSlot, _items[_sel]->getShape());
+				_menu->playSound(0);
+			}
+			return true;
+		}
+		if (!_weapons && ev.type == Common::EVENT_JOYBUTTON_UP && quickSlotForInput(ev.joystick.button) >= 0)
+			return true;
 		const int b = padBinding(_weapons ? kPadUse : kPadUseItem);
 		if (ev.type == Common::EVENT_JOYBUTTON_UP && ev.joystick.button == b) {
 			choose();
@@ -220,7 +240,29 @@ private:
 		_menu->pop();
 	}
 
+	/** A small D-pad in a cell's corner with the arm the item is on lit, if it is a quick item. */
+	static void quickMark(Painter &p, uint16 shape, int x, int y) {
+		int slot = -1;
+		for (int s = 0; s < kQuickSlotCount; s++)
+			if (quickSlotShape(s) == shape)
+				slot = s;
+		if (slot < 0)
+			return;
+		// A 7x7 cross, 3 px wide, with the slot's arm lit.
+		const uint32 dim = rgba(0x30, 0x60, 0x30, 220);
+		p.fill(Common::Rect(x + 2, y, x + 5, y + 7), dim);
+		p.fill(Common::Rect(x, y + 2, x + 7, y + 5), dim);
+		static const Common::Rect kArm[kQuickSlotCount] = {
+			Common::Rect(2, 0, 5, 2), Common::Rect(5, 2, 7, 5), Common::Rect(2, 5, 5, 7), Common::Rect(0, 2, 2, 5)
+		};
+		Common::Rect a = kArm[slot];
+		a.translate(x, y);
+		p.fill(a, kColGreenBright);
+	}
+
 	bool _weapons;
+	int _boundSlot = -1;
+	uint32 _boundAt = 0;
 	Common::Array<Item *> _items;
 	Common::Array<Common::Point> _pos; // each cell's centre, from the screen's
 	int _sel = 0;

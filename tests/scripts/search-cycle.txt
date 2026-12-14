@@ -2,7 +2,7 @@
 # reach, nearest first, and wraps around. A picked item stays selected while
 # it is in reach, even when another is nearer; out of reach, the auto-target
 # takes over again. A uses (here: picks up) the selected item.
-#! --set cheat=true
+#! --set cheat=true --set pad_search=dpad_right
 f100   key press escape
 f200   key press escape
 f300   key press escape

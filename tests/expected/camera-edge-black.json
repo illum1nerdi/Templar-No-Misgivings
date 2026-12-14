@@ -1,7 +1,7 @@
 {
-  "02-running.png": "a5fdcd7b8820e13c24eae13cb24887c1",
-  "03-at-edge.png": "08b78460af8057abd88d16ef06a1af84",
-  "04-past-edge.png": "9be359c92b28099cd94722eddab17079",
+  "02-running.png": "daec2a702be297e3e48dd0cfbcab8289",
+  "03-at-edge.png": "f494440507c44767813eee211094eeb7",
+  "04-past-edge.png": "84f1fa75c88fa9767a4a51cc9a9eb90f",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 169: search auto 9279 shape 0x477 (previous out of reach)",
