@@ -3,7 +3,7 @@
   "02-wheel-right.png": "171a6401cab9943f3f58ea9b1f1bf7b4",
   "03-selected.png": "f1837b1890083af3438c5a697aa893cf",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "item wheel: shape 0x582"

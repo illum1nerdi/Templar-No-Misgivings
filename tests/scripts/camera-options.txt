@@ -1,5 +1,5 @@
 # Options > Gameplay > Camera smoothing: the slider shows the smoothing in ms
-# (120 by default), steps 20 ms at a time, reads LOCKED at the bottom, and
+# (200 by default), steps 20 ms at a time, reads LOCKED at the bottom, and
 # takes effect as soon as the menu closes, with no restart: the walk after it
 # is drawn with the camera locked to the Silencer.
 f100   key press escape
@@ -19,9 +19,12 @@ f1200  key press return              # Loose Cannon
 +30    pad press rb
 +5     pad press rb                  # gameplay page
 +30    pad press down                # camera smoothing
-+20    screenshot 01-smoothing-120.png
-+5     pad press right               # 140
-+20    screenshot 02-smoothing-140.png
++20    screenshot 01-smoothing-200.png
++5     pad press right               # 220
++20    screenshot 02-smoothing-220.png
++5     pad press left
++5     pad press left
++5     pad press left
 +5     pad press left
 +5     pad press left
 +5     pad press left

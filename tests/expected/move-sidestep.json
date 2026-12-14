@@ -3,7 +3,7 @@
   "02-backstep.state": "377e66dfa97e3e5054d888bbf8ce7c71",
   "03-forward-step.state": "1244b99fb0a50e4fb7a83215f09e0f6b",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 169: search none (out of reach)",

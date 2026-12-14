@@ -2,7 +2,7 @@
   "01-on-chest.png": "deb746328a0f044c42eefbc07222fafd",
   "02-edge.png": "ccf92c1756fac5fb319038f9dafb9f5e",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 251: search nearer 9203 shape 0x550, waiting",

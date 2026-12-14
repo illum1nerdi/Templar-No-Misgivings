@@ -5,7 +5,7 @@
   "03-keyboard.png": "25ce07ab1ad6566ab92f88339bf0913f",
   "04-closed.png": "9372a0f3a886ee6a2e045b1c0774f3d7",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)"
   ]

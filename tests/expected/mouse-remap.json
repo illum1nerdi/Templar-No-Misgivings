@@ -3,7 +3,7 @@
   "02-mouse.png": "b7f4ffa3dc1ca10a692dcb193a347cf9",
   "03-middle-fire.png": "2ac68b2f6c2a972ed3f9a6d587e4662a",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "ini [keyboard] ATTACK=KP0 SPACE MOUSE_MIDDLE",

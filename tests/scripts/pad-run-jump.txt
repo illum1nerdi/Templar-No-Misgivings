@@ -1,0 +1,24 @@
+# Jump while running (controller): even a quick tap goes straight into a long
+# jump, cutting the running step short, and the whole jump plays although the
+# stick stays held; then he runs on. (Standing still, a tap is still a hop:
+# pad-jump.txt.)
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   do teleport 61328 60808 0    # a long corridor
++600   do teleport 61328 60808 0    # a long corridor
++100   pad axis lx -1.0             # run screen-left, and keep running
++200   mark run
++1     pad down a                   # a quick tap
++12    expect anim 17               # long jump at once
++10    pad up a
++40    expect anim 17               # still jumping, stick held
++1     expect busy on
++400   expect moved run
++1     expect anim 1                # running on after it
++1     pad axis lx 0
++5     quit

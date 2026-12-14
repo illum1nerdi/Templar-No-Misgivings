@@ -1,7 +1,7 @@
 {
   "01-reticle.png": "432ee5c82dff4adf7cef4a4c636d94cd",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "targets from 60656 59312 16",
     "target 2 shape 0x2FD footpad 3 3 10 at 61412 61692 0 reticle 61412 61692 48 aim 61388 61668 64",

@@ -1,11 +1,11 @@
 {
-  "01-triangles.png": "8f6082916ed3b33f318d7b9e3d4cab20",
-  "02-gameplay.png": "e82095534bf4844f467f0e4c1823a772",
-  "03-outline-chosen.png": "190694dc1e9af376b765b83259ec1139",
-  "03b-yellow-chosen.png": "d023cc6ede8f3f7ba20100b4222ca4d9",
-  "04-outline.png": "80ad46822e45a5c8e43b484a35918a26",
+  "01-triangles.png": "9f515d006ba73b4c9f80158940b9ecf5",
+  "02-gameplay.png": "d8cfe1f03dfaf2374701be3fbf9f1914",
+  "03-outline-chosen.png": "f60f2c0ea9d3174feef6a48273ea1661",
+  "03b-yellow-chosen.png": "e389ebe9fca0ef06cca2749976d6027b",
+  "04-outline.png": "2ce368f64c1a7aa0c63e3c9d3ee3361c",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 169: search auto 3512 shape 0x332 (previous out of reach)"

@@ -2,7 +2,7 @@
   "01-chain.png": "31195b2ef50d24f6208ddd3830facc8f",
   "02-after.png": "a8166d31b6ac671e56e954ac666ea55b",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "barrels shape 0x343",

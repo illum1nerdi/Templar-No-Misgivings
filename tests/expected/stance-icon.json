@@ -1,13 +1,13 @@
 {
-  "01-run.png": "ab46bcf0bef60ea7bc276d9c9abb6eaa",
-  "02-walk.png": "5344c906d6785ad468423f2387d1d0a7",
-  "03-tactical.png": "df1ecc2a89840bc13e46a0b1c3bb718e",
-  "04-crouch.png": "d262e903220de1f7d3af742d5dde1f36",
-  "05-crouch-no-lt.png": "914276615e2c704721654e4814449057",
-  "06-option.png": "fc3b8dd1140ffe6ff21b5a40d7906c07",
-  "07-off.png": "632657a4cb78459fb2636a2c145ef3de",
+  "01-run.png": "8286d272fb3c1e3fe99e204f19bfeccc",
+  "02-walk.png": "473fdc6fe5f72a5bc8f84c5913c023fc",
+  "03-tactical.png": "7b5234c0c154ac6f1be468da9a23c09e",
+  "04-crouch.png": "23e7c96e8ea6dacf43a29175d05d9bff",
+  "05-crouch-no-lt.png": "6ae6d732ebd500e7b5820abb210fccd7",
+  "06-option.png": "dd822f82193036dd30e2eb5c34d1b486",
+  "07-off.png": "b53962ec01e4a810ac231cf662ca8a7c",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)"
   ]

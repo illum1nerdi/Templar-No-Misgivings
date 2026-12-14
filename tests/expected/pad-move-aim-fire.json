@@ -3,7 +3,7 @@
   "02-firing.png": "8c8f090478ef372168144ec0a1ef6a88",
   "03-map.png": "6ea1894392b4609ab23f71d8673451d7",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "reticle on 3 shape 0x2FD at 61470 60290 48",

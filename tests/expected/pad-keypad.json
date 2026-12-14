@@ -5,7 +5,7 @@
   "04-terminal-more.png": "42d16b2a72549c2a96e009c3c9f86ac1",
   "05-terminal-done.png": "ae4e93325821ed4546399da2e30d579b",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)"
   ]
