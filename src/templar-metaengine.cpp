@@ -52,7 +52,7 @@ void registerEngineDefaults() {
 	// Templar: the Silencer falls as soon as the floor goes (src/game/falling.h).
 	ConfMan.registerDefault("instant_falling", true);
 	// Templar: smooth scrolling for the follow camera (src/game/smooth-camera.h).
-	ConfMan.registerDefault("camera_smoothing_ms", 120);
+	ConfMan.registerDefault("camera_smoothing_ms", 200);
 	// Templar: debug switch, stop the camera at level edges (src/game/edge-camera.h).
 	ConfMan.registerDefault("camera_stop_at_edges", false);
 	ConfMan.registerDefault("camera_edge_return_ms", 400);

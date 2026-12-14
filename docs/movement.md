@@ -31,7 +31,8 @@ only reads the controls again when it ends. Measured from the game's own animati
   weapon / Combat from the combat stance) plays the holster animation in full at its own speed
   (the port used to snap straight to standing);
 - ends a run the way it began: begun with the weapon drawn, the stop-and-draw; begun holstered,
-  he stops holstered (the stance he stood in while the controls were idle, `_modernRunDrawn`);
+  he stops holstered (the stance he stood in while the controls were idle, or last drew or
+  holstered into, `_modernRunDrawn`; pressing Holster mid-run makes it end holstered);
 - carries him further with a side step (150%); the back step with the weapon out can go further
   too (100% by default);
 - a run that ends against something (he is left standing) still stops with the weapon out when
