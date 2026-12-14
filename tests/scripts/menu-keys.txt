@@ -1,0 +1,34 @@
+#! --set menu_log_focus=true
+# Keyboard navigation: the boot main menu, back out of the difficulty, and
+# the highlight in the save list following the arrow keys (it used to stay
+# on the old slot). The "menu focus" events record each highlight move.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape               # the main menu can't be left with Escape
+f1200  key press down
++10    key press down
++10    key press up
++10    key press up
++10    key press return               # NEW GAME
++30    key press escape               # back to the main menu
++30    screenshot main-menu-again.png
++5     key press return
++30    key press return               # Loose Cannon
++600   key press escape               # skip the briefing
++2400  key press escape               # game menu
++30    key press down
++5     key press down
++5     key press down
++5     key press down
++5     key press down                 # SAVE GAME
++10    key press return
++30    key press return               # NEW SAVE
++365   key press up                   # (dates shown: no screenshots)
++10    key press return               # NEW SAVE again
++365   key press down                 # from the newest save: wraps to NEW SAVE
++10    key press down
++10    key press down
++10    key press up
++10    key press escape
++30    quit

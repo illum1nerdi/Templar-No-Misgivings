@@ -1,7 +1,7 @@
 {
-  "01-wheel.png": "74cf79893926014b8a9e9daa09d87f6c",
-  "02-wheel-down.png": "c9047d3a98197178d3d4e97026e89b21",
-  "03-selected.png": "82aeb9c299f5a0b62206f6f77aca479b",
+  "01-wheel.png": "291e0e6fe377f65297492cc69c8fd321",
+  "02-wheel-down.png": "e6de14f1f40a3b4cde2d39a013aec4f3",
+  "03-selected.png": "ee41694e350d503509d21219b5b7fcbc",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "weapon wheel: shape 0x32e"

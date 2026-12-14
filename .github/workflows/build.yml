@@ -179,7 +179,10 @@ jobs:
           path: dist/*.apk
 
   android-emulator:
-    # The same app built for x86_64, started on an emulator with no game data.
+    # The same app built for x86_64, started on an emulator with no game data. Only after
+    # merging (and by hand or with CI_ALL_PLATFORMS): it was half of every PR's wait (Ben,
+    # 2026-12-13). The arm64 APK still builds on every PR.
+    if: github.event_name != 'pull_request' || vars.CI_ALL_PLATFORMS == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

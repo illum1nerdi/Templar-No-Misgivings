@@ -1,8 +1,8 @@
 {
   "01-smoothing-120.png": "94dc3c07522dbcb901b2e982b6df3113",
   "02-smoothing-140.png": "32c13eb563fdb4779ae132b2ae06c7f9",
-  "03-smoothing-locked.png": "26ea667aa1c6e2676748979c40e23c5d",
-  "04-walking-locked.png": "70362387def17638ae6ced0213ae3192",
+  "03-smoothing-locked.png": "a020cfe43f3ad92ac3da82c5a50a72f2",
+  "04-walking-locked.png": "669fa62500202f9e13e5673438deb460",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)"
   ]

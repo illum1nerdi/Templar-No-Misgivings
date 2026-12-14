@@ -30,6 +30,7 @@
 #include "ui/minimap-hud.h"
 #include "ui/hud-zoom.h"
 #include "game/frame-profile.h"
+#include "platform/bfi.h"
 #endif
 
 #include "common/file.h"
@@ -539,7 +540,10 @@ Common::Error Ultima8Engine::startupGame() {
 
 	// Show the splash screen immediately now that the screen has been set up
 	_mouse->setMouseCursor(Mouse::MOUSE_NONE);
+#ifndef TEMPLAR
+	// Templar: no Pentagram splash (it flashed for a moment while the data loaded).
 	showSplashScreen();
+#endif
 
 	_gameData = new GameData(_gameInfo);
 
@@ -618,8 +622,12 @@ Common::Error Ultima8Engine::startupGame() {
 		_audioMixer->openMidiOutput();
 
 	int saveSlot = ConfMan.hasKey("save_slot") ? ConfMan.getInt("save_slot") : -1;
+#ifndef TEMPLAR
+	// Templar: a restart goes to the main menu, not back into the last save
+	// (--load-slot still loads one).
 	if (saveSlot == -1 && ConfMan.hasKey("lastSave"))
 		saveSlot = ConfMan.getInt("lastSave");
+#endif
 
 	if (!newGame(saveSlot))
 		return Common::kNoGameDataFoundError;
@@ -645,7 +653,29 @@ Common::Error Ultima8Engine::runGame() {
 		_inBetweenFrame = true;  // Will get set false if it's not an _inBetweenFrame
 
 #ifdef TEMPLAR
+		// Templar: black frame insertion (platform/bfi.h). The display paces
+		// the game: one game frame, painted once, at the first of every N
+		// refreshes; the rest only show that picture again or black.
+		const bool bfiLocked = _frameLimit && Templar::bfiFrameLocked();
+		if (bfiLocked && !Templar::bfiStartsFrame()) {
+			while (_isRunning && pollEvent(event))
+				handleEvent(event);
+			handleDelayedEvents();
+			_mouse->update();
+			Templar::bfiPresentHeld();
+			continue;
+		}
 		Templar::profileBegin(Templar::kProfileLogic);
+		if (bfiLocked) {
+			for (unsigned int tick = 0; tick < Kernel::TICKS_PER_FRAME; tick++) {
+				_kernel->runProcesses();
+				_desktopGump->run();
+			}
+			_inBetweenFrame = false;
+			// Keep the clock in step for when BFI goes off.
+			next_ticks = _animationRate + _fastTicksNow();
+			_lerpFactor = 256;
+		} else
 #endif
 		if (!_frameLimit) {
 			for (unsigned int tick = 0; tick < Kernel::TICKS_PER_FRAME; tick++) {
@@ -715,6 +745,9 @@ Common::Error Ultima8Engine::runGame() {
 		}
 
 		// Do a delay
+#ifdef TEMPLAR
+		if (!bfiLocked) // presents wait for the display
+#endif
 		g_system->delayMillis(5);
 	}
 	return Common::kNoError;

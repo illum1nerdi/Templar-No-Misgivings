@@ -48,6 +48,7 @@ struct LaunchOptions {
 	int width = 0, height = 0;   // --resolution=WxH: window size for this run
 	Common::String zoom;         // --zoom: auto, 1, 1.5 ... 4 for this run
 	float displayScale = 0.0f;   // --display-scale: stand-in display scale for auto zoom (tests)
+	float bfiRefreshHz = 0.0f;   // --refresh-rate: stand-in display refresh rate (black frame insertion)
 	Common::String dumpGumpsDir; // --dump-gumps: write gump shapes and fonts as PNGs
 	Common::String profilePath;  // --profile: per-frame logic/draw times (game/frame-profile.h)
 	bool logEvents = false;      // --log-events: "Event:" lines on stdout for the replay tests
