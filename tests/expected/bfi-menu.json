@@ -2,7 +2,7 @@
   "01-bfi-off.png": "dce199dcc62c813f9a46bd6cb1807860",
   "02-bfi-on.png": "b601fc40d158d06dfca4c5ac363f4320",
   "03-boost-off.png": "55859d470e92b07dca0705b8257da329",
-  "04-game.png": "1bb6d5303f483526b4a5b66aa30fca67",
+  "04-game.png": "9ab771ec297eaa385251105bde54638e",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "bfi on: 120.00 Hz, 2 lit + 2 black refreshes per game frame, not running",

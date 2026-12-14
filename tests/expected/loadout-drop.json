@@ -1,8 +1,8 @@
 {
-  "01-loadout.png": "21e55d3bac82df0c6843a66655d0b963",
-  "02-dropped.png": "7517481b4f07fc01d48e16f86d3a0eed",
-  "03-closed.png": "4165b64f000cb3b75030f2c4b81e1af4",
-  "04-fired.png": "bc0d8772447f8ce4b7b0a7bd0566a3f1",
+  "01-loadout.png": "90cdd7a3ad0d3e2fee8545469432f56f",
+  "02-dropped.png": "ddb89a66d7b1e945faa88e21f76dde62",
+  "03-closed.png": "1b86827d0534a315681261291f7b0039",
+  "04-fired.png": "68b7ee371cc5c37a9b7c172909b33ccd",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 333: search nearer 10121 shape 0x32e, waiting",

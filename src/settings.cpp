@@ -291,13 +291,23 @@ void loadSettings(const Common::String &dataDir) {
 		}
 		ConfMan.set(padConfKey(a), value);
 	}
-	// LB was Next item until Holster took it: a templar.ini written before
-	// Holster existed lists next_item=lb, which would keep LB from holstering.
+	// Before Holster existed, LB was Next item, RB Next weapon and the
+	// D-pad down Medikit. A templar.ini from then lists those, which would keep
+	// LB from holstering and RB from using a medikit: move them to the new
+	// defaults (only where they still had the old ones).
 	{
 		Common::String v;
-		if (!ini.getKey(padActionKey(kPadHolster), kPadSection, v) &&
-		    ConfMan.hasKey(padConfKey(kPadNextItem)) && ConfMan.get(padConfKey(kPadNextItem)) == "lb")
-			ConfMan.set(padConfKey(kPadNextItem), "none");
+		if (!ini.getKey(padActionKey(kPadHolster), kPadSection, v)) {
+			auto is = [](int a, const char *in) {
+				return ConfMan.hasKey(padConfKey(a)) && ConfMan.get(padConfKey(a)) == in;
+			};
+			if (is(kPadNextItem, "lb"))
+				ConfMan.set(padConfKey(kPadNextItem), "none");
+			if (is(kPadNextWeapon, "rb") && (is(kPadMedikit, "dpad_down") || !ConfMan.hasKey(padConfKey(kPadMedikit)))) {
+				ConfMan.set(padConfKey(kPadNextWeapon), "none");
+				ConfMan.set(padConfKey(kPadMedikit), "rb");
+			}
+		}
 	}
 	// The keymapper reads its changes from the game's config domain (the
 	// active one) when the game's keymap is added.

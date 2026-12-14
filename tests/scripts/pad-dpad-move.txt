@@ -13,7 +13,7 @@ f1200  pad press a                  # Loose Cannon
 +300   expect moved start
 +1     pad up down
 +200   mark stick
-+5     pad axis ly 1.0              # the left stick no longer moves (down = medikit)
++5     pad axis ly 1.0              # the left stick no longer moves (down = D-pad down, free by default)
 +300   expect still stick
 +1     pad axis ly 0
 +5     pad press ls                 # walk mode

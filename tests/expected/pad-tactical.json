@@ -1,0 +1,16 @@
+{
+  "01-rolled.png": "774fbaacbb5b432a1dc87408f02ccc71",
+  "events": [
+    "tick 116: search auto 9263 shape 0x102 (nearest)",
+    "tick 455: search none (out of reach)",
+    "tick 590: search auto 9263 shape 0x102 (nearest)",
+    "rumble hit low 28211 high 42106 ms 192",
+    "tick 682: search none (out of reach)",
+    "tick 693: search auto 9280 shape 0x54f (nearest)",
+    "tick 706: search auto 9223 shape 0x30 (previous out of reach)",
+    "rumble hit low 28211 high 42106 ms 192",
+    "reticle on 3 shape 0x2FD at 61798 60290 48",
+    "rumble hit low 29572 high 43171 ms 196",
+    "rumble hit low 25584 high 39976 ms 184"
+  ]
+}
