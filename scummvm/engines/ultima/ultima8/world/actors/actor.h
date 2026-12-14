@@ -224,6 +224,14 @@ public:
 		return _lastActivityNo;
 	}
 
+#ifdef TEMPLAR
+	//! CRUSADER.EXE 10e8:2cbe: record a new activity number without
+	//! starting or stopping any process.
+	void recordActivityNo(uint16 activity) {
+		_lastActivityNo = _currentActivityNo;
+		_currentActivityNo = activity;
+	}
+#endif
 	void clearLastActivityNo() {
 		_lastActivityNo = 0;
 	}
@@ -374,6 +382,9 @@ public:
 	INTRINSIC(I_isBusy);
 	INTRINSIC(I_createActor);
 	INTRINSIC(I_createActorCru);
+#ifdef TEMPLAR
+	static uint16 createActorCru(Item *item, uint16 dtableidx, uint16 otherQuality, uint16 otherMapNum);
+#endif
 	INTRINSIC(I_setActivity);
 	INTRINSIC(I_setAirWalkEnabled);
 	INTRINSIC(I_getAirWalkEnabled);

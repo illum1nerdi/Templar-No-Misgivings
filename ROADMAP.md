@@ -72,8 +72,10 @@ that landed them.
 | Pickup notice as wide as the original's: the item name plus 15 pixels in whole 28-pixel pieces, plus two (ScummVM always drew five); docs/accuracy.md | #92 |
 | Palette cycling pauses during fades and after "jump to all black", and resumes when the fade ends or the normal palette returns, as in the original; docs/accuracy.md | #93 |
 | Script sounds as in the original: "play sound" no longer cuts off the item's other sounds, and the second variant restarts the same sound on the item (ScummVM stopped every sound of the item for both); docs/accuracy.md | #94 |
+| Sound volume by distance as in the original: full on screen, then four steps by distance to the Silencer, never silent (ScummVM faded to nothing over 350 pixels); stereo balance kept; `do sounds` script command, test sound-volume-steps | #128 |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
 | Briefing backdrop as in the original: black while the grey fade runs at a mission start (no glimpse of the map), then flat dark grey (8,8,8) around the movie over the whole window at any size; tests briefing-backdrop-640/-1080p | #109 |
+| Enemy spawners in missions 2 and later (shape 0x24F, 199 of them) hatch their NPC once when they come into view, as in the original (`10a0:2b30` → `10d8:0247`): difficulty check, template from the spawner's data item, default activity started; saves keep the data (save version 7); `do map N x y z` script command; test spawner-hatch | #124 |
 | Crusader pathfinder step choice checked against the original (`1110:08e4`): skipped and last detour directions, both direction tables, blocked/turn flags and the shot check all match; no code change; docs/accuracy.md | #96 |
 | Loading a save straight after starting the game sets the difficulty's BA-40 ammo data (the ammo box was missing and the pistol never ran out); test load-after-restart, with `#= first` setup runs in tests/run_tests.py | #110 |
 | Stance icon above the HUD boxes (walk, run, tactical with the BA-40, crouch), built at runtime from the Silencer's own frames: white edge, grey fill, smoothed at screen resolution; Options > Gameplay > Stance icon (`stance_icon`); minimap top left by default | #89 |
@@ -141,9 +143,9 @@ dumps between the original and a rebuild.
    - Placement checks (`CurrentMap` "is valid position" for a shape) approximate the original's
      method of swapping in a test shape.
    - Item family 7 is not treated as a container, and items aren't popped into containers
-     for type 7, both of which the original does. (Checked: only the fixed-item loader puts
-     anything there, one data item per spawner shape 0x24F, and nothing in the program or the
-     usecode reads it, so it changes no behaviour; docs/accuracy.md.)
+     for type 7, both of which the original does. (Done, #124: the note in #91 was wrong. Each
+     spawner shape 0x24F holds one data item, and the original's enterFastArea hatches an NPC
+     from it; ScummVM never spawned these 199 enemies in missions 2 and later.)
    - Egg reset, NPC info reset and the avatar-move checks in `Item::move` are marked as
      differing from the original.
    - Actor hurl distance is reduced by a hack ("hurl people a bit less hard in crusader")

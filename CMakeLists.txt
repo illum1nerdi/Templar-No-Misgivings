@@ -218,6 +218,10 @@ if(NOT ANDROID)
 	add_executable(templar-movement-test tests/movement/movement-test.cpp src/game/movement-logic.cpp)
 	set_target_properties(templar-movement-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 	target_include_directories(templar-movement-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+	# Minimap rooms (tests/rooms): rooms, doors, reachability, no engine.
+	add_executable(templar-rooms-test tests/rooms/rooms-test.cpp src/game/map-rooms-logic.cpp)
+	set_target_properties(templar-rooms-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
+	target_include_directories(templar-rooms-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 	# Rotating autosaves (tests/autosave): timing and slot rotation, no engine.
 	add_executable(templar-autosave-test tests/autosave/autosave-test.cpp src/game/autosave-logic.cpp)
 	set_target_properties(templar-autosave-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})

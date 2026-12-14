@@ -1,5 +1,5 @@
 {
-  "loaded.png": "6d488b7ffd0b04a7be014aa02f6c5b2b",
+  "loaded.png": "cfd71bbd358fecd0970bf8fdcb5ec936",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
@@ -8,19 +8,16 @@
     "autosave (timer) tick 244",
     "autosave (timer) tick 364",
     "alert on",
-    "rumble hit low 23086 high 37846 ms 176",
     "autosave (timer) tick 484",
-    "rumble hit low 25584 high 39976 ms 184",
-    "rumble hit low 25584 high 39976 ms 184",
-    "rumble hit low 23086 high 37846 ms 176",
-    "rumble hit low 25584 high 39976 ms 184",
+    "rumble hit low 26882 high 41041 ms 188",
+    "rumble hit low 26882 high 41041 ms 188",
+    "rumble hit low 24319 high 38911 ms 180",
+    "rumble hit low 26882 high 41041 ms 188",
     "autosave (timer) tick 604",
     "rumble hit low 28211 high 42106 ms 192",
-    "rumble hit low 23086 high 37846 ms 176",
-    "rumble hit low 29572 high 43171 ms 196",
     "save list: new",
     "load list: auto1 auto2 auto3",
-    "rumble hit low 26882 high 41041 ms 188",
-    "rumble hit low 24319 high 38911 ms 180"
+    "rumble hit low 30965 high 44236 ms 200",
+    "rumble hit low 30965 high 44236 ms 200"
   ]
 }

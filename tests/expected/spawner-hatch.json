@@ -1,0 +1,16 @@
+{
+  "01-spawned.png": "6c223dc1594cdbd98e26ff7eec897453",
+  "02-later.png": "f2a8e49813070656acc480435f1d534d",
+  "spawned.state": "f98b8791a2fdc7c6ddfce54e21024d3c",
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "tick 168: spawner 10881 (npc data 6) -> actor 5",
+    "tick 168: spawner 10909 (npc data 10) -> actor 6",
+    "tick 168: spawner 10917 (npc data 10) -> actor 7",
+    "tick 168: spawner 11095 (npc data 10) -> nothing 0",
+    "map 2 at 41700 26300 0",
+    "tick 169: search none (item gone)"
+  ]
+}

@@ -320,7 +320,7 @@ void loadSettings(const Common::String &dataDir) {
 		if (ini.getKey(kPadLayoutKey, kPadSection, v))
 			layout = atoi(v.c_str());
 	}
-	// Before layout 2 the game menu was on Back and the loadout on Start. Ben
+	// Before layout 2 the game menu was on Back and the loadout on Start. Illuminerdi
 	// swapped them (Start: menu, Select/Back: inventory).
 	if (layout < 2 && padBinding(kPadMenu) == Common::JOYSTICK_BUTTON_BACK &&
 	    padBinding(kPadLoadout) == Common::JOYSTICK_BUTTON_START) {

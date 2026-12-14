@@ -103,7 +103,7 @@ ArgbImage smoothIcon(const StanceIcon &icon, double s, unsigned int fill, unsign
 void cleanSpecks(std::vector<unsigned char> &mask, int w, int h);
 
 /**
- * The silhouette smoothed at full size and drawn at its final one (Ben's
+ * The silhouette smoothed at full size and drawn at its final one (Illuminerdi's
  * pick): Scale2x then Scale3x on the whole mask (6x), outline and shadow
  * drawn at that resolution, then shrunk by area averaging. s is output
  * pixels per mask pixel; edge and shadow are in output pixels. The image is

@@ -29,6 +29,11 @@
 #include "ultima/ultima8/world/get_object.h"
 #include "ultima/ultima8/world/item.h"
 #include "ultima/ultima8/world/camera_process.h"
+#ifdef TEMPLAR
+#include "ultima/ultima8/world/actors/main_actor.h"
+#include "ultima/ultima8/gfx/shape.h"
+#include "ultima/ultima8/gfx/shape_frame.h"
+#endif
 #include "ultima/ultima8/ultima8.h"
 
 namespace Ultima {
@@ -57,6 +62,42 @@ bool AudioProcess::calculateSoundVolume(ObjId objId, int16 &volume, int8 &balanc
 		return false;
 	}
 
+#ifdef TEMPLAR
+	if (GAME_IS_REMORSE) {
+		// CRUSADER.EXE 1450:0000 (at the start) and 1450:0813 (looping sounds,
+		// every update): full volume (0x40) while the item is partly on
+		// screen, else steps by the larger of |dx| and |dy| (10d0:0098, half
+		// world units) to the Silencer (1478:7E22): 0x32 near, 0x20 past 0x17c,
+		// 0x10 past 0x280, 8 past 0x3c0. Never silent. The original has no
+		// panning; the balance below is kept as a Templar extra.
+		const MainActor *av = getMainActor();
+		const Point3 c = CameraProcess::GetCameraLocation();
+		const Point3 p = item->getLocationAbsolute();
+		int level = 0x40;
+		// Partly on screen (10a0:40c8), from the logic positions: Item::
+		// isPartlyOnScreen sets up drawing interpolation, which would move
+		// what is drawn this frame.
+		bool onScreen = false;
+		const Shape *shape = item->getShapeObject();
+		const ShapeFrame *frame = shape ? shape->getFrame(item->getFrame()) : nullptr;
+		if (frame) {
+			const int32 sx0 = ((p.x - p.y) - (c.x - c.y)) / 4;
+			const int32 sy0 = ((p.x + p.y) - (c.x + c.y)) / 8 - (p.z - c.z);
+			const Common::Rect32 r(sx0 - frame->_xoff, sy0 - frame->_yoff,
+			                       sx0 - frame->_xoff + frame->_width, sy0 - frame->_yoff + frame->_height);
+			onScreen = Item::logicViewRect().intersects(r);
+		}
+		if (!onScreen && av) {
+			const Point3 m = av->getLocationAbsolute();
+			const int d = MAX(ABS(m.x - p.x), ABS(m.y - p.y)) / 2;
+			level = d > 0x3c0 ? 8 : d > 0x280 ? 0x10 : d > 0x17c ? 0x20 : 0x32;
+		}
+		volume = level * 255 / 0x40;
+		const int sx = ((p.x - c.x) - (p.y - c.y)) / 4;
+		balance = CLIP((sx * 127) / 160, -127, 127);
+		return true;
+	}
+#endif
 	// Need to get items relative coords from avatar
 	Point3 a = CameraProcess::GetCameraLocation();
 	Point3 i = item->getLocationAbsolute();

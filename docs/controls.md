@@ -66,3 +66,19 @@ left and right buttons keep their usual jobs. They are saved in the same `[keybo
 as `MOUSE_MIDDLE`, `MOUSE_X1`, `MOUSE_X2`, `MOUSE_WHEEL_UP` and `MOUSE_WHEEL_DOWN`, for example
 `ATTACK=KP0 SPACE MOUSE_MIDDLE`. Rebinding a key leaves an action's mouse inputs alone.
 Checked by `tests/scripts/mouse-remap.txt`.
+
+## Minimap rooms (debug builds)
+
+The minimap and the full map leave out rooms the Silencer can never get into (scenery beyond
+the walls, such as the tanks and pipes along the south edge of mission 1's first hall). A room
+counts as reachable when he could get onto its floor by walking, steps, lifts, drops, short
+jumps or through doors and sliding wall panels, shut or not; what shows of it is still up to
+the fog of war, so a room behind a shut door or panel appears once it opens
+(`src/ui/map-rooms.h`).
+
+Where that guess is wrong, **Ctrl+A** with the mouse over a floor tile flips the room it is in
+between shown and hidden (it blinks white or red on the minimap). Each mark is saved at once, one
+line per room, to `minimap-rooms.txt` in the data folder (`map x y z hide|show`: the map number
+and a world point on the room's floor, nothing from the game data). Marks are collected into
+`src/ui/map-rooms-data.h` so every build gets them. Ctrl also jumps (left Ctrl), so the right
+Ctrl key is handier. Checked by `tests/scripts/minimap-rooms.txt` and `tests/rooms`.
