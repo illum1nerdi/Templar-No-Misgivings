@@ -81,6 +81,8 @@ bool handleEngineEvent(const Common::Event &event, Ultima::Ultima8::Gump *modal)
  * Menus opened by a game action (Start) show controller prompts from the start.
  */
 extern bool g_lastInputWasPad;
+/** Set by the platform layer: on-screen touch controls are in use (Options > Controls shows their size and opacity). */
+extern bool g_touchControlsOn;
 
 /** Which controller's button art the prompts show. */
 enum PadStyle { kPadXbox, kPadPlayStation, kPadNintendo };

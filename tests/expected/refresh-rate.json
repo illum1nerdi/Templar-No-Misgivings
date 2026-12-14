@@ -1,7 +1,7 @@
 {
-  "01-desktop.png": "2fdbe7e25d2bde265b947e5ff39fa062",
-  "02-120hz.png": "15b7e0433faf56169be96255cd29ffc3",
-  "03-bfi-at-120hz.png": "f688b474f74c2ccf71ce5b498c4cc450",
+  "01-desktop.png": "a29dcc5a0068d87cb3881a7ce31f0177",
+  "02-120hz.png": "cd71e7d7d8bde3599a8b6ab5cf75fa8d",
+  "03-bfi-at-120hz.png": "9df413b17b201fc75fa4fe89462c3bbc",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "refresh rate 60 (display now 60 Hz)",

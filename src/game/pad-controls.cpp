@@ -83,10 +83,10 @@ static const PadActionInfo kActions[kPadActionCount] = {
 	{ "draw_weapon", "DRAW WEAPON", "Draw or holster your weapon.", kPadInputNone },
 	{ "camera", "CAMERA", "Center the screen on the Silencer.", kPadInputNone },
 	{ "highlight", "HIGHLIGHT", "Hold to highlight the items around you.", kPadInputNone },
-	{ "menu", "GAME MENU", "Pause and open the game menu.", Common::JOYSTICK_BUTTON_BACK },
+	{ "menu", "GAME MENU", "Pause and open the game menu.", Common::JOYSTICK_BUTTON_START },
 	{ "drop_weapon", "DROP WEAPON", "Drop the weapon in your hands.", kPadInputNone },
 	{ "grab", "GRAB", "Select the next item in reach that can be picked up.", kPadInputNone },
-	{ "loadout", "LOADOUT", "Open the grid of your weapons and items to switch quickly. On the rebel base it opens the storage locker too.", Common::JOYSTICK_BUTTON_START },
+	{ "loadout", "INVENTORY", "Tap to open the grid of your weapons and items to switch quickly (on the rebel base, the storage locker too). Hold for half a second to open the full map.", Common::JOYSTICK_BUTTON_BACK },
 	{ "map", "MINIMAP", "Show or hide the helmet minimap in the corner of the screen.", kPadInputNone },
 	{ "walk_toggle", "WALK / RUN", "Switch between walk mode (the left stick always walks) and run mode (pushed most of the way, it runs).", Common::JOYSTICK_BUTTON_LEFT_STICK },
 	{ "full_map", "FULL MAP", "Open the full-size map of the mission.", Common::JOYSTICK_BUTTON_RIGHT_STICK },
@@ -235,17 +235,21 @@ static bool g_walkMode = false;
 // Jump (tap: short hop, hold: long jump), Use (hold a second: draw /
 // holster) and the wheels (Use item, Roll: half a second). Times are kernel
 // ticks, 60 a second (Kernel::getTickNum; getFrameNum counts 30 a second).
+// Inventory (Select) held for half a second opens the full map instead.
 static const int kHoldWheel = -2, kHoldWeaponWheel = -3, kHoldLongJump = -4;
 struct HoldAction { int action, holdAction; uint32 ticks; };
 static const HoldAction kHoldActions[] = {
 	{ kPadJump, kHoldLongJump, 15 }, { kPadUse, kPadDrawWeapon, 60 }, { kPadUseItem, kHoldWheel, 30 },
-	{ kPadRoll, kHoldWeaponWheel, 30 }
+	{ kPadRoll, kHoldWeaponWheel, 30 }, { kPadLoadout, kPadFullMap, 0 }
 };
+// Holds timed in milliseconds rather than kernel ticks (ticks == 0 above).
+static const uint32 kHoldMapMs = 500;
+static uint32 g_heldSinceMs[ARRAYSIZE(kHoldActions)];
 
 uint32 padHoldTicks(int action) {
 	for (const HoldAction &h : kHoldActions)
 		if (h.action == action)
-			return h.ticks;
+			return h.ticks ? h.ticks : kHoldMapMs * 60 / 1000;
 	return 0;
 }
 // For each: the kernel tick it went down (0 = not held), and whether it
@@ -483,6 +487,7 @@ static bool holdPressed(int action) {
 	if (h < 0)
 		return false;
 	g_heldSince[h] = MAX<uint32>(1, Kernel::get_instance()->getTickNum());
+	g_heldSinceMs[h] = g_system->getMillis();
 	g_heldLong[h] = false;
 	return true;
 }
@@ -492,7 +497,10 @@ void padTick() {
 	for (int h = 0; h < (int)ARRAYSIZE(kHoldActions); h++) {
 		if (!g_heldSince[h] || g_heldLong[h])
 			continue;
-		if (Kernel::get_instance()->getTickNum() - g_heldSince[h] < kHoldActions[h].ticks)
+		if (kHoldActions[h].ticks == 0) {
+			if (g_system->getMillis() - g_heldSinceMs[h] < kHoldMapMs)
+				continue;
+		} else if (Kernel::get_instance()->getTickNum() - g_heldSince[h] < kHoldActions[h].ticks)
 			continue;
 		g_heldLong[h] = true;
 		if (modalOpen())

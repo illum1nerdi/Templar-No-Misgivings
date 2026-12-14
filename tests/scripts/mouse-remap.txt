@@ -14,10 +14,9 @@ f1200  key press return             # Loose Cannon
 +5     mouse down middle            # no job yet: no shots
 +300   expect not-fired before
 +1     mouse up middle
-+5     pad press back               # game menu
++5     pad press start               # game menu
 +60    pad press down
 +5     pad press down               # (past inventory and map)
-+5     pad press down
 +5     pad press down
 +5     pad press down
 +5     pad press down

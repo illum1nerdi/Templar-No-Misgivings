@@ -52,10 +52,12 @@ using namespace Ultima::Ultima8;
 const int kPageCount = 4;
 const char *const kPages[kPageCount] = { "STOP/GO", "SPEEDS", "TURN/STEP", "CAMERA" };
 const int kCameraPage = 3;
+const int kEdgeReturnChoices[] = { 0, 200, 400, 700, 1000, 1500 };
+const int kEdgeReturnCount = sizeof(kEdgeReturnChoices) / sizeof(kEdgeReturnChoices[0]);
 
 class DebugMenuScreen : public MenuScreen {
 public:
-	enum { kTabBase = 900, kMovement = 1, kReset = 2, kStopAtEdges = 3, kSettingBase = 100 };
+	enum { kTabBase = 900, kMovement = 1, kReset = 2, kStopAtEdges = 3, kEdgeReturn = 4, kSettingBase = 100 };
 
 	Backdrop backdrop() const override { return kBackdropWorld; }
 
@@ -106,6 +108,20 @@ public:
 				"ON: the camera stops scrolling where it would show more of the empty space past the level's edge, "
 				"and slides along walls. The Silencer is always kept on screen. OFF: the camera pans past edges.");
 			e.value = ConfMan.getBool("camera_stop_at_edges");
+			Widget &r = row(kEdgeReturn, Widget::kChoice, "EDGE RETURN",
+				"With STOP AT LEVEL EDGES: once the edge stops holding the camera back, it eases back onto the "
+				"Silencer over about this long instead of snapping. INSTANT jumps straight back.");
+			const int cur = ConfMan.getInt("camera_edge_return_ms");
+			r.value = 0;
+			int best = INT_MAX;
+			for (int c = 0; c < kEdgeReturnCount; c++) {
+				r.choices.push_back(kEdgeReturnChoices[c] ? Common::String::format("%d MS", kEdgeReturnChoices[c]) : Common::String("INSTANT"));
+				if (ABS(kEdgeReturnChoices[c] - cur) < best) {
+					best = ABS(kEdgeReturnChoices[c] - cur);
+					r.value = c;
+				}
+			}
+			r.enabled = e.value != 0;
 		}
 		if (_page == 0)
 			row(kReset, Widget::kButton, "RESET TO DEFAULTS", "Put every movement setting on every page back to its default.");
@@ -180,6 +196,13 @@ public:
 		if (w.id == kStopAtEdges) {
 			ConfMan.setBool("camera_stop_at_edges", w.value != 0);
 			logEvent("debug menu: camera_stop_at_edges=%d", w.value != 0);
+			rebuild(w.id); // EDGE RETURN is only live with it on
+			return;
+		}
+		if (w.id == kEdgeReturn) {
+			const int v = kEdgeReturnChoices[CLIP(w.value, 0, kEdgeReturnCount - 1)];
+			ConfMan.setInt("camera_edge_return_ms", v);
+			logEvent("debug menu: camera_edge_return_ms=%d", v);
 			return;
 		}
 		if (w.id < kSettingBase)

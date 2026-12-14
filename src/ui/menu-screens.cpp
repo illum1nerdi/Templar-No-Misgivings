@@ -60,6 +60,7 @@ namespace Templar {
 
 void (*g_saveSettingsHook)() = nullptr;
 bool g_lastInputWasPad = false;
+bool g_touchControlsOn = false;
 PadStyle g_detectedPadStyle = kPadXbox;
 
 PadStyle padStyle() {
@@ -1324,7 +1325,7 @@ public:
 		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40, kInstantFalling = 45,
 		kMinimap = 50, kMinimapSize, kMinimapOpacity, kMeterNumbers = 55, kHudZoom = 80, kMinimapZoom,
 		kPrompts = 25, kPadButtons, kRumble, kDpadMove, kTank, kKeyboardKeys = 60, kCameraSmoothing = 70, kAutosave = 75,
-		kMovement = 85,
+		kMovement = 85, kTouchSize = 90, kTouchOpacity,
 		kInfo = 30
 	};
 
@@ -1542,6 +1543,16 @@ public:
 			row(kTank, Widget::kToggle, "TANK MOVEMENT",
 				"Left and right on the stick turn the Silencer, forward walks the way he faces and back steps back, like the PC arrow keys.").value =
 				padTankMode();
+			if (g_touchControlsOn) {
+				Widget &ts = row(kTouchSize, Widget::kSlider, "TOUCH CONTROL SIZE",
+					"How big the on-screen sticks and buttons are. 100 is the standard size.");
+				ts.min = 60; ts.max = 160; ts.step = 10;
+				ts.value = ConfMan.hasKey("touch_size") ? CLIP(ConfMan.getInt("touch_size"), 60, 160) : 100;
+				Widget &to = row(kTouchOpacity, Widget::kSlider, "TOUCH CONTROL OPACITY",
+					"How solid the on-screen sticks and buttons are. Lower lets more of the game show through.");
+				to.min = 20; to.max = 100; to.step = 10;
+				to.value = ConfMan.hasKey("touch_opacity") ? CLIP(ConfMan.getInt("touch_opacity"), 20, 100) : 100;
+			}
 			{
 				Widget &mv = row(kMovement, Widget::kChoice, "MOVEMENT",
 					"MODERN: quicker stops, starts and turns (walking and running steps can be cut short, no long stop-and-draw). "
@@ -1769,6 +1780,8 @@ public:
 			w.value = MAX(w.value, 20); // never fully see-through
 			ConfMan.setInt("minimap_opacity", w.value);
 			break;
+		case kTouchSize: ConfMan.setInt("touch_size", w.value); break;
+		case kTouchOpacity: ConfMan.setInt("touch_opacity", w.value); break;
 		case kRumble:
 			ConfMan.setInt("pad_rumble", w.value);
 			padRumbleTest(); // feel the new strength
@@ -2129,6 +2142,10 @@ private:
 
 	bool shown(int id, bool alive) const {
 		if (_title && id == kSave)
+			return false;
+		// Paused in a mission (Ben): no New Game. It stays at boot and when
+		// the Silencer is down.
+		if (!_title && alive && id == kNewGame)
 			return false;
 		return alive || (id != kResume && id != kInventory && id != kMap);
 	}

@@ -172,6 +172,7 @@ int main() {
 			for (int x = 8192 + 256; x <= 16384; x += 256)
 				g.addItem(x, y, 256, 256); // floor tiles
 		const int hw = 320, hh = 240, z = 0;
+		uint32_t clk = 0; // the real clock, 30 updates a second
 		const CamPoint centre = { 12288, 12288, 0 };
 		const int csx = (int)camScreenX(centre), csy = (int)camScreenY(centre);
 
@@ -190,13 +191,13 @@ int main() {
 		// ahead of it.
 		EdgeCamera e;
 		CamPoint t = centre;
-		e.update(g, t, csx, csy, hw, hh);
+		e.update(g, t, csx, csy, hw, hh, clk += 33);
 		bool shown = false, lost = false;
 		int lastX = 0, stoppedAt = 0;
 		for (int i = 0; i < 400; i++) {
 			t.x += 16; // 4 px right, 2 px down a step
 			const int psx = (int)camScreenX(t), psy = (int)camScreenY(t);
-			CamPoint c = e.update(g, t, psx, psy, hw, hh);
+			CamPoint c = e.update(g, t, psx, psy, hw, hh, clk += 33);
 			if (g.emptyArea(e.screenX(), e.screenY(), z, hw, hh) > 0.5 && t.x <= 16384 - 1600 + 896)
 				shown = true;
 			if (abs(psx - e.screenX()) > hw * 7 / 10 || abs(psy - e.screenY()) > hh * 7 / 10)
@@ -214,27 +215,71 @@ int main() {
 		// camera slides along y, stopped in x.
 		EdgeCamera s;
 		CamPoint w = { 14400, 10000, 0 };
-		s.update(g, w, (int)camScreenX(w), (int)camScreenY(w), hw, hh);
+		s.update(g, w, (int)camScreenX(w), (int)camScreenY(w), hw, hh, clk += 33);
 		for (int i = 0; i < 60; i++) { // into the wall until stopped
 			w.x += 16;
-			s.update(g, w, (int)camScreenX(w), (int)camScreenY(w), hw, hh);
+			s.update(g, w, (int)camScreenX(w), (int)camScreenY(w), hw, hh, clk += 33);
 		}
-		CamPoint before = s.update(g, w, (int)camScreenX(w), (int)camScreenY(w), hw, hh);
+		CamPoint before = s.update(g, w, (int)camScreenX(w), (int)camScreenY(w), hw, hh, clk += 33);
 		CamPoint after = before;
 		for (int i = 0; i < 100; i++) {
 			w.x += 2;
 			w.y += 32;
-			after = s.update(g, w, (int)camScreenX(w), (int)camScreenY(w), hw, hh);
+			after = s.update(g, w, (int)camScreenX(w), (int)camScreenY(w), hw, hh, clk += 33);
 		}
 		check(after.y - before.y > 2400 && abs(after.x - before.x) < 300,
 		      "edges: walking along a wall the camera slides along it instead of stopping");
 		check(g.emptyArea(s.screenX(), s.screenY(), z, hw, hh) < 0.5, "edges: sliding along a wall shows no emptiness");
 
+
+		// Leaving an edge: the camera eases back onto him, it doesn't snap.
+		// He runs east until the camera is held well behind him, then turns
+		// back west; once the wall no longer holds it, the camera closes the
+		// gap a little each frame.
+		{
+			EdgeCamera r;
+			CamPoint p = centre;
+			uint32_t now = 0;
+			r.update(g, p, csx, csy, hw, hh, now);
+			for (int i = 0; i < 260; i++) { // to 16448: past the stop at 14784
+				p.x += 16;
+				r.update(g, p, (int)camScreenX(p), (int)camScreenY(p), hw, hh, now += 16);
+			}
+			const int heldBehind = (int)camScreenX(p) - r.screenX();
+			int maxStep = 0, prevX = r.screenX(), prevY = r.screenY();
+			bool backward = false;
+			for (int i = 0; i < 400; i++) { // back west, 2 px a frame on screen
+				p.x -= 8;
+				r.update(g, p, (int)camScreenX(p), (int)camScreenY(p), hw, hh, now += 16);
+				const int step = abs(r.screenX() - prevX) + abs(r.screenY() - prevY);
+				if (step > maxStep) maxStep = step;
+				if (r.screenX() > prevX) backward = true;
+				prevX = r.screenX();
+				prevY = r.screenY();
+			}
+			char what[160];
+			snprintf(what, sizeof(what), "edges: leaving a wall the camera eases back to him (held %d px behind, largest step %d px a frame)", heldBehind, maxStep);
+			check(heldBehind > 150 && maxStep <= 12 && !backward, what);
+			check(r.screenX() == (int)camScreenX(p) && r.screenY() == (int)camScreenY(p), "edges: ...and ends exactly on him");
+
+			// returnMs 0 is the old behaviour: straight back onto him.
+			EdgeCamera q;
+			CamPoint o = centre;
+			q.update(g, o, csx, csy, hw, hh, 0, 0.0);
+			for (int i = 0; i < 260; i++) {
+				o.x += 16;
+				q.update(g, o, (int)camScreenX(o), (int)camScreenY(o), hw, hh, 0, 0.0);
+			}
+			o.x -= 2400;
+			q.update(g, o, (int)camScreenX(o), (int)camScreenY(o), hw, hh, 0, 0.0);
+			check(q.screenX() == (int)camScreenX(o), "edges: a return time of 0 goes straight back to him");
+		}
+
 		// A teleport is taken at once.
 		EdgeCamera j;
-		j.update(g, centre, csx, csy, hw, hh);
+		j.update(g, centre, csx, csy, hw, hh, clk += 33);
 		const CamPoint far = { 30000, 30000, 0 };
-		j.update(g, far, (int)camScreenX(far), (int)camScreenY(far), hw, hh);
+		j.update(g, far, (int)camScreenX(far), (int)camScreenY(far), hw, hh, clk += 33);
 		check(j.screenX() == (int)camScreenX(far) && j.screenY() == (int)camScreenY(far), "edges: a teleport moves the camera at once");
 	}
 

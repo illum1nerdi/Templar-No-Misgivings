@@ -13,7 +13,9 @@
  * way, else along the world x axis only, else along y only, and takes the
  * first move that doesn't show more emptiness. Moving along a straight edge
  * shows the same amount, so the camera slides along walls and stops at their
- * ends, the way a 2D camera stops at a map's border.
+ * ends, the way a 2D camera stops at a map's border. When the edge no
+ * longer holds it back, the camera eases back onto the Silencer over a few
+ * hundred ms (camera_edge_return_ms) instead of snapping.
  *
  * The Silencer always stays on screen: if stopping would put him in the
  * outer 30% of the view, the camera moves just enough to keep him out of it.
@@ -88,10 +90,14 @@ public:
 	 * the view would show more emptiness. player: the Silencer's screen
 	 * position (game pixels from the world origin); he is kept inside the
 	 * middle of the view (see keepInView). snapPixels: a target jump bigger than
-	 * this since the last update (teleport, new map) is taken at once. Returns the camera to use.
+	 * this since the last update (teleport, new map) is taken at once.
+	 * nowMs: the real clock. returnMs: once an edge stops holding it back,
+	 * the camera eases back onto the target with this time constant
+	 * instead of jumping (0 = at once). Returns the camera to use.
 	 */
 	CamPoint update(const LevelGrid &grid, const CamPoint &target, int32_t playerSx, int32_t playerSy,
-	                int32_t halfW, int32_t halfH, double snapPixels = 160.0);
+	                int32_t halfW, int32_t halfH, uint32_t nowMs, double returnMs = 400.0,
+	                double snapPixels = 160.0);
 
 	/**
 	 * Move a view centre (sx, sy) just enough that the point (px, py) is in
@@ -104,7 +110,10 @@ public:
 	int32_t screenY() const { return _sy; }
 
 private:
+	void moveToward(const LevelGrid &grid, int32_t tx, int32_t ty, int32_t z, int32_t halfW, int32_t halfH);
+
 	bool _valid = false;
+	uint32_t _lastMs = 0;
 	int32_t _sx = 0, _sy = 0, _z = 0;
 	int32_t _tx = 0, _ty = 0; // the last target, to spot a jump
 };

@@ -50,6 +50,13 @@ private:
 
 	Audio::SoundHandle _soundHandle;
 
+#ifdef TEMPLAR
+	// Templar: the level track, paused (not stopped) while the menu track
+	// plays, so closing the menu carries on where it left off.
+	Audio::SoundHandle _savedHandle;
+	bool _hasSavedHandle = false;
+#endif
+
 	// These are both initialized in constructor and do not need to be saved.
 	int _maxTrack;
 	const char *const *_trackNames;

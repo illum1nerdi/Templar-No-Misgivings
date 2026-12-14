@@ -24,8 +24,8 @@ Button names below are Xbox; the menus show the names of the controller you use.
 | D-pad right | Search (select the next item in reach) |
 | Right stick click | Full-size map screen |
 | Left stick click | Switch walk / run mode (walk mode: the left stick always walks) |
-| Start | Loadout (weapons and items grid; the storage locker on the rebel base). In the grid, X drops the weapon under the cursor at his feet (the pistol only on the two harder difficulties, as in the original) |
-| Back | Game menu |
+| Start | Game menu |
+| Back / Select | Tap: inventory (the loadout: weapons and items grid; the storage locker on the rebel base). In the grid, X drops the weapon under the cursor at his feet (the pistol only on the two harder difficulties, as in the original). Hold 0.5 s: full map |
 | (unbound) | Corner minimap on/off (keyboard N), Next weapon, Next inventory item, Crouch, Draw / holster weapon (Fire and LT draw it anyway), Center camera, Highlight items, Drop weapon (or X in the loadout), Grab |
 
 The controller rumbles when the Silencer is hit (harder for bigger hits) and when something
@@ -42,7 +42,7 @@ in debug builds, L3 + R3 together (or Ctrl+Alt+D) opens the debug menu to tune i
 
 **D-pad movement** (Options > Controls, off by default): the D-pad moves the Silencer in eight directions (running, or walking in walk mode), and the left stick takes over the D-pad's jobs: push it up for Detonate, left for Energy cube and right for Search (down is free by default). Left stick click still switches walk / run. By default the D-pad never moves the Silencer.
 
-Menus and dialogs use the D-pad or left stick, A to select and B or Back to go back. Start closes a menu and returns to the game. The pause menu also has INVENTORY, MAP and CONTROLS (a drawing of the controller with what every button does right now, following your remaps, the D-pad movement option and the Xbox / PlayStation / Nintendo button names).
+Menus and dialogs use the D-pad or left stick, A to select and B or Back to go back. Start closes a menu and returns to the game. The level music picks up where it was when the game menu closes. The full map's title is the mission under way (MISSION ONE ...; the game data has no level names), known from the mission's briefing, so a save from before Templar kept it says MAP until the next briefing. The pause menu (no NEW GAME while a mission is under way; it is there at boot and after the Silencer dies) also has INVENTORY, MAP and CONTROLS (a drawing of the controller with what every button does right now, following your remaps, the D-pad movement option and the Xbox / PlayStation / Nintendo button names).
 
 Keypads (door codes) show a cursor over the buttons: the D-pad or left stick moves it (it wraps
 around), A presses the button under it, X deletes the last digit, Start (or Y) enters the code

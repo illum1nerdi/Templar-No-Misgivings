@@ -22,6 +22,9 @@
 #include "common/file.h"
 
 #include "ultima/ultima8/gumps/movie_gump.h"
+#ifdef TEMPLAR
+#include "game/templar-stats.h"
+#endif
 
 #include "ultima/ultima8/gfx/avi_player.h"
 #include "ultima/ultima8/gfx/skf_player.h"
@@ -261,6 +264,10 @@ ProcId MovieGump::U8MovieViewer(Common::SeekableReadStream *rs, bool fade, bool 
 		return nullptr;
 
 	MovieGump *gump = new MovieGump(x, y, rs, false, false, pal);
+#ifdef TEMPLAR
+	// Templar: briefings tell which mission is under way (map screen title).
+	Templar::statsMovieStarted(fname.c_str());
+#endif
 
 	gump->InitGump(parent, true);
 
