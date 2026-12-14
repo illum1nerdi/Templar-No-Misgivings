@@ -183,6 +183,9 @@ void CurrentMap::loadMap(Map *map) {
 	bool callCacheIn = (_currentMap != nullptr || GAME_IS_CRUSADER);
 
 	_currentMap = map;
+#ifdef TEMPLAR
+	_templarLoadTick = Kernel::get_instance()->getTickNum();
+#endif
 
 	createEggHatcher();
 

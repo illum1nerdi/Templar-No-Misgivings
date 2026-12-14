@@ -4,7 +4,7 @@
   "03-menu-again.png": "7811dbe5440dbba1cd1521e1b0760f69",
   "04-playing.png": "dcc2b18de9a4c27b0b777c4fbd71d47a",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "music held track 1",

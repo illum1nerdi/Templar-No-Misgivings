@@ -100,6 +100,9 @@ protected:
 	/// The grey fade process while it runs (0 once the movie has started).
 	ProcId _greyFadePid = 0;
 	int _greyFadeWaited = 0;
+	/// The fade began before the new map's first frame was shown, so the
+	/// screen behind it is still black in the original.
+	bool _blackBehindFade = false;
 #endif
 
 };

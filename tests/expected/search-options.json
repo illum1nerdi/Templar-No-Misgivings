@@ -5,7 +5,7 @@
   "03b-yellow-chosen.png": "d023cc6ede8f3f7ba20100b4222ca4d9",
   "04-outline.png": "2ce368f64c1a7aa0c63e3c9d3ee3361c",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 169: search auto 3512 shape 0x332 (previous out of reach)"

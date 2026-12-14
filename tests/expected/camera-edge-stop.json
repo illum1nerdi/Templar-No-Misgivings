@@ -7,7 +7,7 @@
   "06-easing-back.png": "36b462a73ecce108048887859f4c8686",
   "07-back-on-him.png": "7afc22065ab3d54c35e36bef7f923958",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "debug menu opened",

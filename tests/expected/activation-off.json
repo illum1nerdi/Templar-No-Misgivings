@@ -1,7 +1,7 @@
 {
   "01-view.png": "7124373c7dd4767ae3ba10410081dbfd",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "chunks in view 86 active 33"
   ]

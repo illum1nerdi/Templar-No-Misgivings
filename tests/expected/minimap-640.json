@@ -3,7 +3,7 @@
   "02-options.png": "4e24194b015a444ffebae53e964903e1",
   "03-bottom-left.png": "6abc8072ef9833f2f85df9ef2c2e20f4",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)"
   ]

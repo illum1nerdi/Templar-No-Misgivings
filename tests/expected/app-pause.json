@@ -2,7 +2,7 @@
   "01-background.png": "7a915d0896c1bd5713d86aea61d5e5ba",
   "02-focus-lost.png": "4b9f32ff88912af20dfda13ac02e1561",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "paused (background) tick 140"
