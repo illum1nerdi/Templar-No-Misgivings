@@ -59,6 +59,7 @@ that landed them.
 | Jumping onto a chest no longer freezes the Silencer (solid tops hold him like land; a slide off an edge that can't finish ends); the minimap stays on the floor he jumped from while he is in the air and changes only if he lands on another | #84 |
 | Drop on the loadout screen (X / Delete) for the weapon under the cursor, same rule as Drop weapon (the pistol only on the two harder difficulties); dropping the last weapon empties his hands; debug menu moved to Ctrl+Alt+D so Drop weapon keeps Ctrl+D | #77 |
 | Movement tuning round 2: stop-and-draw 5 frames at 125%; turn to face before setting off from a standstill (150%, switchable); side step distance (150%) and back step distance settings; a run that ends against something stops with the weapon out; free analog movement mothballed | #80 |
+| Stance icon above the HUD boxes (walk, run, tactical with the BA-40, crouch), built at runtime from the Silencer's own frames: white edge, grey fill, smoothed at screen resolution; Options > Gameplay > Stance icon (`stance_icon`); minimap top left by default | #89 |
 
 ## Phase 1: standalone port, parity with ScummVM
 
