@@ -1,11 +1,11 @@
 {
-  "01-start-room.png": "60302405805a6cd26cecca0f400b2d18",
-  "01b-map-start.png": "a21945236c60b6ee1ee14f4107cf5e77",
-  "02-new-area.png": "2531e17bb45f50fbbf04fcc231417ead",
-  "03-walked.png": "774e51db0e0061d4ade28f44db87f488",
-  "04-map-screen.png": "de86b8302519108ee4553eb0e332efa6",
-  "05-map-wide.png": "4800860ad1cdbb43c979f0f079bcd2e4",
-  "06-back.png": "7da5a269446cff79a442c55f7b255894",
+  "01-start-room.png": "858dbad8447a4bc0cebaa55a7263c3fc",
+  "01b-map-start.png": "90220e5a4fdb8622bbed583a909b7940",
+  "02-new-area.png": "374992e430a0e60968c27c686786950b",
+  "03-walked.png": "d1585bdc0615fd285cadf00342108759",
+  "04-map-screen.png": "ed7b13a05e78583cce2780907f303ef0",
+  "05-map-wide.png": "5a3596715023d884a70908926f48e9f0",
+  "06-back.png": "f7f738419baf4e4e1929e1a50c6a3956",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 179: search auto 3512 shape 0x332 (previous out of reach)",

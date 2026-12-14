@@ -49,6 +49,9 @@ public:
 	~PaletteFaderProcess(void) override;
 
 	void run() override;
+#ifdef TEMPLAR
+	void terminate() override;
+#endif
 
 	INTRINSIC(I_fadeToPaletteTransform);
 	INTRINSIC(I_fadeToBlack);

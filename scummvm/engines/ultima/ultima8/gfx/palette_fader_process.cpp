@@ -24,6 +24,9 @@
 #include "ultima/ultima8/gfx/texture.h"
 #include "ultima/ultima8/kernel/kernel.h"
 #include "ultima/ultima8/ultima8.h"
+#ifdef TEMPLAR
+#include "ultima/ultima8/gfx/cycle_process.h"
+#endif
 
 namespace Ultima {
 namespace Ultima8 {
@@ -37,9 +40,32 @@ PaletteFaderProcess::PaletteFaderProcess() : Process(), _priority(0),
 	_counter(0), _maxCounter(0) {
 }
 
+#ifdef TEMPLAR
+// Templar: the original stops the palette cycler while a fade runs (the fade
+// process constructor, 1440:0000, sets the cycler's paused flag, +0x40 of
+// 1438:001c's process) and starts it again when the fade ends (1440:0f2f).
+static void pauseCyclerForFade() {
+	if (GAME_IS_CRUSADER && CycleProcess::get_instance())
+		CycleProcess::get_instance()->pauseCycle();
+}
+
+static void resumeCyclerAfterFade() {
+	if (GAME_IS_CRUSADER && CycleProcess::get_instance())
+		CycleProcess::get_instance()->resumeCycle();
+}
+
+void PaletteFaderProcess::terminate() {
+	resumeCyclerAfterFade();
+	Process::terminate();
+}
+#endif
+
 PaletteFaderProcess::PaletteFaderProcess(PalTransforms trans,
 		int priority, int frames) : _priority(priority),
 	_counter(frames), _maxCounter(frames) {
+#ifdef TEMPLAR
+	pauseCyclerForFade();
+#endif
 	PaletteManager  *pm = PaletteManager::get_instance();
 	Palette *pal = pm->getPalette(PaletteManager::Pal_Game);
 	for (int i = 0; i < 12; i++) _oldMatrix[i] = pal->_matrix[i];
@@ -50,6 +76,9 @@ PaletteFaderProcess::PaletteFaderProcess(PalTransforms trans,
 PaletteFaderProcess::PaletteFaderProcess(uint32 col32, bool from,
 		int priority, int frames, bool current) : _priority(priority),
 	_counter(frames), _maxCounter(frames) {
+#ifdef TEMPLAR
+	pauseCyclerForFade();
+#endif
 	PaletteManager *pm = PaletteManager::get_instance();
 	Palette *pal = pm->getPalette(PaletteManager::Pal_Game);
 	if (!from) {
@@ -70,6 +99,9 @@ PaletteFaderProcess::PaletteFaderProcess(uint32 col32, bool from,
 PaletteFaderProcess::PaletteFaderProcess(const int16 from[12], const int16 to[12],
 		int priority, int frames) : _priority(priority),
 	_counter(frames), _maxCounter(frames) {
+#ifdef TEMPLAR
+	pauseCyclerForFade();
+#endif
 	int i;
 	for (i = 0; i < 12; i++) _oldMatrix[i] = from[i];
 	for (i = 0; i < 12; i++) _newMatrix[i] = to[i];
@@ -309,6 +341,10 @@ uint32 PaletteFaderProcess::I_jumpToAllBlack(const uint8 * /*args*/,
 
 	PaletteManager::get_instance()->transformPalette(PaletteManager::Pal_Game,
 													 AllBlackMatrix);
+#ifdef TEMPLAR
+	// Templar: the original (1440:07da) also stops the palette cycler.
+	pauseCyclerForFade();
+#endif
 	return 0;
 }
 
@@ -353,6 +389,10 @@ uint32 PaletteFaderProcess::I_jumpToNormalPalette(const uint8 * /*args*/,
 
 	PaletteManager::get_instance()->transformPalette(PaletteManager::Pal_Game,
 													 NoFadeMatrix);
+#ifdef TEMPLAR
+	// Templar: the original (1440:0a7c) starts the palette cycler again.
+	resumeCyclerAfterFade();
+#endif
 	return 0;
 }
 

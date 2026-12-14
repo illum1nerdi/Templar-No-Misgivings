@@ -1,6 +1,6 @@
 {
-  "01-mid-jump.png": "24b9cc2c3ecb5a155651dd8bf2e0b9f8",
-  "02-on-chest.png": "c299175c14e2d0d4d33a41a20486f6ee",
+  "01-mid-jump.png": "b3f1bdbd90a0983780a8b9c085072352",
+  "02-on-chest.png": "2a92a7bc0caf25d72f3ee316cf03e232",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 251: search nearer 9203 shape 0x550, waiting",

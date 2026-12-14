@@ -1,9 +1,9 @@
 {
-  "01-keypad.png": "63f2b3fe26311284880e33a0b4756d05",
-  "02-keypad-1357.png": "f06d13e1b3586ba8a5ce06f39f8b86ae",
-  "03-terminal-typing.png": "3ae7aee6bbeff6c24a3212167c4aed99",
-  "04-terminal-more.png": "4ab3069793cfadaf844f15ebbf4c6afa",
-  "05-terminal-done.png": "e52436cb71c4f63a1d3d28bb8c1a6f64",
+  "01-keypad.png": "d54f33716ff509ba15c5831dfc80e53f",
+  "02-keypad-1357.png": "91af8172da85358615bef4cb806366f4",
+  "03-terminal-typing.png": "281209132b4c7061e909fc029f2e3d3c",
+  "04-terminal-more.png": "c5dacb40e944e9f9c19f9a2f5849f250",
+  "05-terminal-done.png": "f0cd7faf65165b6566d2c90f00e83c83",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)"
   ]
