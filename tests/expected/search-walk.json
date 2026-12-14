@@ -1,7 +1,7 @@
 {
   "01-panel.png": "042dcfcf797c3fe797020824f10f2637",
-  "02-ammo.png": "799355de0d6cee8d0530f9460ea5ab77",
-  "03-stopped.png": "0fb9ce4198dc8bfe525ddc3297e45a74",
+  "02-ammo.png": "89782bd3809428ab044b498186f5199d",
+  "03-stopped.png": "4a5624f8b1072b17d0bf3037417c858f",
   "events": [
     "tick 4: movie grey fade 40 ticks",
     "movie starts after the grey fade (40 frames)",

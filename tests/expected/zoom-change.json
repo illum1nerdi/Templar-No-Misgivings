@@ -1,8 +1,8 @@
 {
-  "01-zoom-auto.png": "aef6b3fffd58e9bbef4886bccce58b50",
-  "02-zoom-1x.png": "caf479e4e4dfdeee64b1fda79ab17e43",
-  "03-zoom-2x.png": "e0f8fa52c0b389736dbab73d5c045feb",
-  "04-game-2x.png": "357fd26a50b45d709b3391615a95eceb",
+  "01-zoom-auto.png": "c85995852081c66d3e377bbc725d296c",
+  "02-zoom-1x.png": "b61cd1f15783dc3e83c5b9116b9ceaf3",
+  "03-zoom-2x.png": "0d8bcef471c32be3c933e94ac1944d14",
+  "04-game-2x.png": "217481853199059a2ed76ed740223706",
   "events": [
     "tick 4: movie grey fade 40 ticks",
     "movie starts after the grey fade (40 frames)",
