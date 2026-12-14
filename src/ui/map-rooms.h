@@ -77,6 +77,18 @@ void roomsHide(const Ultima::Ultima8::CurrentMap *map, const Ultima::Ultima8::It
                int32 gridX, int32 gridY, int gridW, int gridH, Common::Array<uint8> &grid, bool cached);
 
 /**
+ * The camera's bounds ("Keep camera in the level", game/edge-camera.h): the
+ * cells (32 world units) of the area from world x, y, w x h cells, that he
+ * can see from where he stands: the floor at his height and the walls round
+ * it, up to the first wall or door in each direction. Not what lies behind
+ * walls (scenery rooms and the props past a level's border), and not empty
+ * space. out gets w * h entries, 1 where he sees. Only the area around the
+ * view is loaded in full, so keep it near him. Returns how many cells.
+ */
+int roomsVisibleCells(const Ultima::Ultima8::CurrentMap *map, const Ultima::Ultima8::Item *avatar, int32 x, int32 y,
+                      int w, int h, Common::Array<uint8> &out);
+
+/**
  * Debug builds (Ctrl+A): flip the room under the mouse between shown and
  * hidden on the maps, and save the mark. Returns false if there is no
  * floor under the mouse.

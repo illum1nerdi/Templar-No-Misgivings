@@ -1,8 +1,9 @@
-# Stop camera at level edges (debug menu > CAMERA, src/game/edge-camera.h),
-# turned on from the debug menu (01). Mission 1: the Silencer is put 1700 units from the level's east edge and
-# runs east (screen right and down). The camera stops where going on would
-# show the empty space past the edge (03), then, once he runs on past it
-# (the spot lets him walk off the floor), moves only enough to keep him in
+# Stop camera at level edges (debug menu > CAMERA, src/game/edge-camera.h; on
+# by default; the tests run with it off, so the debug menu turns it on, 01). Mission
+# 1: the Silencer is put 1700 units from the level's east edge and runs east
+# (screen right and down). The camera stops where going on would show more of
+# what's behind the walls round him (the border props, then the empty space
+# past the edge) (03), then, as he runs on, moves only enough to keep him in
 # the middle of the view (04). Running back west, the camera eases back
 # onto him instead of snapping (05-07). camera-edge-black.txt is the same run with the
 # switch off: the camera follows him over the edge and the space beyond is

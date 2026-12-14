@@ -474,6 +474,52 @@ void roomsHide(const CurrentMap *map, const Item *avatar, int32 pz, int32 height
 	}
 }
 
+int roomsVisibleCells(const CurrentMap *map, const Item *avatar, int32 x, int32 y, int w, int h,
+                      Common::Array<uint8> &out) {
+	out.resize(w * h);
+	for (uint i = 0; i < out.size(); i++)
+		out[i] = 0;
+	if (!map || !avatar || w <= 0 || h <= 0)
+		return 0;
+	// The map at his height, as the maps draw it.
+	Common::Array<uint8> grid;
+	rasterizeMap(map, avatar, mapFloorZ(avatar), avatarHeight(avatar), x, y, w, h, grid, nullptr, nullptr);
+	const Point3 p = avatar->getLocation();
+	int32 xd, yd, zd;
+	avatar->getFootpadWorld(xd, yd, zd);
+	const double ox = (double)(p.x - xd / 2 - x) / kCell, oy = (double)(p.y - yd / 2 - y) / kCell;
+	if (ox < 0 || oy < 0 || ox >= w || oy >= h)
+		return 0;
+	// Rays out from him, every quarter of a degree, half a cell a step: each
+	// marks the floor and walls it passes until it hits a wall (which it
+	// marks too: he sees its face). Empty cells let it through unmarked
+	// (the space past a ledge, or the level's edge).
+	int n = 0;
+	const int kRays = 1440;
+	const int maxSteps = 2 * (w + h);
+	for (int r = 0; r < kRays; r++) {
+		const double a = r * (2.0 * M_PI / kRays);
+		const double dx = cos(a) * 0.5, dy = sin(a) * 0.5;
+		double fx = ox, fy = oy;
+		for (int i = 0; i < maxSteps; i++) {
+			const int cx = (int)fx, cy = (int)fy;
+			if (fx < 0 || fy < 0 || cx >= w || cy >= h)
+				break;
+			const int c = cy * w + cx;
+			const uint8 k = grid[c];
+			if (k != kNone && !out[c]) {
+				out[c] = 1;
+				n++;
+			}
+			if (k == kWall && i > 2)
+				break;
+			fx += dx;
+			fy += dy;
+		}
+	}
+	return n;
+}
+
 bool roomsToggleAt(int32 x, int32 y, int32 z) {
 	const MainActor *av = getMainActor();
 	World *world = World::get_instance();

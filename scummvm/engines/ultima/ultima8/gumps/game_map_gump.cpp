@@ -43,6 +43,7 @@
 #include "game/templar-search.h"
 #include "game/smooth-camera.h"
 #include "game/edge-camera.h"
+#include "ui/map-rooms.h"
 #include "game/actor-smoothing.h"
 #include "ultima/ultima8/kernel/kernel.h"
 #include "ultima/ultima8/world/actors/actor_anim_process.h"
@@ -94,78 +95,66 @@ bool GameMapGump::_templarPainting = false;
 
 static Templar::SmoothCamera g_smoothCamera;
 
-// Templar: where the current level has floors and walls, for "Stop camera
-// at level edges" (src/game/edge-camera.h). Built once per map from the
-// footprints of its items (floors, walls, everything standing on them);
-// actors and editor-only markers don't count.
+// Templar: where the camera may look, for "Keep camera in the level"
+// (src/game/edge-camera.h): the floor and walls the Silencer can see from
+// where he stands, up to the first wall each way (src/ui/map-rooms.h), so
+// not the scenery behind walls or the space past the level's edge; grown or
+// shrunk by camera_edge_margin world units. Found again three times a
+// second, and at once on a new map or when he leaves the middle of the area.
 static Templar::LevelGrid g_levelGrid;
 static Templar::EdgeCamera g_edgeCamera;
-static int g_levelGridMap = -1;
 
-static void addGlobToGrid(const GlobEgg *egg) {
-	// The items the glob expands into, where GlobEgg::enterFastArea puts them.
-	const MapGlob *glob = GameData::get_instance()->getGlob(egg->getQuality());
-	if (!glob)
-		return;
-	const bool cru = GAME_IS_CRUSADER;
-	const uint32 mask = cru ? ~0x3FFU : ~0x1FFU;
-	const int shift = cru ? 2 : 1, offset = cru ? 2 : 1;
-	const Point3 e = egg->getLocation();
-	MainShapeArchive *shapes = GameData::get_instance()->getMainShapes();
-	for (const GlobItem &gi : glob->contents()) {
-		const ShapeInfo *si = shapes->getShapeInfo(gi.shape);
-		if (!si || si->is_editor())
-			continue;
-		int32 xd, yd, zd;
-		si->getFootpadWorld(xd, yd, zd, 0);
-		g_levelGrid.addItem((int32)(e.x & mask) + (gi.x << shift) + offset,
-		                    (int32)(e.y & mask) + (gi.y << shift) + offset, xd, yd);
-	}
-}
-
-static const Templar::LevelGrid &levelGrid(CurrentMap *map) {
-	// An empty map (menus, a map still loading) is looked at again once a
-	// second, not every frame.
-	static uint32 emptyCheckedMs = 0;
-	const uint32 now = g_system->getMillis();
-	if ((int)map->getNum() == g_levelGridMap && (!g_levelGrid.empty() || now - emptyCheckedMs < 1000))
+static const Templar::LevelGrid &levelGrid(CurrentMap *map, int32 halfW, int32 halfH) {
+	static int gridMap = -1, gridMargin = 0;
+	static uint32 gridTick = 0;
+	static int32 gridX = 0, gridY = 0;
+	static bool gridDone = false;
+	const int32 kCellSize = 32; // the map grid's cells
+	const int32 kAlign = 1024;  // the area moves in these steps
+	const uint32 kRefreshTicks = 20;
+	// World units each side of him: the view reaches 2 * halfW + 4 * halfH
+	// along a world axis; and a chunk more for the camera's moves.
+	const int32 area = MAX<int32>(4096, 2 * halfW + 4 * halfH + 1024);
+	const Actor *av = getControlledActor();
+	if (!av)
+		av = getMainActor();
+	if (!av) {
+		g_levelGrid.clear();
+		gridDone = false;
 		return g_levelGrid;
-	g_levelGridMap = map->getNum();
-	emptyCheckedMs = now;
-	g_levelGrid.reset(MAP_NUM_CHUNKS * map->getChunkSize());
-	int count = 0;
-	for (int cy = 0; cy < MAP_NUM_CHUNKS; cy++) {
-		for (int cx = 0; cx < MAP_NUM_CHUNKS; cx++) {
-			const Common::List<Item *> *items = map->getItemList(cx, cy);
-			if (!items)
-				continue;
-			for (const Item *item : *items) {
-				if (!item || item->hasFlags(Item::FLG_INVISIBLE))
-					continue;
-				// Most floors and walls are in globs, expanded only near
-				// the Silencer: read the globs themselves.
-				if (const GlobEgg *egg = dynamic_cast<const GlobEgg *>(item)) {
-					addGlobToGrid(egg);
-					count++;
-					continue;
-				}
-				// Expanded glob items are already counted through their egg.
-				if (item->hasFlags(Item::FLG_FAST_ONLY))
-					continue;
-				const ShapeInfo *si = item->getShapeInfo();
-				if (!si || si->is_editor() || dynamic_cast<const Actor *>(item))
-					continue;
-				const Point3 p = item->getLocation();
-				int32 xd, yd, zd;
-				item->getFootpadWorld(xd, yd, zd);
-				g_levelGrid.addItem(p.x, p.y, xd, yd);
-				count++;
-			}
-		}
 	}
-	if (!count)
-		g_levelGrid.clear(); // nothing loaded yet: try again in a second
-	g_edgeCamera.reset();
+	const Point3 p = av->getLocation();
+	const int32 x = MAX<int32>(0, (p.x - area) / kAlign * kAlign);
+	const int32 y = MAX<int32>(0, (p.y - area) / kAlign * kAlign);
+	const int margin = CLIP(ConfMan.getInt("camera_edge_margin"), -1024, 4096);
+	const uint32 tick = Kernel::get_instance()->getFrameNum();
+	const bool newMap = (int)map->getNum() != gridMap;
+	if (!newMap && gridDone && x == gridX && y == gridY && margin == gridMargin && tick - gridTick < kRefreshTicks)
+		return g_levelGrid;
+	const int w = (int)((MIN<int32>(p.x + area, MAP_NUM_CHUNKS * map->getChunkSize()) - x) / kCellSize) + 1;
+	const int h = (int)((MIN<int32>(p.y + area, MAP_NUM_CHUNKS * map->getChunkSize()) - y) / kCellSize) + 1;
+	Common::Array<uint8> cells;
+	const int n = Templar::roomsVisibleCells(map, av, x, y, w, h, cells);
+	gridMap = map->getNum();
+	gridTick = tick;
+	gridX = x;
+	gridY = y;
+	gridMargin = margin;
+	gridDone = true;
+	if (!n) {
+		// Nowhere found (a map still loading, or he's somewhere odd): don't
+		// hold the camera back at all.
+		g_levelGrid.clear();
+	} else {
+		g_levelGrid.resetArea(x / kCellSize, y / kCellSize, w, h, kCellSize);
+		for (int cy = 0; cy < h; cy++)
+			for (int cx = 0; cx < w; cx++)
+				if (cells[cy * w + cx])
+					g_levelGrid.setCell(x / kCellSize + cx, y / kCellSize + cy);
+		g_levelGrid.grow(margin >= 0 ? (margin + kCellSize / 2) / kCellSize : -((-margin + kCellSize / 2) / kCellSize));
+	}
+	if (newMap)
+		g_edgeCamera.reset();
 	return g_levelGrid;
 }
 
@@ -364,13 +353,13 @@ uint32 prepareActorDraw(ItemSorter *list, const Actor *actor) {
 // Templar: the camera the map is drawn from. With "Camera follows Silencer"
 // on, it trails the logic camera through a spring so the screen scrolls
 // evenly (src/game/smooth-camera.h); otherwise it is the logic camera. With
-// the debug switch camera_stop_at_edges on, the camera also stops where the
-// view would run past the level's edges instead of scrolling on.
+// "Keep camera in the level" on (camera_keep_in_level), the camera also
+// stops where the view would show more of what he can't get to.
 Point3 GameMapGump::smoothViewCamera(const Point3 &logic) {
 	int ms = 0;
 	if (ConfMan.getBool("camera_on_player") && ConfMan.hasKey("camera_smoothing_ms"))
 		ms = CLIP(ConfMan.getInt("camera_smoothing_ms"), 0, 1000);
-	const bool stopAtEdges = ConfMan.getBool("camera_stop_at_edges");
+	const bool stopAtEdges = ConfMan.getBool("camera_keep_in_level");
 	if (ms <= 0 && !stopAtEdges) {
 		g_smoothCamera.reset();
 		_viewSmoothed = false;
@@ -393,7 +382,7 @@ Point3 GameMapGump::smoothViewCamera(const Point3 &logic) {
 			const int32 tsx = (int32)floor(Templar::camScreenX(target) + 0.5);
 			const int32 tsy = (int32)floor(Templar::camScreenY(target) + 0.5);
 			const int returnMs = CLIP(ConfMan.getInt("camera_edge_return_ms"), 0, 5000);
-			target = g_edgeCamera.update(levelGrid(map), target, tsx, tsy, _dims.width() / 2, _dims.height() / 2,
+			target = g_edgeCamera.update(levelGrid(map, _dims.width() / 2, _dims.height() / 2), target, tsx, tsy, _dims.width() / 2, _dims.height() / 2,
 			                             g_system->getMillis(), returnMs);
 		}
 	} else {

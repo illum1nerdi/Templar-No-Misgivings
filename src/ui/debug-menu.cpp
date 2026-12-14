@@ -3,11 +3,11 @@
  * The debug menu (debug builds only: TEMPLAR_DEBUG_MENU). Opened over the
  * game with L3 + R3 together on a controller, or Ctrl+Alt+D on the keyboard. For
  * now it holds the movement tuning (game/movement.h), the camera's "stop
- * at level edges" switch (game/edge-camera.h) and the smooth motion and turn
+ * at level edges" switch and margin (game/edge-camera.h) and the smooth motion and turn
  * drawing (game/actor-smoothing.h) and the crouched aim bonus
  * (game/combat-logic.h): every number and switch takes
  * effect at once, so the feel can be tried while playing, and is saved to
- * templar.ini ([movement], and camera_stop_at_edges in [settings]) when the
+ * templar.ini ([movement], and the camera_ settings in [settings]) when the
  * menu closes.
  *
  * This program is free software: you can redistribute it and/or modify
@@ -77,11 +77,13 @@ int nearestChoice(const int *choices, int count, int cur) {
 }
 const int kEdgeReturnChoices[] = { 0, 200, 400, 700, 1000, 1500 };
 const int kEdgeReturnCount = sizeof(kEdgeReturnChoices) / sizeof(kEdgeReturnChoices[0]);
+const int kEdgeMarginChoices[] = { -256, -128, -64, 0, 64, 128, 256, 512, 1024 };
+const int kEdgeMarginCount = sizeof(kEdgeMarginChoices) / sizeof(kEdgeMarginChoices[0]);
 
 class DebugMenuScreen : public MenuScreen {
 public:
 	enum { kTabBase = 900, kMovement = 1, kReset = 2, kStopAtEdges = 3, kEdgeReturn = 4,
-	       kSmoothMotion = 5, kMotionWindow = 6, kMotionAll = 7, kTurnBlend = 8, kTurnMs = 9, kCrouchAim = 10, kSettingBase = 100 };
+	       kSmoothMotion = 5, kMotionWindow = 6, kMotionAll = 7, kTurnBlend = 8, kTurnMs = 9, kCrouchAim = 10, kEdgeMargin = 11, kSettingBase = 100 };
 
 	Backdrop backdrop() const override { return kBackdropWorld; }
 
@@ -129,9 +131,10 @@ public:
 		}
 		if (_page == kCameraPage) {
 			Widget &e = row(kStopAtEdges, Widget::kToggle, "STOP AT LEVEL EDGES",
-				"ON: the camera stops scrolling where it would show more of the empty space past the level's edge, "
-				"and slides along walls. The Silencer is always kept on screen. OFF: the camera pans past edges.");
-			e.value = ConfMan.getBool("camera_stop_at_edges");
+				"ON: the camera stops scrolling where it would show more of what's behind the walls round the Silencer "
+				"(scenery, border props, the space past the level's edge), and slides along walls. He is always kept "
+				"on screen. OFF: the camera follows him anywhere.");
+			e.value = ConfMan.getBool("camera_keep_in_level");
 			Widget &r = row(kEdgeReturn, Widget::kChoice, "EDGE RETURN",
 				"With STOP AT LEVEL EDGES: once the edge stops holding the camera back, it eases back onto the "
 				"Silencer over about this long instead of snapping. INSTANT jumps straight back.");
@@ -146,6 +149,20 @@ public:
 				}
 			}
 			r.enabled = e.value != 0;
+			Widget &m = row(kEdgeMargin, Widget::kChoice, "EDGE MARGIN",
+				"With STOP AT LEVEL EDGES: how far past what he can see (the floor and walls round him) the camera may "
+				"still look, in world units. Below 0 stops it sooner.");
+			const int curM = ConfMan.getInt("camera_edge_margin");
+			m.value = 0;
+			best = INT_MAX;
+			for (int c = 0; c < kEdgeMarginCount; c++) {
+				m.choices.push_back(Common::String::format("%d", kEdgeMarginChoices[c]));
+				if (ABS(kEdgeMarginChoices[c] - curM) < best) {
+					best = ABS(kEdgeMarginChoices[c] - curM);
+					m.value = c;
+				}
+			}
+			m.enabled = e.value != 0;
 		}
 		if (_page == kDrawingPage) {
 			const bool motion = ConfMan.getBool("actor_motion_smoothing");
@@ -271,15 +288,21 @@ public:
 			return;
 		}
 		if (w.id == kStopAtEdges) {
-			ConfMan.setBool("camera_stop_at_edges", w.value != 0);
-			logEvent("debug menu: camera_stop_at_edges=%d", w.value != 0);
-			rebuild(w.id); // EDGE RETURN is only live with it on
+			ConfMan.setBool("camera_keep_in_level", w.value != 0);
+			logEvent("debug menu: camera_keep_in_level=%d", w.value != 0);
+			rebuild(w.id); // EDGE RETURN and MARGIN are only live with it on
 			return;
 		}
 		if (w.id == kEdgeReturn) {
 			const int v = kEdgeReturnChoices[CLIP(w.value, 0, kEdgeReturnCount - 1)];
 			ConfMan.setInt("camera_edge_return_ms", v);
 			logEvent("debug menu: camera_edge_return_ms=%d", v);
+			return;
+		}
+		if (w.id == kEdgeMargin) {
+			const int v = kEdgeMarginChoices[CLIP(w.value, 0, kEdgeMarginCount - 1)];
+			ConfMan.setInt("camera_edge_margin", v);
+			logEvent("debug menu: camera_edge_margin=%d", v);
 			return;
 		}
 		if (w.id == kSmoothMotion || w.id == kMotionAll) {

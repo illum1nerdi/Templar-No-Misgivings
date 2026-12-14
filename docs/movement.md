@@ -65,8 +65,9 @@ and are saved when the menu closes. Pages:
   distance (100%), in `AnimationTracker::step`.
 - **AIM**: crouched aim, how much steadier the Silencer's aim is while kneeling (0-200% in 25%
   steps, default +50%; 0% is the original). `crouch_aim_bonus` in `[settings]`; see `docs/accuracy.md`.
-- **CAMERA**: stop at level edges and how softly the camera returns to the Silencer after one
-  (`camera_stop_at_edges`, `camera_edge_return_ms` in `[settings]`; see the README's Camera section).
+- **CAMERA**: stop at level edges (on by default), how far past what the Silencer can see the camera
+  may look (EDGE MARGIN), and how softly it returns to him after an edge (`camera_keep_in_level`,
+  `camera_edge_margin`, `camera_edge_return_ms` in `[settings]`; see the README's Camera section).
 
 The debug menu is in every build except releases (`TEMPLAR_DEBUG_MENU` in CMakeLists.txt;
 release.yml sets `TEMPLAR_RELEASE_BUILD`). Drop weapon keeps the original's Ctrl+D everywhere.
