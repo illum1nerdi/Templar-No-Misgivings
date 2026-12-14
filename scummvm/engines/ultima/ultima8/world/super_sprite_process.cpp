@@ -19,6 +19,7 @@
  *
  */
 
+#include "ultima/ultima8/world/actors/main_actor.h"
 #include "ultima/ultima8/world/super_sprite_process.h"
 
 #include "ultima/ultima8/games/game_data.h"
@@ -384,7 +385,18 @@ void SuperSpriteProcess::hitAndFinish() {
 		// There is some random factor added for non-actor items
 		// which needs checking
 		Direction dir = Direction_GetWorldDir(pti.y - _nowpt.y, pti.x - _nowpt.x, dirmode_8dirs);
+#ifdef TEMPLAR
+		// CRUSADER.EXE 1138:1098 hands the shot's point to the hit (1128:026b),
+		// where shields 1 and 2 put their zap sprite.
+		MainActor *hitAvatar = dynamic_cast<MainActor *>(item);
+		if (hitAvatar)
+			hitAvatar->setHitPoint(pt);
 		item->receiveHit(_itemNum, dir, _damage, _fireType);
+		if (hitAvatar)
+			hitAvatar->clearHitPoint();
+#else
+		item->receiveHit(_itemNum, dir, _damage, _fireType);
+#endif
 	}
 	makeBulletSplash(pt);
 	destroyItemOrTerminate();

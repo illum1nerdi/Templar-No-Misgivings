@@ -20,6 +20,7 @@
  */
 
 
+#include "ultima/ultima8/world/actors/main_actor.h"
 #include "ultima/ultima8/world/sprite_process.h"
 #include "ultima/ultima8/world/fire_type.h"
 #include "ultima/ultima8/world/current_map.h"
@@ -263,7 +264,17 @@ void FireType::applySplashDamageAround(const Point3 &pt, int damage, int rangedi
 			splashdir = src->getDirToItemCentre(pt);
 		else
 			splashdir = dir_north;
+#ifdef TEMPLAR
+		// CRUSADER.EXE 1120:039c hands the splash centre to the hit (1128:026b).
+		MainActor *hitAvatar = dynamic_cast<MainActor *>(splashitem);
+		if (hitAvatar)
+			hitAvatar->setHitPoint(pt);
 		splashitem->receiveHit(0, splashdir, splashitemdamage, _typeNo);
+		if (hitAvatar)
+			hitAvatar->clearHitPoint();
+#else
+		splashitem->receiveHit(0, splashdir, splashitemdamage, _typeNo);
+#endif
 	}
 }
 
