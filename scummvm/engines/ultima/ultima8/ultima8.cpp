@@ -28,6 +28,7 @@
 #include "game/autosave.h"
 #include "game/loadout.h"
 #include "ui/minimap-hud.h"
+#include "game/quick-items.h"
 #include "ui/hud-zoom.h"
 #include "game/frame-profile.h"
 #include "platform/bfi.h"
@@ -798,6 +799,7 @@ void Ultima8Engine::paint() {
 #ifdef TEMPLAR
 	Templar::hudFrame();
 	Templar::minimapFrame();
+	Templar::quickItemsFrame();
 #endif
 #ifdef TEMPLAR
 	GameMapGump::_templarPainting = true;
@@ -1442,6 +1444,10 @@ Common::Error Ultima8Engine::saveGameStream(Common::WriteStream *stream, bool is
 	Templar::fogSave(&buf);
 	sgw->writeFile(Templar::kFogSaveMember, &buf);
 	buf.seek(0);
+
+	Templar::quickSave(&buf);
+	sgw->writeFile(Templar::kQuickSaveMember, &buf);
+	buf.seek(0);
 #endif
 
 	sgw->finish();
@@ -1465,6 +1471,7 @@ void Ultima8Engine::resetEngine() {
 	Templar::statsReset();
 	Templar::lockerReset();
 	Templar::fogReset();
+	Templar::quickReset();
 	Templar::autosaveReset();
 #endif
 
@@ -1750,6 +1757,10 @@ Common::Error Ultima8Engine::loadGameStream(Common::SeekableReadStream *stream) 
 
 	ds = sg->getDataSource(Templar::kFogSaveMember);
 	Templar::fogLoad(ds);
+	delete ds;
+
+	ds = sg->getDataSource(Templar::kQuickSaveMember);
+	Templar::quickLoad(ds);
 	delete ds;
 #endif
 
