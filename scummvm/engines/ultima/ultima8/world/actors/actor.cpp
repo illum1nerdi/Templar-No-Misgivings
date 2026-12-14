@@ -2732,6 +2732,104 @@ uint32 Actor::I_createActor(const uint8 *args, unsigned int /*argsize*/) {
 	return objID;
 }
 
+#ifdef TEMPLAR
+// The spawn shared by usecode (Intrinsic129) and, as in the DOS original
+// (10a0:2b30 -> 10d8:0247), a family 7 spawner entering the fast area.
+// item is the spawner; dtableidx, otherQuality and otherMapNum come from the
+// data item it holds.
+uint16 Actor::createActorCru(Item *item, uint16 dtableidx, uint16 otherQuality, uint16 otherMapNum) {
+	const int gameDifficulty = World::get_instance()->getGameDifficulty();
+	int npcDifficulty = (item->getMapNum() & 3) + 1;
+
+	if (gameDifficulty < npcDifficulty)
+		return 0;
+
+	const NPCDat *npcData = GameData::get_instance()->getNPCData(dtableidx);
+	if (!npcData)
+		return 0;
+
+	int dir = item->getNpcNum() & 0xf;
+	int frame = (dir * 2 + 4) & 0xf;
+	uint16 shape = npcData->getShapeNo();
+
+	enum extflags ext = static_cast<extflags>(0);
+	if (shape == 0x597 || shape == 0x3ac)
+		ext = EXT_FEMALE;
+
+	Actor *newactor = ItemFactory::createActor(shape, frame, 0,
+	                  Item::FLG_IN_NPC_LIST | Item::FLG_DISPOSABLE,
+	                  0, 0, ext, true);
+	if (!newactor) {
+		warning("I_createActorCru failed to create actor (%u).", npcData->getShapeNo());
+		return 0;
+	}
+
+	// Most of these will be overwritten below, but this is cleaner..
+	bool loaded = newactor->loadMonsterStats();
+	if (!loaded) {
+		warning("I_createActorCru failed to load monster stats (%u).", npcData->getShapeNo());
+		return 0;
+	}
+
+	newactor->setDir(static_cast<Direction>(dir * 2));
+
+	Point3 pt = item->getLocation();
+	newactor->move(pt);
+
+	newactor->setDefaultActivity(0, otherQuality >> 8);
+	newactor->setDefaultActivity(1, item->getQuality() >> 8);
+	newactor->setDefaultActivity(2, otherMapNum);
+
+	newactor->setUnkByte(item->getQuality() & 0xff);
+
+	bool wpnflag = (item->getMapNum() & 4);
+	uint16 wpntype = npcData->getWpnType();
+	uint16 wpntype2 = npcData->getWpnType2();
+
+	if (World::get_instance()->getGameDifficulty() == 4) {
+		wpntype = NPCDat::randomlyGetStrongerWeaponTypes(shape);
+		wpntype2 = wpntype;
+	}
+
+	if ((!wpntype || !wpnflag) && wpntype2) {
+		wpntype = wpntype2;
+	}
+
+	// TODO: Nasty hard coded list.. use the ini file for this.
+	static const int WPNSHAPES[] = {0, 0x032E, 0x032F, 0x0330, 0x038C, 0x0332, 0x0333,
+		0x0334, 0x038E, 0x0388, 0x038A, 0x038D, 0x038B, 0x0386,
+		// Regret-specific weapon types
+		0x05F6, 0x05F5, 0x0198};
+	if (wpntype && wpntype < ARRAYSIZE(WPNSHAPES)) {
+		// wpntype is an offset into wpn table
+		Item *weapon = ItemFactory::createItem(WPNSHAPES[wpntype], 0, 0, 0, 0, newactor->getMapNum(), 0, true);
+		if (weapon) {
+			weapon->moveToContainer(newactor, false);
+			newactor->_activeWeapon = weapon->getObjId();
+		}
+	}
+
+	newactor->setCombatTactic(0);
+	newactor->setHomePosition(pt.x, pt.y, pt.z);
+
+	/*
+	 TODO: once I know what this field is.. seems to never be used in game?
+	 newactor->setField0x12(item->getNpcNum() >> 4);
+	 */
+
+	return newactor->getObjId();
+}
+
+uint32 Actor::I_createActorCru(const uint8 *args, unsigned int /*argsize*/) {
+	ARG_ITEM_FROM_PTR(item);
+	ARG_ITEM_FROM_ID(other);
+
+	if (!item || !other)
+		return 0;
+
+	return createActorCru(item, other->getNpcNum(), other->getQuality(), other->getMapNum());
+}
+#else
 uint32 Actor::I_createActorCru(const uint8 *args, unsigned int /*argsize*/) {
 	ARG_ITEM_FROM_PTR(item);
 	ARG_ITEM_FROM_ID(other);
@@ -2822,6 +2920,7 @@ uint32 Actor::I_createActorCru(const uint8 *args, unsigned int /*argsize*/) {
 
 	return newactor->getObjId();
 }
+#endif
 
 uint32 Actor::I_setUnkByte(const uint8 *args, unsigned int /*argsize*/) {
 	ARG_ACTOR_FROM_PTR(actor);

@@ -374,6 +374,9 @@ public:
 	INTRINSIC(I_isBusy);
 	INTRINSIC(I_createActor);
 	INTRINSIC(I_createActorCru);
+#ifdef TEMPLAR
+	static uint16 createActorCru(Item *item, uint16 dtableidx, uint16 otherQuality, uint16 otherMapNum);
+#endif
 	INTRINSIC(I_setActivity);
 	INTRINSIC(I_setAirWalkEnabled);
 	INTRINSIC(I_getAirWalkEnabled);
