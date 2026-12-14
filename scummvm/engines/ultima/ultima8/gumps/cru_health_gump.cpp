@@ -84,7 +84,7 @@ void CruHealthGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scale
 	if (Templar::g_lastInputWasPad && a) {
 		const int input = Templar::padBinding(Templar::kPadMedikit);
 		if (input != Templar::kPadInputNone)
-			Templar::paintInputGlyph(surf, 0, 0, input);
+			Templar::paintInputGlyph(surf, -3, -3, input); // 3 px up and left of the box corner (Ben)
 	}
 #endif
 }
