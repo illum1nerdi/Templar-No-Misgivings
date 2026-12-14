@@ -3,6 +3,8 @@
   "02-at-ammo.png": "51bcc0c322794e63b24dadf4e57848b1",
   "03-ammo.png": "c11efe59ffd85d55b9c9de8e7a946bc4",
   "events": [
+    "tick 4: movie grey fade 40 ticks",
+    "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 169: search auto 3512 shape 0x332 (previous out of reach)",
     "tick 193: search nearer 3511 shape 0x33e, waiting",

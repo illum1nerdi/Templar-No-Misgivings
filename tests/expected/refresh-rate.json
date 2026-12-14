@@ -1,8 +1,10 @@
 {
-  "01-desktop.png": "1cb660f5fe3f3149c3f3ec8048dfcef9",
-  "02-120hz.png": "3c2272d9fb3824b3de04960e22e44f53",
-  "03-bfi-at-120hz.png": "e82d3f14709c3cb1681400a872c5c1fe",
+  "01-desktop.png": "6a9415680fa947af334d9ed4aba23d12",
+  "02-120hz.png": "9a9622b1cc169f9f0c4e2c6a0efe9ccf",
+  "03-bfi-at-120hz.png": "c72786e31439ae5f2ad0a31fa3b357db",
   "events": [
+    "tick 4: movie grey fade 40 ticks",
+    "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "refresh rate 60 (display now 60 Hz)",
     "refresh rate 120 (display now 120 Hz)"

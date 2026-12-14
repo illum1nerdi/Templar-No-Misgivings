@@ -1,6 +1,8 @@
 {
-  "mission1.png": "34b7adb76fb80fa2f73d284c929fd323",
+  "mission1.png": "675c55295104e52621ea87dc980b0537",
   "events": [
+    "tick 4: movie grey fade 40 ticks",
+    "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)"
   ]
 }

@@ -1,7 +1,11 @@
 {
-  "01-controls.png": "a43f8d23af4579988de3f138cb913445",
-  "02-buttons.png": "f4f2ced41418238b68c9c9677e42c5d4",
-  "03-waiting.png": "d4f8f6773f35ad36bd6158ba48e5838d",
-  "04-fire-on-a.png": "d2b3c4a56b2296bd2dcc65615ed1998c",
-  "05-controls-after.png": "bebe6e9272d2abc15ca4101e4d4196c4"
+  "01-controls.png": "53ca80a5fcc959f958ac8dc4cb82164f",
+  "02-buttons.png": "4fed216ffc1fdae43874726558575abc",
+  "03-waiting.png": "1547a6ab40ae4438f169cea15e2c8900",
+  "04-fire-on-a.png": "ec59ae57ca3ad7a14fae4e34176f9f3a",
+  "05-controls-after.png": "b3bcf104fd831ee76307a5162042ac4c",
+  "events": [
+    "tick 4: movie grey fade 40 ticks",
+    "movie starts after the grey fade (40 frames)"
+  ]
 }

@@ -1,10 +1,12 @@
 {
-  "01-storage.png": "ad4a9d5708d7ec2fe62e863d3e38c949",
-  "02-weapon-stored.png": "abe18daae3287115f96fb9b977a0163f",
-  "03-items-stored.png": "bb15352a2c6cae72a6ec726ec06eb47b",
-  "04-carrying.png": "46976f13627e29846a4bf9e2334415f7",
-  "05-placed.png": "16751d14662ec5e2bb207ce5b6cf6e85",
+  "01-storage.png": "37614d2211d25664492e09ec84f019f0",
+  "02-weapon-stored.png": "4d9aa50091a43d9ae7a19b243cb74470",
+  "03-items-stored.png": "35188e5d3ad2cecc5987c45304d25b31",
+  "04-carrying.png": "a8e5721c5e79ab02f3f2c01111f639aa",
+  "05-placed.png": "f44cf58602db824a04db320f267a0eb1",
   "events": [
+    "tick 4: movie grey fade 40 ticks",
+    "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)"
   ]
 }

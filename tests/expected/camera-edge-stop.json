@@ -1,12 +1,14 @@
 {
-  "01-debug-camera.png": "7c2c95a2a9bd93d3d7b4f8a343c3e79a",
-  "02-running.png": "1116e677bfe0301b78901e60870e77ef",
+  "01-debug-camera.png": "c2dd2427bd43f4acc9ed3cafdb9aa839",
+  "02-running.png": "d76d2ec9f61df66de357f849f1dd35d0",
   "03-at-edge.png": "107f40f98925a13ec99235f9a0354103",
   "04-past-edge.png": "7c5c0e3f3cedbde102221710e47151b2",
-  "05-turning-back.png": "867f3533821b605bb5c11f66d79a1bdd",
-  "06-easing-back.png": "3ce62bab01e312bc6bd4f81c86ca11ce",
+  "05-turning-back.png": "88ce27e75a54ac79596a4147bff0d411",
+  "06-easing-back.png": "a0fcdfd579b04142266a9c37c40cd319",
   "07-back-on-him.png": "e83d0b882642784c328a9a3b3e7bfdf0",
   "events": [
+    "tick 4: movie grey fade 40 ticks",
+    "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "debug menu opened",
     "debug menu: camera_stop_at_edges=1",

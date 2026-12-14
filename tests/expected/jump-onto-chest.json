@@ -1,7 +1,9 @@
 {
-  "01-on-chest.png": "22e0d8a5525cff24d080a92e174032f0",
-  "02-edge.png": "aa23e0c564b4bd14977b3610e4e675fb",
+  "01-on-chest.png": "8f6a2629bd13ad44a3b38608abb0daf8",
+  "02-edge.png": "5a36a66f06c284a007217cc05c16f424",
   "events": [
+    "tick 4: movie grey fade 40 ticks",
+    "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 251: search nearer 9203 shape 0x550, waiting",
     "where 60708 59742 24 dir 12 anim 2 gravity 0 supported land 0xCC procs",

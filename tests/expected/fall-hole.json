@@ -1,6 +1,8 @@
 {
-  "01-hole.png": "85c86a09f82b8069d2c1232c963f14e9",
+  "01-hole.png": "443ae2eb939351462af79003aa5f86d3",
   "events": [
+    "tick 4: movie grey fade 40 ticks",
+    "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 169: search none (out of reach)",
     "barrels shape 0x343",

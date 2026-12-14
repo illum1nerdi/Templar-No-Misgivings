@@ -1,8 +1,10 @@
 {
-  "01-wheel.png": "17398f3381caf7700afa5168f3c3cb47",
-  "02-wheel-down.png": "eecf83895a9276c281e1bdb65653fa59",
-  "03-selected.png": "a89161290893c112041ef440fb4b9a4a",
+  "01-wheel.png": "adf1ec3281694730cea9c311e4a01869",
+  "02-wheel-down.png": "445a2d7eff2440d8a8833dc9ba4634cd",
+  "03-selected.png": "adb658f5291d227fcbb7b57fa5a38f46",
   "events": [
+    "tick 4: movie grey fade 40 ticks",
+    "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "weapon wheel: shape 0x32e"
   ]

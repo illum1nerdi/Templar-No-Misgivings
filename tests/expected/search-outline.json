@@ -1,8 +1,10 @@
 {
   "01-outline-weapon.png": "5e04e9f03f20c0066968cfd66d4b49ac",
-  "02-outline-ammo.png": "ee26831392c785d39620c5ab92fe75e7",
+  "02-outline-ammo.png": "81c6d94c53f726ba29812553845aeefc",
   "03-outline-panel.png": "2d558c69df3404d1b8f9961b2a1e75a1",
   "events": [
+    "tick 4: movie grey fade 40 ticks",
+    "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 169: search auto 3512 shape 0x332 (previous out of reach)",
     "tick 186: search manual 3511 shape 0x33e (search button)",

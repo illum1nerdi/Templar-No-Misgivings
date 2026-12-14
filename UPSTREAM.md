@@ -68,6 +68,7 @@ carry across a resync.
 | `engines/ultima/ultima8/gfx/palette_fader_process.{h,cpp}` | Crusader: fades pause the palette cycler until they end (`terminate` override), `I_jumpToAllBlack` pauses it and `I_jumpToNormalPalette` resumes it, as the original does. |
 | `engines/ultima/ultima8/gumps/cru_pickup_gump.cpp` | The pickup notice is as wide as the original's (item name width plus 15 in whole 28-pixel pieces, plus two) instead of always five pieces. |
 | `engines/ultima/ultima8/audio/audio_process.{h,cpp}`, `usecode/remorse_intrinsics.h` | No Remorse: `I_playSFXCru` (Intrinsic015) no longer stops the item's other sounds; new `I_playSFXCruRestart` for Intrinsic045 restarts only the same sound on the item, as the original does. |
+| `engines/ultima/ultima8/gumps/movie_gump.{h,cpp}`, `gfx/palette_fader_process.{h,cpp}`, `usecode/remorse_intrinsics.h` | No Remorse: `I_playMovieCutscene` (intrinsics 00F and 0D2) fades the game palette to grey over 40 ticks before the movie starts and restores it when the movie closes (`PaletteFaderProcess::makeGreyFade`); 00F no longer uses `I_playMovieCutsceneAlt`. |
 
 ## Resyncing
 

@@ -1,8 +1,10 @@
 {
   "02-running.png": "cde4aec5b9a18cb03e270e99d98fc999",
   "03-at-edge.png": "279d98ca904d3ac432a2a65816f3e123",
-  "04-past-edge.png": "f94544e8a11fc5dfa4835c86f27f33b5",
+  "04-past-edge.png": "ed7326820ce0d39028472c40c67c3be5",
   "events": [
+    "tick 4: movie grey fade 40 ticks",
+    "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 169: search auto 9279 shape 0x477 (previous out of reach)",
     "tick 224: search none (out of reach)"

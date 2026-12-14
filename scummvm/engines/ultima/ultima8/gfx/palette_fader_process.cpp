@@ -271,6 +271,13 @@ static const int16 AllBlackMatrix[] = {0, 0, 0, 0,
 					0, 0, 0, 0
 };
 
+#ifdef TEMPLAR
+PaletteFaderProcess *PaletteFaderProcess::makeGreyFade(int frames) {
+	Palette *pal = PaletteManager::get_instance()->getPalette(PaletteManager::Pal_Game);
+	return new PaletteFaderProcess(pal->_matrix, GreyFadeMatrix, 0x7FFF, frames);
+}
+
+#endif
 uint32 PaletteFaderProcess::I_fadeToGreyScale(const uint8 * /*args*/,
 unsigned int /*argsize*/) {
 	if (_fader && _fader->_priority > 0x7FFF) return 0;
