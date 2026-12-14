@@ -1,8 +1,8 @@
 {
   "01-drawing-off.png": "67c481c6e9107e0053578c94bc8dc36b",
   "02-drawing-on.png": "1f983a9f32da43b3c55670966e32d6fc",
-  "03-running.png": "4b5a8fcdf038f263c0c2241d2f682034",
-  "04-turning.png": "558a2ac70cf26af28fec6e9373b059e5",
+  "03-running.png": "789013a3beb0335e0348cace89e385c6",
+  "04-turning.png": "a88aa42871a9e3fd878d0b86f70c3f68",
   "05-settled.png": "087aa60dde7c58b199248e60cb1efc9a",
   "events": [
     "tick 4: movie grey fade 40 ticks",
