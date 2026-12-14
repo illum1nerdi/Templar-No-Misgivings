@@ -264,6 +264,10 @@ public:
 	//! \param dir direction to walk in
 	//! \param state the state to start from, or 0 to use the current state
 	Animation::Result tryAnim(Animation::Sequence anim, Direction dir, unsigned int steps = 0, PathfindingState *state = 0);
+#ifdef TEMPLAR
+	//! tryAnim that also reports the item that blocked it (0 if none)
+	Animation::Result tryAnim(Animation::Sequence anim, Direction dir, unsigned int steps, PathfindingState *state, ObjId *blocker);
+#endif
 
 	//! Get the number of directions supported by a given animation
 	DirectionMode animDirMode(Animation::Sequence anim) const;
