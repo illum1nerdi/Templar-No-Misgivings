@@ -1,6 +1,8 @@
 {
-  "01-panels.png": "c488df261a8ee6c408cc45b5b65b732c",
+  "01-panels.png": "d8e65867598e156bf6a2b3e3e3db2782",
   "events": [
+    "tick 4: movie grey fade 40 ticks",
+    "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 169: search none (out of reach)",
     "barrels shape 0x343",

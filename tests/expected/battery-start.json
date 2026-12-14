@@ -1,3 +1,7 @@
 {
-  "01-start.state": "0f5602b36c8557bfe03200df7254d9c1"
+  "01-start.state": "0f5602b36c8557bfe03200df7254d9c1",
+  "events": [
+    "tick 4: movie grey fade 40 ticks",
+    "movie starts after the grey fade (40 frames)"
+  ]
 }

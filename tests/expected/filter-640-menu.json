@@ -1,8 +1,10 @@
 {
-  "01-game-clean.png": "6be3c2852946ca05e6bd601b7765d38d",
-  "02-menu.png": "c9bf2fde6c7eeae0077bdd55085d6431",
-  "03-menu-right.png": "ae1bcd5492043630544552862ec496d2",
+  "01-game-clean.png": "ec87620d280c4b03fe4614f738132f33",
+  "02-menu.png": "ee8cb1287f8e19dba1813086e1f832c6",
+  "03-menu-right.png": "533cb1cc04810e20340e0a152f3e936e",
   "events": [
+    "tick 4: movie grey fade 40 ticks",
+    "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "rumble hit low 26882 high 41041 ms 188",
     "rumble hit low 28211 high 42106 ms 192",

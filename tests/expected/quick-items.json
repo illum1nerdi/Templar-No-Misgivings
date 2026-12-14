@@ -1,8 +1,10 @@
 {
-  "01-wheel-bound.png": "ef9d9b874d7d7cbde590ecb55ede46cd",
-  "02-hud.png": "92930953477188547c3ac2f1e910fef9",
-  "03-selected-up.png": "de54ad7523b179d2373d8c7c8d026280",
+  "01-wheel-bound.png": "c5a89976e90745ce16838671f20a39cc",
+  "02-hud.png": "c8e7f94ec0ba0da83085a996ae08af4a",
+  "03-selected-up.png": "bbc5e867124e15e28f08ecc0cfbd35fa",
   "events": [
+    "tick 4: movie grey fade 40 ticks",
+    "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "quick slot D-PAD UP shape 0x582",
     "quick slot D-PAD LEFT shape 0x582",

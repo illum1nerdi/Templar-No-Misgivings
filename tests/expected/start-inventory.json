@@ -1,5 +1,7 @@
 {
   "events": [
+    "tick 4: movie grey fade 40 ticks",
+    "movie starts after the grey fade (40 frames)",
     "inventory difficulty 3 weapon 0x32E item 0x582",
     "carries shape 0x4D4 frame 0 quality 1",
     "carries shape 0x598 frame 0 quality 0",
