@@ -132,6 +132,8 @@ static const SettingKey kSettings[] = {
 	                        "# Needs vsync and a display at a multiple of 60 Hz (60, 120, 240 ...). It flickers 30 times a\n"
 	                        "# second: leave it off if flicker bothers you (photosensitive epilepsy)." },
 	{ "bfi_boost", "bfi_boost", "bool", "With black frame insertion: brighten the picture to make up for the black frames." },
+	{ "refresh_rate", "refresh_rate", "int", "Full screen refresh rate in Hz (one the display offers at its desktop resolution), 0 = the desktop's.\n"
+	                                        "# Black frame insertion wants 60, 120 or 240. Windows always run at the desktop's rate." },
 	{ "zoom", "zoom", "text", "How big the game is drawn: auto, or 1 to 4 in steps of 0.5 (1 = the original pixel size).\n"
 	                            "# auto picks the size closest to (or a little under) how big the game looked on a CRT,\n"
 	                            "# from the display's DPI. The rest of the screen shows more of the map." },

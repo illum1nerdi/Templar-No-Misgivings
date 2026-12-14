@@ -97,4 +97,41 @@ void bfiBoostTable(uint8_t table[256]) {
 	}
 }
 
+static int roundHz(float hz) {
+	return (int)floorf(hz + 0.5f);
+}
+
+int refreshRateChoices(const float *rates, int count, int *out, int maxOut) {
+	int n = 0;
+	for (int i = 0; i < count; i++) {
+		const int hz = roundHz(rates[i]);
+		if (hz <= 0)
+			continue;
+		bool seen = false;
+		for (int j = 0; j < n; j++)
+			if (out[j] == hz)
+				seen = true;
+		if (seen || n >= maxOut)
+			continue;
+		int k = n++;
+		while (k > 0 && out[k - 1] > hz) {
+			out[k] = out[k - 1];
+			k--;
+		}
+		out[k] = hz;
+	}
+	return n;
+}
+
+int pickRefreshRate(const float *rates, int count, int wantHz) {
+	int best = -1;
+	for (int i = 0; i < count; i++) {
+		if (wantHz <= 0 || roundHz(rates[i]) != wantHz)
+			continue;
+		if (best < 0 || fabsf(rates[i] - wantHz) < fabsf(rates[best] - wantHz))
+			best = i;
+	}
+	return best;
+}
+
 } // End of namespace Templar

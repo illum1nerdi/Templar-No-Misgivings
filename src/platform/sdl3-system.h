@@ -157,6 +157,10 @@ public:
 	/** Present the next refresh without a new picture: the held frame or black. */
 	void presentHeld();
 	const BfiPlan &bfiPlanNow() const { return _bfiPlan; }
+	/** Full screen refresh rates offered at the desktop resolution (stand-ins from --refresh-rates). */
+	void getFullscreenRates(Common::Array<float> &rates) const;
+	/** Go full screen (or not) in the mode refresh_rate asks for. */
+	void applyFullscreen();
 
 private:
 	void createWindow();

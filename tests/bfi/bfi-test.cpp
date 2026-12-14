@@ -189,6 +189,25 @@ int main() {
 		printf("     boost 32 -> %d, 64 -> %d, 128 -> %d, 192 -> %d, 240 -> %d\n", t[32], t[64], t[128], t[192], t[240]);
 	}
 
+	// Refresh rate choices: whole Hz, no repeats, lowest first; picking prefers the exact rate.
+	{
+		const float rates[] = { 144.0f, 59.94f, 60.0f, 119.88f, 120.0f, 240.0f, 23.976f, 0.0f, 165.0f };
+		const int n = sizeof(rates) / sizeof(rates[0]);
+		int out[16];
+		const int c = refreshRateChoices(rates, n, out, 16);
+		const int want[] = { 24, 60, 120, 144, 165, 240 };
+		bool ok = c == 6;
+		for (int i = 0; ok && i < c; i++)
+			ok = out[i] == want[i];
+		check(ok, "refresh choices: 24, 60, 120, 144, 165, 240 Hz from a messy mode list");
+		check(refreshRateChoices(rates, n, out, 2) == 2 && out[0] == 60 && out[1] == 144,
+		      "refresh choices: stop when the list is full");
+		check(pickRefreshRate(rates, n, 60) == 2 && pickRefreshRate(rates, n, 120) == 4,
+		      "refresh pick: 60.00 over 59.94, 120.00 over 119.88");
+		check(pickRefreshRate(rates, n, 75) == -1 && pickRefreshRate(rates, n, 0) == -1,
+		      "refresh pick: none for a rate not offered, or for DESKTOP (0)");
+	}
+
 	printf("%s\n", g_failures ? "BFI CHECKS FAILED" : "all BFI checks passed");
 	return g_failures ? 1 : 0;
 }

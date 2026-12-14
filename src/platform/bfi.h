@@ -131,6 +131,20 @@ private:
  */
 void bfiBoostTable(uint8_t table[256]);
 
+/**
+ * Refresh rate choices (Options > Video > Refresh rate, templar.ini
+ * refresh_rate): the display's full screen modes at the desktop resolution
+ * offer these rates. Rounded to whole Hz, without repeats, lowest first;
+ * returns how many went to out (at most maxOut).
+ */
+int refreshRateChoices(const float *rates, int count, int *out, int maxOut);
+/**
+ * The mode to use for a refresh_rate of wantHz: the index of the rate that
+ * rounds to wantHz, the one nearest it if several do (60.00 over 59.94);
+ * -1 if none does (0 = the desktop's own mode, also -1).
+ */
+int pickRefreshRate(const float *rates, int count, int wantHz);
+
 // The platform layer's BFI state, for the engine and the menus
 // (sdl3-system.cpp).
 
@@ -144,6 +158,14 @@ void bfiPresentHeld();
 BfiPlan displayBfiPlan();
 /** The bfi and bfi_boost settings changed: apply them. */
 void displayBfiSettingsChanged();
+/** Rates the refresh rate setting can choose, in whole Hz (empty when unknown). */
+int displayRefreshRateChoices(int *out, int maxOut);
+/** The refresh rate can be chosen now: full screen (or stand-in rates from --refresh-rates). */
+bool displayRefreshRateSelectable();
+/** Use refresh_rate (0 = the desktop's) for full screen now. */
+void displayRefreshRateChanged();
+/** The rate the display runs at now, whole Hz (0 = unknown). */
+int displayCurrentRefreshHz();
 
 } // End of namespace Templar
 
