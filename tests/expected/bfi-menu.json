@@ -6,7 +6,7 @@
   "events": [
     "tick 4: movie grey fade 40 ticks",
     "movie starts after the grey fade (40 frames)",
-    "tick 116: search auto 9263 shape 0x102 (nearest)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
     "bfi on: 120.00 Hz, 2 lit + 2 black refreshes per game frame, not running",
     "bfi boost off"
   ]

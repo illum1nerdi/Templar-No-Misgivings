@@ -41,6 +41,9 @@ public:
 	ENABLE_RUNTIME_CLASSTYPE()
 
 	void run() override;
+#ifdef TEMPLAR
+	void sleepFor(int ticks);
+#endif
 
 	bool loadData(Common::ReadStream *rs, uint32 version);
 	void saveData(Common::WriteStream *ws) override;

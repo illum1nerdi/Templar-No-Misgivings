@@ -1,9 +1,9 @@
 {
-  "01-start.state": "0f5602b36c8557bfe03200df7254d9c1",
-  "02-turned.state": "3f2c6ddb4f950325949cfbe76f61893e",
+  "01-start.state": "6a36d039189d39763bec5b2649f4e59b",
+  "02-turned.state": "6cd6c5dc72f56ac55bbdacfc6dadc21b",
   "events": [
     "tick 4: movie grey fade 40 ticks",
     "movie starts after the grey fade (40 frames)",
-    "tick 116: search auto 9263 shape 0x102 (nearest)"
+    "tick 114: search auto 9263 shape 0x102 (nearest)"
   ]
 }

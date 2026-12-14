@@ -26,6 +26,8 @@
 #include "ultima/ultima8/kernel/delay_process.h"
 #include "ultima/ultima8/world/get_object.h"
 #include "ultima/ultima8/ultima8.h"
+#include "ultima/ultima8/games/game_data.h"
+#include "ultima/ultima8/gfx/main_shape_archive.h"
 
 namespace Ultima {
 namespace Ultima8 {
@@ -49,6 +51,40 @@ void GuardProcess::run() {
 		return;
 	}
 
+#ifdef TEMPLAR
+	// CRUSADER.EXE 1100:0a0e. While busy the guard sleeps 60 ticks; when
+	// he doesn't see the Silencer, half the time he sleeps 60, 120 or 180
+	// ticks, else he looks left or right (1100:0913) if his shape has the
+	// look animation. ScummVM checked every tick while busy and slept only
+	// 30-90 ticks, so guards looked around and noticed him twice as often.
+	Common::RandomSource &rs = Ultima8Engine::get_instance()->getRandomSource();
+	if (a->isBusy()) {
+		sleepFor(60);
+		return;
+	}
+	if (!getMainActor())
+		return;
+	if (!a->canSeeControlledActor(false)) {
+		if (rs.getRandomNumber(1) == 0) {
+			sleepFor(60 * rs.getRandomNumber(2) + 60);
+			return;
+		}
+		if (!GameData::get_instance()->getMainShapes()->getAnim(a->getShape(), Animation::lookLeftCru))
+			return;
+		Animation::Sequence anim = Animation::absAnim(rs.getRandomNumber(1) == 0 ? Animation::lookLeftCru : Animation::lookRightCru);
+		uint16 animproc = a->doAnim(anim, dir_current);
+		a->doAnimAfter(Animation::stand, dir_current, animproc);
+		return;
+	}
+	a->setActivity(5);
+}
+
+void GuardProcess::sleepFor(int ticks) {
+	DelayProcess *dp = new DelayProcess(ticks);
+	Kernel::get_instance()->addProcess(dp);
+	waitFor(dp);
+}
+#else
 	// Do nothing if busy
 	if (a->isBusy())
 		return;
@@ -74,6 +110,7 @@ void GuardProcess::run() {
 	// Saw the silencer, go to combat.
 	a->setActivity(5);
 }
+#endif
 
 void GuardProcess::saveData(Common::WriteStream *ws) {
 	Process::saveData(ws);

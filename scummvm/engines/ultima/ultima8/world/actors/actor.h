@@ -302,6 +302,10 @@ public:
 
 	//! Whether this NPC has the controlled actor in their sights (Crusader only)
 	bool canSeeControlledActor(bool forcombat);
+#ifdef TEMPLAR
+	//! ScummVM's sight check (kept for Ultima 8).
+	bool canSeeControlledActorScummVM(bool forcombat);
+#endif
 
 	//! Add the x/y/z fire offsets given the current state of the actor
 	void addFireAnimOffsets(int32 &x, int32 &y, int32 &z);

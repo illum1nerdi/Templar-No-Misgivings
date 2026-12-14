@@ -876,6 +876,30 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		         range, av->fireDistance(it, av->getDir(), 0, 0, 0));
 		return true;
 	}
+	else if (!strcmp(what, "guards")) {
+		// Log, for each live NPC within range (world units), what the guards'
+		// sight check (Actor::canSeeControlledActor, CRUSADER.EXE 1100:00c2)
+		// sees: on screen (fully, mostly, partly, in the logic view), the
+		// direction, whether a line of fire was found and the result.
+		int range = atoi(arg);
+		Actor *av = getControlledActor();
+		const Point3 a = av->getLocation();
+		logEvent("guards from %d %d %d", a.x, a.y, a.z);
+		for (uint32 id = 2; id < 256; id++) {
+			Actor *npc = getActor(id);
+			if (!npc || npc->isDead() || npc->getParent())
+				continue;
+			const Point3 p = npc->getLocation();
+			if (ABS(p.x - a.x) > range || ABS(p.y - a.y) > range)
+				continue;
+			const bool fully = npc->isOnScreen(), mostly = npc->isMajorityOnScreen(), partly = npc->isPartlyOnScreen();
+			const bool sees = npc->canSeeControlledActor(false);
+			logEvent("guard %u shape 0x%X at %d %d %d dir %d activity %u screen %s sees %d", id, npc->getShape(), p.x, p.y, p.z,
+			         (int)npc->getDir(), npc->getCurrentActivityNo(), fully ? "full" : mostly ? "most" : partly ? "part" : "off",
+			         sees ? 1 : 0);
+		}
+		return true;
+	}
 	else if (!strcmp(what, "inventory")) {
 		// Log what the Silencer carries (shape, frame, quality = count for
 		// ammo and items) and which weapon and item are selected, to compare
