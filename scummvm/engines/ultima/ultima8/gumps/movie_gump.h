@@ -55,7 +55,11 @@ public:
 	bool OnKeyDown(int key, int mod) override;
 
 	static ProcId U8MovieViewer(Common::SeekableReadStream *rs, bool fade, bool introMusicHack, bool noScale);
+#ifdef TEMPLAR
+	static MovieGump *CruMovieViewer(const Common::String fname, int x, int y, const byte *pal, Gump *parent, uint16 frameshape, int greyFadeFrames = 0);
+#else
 	static MovieGump *CruMovieViewer(const Common::String fname, int x, int y, const byte *pal, Gump *parent, uint16 frameshape);
+#endif
 
 	bool loadData(Common::ReadStream *rs);
 	void saveData(Common::WriteStream *ws) override;
@@ -88,6 +92,15 @@ protected:
 
 	/// Last frame that was displayed, so we can catch up subtitles.
 	int _lastFrameNo;
+
+#ifdef TEMPLAR
+	/// Crusader cutscenes: fade the game palette to grey over this many
+	/// ticks before the movie starts, and put it back when it closes.
+	int _greyFadeFrames = 0;
+	/// The grey fade process while it runs (0 once the movie has started).
+	ProcId _greyFadePid = 0;
+	int _greyFadeWaited = 0;
+#endif
 
 };
 

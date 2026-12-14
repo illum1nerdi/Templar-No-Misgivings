@@ -1,6 +1,8 @@
 {
-  "01-bfi-144hz.png": "440610fdca7e2e1dd7b204a083eecc0d",
+  "01-bfi-144hz.png": "3846eb756a38bb16bc473ebfbe2adeae",
   "events": [
+    "tick 4: movie grey fade 40 ticks",
+    "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "bfi on: 144.00 Hz, 0 lit + 0 black refreshes per game frame, not running"
   ]

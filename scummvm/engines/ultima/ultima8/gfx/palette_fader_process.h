@@ -49,6 +49,9 @@ public:
 	~PaletteFaderProcess(void) override;
 
 	void run() override;
+#ifdef TEMPLAR
+	void terminate() override;
+#endif
 
 	INTRINSIC(I_fadeToPaletteTransform);
 	INTRINSIC(I_fadeToBlack);
@@ -57,6 +60,10 @@ public:
 	INTRINSIC(I_fadeFromBlack);
 	INTRINSIC(I_lightningBolt);
 	INTRINSIC(I_fadeToGreyScale);
+#ifdef TEMPLAR
+	/// A fade from the current palette to Crusader's greyscale (not added to the kernel).
+	static PaletteFaderProcess *makeGreyFade(int frames);
+#endif
 	INTRINSIC(I_fadeToGivenColor);
 	INTRINSIC(I_fadeToGamePal);
 	INTRINSIC(I_jumpToGreyScale);

@@ -24,6 +24,7 @@
 #include "ultima/ultima8/gumps/movie_gump.h"
 #ifdef TEMPLAR
 #include "game/templar-stats.h"
+#include "game/templar-search.h"
 #endif
 
 #include "ultima/ultima8/gfx/avi_player.h"
@@ -35,6 +36,7 @@
 #include "ultima/ultima8/gfx/palette_manager.h"
 #include "ultima/ultima8/gfx/texture.h"
 #include "ultima/ultima8/gfx/fade_to_modal_process.h"
+#include "ultima/ultima8/gfx/palette_fader_process.h"
 #include "ultima/ultima8/ultima8.h"
 #include "ultima/ultima8/games/game_data.h"
 #include "ultima/ultima8/games/game.h"
@@ -137,6 +139,14 @@ MovieGump::~MovieGump() {
 void MovieGump::InitGump(Gump *newparent, bool take_focus) {
 	ModalGump::InitGump(newparent, take_focus);
 
+#ifdef TEMPLAR
+	if (_greyFadeFrames > 0) {
+		PaletteFaderProcess *fader = PaletteFaderProcess::makeGreyFade(_greyFadeFrames);
+		_greyFadePid = Kernel::get_instance()->addProcess(fader);
+		fader->setRunPaused();
+		Templar::logEvent("tick %u: movie grey fade %d ticks", Kernel::get_instance()->getTickNum(), _greyFadeFrames);
+	} else
+#endif
 	_player->start();
 
 	Mouse::get_instance()->pushMouseCursor(Mouse::MOUSE_NONE);
@@ -157,11 +167,35 @@ void MovieGump::Close(bool no_del) {
 
 	_player->stop();
 
+#ifdef TEMPLAR
+	if (_greyFadeFrames > 0) {
+		// The original puts the saved game palette straight back (1468:3c23).
+		Process *fader = Kernel::get_instance()->getProcess(_greyFadePid);
+		if (fader && !fader->is_terminated())
+			fader->terminate();
+		PaletteManager::get_instance()->untransformPalette(PaletteManager::Pal_Game);
+	}
+#endif
+
 	ModalGump::Close(no_del);
 }
 
 void MovieGump::run() {
 	ModalGump::run();
+
+#ifdef TEMPLAR
+	if (_greyFadePid) {
+		// The original waits for the grey fade to finish (1440:0ea3).
+		Process *fader = Kernel::get_instance()->getProcess(_greyFadePid);
+		if (fader && !fader->is_terminated()) {
+			_greyFadeWaited++;
+			return;
+		}
+		_greyFadePid = 0;
+		Templar::logEvent("movie starts after the grey fade (%d frames)", _greyFadeWaited);
+		_player->start();
+	}
+#endif
 
 	_player->run();
 
@@ -196,6 +230,10 @@ void MovieGump::run() {
 
 void MovieGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled) {
 	Gump::PaintThis(surf, lerp_factor, scaled);
+#ifdef TEMPLAR
+	if (_greyFadePid)
+		return; // the movie starts once the fade is done
+#endif
 	_player->paint(surf, lerp_factor);
 
 	// If displaying subtitles, put a black box behind them.  The box should be ~600px across.
@@ -258,7 +296,11 @@ ProcId MovieGump::U8MovieViewer(Common::SeekableReadStream *rs, bool fade, bool 
 	}
 }
 
+#ifdef TEMPLAR
+/*static*/ MovieGump *MovieGump::CruMovieViewer(const Common::String fname, int x, int y, const byte *pal, Gump *parent, uint16 frameshape, int greyFadeFrames) {
+#else
 /*static*/ MovieGump *MovieGump::CruMovieViewer(const Common::String fname, int x, int y, const byte *pal, Gump *parent, uint16 frameshape) {
+#endif
 	Common::SeekableReadStream *rs = _tryLoadCruAVI(fname);
 	if (!rs)
 		return nullptr;
@@ -267,6 +309,7 @@ ProcId MovieGump::U8MovieViewer(Common::SeekableReadStream *rs, bool fade, bool 
 #ifdef TEMPLAR
 	// Templar: briefings tell which mission is under way (map screen title).
 	Templar::statsMovieStarted(fname.c_str());
+	gump->_greyFadeFrames = greyFadeFrames;
 #endif
 
 	gump->InitGump(parent, true);
@@ -398,6 +441,19 @@ uint32 MovieGump::I_playMovieCutscene(const uint8 *args, unsigned int /*argsize*
 	ARG_UINT16(x);
 	ARG_UINT16(y);
 
+#ifdef TEMPLAR
+	if (GAME_IS_REMORSE) {
+		// DOS original: Intrinsic00F (10a0:3abb) and Intrinsic0D2 (10a0:3a5b)
+		// are the same call, 1468:3f77, which ignores the item. The player
+		// (1468:3abc) pauses the palette cycler and fades the game palette
+		// to grey over 0x28 ticks (1440:0ea3 -> 1440:05be, the same Y weights
+		// as I_fadeToGreyScale) before the movie starts, and puts the saved
+		// palette back when it ends (1468:3c23).
+		CruMovieViewer(name, x ? x * 3 : 640, y ? y * 3 : 480, nullptr, nullptr, 0, 0x28);
+		return 0;
+	}
+#endif
+
 	if (item) {
 		CruMovieViewer(name, x * 3, y * 3, nullptr, nullptr, 0);
 	}
@@ -410,6 +466,11 @@ uint32 MovieGump::I_playMovieCutsceneAlt(const uint8 *args, unsigned int /*argsi
 	ARG_STRING(name);
 	ARG_UINT16(x);
 	ARG_UINT16(y);
+#ifdef TEMPLAR
+	// DOS original: Intrinsic093/0AA (10a0:3a9f -> 1468:4060) play without
+	// the grey fade and keep the game palette; Intrinsic00F is the plain call.
+	(void)item;
+#endif
 
 	if (!x)
 		x = 640;
@@ -421,8 +482,10 @@ uint32 MovieGump::I_playMovieCutsceneAlt(const uint8 *args, unsigned int /*argsi
 	else
 		y *= 3;
 
+#ifndef TEMPLAR
 	warning("MovieGump::I_playMovieCutsceneAlt: TODO: This intrinsic should pause and fade the background to grey (%s, %d)",
 			name.c_str(), item ? item->getObjId() : 0);
+#endif
 
 	CruMovieViewer(name, x, y, nullptr, nullptr, 0);
 

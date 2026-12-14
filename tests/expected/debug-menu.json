@@ -1,8 +1,10 @@
 {
-  "01-stop-start.png": "ffef89a865aca826699d17082077a827",
-  "02-speeds.png": "9b4cbe660e3bc560c41eb7c25f58278b",
-  "03-turns-steps.png": "400b226f2131b79c1a7cdae469dfe6a4",
+  "01-stop-start.png": "62611ea2a3f06476dc0b65b41a4c124c",
+  "02-speeds.png": "efd0bdb6200ebeca5c39e17f80ea50ed",
+  "03-turns-steps.png": "5265ebebe5dc1b5f6c4dc989651ad557",
   "events": [
+    "tick 4: movie grey fade 40 ticks",
+    "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 169: search none (out of reach)",
     "debug menu opened",

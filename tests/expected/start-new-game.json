@@ -1,10 +1,12 @@
 {
-  "after-difficulty.png": "de08c06f6ae9c9202e146d11d9d9dc86",
+  "after-difficulty.png": "f3e11222d85063ecd7c4ded6b6142af5",
   "difficulty.png": "df3de79cc6f382bb2865f8cc70d6e7b1",
   "main-menu.png": "c719bfb69e6407a9c85f76134d1916d0",
-  "mission1-a.png": "badeea6fe9356df510d0cc7e16415f5e",
-  "mission1-b.png": "94422a15d0c5fdfabbe1ed8a18908220",
+  "mission1-a.png": "f3c1ecaf4d15f0c7dc025c29d2f8fc7d",
+  "mission1-b.png": "a6080b2ea03459d056382bdc7714130f",
   "events": [
+    "tick 4: movie grey fade 40 ticks",
+    "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)"
   ]
 }

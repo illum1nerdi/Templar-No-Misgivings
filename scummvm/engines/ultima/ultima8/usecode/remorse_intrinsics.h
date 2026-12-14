@@ -49,7 +49,11 @@ const Intrinsic RemorseIntrinsics[] = {
 	Ultima8Engine::I_setAvatarInStasis, // void Intrinsic00C(2 bytes)
 	Item::I_getDirToItem, // byte Intrinsic00D(6 bytes)
 	Actor::I_turnToward,
+#ifdef TEMPLAR
+	MovieGump::I_playMovieCutscene, // same call as the plain one (10a0:3abb -> 10a0:3a5b)
+#else
 	MovieGump::I_playMovieCutsceneAlt,
+#endif
 	// 0x010
 	Item::I_getQLo, // Based on having same coff as 02B
 	Actor::I_getMap, // int Intrinsic011(4 bytes)
@@ -105,7 +109,11 @@ const Intrinsic RemorseIntrinsics[] = {
 	CameraProcess::I_moveTo, // void Intrinsic040(8 bytes)
 	CameraProcess::I_setCenterOn, // void Intrinsic041(2 bytes)
 	Item::I_getRangeIfVisible, // int Intrinsic042(6 bytes)
+#ifdef TEMPLAR
+	AudioProcess::I_playSFXCruRestart, // Intrinsic045: restarts the same sound on the item (DOS 1450:03ad)
+#else
 	AudioProcess::I_playSFXCru, // TODO: Work out how this is different from Int015 - to a first approximation they are quite similar.
+#endif
 	Item::I_isOn,
 	Item::I_getQHi,  // based on same coff set as 026
 	Item::I_isOn,
@@ -386,7 +394,11 @@ const Intrinsic RemorseDemoIntrinsics[] = {
 	Ultima8Engine::I_setAvatarInStasis, // Intrinsic00C 10e8:369e
 	Item::I_getDirToItem,           // Intrinsic00D 10a0:1a74
 	Actor::I_turnToward,            // Intrinsic00E 10e8:326b
+#ifdef TEMPLAR
+	MovieGump::I_playMovieCutscene,    // Intrinsic00F 10a0:3abb
+#else
 	MovieGump::I_playMovieCutsceneAlt, // Intrinsic00F 10a0:3abb
+#endif
 	// 0x10
 	Item::I_getQLo,                 // Intrinsic010 10a0:3889
 	Actor::I_getMap,                // Intrinsic011 10e8:2b90
@@ -444,7 +456,11 @@ const Intrinsic RemorseDemoIntrinsics[] = {
 	CameraProcess::I_moveTo,        // Intrinsic042 1180:0cba
 	CameraProcess::I_setCenterOn,   // Intrinsic043 1180:1aa5
 	Item::I_getRangeIfVisible,      // Intrinsic044 1128:1c01
+#ifdef TEMPLAR
+	AudioProcess::I_playSFXCruRestart,     // Intrinsic045 10a0:3991
+#else
 	AudioProcess::I_playSFXCru,     // Intrinsic045 10a0:3991
+#endif
 	Item::I_isOn,                   // Intrinsic046 10a0:1eea
 	Item::I_getQHi,                 // Intrinsic047 10a0:383e
 	Item::I_isOn,                   // Intrinsic048 10a0:1eea
@@ -718,7 +734,11 @@ const Intrinsic RemorseEsIntrinsics[] = {
 	CruStatusGump::I_showStatusGump, // Intrinsic009 11b8:0006
 	Item::I_getDirToItem,           // Intrinsic00A 10a8:1a74
 	Actor::I_turnToward,            // Intrinsic00B 10f0:326b
+#ifdef TEMPLAR
+	MovieGump::I_playMovieCutscene,    // Intrinsic00C 10a8:3abb
+#else
 	MovieGump::I_playMovieCutsceneAlt, // Intrinsic00C 10a8:3abb
+#endif
 	AudioProcess::I_playSFXCru,     // Intrinsic00D 10a8:3934
 	World::I_getAlertActive,        // Intrinsic00E 10e0:0243
 	Item::I_getStatus,              // Intrinsic00F 10a8:1038
@@ -784,7 +804,11 @@ const Intrinsic RemorseEsIntrinsics[] = {
 	CameraProcess::I_moveTo,        // Intrinsic047 1188:0cba
 	CameraProcess::I_setCenterOn,   // Intrinsic048 1188:1aa5
 	Item::I_getRangeIfVisible,      // Intrinsic049 1130:1c01
+#ifdef TEMPLAR
+	AudioProcess::I_playSFXCruRestart,     // Intrinsic04A 10a8:3991
+#else
 	AudioProcess::I_playSFXCru,     // Intrinsic04A 10a8:3991
+#endif
 	Item::I_isOn,                   // Intrinsic04B 10a8:1eea
 	Item::I_getQHi,                 // Intrinsic04C 10a8:383e
 	Item::I_isOn,                   // Intrinsic04D 10a8:1eea
@@ -1053,7 +1077,11 @@ const Intrinsic RemorseFrIntrinsics[] = {
 	Ultima8Engine::I_setAvatarInStasis, // Intrinsic00C 10f0:369e
 	Item::I_getDirToItem,           // Intrinsic00D 10a8:1a74
 	Actor::I_turnToward,            // Intrinsic00E 10f0:326b
+#ifdef TEMPLAR
+	MovieGump::I_playMovieCutscene,    // Intrinsic00F 10a8:3abb
+#else
 	MovieGump::I_playMovieCutsceneAlt, // Intrinsic00F 10a8:3abb
+#endif
 	// 0x010
 	Item::I_getQLo,                 // Intrinsic010 10a8:3889
 	Actor::I_getMap,                // Intrinsic011 10f0:2b90
@@ -1111,7 +1139,11 @@ const Intrinsic RemorseFrIntrinsics[] = {
 	CameraProcess::I_moveTo,        // Intrinsic042 1188:0cba
 	CameraProcess::I_setCenterOn,   // Intrinsic043 1188:1aa5
 	Item::I_getRangeIfVisible,      // Intrinsic044 1130:1c01
+#ifdef TEMPLAR
+	AudioProcess::I_playSFXCruRestart,     // Intrinsic045 10a8:3991
+#else
 	AudioProcess::I_playSFXCru,     // Intrinsic045 10a8:3991
+#endif
 	Item::I_isOn,                   // Intrinsic046 10a8:1eea
 	Item::I_getQHi,                 // Intrinsic047 10a8:383e
 	Item::I_isOn,                   // Intrinsic048 10a8:1eea

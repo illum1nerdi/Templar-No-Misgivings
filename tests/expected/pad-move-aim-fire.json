@@ -1,8 +1,10 @@
 {
-  "01-moved.png": "ff2164efbcff16c9d1c542af416974ef",
-  "02-firing.png": "286c4917864785635928386cbd518763",
-  "03-map.png": "49090ae28acbd9a216770fdec754f2c5",
+  "01-moved.png": "c293fee859b59e6a4e17f83a9fa931df",
+  "02-firing.png": "3f7356e25457595d1826aeeaee0aacad",
+  "03-map.png": "1252a146f00331d959ce058c100aa5eb",
   "events": [
+    "tick 4: movie grey fade 40 ticks",
+    "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "reticle on 9286 shape 0xAA at 62102 60338 16",
     "reticle on 9269 shape 0xAA at 60858 60278 16",

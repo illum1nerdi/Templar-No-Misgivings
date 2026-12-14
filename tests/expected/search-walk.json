@@ -1,8 +1,10 @@
 {
-  "01-panel.png": "04f6869cdfb94b318fc37e9cc986d001",
-  "02-ammo.png": "83560d10d3cdb623da71bfd5507d67b1",
-  "03-stopped.png": "63cdb93a6ba6609fcc6ec462e567c054",
+  "01-panel.png": "17a77a515d84b367d2f1c7dcf6fb54bf",
+  "02-ammo.png": "aae54dfcbe45cb2f6454a7e2a4df7ff2",
+  "03-stopped.png": "a20be06678cd9b9140b53c01acde39ca",
   "events": [
+    "tick 4: movie grey fade 40 ticks",
+    "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 169: search auto 3495 shape 0x81 (previous out of reach)",
     "tick 197: search nearer 3512 shape 0x332, waiting",

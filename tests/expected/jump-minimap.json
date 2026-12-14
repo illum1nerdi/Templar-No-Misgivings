@@ -1,7 +1,9 @@
 {
-  "01-mid-jump.png": "2dea5c3a54be587add7fd010bd8b1740",
-  "02-on-chest.png": "fb2064bba15eb014904029ce2b87a5f5",
+  "01-mid-jump.png": "8222845b0cb3276acb978042d9a8dbcd",
+  "02-on-chest.png": "5c05f66d178fa311856001bd49cfc657",
   "events": [
+    "tick 4: movie grey fade 40 ticks",
+    "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 251: search nearer 9203 shape 0x550, waiting",
     "minimap floor 0",

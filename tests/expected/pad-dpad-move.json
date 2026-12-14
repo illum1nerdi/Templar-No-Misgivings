@@ -1,6 +1,8 @@
 {
-  "01-dpad-walk.png": "a5641698e30387400c5a4f4da9293ea3",
+  "01-dpad-walk.png": "b8e4df6eb07613d3cd479f24914033ca",
   "events": [
+    "tick 4: movie grey fade 40 ticks",
+    "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "reticle on 9286 shape 0xAA at 62102 60338 16",
     "reticle on 9286 shape 0xAA at 62102 60338 16",

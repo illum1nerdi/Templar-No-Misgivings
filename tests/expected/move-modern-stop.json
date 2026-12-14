@@ -1,6 +1,8 @@
 {
-  "01-stopped.png": "29e7c7769addaaa41af047ee6866cd3f",
+  "01-stopped.png": "191fe57bfbe6461327a143a6780d06bf",
   "events": [
+    "tick 4: movie grey fade 40 ticks",
+    "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 169: search none (out of reach)",
     "tick 296: search auto 9985 shape 0x477 (nearest)"

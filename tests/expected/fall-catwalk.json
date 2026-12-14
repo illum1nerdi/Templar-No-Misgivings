@@ -1,7 +1,9 @@
 {
-  "01-catwalk.png": "cbc7b87583e2e432fc44f7b437db235a",
-  "02-fallen.png": "8320e9be4c8f345ad718753a652e7243",
+  "01-catwalk.png": "2feea591252f3e8a76f93c78d932b14e",
+  "02-fallen.png": "8f35840570818d7bf6547bc105c16718",
   "events": [
+    "tick 4: movie grey fade 40 ticks",
+    "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 169: search none (out of reach)",
     "barrels shape 0x343",

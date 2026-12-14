@@ -59,6 +59,12 @@ that landed them.
 | Jumping onto a chest no longer freezes the Silencer (solid tops hold him like land; a slide off an edge that can't finish ends); the minimap stays on the floor he jumped from while he is in the air and changes only if he lands on another | #84 |
 | Drop on the loadout screen (X / Delete) for the weapon under the cursor, same rule as Drop weapon (the pistol only on the two harder difficulties); dropping the last weapon empties his hands; debug menu moved to Ctrl+Alt+D so Drop weapon keeps Ctrl+D | #77 |
 | Movement tuning round 2: stop-and-draw 5 frames at 125%; turn to face before setting off from a standstill (150%, switchable); side step distance (150%) and back step distance settings; a run that ends against something stops with the weapon out; free analog movement mothballed | #80 |
+| Starting inventory checked against the DOS original (same items); a newly picked-up item becomes the selected one, as in the original (a new game starts on the energy cube, not the datalink); input script `do inventory`; docs/accuracy.md | #88 |
+| Actors stepping off a ledge are thrown with their whole last step, as in the original (ScummVM used a quarter); docs/accuracy.md | #90 |
+| Pickup notice as wide as the original's: the item name plus 15 pixels in whole 28-pixel pieces, plus two (ScummVM always drew five); docs/accuracy.md | #92 |
+| Palette cycling pauses during fades and after "jump to all black", and resumes when the fade ends or the normal palette returns, as in the original; docs/accuracy.md | #93 |
+| Script sounds as in the original: "play sound" no longer cuts off the item's other sounds, and the second variant restarts the same sound on the item (ScummVM stopped every sound of the item for both); docs/accuracy.md | #94 |
+| Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
 | Stance icon above the HUD boxes (walk, run, tactical with the BA-40, crouch), built at runtime from the Silencer's own frames: white edge, grey fill, smoothed at screen resolution; Options > Gameplay > Stance icon (`stance_icon`); minimap top left by default | #89 |
 
 ## Phase 1: standalone port, parity with ScummVM
@@ -109,25 +115,31 @@ dumps between the original and a rebuild.
    movement, where timing differences are easiest to see.
 3. **Known gaps in ScummVM's engine** (found in its source; each needs checking against the
    original before changing it):
-   - `MainActor::removeItemCru` is not implemented (it only logs a warning).
+   - `MainActor::removeItemCru` is not implemented (it only logs a warning). (Checked: only No
+     Regret's intrinsic table uses it, so No Remorse never calls it.)
    - The intrinsic tables for the original v1.01 release and the Japanese release are
      placeholders that reuse the patched English table.
    - `I_playSFXCru` stands in for two different sound intrinsics that the source says are "not
-     exactly the same".
+     exactly the same". (Done for No Remorse, #94: Intrinsic015 starts the sound without stopping
+     the item's others; Intrinsic045 restarts the same sound if the item already has it.)
    - `PaletteFaderProcess::I_jumpToAllBlack` / `I_jumpToNormalPalette` don't resume or stop the
-     palette cycler, and `I_playMovieCutsceneAlt` doesn't do the original's fade.
+     palette cycler, and `I_playMovieCutsceneAlt` doesn't do the original's fade (Cutscene fade done, #95: the grey fade belongs to the plain cutscene call, which intrinsic 00F also is; 093/0AA have none. Palette cycler done, #93: the original
+     pauses it for fades and all-black and resumes it after, the other way round from the source
+     comments.)
    - Placement checks (`CurrentMap` "is valid position" for a shape) approximate the original's
      method of swapping in a test shape.
    - Item family 7 is not treated as a container, and items aren't popped into containers
-     for type 7, both of which the original does.
+     for type 7, both of which the original does. (Checked: only the fixed-item loader puts
+     anything there, one data item per spawner shape 0x24F, and nothing in the program or the
+     usecode reads it, so it changes no behaviour; docs/accuracy.md.)
    - Egg reset, NPC info reset and the avatar-move checks in `Item::move` are marked as
      differing from the original.
    - Actor hurl distance is reduced by a hack ("hurl people a bit less hard in crusader")
-     until the real values are known.
+     until the real values are known. (Done: the original throws with the whole step, #90.)
    - Pathfinder flag handling in `CruPathfinderProcess` is marked "double-check in disasm".
    - Loading a save calls every item's cache-in event, and the source isn't sure that matches.
    - The pickup gump uses a fixed number of text boxes where the original varies it by text
-     length.
+     length (Done, #92.)
 4. **Mission-breaking bugs**: ScummVM has fixed several (for example the Mission 12 softlocks,
    ticket #14680). Re-run every mission's critical path after each accuracy change so fixes
    from either side don't regress.

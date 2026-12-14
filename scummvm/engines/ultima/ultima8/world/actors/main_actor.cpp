@@ -153,8 +153,14 @@ int16 MainActor::addItemCru(Item *item, bool showtoast) {
 		} else {
 			item->setFrame(0);
 			item->moveToContainer(this);
+#ifdef TEMPLAR
+			// Templar: the original selects every newly added inventory item
+			// (13e8:0330 calls 10e8:3671, the active item setter, unconditionally).
+			_activeInvItem = item->getObjId();
+#else
 			if (!_activeInvItem)
 				_activeInvItem = item->getObjId();
+#endif
 			if (showtoast)
 				pickupArea->addPickup(item, true);
 		}
@@ -281,8 +287,13 @@ int16 MainActor::addItemCru(Item *item, bool showtoast) {
 					item->moveToContainer(this);
 					if (showtoast)
 						pickupArea->addPickup(item, true);
+#ifdef TEMPLAR
+					// Templar: as in the original, a new inventory item becomes the selected one.
+					_activeInvItem = item->getObjId();
+#else
 					if (!_activeInvItem)
 						_activeInvItem = item->getObjId();
+#endif
 					return 1;
 				}
 			} else {

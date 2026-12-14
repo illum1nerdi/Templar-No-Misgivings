@@ -29,6 +29,7 @@
 #include "ultima/ultima8/world/get_object.h"
 #include "ultima/ultima8/world/item.h"
 #include "ultima/ultima8/world/camera_process.h"
+#include "ultima/ultima8/ultima8.h"
 
 namespace Ultima {
 namespace Ultima8 {
@@ -516,6 +517,15 @@ uint32 AudioProcess::I_playSFXCru(const uint8 *args, unsigned int argsize) {
 	} else {
 		AudioProcess *ap = AudioProcess::get_instance();
 		if (ap) {
+#ifdef TEMPLAR
+			if (GAME_IS_REMORSE) {
+				// The DOS original (Intrinsic015 10a0:3934 -> 1450:021e) takes a
+				// free slot and starts the sound: it neither stops the item's
+				// other sounds nor skips a copy that is still playing.
+				ap->playSFX(sfxNum, 0x10, item->getObjId(), 0, false, PITCH_SHIFT_NONE, 0x80, false);
+				return 0;
+			}
+#endif
 			// Crusader stops any existing item sounds before starting the next.
 			ap->stopSFX(-1, item->getObjId());
 			ap->playSFX(sfxNum, 0x10, item->getObjId(), 0, true, PITCH_SHIFT_NONE, 0x80, false);
@@ -525,6 +535,30 @@ uint32 AudioProcess::I_playSFXCru(const uint8 *args, unsigned int argsize) {
 	}
 	return 0;
 }
+
+
+#ifdef TEMPLAR
+// Intrinsic045 (10a0:3991 -> 1450:03ad): if this item already has this sound
+// in a slot, the original plays it again on that channel (a restart);
+// otherwise it starts it like Intrinsic015. Other sounds keep playing.
+uint32 AudioProcess::I_playSFXCruRestart(const uint8 *args, unsigned int argsize) {
+	ARG_ITEM_FROM_PTR(item)
+	ARG_SINT16(sfxNum);
+
+	if (!item) {
+		warning("I_playSFXCruRestart: Couldn't get item %d", id_item);
+		return 0;
+	}
+	AudioProcess *ap = AudioProcess::get_instance();
+	if (!ap) {
+		warning("I_playSFXCruRestart Error: No AudioProcess");
+		return 0;
+	}
+	ap->stopSFX(sfxNum, item->getObjId());
+	ap->playSFX(sfxNum, 0x10, item->getObjId(), 0, false, PITCH_SHIFT_NONE, 0x80, false);
+	return 0;
+}
+#endif
 
 
 uint32 AudioProcess::I_playAmbientSFXCru(const uint8 *args, unsigned int argsize) {

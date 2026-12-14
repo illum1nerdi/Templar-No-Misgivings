@@ -1,6 +1,8 @@
 {
-  "after.png": "5dbff89fd875eb9d024d15d8aa6bff70",
+  "after.png": "113f34d41412739c49fec1392fc8df06",
   "events": [
+    "tick 4: movie grey fade 40 ticks",
+    "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "rumble hit low 9236 high 16793 ms 160",
     "rumble hit low 32767 high 32767 ms 280",

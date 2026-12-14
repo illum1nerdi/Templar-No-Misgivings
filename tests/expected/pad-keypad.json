@@ -1,10 +1,12 @@
 {
-  "01-keypad.png": "009061350c5c7cac8e5e8474d606d999",
-  "02-keypad-1357.png": "d2ffe40e99b6eb4635c907901ec49431",
-  "03-terminal-typing.png": "64c46e07eb1945b8fb80f591bd70a89a",
-  "04-terminal-more.png": "71d970fdcefb8beb351ca7e297daae86",
-  "05-terminal-done.png": "9264da98d9bae867f7ceff3a13468855",
+  "01-keypad.png": "d54f33716ff509ba15c5831dfc80e53f",
+  "02-keypad-1357.png": "91af8172da85358615bef4cb806366f4",
+  "03-terminal-typing.png": "281209132b4c7061e909fc029f2e3d3c",
+  "04-terminal-more.png": "c5dacb40e944e9f9c19f9a2f5849f250",
+  "05-terminal-done.png": "f0cd7faf65165b6566d2c90f00e83c83",
   "events": [
+    "tick 4: movie grey fade 40 ticks",
+    "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)"
   ]
 }

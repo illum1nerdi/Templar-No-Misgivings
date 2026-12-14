@@ -1,8 +1,10 @@
 {
-  "01-wheel.png": "eafcb6ebb5f23da0bb7857a13d27c036",
-  "02-wheel-right.png": "dbf6d98bede88b3e8eb52ad31d5c81a9",
-  "03-selected.png": "0cea4c99d7122159d6d8fb522803c608",
+  "01-wheel.png": "e7082dc50c90f552ea644bea82d0e7cb",
+  "02-wheel-right.png": "5b3e59289952f09db9558dbbba2f06da",
+  "03-selected.png": "5f505de44417f444855192e52739a9f5",
   "events": [
+    "tick 4: movie grey fade 40 ticks",
+    "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "item wheel: shape 0x582"
   ]

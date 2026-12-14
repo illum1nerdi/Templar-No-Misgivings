@@ -1,7 +1,9 @@
 {
-  "01-loadout.png": "1177e09214b3eb695cc2e51ba2c5ebd5",
-  "02-still-there.png": "1177e09214b3eb695cc2e51ba2c5ebd5",
+  "01-loadout.png": "c4627979e35bd7166f2f3f51d9a17c4d",
+  "02-still-there.png": "c4627979e35bd7166f2f3f51d9a17c4d",
   "events": [
+    "tick 4: movie grey fade 40 ticks",
+    "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)"
   ]
 }

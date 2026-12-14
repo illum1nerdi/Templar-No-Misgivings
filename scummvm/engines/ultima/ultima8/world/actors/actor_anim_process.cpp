@@ -396,6 +396,7 @@ void ActorAnimProcess::run() {
 
 			int32 dx, dy, dz;
 			_tracker->getSpeed(dx, dy, dz);
+#ifndef TEMPLAR
 			if (GAME_IS_CRUSADER) {
 				// HACK: Hurl people a bit less hard in crusader until
 				// the movement bugs are fixed to make them fall less..
@@ -403,6 +404,10 @@ void ActorAnimProcess::run() {
 				dy /= 4;
 				dz /= 4;
 			}
+#endif
+			// Templar: the original hurls with the whole last step
+			// (1150:3090 calls hurl, 1038:12a6, with current minus previous
+			// position and gravity 2), not a quarter of it.
 			a->hurl(dx, dy, dz, 2);
 
 			// Note: do not wait for the fall to finish: this breaks
