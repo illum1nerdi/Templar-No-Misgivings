@@ -1,0 +1,10 @@
+{
+  "01-two-bombs.png": "877014992430c36cea1a4fa09218e255",
+  "02-detonated.png": "ab83b5ef3a6504b2fdc4fd9e6ac4a368",
+  "events": [
+    "tick 4: movie grey fade 40 ticks",
+    "movie starts after the grey fade (40 frames)",
+    "tick 116: search auto 9263 shape 0x102 (nearest)",
+    "rumble explosion low 30114 high 15057 ms 487"
+  ]
+}
