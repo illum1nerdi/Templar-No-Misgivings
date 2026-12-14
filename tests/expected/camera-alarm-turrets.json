@@ -2,7 +2,7 @@
   "01-hidden.png": "12fcf641d5104196419970c154e2c25d",
   "02-turret.png": "013d840df0df4a5d7d0f1c54f07d7e78",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "sight 9436 shape 0x108 frame 1 range 0 fire 0",
     "tick 175: search auto 9985 shape 0x477 (nearest)",
