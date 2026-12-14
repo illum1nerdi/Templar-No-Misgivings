@@ -1257,6 +1257,43 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		         (int)av->getLastAnim(), av->getGravityPID(), pos.c_str(), procs.c_str());
 		return true;
 	}
+	else if (!strcmp(what, "hurl") || !strcmp(what, "find")) {
+		// "hurl SHAPE XS YS ZS GRAVITY" throws the nearest item of that shape
+		// (within 4096 world units) as the usecode hurl intrinsic does; "find
+		// SHAPE" logs where the nearest one is (one in flight first) and
+		// whether it is still flying.
+		unsigned shape = 0;
+		int xs = 0, ys = 0, zs = 0, grav = 0;
+		const bool hurl = !strcmp(what, "hurl");
+		if (sscanf(arg, "%i %d %d %d %d", (int *)&shape, &xs, &ys, &zs, &grav) != (hurl ? 5 : 1))
+			return false;
+		const Point3 a = getControlledActor()->getLocation();
+		Item *best = nullptr;
+		int bestDist = 4097;
+		for (uint32 id = 2; id < 0x10000; id++) {
+			Item *it = dynamic_cast<Item *>(getObject(id));
+			if (!it || it->getShape() != shape || it->getParent() || it->hasFlags(Item::FLG_BROKEN))
+				continue;
+			const Point3 p = it->getLocation();
+			int d = MAX(ABS(p.x - a.x), ABS(p.y - a.y));
+			if (!hurl && it->getGravityPID())
+				d -= 8192; // find: one in flight first
+			if (d < bestDist) {
+				best = it;
+				bestDist = d;
+			}
+		}
+		if (!best)
+			return false;
+		if (hurl) {
+			best->hurl(xs, ys, zs, grav);
+		} else {
+			const Point3 p = best->getLocation();
+			logEvent("find 0x%X: %u at %+d %+d %d%s", shape, best->getObjId(), p.x - a.x, p.y - a.y, p.z,
+			         best->getGravityPID() ? " flying" : "");
+		}
+		return true;
+	}
 	else if (!strcmp(what, "spawn")) {
 		// Any item by shape, frame and quality at an offset from the Silencer.
 		unsigned shape = 0, frame = 0, quality = 0;

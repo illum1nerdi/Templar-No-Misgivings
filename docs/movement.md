@@ -65,6 +65,8 @@ and are saved when the menu closes. Pages:
   distance (100%), in `AnimationTracker::step`.
 - **AIM**: crouched aim, how much steadier the Silencer's aim is while kneeling (0-200% in 25%
   steps, default +50%; 0% is the original). `crouch_aim_bonus` in `[settings]`; see `docs/accuracy.md`.
+  SPEWER BOMBS: how fast the floor-hatch spewer's bombs fly (30-100% in 10% steps, default 70%), along
+  the same arc so they land in the same place. `bomb_speed` in `[settings]`.
 - **CAMERA**: stop at level edges (on by default), how far past what the Silencer can see the camera
   may look (EDGE MARGIN), and how softly it returns to him after an edge (`camera_keep_in_level`,
   `camera_edge_margin`, `camera_edge_return_ms` in `[settings]`; see the README's Camera section).

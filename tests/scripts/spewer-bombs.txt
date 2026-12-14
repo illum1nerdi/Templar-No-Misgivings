@@ -1,0 +1,32 @@
+# The floor-hatch spewer (BETTYUP 0x2C9) throws MINELET bombs (0x29E) with the
+# usecode hurl intrinsic (seen: 25/0/-25 sideways, 31-43 up, gravity 8).
+# Templar flies them at bomb_speed percent (default 70) along the same arc:
+# speeds x0.7 and gravity x0.49, so they take about 1.4 times as long and land
+# in the same place. "do find" logs the bomb's position as it flies; at 100%
+# (--set bomb_speed=100) the same throw lands after 9 gravity steps at +225;
+# at 70% it takes 12 steps and lands at +216.
+# The reticle never goes on these bombs: one lies right in front of the
+# Silencer while he holds his weapon ready, and no "reticle on" event follows
+# (without the check the reticle jumps onto it).
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++300   do teleport 46900 30900 0 4
++30    do spawn 0x29E 0 0 256 0 0   # a bomb in front of him
++5     pad axis lt 1.0              # weapon ready: the reticle looks for targets
++60    screenshot 01-no-reticle.png
++5     pad axis lt 0
++30    do hurl 0x29E 0 25 32 8      # thrown as the spewer throws (slowed to 0 18 22 g4)
++70    do find 0x29E                # Crusader's hurl waits 20 ticks before the flight
++8     do find 0x29E
++8     do find 0x29E
++1     screenshot 02-flying.png
++7     do find 0x29E
++8     do find 0x29E
++8     do find 0x29E
++28    screenshot 03-landed.png     # it went off where it landed
++5     quit

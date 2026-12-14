@@ -41,6 +41,7 @@
 #include "ultima/ultima8/world/get_object.h"
 #ifdef TEMPLAR
 #include "common/config-manager.h"
+#include "game/combat-logic.h"
 #include "ultima/ultima8/world/glob_egg.h"
 #endif
 #ifdef TEMPLAR
@@ -365,6 +366,12 @@ Item *CurrentMap::findBestTargetItem(int32 x, int32 y, int32 z, Direction dir, D
 
 		if (item->hasFlags(Item::FLG_BROKEN))
 			continue;
+#ifdef TEMPLAR
+		// Templar: no reticle on the spewer's bombs. They can be shot, but the
+		// reticle jumping onto each one as it flies past looks like a glitch.
+		if (GAME_IS_CRUSADER && item->getShape() == (uint32)Templar::kSpewerBombShape)
+			continue;
+#endif
 
 		const ShapeInfo *si = item->getShapeInfo();
 		bool isoccl = si->_flags & ShapeInfo::SI_OCCL;

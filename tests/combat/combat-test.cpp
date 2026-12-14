@@ -22,6 +22,8 @@
 
 #include <stdio.h>
 
+#define ABS_DIFF(a, b) ((a) > (b) ? (a) - (b) : (b) - (a))
+
 using namespace Templar;
 
 static int g_fails = 0;
@@ -32,6 +34,40 @@ static void expectWindow(int action, bool has, int ticks, int factor) {
 	if (got != has || (has && (t != ticks || f != factor))) {
 		printf("FAIL dodge window for action 0x%02x: got %d %d/%d, want %d %d/%d\n",
 		       action, got, t, f, has, ticks, factor);
+		g_fails++;
+	}
+}
+
+static void expectHurl(int pct, int xs, int ys, int zs, int g, int wx, int wy, int wz, int wg) {
+	slowedHurl(pct, xs, ys, zs, g);
+	if (xs != wx || ys != wy || zs != wz || g != wg) {
+		printf("FAIL slowed hurl at %d%%: got %d %d %d g%d, want %d %d %d g%d\n", pct, xs, ys, zs, g, wx, wy, wz, wg);
+		g_fails++;
+	}
+}
+
+// Ticks in the air and distance covered by a hurl, as GravityProcess does it
+// on open ground: move by the speeds, then gravity takes from zs.
+static void flight(int xs, int zs, int g, int &ticks, int &dist) {
+	int z = 0;
+	ticks = dist = 0;
+	do {
+		z += zs;
+		dist += xs;
+		zs -= g;
+		ticks++;
+	} while (z > 0 && ticks < 1000);
+}
+
+static void expectSameArc(int xs, int zs, int g) {
+	int t0, d0, t1, d1, ys = 0;
+	flight(xs, zs, g, t0, d0);
+	int sx = xs, sz = zs, sg = g;
+	slowedHurl(kBombSpeedDefault, sx, ys, sz, sg);
+	flight(sx, sz, sg, t1, d1);
+	// Lands within 10% of the same spot (whole-unit speeds), and takes about 1/0.7 as long.
+	if (ABS_DIFF(d1, d0) * 100 > d0 * 10 || t1 * 100 < t0 * 125 || t1 * 100 > t0 * 165) {
+		printf("FAIL spewer bomb arc %d %d g%d: %d ticks %d far, slowed %d ticks %d far\n", xs, zs, g, t0, d0, t1, d1);
 		g_fails++;
 	}
 }
@@ -69,6 +105,17 @@ int main() {
 	expectSpread(30, -50, 30);
 	expectSpread(0, 50, 0);
 	expectSpread(80, 50, 53);
+
+	// Spewer bombs (seen thrown with 25/0/-25 sideways, 31..43 up, gravity 8):
+	// speeds times 0.7 and gravity times 0.49, rounded; 100% is the original.
+	expectHurl(100, 25, -25, 32, 8, 25, -25, 32, 8);
+	expectHurl(70, 25, -25, 32, 8, 18, -18, 22, 4);
+	expectHurl(70, 0, 25, 43, 8, 0, 18, 30, 4);
+	expectHurl(50, 25, 25, 40, 8, 13, 13, 20, 2);
+	expectHurl(10, 25, 0, 40, 8, 8, 0, 12, 1); // clamped to 30%
+	expectHurl(70, 4, 0, 4, 1, 3, 0, 3, 1);    // gravity never rounds to 0
+	for (int zs = 31; zs <= 43; zs++)
+		expectSameArc(25, zs, 8);
 
 	printf("combat: %s\n", g_fails ? "failed" : "ok");
 	return g_fails ? 1 : 0;

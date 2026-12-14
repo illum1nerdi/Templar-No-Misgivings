@@ -1,0 +1,17 @@
+{
+  "01-no-reticle.png": "756db61c69ea03e3ccf07a52aaf9a812",
+  "02-flying.png": "e955d8c9b8cc37ba4e83a9ed4d72de71",
+  "03-landed.png": "9a6fc83c1cd120071c3be3c02a00e9d0",
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "hurl 11204 shape 0x29E 0 25 32 g8 as 0 18 22 g4",
+    "find 0x29E: 11204 at +304 +0 0 flying",
+    "find 0x29E: 11204 at +304 +18 22 flying",
+    "find 0x29E: 11204 at +304 +90 70 flying",
+    "find 0x29E: 11204 at +304 +126 70 flying",
+    "find 0x29E: 11204 at +304 +162 54 flying",
+    "find 0x29E: 11204 at +304 +198 22 flying",
+    "rumble explosion low 34377 high 17188 ms 503"
+  ]
+}
