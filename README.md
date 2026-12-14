@@ -144,7 +144,7 @@ whole game pixels (nothing is drawn between pixels or stretched) and only change
 the game itself, what wakes up and what is "on screen" to the game, still follow the Silencer
 exactly. Teleports and cuts to other cameras jump at once; earthquakes still shake.
 **Camera smoothing** (Options > Gameplay, right under it) sets how softly it follows, from LOCKED to
-300 ms in 20 ms steps (default 120, about how many ms behind him it runs); it takes effect at once,
+300 ms in 20 ms steps (default 200, about how many ms behind him it runs); it takes effect at once,
 no restart. In `templar.ini` it is `camera_smoothing_ms`.
 
 Wherever the view reaches past a level's edge (a wide view, or the camera following him to a wall),

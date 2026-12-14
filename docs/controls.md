@@ -3,7 +3,7 @@
 ## Controller (in the game)
 
 The sticks are fixed. Every other action can be moved to another button or trigger in
-**Options > Controls > Controller buttons** (or in `templar.ini`, section `[controller]`).
+**Options > Controls > Remap controls** or the pause menu's Controls screen (or in `templar.ini`, section `[controller]`).
 Button names below are Xbox; the menus show the names of the controller you use.
 
 | Input | Action |
@@ -12,7 +12,7 @@ Button names below are Xbox; the menus show the names of the controller you use.
 | Right stick | Aim. Alone, the Silencer stands and turns to aim. While the left stick moves him it is ignored (he just walks or runs), except in tactical mode (LT) or while firing |
 | RT (hold) | Fire. Walking and running stop while it is held, but either stick still turns him to aim |
 | LT (hold) | Tactical mode (draws the weapon). Left stick: he steps whichever of his four ways (forward, back, side step left or right) is nearest to where the stick points on screen; facing right, up is a side step to his left (crouched: side steps roll, forward or back stands him up). With **Relative movement** on (Options > Gameplay), the stick is relative to where he faces instead: up steps forward, down backs off, left and right side step. Right stick turns him. RB with the left stick left or right rolls that way, standing too (he ends up crouched). Left stick click crouches / stands up |
-| A | Tap: short hop. Hold (a quarter of a second): long jump. Both go the way the left stick points, else the way he faces |
+| A | Tap: short hop. Hold (a quarter of a second): long jump. While running, any press is a long jump at once, played in full. All go the way the left stick points, else the way he faces |
 | X | Tap: use / interact (the search target: doors, switches, terminals, pickups). Hold half a second: weapon wheel (point the left stick at a weapon, let go of X to take it) |
 | B | Tap: use the selected inventory item (the HUD's item box shows this button). Hold half a second: item wheel (point the left stick at an item, let go of B to select it) |
 | Y | Medikit |
@@ -46,13 +46,13 @@ around), A presses the button under it, X deletes the last digit, Start (or Y) e
 and B or Back cancels. Terminals: A skips the typing, then shows the next page or closes the last one; B
 closes. Both show these buttons under the screen while you use a controller.
 
-The rules are checked by `tests/scripts/pad-move-aim-fire.txt`, `tests/scripts/pad-tactical.txt`, `tests/scripts/pad-tactical-camera.txt`, `tests/scripts/pad-tactical-relative.txt`, `tests/scripts/pad-jump.txt`, `tests/scripts/pad-remap.txt` and
+The rules are checked by `tests/scripts/pad-move-aim-fire.txt`, `tests/scripts/pad-tactical.txt`, `tests/scripts/pad-tactical-camera.txt`, `tests/scripts/pad-tactical-relative.txt`, `tests/scripts/pad-jump.txt`, `tests/scripts/pad-run-jump.txt`, `tests/scripts/pad-remap.txt` and
 `tests/scripts/pad-keypad.txt`,
 which use the input scripts' `mark` and `expect` commands.
 
 ## Keyboard
 
-**Options > Controls > Keyboard keys** lists 30 in-game actions with their keys. Pick one and
+**Options > Controls > Remap controls**, picked with the keyboard, opens the keyboard keys (from the controller screen, **Keyboard keys** at the bottom). It lists 30 in-game actions with their keys. Pick one and
 press its new key (modifiers count: Shift+M is a different key from M); Escape cancels. If
 another action had that key, the two swap, so nothing is left without a key by accident.
 RESET TO DEFAULTS puts every action back. Escape always opens the game menu and can't be

@@ -1,0 +1,19 @@
+{
+  "01-hidden.png": "12fcf641d5104196419970c154e2c25d",
+  "02-turret.png": "5e61a593fc541bc8059a91f7fc16fb79",
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "sight 9436 shape 0x108 frame 1 range 0 fire 0",
+    "tick 175: search auto 9985 shape 0x477 (nearest)",
+    "reticle on 9955 shape 0x1B8 at 60206 61534 80",
+    "alert on",
+    "sight 9955 shape 0x1B8 frame 4 range 12 fire 11",
+    "tick 285: search none (out of reach)",
+    "rumble hit low 36856 high 48495 ms 216",
+    "rumble hit low 36856 high 48495 ms 216",
+    "sight 9909 shape 0x1B8 frame 7 range 20 fire 19",
+    "reticle on 9436 shape 0x108 at 59262 61406 48",
+    "sight 9436 shape 0x108 frame 6 range 0 fire 8"
+  ]
+}

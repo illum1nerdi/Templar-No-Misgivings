@@ -1,11 +1,11 @@
 {
-  "01-keys.png": "c4746d35f65d48d19831e558886529f8",
-  "02-mouse.png": "2a66717f1e818d0a01fdf692ce779224",
-  "03-middle-fire.png": "d22a5da9eb7b6dcaa3ec79ea31ab6a90",
+  "01-keys.png": "11522e6d2865ba17e54c5ebf5eb16967",
+  "02-mouse.png": "b7f4ffa3dc1ca10a692dcb193a347cf9",
+  "03-middle-fire.png": "2ac68b2f6c2a972ed3f9a6d587e4662a",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
-    "tick 116: search auto 9263 shape 0x102 (nearest)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
     "ini [keyboard] ATTACK=KP0 SPACE MOUSE_MIDDLE",
     "ini [keyboard] ATTACK=KP0 SPACE MOUSE_MIDDLE",
     "ini [keyboard] ATTACK=KP0 SPACE MOUSE_MIDDLE",

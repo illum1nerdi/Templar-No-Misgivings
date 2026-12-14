@@ -1,8 +1,8 @@
 {
-  "01-dpad-walk.png": "6985767bec558010471163eb2232cadb",
+  "01-dpad-walk.png": "cd8d67002a6efb010c10c85fdc030fc0",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
-    "tick 116: search auto 9263 shape 0x102 (nearest)"
+    "tick 114: search auto 9263 shape 0x102 (nearest)"
   ]
 }

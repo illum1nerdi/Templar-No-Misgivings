@@ -87,7 +87,14 @@ void PaceProcess::run() {
 		_counter++;
 		if (_counter > 1) {
 			uint32 shapeno = a->getShape();
+#ifdef TEMPLAR
+			// CRUSADER.EXE 1100:0708: workers (these shapes) surrender, the
+			// rest attack. ScummVM tested "!= 0x2f6", so blocked pacing guards
+			// surrendered instead of attacking.
+			if (shapeno == 0x2f5 || shapeno == 0x2f7 || shapeno == 0x2f6 ||
+#else
 			if (shapeno == 0x2f5 || shapeno == 0x2f7 || shapeno != 0x2f6 ||
+#endif
 				shapeno == 0x344 || shapeno == 0x597) {
 				a->setActivity(7); // surrender
 			} else {

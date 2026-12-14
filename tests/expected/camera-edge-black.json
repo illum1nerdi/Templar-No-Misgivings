@@ -1,11 +1,11 @@
 {
-  "02-running.png": "671bbe299734ab5a2751b14a9867800a",
-  "03-at-edge.png": "00e9f0d7f639c465b23dd968e47c195d",
-  "04-past-edge.png": "d9fb29db792d8b22248c0ede8ea7beb7",
+  "02-running.png": "4df15a6d4d25ecb215e1ed31e4342cb2",
+  "03-at-edge.png": "221c2676d7bd2eeededa02d726695613",
+  "04-past-edge.png": "827a5cf86ccf27536640e1b2f1e4eb7d",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
-    "tick 116: search auto 9263 shape 0x102 (nearest)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
     "tick 169: search auto 9279 shape 0x477 (previous out of reach)",
     "tick 224: search none (out of reach)"
   ]

@@ -1,8 +1,8 @@
 {
-  "01-nothing.png": "b5501bd68982def366da37b8f879d3ea",
-  "02-after-four.png": "2b28ec272a2085def03bf006eea1476a",
+  "01-nothing.png": "47821e9750a27dffeb7feca404e91613",
+  "02-after-four.png": "e1fcb2fb9b70fc1da072070e427b6885",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 186: search manual 3495 shape 0x81 (search button)",
     "tick 194: search manual 3511 shape 0x33e (search button)",

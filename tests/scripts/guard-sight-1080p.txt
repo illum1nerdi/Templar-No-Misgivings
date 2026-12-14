@@ -1,0 +1,14 @@
+#! --resolution=1920x1080 --zoom=1
+# Guards' sight check at 1920x1080, zoom 1 (about three times the original's
+# view): with wide_activation off (default) game logic still tests the
+# original's 640x480 rectangle, so guards outside it don't see the Silencer
+# (guard-sight-wide: on, the whole view counts).
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return             # NEW GAME on the main menu
+f1200  key press return             # Loose Cannon
++600   key press escape             # skip the briefing
++60    do guards 4000
++5     quit

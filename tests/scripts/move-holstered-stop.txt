@@ -26,4 +26,14 @@ f1200  pad press a                  # Loose Cannon
 +1     expect busy on
 +120   expect anim 2                # then standing
 +1     expect combat off
++30    pad axis lx -1.0             # run again, begun holstered by LB
++250   pad axis lx 0
++60    expect anim 2                # ends holstered too
++1     expect combat off
++30    key press c                  # draw, then holster with the stick held
++100   pad axis lx 1.0
++1     pad press lb
++250   pad axis lx 0
++60    expect anim 2                # the run began holstered: ends holstered
++1     expect combat off
 +1     quit
