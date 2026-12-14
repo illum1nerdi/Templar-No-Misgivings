@@ -1307,7 +1307,7 @@ public:
 		kFullscreen = 1, kResolution, kFiltering, kFrameSkip, kZoom, kWideActivation, kBfi, kBfiBoost, kRefreshRate,
 		kMusic = 10, kSfx, kSpeech, kMute, kAudioQuality, kMusicStereo, kMusicReverb,
 		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40, kInstantFalling = 45,
-		kMinimap = 50, kMinimapSize, kMinimapOpacity, kMeterNumbers = 55, kHudZoom = 80, kMinimapZoom,
+		kMinimap = 50, kMinimapSize, kMinimapOpacity, kMeterNumbers = 55, kStanceIcon = 56, kHudZoom = 80, kMinimapZoom,
 		kPrompts = 25, kPadButtons, kRumble, kDpadMove, kTank, kKeyboardKeys = 60, kCameraSmoothing = 70, kAutosave = 75,
 		kMovement = 85, kTouchSize = 90, kTouchOpacity,
 		kInfo = 30
@@ -1497,6 +1497,9 @@ public:
 					if (kAutosaveChoices[i].minutes == cur)
 						as.value = i;
 			}
+			row(kStanceIcon, Widget::kToggle, "STANCE ICON",
+				"An outline of the Silencer above the bottom left box showing how he moves: walking, running, "
+				"weapon drawn (tactical) or crouched.").value = confBool("stance_icon", true);
 			break;
 		case 3: {
 			Widget &pr = row(kPrompts, Widget::kChoice, "BUTTON PROMPTS",
@@ -1564,6 +1567,34 @@ public:
 			}
 			break;
 		}
+		}
+
+		// More rows than the panel holds: make it taller, as far as the screen
+		// allows (help panel moved down with it), then close up the spacing.
+		{
+			const int firstRow = top + 40;
+			int n = 0;
+			for (const Widget &w : _widgets)
+				if (w.id < kTabBase && w.rect.top >= firstRow)
+					n++;
+			const int needH = 40 + n * _rowStep + 8;
+			if (n > 0 && needH > panelH) {
+				const int maxH = MAX(panelH, h - top - 8 - helpH - 8);
+				int step = _rowStep;
+				if (needH > maxH)
+					step = MAX(16, (maxH - 48) / n);
+				const int newH = MIN(maxH, 40 + n * step + 8);
+				_panel.bottom = _panel.top + newH;
+				_helpPanel = Common::Rect(x0, _panel.bottom + 8, x0 + pw, _panel.bottom + 8 + helpH);
+				int i = 0;
+				for (Widget &w : _widgets) {
+					if (w.id >= kTabBase || w.rect.top < firstRow)
+						continue;
+					const int dy = firstRow + i * step - w.rect.top;
+					w.rect.translate(0, dy);
+					i++;
+				}
+			}
 		}
 
 		static const char *const kTabs[] = { "VIDEO", "AUDIO", "GAMEPLAY", "CONTROLS" };
@@ -1751,6 +1782,7 @@ public:
 			engine->applyGameSettings();
 			break;
 		case kMeterNumbers: ConfMan.setBool("hud_meter_numbers", w.value != 0); break;
+		case kStanceIcon: ConfMan.setBool("stance_icon", w.value != 0); break;
 		case kMinimap:
 			ConfMan.setBool("minimap", w.value != 0);
 			if (w.value > 0)

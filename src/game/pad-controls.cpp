@@ -290,6 +290,12 @@ bool padWalkMode() {
 	return g_walkMode;
 }
 
+static bool actionHeld(int action);
+
+bool padAimHeld() {
+	return actionHeld(kPadAim);
+}
+
 void padSetWalkMode(bool on) {
 	g_walkMode = on;
 }

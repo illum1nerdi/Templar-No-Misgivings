@@ -110,10 +110,7 @@ void CruStatusGump::createStatusItems() {
 		Templar::stanceSlotSize(_stanceNum, _stanceDen, slotW, slotH);
 	const int totalH = slotH > 0 ? slotH + PX_STANCE_GAP + h : h;
 	yoff = totalH - h;
-	if (slotW > 0) {
-		Gump *stance = Templar::newStanceGump(0, 0, slotW, slotH, _stanceNum, _stanceDen);
-		stance->InitGump(this, false);
-	}
+	_stanceSlotH = slotW > 0 ? slotH : 0;
 #else
 	const int extra = 0;
 	const int gap = PX_GAP;
@@ -144,6 +141,9 @@ void CruStatusGump::createStatusItems() {
 
 	_dims.setWidth(MAX(slotW, xoff + w * 5 + gap * 4 + extra * 2));
 	_dims.setHeight(totalH);
+#ifdef TEMPLAR
+	_boxesHeight = h;
+#endif
 	setRelativePosition(BOTTOM_LEFT, _leftMargin, -PX_FROM_BOTTOM);
 }
 
@@ -174,6 +174,12 @@ void CruStatusGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scale
 		setRelativePosition(BOTTOM_LEFT, _leftMargin, -PX_FROM_BOTTOM);
 #endif
 	Gump::PaintThis(surf, lerp_factor, scaled);
+#ifdef TEMPLAR
+	// The stance icon, drawn here rather than by a child gump (which would
+	// take an object number and shift every item's).
+	if (_stanceSlotH > 0)
+		Templar::paintStanceIcon(this, surf, _stanceSlotH, _stanceNum, _stanceDen);
+#endif
 
 	// All the painting logic is in the children.
 }

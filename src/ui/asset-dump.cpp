@@ -109,36 +109,28 @@ static void dumpStanceIcons(const Common::Path &base) {
 			Image::writePNG(f, out);
 		out.free();
 	};
-	extern Direction g_stanceIconDir;
-	for (int d = 0; d < 16; d++) {
-		g_stanceIconDir = (Direction)d;
-		for (uint32 sh : { 0x32eu, 0x38eu, 0x332u, 0x38bu }) {
-			for (int st = kStanceTactical; st <= kStanceCrouch; st++) {
-				StanceIcon icon;
-				if (buildStanceIcon((Stance)st, sh, 2, 3, 1, icon))
-					write(icon, Common::String::format("dir%02d_%03x_%d.png", d, sh, st));
-			}
+	// Every frame of each stance's animation (and of related ones) at full
+	// size, for picking the pose.
+	static const struct { int st; unsigned int action, restore; } kPoseAnims[] = {
+		{ kStanceWalk, 1, 1 }, { kStanceRun, 3, 3 },
+		{ kStanceTactical, 4, 4 }, { kStanceTactical, 7, 4 }, { kStanceTactical, 8, 4 },
+		{ kStanceTactical, 36, 4 }, { kStanceTactical, 2, 4 },
+		{ kStanceCrouch, 46, 46 }, { kStanceCrouch, 40, 46 }, { kStanceCrouch, 42, 46 },
+		{ kStanceCrouch, 52, 46 }, { kStanceCrouch, 51, 46 },
+	};
+	for (const auto &pa : kPoseAnims) {
+		const Stance st = (Stance)pa.st;
+		setStanceIconAction(st, pa.action);
+		const int n = stanceAnimFrames(st);
+		for (int f = 0; f < n; f++) {
+			setStanceIconFrame(st, f);
+			StanceIcon icon;
+			if (buildStanceIcon(st, 0x32e, 1, 1, 1, icon))
+				write(icon, Common::String::format("frames_s%d_a%02u_f%02d.png", pa.st, pa.action, f));
 		}
+		setStanceIconFrame(st, 0);
+		setStanceIconAction(st, pa.restore);
 	}
-	g_stanceIconDir = dir_east;
-	extern int g_stanceWeaponScale;
-	for (int k : { 10, 15, 20 }) {
-		g_stanceWeaponScale = k;
-		for (int d : { 2, 4 }) {
-			g_stanceIconDir = (Direction)d;
-			for (uint32 sh = 0; sh < shapes->getCount(); sh++) {
-				const ShapeInfo *si = shapes->getShapeInfo(sh);
-				const WeaponInfo *wi = si ? si->_weaponInfo : nullptr;
-				if (!wi || !wi->_overlayShape || !wi->_small)
-					continue;
-				StanceIcon icon;
-				if (buildStanceIcon(kStanceTactical, sh, 2, 3, 1, icon))
-					write(icon, Common::String::format("gun%02d_dir%02d_%03x_%s.png", k, d, sh, wi->_name.c_str()));
-			}
-		}
-	}
-	g_stanceWeaponScale = 15;
-	g_stanceIconDir = dir_east;
 	static const struct { int num, den; const char *tag; } kScales[] = { { 2, 3, "66" }, { 1, 1, "100" } };
 	for (const auto &sc : kScales) {
 		for (int st = 0; st < kStanceCount; st++) {

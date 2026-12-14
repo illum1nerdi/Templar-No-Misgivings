@@ -26,6 +26,8 @@
 #include "game/stance-icon.h"
 #include "ultima/ultima8/gumps/gump.h"
 
+namespace Ultima { namespace Ultima8 { class RenderSurface; } }
+
 namespace Templar {
 
 /** stance_icon_border in templar.ini (1 or 2). */
@@ -49,13 +51,21 @@ void stanceIconScale(int &num, int &den);
 const StanceIcon *stanceIcon(Stance s, int num, int den);
 
 /** The icon for a stance holding a weapon (item shape; 0 = empty-handed), built now. */
+// Mockups: which frame of the stance's animation to draw, and how many it has.
+void setStanceIconFrame(Stance s, int frame);
+void setStanceIconAction(Stance s, unsigned int action);
+int stanceAnimFrames(Stance s);
 bool buildStanceIcon(Stance s, unsigned int weaponShape, int num, int den, int border, StanceIcon &icon);
 
 /** Largest width and height of the four icons at a scale (the HUD keeps room for the widest). */
 void stanceSlotSize(int num, int den, int &w, int &h);
 
-/** The icon gump (w x h, icon centred on its bottom edge): a child of the status bar, drawn at the HUD's scale with it. */
-Ultima::Ultima8::Gump *newStanceGump(int x, int y, int w, int h, int num, int den);
+/**
+ * Paint the current stance's icon at the top left of owner (the status bar),
+ * standing on the bottom of a slotH tall row: plain into surf, or smoothed
+ * at screen resolution through the platform layer (displaySetHudImage).
+ */
+void paintStanceIcon(Ultima::Ultima8::Gump *owner, Ultima::Ultima8::RenderSurface *surf, int slotH, int num, int den);
 
 } // End of namespace Templar
 

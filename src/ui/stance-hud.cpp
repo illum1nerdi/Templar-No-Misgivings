@@ -19,6 +19,7 @@
 #define FORBIDDEN_SYMBOL_ALLOW_ALL
 
 #include "ui/stance-hud.h"
+#include "ui/templar-ui.h"
 
 #include "common/config-manager.h"
 #include "game/pad-controls.h"
@@ -74,14 +75,24 @@ Stance currentStance() {
 	if (g_forced >= 0)
 		return (Stance)g_forced;
 	const MainActor *av = getMainActor();
-	if (av && av->isKneeling())
+	if (!av)
+		return kStanceRun;
+	// Crouched, whether or not the trigger is held (Ben).
+	if (av->isKneeling())
 		return kStanceCrouch;
-	if (av && av->isInCombat()) {
-		const Animation::Sequence a = av->getLastAnim();
-		if (a != Animation::run && a != Animation::combatRunSmallWeapon && a != Animation::combatRunLargeWeapon)
+	if (g_lastInputWasPad) {
+		// Tactical while the left trigger is held, else the walk/run toggle.
+		if (padAimHeld() && padGameplayActive())
 			return kStanceTactical;
+		return padWalkMode() ? kStanceWalk : kStanceRun;
 	}
-	return padWalkMode() ? kStanceWalk : kStanceRun;
+	// Keyboard and mouse: weapon drawn and not running is tactical; walking
+	// shows walk, anything else run.
+	const Animation::Sequence a = av->getLastAnim();
+	if (av->isInCombat() && a != Animation::run && a != Animation::combatRunSmallWeapon &&
+	    a != Animation::combatRunLargeWeapon)
+		return kStanceTactical;
+	return a == Animation::walk ? kStanceWalk : kStanceRun;
 }
 
 void stanceIconScale(int &num, int &den) {
@@ -104,16 +115,34 @@ void stanceIconScale(int &num, int &den) {
 
 // The first frame of each stance's animation, facing down-right on screen
 // (direction east in the world: dir 4 of 16).
-static const uint32 kActions[kStanceCount] = {
+static uint32 kActions[kStanceCount] = {
 	Animation::walkCru, Animation::runCru, Animation::combatStandSmallWeapon, Animation::kneelingWithSmallWeapon
 };
-Direction g_stanceIconDir = dir_east;
-int g_stanceWeaponScale = 15; // tenths: the gun drawn 1.5x (Ben)
-#define kIconDir g_stanceIconDir
+static const Direction kIconDir = dir_east;
+// The gun drawn 1.5x its size (in tenths), so it shows in the icon (Ben).
+static const int kWeaponScale = 15;
 
 // The Silencer's starting pistol (BA-40): its weapon overlay goes in his
 // hand for the stances with the weapon out.
 static const uint32 kPistolShape = 0x32e;
+
+// Frame of each stance's animation the icon uses (0 = first). Mockups change it.
+static int g_stanceFrame[kStanceCount] = { 0, 0, 0, 0 };
+
+void setStanceIconAction(Stance s, unsigned int action) {
+	kActions[s] = action;
+}
+
+void setStanceIconFrame(Stance s, int frame) {
+	g_stanceFrame[s] = frame;
+}
+
+int stanceAnimFrames(Stance s) {
+	GameData *gd = GameData::get_instance();
+	MainShapeArchive *shapes = gd ? gd->getMainShapes() : nullptr;
+	const AnimAction *aa = shapes ? shapes->getAnim(1, kActions[s]) : nullptr;
+	return aa ? (int)aa->getSize() : 0;
+}
 
 static bool spriteMask(Stance s, uint32 weaponShape, std::vector<unsigned char> &mask, int &w, int &h) {
 	GameData *gd = GameData::get_instance();
@@ -132,7 +161,8 @@ static bool spriteMask(Stance s, uint32 weaponShape, std::vector<unsigned char> 
 	const AnimAction *aa = shapes ? shapes->getAnim(1, action) : nullptr;
 	if (!shape || !aa || aa->getDirCount() == 0 || aa->getSize() == 0)
 		return false;
-	const AnimFrame &af = aa->getFrame(kIconDir, 0);
+	const int fi = CLIP<int>(g_stanceFrame[s], 0, (int)aa->getSize() - 1);
+	const AnimFrame &af = aa->getFrame(kIconDir, fi);
 	if (!shape->getFrame(af._frame))
 		return false;
 	const bool mirrored = af.is_flipped() || af.is_cruflipped();
@@ -148,11 +178,11 @@ static bool spriteMask(Stance s, uint32 weaponShape, std::vector<unsigned char> 
 	canvas.Paint(shape, af._frame, ax, ay, mirrored);
 	if ((s == kStanceTactical || s == kStanceCrouch) && wi) {
 		const WpnOvlayDat *ovl = gd->getWeaponOverlay();
-		const WeaponOverlayFrame *wf = ovl ? ovl->getOverlayFrame(action, wi->_overlayType, kIconDir, 0) : nullptr;
+		const WeaponOverlayFrame *wf = ovl ? ovl->getOverlayFrame(action, wi->_overlayType, kIconDir, fi) : nullptr;
 		Shape *wshape = wi ? shapes->getShape(wi->_overlayShape) : nullptr;
 		if (wf && wshape && wshape->getFrame(wf->_frame)) {
 			const int wx = ax + wf->_xOff, wy = ay + wf->_yOff;
-			if (g_stanceWeaponScale <= 10) {
+			if (kWeaponScale <= 10) {
 				canvas.Paint(wshape, wf->_frame, wx, wy, false);
 			} else {
 				// The gun drawn bigger around the point the game hangs it from.
@@ -165,7 +195,7 @@ static bool spriteMask(Stance s, uint32 weaponShape, std::vector<unsigned char> 
 				int wxs = wx, wys = wy;
 				Graphics::ManagedSurface *c = canvas.getRawSurface();
 				const uint32 keyCol = fmt.RGBToColor(255, 0, 255);
-				const int k = g_stanceWeaponScale;
+				const int k = kWeaponScale;
 				// Scale around where the gun meets his hand: the middle of the
 				// gun pixels next to his own (else the middle of the gun).
 				{
@@ -259,27 +289,8 @@ void stanceSlotSize(int num, int den, int &w, int &h) {
 		}
 }
 
-class CruStanceGump : public Gump {
-public:
-	ENABLE_RUNTIME_CLASSTYPE()
-	CruStanceGump(int x, int y, int w, int h, int num, int den);
-	bool PointOnGump(int mx, int my) override { return false; }
-	uint16 TraceObjId(int32 mx, int32 my) override { return 0; }
-	void PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled) override;
-private:
-	int _num, _den;
-};
-
-DEFINE_RUNTIME_CLASSTYPE_CODE(CruStanceGump)
-
-Gump *newStanceGump(int x, int y, int w, int h, int num, int den) {
-	return new CruStanceGump(x, y, w, h, num, den);
-}
-
-CruStanceGump::CruStanceGump(int x, int y, int w, int h, int num, int den)
-	: Gump(x, y, w, h, 0, FLAG_DONT_SAVE), _num(num), _den(den) {}
-
-void CruStanceGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled) {
+void paintStanceIcon(Gump *owner, RenderSurface *surf, int slotH, int num, int den) {
+	const int _num = num, _den = den;
 	const MainActor *av = getMainActor();
 	if (!av || av->isDead())
 		return;
@@ -294,13 +305,16 @@ void CruStanceGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scale
 	const uint32 cols[4] = { 0, fmt.RGBToColor(0, 0, 0), fmt.RGBToColor(kFillGrey, kFillGrey, kFillGrey),
 	                         fmt.RGBToColor(kBorderGrey, kBorderGrey, kBorderGrey) };
 	// At the left of the slot, standing on its bottom edge.
-	const int x0 = 0, y0 = _dims.height() - icon->h;
+	const int x0 = 0, y0 = slotH - icon->h;
 
 	// Drawn bigger than one game pixel per icon pixel (the HUD's scale times
 	// the zoom): smoothed at the screen's own resolution instead (Scale3x,
 	// then shrunk to size), handed to the platform layer to draw on top.
-	const double outScale = displayZoom() * (double)_templarHudNum / _templarHudDen;
-	if (outScale > 1.01) {
+	const double outScale = displayZoom() * (double)Gump::_templarHudNum / Gump::_templarHudDen;
+	// Only while nothing can cover it (no menu or dialog open): the image is
+	// drawn on top of the whole picture. Otherwise the plain icon goes into
+	// the HUD with everything else.
+	if (outScale > 1.01 && padGameplayActive()) {
 		static std::map<long, ArgbImage> smoothCache;
 		const long key = ((long)(outScale * 1000 + 0.5) * 8 + currentStance()) * 4 + stanceIconBorder();
 		auto it = smoothCache.find(key);
@@ -310,7 +324,7 @@ void CruStanceGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scale
 			it = smoothCache.emplace(key, smoothIcon(*icon, outScale, fill, border)).first;
 		}
 		int32 gx = x0, gy = y0;
-		GumpToScreenSpace(gx, gy);
+		owner->GumpToScreenSpace(gx, gy);
 		const ArgbImage &img = it->second;
 		if (img.w > 0)
 			displaySetHudImage(img.px.data(), img.w, img.h, img.w, gx, gy);

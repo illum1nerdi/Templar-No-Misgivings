@@ -136,6 +136,8 @@ double padRunAt();
 
 /** Walk mode: the left stick always walks. Off: pushed most of the way, it runs. */
 bool padWalkMode();
+/** The Aim action (left trigger: tactical mode) is held. */
+bool padAimHeld();
 void padSetWalkMode(bool on);
 
 /** How long a button with a hold job must be held, in kernel ticks (60 a second); 0 if none. */
