@@ -181,7 +181,7 @@ static const char *kSection = "settings";
 static const char *kPadSection = "controller";
 // [controller] layout: 2 since Start opens the game menu and Back/Select the inventory.
 static const char *kPadLayoutKey = "layout";
-static const int kPadLayout = 3;
+static const int kPadLayout = 4;
 // [keyboard]: changed in-game keys only, one line per action (game/key-bindings.h).
 static const char *kKeySection = "keyboard";
 // [movement]: Modern movement's tuning (game/movement.h; the debug menu changes it).
@@ -326,6 +326,22 @@ void loadSettings(const Common::String &dataDir) {
 			ConfMan.set(padConfKey(kPadNextWeapon), "none");
 			ConfMan.set(padConfKey(kPadMedikit), "rb");
 		}
+	}
+	// Before layout 4: Y jump, A use, X use item, B roll, RB medikit. Now A
+	// jumps, X uses (hold: weapon wheel), B uses the item (hold: item wheel),
+	// Y is the medikit (hold: detonate) and Roll has no button. Moved only
+	// when all five still had the old defaults, so nothing ends up doubled.
+	if (layout < 4) {
+		static const struct { int action; const char *from, *to; } kMoves[] = {
+			{ kPadJump, "y", "a" }, { kPadUse, "a", "x" }, { kPadUseItem, "x", "b" },
+			{ kPadRoll, "b", "none" }, { kPadMedikit, "rb", "y" }
+		};
+		bool all = true;
+		for (const auto &m : kMoves)
+			all &= padInputKey(padBinding(m.action)) == Common::String(m.from);
+		if (all)
+			for (const auto &m : kMoves)
+				ConfMan.set(padConfKey(m.action), m.to);
 	}
 	// The keymapper reads its changes from the game's config domain (the
 	// active one) when the game's keymap is added.

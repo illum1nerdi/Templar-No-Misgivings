@@ -896,11 +896,11 @@ private:
 		if (a == kPadJump)
 			return "HOP, HOLD: LONG JUMP";
 		if (a == kPadUse)
-			return "USE, HOLD: HOLSTER";
+			return "USE, HOLD: WEAPONS";
 		if (a == kPadUseItem)
 			return "USE ITEM, HOLD: WHEEL";
-		if (a == kPadRoll)
-			return "ROLL, HOLD: WEAPONS";
+		if (a == kPadMedikit)
+			return "MEDIKIT, HOLD: DETONATE";
 		return padActionLabel(a);
 	}
 

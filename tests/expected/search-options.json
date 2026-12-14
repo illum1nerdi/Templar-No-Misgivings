@@ -3,7 +3,7 @@
   "02-gameplay.png": "847f755128c379ff6c3a52bf2254332d",
   "03-outline-chosen.png": "da7b9ee45311a2e8d8852b5560271c02",
   "03b-yellow-chosen.png": "030dd91b5689a0fc26bc99d67c1e1883",
-  "04-outline.png": "d76a58259374aadf22815ad37058b26a",
+  "04-outline.png": "14e1d938c4b7a1c7828a99a0610675bd",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 169: search auto 3512 shape 0x332 (previous out of reach)"

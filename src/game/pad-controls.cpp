@@ -70,14 +70,14 @@ struct PadActionInfo {
 static const PadActionInfo kActions[kPadActionCount] = {
 	{ "fire", "FIRE", "Hold to shoot. The Silencer stops walking while he fires, but either stick still turns him to aim.", kPadInputRightTrigger },
 	{ "aim", "TACTICAL", "Hold for tactical mode: weapon drawn, the left stick steps forward, backs off and side steps relative to where he faces (rolls when crouched), the right stick turns him, LB and RB roll, and the left stick click crouches.", kPadInputLeftTrigger },
-	{ "use", "USE", "Use the selected item: doors, switches, terminals and pickups. Hold for a second to draw or holster your weapon.", Common::JOYSTICK_BUTTON_A },
+	{ "use", "USE", "Use the selected item: doors, switches, terminals and pickups. Hold for half a second to bring up the weapon wheel: point the left stick at a weapon and let go to take it.", Common::JOYSTICK_BUTTON_X },
 	{ "search", "SEARCH", "Select the next item in reach.", Common::JOYSTICK_BUTTON_DPAD_RIGHT },
-	{ "roll", "ROLL", "Combat roll the way the left stick points (with no stick, to his right). He ends up crouched, as in the original. Hold to bring up the weapon wheel.", Common::JOYSTICK_BUTTON_B },
+	{ "roll", "ROLL", "Combat roll the way the left stick points (with no stick, to his right). He ends up crouched, as in the original. In tactical mode LB and RB roll too.", kPadInputNone },
 	{ "crouch", "CROUCH", "Kneel, or stand up again. Clicking the left stick while holding Tactical does this too.", kPadInputNone },
 	{ "next_weapon", "NEXT WEAPON", "Switch to the next weapon you carry.", kPadInputNone },
 	{ "next_item", "NEXT ITEM", "Select the next item in your inventory.", kPadInputNone },
-	{ "use_item", "USE ITEM", "Use the inventory item that is selected. Hold to bring up the item wheel: point the left stick at an item and let go to select it.", Common::JOYSTICK_BUTTON_X },
-	{ "medikit", "MEDIKIT", "Use a medikit.", Common::JOYSTICK_BUTTON_RIGHT_SHOULDER },
+	{ "use_item", "USE ITEM", "Use the inventory item that is selected. Hold for half a second to bring up the item wheel: point the left stick at an item and let go to select it.", Common::JOYSTICK_BUTTON_B },
+	{ "medikit", "MEDIKIT", "Use a medikit. Hold for half a second to set off the DetPacs you placed.", Common::JOYSTICK_BUTTON_Y },
 	{ "energy_cube", "ENERGY CUBE", "Use an energy cube.", Common::JOYSTICK_BUTTON_DPAD_LEFT },
 	{ "bomb", "DETONATE", "Set off the DetPacs you placed.", Common::JOYSTICK_BUTTON_DPAD_UP },
 	{ "draw_weapon", "DRAW WEAPON", "Draw or holster your weapon.", kPadInputNone },
@@ -90,7 +90,7 @@ static const PadActionInfo kActions[kPadActionCount] = {
 	{ "map", "MINIMAP", "Show or hide the helmet minimap in the corner of the screen.", kPadInputNone },
 	{ "walk_toggle", "WALK / RUN", "Switch between walk mode (the left stick always walks) and run mode (pushed most of the way, it runs).", Common::JOYSTICK_BUTTON_LEFT_STICK },
 	{ "full_map", "FULL MAP", "Open the full-size map of the mission.", Common::JOYSTICK_BUTTON_RIGHT_STICK },
-	{ "jump", "JUMP", "Tap for a short hop, hold for a long jump, the way the left stick points (else the way he faces).", Common::JOYSTICK_BUTTON_Y },
+	{ "jump", "JUMP", "Tap for a short hop, hold for a long jump, the way the left stick points (else the way he faces).", Common::JOYSTICK_BUTTON_A },
 	{ "holster", "HOLSTER", "Put the weapon away. Holding Tactical draws it again.", Common::JOYSTICK_BUTTON_LEFT_SHOULDER },
 };
 
@@ -232,15 +232,15 @@ static const int kTriggerOff = Common::JOYAXIS_MAX * 3 / 10;
 
 static bool g_walkMode = false;
 // Buttons that do one thing on a tap (on release) and another when held:
-// Jump (tap: short hop, hold: long jump), Use (hold a second: draw /
-// holster) and the wheels (Use item, Roll: half a second). Times are kernel
+// Jump (tap: short hop, hold: long jump), Use (hold: weapon wheel), Use item
+// (hold: item wheel) and Medikit (hold: detonate). Times are kernel
 // ticks, 60 a second (Kernel::getTickNum; getFrameNum counts 30 a second).
 // Inventory (Select) held for half a second opens the full map instead.
 static const int kHoldWheel = -2, kHoldWeaponWheel = -3, kHoldLongJump = -4;
 struct HoldAction { int action, holdAction; uint32 ticks; };
 static const HoldAction kHoldActions[] = {
-	{ kPadJump, kHoldLongJump, 15 }, { kPadUse, kPadDrawWeapon, 60 }, { kPadUseItem, kHoldWheel, 30 },
-	{ kPadRoll, kHoldWeaponWheel, 30 }, { kPadLoadout, kPadFullMap, 0 }
+	{ kPadJump, kHoldLongJump, 15 }, { kPadUse, kHoldWeaponWheel, 30 }, { kPadUseItem, kHoldWheel, 30 },
+	{ kPadMedikit, kPadBomb, 30 }, { kPadLoadout, kPadFullMap, 0 }
 };
 // Holds timed in milliseconds rather than kernel ticks (ticks == 0 above).
 static const uint32 kHoldMapMs = 500;

@@ -69,7 +69,7 @@ bool debugMenuShowing();
 
 /** The item wheel (hold the Use item button): pick the active item. */
 void openItemWheel();
-/** The weapon wheel (hold the Roll button): pick the weapon in hand. */
+/** The weapon wheel (hold the Use button): pick the weapon in hand. */
 void openWeaponWheel();
 /**
  * Controller and mouse wheel events the engine doesn't handle itself.

@@ -7,11 +7,11 @@ f400   pad press b
 f1100  pad press a                  # NEW GAME on the main menu
 f1200  pad press a                  # Loose Cannon
 +600   pad press b                  # skip the briefing
-+600   pad down b
++600   pad down x                   # hold Use (X): weapon wheel
 +300   screenshot 01-wheel.png
 +5     pad axis ly 1.0              # point down
 +30    screenshot 02-wheel-down.png
-+5     pad up b                     # select
++5     pad up x                     # select
 +1     pad axis ly 0
 +60    screenshot 03-selected.png
 +5     quit

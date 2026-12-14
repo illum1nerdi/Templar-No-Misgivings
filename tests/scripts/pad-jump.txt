@@ -1,4 +1,4 @@
-# Y: a tap is a short hop, a hold (a quarter of a second) a long jump, the
+# A: a tap is a short hop, a hold (a quarter of a second) a long jump, the
 # way he faces or the way the left stick points.
 f100   pad press b
 f200   pad press b
@@ -8,7 +8,7 @@ f1100  pad press a                  # NEW GAME on the main menu
 f1200  pad press a                  # Loose Cannon
 +600   pad press b                  # skip the briefing
 +600   mark start
-+5     pad press y                  # tap: short hop
++5     pad press a                  # tap: short hop
 +20    expect anim 56
 +1     screenshot 01-hop.png
 +250   expect moved start
@@ -18,9 +18,9 @@ f1200  pad press a                  # Loose Cannon
 +200   pad axis ly -1.0             # face up the screen again
 +10    pad axis ly 0
 +500   mark long
-+5     pad down y                   # hold: long jump
-+90    expect anim 17               # the jump starts while Y is still down
-+1     pad up y
++5     pad down a                   # hold: long jump
++90    expect anim 17               # the jump starts while A is still down
++1     pad up a
 +1     screenshot 02-long.png
 +300   expect moved long
 +5     quit

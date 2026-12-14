@@ -1,7 +1,7 @@
 {
-  "01-wheel.png": "fb59fd3c98612158ce269067757a6055",
-  "02-wheel-right.png": "7305dc4d79b4010f93719d24c8401e71",
-  "03-selected.png": "a9c923bb9d644ae536541c8d47673c5f",
+  "01-wheel.png": "a58553fb61b650ff857179c18b5be902",
+  "02-wheel-right.png": "4dc68eb6ec224656d009ffc1d0561db4",
+  "03-selected.png": "1ff546af58e9ab2edbf458367b74d7f5",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "item wheel: shape 0x582"
