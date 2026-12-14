@@ -46,12 +46,16 @@ namespace Ultima8 {
 DEFINE_RUNTIME_CLASSTYPE_CODE(CruStatusGump)
 
 static const int PX_FROM_BOTTOM = 2;	//! gap (y) between bottom of screen and bottom of a single item
+#ifdef TEMPLAR
+static const int PX_FROM_LEFT = 6;  	//! gap (x) from left of screen to weapon box (DOS: 15; the minimap's 6)
+#else
 static const int PX_FROM_LEFT = 15;  	//! gap (x) from left of screen to weapon box
+#endif
 static const int PX_GAP = 17;			//! gap (x) between boxes in status bar
 #ifdef TEMPLAR
 static const int PX_GAP_NUMBERS = 10;	//! gap with the meter numbers on
 static const int PX_METER_EXTRA = 20;
-static const int PX_STANCE_GAP = 3;	//! gap (y) between the stance icon and the boxes	//! extra width of the health/energy boxes then
+static const int PX_STANCE_GAP = 6;	//! gap (y) between the stance icon and the boxes	//! extra width of the health/energy boxes then
 #endif
 
 static const int FRAME_GUMP_SHAPE = 1;

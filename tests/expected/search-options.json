@@ -1,9 +1,9 @@
 {
-  "01-triangles.png": "a9ad02a819889028031c8653d1295db4",
+  "01-triangles.png": "c9b1198afcf3dd557b56f5fa70b6c263",
   "02-gameplay.png": "d8cfe1f03dfaf2374701be3fbf9f1914",
   "03-outline-chosen.png": "f60f2c0ea9d3174feef6a48273ea1661",
   "03b-yellow-chosen.png": "e389ebe9fca0ef06cca2749976d6027b",
-  "04-outline.png": "2236d5c43a2443ca68a819b14a3f9bad",
+  "04-outline.png": "bddb2add0b5fec5d2231c59f3f37f422",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

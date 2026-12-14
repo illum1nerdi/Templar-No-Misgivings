@@ -25,6 +25,8 @@
 #include "game/templar-search.h"
 #include "ui/templar-ui.h"
 #include "ui/ui-draw.h"
+#include "ui/minimap-hud.h"
+#include "common/config-manager.h"
 
 #include "common/events.h"
 #include "common/stream.h"
@@ -122,6 +124,13 @@ namespace {
 const int kCellW = 26, kCellH = 18, kGap = 1;
 const int kHudW = 3 * kCellW + 2 * kGap, kHudH = 3 * kCellH + 2 * kGap;
 const int kMargin = 4;
+// Gap between the minimap's bottom and the cross, and the screen's left edge.
+const int kUnderMapGap = 6, kLeftEdge = 6;
+
+/** quick_items_style: border (default, 1 px black round each icon) or shadow. */
+bool shadowStyle() {
+	return ConfMan.hasKey("quick_items_style") && ConfMan.get("quick_items_style") == "shadow";
+}
 
 class TemplarQuickItemsGump : public Gump {
 public:
@@ -135,6 +144,12 @@ public:
 	uint16 TraceObjId(int32 mx, int32 my) override { return 0; }
 
 	void place() {
+		// Under the minimap when it is in the top left, at the HUD's left edge.
+		const int mapBottom = minimapBottomHud();
+		if (mapBottom >= 0) {
+			setRelativePosition(TOP_LEFT, kLeftEdge, mapBottom + kUnderMapGap);
+			return;
+		}
 		int gap = kMargin;
 		if (CruStatusGump *status = CruStatusGump::get_instance())
 			gap += status->boxesHeight() + 4; // the bar itself: the stance icon sits at the left
@@ -153,12 +168,17 @@ bool anyBound() {
 	return false;
 }
 
-void TemplarQuickItemsGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled) {
+bool crossShown() {
 	MainActor *av = getMainActor();
 	CruStatusGump *status = CruStatusGump::get_instance();
 	if (!av || av->isDead() || !status || status->IsHidden() || av != getControlledActor())
-		return;
-	if (!g_lastInputWasPad && !anyBound())
+		return false;
+	return g_lastInputWasPad || anyBound();
+}
+
+void TemplarQuickItemsGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled) {
+	MainActor *av = getMainActor();
+	if (!crossShown())
 		return;
 	// Painter mixes origin-relative and absolute drawing: draw from 0,0.
 	int32 ox, oy;
@@ -169,10 +189,12 @@ void TemplarQuickItemsGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bo
 		Common::Point(1, 0), Common::Point(2, 1), Common::Point(1, 2), Common::Point(0, 1)
 	};
 	const Item *active = getItem(av->getActiveInvItem());
+	// Floating icons, no boxes: each with a 1 px black border, or a drop
+	// shadow (quick_items_style, switchable in the debug menu).
+	const bool shadow = shadowStyle();
 	for (int s = 0; s < kQuickSlotCount; s++) {
 		const int x = ox + kCell[s].x * (kCellW + kGap), y = oy + kCell[s].y * (kCellH + kGap);
 		const Common::Rect r(x, y, x + kCellW, y + kCellH);
-		p.hudBox(r);
 		const uint16 shape = g_slots[s];
 		if (!shape)
 			continue;
@@ -181,12 +203,22 @@ void TemplarQuickItemsGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bo
 		if (itemIcon(shape, gs, gf)) {
 			Shape *sh = GameData::get_instance()->getGumps()->getShape(gs);
 			const Common::Point sz = UI::Painter::shapeSize(sh, gf);
-			p.shapeHalf(sh, gf, x + (kCellW - (sz.x + 1) / 2) / 2, y + (kCellH - (sz.y + 1) / 2) / 2);
-		}
-		if (!it) {
+			const int ix = x + (kCellW - (sz.x + 1) / 2) / 2, iy = y + (kCellH - (sz.y + 1) / 2) / 2;
+			if (shadow) {
+				p.shapeHalfTint(sh, gf, ix + 1, iy + 1, UI::rgba(0, 0, 0, 170));
+				p.shapeHalfTint(sh, gf, ix + 2, iy + 2, UI::rgba(0, 0, 0, 90));
+			} else {
+				for (int dy = -1; dy <= 1; dy++)
+					for (int dx = -1; dx <= 1; dx++)
+						if (dx || dy)
+							p.shapeHalfTint(sh, gf, ix + dx, iy + dy, UI::rgba(0, 0, 0, 255));
+			}
+			p.shapeHalf(sh, gf, ix, iy);
 			// Not carried (used up): greyed out.
-			p.blend(Common::Rect(r.left + 1, r.top + 1, r.right - 1, r.bottom - 1), UI::rgba(0, 0, 0, 150));
-		} else if (isStackable(shape) && it->getQuality() > 1) {
+			if (!it)
+				p.shapeHalfTint(sh, gf, ix, iy, UI::rgba(0, 0, 0, 150));
+		}
+		if (it && isStackable(shape) && it->getQuality() > 1) {
 			p.text(UI::kFontSmall, Common::String::format("%d", stackCount(shape, it->getQuality())),
 			       r.right - 2, r.bottom - UI::Painter::fontHeight(UI::kFontSmall) - 1, UI::kAlignRight);
 		}
@@ -199,6 +231,10 @@ void TemplarQuickItemsGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bo
 }
 
 } // End of anonymous namespace
+
+int quickItemsUnderMapHeight() {
+	return crossShown() && minimapBottomHud() >= 0 ? kUnderMapGap + kHudH : 0;
+}
 
 void quickItemsFrame() {
 	Ultima8Engine *engine = Ultima8Engine::get_instance();

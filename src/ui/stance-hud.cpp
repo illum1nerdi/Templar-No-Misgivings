@@ -57,8 +57,17 @@ namespace Templar {
 
 using namespace Ultima::Ultima8;
 
-// Illuminerdi's stance art (data/stance-art): grey inside, white edge, black visor.
-static const unsigned int kArtFill = 0xFF4C4C4Cu, kArtEdge = 0xFFFFFFFFu, kArtHole = 0xFF000000u;
+// Illuminerdi's stance art (data/stance-art): black inside, light grey (192)
+// edge, the visor drawn in the edge's grey so it still shows.
+static const unsigned int kArtFill = 0xFF000000u, kArtEdge = 0xFFC0C0C0u, kArtHole = 0xFFC0C0C0u;
+
+/** stance_icon_opacity: percent, 10 to 100 (default 60). */
+static int stanceIconOpacity() {
+	// templar.ini lists the key empty until set: empty is the default.
+	if (!ConfMan.hasKey("stance_icon_opacity") || ConfMan.get("stance_icon_opacity").empty())
+		return 60;
+	return CLIP(ConfMan.getInt("stance_icon_opacity"), 10, 100);
+}
 // Walk figure height in HUD pixels at 100% (the Silencer's sprite height):
 // the scale settings are percentages of it.
 static const int kArtFullHeight = 83;
@@ -340,14 +349,19 @@ void paintStanceIcon(Gump *owner, RenderSurface *surf, int slotH, int num, int d
 	// everything else.
 	const double outScale = displayZoom() * (double)Gump::_templarHudNum / Gump::_templarHudDen;
 	if (outScale > 1.01 && padGameplayActive()) {
-		static std::map<long, ArgbImage> smoothCache;
-		const long key = ((((long)(outScale * 1000 + 0.5) * 8 + stance) * 4 + stanceIconBorder()) * 1024 + num) * 128 + den;
+		static std::map<long long, ArgbImage> smoothCache;
+		const int opacity = stanceIconOpacity();
+		const long long key = (((((long long)(outScale * 1000 + 0.5) * 8 + stance) * 4 + stanceIconBorder()) * 1024 + num) * 128 + den) * 128 + opacity;
 		auto it = smoothCache.find(key);
 		if (it == smoothCache.end()) {
 			// One screen pixel of white inside the outline and the border
 			// setting's outside it (Illuminerdi: 1 + 1), the visor left black.
-			it = smoothCache.emplace(key, stanceArtSmooth(stance, artScale(num, den) * outScale, 1.0,
-			                                              stanceIconBorder(), kArtFill, kArtEdge, kArtHole)).first;
+			ArgbImage img = stanceArtSmooth(stance, artScale(num, den) * outScale, 1.0,
+			                                stanceIconBorder(), kArtFill, kArtEdge, kArtHole);
+			// stance_icon_opacity: the whole icon, edge included.
+			for (unsigned int &c : img.px)
+				c = (((c >> 24) * opacity + 50) / 100) << 24 | (c & 0xFFFFFF);
+			it = smoothCache.emplace(key, std::move(img)).first;
 		}
 		const ArgbImage &img = it->second;
 		const double zoom = displayZoom();
@@ -359,6 +373,8 @@ void paintStanceIcon(Gump *owner, RenderSurface *surf, int slotH, int num, int d
 		return;
 	}
 
+	// Blended over what is under it at stance_icon_opacity.
+	const int a = stanceIconOpacity();
 	for (int y = 0; y < icon->h; y++)
 		for (int x = 0; x < icon->w; x++) {
 			const unsigned int c = icon->px[y * icon->w + x];
@@ -367,7 +383,12 @@ void paintStanceIcon(Gump *owner, RenderSurface *surf, int slotH, int num, int d
 			const int px = x0 + x + ox, py = y0 + y + oy;
 			if (px < 0 || py < 0 || px >= raw->w || py >= raw->h)
 				continue;
-			const uint32 col = fmt.RGBToColor((c >> 16) & 0xFF, (c >> 8) & 0xFF, c & 0xFF);
+			const uint32 under = fmt.bytesPerPixel == 4 ? *(const uint32 *)raw->getBasePtr(px, py)
+			                                            : *(const uint16 *)raw->getBasePtr(px, py);
+			uint8 ur, ug, ub;
+			fmt.colorToRGB(under, ur, ug, ub);
+			auto mix = [a](int over, int u) { return (uint8)((over * a + u * (100 - a) + 50) / 100); };
+			const uint32 col = fmt.RGBToColor(mix((c >> 16) & 0xFF, ur), mix((c >> 8) & 0xFF, ug), mix(c & 0xFF, ub));
 			if (fmt.bytesPerPixel == 4)
 				*(uint32 *)raw->getBasePtr(px, py) = col;
 			else

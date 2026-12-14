@@ -83,7 +83,7 @@ const int kEdgeMarginCount = sizeof(kEdgeMarginChoices) / sizeof(kEdgeMarginChoi
 class DebugMenuScreen : public MenuScreen {
 public:
 	enum { kTabBase = 900, kMovement = 1, kReset = 2, kStopAtEdges = 3, kEdgeReturn = 4,
-	       kSmoothMotion = 5, kMotionWindow = 6, kMotionAll = 7, kTurnBlend = 8, kTurnMs = 9, kCrouchAim = 10, kEdgeMargin = 11, kSettingBase = 100 };
+	       kSmoothMotion = 5, kMotionWindow = 6, kMotionAll = 7, kTurnBlend = 8, kTurnMs = 9, kCrouchAim = 10, kEdgeMargin = 11, kQuickStyle = 12, kSettingBase = 100 };
 
 	Backdrop backdrop() const override { return kBackdropWorld; }
 
@@ -194,6 +194,12 @@ public:
 				"ON: smooth motion and turns for every actor on screen, not only the Silencer.");
 			al.value = ConfMan.getBool("actor_motion_all");
 			al.enabled = motion || t.value != 0;
+			Widget &q = row(kQuickStyle, Widget::kChoice, "D-PAD ITEMS",
+				"How the D-pad quick items under the minimap stand off the scene: BORDER (1 px of black round each "
+				"icon, the default) or SHADOW (a soft drop shadow).");
+			q.choices.push_back("BORDER");
+			q.choices.push_back("SHADOW");
+			q.value = ConfMan.hasKey("quick_items_style") && ConfMan.get("quick_items_style") == "shadow" ? 1 : 0;
 		}
 		if (_page == kCombatPage) {
 			Widget &c = row(kCrouchAim, Widget::kChoice, "CROUCHED AIM",
@@ -324,6 +330,11 @@ public:
 			const int v = CLIP(w.value * 25, 0, kCrouchAimBonusMax);
 			ConfMan.setInt("crouch_aim_bonus", v);
 			logEvent("debug menu: crouch_aim_bonus=%d", v);
+			return;
+		}
+		if (w.id == kQuickStyle) {
+			ConfMan.set("quick_items_style", w.value ? "shadow" : "border");
+			logEvent("debug menu: quick_items_style=%s", w.value ? "shadow" : "border");
 			return;
 		}
 		if (w.id == kTurnBlend) {

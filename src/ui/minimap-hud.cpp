@@ -23,6 +23,7 @@
  */
 
 #include "ui/minimap-hud.h"
+#include "game/quick-items.h"
 #include "ui/map-data.h"
 #include "ui/map-rooms.h"
 #include "game/loadout.h"
@@ -214,10 +215,10 @@ int mapScale(int viewW) {
 	const int k = (viewW * 4 * 2 / kBoxW[1] + 4) / 8 * 8;
 	return CLIP(k, 32, 64);
 }
-// Gap from the screen edges, in the HUD's pixels: the same as the weapon
-// box's from the left, so the map's left edge lines up with the box's and
-// the gap above it matches (Illuminerdi, 2026-12-14).
-const int kMarginHud = 15;
+// Gap from the screen edges, in the HUD's pixels: 6, the same as the weapon
+// box's from the left, so the map's left edge lines up with the box's
+// (Illuminerdi, 2026-12-14).
+const int kMarginHud = 6;
 
 int marginInMapPixels() {
 	const int64 num = (int64)kMarginHud * Gump::_templarHudNum * Gump::_templarMapDen;
@@ -839,6 +840,17 @@ void TemplarMinimapGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool 
 // Engine hook
 // ---------------------------------------------------------------------------
 
+int minimapBottomHud() {
+	Ultima8Engine *engine = Ultima8Engine::get_instance();
+	Gump *desktop = engine ? engine->getDesktopGump() : nullptr;
+	TemplarMinimapGump *g = desktop ? dynamic_cast<TemplarMinimapGump *>(desktop->FindGump<TemplarMinimapGump>()) : nullptr;
+	const MinimapSettings s = minimapSettings();
+	if (!g || !s.on || s.corner != kMinimapTopLeft)
+		return -1;
+	return (int)((int64)(marginInMapPixels() + g->getDims().height()) * Gump::_templarMapNum * Gump::_templarHudDen /
+	             ((int64)Gump::_templarMapDen * Gump::_templarHudNum));
+}
+
 void minimapFrame() {
 	Ultima8Engine *engine = Ultima8Engine::get_instance();
 	if (!engine || GAME_IS_U8)
@@ -867,7 +879,7 @@ void minimapFrame() {
 		int32 y = 5;
 		if (s.on && s.corner == kMinimapTopLeft)
 			y = (int32)((int64)(marginInMapPixels() + g->getDims().height()) * Gump::_templarMapNum * Gump::_templarHudDen /
-			            ((int64)Gump::_templarMapDen * Gump::_templarHudNum)) + 6;
+			            ((int64)Gump::_templarMapDen * Gump::_templarHudNum)) + 6 + quickItemsUnderMapHeight();
 		int32 px, py;
 		pickups->getLocation(px, py);
 		if (py != y)
