@@ -66,6 +66,7 @@
 #include "game/falling.h"
 #include "game/pad-rumble.h"
 #include "game/templar-stats.h"
+#include "ultima/ultima8/world/monster_egg.h"
 #endif
 
 namespace Ultima {
@@ -2068,6 +2069,14 @@ uint32 Item::enterFastArea() {
 
 			// TODO: For eggs, Crusader also resets the NPC info if a
 			// certain global is set.  For now just skip that.
+#ifdef TEMPLAR
+			// DOS original 10a0:2b30: a family 7 spawner hatches its NPC
+			// (10d8:0247) once, then shows frame 1. No usecode is called.
+			MonsterEgg *spawner = GAME_IS_REMORSE ? dynamic_cast<MonsterEgg *>(this) : nullptr;
+			if (spawner && spawner->hasCruSpawnData()) {
+				spawner->cruSpawn();
+			} else
+#endif
 
 			//
 			// NOTE: Original games only call usecode for actors or NOISY
