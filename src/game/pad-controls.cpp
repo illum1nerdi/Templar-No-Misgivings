@@ -975,6 +975,21 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		logEvent("roofed items from %d %d %d awake %d asleep %d (black roof pieces %d)", a.x, a.y, a.z, awake, asleep, roofs);
 		return true;
 	}
+	else if (!strcmp(what, "canexist")) {
+		// Log what usecode's "can exist at" (Intrinsic0BC) answers for a
+		// shape at an offset from the Silencer, next to ScummVM's old test
+		// with the shape's own flags.
+		unsigned shape = 0;
+		int dx = 0, dy = 0, dz = 0;
+		if (sscanf(arg, "%i %d %d %d", (int *)&shape, &dx, &dy, &dz) != 4)
+			return false;
+		const Point3 a = getMainActor()->getLocation();
+		const CurrentMap *cm = World::get_instance()->getCurrentMap();
+		const int32 x = a.x + dx, y = a.y + dy, z = a.z + dz;
+		logEvent("can exist shape 0x%X at %d %d %d: original %d, own flags %d", shape, x, y, z,
+		         cm->canExistAtCru(shape, x, y, z) ? 1 : 0, cm->getPositionInfo(x, y, z, shape, 0).valid ? 1 : 0);
+		return true;
+	}
 	else if (!strcmp(what, "eggs")) {
 		// Log each egg within range (world units) of the Silencer and whether
 		// he would be in its hatch area (EggHatcherProcess::inHatchRange,

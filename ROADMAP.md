@@ -74,6 +74,7 @@ that landed them.
 | Script sounds as in the original: "play sound" no longer cuts off the item's other sounds, and the second variant restarts the same sound on the item (ScummVM stopped every sound of the item for both); docs/accuracy.md | #94 |
 | Sound volume by distance as in the original: full on screen, then four steps by distance to the Silencer, never silent (ScummVM faded to nothing over 350 pixels); stereo balance kept; `do sounds` script command, test sound-volume-steps | #128 |
 | Egg hatch area checked against the original (`1090:0718`): the lowest height (egg z − 48) now counts as in range; `do eggs` script command, test egg-hatch-range | #130 |
+| Usecode "can exist at" as in the original (`1148:0b67`): every shape is tested as a solid block of its size (shape 0x31A's flags), so non-solid shapes no longer fit anywhere; `do canexist` script command, test can-exist-at | #133 |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
 | Briefing backdrop as in the original: black while the grey fade runs at a mission start (no glimpse of the map), then flat dark grey (8,8,8) around the movie over the whole window at any size; tests briefing-backdrop-640/-1080p | #109 |
 | Enemy spawners in missions 2 and later (shape 0x24F, 199 of them) hatch their NPC once when they come into view, as in the original (`10a0:2b30` → `10d8:0247`): difficulty check, template from the spawner's data item, default activity started; saves keep the data (save version 7); `do map N x y z` script command; test spawner-hatch | #124 |
@@ -142,7 +143,8 @@ dumps between the original and a rebuild.
      pauses it for fades and all-black and resumes it after, the other way round from the source
      comments.)
    - Placement checks (`CurrentMap` "is valid position" for a shape) approximate the original's
-     method of swapping in a test shape.
+     method of swapping in a test shape. (Done for "can exist at", #133: the original tests any shape
+     as a solid block of its size; "can exist at point" not compared yet.)
    - Item family 7 is not treated as a container, and items aren't popped into containers
      for type 7, both of which the original does. (Done, #124: the note in #91 was wrong. Each
      spawner shape 0x24F holds one data item, and the original's enterFastArea hatches an NPC
