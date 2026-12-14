@@ -2,7 +2,7 @@
   "01-bfi-off.png": "4cbff9b71a72b814bad375cfb5bdd5c7",
   "02-bfi-on.png": "3fab8612f7b3977fc8294ce7eec27fd4",
   "03-boost-off.png": "0f9a6be647d2ef525be417484628a139",
-  "04-game.png": "53a47da4c0d75f6ea65b34492f11f74c",
+  "04-game.png": "ba1d744bb687d95bda22852cfe0e3e78",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

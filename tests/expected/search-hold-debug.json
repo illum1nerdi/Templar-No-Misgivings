@@ -1,0 +1,11 @@
+{
+  "01-half-ring.png": "7bf6e2da269c5dac6c5b42c7fd3dd493",
+  "02-not-searched.png": "b52afb487ef8dce18331c3855eca28bf",
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "tick 169: search auto 3512 shape 0x332 (previous out of reach)",
+    "tick 226: search manual 3511 shape 0x33e (search button)"
+  ]
+}

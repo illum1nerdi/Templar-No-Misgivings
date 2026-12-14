@@ -896,7 +896,8 @@ private:
 		const char *h = nullptr;
 		const char *press = nullptr;
 		if (a == kPadJump) { press = "HOP"; h = "LONG JUMP"; }
-		else if (a == kPadUse) { press = "USE"; h = "WEAPONS"; }
+		else if (a == kPadUse) { press = "NEXT TARGET"; h = "SEARCH"; }
+		else if (a == kPadTacticalRoll) { press = "TACTICAL ROLL"; h = "WEAPONS"; }
 		else if (a == kPadUseItem) { press = "USE ITEM"; h = "ITEMS"; }
 		else if (a == kPadHolster) { press = "HOLSTER"; h = "DETONATE"; }
 		if (!press)
@@ -1336,7 +1337,7 @@ public:
 		kFullscreen = 1, kResolution, kFiltering, kFrameSkip, kZoom, kWideActivation, kBfi, kBfiBoost, kRefreshRate, kAspect = 60,
 		kMusic = 10, kSfx, kSpeech, kMute, kAudioQuality, kMusicStereo, kMusicReverb,
 		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40, kInstantFalling = 45,
-		kMinimap = 50, kMinimapSize, kMinimapOpacity, kMeterNumbers = 55, kStanceIcon = 56, kTacticalRelative = 57, kHudZoom = 80, kMinimapZoom,
+		kMinimap = 50, kMinimapSize, kMinimapOpacity, kMeterNumbers = 55, kStanceIcon = 56, kTacticalRelative = 57, kSearchIcon = 58, kHudZoom = 80, kMinimapZoom,
 		kPrompts = 25, kPadButtons, kRumble, kDpadMove, kTank, kCameraSmoothing = 70, kAutosave = 75,
 		kMovement = 85, kTouchSize = 90, kTouchOpacity
 	};
@@ -1538,6 +1539,9 @@ public:
 			row(kTacticalRelative, Widget::kToggle, "RELATIVE MOVEMENT",
 				"Tactical mode (LT held): on, up on the stick steps forward and left steps to his left, whichever way "
 				"he faces. Off, he steps the way the stick points on screen.").value = confBool("tactical_relative", false);
+			row(kSearchIcon, Widget::kToggle, "SEARCH ICON",
+				"While you play with a controller: the search button, see-through, on the marked item. Tap it to mark the next "
+				"item in reach; hold it until its ring fills to search.").value = confBool("search_icon", true);
 			break;
 		case 3: {
 			Widget &pr = row(kPrompts, Widget::kChoice, "BUTTON PROMPTS",
@@ -1816,6 +1820,7 @@ public:
 		case kMeterNumbers: ConfMan.setBool("hud_meter_numbers", w.value != 0); break;
 		case kStanceIcon: ConfMan.setBool("stance_icon", w.value != 0); break;
 		case kTacticalRelative: ConfMan.setBool("tactical_relative", w.value != 0); break;
+		case kSearchIcon: ConfMan.setBool("search_icon", w.value != 0); break;
 		case kMinimap:
 			ConfMan.setBool("minimap", w.value != 0);
 			if (w.value > 0)

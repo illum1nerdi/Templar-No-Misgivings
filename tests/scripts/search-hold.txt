@@ -1,0 +1,25 @@
+# Search on the controller (Illuminerdi): the marked item shows the X button,
+# see-through, on its centre. A tap of X marks the next item in reach; holding
+# X fills a ring round the icon and searches (here: picks up) the item once
+# the ring is full (search_hold_ms, 500 ms by default). Letting go early marks the next item
+# like a tap. Out of reach: no item marked, no icon.
+#! --set cheat=true
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   console MainActor::teleport 47708 30020 0
++60    screenshot 01-icon-weapon.png   # auto target: the weapon, X on it
++5     pad press x                     # tap: the next item (the ammo)
++30    screenshot 02-tap-ammo.png
++5     pad down x                      # hold...
++50    screenshot 03-ring-part.png     # ...the ring part filled
++150   pad up x                        # held to the end: the ammo is picked up
++10    screenshot 04-searched.png      # the ammo is gone; the weapon marked again
++5     pad down x                      # a short hold, let go before the ring fills:
++40    pad up x                        # a tap, so the next item is marked, nothing searched
++30    screenshot 05-let-go.png
++1     quit

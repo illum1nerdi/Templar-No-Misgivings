@@ -44,6 +44,7 @@
 #include "game/smooth-camera.h"
 #include "game/edge-camera.h"
 #include "ui/map-rooms.h"
+#include "ui/templar-ui.h"
 #include "game/actor-smoothing.h"
 #include "ultima/ultima8/kernel/kernel.h"
 #include "ultima/ultima8/world/actors/actor_anim_process.h"
@@ -548,6 +549,16 @@ void GameMapGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled)
 	_displayList->PaintDisplayList(surf, _highlightItems, _showFootpads, gridlines);
 #ifdef TEMPLAR
 	Templar::profileEnd(Templar::kProfileSprites);
+	// Templar: the search prompt (the Search / Use button, see-through, with
+	// its hold ring) on the centre of the marked item, over everything.
+	if (const ItemSelectionProcess *sel = ItemSelectionProcess::get_instance()) {
+		if (const Item *it = getItem(sel->getSelectedItem())) {
+			const Point3 ic = it->getCentre();
+			const int32 sx = (ic.x - ic.y) / 4 - (loc.x - loc.y) / 4;
+			const int32 sy = (ic.x + ic.y) / 8 - ic.z - ((loc.x + loc.y) / 8 - loc.z);
+			Templar::paintSearchIcon(surf, sx, sy);
+		}
+	}
 #endif
 }
 
