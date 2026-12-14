@@ -151,7 +151,9 @@ Wherever the view reaches past a level's edge, the space beyond is plain black. 
 edges** (on by default; debug menu > CAMERA, `camera_keep_in_level`) keeps the camera in the level:
 it stops scrolling where it would show more of what's behind the walls round the Silencer (scenery
 and border props never meant to be seen, then the empty space past the edge), and slides along
-walls, while always keeping him in the middle 70% of the view. What counts is what he can see from
+walls, while always keeping him inside the **TRACKING BOX** (`camera_edge_box`, the middle 50% of the
+screen by default, 20-90%): if he leaves it the camera follows him whatever the edges say, so rooms
+right on the level's edge don't trap it. **SHOW TRACKING BOX** (`camera_edge_box_show`) draws it. What counts is what he can see from
 where he stands: the floor and walls up to the first wall or door each way, found again a few times
 a second as he moves. **EDGE MARGIN** (`camera_edge_margin`, world units, default 0) lets the camera
 look that much further past it, or stops it sooner below 0.
@@ -195,8 +197,8 @@ to an item for half a second before moving to a nearer one, so it doesn't flicke
 items as you walk past them (`search_sticky_ms` in `templar.ini` changes the time). The search
 button (Y on a controller, S on the keyboard) steps through every item in reach, nearest
 first; an item you pick stays picked while it is in reach. A (or Enter) uses the marked item.
-**Search highlight** chooses the game's triangles or an outline traced around the item's own
-sprite, and **Outline colour** picks one of six colours for it: Crusader red (the default), yellow,
+**Search highlight** chooses an outline traced around the item's own sprite (the default) or the
+game's triangles, and **Outline colour** picks one of six colours for it: Crusader red (the default), yellow,
 cyan, white, green or magenta, for players who find red hard to see (`search_outline_color`).
 
 ## Testing

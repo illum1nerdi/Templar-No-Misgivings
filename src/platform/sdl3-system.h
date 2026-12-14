@@ -129,7 +129,7 @@ public:
 
 	/** Frames presented so far (used by the input script player). */
 	uint32 getFrameCount() const { return _frameCount; }
-	void setHudImage(const uint32 *pixels, int w, int h, int pitch, int gameX, int gameY);
+	void setHudImage(int slot, const uint32 *pixels, int w, int h, int pitch, int gameX, int gameY);
 	/** Write the current game screen to a PNG/BMP file. */
 	bool writeScreenshot(const Common::Path &path);
 	const LaunchOptions &getOptions() const { return _options; }
@@ -214,17 +214,21 @@ private:
 	SDL_Renderer *_renderer;
 	SDL_Texture *_screenTexture;
 	SDL_Texture *_cursorTexture;
-	// HUD image at output resolution (setHudImage): shown on the frame it was set for.
-	Graphics::Surface _hudImage;
-	int _hudImageX = 0, _hudImageY = 0;
-	uint32 _hudImageFrame = 0xFFFFFFFF;
-	bool _hudImageDirty = false;
-	SDL_Texture *_hudImageTexture = nullptr;
+	// HUD images at output resolution (setHudImage), one per slot
+	// (kHudImageSlots in platform/zoom.h): each shown on the frame it was set for.
+	struct HudImage {
+		Graphics::Surface image;
+		int x = 0, y = 0;
+		uint32 frame = 0xFFFFFFFF;
+		bool dirty = false;
+		SDL_Texture *texture = nullptr;
+	};
+	HudImage _hudImages[2];
 	uint32 _screenCopiedFrame = 0;
 	// Shown while the game picture it was drawn with is still the one on screen.
-	bool hudImageShown() const { return _hudImage.getPixels() && _hudImageFrame != 0xFFFFFFFF && _hudImageFrame >= _screenCopiedFrame; }
-	void drawHudImage(const SDL_FRect &game);
-	void compositeHudImage(Graphics::Surface &shot, int rx, int ry) const;
+	bool hudImageShown(const HudImage &h) const { return h.image.getPixels() && h.frame != 0xFFFFFFFF && h.frame >= _screenCopiedFrame; }
+	void drawHudImages(const SDL_FRect &game);
+	void compositeHudImages(Graphics::Surface &shot, int rx, int ry) const;
 	SDL_Texture *_overlayTexture;
 
 	Graphics::Surface _screen;          // in _screenFormat

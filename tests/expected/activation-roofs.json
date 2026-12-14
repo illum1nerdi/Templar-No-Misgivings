@@ -1,7 +1,7 @@
 {
-  "01-far.png": "d2f4683e577f73cf1bec54c10b86a688",
-  "02-door-closed.png": "6c74a7abd1f57abe54398512c99c292b",
-  "03-door-open.png": "ca171466cb93ea4b799f397f206bd71a",
+  "01-far.png": "b78b0dfcd518591e4084c54030224ee0",
+  "02-door-closed.png": "a6663f91da414bd95e1f0b2972473bd8",
+  "03-door-open.png": "716e296026016308dffb4ec5bd1c0400",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

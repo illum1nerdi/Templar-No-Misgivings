@@ -1,6 +1,6 @@
 {
-  "01-moved.png": "4efa2439739fdd69d6a5c7675fa8cc8c",
-  "02-firing.png": "f3101df127988a0c356c9727625041e7",
+  "01-moved.png": "53e79a2558773d08a52b443a3eef11f5",
+  "02-firing.png": "d455d86b7ce8405cc05efb1df98e3a4d",
   "03-map.png": "22722f9e9eb393cd168e7bd776d71f4c",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
@@ -8,23 +8,15 @@
     "tick 114: search auto 9263 shape 0x102 (nearest)",
     "reticle on 3 shape 0x2FD at 61470 60290 48",
     "alert on",
-    "rumble hit low 26882 high 41041 ms 188",
-    "rumble hit low 30965 high 44236 ms 200",
-    "rumble hit low 30965 high 44236 ms 200",
     "rumble hit low 24319 high 38911 ms 180",
-    "rumble hit low 25584 high 39976 ms 184",
-    "rumble hit low 25584 high 39976 ms 184",
+    "rumble hit low 29572 high 43171 ms 196",
+    "rumble hit low 28211 high 42106 ms 192",
     "rumble hit low 24319 high 38911 ms 180",
     "reticle on 3 shape 0x2FD at 61638 60090 48",
-    "rumble hit low 25584 high 39976 ms 184",
+    "rumble hit low 29572 high 43171 ms 196",
     "rumble hit low 23086 high 37846 ms 176",
-    "rumble hit low 30965 high 44236 ms 200",
+    "rumble hit low 25584 high 39976 ms 184",
     "tick 797: search none (out of reach)",
-    "rumble hit low 26882 high 41041 ms 188",
-    "rumble hit low 30965 high 44236 ms 200",
-    "reticle on 3 shape 0x2FD at 61638 60090 48",
-    "rumble hit low 30965 high 44236 ms 200",
-    "rumble hit low 26882 high 41041 ms 188",
-    "rumble hit low 30965 high 44236 ms 200"
+    "reticle on 3 shape 0x2FD at 61638 60090 48"
   ]
 }

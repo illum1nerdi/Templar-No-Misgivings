@@ -1,0 +1,39 @@
+# The tracking box (debug menu > CAMERA > TRACKING BOX, SHOW TRACKING BOX):
+# with the camera kept in the level, the Silencer may drift from the middle
+# of the screen near an edge, but never out of the box (the middle 50% of the
+# screen by default); leaving it moves the camera whatever the edges say. The
+# box is shown (01), grown to 70% from the debug menu (02) and back to 50%,
+# then he runs east past the level's edge in mission 1 and the camera follows
+# him at the box's edge (03, 04).
+#! --set camera_keep_in_level=true --set camera_edge_box_show=true
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return             # NEW GAME on the main menu
+f1200  key press return             # Loose Cannon
++600   key press escape             # skip the briefing
++600   do teleport 61800 59312 16
++60    screenshot 01-box.png
++5     key press d ctrl alt         # the debug menu
++30    expect open debug
++5     pad press lb                 # back one page from the first: CAMERA
++10    pad press down               # EDGE RETURN
++5     pad press down               # EDGE MARGIN
++5     pad press down               # TRACKING BOX
++5     pad press right              # 50% -> 60%
++5     pad press right              # -> 70%
++30    screenshot 02-debug-box-70.png
++5     pad press left               # back to 60%
++5     pad press left               # 50%
++5     pad press b                  # close
++30    expect open none
++5     mark start
++5     pad axis lx 1.0
++0     pad axis ly 0.5
++300   screenshot 03-running.png
++200   screenshot 04-past-edge.png
++1     pad axis lx 0
++0     pad axis ly 0
++1     expect moved start
++5     quit

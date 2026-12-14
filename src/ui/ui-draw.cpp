@@ -420,6 +420,48 @@ void Painter::focusBar(const Common::Rect &r) {
 		vline(r.left - 8 + i, cy - 3 + i, cy + 4 - i, kColRedBright);
 }
 
+Common::Rect Painter::scrollBarUp(const Common::Rect &r) {
+	return Common::Rect(r.left, r.top, r.right, r.top + r.width());
+}
+
+Common::Rect Painter::scrollBarDown(const Common::Rect &r) {
+	return Common::Rect(r.left, r.bottom - r.width(), r.right, r.bottom);
+}
+
+void Painter::scrollBar(const Common::Rect &r, int first, int visible, int total) {
+	if (total <= 0 || r.height() < 3 * r.width())
+		return;
+	const bool canUp = first > 0, canDown = first + visible < total;
+	// Arrow boxes: a triangle pointing up / down, lit while there is more that way.
+	auto arrow = [&](const Common::Rect &b, bool up, bool lit) {
+		fill(b, rgb(6, 4, 4));
+		frame(b, lit ? kColRed : kColRedDark);
+		const int cx = (b.left + b.right - 1) / 2;
+		const int h = (b.width() - 3) / 2; // rows of the triangle
+		const int y0 = b.top + (b.height() - h) / 2;
+		for (int i = 0; i < h; i++) {
+			const int y = up ? y0 + i : y0 + h - 1 - i;
+			hline(cx - i, cx + i + 1, y, lit ? kColRedBright : kColRedDark);
+		}
+	};
+	const Common::Rect ub = scrollBarUp(r), db = scrollBarDown(r);
+	arrow(ub, true, canUp);
+	arrow(db, false, canDown);
+	// Track and thumb.
+	const Common::Rect track(r.left, ub.bottom + 2, r.right, db.top - 2);
+	if (track.height() < 4)
+		return;
+	fill(track, rgb(6, 4, 4));
+	frame(track, kColRedDark);
+	const int inner = track.height() - 4;
+	const int shown = MIN(visible, total);
+	int th = MAX(6, inner * shown / total);
+	th = MIN(th, inner);
+	const int range = MAX(1, total - shown);
+	const int ty = track.top + 2 + (inner - th) * CLIP(first, 0, range) / range;
+	fill(Common::Rect(track.left + 2, ty, track.right - 2, ty + th), kColRed);
+}
+
 void Painter::slider(const Common::Rect &r, int value, int min, int max, bool focused) {
 	fill(r, rgb(6, 4, 4));
 	frame(r, focused ? kColRed : kColRedDark);

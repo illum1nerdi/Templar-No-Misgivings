@@ -26,6 +26,8 @@ The camera's "keep in the level" (camera_keep_in_level, on by default) moves the
 camera, and with it the area where enemies wake, in nearly every script: scripts
 run with it off (DEFAULT_SETS) unless their own "#! --set" turns it on, so they
 keep testing what they were written for. The camera-edge-* scripts test it.
+Likewise the search highlight (outline by default) runs as the game's triangles
+unless a script sets search_highlight itself, so older screenshots stay valid.
 
 Besides screenshots, the game prints "Event:" lines for changes the tests
 follow (for now, the search target: see src/game/templar-search.h). They are
@@ -49,7 +51,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "tests" / "scripts"
 EXPECTED = ROOT / "tests" / "expected"
 # Settings every script runs with; a script's own "#! --set" comes later and wins.
-DEFAULT_SETS = ["--set", "camera_keep_in_level=false"]
+DEFAULT_SETS = ["--set", "camera_keep_in_level=false", "--set", "search_highlight=triangles"]
 
 
 def find_exe(arg):

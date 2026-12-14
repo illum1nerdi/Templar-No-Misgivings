@@ -1,8 +1,8 @@
 {
-  "01-smoothing-200.png": "e639bd4f4b149556a929b509e3bb1a69",
-  "02-smoothing-220.png": "fd6baf7e94e4620169f5c831377686e6",
-  "03-smoothing-locked.png": "14ceba9d6bbce32b6e4c967c911671a2",
-  "04-walking-locked.png": "56a57c1793ae94b494a03eb31ec90f91",
+  "01-smoothing-200.png": "3ce1a3b33d5dea2b19dce580e12d831a",
+  "02-smoothing-220.png": "30e4da4db41c92d3e6672c6be684e1b3",
+  "03-smoothing-locked.png": "c829c5698ddc1470db014d8d9f660347",
+  "04-walking-locked.png": "14e76f94295176a4373284b66588c50d",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
