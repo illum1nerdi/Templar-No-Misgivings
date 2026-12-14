@@ -34,8 +34,10 @@ import android.provider.DocumentsContract;
 import android.system.Os;
 import android.system.OsConstants;
 import android.util.Log;
+import android.view.Display;
 import android.view.View;
 import android.view.WindowInsets;
+import android.view.WindowManager;
 
 import org.libsdl.app.SDLActivity;
 import org.libsdl.app.SDLSurface;
@@ -123,6 +125,77 @@ public class TemplarActivity extends SDLActivity {
         if (args == null || args.trim().isEmpty())
             return new String[0];
         return args.trim().split("\\s+");
+    }
+
+    // -----------------------------------------------------------------------
+    // Refresh rate (src/platform/android.cpp, Options > Video > Refresh rate
+    // and black frame insertion). Android runs most apps at 60 Hz on a 120 Hz
+    // panel unless the window asks for a faster display mode.
+    // -----------------------------------------------------------------------
+
+    private static Display display() {
+        TemplarActivity a = sActivity;
+        return a == null ? null : a.getWindowManager().getDefaultDisplay();
+    }
+
+    private static boolean sameSize(Display.Mode a, Display.Mode b) {
+        return a.getPhysicalWidth() == b.getPhysicalWidth() && a.getPhysicalHeight() == b.getPhysicalHeight();
+    }
+
+    /** The rates offered at the current resolution, comma separated. */
+    public static String refreshRates() {
+        Display d = display();
+        if (d == null)
+            return "";
+        Display.Mode now = d.getMode();
+        StringBuilder sb = new StringBuilder();
+        for (Display.Mode m : d.getSupportedModes()) {
+            if (!sameSize(m, now))
+                continue;
+            if (sb.length() > 0)
+                sb.append(',');
+            sb.append(String.format(Locale.ROOT, "%.3f", m.getRefreshRate()));
+        }
+        return sb.toString();
+    }
+
+    /** The display's refresh rate now. */
+    public static float currentRefreshRate() {
+        Display d = display();
+        return d == null ? 0.0f : d.getRefreshRate();
+    }
+
+    /** Ask for the mode nearest hz at the current resolution; 0 = the system's choice. */
+    public static void requestRefreshRate(final float hz) {
+        final TemplarActivity a = sActivity;
+        if (a == null)
+            return;
+        a.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                Display d = display();
+                if (d == null)
+                    return;
+                Display.Mode now = d.getMode();
+                int id = 0;
+                float best = Float.MAX_VALUE;
+                if (hz > 0.0f) {
+                    for (Display.Mode m : d.getSupportedModes()) {
+                        float diff = Math.abs(m.getRefreshRate() - hz);
+                        if (sameSize(m, now) && diff < best) {
+                            best = diff;
+                            id = m.getModeId();
+                        }
+                    }
+                }
+                WindowManager.LayoutParams lp = a.getWindow().getAttributes();
+                if (lp.preferredDisplayModeId != id) {
+                    lp.preferredDisplayModeId = id;
+                    a.getWindow().setAttributes(lp);
+                    Log.i(TAG, "Asked for display mode " + id + " (" + hz + " Hz)");
+                }
+            }
+        });
     }
 
     // -----------------------------------------------------------------------

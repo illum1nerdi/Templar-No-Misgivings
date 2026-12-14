@@ -26,6 +26,9 @@
 namespace Templar {
 void androidInstallSupportFiles(const Common::String &) {}
 bool androidImportGame(const Common::String &, const Common::String &) { return false; }
+void androidRefreshRates(Common::Array<float> &rates) { rates.clear(); }
+float androidRefreshHz() { return 0.0f; }
+void androidRequestRefreshRate(float) {}
 } // End of namespace Templar
 
 #else
@@ -37,6 +40,7 @@ bool androidImportGame(const Common::String &, const Common::String &) { return 
 #include <unistd.h>
 
 #include <atomic>
+#include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <mutex>
@@ -560,6 +564,45 @@ bool androidImportGame(const Common::String &dataDir, const Common::String &game
 	}
 	SDL_QuitSubSystem(SDL_INIT_VIDEO);
 	return imported;
+}
+
+void androidRefreshRates(Common::Array<float> &rates) {
+	rates.clear();
+	Jni j;
+	jmethodID m = j.ok() ? j.method("refreshRates", "()Ljava/lang/String;") : nullptr;
+	if (!m)
+		return;
+	const std::string list = j.string((jstring)j.env->CallStaticObjectMethod(j.cls, m));
+	j.clearException();
+	const char *p = list.c_str();
+	while (*p) {
+		const float hz = (float)atof(p);
+		if (hz > 0.0f)
+			rates.push_back(hz);
+		const char *comma = strchr(p, ',');
+		if (!comma)
+			break;
+		p = comma + 1;
+	}
+}
+
+float androidRefreshHz() {
+	Jni j;
+	jmethodID m = j.ok() ? j.method("currentRefreshRate", "()F") : nullptr;
+	if (!m)
+		return 0.0f;
+	const float hz = j.env->CallStaticFloatMethod(j.cls, m);
+	j.clearException();
+	return hz;
+}
+
+void androidRequestRefreshRate(float hz) {
+	Jni j;
+	jmethodID m = j.ok() ? j.method("requestRefreshRate", "(F)V") : nullptr;
+	if (!m)
+		return;
+	j.env->CallStaticVoidMethod(j.cls, m, (jfloat)hz);
+	j.clearException();
 }
 
 } // End of namespace Templar

@@ -20,6 +20,7 @@
 #ifndef TEMPLAR_PLATFORM_ANDROID_H
 #define TEMPLAR_PLATFORM_ANDROID_H
 
+#include "common/array.h"
 #include "common/str.h"
 
 namespace Templar {
@@ -37,6 +38,20 @@ void androidInstallSupportFiles(const Common::String &dataDir);
  * on other systems.
  */
 bool androidImportGame(const Common::String &dataDir, const Common::String &gameId);
+
+/**
+ * The refresh rates the display offers at its current resolution
+ * (Display.getSupportedModes). Empty on other systems.
+ */
+void androidRefreshRates(Common::Array<float> &rates);
+/** The display's refresh rate now (Display.getRefreshRate); 0 elsewhere. */
+float androidRefreshHz();
+/**
+ * Ask Android to run the window at the offered rate nearest hz, at the same
+ * resolution (WindowManager.LayoutParams.preferredDisplayModeId); 0 hands the
+ * choice back to the system. The switch happens a little later.
+ */
+void androidRequestRefreshRate(float hz);
 
 } // End of namespace Templar
 

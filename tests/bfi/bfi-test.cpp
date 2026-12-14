@@ -201,6 +201,10 @@ int main() {
 		      "refresh pick: 60.00 over 59.94, 120.00 over 119.88");
 		check(pickRefreshRate(rates, n, 75) == -1 && pickRefreshRate(rates, n, 0) == -1,
 		      "refresh pick: none for a rate not offered, or for DESKTOP (0)");
+		const float phone[] = { 60.0f, 90.0f, 120.0f, 30.0f }, odd[] = { 60.0f, 90.0f, 144.0f };
+		const float big[] = { 240.0f, 120.0f, 60.0f };
+		check(pickBfiRefreshRate(phone, 4) == 2 && pickBfiRefreshRate(big, 3) == 1 && pickBfiRefreshRate(odd, 3) == -1,
+		      "BFI rate pick (Android): lowest even multiple of 60 Hz, none if the panel has none");
 	}
 
 	printf("%s\n", g_failures ? "BFI CHECKS FAILED" : "all BFI checks passed");
