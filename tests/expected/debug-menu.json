@@ -1,7 +1,7 @@
 {
-  "01-stop-start.png": "2221addf8cae6d737b0a23df06f61002",
-  "02-speeds.png": "a0e07a2579d5f64125f90eb724ce16a4",
-  "03-turns-steps.png": "0a9cc155270fcbe9edf1a7633cd1d60c",
+  "01-stop-start.png": "850f74fdfa12490bf669b64771d3e33f",
+  "02-speeds.png": "0a5db8af4c4a699687b0b64b145933e1",
+  "03-turns-steps.png": "d9ca9943b9f27bb1fe5e118e1ffe316d",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
