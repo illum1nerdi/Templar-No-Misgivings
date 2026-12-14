@@ -35,6 +35,8 @@
  *   do where                     log the Silencer's position, facing, animation, footing and processes
  *   do items <range>             log the solid items within <range> world units of him
  *   do minimap                   log the height the minimap was last drawn for
+ *   do room <x> <y> <z>          flip the room with floor at world x y z between shown and hidden on the maps (as Ctrl+A)
+ *   do roomstate <x> <y> <z>     log whether that room is reachable and shown
  *   quit
  * Example:
  *   f60   key press escape

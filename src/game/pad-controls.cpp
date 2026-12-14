@@ -26,6 +26,7 @@
 #include "game/templar-stats.h"
 #include "platform/script-probe.h"
 #include "ui/map-data.h"
+#include "ui/map-rooms.h"
 #include "ui/templar-ui.h"
 
 #include "common/config-manager.h"
@@ -970,6 +971,18 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 			         (p.x - a.x + p.y - a.y) / 8 - (p.z - a.z), si->is_solid() ? " solid" : "",
 			         dynamic_cast<const Container *>(it) ? " container" : "");
 		}
+		return true;
+	}
+	else if (!strcmp(what, "room") || !strcmp(what, "roomstate")) {
+		// "room X Y Z" flips the room with floor at world X Y Z between shown
+		// and hidden on the maps, as Ctrl+A does over it; "roomstate X Y Z"
+		// logs whether it is reachable and shown.
+		int x = 0, y = 0, z = 0;
+		if (sscanf(arg, "%d %d %d", &x, &y, &z) != 3)
+			return false;
+		if (!strcmp(what, "room"))
+			return roomsToggleAt(x, y, z);
+		roomsLogState(x, y, z);
 		return true;
 	}
 	else if (!strcmp(what, "roof")) {
