@@ -1,8 +1,8 @@
 {
   "01-controls.png": "8b28e23de7cf52251abc2278baec7197",
-  "02-buttons.png": "0eafcdb1712b6817882f542db1564e36",
-  "03-waiting.png": "1547a6ab40ae4438f169cea15e2c8900",
-  "04-fire-on-a.png": "41d43ce05d2928b56f032352300e7411",
+  "02-buttons.png": "f20c32b41c484182da5caa4829600cf6",
+  "03-waiting.png": "4bbff242611875374621ff9ea5fc3051",
+  "04-fire-on-a.png": "9346771d9df2f3a71edd3c953dee3416",
   "05-controls-after.png": "202407141ffe08f342d667c5d16805ae",
   "events": [
     "tick 4: movie grey fade 40 ticks",

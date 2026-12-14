@@ -11,19 +11,19 @@ Button names below are Xbox; the menus show the names of the controller you use.
 | Left stick | Walk the way it points; push it most of the way to run |
 | Right stick | Aim. Alone, the Silencer stands and turns to aim. With the left stick he keeps facing the aim and steps relative to it (advance, retreat, side step) |
 | RT (hold) | Fire. Walking and running stop while it is held, but either stick still turns him to aim |
-| LT (hold) | Tactical mode (draws the weapon). Left stick: he steps whichever of his four ways (forward, back, side step left or right) is nearest to where the stick points on screen; facing right, up is a side step to his left (crouched: side steps roll, forward or back stands him up). With **Relative movement** on (Options > Gameplay), the stick is relative to where he faces instead: up steps forward, down backs off, left and right side step. Right stick turns him. LB / RB roll left / right. Left stick click crouches / stands up |
+| LT (hold) | Tactical mode (draws the weapon). Left stick: he steps whichever of his four ways (forward, back, side step left or right) is nearest to where the stick points on screen; facing right, up is a side step to his left (crouched: side steps roll, forward or back stands him up). With **Relative movement** on (Options > Gameplay), the stick is relative to where he faces instead: up steps forward, down backs off, left and right side step. Right stick turns him. RB with the left stick left or right rolls that way, standing too (he ends up crouched). Left stick click crouches / stands up |
 | A | Tap: short hop. Hold (a quarter of a second): long jump. While running, any press is a long jump at once, played in full. All go the way the left stick points, else the way he faces |
 | X | Tap: use / interact (the search target: doors, switches, terminals, pickups). Hold half a second: weapon wheel (point the left stick at a weapon, let go of X to take it) |
 | B | Tap: use the selected inventory item (the HUD's item box shows this button). Hold half a second: item wheel (point the left stick at an item, let go of B to select it) |
-| Y | Tap: medikit. Hold half a second: detonate (sets off the DetPacs you placed) |
-| RB | (free; with LT held: roll right) |
-| LB | Holster the weapon (with LT held: roll left) |
+| Y | Medikit |
+| RB | Tactical roll: with LT held, RB plus left or right on the stick rolls that way |
+| LB | Tap: holster the weapon. Hold half a second: detonate (sets off the DetPacs you placed). While DetPacs are placed, the HUD shows a DetPac icon at the stance icon's bottom right (pulsing red glow, how many on top, the Detonate button at its corner) |
 | D-pad | Quick items: each direction selects the item put on it (B then uses it). To put an item on a direction, hold B for the item wheel, point at the item and press that direction. The quick items show in a cross at the bottom right of the screen (kept with the save game) |
 | Right stick click | Full-size map screen |
 | Left stick click | Switch walk / run mode (walk mode: the left stick always walks) |
 | Start | Game menu |
 | Back / Select | Tap: inventory (the loadout: weapons and items grid; the storage locker on the rebel base). In the grid, X drops the weapon under the cursor at his feet (the pistol only on the two harder difficulties, as in the original). Hold 0.5 s: full map |
-| (unbound) | Corner minimap on/off (keyboard N), Detonate (holding Y does it), Energy cube, Search (select the next item in reach), Roll (LT + LB / RB roll anyway), Next weapon, Next inventory item, Crouch, Draw / holster weapon (Fire and LT draw it anyway), Center camera, Highlight items, Drop weapon (or X in the loadout), Grab |
+| (unbound) | Corner minimap on/off (keyboard N), Detonate (holding LB does it), Energy cube, Search (select the next item in reach), Roll (LT + RB + stick rolls anyway), Next weapon, Next inventory item, Crouch, Draw / holster weapon (Fire and LT draw it anyway), Center camera, Highlight items, Drop weapon (or X in the loadout), Grab |
 
 The controller rumbles when the Silencer is hit (harder for bigger hits) and when something
 explodes near him (fading with distance, nothing past about two screens' width of map). Set the

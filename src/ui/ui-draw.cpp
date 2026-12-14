@@ -35,6 +35,8 @@
 #include "ultima/ultima8/gfx/shape_frame.h"
 #include "ultima/ultima8/gfx/texture.h"
 
+#include <math.h>
+
 namespace Templar {
 namespace UI {
 
@@ -480,6 +482,66 @@ void Painter::shapeHalf(Shape *s, uint32 frameNum, int x, int y) {
 				blendPixel(ox + x + bx, oy + y + by, rgba(r / n, g / n, b / n, n >= 3 ? 255 : n * 80));
 		}
 	}
+}
+
+void Painter::shapeGlow(Shape *s, uint32 frameNum, int x, int y, int radius, uint32 col, bool half) {
+	if (!s || radius <= 0)
+		return;
+	const ShapeFrame *f = s->getFrame(frameNum);
+	if (!f || f->_width <= 0 || f->_height <= 0)
+		return;
+	const int w = f->_width, h = f->_height;
+	const Graphics::PixelFormat &fmt = _surf->getRawSurface()->format;
+	RenderSurface tmp(w, h, fmt);
+	tmp.fill32(TEX32_PACK_RGBA(0xFF, 0x00, 0xFF, 0xFF), 0, 0, w, h);
+	tmp.Paint(s, frameNum, f->_xoff, f->_yoff);
+	const uint32 key = fmt.RGBToColor(0xFF, 0x00, 0xFF);
+	Graphics::ManagedSurface *src = tmp.getRawSurface();
+	// The picture's coverage (half size: as shapeHalf draws it, 2+ of 4).
+	const int k = half ? 2 : 1;
+	const int hw = (w + k - 1) / k, hh = (h + k - 1) / k;
+	Common::Array<bool> mask(hw * hh, false);
+	for (int by = 0; by < hh; by++)
+		for (int bx = 0; bx < hw; bx++) {
+			int n = 0;
+			for (int dy = 0; dy < k; dy++)
+				for (int dx = 0; dx < k; dx++) {
+					const int sx = bx * k + dx, sy = by * k + dy;
+					if (sx >= w || sy >= h)
+						continue;
+					const uint32 c = fmt.bytesPerPixel == 4 ? *(const uint32 *)src->getBasePtr(sx, sy) : *(const uint16 *)src->getBasePtr(sx, sy);
+					n += c != key;
+				}
+			mask[by * hw + bx] = half ? n >= 2 : n > 0;
+		}
+	int32 ox, oy;
+	_surf->GetOrigin(ox, oy);
+	const int a0 = TEX32_A(col);
+	const uint32 rgb = col & ~(uint32)TEX32_A_MASK;
+	// Each pixel outside the picture: how near the nearest covered pixel is.
+	for (int py = -radius; py < hh + radius; py++)
+		for (int px = -radius; px < hw + radius; px++) {
+			if (px >= 0 && py >= 0 && px < hw && py < hh && mask[py * hw + px])
+				continue;
+			int best = (radius + 1) * (radius + 1);
+			for (int dy = -radius; dy <= radius; dy++) {
+				const int my = py + dy;
+				if (my < 0 || my >= hh)
+					continue;
+				for (int dx = -radius; dx <= radius; dx++) {
+					const int mx = px + dx;
+					if (mx < 0 || mx >= hw || !mask[my * hw + mx])
+						continue;
+					best = MIN(best, dx * dx + dy * dy);
+				}
+			}
+			const double d = sqrt((double)best);
+			if (d > radius)
+				continue;
+			const int a = (int)(a0 * (1.0 - (d - 1) / radius) + 0.5);
+			if (a > 0)
+				blendPixel(ox + x + px, oy + y + py, rgb | ((uint32)MIN(a, 255) << TEX32_A_SHIFT));
+		}
 }
 
 Common::Point Painter::shapeSize(Shape *s, uint32 frameNum) {

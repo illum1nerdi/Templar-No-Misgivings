@@ -1188,6 +1188,12 @@ bool CruAvatarMoverProcess::runPadTactical(const Templar::PadIntent &pad) {
 		sideways = ABS(rel) > 4500 && ABS(rel) < 13500;
 		negative = sideways ? rel < 0 : ABS(rel) <= 4500;
 	}
+	// Tactical roll (RB) held: left or right rolls that way, standing too
+	// (he ends up crouched).
+	if (sideways && !kneeling && Templar::padTacticalRollHeld()) {
+		padRollSide(negative ? -1 : 1);
+		return true;
+	}
 	// Crouched, left and right roll; forward and back stand him up first (the
 	// game's kneeling advance and retreat don't move him).
 	if (!sideways) {

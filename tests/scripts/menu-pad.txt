@@ -47,9 +47,8 @@ f1200  screenshot 01-difficulty.png
 +10    pad press down
 +5     pad press down
 +5     pad press down
-+5     pad press down
 +5     pad press a
-+30    screenshot 13-quit.png
++30    screenshot 13-quit.png       # back to the main menu?
 +5     pad press b
 +10    pad press start
 +30    key press escape             # back into the menu to prove the game resumed
