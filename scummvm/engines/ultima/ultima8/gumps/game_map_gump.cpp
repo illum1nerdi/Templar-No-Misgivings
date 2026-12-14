@@ -314,6 +314,10 @@ uint32 prepareActorDraw(ItemSorter *list, const Actor *actor) {
 		d.motion.update(p.x, p.y, p.z, a.logicMs, a.nowMs, a.windowMs, ax, ay);
 		dx = d.motion.offsetX();
 		dy = d.motion.offsetY();
+	} else if (a.turn != Templar::kTurnSnap) {
+		// Turns judge moving from the logic position, even
+		// with motion smoothing off (no averaging: offset stays 0).
+		d.motion.update(p.x, p.y, p.z, a.logicMs, a.nowMs, 0);
 	} else {
 		d.motion.reset();
 	}
@@ -335,11 +339,6 @@ uint32 prepareActorDraw(ItemSorter *list, const Actor *actor) {
 			animFrame < (int)action->getSize();
 		if (usable)
 			usable = (uint32)action->getFrame((Direction)logicDir, animFrame)._frame == frame;
-		if (!a.motion) {
-			// Moving is judged from the logic position even when motion
-			// smoothing is off.
-			d.motion.update(p.x, p.y, p.z, a.logicMs, a.nowMs, 0);
-		}
 		const bool moving = usable && d.motion.movedWithin(a.logicMs, 150.0);
 		const int step = usable && action->getDirCount() == 8 ? 2 : 1;
 		const int shown = d.turn.update(logicDir, step, a.nowMs, a.turn, a.turnMs, moving);

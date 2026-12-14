@@ -1418,6 +1418,10 @@ uint32 CurrentMap::I_canExistAt(const uint8 *args, unsigned int argsize) {
 	//
 
 	const CurrentMap *cm = World::get_instance()->getCurrentMap();
+#ifdef TEMPLAR
+	if (GAME_IS_REMORSE)
+		return cm->canExistAtCru(shape, x, y, z) ? 1 : 0;
+#endif
 	PositionInfo info = cm->getPositionInfo(x, y, z, shape, 0);
 
 	if (info.valid)
@@ -1425,6 +1429,27 @@ uint32 CurrentMap::I_canExistAt(const uint8 *args, unsigned int argsize) {
 	else
 		return 0;
 }
+
+#ifdef TEMPLAR
+// CRUSADER.EXE 1148:0b67 (Intrinsic0BC): the original copies only the
+// target shape's x, y and z size into shape 0x31A's type info, runs the
+// placement test (10e0:1874) with 0x31A and restores it. 0x31A's own flags
+// (solid, not damaging) stay, so any shape is tested as a solid block of
+// its size. ScummVM used the target shape's own flags, so non-solid shapes
+// always fit.
+bool CurrentMap::canExistAtCru(uint32 shape, int32 x, int32 y, int32 z) const {
+	MainShapeArchive *shapes = GameData::get_instance()->getMainShapes();
+	const ShapeInfo *si = shapes->getShapeInfo(shape);
+	const ShapeInfo *test = shapes->getShapeInfo(0x31A);
+	if (!si || !test)
+		return getPositionInfo(x, y, z, shape, 0).valid;
+	int32 xd, yd, zd;
+	si->getFootpadWorld(xd, yd, zd, 0);
+	Box target(x, y, z, xd, yd, zd);
+	Box empty;
+	return getPositionInfo(target, empty, test->_flags, 0).valid;
+}
+#endif
 
 uint32 CurrentMap::I_canExistAtPoint(const uint8 *args, unsigned int /*argsize*/) {
 	ARG_ITEM_FROM_PTR(other);

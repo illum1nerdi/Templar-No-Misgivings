@@ -50,7 +50,7 @@ that landed them.
 | Steam release (2026, app 3066890): Steam and GOG installs found on their own (`--find-game`, `--prepare --game=auto`, first start), folders holding only a CD image (Steam's `GAME.BIN`) read through it | #52 |
 | Screen filters in Options > Video: Clean, Smooth, Scanlines, and CRT (a 90s PC monitor at 640x480: thin scanlines, a faint RGB aperture grille, a little bloom), all inside the zoom's square pixels; `screen_filter` in templar.ini | #51 |
 | Camera follows Silencer scrolls smoothly: the view trails him on a critically damped spring at display rate in whole game pixels instead of jumping with his uneven 30 Hz steps; drawing only (logic camera, events unchanged); `camera_smoothing_ms` (default 120, 0 = locked); Options > Gameplay > Camera smoothing slider (#65) | #59 |
-| Smooth Silencer motion (on by default): drawn along his path averaged over `actor_motion_window_ms` (133) instead of the game's uneven 30 Hz steps, averaging his head and shoulders while he moves so the art doesn't sway; turns while moving pass through the in-between facings (`turn_blend`, `turn_blend_ms`); drawing only; debug menu > DRAWING | #119 |
+| Smooth Silencer motion (off by default since mothballing; the code stays dormant): drawn along his path averaged over `actor_motion_window_ms` (133) instead of the game's uneven 30 Hz steps, averaging his head and shoulders while he moves so the art doesn't sway; turns while moving pass through the in-between facings (`turn_blend`, `turn_blend_ms`); drawing only; debug menu > DRAWING | #119, mothballed later |
 | Level edges: the screen is cleared to black every frame, so the view past a level's edge is black instead of a hall of mirrors; debug menu > CAMERA > Stop at level edges (`camera_stop_at_edges`, off): the camera stops where it would show more empty space (a floor grid read from the map and its globs) and slides along walls, keeping the Silencer in the middle 70% of the view | #79 |
 | Black frame insertion in Options > Video (`bfi`, `bfi_boost`): one game frame lit, then black for as long (1:1 at 60 Hz, 2+2 at 120 Hz, 4+4 at 240 Hz); the display paces the game, so every 30 Hz frame is painted once on its lit refreshes (camera sampled there); off with an explanation at rates that aren't a multiple of 60 Hz; brightness boost doubles linear light with a roll-off; photosensitivity warning; black frames only during gameplay (none over menus, loadout, map, wheels, terminals or movies, #114) | #70 |
 | Refresh rate in Options > Video (`refresh_rate`): DESKTOP or any rate the display offers at its desktop resolution, set as an exclusive full screen mode of that same size (never scaled); BFI's help follows the rate; windows keep the desktop's rate | #76 |
@@ -74,6 +74,7 @@ that landed them.
 | Script sounds as in the original: "play sound" no longer cuts off the item's other sounds, and the second variant restarts the same sound on the item (ScummVM stopped every sound of the item for both); docs/accuracy.md | #94 |
 | Sound volume by distance as in the original: full on screen, then four steps by distance to the Silencer, never silent (ScummVM faded to nothing over 350 pixels); stereo balance kept; `do sounds` script command, test sound-volume-steps | #128 |
 | Egg hatch area checked against the original (`1090:0718`): the lowest height (egg z − 48) now counts as in range; `do eggs` script command, test egg-hatch-range | #130 |
+| Usecode "can exist at" as in the original (`1148:0b67`): every shape is tested as a solid block of its size (shape 0x31A's flags), so non-solid shapes no longer fit anywhere; `do canexist` script command, test can-exist-at | #133 |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
 | Briefing backdrop as in the original: black while the grey fade runs at a mission start (no glimpse of the map), then flat dark grey (8,8,8) around the movie over the whole window at any size; tests briefing-backdrop-640/-1080p | #109 |
 | Enemy spawners in missions 2 and later (shape 0x24F, 199 of them) hatch their NPC once when they come into view, as in the original (`10a0:2b30` → `10d8:0247`): difficulty check, template from the spawner's data item, default activity started; saves keep the data (save version 7); `do map N x y z` script command; test spawner-hatch | #124 |
@@ -142,7 +143,8 @@ dumps between the original and a rebuild.
      pauses it for fades and all-black and resumes it after, the other way round from the source
      comments.)
    - Placement checks (`CurrentMap` "is valid position" for a shape) approximate the original's
-     method of swapping in a test shape.
+     method of swapping in a test shape. (Done for "can exist at", #133: the original tests any shape
+     as a solid block of its size; "can exist at point" not compared yet.)
    - Item family 7 is not treated as a container, and items aren't popped into containers
      for type 7, both of which the original does. (Done, #124: the note in #91 was wrong. Each
      spawner shape 0x24F holds one data item, and the original's enterFastArea hatches an NPC
