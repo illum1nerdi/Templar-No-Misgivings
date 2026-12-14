@@ -55,7 +55,7 @@ that landed them.
 | HUD meter numbers: health and energy as current/max in the border's grey, meters 20 px wider (border pixels repeated, never stretched) with narrower gaps; energy bar measured against the battery while they're on; Options > Gameplay > Meter numbers (`hud_meter_numbers`) brings back the original meters | #74 |
 | Movement: Modern (default) cuts the stop-and-draw to its end and lets moving cancel it, cuts walking and running steps short to stop or turn (keeping the stride), turns sharply without slowing to a walk, skips the run wind-up, speeds up draw, holster, kneel, rolls and turns; optional free analog movement (off); Classic keeps the original; every value tunable live in a debug menu (L3 + R3 / Ctrl+Alt+D, debug builds only). docs/movement.md | #73 |
 | Drop on the loadout screen (X / Delete) for the weapon under the cursor, same rule as Drop weapon (the pistol only on the two harder difficulties); dropping the last weapon empties his hands; debug menu moved to Ctrl+Alt+D so Drop weapon keeps Ctrl+D | #77 |
-| Movement tuning round 2: stop-and-draw 5 frames at 125%; turn to face before setting off from a standstill (150%, switchable); side step distance (150%) and back step distance settings; a run that ends against something stops with the weapon out; free analog movement mothballed | #TBD |
+| Movement tuning round 2: stop-and-draw 5 frames at 125%; turn to face before setting off from a standstill (150%, switchable); side step distance (150%) and back step distance settings; a run that ends against something stops with the weapon out; free analog movement mothballed | #80 |
 
 ## Phase 1: standalone port, parity with ScummVM
 
