@@ -20,6 +20,10 @@
 
 #include <math.h>
 
+namespace {
+const double kPi = 3.14159265358979323846; // M_PI is not standard (MinGW lacks it)
+}
+
 namespace Templar {
 
 int animTicksThisTick(int &acc, int pct) {
@@ -67,7 +71,7 @@ double analogSpeed(double mag, double deadzone, double runAt, double walk, doubl
 }
 
 void analogVector(int angleCentidegrees, double speed, double &dx, double &dy) {
-	const double a = angleCentidegrees * M_PI / 18000.0;
+	const double a = angleCentidegrees * kPi / 18000.0;
 	dx = sin(a) * speed;
 	dy = -cos(a) * speed;
 }
