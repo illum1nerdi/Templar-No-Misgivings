@@ -134,7 +134,7 @@ void CruInventoryGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool sc
 		if (Templar::g_lastInputWasPad && item) {
 			const int input = Templar::padBinding(Templar::kPadUseItem);
 			if (input != Templar::kPadInputNone)
-				Templar::paintInputGlyph(surf, 4, 4, input);
+				Templar::paintInputGlyph(surf, -6, -6, input); // centred on the top-left corner
 		}
 #endif
 	}

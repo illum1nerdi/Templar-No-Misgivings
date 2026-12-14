@@ -1,8 +1,8 @@
 {
-  "01-loadout.png": "1bceb132ec80827c49f2c0bf10dcbc41",
-  "02-equipment.png": "a7b6bc77017cd4396be573fc171dc2c9",
-  "02b-stats-hidden.png": "1d2032520ccb7501e063546b99d639ae",
-  "03-keyboard.png": "6b38e2478a378c7b5374dfddd8cff24d",
+  "01-loadout.png": "2aa0db4241a50b404741ae7f722c2a1c",
+  "02-equipment.png": "86039c35467f9aef03d89a9b846374ae",
+  "02b-stats-hidden.png": "d57ecfe701b0a23bd5c0eed35cccad45",
+  "03-keyboard.png": "0e7c592c9412d85d368f92c389e5e7bf",
   "04-closed.png": "161fc53d1fa21772e7df2d73708adef2",
   "events": [
     "tick 4: movie grey fade 40 ticks",

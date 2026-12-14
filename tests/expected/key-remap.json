@@ -1,10 +1,10 @@
 {
-  "01-controls.png": "986a43b73710d12c0dcfd1253360db8b",
-  "02-keys.png": "40e95ca0b7b57c670772a67e57b038bc",
+  "01-controls.png": "14b3d6a0f794554961046b725eceaaf9",
+  "02-keys.png": "a311f9efba35fd61b141771b9c35551b",
   "03-waiting.png": "43211d29a820dfb42dfbd5937e535d40",
-  "04-fire-on-v.png": "eacc9e34571ae2216aa8dd386093a85d",
-  "05-jump-swap.png": "9ff92313b2bb4866346f702e74605ed0",
-  "06-controls-after.png": "5bd1040665a9d4b89510ec2c498c054e",
+  "04-fire-on-v.png": "082d600e29c7f7fa6e85a624d14929c4",
+  "05-jump-swap.png": "1e839dc8df43566bd1c56b05df3a56ac",
+  "06-controls-after.png": "878ee6d3551b1e59a639ba2c9d53606a",
   "events": [
     "tick 4: movie grey fade 40 ticks",
     "movie starts after the grey fade (40 frames)",

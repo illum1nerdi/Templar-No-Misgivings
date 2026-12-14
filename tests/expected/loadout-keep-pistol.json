@@ -1,6 +1,6 @@
 {
-  "01-loadout.png": "eaf839cc5bad2b7ccd08220b7f192869",
-  "02-still-there.png": "eaf839cc5bad2b7ccd08220b7f192869",
+  "01-loadout.png": "e75171cba319b89f5f669e57b495c5d2",
+  "02-still-there.png": "e75171cba319b89f5f669e57b495c5d2",
   "events": [
     "tick 4: movie grey fade 40 ticks",
     "movie starts after the grey fade (40 frames)",
