@@ -37,6 +37,16 @@ int runPrepare(const Common::String &dataDir, const Common::String &gameCopy, co
 /** The name of a CD image (GAME.GOG, GAME.BIN, .iso, .cue) directly in dir, or "". */
 Common::String findDiscImageIn(const Common::String &dir);
 
+/** The path of a CD image in dir or up to three folders below it (Steam keeps GAME.BIN in DOSBOX/data), or "". */
+Common::String findDiscImageUnder(const Common::String &dir);
+
+/**
+ * Files the installed game leaves on the CD, such as the credits (static/credits.dat,
+ * cred.dat, cred.pal): copy each file of the image's static folder that haveDir/static
+ * lacks into outDir/static. Returns how many were copied, or -1 if the image can't be read.
+ */
+int copyCdOnlyFiles(const Common::String &image, const Common::String &haveDir, const Common::String &outDir);
+
 } // End of namespace Templar
 
 #endif

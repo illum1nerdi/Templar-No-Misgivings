@@ -1,17 +1,17 @@
 {
-  "01-start-room.png": "e3ac16b1b37dae02da4ee427fc6dba23",
+  "01-start-room.png": "f081b7b4e9adbe4a0fb5a0e429abd412",
   "01b-map-start.png": "f688ef92fede9e585672824de21db155",
-  "02-new-area.png": "157582ce7954c30c60972c905a130245",
-  "03-walked.png": "a508b8f05955ea77f682bee78b9efa8b",
-  "04-map-screen.png": "087425c915887fc91371b8c2fbe7bd0a",
-  "05-map-wide.png": "07259f1aa40fac96e752239f5039a961",
-  "06-back.png": "3c82ca5008cfc9cb6c93730f8ea173a6",
+  "02-new-area.png": "e545a29c0ca6624a2412a80586b5972e",
+  "03-walked.png": "f7a6f60a441fdf0e6fbd8c79ac80fe2d",
+  "04-map-screen.png": "df4f06412f46ea9b0c70ad5c528a8018",
+  "05-map-wide.png": "5b145319de0b7e92f946104d2b6e01b3",
+  "06-back.png": "4d8df75e47b838fdb75dc5ed1824d389",
   "events": [
     "tick 4: movie grey fade 40 ticks",
     "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 179: search auto 3512 shape 0x332 (previous out of reach)",
-    "tick 220: search nearer 3511 shape 0x33e, waiting",
-    "tick 226: search none (out of reach)"
+    "tick 218: search nearer 3511 shape 0x33e, waiting",
+    "tick 224: search none (out of reach)"
   ]
 }

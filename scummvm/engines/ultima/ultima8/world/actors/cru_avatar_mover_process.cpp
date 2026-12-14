@@ -471,10 +471,13 @@ void CruAvatarMoverProcess::handleNormalMode() {
 
 #ifdef TEMPLAR
 	// Templar: in Modern, a run that ended against something (the step fell
-	// back to standing) or was cut during its wind-up still stops with the
-	// weapon out, as a run does; only walking stops holstered.
+	// back to standing), was cut during its wind-up, or slowed to a walking
+	// step for a moment as the stick passed through the walk zone on its way
+	// back to the centre, still stops with the weapon out, as a run does; only
+	// walking stops holstered (see modernInterrupt).
 	const bool ranLast = lastanim == Animation::run ||
-		(Templar::modernMovement() && _modernRan && (lastanim == Animation::startRun || lastanim == Animation::stand));
+		(Templar::modernMovement() && _modernRan &&
+		 (lastanim == Animation::startRun || lastanim == Animation::stand || lastanim == Animation::walk));
 	if (!hasMovementFlags(MOVE_ANY_DIRECTION) && ranLast) {
 		_modernRan = false;
 #else
@@ -1237,11 +1240,18 @@ bool CruAvatarMoverProcess::modernInterrupt() {
 	const Animation::Sequence cur = avatar->getLastAnim();
 	const bool rebelBase = avatar->getMapNum() == REBEL_BASE_MAP;
 	// Remember he was running until he does something other than stand
-	// (blocked steps and turns on the spot are stands): see handleNormalMode.
-	if (cur == Animation::run || cur == Animation::startRun)
+	// (blocked steps and turns on the spot are stands), or walks for longer
+	// than a let-go of the stick takes to pass the walk zone: see
+	// handleNormalMode.
+	const uint32 tick = Kernel::get_instance()->getTickNum();
+	if (cur == Animation::run || cur == Animation::startRun) {
 		_modernRan = true;
-	else if (cur != Animation::stand)
+		_modernRunTick = tick;
+	} else if (cur == Animation::walk && tick - _modernRunTick <= kModernRunGraceTicks) {
+		// still counts as running
+	} else if (cur != Animation::stand) {
 		_modernRan = false;
+	}
 
 	// What the controls ask for: 0 stand still, 1 plain walk or run, 2 move
 	// while aiming (advance, combat run, side steps), 3 something else.

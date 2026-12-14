@@ -34,6 +34,7 @@
 #include "templar-metaengine.h"
 #include "prepare.h"
 #include "installs.h"
+#include "ui/credits.h"
 #include "ui/templar-ui.h"
 #include "game/templar-search.h"
 
@@ -451,6 +452,7 @@ static int runGame(CommandLine &cl) {
 
 	loadSettings(o.dataDir);
 	g_settingsDir = o.dataDir;
+	setCreditsDataDir(o.dataDir);
 	Templar::g_saveSettingsHook = saveSettingsFromMenu;
 	if (o.width > 0) {
 		ConfMan.setInt("width", o.width, Common::ConfigManager::kTransientDomain);

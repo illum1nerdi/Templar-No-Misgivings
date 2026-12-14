@@ -1,0 +1,27 @@
+# Credits from the game menu in a mission: they play over a black screen,
+# the game menu opens again on CREDITS when they end (B), and the level music
+# carries on when the menu closes.
+#! --set music_log=true
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++1200  pad press start              # game menu
++60    pad press down
++5     pad press down
++5     pad press down
++5     pad press down
++5     pad press down
++5     pad press down
++5     pad press down
++20    screenshot 01-menu-credits.png
++5     pad press a
++300   screenshot 02-credits.png
++10    pad press b
++60    screenshot 03-menu-again.png
++5     pad press start              # back to the game
++60    screenshot 04-playing.png
++5     quit

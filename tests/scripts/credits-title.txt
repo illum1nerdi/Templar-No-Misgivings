@@ -1,0 +1,19 @@
+# Credits from the main menu at boot, with a controller: the game's own
+#! --set music_log=true
+# credits (from the CD's static/credits.dat and cred.dat; the test game folder
+# must hold them) in the middle of the screen. B ends them and the main
+# menu comes back on CREDITS.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press down
++5     pad press down
++5     pad press down
++5     pad press down
++10    screenshot 01-menu-credits.png
++5     pad press a
++300   screenshot 02-directed-by.png
++10    pad press b
++60    screenshot 03-back-on-credits.png
++1     quit

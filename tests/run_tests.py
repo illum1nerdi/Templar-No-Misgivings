@@ -318,6 +318,12 @@ def main():
     scripts = sorted(SCRIPTS.glob("*.txt"))
     if args.scripts:
         scripts = [s for s in scripts if s.stem in args.scripts]
+    # The credits files a store install keeps only on its CD image (tests/store), in the
+    # background while the scripts run; only on a full run (it imports the whole game).
+    cd_test = None
+    if not args.scripts:
+        cd_test = subprocess.Popen([sys.executable, str(ROOT / "tests" / "store" / "test_cd_only_files.py"),
+                                    str(exe), game_args[1]], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     # Each script gets its own temporary data folder and output folder, and --virtual-time
     # makes its screenshots independent of how busy the machine is, so they run side by side.
     # Reports come out in script order.
@@ -329,6 +335,10 @@ def main():
                 print(line, flush=True)
             ok &= script_ok
     print(f"{len(scripts)} scripts in {time.monotonic() - started:.0f} s with {max(1, args.jobs)} at once")
+    if cd_test:
+        out, _ = cd_test.communicate(timeout=args.timeout)
+        print(out.rstrip())
+        ok &= cd_test.returncode == 0
     sys.exit(0 if ok else 1)
 
 
