@@ -1320,8 +1320,13 @@ bool CruAvatarMoverProcess::modernInterrupt() {
 	_modernLastWant = want;
 	// The stance he stands in while the controls are idle: a run begun from
 	// it ends the same way (drawn: stop-and-draw; holstered: holstered).
+	// Drawing or holstering with the stick held counts too.
 	if (want == 0 && !_modernRan)
 		_modernRunDrawn = avatar->isInCombat();
+	else if (cur == Animation::readyWeapon)
+		_modernRunDrawn = true;
+	else if (cur == Animation::unreadyWeapon)
+		_modernRunDrawn = false;
 	if (!avatar->isBusy() || avatar->getGravityPID() || avatar->isDead() ||
 		Ultima8Engine::get_instance()->isAvatarInStasis())
 		return false;

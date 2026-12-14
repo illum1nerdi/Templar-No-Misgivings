@@ -75,6 +75,8 @@ public:
 	void padJump(bool longJump);
 	//! Templar: running (or starting to): a jump press goes straight into a long jump.
 	bool padRunning() const;
+	// The holster button was pressed: a run under way ends holstered.
+	void padHolstered() { _modernRunDrawn = false; }
 #endif
 
 private:

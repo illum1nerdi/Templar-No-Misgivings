@@ -1439,7 +1439,7 @@ public:
 				Widget &cs = row(kCameraSmoothing, Widget::kSlider, "CAMERA SMOOTHING",
 					"How softly the camera follows the Silencer. Higher scrolls more gently but trails further behind. LOCKED keeps it on him.");
 				cs.max = kCameraSmoothingMax; cs.step = 20;
-				cs.value = CLIP(ConfMan.hasKey("camera_smoothing_ms") ? ConfMan.getInt("camera_smoothing_ms") : 120, 0, kCameraSmoothingMax);
+				cs.value = CLIP(ConfMan.hasKey("camera_smoothing_ms") ? ConfMan.getInt("camera_smoothing_ms") : 200, 0, kCameraSmoothingMax);
 				cs.detail = cameraSmoothingLabel(cs.value);
 				cs.widestDetail = Painter::textWidth(kFontItem, "LOCKED") > Painter::textWidth(kFontItem, "300 MS") ? "LOCKED" : "300 MS";
 				cs.enabled = confBool("camera_on_player", true);

@@ -480,6 +480,8 @@ static void actionDown(int action) {
 		break;
 	case kPadDropWeapon: engineAction(ACTION_DROP_WEAPON, true); break;
 	case kPadHolster:
+		if (mover)
+			mover->padHolstered(); // also mid-run, when the weapon looks away already
 		if (engine && getControlledActor() && getControlledActor()->isInCombat())
 			engineAction(ACTION_COMBAT, true);
 		break;
