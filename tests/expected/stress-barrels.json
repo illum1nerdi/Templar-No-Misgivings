@@ -1,10 +1,10 @@
 {
-  "01-chain.png": "31195b2ef50d24f6208ddd3830facc8f",
-  "02-after.png": "a8166d31b6ac671e56e954ac666ea55b",
+  "01-chain.png": "46d4ef2f3853b65949f364dca2b960d3",
+  "02-after.png": "896002164030b5b427b9b4b223b8b6d8",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
-    "tick 116: search auto 9263 shape 0x102 (nearest)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
     "barrels shape 0x343",
     "rumble explosion low 16096 high 8048 ms 423",
     "rumble explosion low 20047 high 10023 ms 443",

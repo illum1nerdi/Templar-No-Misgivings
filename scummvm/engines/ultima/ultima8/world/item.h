@@ -298,6 +298,21 @@ public:
 	//! Check if the item is currently partly visible on screen
 	bool isPartlyOnScreen() const;
 
+#ifdef TEMPLAR
+	//! Templar: at least half of the sprite's width and all of its height
+	//! on screen (CRUSADER.EXE 10a0:41f0, used by guards and surrender).
+	bool isMajorityOnScreen() const;
+
+	//! Templar: the screen area game logic tests against, in game map gump
+	//! coordinates (0,0 = the camera): the wake area (at least 1280x720; the
+	//! original used its 640x480 view), or the
+	//! whole view when wide_activation is on or the view is smaller.
+	static Common::Rect32 logicViewRect();
+
+	//! Templar: the sprite's screen rectangle in game map gump coordinates.
+	bool getScreenRect(Common::Rect32 &r) const;
+#endif
+
 	//! Check if this item can exist at the given coordinates
 	bool canExistAt(int32 x, int32 y, int32 z, bool needsupport = false) const;
 	bool canExistAt(const Point3 &pt, bool needsupport = false) const;
@@ -405,6 +420,12 @@ public:
 	//! get the distance (in map tiles) if we were to fire in this direction to "other"
 	//! and could hit, otherwise return 0.
 	uint16 fireDistance(const Item *other, Direction dir, int16 xoff, int16 yoff, int16 zoff) const;
+#ifdef TEMPLAR
+	//! Templar: whether the last fireDistance call tested a line of fire
+	//! (the original's flag at 1478:26bc): false when an NPC's fire
+	//! animation has no attack frame.
+	static bool s_fireLineTested;
+#endif
 
 	//! get damage points, used in Crusader for item damage.
 	uint8 getDamagePoints() const {

@@ -1,5 +1,5 @@
 {
-  "01-reticle.png": "432ee5c82dff4adf7cef4a4c636d94cd",
+  "01-reticle.png": "c67515f37f6eeedfdc72bcc9e6cba3de",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
@@ -7,7 +7,7 @@
     "target 2 shape 0x2FD footpad 3 3 10 at 61412 61692 0 reticle 61412 61692 48 aim 61388 61668 64",
     "target 3 shape 0x2FD footpad 3 3 10 at 61406 60290 0 reticle 61406 60290 48 aim 61382 60266 64",
     "target 4 shape 0x2F6 footpad 4 4 10 at 61464 59776 0 reticle 61464 59776 48 aim 61432 59744 64",
-    "tick 116: search auto 9263 shape 0x102 (nearest)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
     "reticle on 4 shape 0x2F6 at 61464 59776 48"
   ]
 }

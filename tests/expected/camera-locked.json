@@ -1,11 +1,11 @@
 {
-  "01-walking.png": "e79ace71784984c0898033bfe8c5f9f3",
-  "02-walking.png": "559612397d533016578c5627204c75ae",
-  "03-settled.png": "4e76fe0f5ed69bcab758d77dcf4c9fe6",
+  "01-walking.png": "d0973eda0372e82f6e93beacf47eeb7c",
+  "02-walking.png": "27ee7ec4b51230d3681ea8f292e8369b",
+  "03-settled.png": "f5a9ff3748c3436e4ce99499007559fe",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
-    "tick 116: search auto 9263 shape 0x102 (nearest)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
     "tick 225: search none (out of reach)"
   ]
 }
