@@ -73,6 +73,7 @@ void registerEngineDefaults() {
 	ConfMan.registerDefault("search_outline_color", "red");
 	ConfMan.registerDefault("search_hold_ms", 500);
 	ConfMan.registerDefault("search_icon", true);
+	ConfMan.registerDefault("search_press", "hold");
 	// Templar's helmet HUD minimap (src/ui/minimap-hud.h).
 	ConfMan.registerDefault("hud_meter_numbers", true);
 	ConfMan.registerDefault("minimap", true);

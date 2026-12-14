@@ -295,6 +295,16 @@ bool ItemSelectionProcess::selectNextItem(bool grab) {
 				break;
 			}
 		}
+		// Nothing else in reach to step to: the "beeboop" as for nothing at
+		// all (Illuminerdi), the mark stays where it is.
+		if (candidates[next]->getObjId() == _selectedItem) {
+			AudioProcess *audio = AudioProcess::get_instance();
+			uint16 sfxno = GAME_IS_REGRET ? SELECT_FAILED_SFX_REGRET : SELECT_FAILED_SFX_REMORSE;
+			if (audio && !audio->isSFXPlaying(sfxno))
+				audio->playSFX(sfxno, 0x10, 0, 1);
+			Templar::logEvent("tick %u: search nothing else in reach", Kernel::get_instance()->getTickNum());
+			return false;
+		}
 		setSelection(candidates[next], true, "search button");
 		_pending = 0;
 		return true;

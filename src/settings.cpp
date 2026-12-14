@@ -181,6 +181,7 @@ static const SettingKey kSettings[] = {
 	{ "search_outline_color", "search_outline_color", "text", "Colour of the outline highlight: red (Crusader red), yellow, cyan, white, green or magenta." },
 	{ "search_sticky_ms", "search_sticky_ms", "int", "How long (in ms, 0-5000) a nearer item must stay nearer before the auto-target moves to it." },
 	{ "search_hold_ms", "search_hold_ms", "int", "How long (in ms, 50-3000) the controller's Search / Use button is held to search the marked item. A tap marks the next one." },
+	{ "search_press", "search_press", "text", "The controller's Search / Use button: hold (default: a tap marks the next item, a hold searches) or tap (a tap searches, a hold marks the next item)." },
 	{ "search_icon", "search_icon", "bool", "While playing with a controller, show the Search / Use button (see-through, with a ring that fills while it is held) on the marked item." },
 	{ "button_prompts", "button_prompts", "text", "Controller button prompts: auto (match the controller), xbox, playstation or nintendo." },
 	{ "movement", "movement", "text", "How the Silencer moves: modern (quicker stops, starts and turns; tuned in [movement]) or classic (the original)." },

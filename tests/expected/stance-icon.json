@@ -4,7 +4,7 @@
   "03-tactical.png": "eb99f56d8f774a205497e4e2ecd1f725",
   "04-crouch.png": "35744d994088a60965f1fa9f9e730324",
   "05-crouch-no-lt.png": "46236f26e2039c3bf117153f9ba9a58d",
-  "06-option.png": "af2d84eeb2fb7b1fbc1122a225783320",
+  "06-option.png": "77fcd7e28b730db855aeb3761c894687",
   "07-off.png": "9ba56d34a67c8331811cdea97981f7d0",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
