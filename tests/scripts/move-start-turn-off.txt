@@ -1,0 +1,19 @@
+#! --set move_start_turn=false
+# Modern with move_start_turn off: setting off from a standstill the other way
+# runs off at once, no turn first (compare move-start-turn.txt).
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   do teleport 61328 60808 0    # a long corridor
++100   pad axis lx -1.0             # run screen-left a little
++100   pad axis lx 0                # and stop
++120   mark stand
++1     pad axis lx 1.0              # set off screen-right
++20    expect moved stand           # already off
++120   expect moved stand
++1     pad axis lx 0
++5     quit

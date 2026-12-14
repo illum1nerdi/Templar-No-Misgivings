@@ -96,10 +96,24 @@ bool AvatarMoverProcess::checkTurn(Direction direction, bool moving) {
 	}
 
 #ifdef TEMPLAR
-	// Templar: Modern movement's quick turns: a walking or running step goes
-	// straight off the new way (game/movement.h).
-	if (GAME_IS_CRUSADER && Templar::moveTuning().quickTurns)
-		return false;
+	// Templar: Modern movement (game/movement.h). Setting off from a standstill
+	// turns him to face the new way first (at its own speed), or not at all;
+	// quick turns: a walking or running step goes straight off the new way.
+	if (GAME_IS_CRUSADER && Templar::moveTuning().modern) {
+		const Animation::Sequence last = avatar->getLastAnim();
+		if (last == Animation::stand || last == Animation::combatStand ||
+			last == Animation::stopRunningAndDrawSmallWeapon || last == Animation::stopRunningAndDrawLargeWeapon) {
+			if (!Templar::moveTuning().startTurn)
+				return false;
+			Templar::moveSetStartTurn(true);
+			uint16 turnpid = avatar->turnTowardDir(direction);
+			if (turnpid)
+				waitFor(turnpid);
+			return true;
+		}
+		if (Templar::moveTuning().quickTurns)
+			return false;
+	}
 #endif
 
 	// Do not turn if moving backward in combat stance

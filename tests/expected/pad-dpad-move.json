@@ -1,6 +1,9 @@
 {
-  "01-dpad-walk.png": "1ffc327bff5ace1f1169f87a9539f2c1",
+  "01-dpad-walk.png": "f3c3d3c2becb68dc2d928bc7ca0e0fc8",
   "events": [
-    "tick 116: search auto 9263 shape 0x102 (nearest)"
+    "tick 116: search auto 9263 shape 0x102 (nearest)",
+    "reticle on 9286 shape 0xAA at 62102 60338 16",
+    "reticle on 9286 shape 0xAA at 62102 60338 16",
+    "reticle on 3 shape 0x2FD at 61838 60290 48"
   ]
 }

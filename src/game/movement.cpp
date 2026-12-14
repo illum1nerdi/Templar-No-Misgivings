@@ -32,19 +32,20 @@ static const int kPercents[] = { 50, 75, 100, 125, 150, 175, 200, 250, 300, 400 
 static const int kStopFrames[] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
 static const int kStartSkip[] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 };
 static const int kTurnSpeed[] = { 0, 100, 125, 150, 200, 250, 300, 400 };
-static const int kAnalogWalk[] = { 4, 5, 6, 7, 8, 9, 10, 11, 12, 14 };
-static const int kAnalogRun[] = { 10, 12, 14, 15, 16, 17, 18, 19, 20, 22, 24, 27, 30 };
+static const int kStartTurnSpeed[] = { 100, 125, 150, 175, 200, 250, 300, 400 };
+static const int kDistance[] = { 100, 110, 125, 150, 175, 200, 250, 300 };
 
 #define CHOICES(a) a, (int)ARRAYSIZE(a)
 
-// Page 0: stopping and starting. Page 1: animation speeds. Page 2: free analog movement.
+// Page 0: stopping and starting. Page 1: animation speeds. Page 2: turns and steps.
+// Free analog movement is mothballed: not in the table, always off.
 static const MoveSetting kSettings[] = {
 	{ "move_stop_frames", "STOP-AND-DRAW FRAMES",
 	  "How much of the stop-and-draw (stopping a run with the weapon out) plays, counted from its end. ALL is the original's 10 frames (half a second); NONE stops straight into the stance.",
-	  kMoveChoice, 3, CHOICES(kStopFrames), "", 0 },
+	  kMoveChoice, 5, CHOICES(kStopFrames), "", 0 },
 	{ "move_stop_speed", "STOP-AND-DRAW SPEED",
 	  "How fast the stop-and-draw plays. 100% is the original speed.",
-	  kMoveChoice, 150, CHOICES(kPercents), "%", 0 },
+	  kMoveChoice, 125, CHOICES(kPercents), "%", 0 },
 	{ "move_stop_holstered", "STOP HOLSTERED",
 	  "On: stopping a run leaves the weapon holstered (no stop-and-draw at all; drawing it later takes its own animation). Off: he stops with the weapon out, as in the original.",
 	  kMoveToggle, 0, nullptr, 0, "", 0 },
@@ -83,25 +84,24 @@ static const MoveSetting kSettings[] = {
 	  "How fast the side steps, advance and retreat play (0.35-0.4 s at 100%).",
 	  kMoveChoice, 100, CHOICES(kPercents), "%", 1 },
 
+	{ "move_start_turn", "TURN BEFORE SETTING OFF",
+	  "On: setting off from a standstill in a new direction, he first turns to face it, as in the original. Off: he sets off at once.",
+	  kMoveToggle, 1, nullptr, 0, "", 2 },
+	{ "move_start_turn_speed", "SETTING-OFF TURN SPEED",
+	  "How fast that turn plays (0.1 s per eighth of a turn at 100%, the original).",
+	  kMoveChoice, 150, CHOICES(kStartTurnSpeed), "%", 2 },
 	{ "move_turn_speed", "TURN-ON-THE-SPOT SPEED",
-	  "How fast he turns on the spot before moving off (0.1 s per eighth of a turn at 100%). INSTANT faces the new way at once.",
-	  kMoveChoice, 200, CHOICES(kTurnSpeed), "%", 1 },
+	  "How fast he turns on the spot without moving off (0.1 s per eighth of a turn at 100%). INSTANT faces the new way at once.",
+	  kMoveChoice, 200, CHOICES(kTurnSpeed), "%", 2 },
 	{ "move_quick_turns", "QUICK TURNS WHILE MOVING",
 	  "On: a sharp turn while walking or running goes straight into the new direction. Off: he first slows to a walking step the old way, then turns on the spot (the original).",
-	  kMoveToggle, 1, nullptr, 0, "", 1 },
-
-	{ "move_analog", "FREE ANALOG MOVEMENT",
-	  "On: the left stick moves him at its exact angle and a steady speed set by how far you push it; the animation only shows the nearest of his 8 facings, so feet can slide a little. Off: he moves the way the animations carry him, in 8 directions.",
-	  kMoveToggle, 0, nullptr, 0, "", 2 },
-	{ "move_analog_walk", "ANALOG WALK SPEED",
-	  "Walking speed in world units per tick. The walk animation averages about 8.",
-	  kMoveChoice, 8, CHOICES(kAnalogWalk), "", 2 },
-	{ "move_analog_run", "ANALOG RUN SPEED",
-	  "Running speed in world units per tick. The run animation averages about 17.",
-	  kMoveChoice, 17, CHOICES(kAnalogRun), "", 2 },
-	{ "move_analog_proportional", "SPEED FOLLOWS THE STICK",
-	  "On: the speed grows smoothly with how far you push. Off: two speeds, walk and run.",
 	  kMoveToggle, 1, nullptr, 0, "", 2 },
+	{ "move_sidestep_distance", "SIDE STEP DISTANCE",
+	  "How far a side step carries him. 100% is the original's.",
+	  kMoveChoice, 150, CHOICES(kDistance), "%", 2 },
+	{ "move_backstep_distance", "BACK STEP DISTANCE",
+	  "How far a step back with the weapon out carries him. 100% is the original's.",
+	  kMoveChoice, 100, CHOICES(kDistance), "%", 2 },
 	{ nullptr, nullptr, nullptr, kMoveToggle, 0, nullptr, 0, nullptr, 0 }
 };
 
@@ -205,11 +205,34 @@ const MoveTuning &moveTuning() {
 	t.stepSpeed = value("move_step_speed");
 	t.turnSpeed = value("move_turn_speed");
 	t.quickTurns = value("move_quick_turns") != 0;
-	t.analog = value("move_analog") != 0;
-	t.analogWalk = value("move_analog_walk");
-	t.analogRun = value("move_analog_run");
-	t.analogProportional = value("move_analog_proportional") != 0;
+	t.startTurn = value("move_start_turn") != 0;
+	t.startTurnSpeed = value("move_start_turn_speed");
+	t.sidestepDistance = value("move_sidestep_distance");
+	t.backstepDistance = value("move_backstep_distance");
+	// Free analog movement: mothballed, the analog fields keep their defaults (off).
 	return g_tuning;
+}
+
+static bool g_startTurn = false;
+
+void moveSetStartTurn(bool on) {
+	g_startTurn = on;
+}
+
+int moveAnimDistance(int action) {
+	const MoveTuning &t = moveTuning();
+	if (!t.modern)
+		return 100;
+	switch ((Sequence)action) {
+	case Anim::slideLeft:
+	case Anim::slideRight:
+		return t.sidestepDistance;
+	case Anim::retreat:
+	case Anim::kneelingRetreat:
+		return t.backstepDistance;
+	default:
+		return 100;
+	}
 }
 
 int moveAnimSpeed(int action) {
@@ -245,6 +268,8 @@ int moveAnimSpeed(int action) {
 	case Anim::stand:
 	case Anim::combatStand:
 		// Turning on the spot is a chain of these, one per eighth of a turn.
+		if (g_startTurn)
+			return t.startTurnSpeed;
 		return t.turnSpeed > 0 ? t.turnSpeed : 100;
 	case Anim::advance:
 	case Anim::retreat:

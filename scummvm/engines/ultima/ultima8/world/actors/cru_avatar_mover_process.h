@@ -103,6 +103,7 @@ private:
 	bool analogStep(int32 mx, int32 my, Direction face);
 	double _analogFx = 0, _analogFy = 0, _analogPhase = 0;
 	int _analogAnim = -1;
+	bool _modernRan = false; // ran, then only stood since (a blocked run): stops like a run
 	int _modernLastWant = 0; // what the controls asked for last tick (see modernInterrupt)
 #endif
 

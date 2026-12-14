@@ -50,7 +50,7 @@ namespace {
 using namespace Ultima::Ultima8;
 
 const int kPageCount = 4;
-const char *const kPages[kPageCount] = { "STOP/GO", "SPEEDS", "ANALOG", "CAMERA" };
+const char *const kPages[kPageCount] = { "STOP/GO", "SPEEDS", "TURN/STEP", "CAMERA" };
 const int kCameraPage = 3;
 
 class DebugMenuScreen : public MenuScreen {
