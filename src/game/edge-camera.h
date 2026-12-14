@@ -1,14 +1,18 @@
 /* Templar: No Misgivings
  *
- * "Stop camera at level edges" (a debug menu switch, off by default): the
- * view camera stops scrolling where going on would show more of the empty
- * space beyond the level, instead of panning past the edge.
+ * "Keep camera in the level" (camera_keep_in_level, on by default; debug
+ * menu > CAMERA > STOP AT LEVEL EDGES): the view camera stops scrolling where
+ * going on would show more of what isn't part of the level the Silencer is
+ * in: the scenery rooms and border props behind walls, and the empty space
+ * past the level's edge.
  *
  * A Crusader level isn't a box on screen. Its edges run diagonally (they are
  * the world's x and y axes seen isometrically), and a map holds many separate
- * areas with nothing between them. So the level is kept as a grid of floor
- * cells in world space, marked wherever a fixed item (floor, wall) stands,
- * and the camera is judged by how much empty floor area its view would show.
+ * areas with scenery between them. So the level is kept as a grid of floor
+ * cells in world space, filled where he can see from where he stands (the
+ * engine fills it: the floor and walls up to the first wall each way, grown
+ * or shrunk by camera_edge_margin), and the camera is judged by how much of
+ * the rest its view would show.
  * Each frame the camera tries to move toward where it wants to be: the whole
  * way, else along the world x axis only, else along y only, and takes the
  * first move that doesn't show more emptiness. Moving along a straight edge
@@ -45,7 +49,10 @@
 
 namespace Templar {
 
-/** Where a level has something to draw: a grid of world floor cells. */
+/**
+ * Where the camera may look: a grid of world floor cells, filled where the
+ * level is (see the top of this file). Cells outside the grid are empty.
+ */
 class LevelGrid {
 public:
 	// No standard containers here: the engine includes this header after
@@ -57,14 +64,31 @@ public:
 
 	/** A grid covering world x and y from 0 to worldSize, cells cellSize wide. */
 	void reset(int32_t worldSize, int32_t cellSize = 64);
-	void clear() { delete[] _cells; _cells = nullptr; _n = 0; }
-	bool empty() const { return _n == 0; }
+	/**
+	 * A grid of w x h cells, cellSize wide, whose first cell is world cell
+	 * (cx0, cy0) (world x cx0 * cellSize).
+	 */
+	void resetArea(int32_t cx0, int32_t cy0, int32_t w, int32_t h, int32_t cellSize);
+	void clear() { delete[] _cells; _cells = nullptr; _w = _h = 0; }
+	bool empty() const { return _w == 0; }
 
 	/** Mark the cells under an item at (x, y) (its maximum corner), footprint xd by yd. */
 	void addItem(int32_t x, int32_t y, int32_t xd, int32_t yd);
+	/** Fill world cell (cx, cy). */
+	void setCell(int32_t cx, int32_t cy);
+	/**
+	 * Grow the filled cells by this many cells each way (a square around
+	 * each), or shrink them for a negative count.
+	 */
+	void grow(int32_t cells);
+	/** How many cells are filled. */
+	int32_t count() const;
 
+	/** Whether world cell (cx, cy) is filled. */
 	bool filled(int32_t cx, int32_t cy) const {
-		return cx >= 0 && cy >= 0 && cx < _n && cy < _n && _cells[cy * _n + cx];
+		cx -= _ox;
+		cy -= _oy;
+		return cx >= 0 && cy >= 0 && cx < _w && cy < _h && _cells[cy * _w + cx];
 	}
 	int32_t cellSize() const { return _cell; }
 
@@ -77,7 +101,7 @@ public:
 
 private:
 	uint8_t *_cells = nullptr;
-	int32_t _n = 0, _cell = 64;
+	int32_t _ox = 0, _oy = 0, _w = 0, _h = 0, _cell = 64;
 };
 
 class EdgeCamera {

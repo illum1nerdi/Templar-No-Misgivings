@@ -1,8 +1,8 @@
 # The space past a level's edge is cleared to black every frame (no hall of
 # mirrors from earlier frames). Same run as camera-edge-stop.txt with "Stop
-# camera at level edges" off (the default): the camera follows the Silencer
+# camera at level edges" off: the camera follows the Silencer
 # over the east edge of mission 1 and the view past it is plain black.
-#! --set camera_stop_at_edges=false
+#! --set camera_keep_in_level=false
 f100   key press escape
 f200   key press escape
 f300   key press escape

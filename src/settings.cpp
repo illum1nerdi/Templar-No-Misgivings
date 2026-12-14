@@ -122,9 +122,12 @@ static const SettingKey kSettings[] = {
 	{ "camera_with_silencer", "camera_on_player", "bool", "The camera follows the Silencer instead of snapping between areas." },
 	{ "camera_smoothing_ms", "camera_smoothing_ms", "int", "How softly the camera follows the Silencer, in ms (0-1000; about how far behind him it runs).\n"
 	                                                    "# It scrolls evenly at the display's rate instead of jumping with his steps. 0 = locked to him." },
-	{ "camera_stop_at_edges", "camera_stop_at_edges", "bool", "Debug (an experiment, also in the debug menu): the camera stops where it would show more of the\n"
-	                                                    "# empty space past a level's edge instead of panning past it. Off by default." },
-	{ "camera_edge_return_ms", "camera_edge_return_ms", "int", "Debug, with camera_stop_at_edges: once an edge stops holding the camera back, it eases back onto the\n"
+	{ "camera_keep_in_level", "camera_keep_in_level", "bool", "Keep the camera in the level (also in the debug menu): it stops scrolling where it would show\n"
+	                                                    "# more of what's behind the walls round the Silencer (scenery, border props, the space past the level's\n"
+	                                                    "# edge). On by default." },
+	{ "camera_edge_margin", "camera_edge_margin", "int", "Debug, with camera_keep_in_level: how far past what he can see (the floor and walls round him)\n"
+	                                                  "# the camera may still look, in world units. Below 0 stops it sooner. Default 0." },
+	{ "camera_edge_return_ms", "camera_edge_return_ms", "int", "Debug, with camera_keep_in_level: once an edge stops holding the camera back, it eases back onto the\n"
 	                                                      "# Silencer over about this many ms instead of snapping (0 = at once). Default 400." },
 	{ "autosave_minutes", "autosave_minutes", "int", "Autosave every this many minutes of play (0 = off). The last 3 autosaves are kept, apart\n"
 	                                              "# from your own saves: each new one pushes the others down and the oldest is dropped." },

@@ -147,10 +147,14 @@ exactly. Teleports and cuts to other cameras jump at once; earthquakes still sha
 300 ms in 20 ms steps (default 200, about how many ms behind him it runs); it takes effect at once,
 no restart. In `templar.ini` it is `camera_smoothing_ms`.
 
-Wherever the view reaches past a level's edge (a wide view, or the camera following him to a wall),
-the space beyond is plain black. **Stop at level edges** (debug menu > CAMERA, off by default, an
-experiment; `camera_stop_at_edges`) makes the camera stop scrolling where it would show more of that
-empty space, and slide along walls, while always keeping the Silencer in the middle 70% of the view.
+Wherever the view reaches past a level's edge, the space beyond is plain black. **Stop at level
+edges** (on by default; debug menu > CAMERA, `camera_keep_in_level`) keeps the camera in the level:
+it stops scrolling where it would show more of what's behind the walls round the Silencer (scenery
+and border props never meant to be seen, then the empty space past the edge), and slides along
+walls, while always keeping him in the middle 70% of the view. What counts is what he can see from
+where he stands: the floor and walls up to the first wall or door each way, found again a few times
+a second as he moves. **EDGE MARGIN** (`camera_edge_margin`, world units, default 0) lets the camera
+look that much further past it, or stops it sooner below 0.
 When the edge stops holding it back it eases back onto him (**EDGE RETURN**, default 400 ms,
 `camera_edge_return_ms`) instead of snapping.
 

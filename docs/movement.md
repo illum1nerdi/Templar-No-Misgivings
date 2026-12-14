@@ -63,8 +63,9 @@ and are saved when the menu closes. Pages:
 - **TURN/STEP**: turn before setting off (on) and its speed (300%); turn-on-the-spot speed
   (or instant); quick turns while moving; side step distance (150%), forward step and back step
   distance (100%), in `AnimationTracker::step`.
-- **CAMERA**: stop at level edges and how softly the camera returns to the Silencer after one
-  (`camera_stop_at_edges`, `camera_edge_return_ms` in `[settings]`; see the README's Camera section).
+- **CAMERA**: stop at level edges (on by default), how far past what the Silencer can see the camera
+  may look (EDGE MARGIN), and how softly it returns to him after an edge (`camera_keep_in_level`,
+  `camera_edge_margin`, `camera_edge_return_ms` in `[settings]`; see the README's Camera section).
 
 The debug menu is in every build except releases (`TEMPLAR_DEBUG_MENU` in CMakeLists.txt;
 release.yml sets `TEMPLAR_RELEASE_BUILD`). Drop weapon keeps the original's Ctrl+D everywhere.
