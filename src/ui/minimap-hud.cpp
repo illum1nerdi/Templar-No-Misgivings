@@ -209,8 +209,16 @@ int mapScale(int viewW) {
 	const int k = (viewW * 4 * 2 / kBoxW[1] + 4) / 8 * 8;
 	return CLIP(k, 32, 64);
 }
-// Gap from the screen edges.
-const int kMargin = 6;
+// Gap from the screen edges, in the HUD's pixels: the same as the weapon
+// box's from the left, so the map's left edge lines up with the box's and
+// the gap above it matches (Illuminerdi, 2026-12-14).
+const int kMarginHud = 15;
+
+int marginInMapPixels() {
+	const int64 num = (int64)kMarginHud * Gump::_templarHudNum * Gump::_templarMapDen;
+	const int64 den = (int64)Gump::_templarHudDen * Gump::_templarMapNum;
+	return den > 0 ? (int)((num + den / 2) / den) : kMarginHud;
+}
 const int kSightRays = 720;
 // Rebuild the map every few game ticks.
 const uint32 kRebuildTicks = 3;
@@ -399,6 +407,8 @@ public:
 		}
 		_dims.setWidth(w);
 		_dims.setHeight(h);
+		// The margin in the map's own pixels (it has its own zoom).
+		const int kMargin = marginInMapPixels();
 		int bottomGap = kMargin;
 		CruStatusGump *status = CruStatusGump::get_instance();
 		if (status && (s.corner == kMinimapBottomLeft || s.corner == kMinimapBottomRight))
@@ -750,7 +760,7 @@ void minimapFrame() {
 	if (CruPickupAreaGump *pickups = CruPickupAreaGump::get_instance()) {
 		int32 y = 5;
 		if (s.on && s.corner == kMinimapTopLeft)
-			y = (int32)((int64)(kMargin + g->getDims().height()) * Gump::_templarMapNum * Gump::_templarHudDen /
+			y = (int32)((int64)(marginInMapPixels() + g->getDims().height()) * Gump::_templarMapNum * Gump::_templarHudDen /
 			            ((int64)Gump::_templarMapDen * Gump::_templarHudNum)) + 6;
 		int32 px, py;
 		pickups->getLocation(px, py);
