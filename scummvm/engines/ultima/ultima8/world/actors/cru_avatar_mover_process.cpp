@@ -818,6 +818,40 @@ void CruAvatarMoverProcess::checkForAlertingNPCs() {
 
 	_lastNPCAlertTick = nowtick;
 	uint16 controllednpc = World::get_instance()->getControlledNPCNum();
+#ifdef TEMPLAR
+	// CRUSADER.EXE 1130:2db6. NPCs at least partly on screen (10a0:40c8; ScummVM
+	// wanted them wholly on screen). In combat, or idle in their default
+	// activity, or surrendering (NPC record +0x5a bit 0), only guards
+	// (activity 8) start attacking; the others go back to their default
+	// activity, workers only if they can see the Silencer.
+	for (int i = 2; i < 256; i++) {
+		if (i == controllednpc)
+			continue;
+		Actor *a = getActor(i);
+		if (!a || a->isDead() || !a->isPartlyOnScreen())
+			continue;
+		const uint16 currentactivity = a->getCurrentActivityNo();
+		const bool surrendering = GAME_IS_REMORSE && Kernel::get_instance()->findProcess(a->getObjId(), 0x25f);
+		if (a->isInCombat() || currentactivity == a->getDefaultActivity(2) || surrendering) {
+			if (currentactivity == 8)
+				a->setActivity(5);
+			continue;
+		}
+		uint16 range = 0;
+		uint32 npcshape = a->getShape();
+		if (npcshape == 0x2f5 || npcshape == 0x2f6 || npcshape == 0x2f7 ||
+			(GAME_IS_REMORSE && (npcshape == 0x595 || npcshape == 0x597)) ||
+			(GAME_IS_REGRET && (npcshape == 0x344 || npcshape == 0x384))) {
+			Actor *c = getActor(controllednpc);
+			if (c)
+				range = a->getRangeIfVisible(*c);
+		} else {
+			range = 1;
+		}
+		if (range)
+			a->setActivity(a->getDefaultActivity(2));
+	}
+#else
 	for (int i = 2; i < 256; i++) {
 		if (i == controllednpc)
 			continue;
@@ -856,6 +890,7 @@ void CruAvatarMoverProcess::checkForAlertingNPCs() {
 			a->setActivity(5);
 		}
 	}
+#endif
 }
 
 #ifdef TEMPLAR
@@ -961,6 +996,16 @@ void CruAvatarMoverProcess::padJump(bool longJump) {
 	_padJumpLong = longJump;
 }
 
+static bool isRunAnim(Animation::Sequence a) {
+	return a == Animation::run || a == Animation::startRun || a == Animation::combatRunSmallWeapon ||
+		a == Animation::combatRunLargeWeapon || a == Animation::startRunSmallWeapon;
+}
+
+bool CruAvatarMoverProcess::padRunning() const {
+	const Actor *avatar = getControlledActor();
+	return avatar && isRunAnim(avatar->getLastAnim());
+}
+
 bool CruAvatarMoverProcess::runPadJump() {
 	if (!_padJumpUntil)
 		return false;
@@ -973,6 +1018,9 @@ bool CruAvatarMoverProcess::runPadJump() {
 		_padJumpUntil = 0;
 		return false;
 	}
+	// A long jump out of a run cuts the running step short: no waiting for it.
+	if (_padJumpLong && avatar->isBusy() && isRunAnim(avatar->getLastAnim()) && !avatar->getGravityPID())
+		Kernel::get_instance()->killProcesses(avatar->getObjId(), ActorAnimProcess::ACTOR_ANIM_PROC_TYPE, true);
 	if (avatar->isBusy() || avatar->getGravityPID() != 0 || !avatar->hasFlags(Item::FLG_FASTAREA))
 		return false; // try again next tick
 	if (avatar->isKneeling()) {
@@ -1310,8 +1358,13 @@ bool CruAvatarMoverProcess::modernInterrupt() {
 	_modernLastWant = want;
 	// The stance he stands in while the controls are idle: a run begun from
 	// it ends the same way (drawn: stop-and-draw; holstered: holstered).
+	// Drawing or holstering with the stick held counts too.
 	if (want == 0 && !_modernRan)
 		_modernRunDrawn = avatar->isInCombat();
+	else if (cur == Animation::readyWeapon)
+		_modernRunDrawn = true;
+	else if (cur == Animation::unreadyWeapon)
+		_modernRunDrawn = false;
 	if (!avatar->isBusy() || avatar->getGravityPID() || avatar->isDead() ||
 		Ultima8Engine::get_instance()->isAvatarInStasis())
 		return false;

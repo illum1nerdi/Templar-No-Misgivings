@@ -44,6 +44,8 @@
 #include "ultima/ultima8/kernel/kernel.h"
 #include "ultima/ultima8/usecode/uc_machine.h"
 #include "ultima/ultima8/world/get_object.h"
+#include "ultima/ultima8/world/current_map.h"
+#include "ultima/ultima8/world/world.h"
 #include "ultima/ultima8/world/item.h"
 #include "ultima/ultima8/gumps/gump_notify_process.h"
 #include "ultima/ultima8/gumps/cru_status_gump.h"
@@ -144,7 +146,11 @@ void MovieGump::InitGump(Gump *newparent, bool take_focus) {
 		PaletteFaderProcess *fader = PaletteFaderProcess::makeGreyFade(_greyFadeFrames);
 		_greyFadePid = Kernel::get_instance()->addProcess(fader);
 		fader->setRunPaused();
-		Templar::logEvent("tick %u: movie grey fade %d ticks", Kernel::get_instance()->getTickNum(), _greyFadeFrames);
+		const uint32 now = Kernel::get_instance()->getTickNum();
+		const CurrentMap *map = World::get_instance() ? World::get_instance()->getCurrentMap() : nullptr;
+		_blackBehindFade = map && now - map->getLoadTick() < 30;
+		Templar::logEvent("tick %u: movie grey fade %d ticks%s", now, _greyFadeFrames,
+						  _blackBehindFade ? " (map not shown yet: black)" : "");
 	} else
 #endif
 	_player->start();
@@ -231,8 +237,27 @@ void MovieGump::run() {
 void MovieGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled) {
 	Gump::PaintThis(surf, lerp_factor, scaled);
 #ifdef TEMPLAR
-	if (_greyFadePid)
-		return; // the movie starts once the fade is done
+	if (_greyFadeFrames > 0) {
+		// DOS original: a mission briefing starts before the map's first frame
+		// is drawn, so the screen stays black during the fade; the movie
+		// palette (1468:354a) then turns colour 0, which fills the rest of the
+		// screen, into the darkest step of its grey ramp, DAC 2 = (8,8,8).
+		// Measured with dbxxtender: black, then 8,8,8 around the movie.
+		// The whole window, not just this gump: logical coordinates of the
+		// surface's physical (0,0) are minus its origin.
+		const Common::Rect32 dims = surf->getSurfaceDims();
+		const Common::Rect32 screen(-dims.left, -dims.top, -dims.left + dims.width(), -dims.top + dims.height());
+		const Common::Rect32 oldClip = surf->getClippingRect();
+		surf->setClippingRect(screen);
+		if (_greyFadePid) {
+			if (_blackBehindFade)
+				surf->fill32(TEX32_PACK_RGB(0, 0, 0), screen);
+			surf->setClippingRect(oldClip);
+			return; // the movie starts once the fade is done
+		}
+		surf->fill32(TEX32_PACK_RGB(8, 8, 8), screen);
+		surf->setClippingRect(oldClip);
+	}
 #endif
 	_player->paint(surf, lerp_factor);
 

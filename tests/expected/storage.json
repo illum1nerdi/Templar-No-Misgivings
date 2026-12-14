@@ -5,8 +5,8 @@
   "04-carrying.png": "72c7521b1725b25a98767a96d063252f",
   "05-placed.png": "ac637a6da9eae111bbd7e0f223ce88c8",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
-    "tick 116: search auto 9263 shape 0x102 (nearest)"
+    "tick 114: search auto 9263 shape 0x102 (nearest)"
   ]
 }

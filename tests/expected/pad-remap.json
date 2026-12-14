@@ -5,7 +5,7 @@
   "04-fire-on-a.png": "47c37f95619fe8c7c29826239ffb3fd0",
   "05-controls-after.png": "0a84914af99f606b35e09a79a764bb20",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)"
   ]
 }

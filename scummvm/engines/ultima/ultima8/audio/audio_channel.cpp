@@ -61,6 +61,15 @@ void AudioChannel::playSample(AudioSample *sample, int loop, int priority, bool 
 }
 
 bool AudioChannel::isPlaying() {
+#ifdef TEMPLAR
+	// Templar: with no sound output (no audio device, headless tests) the
+	// mixer never plays a sample out, so a script waiting for a sound to end
+	// (I_isSFXPlayingForObject: a worker's plea before surrendering) would
+	// wait forever. The DOS original with no sound card reports nothing
+	// playing, so do the same.
+	if (!_mixer->isReady())
+		return false;
+#endif
 	return _mixer->isSoundHandleActive(_soundHandle);
 }
 

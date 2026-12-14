@@ -184,6 +184,15 @@ void AttackProcess::terminate() {
 	Process::terminate();
 }
 
+#ifdef TEMPLAR
+// CRUSADER.EXE 10d0:00ca on the item arrays: the largest of |dx|, |dy| in the
+// original's halved x and y, and |dz|. ScummVM compared full world x and y,
+// so tactic distance checks (opcodes 0x9A, 0x9B) fired at half the range.
+static int cruDistance(const Point3 &a, const Point3 &b) {
+	return MAX(MAX(ABS(a.x / 2 - b.x / 2), ABS(a.y / 2 - b.y / 2)), ABS(a.z - b.z));
+}
+#endif
+
 void AttackProcess::run() {
 	Actor *a = getActor(_itemNum);
 	Actor *target = getActor(_target);
@@ -206,6 +215,15 @@ void AttackProcess::run() {
 		terminate();
 		return;
 	}
+
+#ifdef TEMPLAR
+	// CRUSADER.EXE 1108:06b9 reads no opcode while the NPC is busy (an 0xF0
+	// animation process on him, 10e8:0119). ScummVM went on reading, and the
+	// animations those opcodes started were dropped (ACT_ANIMLOCK), so tactics
+	// raced through their walks and turns.
+	if (a->isBusy())
+		return;
+#endif
 
 	Common::RandomSource &rs = Ultima8Engine::get_instance()->getRandomSource();
 	const Direction curdir = a->getDir();
@@ -290,9 +308,18 @@ void AttackProcess::run() {
 			// Pathfind to a point between npc and the target
 			Point3 apt = a->getLocation();
 			Point3 tpt = target->getLocation();
+#ifdef TEMPLAR
+			// 1108:06b9 opcode 0x8F: halfway in the original's halved x and y,
+			// at the NPC's own z.
+			const int32 ax = apt.x / 2, ay = apt.y / 2;
+			int32 x = (ax - ((ax - tpt.x / 2) >> 1)) * 2;
+			int32 y = (ay - ((ay - tpt.y / 2) >> 1)) * 2;
+			int32 z = apt.z;
+#else
 			int32 x = (tpt.x + apt.x) / 2;
 			int32 y = (tpt.y + apt.y) / 2;
 			int32 z = (tpt.z + apt.z) / 2;
+#endif
 			ProcId pid = Kernel::get_instance()->addProcess(
 					   new CruPathfinderProcess(a, Point3(x, y, z), 12, 0x80, true));
 			waitFor(pid);
@@ -305,9 +332,17 @@ void AttackProcess::run() {
 		{
 			// Sleep for a random value scaled by difficult level
 			int ticks = readNextWordWithData();
+#ifdef TEMPLAR
+			// 1108:100b: the value 0x7D01 means 20 + rand() % 50 ticks.
+			// ScummVM compared with 0 and drew 49-69.
+			if (ticks == 0x7d01) {
+				ticks = rs.getRandomNumber(49) + 20;
+			}
+#else
 			if (ticks == someSleepGlobal) {
 				ticks = rs.getRandomNumberRng(0x31, 0x45);
 			}
+#endif
 			ticks /= World::get_instance()->getGameDifficulty();
 			sleep(ticks);
 			return;
@@ -351,7 +386,11 @@ void AttackProcess::run() {
 			// get next word and jump to that offset if distance < 481
 			Point3 apt = a->getLocation();
 			Point3 tpt = target->getLocation();
+#ifdef TEMPLAR
+			int maxdiff = cruDistance(apt, tpt);
+#else
 			int maxdiff = apt.maxDistXYZ(tpt);
+#endif
 			int16 data = readNextWordWithData();
 			if (maxdiff < 481) {
 				_tacticDatReadStream->seek(data, SEEK_SET);
@@ -363,7 +402,11 @@ void AttackProcess::run() {
 			// get next word and jump to that offset if distance > 160
 			Point3 apt = a->getLocation();
 			Point3 tpt = target->getLocation();
+#ifdef TEMPLAR
+			int maxdiff = cruDistance(apt, tpt);
+#else
 			int maxdiff = apt.maxDistXYZ(tpt);
+#endif
 			int16 data = readNextWordWithData();
 			if (maxdiff > 160) {
 				_tacticDatReadStream->seek(data, SEEK_SET);
@@ -464,7 +507,12 @@ void AttackProcess::run() {
 		{
 			uint16 offset = readNextWordRaw();
 			uint16 val = getAttackData(offset);
+#ifdef TEMPLAR
+			// 1108:0df7 adds to the slot it read (ScummVM wrote slot 0xB0).
+			setAttackData(offset, val + readNextWordWithData());
+#else
 			setAttackData(opcode, val + readNextWordWithData());
+#endif
 			return;
 		}
 		case 0xb1:

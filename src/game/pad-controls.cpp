@@ -480,6 +480,8 @@ static void actionDown(int action) {
 		break;
 	case kPadDropWeapon: engineAction(ACTION_DROP_WEAPON, true); break;
 	case kPadHolster:
+		if (mover)
+			mover->padHolstered(); // also mid-run, when the weapon looks away already
 		if (engine && getControlledActor() && getControlledActor()->isInCombat())
 			engineAction(ACTION_COMBAT, true);
 		break;
@@ -509,6 +511,15 @@ static bool holdPressed(int action) {
 	g_heldSince[h] = MAX<uint32>(1, Kernel::get_instance()->getTickNum());
 	g_heldSinceMs[h] = g_system->getMillis();
 	g_heldLong[h] = false;
+	// Jump while running: a long jump at once, the whole of it, however
+	// short the press (Ben). Counted as the hold, so the release does nothing.
+	if (action == kPadJump && !modalOpen()) {
+		CruAvatarMoverProcess *m = cruMover();
+		if (m && m->padRunning()) {
+			g_heldLong[h] = true;
+			m->padJump(true);
+		}
+	}
 	return true;
 }
 
@@ -874,6 +885,31 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 			range = 0;
 		logEvent("sight %u shape 0x%X frame %u range %d fire %u", id, it->getShape(), it->getFrame(),
 		         range, av->fireDistance(it, av->getDir(), 0, 0, 0));
+		return true;
+	}
+	else if (!strcmp(what, "guards")) {
+		// Log, for each live NPC within range (world units), what the guards'
+		// sight check (Actor::canSeeControlledActor, CRUSADER.EXE 1100:00c2)
+		// sees: on screen (fully, mostly, partly, in the logic view), the
+		// direction, whether a line of fire was found and the result.
+		int range = atoi(arg);
+		Actor *av = getControlledActor();
+		const Point3 a = av->getLocation();
+		logEvent("guards from %d %d %d", a.x, a.y, a.z);
+		for (uint32 id = 2; id < 256; id++) {
+			Actor *npc = getActor(id);
+			if (!npc || npc->isDead() || npc->getParent())
+				continue;
+			const Point3 p = npc->getLocation();
+			if (ABS(p.x - a.x) > range || ABS(p.y - a.y) > range)
+				continue;
+			const bool fully = npc->isOnScreen(), mostly = npc->isMajorityOnScreen(), partly = npc->isPartlyOnScreen();
+			const bool sees = npc->canSeeControlledActor(false);
+			logEvent("guard %u shape 0x%X at %d %d %d dir %d activity %u (default %u %u %u) screen %s sees %d", id, npc->getShape(), p.x, p.y, p.z,
+			         (int)npc->getDir(), npc->getCurrentActivityNo(), npc->getDefaultActivity(0),
+			         npc->getDefaultActivity(1), npc->getDefaultActivity(2), fully ? "full" : mostly ? "most" : partly ? "part" : "off",
+			         sees ? 1 : 0);
+		}
 		return true;
 	}
 	else if (!strcmp(what, "inventory")) {
