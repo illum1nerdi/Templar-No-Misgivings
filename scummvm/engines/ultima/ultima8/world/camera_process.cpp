@@ -281,6 +281,25 @@ uint16 CameraProcess::findRoof(int32 factor) {
 	Point3 pt = GetLerped(factor);
 	_earthquake = earthquake_old;
 
+#ifdef TEMPLAR
+	if (GAME_IS_CRUSADER) {
+		// U8's camera sits on the avatar's corner, 20 above his feet, so
+		// the box below covers him. Crusader's sits on the Silencer's centre
+		// at his feet (SnapProcess) or on a snap egg, so that box hung half
+		// a body past him into the wall behind and only 16 high: next to
+		// some walls (a jump or a run bounces him there) a wall part at
+		// chest height counted as a roof, and everything from that height up
+		// was left out of the map until he stepped away. A roof is what is
+		// over the Silencer's head: look above his own box.
+		const Actor *av = getControlledActor();
+		if (!av)
+			return 0;
+		const Box box = av->getWorldBox();
+		PositionInfo info = World::get_instance()->getCurrentMap()->getPositionInfo(box, box, 0, av->getObjId());
+		return info.roof ? info.roof->getObjId() : 0;
+	}
+#endif
+
 	// Camera box based on 2x2x2 footpad to avoid floor detected as roof
 	Box target(pt.x, pt.y, pt.z, 64, 64, 16);
 
