@@ -129,6 +129,12 @@ public:
 	//! No Remorse's "can exist at" test (CRUSADER.EXE 1148:0b67): the shape's
 	//! size with shape 0x31A's flags.
 	bool canExistAtCru(uint32 shape, int32 x, int32 y, int32 z) const;
+	//! No Remorse's "can exist at point" test (CRUSADER.EXE 10a0:406b): the
+	//! shape's own size and flags.
+	bool canExistAtPointCru(uint32 shape, int32 x, int32 y, int32 z) const;
+	//! The original's placement test (10e0:00d9 → 1010:00fd) in its halved
+	//! x, y units: a shape of 'sizeShape''s size with 'flagShape''s flags.
+	bool placementFreeCru(uint32 sizeShape, uint32 flagShape, int32 x, int32 y, int32 z) const;
 #endif
 
 	//! Scan for a valid position for item in directions orthogonal to movedir

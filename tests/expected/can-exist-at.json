@@ -3,9 +3,12 @@
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 114: search auto 9263 shape 0x102 (nearest)",
-    "can exist shape 0x11 at 60656 59312 16: original 0, own flags 1",
-    "can exist shape 0x11 at 60656 59312 216: original 1, own flags 1",
-    "can exist shape 0x31A at 60656 59312 16: original 0, own flags 0",
-    "can exist shape 0x343 at 60656 59312 16: original 1, own flags 1"
+    "can exist shape 0x11 at 60656 59312 16: original 0, at point 1, own flags 1",
+    "can exist shape 0x11 at 60656 59312 216: original 1, at point 1, own flags 1",
+    "can exist shape 0x31A at 60656 59312 16: original 0, at point 0, own flags 0",
+    "can exist shape 0x343 at 60656 59312 16: original 0, at point 0, own flags 1",
+    "can exist shape 0x343 at 60656 59312 96: original 1, at point 1, own flags 1",
+    "can exist shape 0x343 at 60656 59312 95: original 0, at point 0, own flags 0",
+    "can exist shape 0x800 at 60656 59312 416: original 0, at point 0, own flags 0"
   ]
 }
