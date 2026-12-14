@@ -214,6 +214,10 @@ if(NOT ANDROID)
 	add_executable(templar-bfi-test tests/bfi/bfi-test.cpp src/platform/bfi.cpp)
 	set_target_properties(templar-bfi-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 	target_include_directories(templar-bfi-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+	# Full screen aspect ratio box (tests/aspect): pillarboxes, letterboxes, no engine.
+	add_executable(templar-aspect-test tests/aspect/aspect-test.cpp src/platform/aspect.cpp src/platform/zoom-math.cpp)
+	set_target_properties(templar-aspect-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
+	target_include_directories(templar-aspect-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 	# Modern movement's arithmetic (tests/movement): speeds, start skipping, analog, no engine.
 	add_executable(templar-movement-test tests/movement/movement-test.cpp src/game/movement-logic.cpp)
 	set_target_properties(templar-movement-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})

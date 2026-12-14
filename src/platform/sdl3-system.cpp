@@ -22,6 +22,7 @@
 #include "platform/input-script.h"
 #include "platform/sdl3-keys.h"
 #include "platform/zoom.h"
+#include "platform/aspect.h"
 #include "platform/screen-filter.h"
 #include "platform/bfi.h"
 #include "platform/touch-controls.h"
@@ -82,7 +83,7 @@ OSystem_SDL3::OSystem_SDL3(const LaunchOptions &options)
 	  _vsync(false), _bfiWanted(false), _bfiBoostWanted(true), _bfiActive(false), _bfiGameplay(false), _boostInTexture(false),
 	  _bfiCheckFrame(0), _bfiRetryAt(0),
 	  _scanTexture(nullptr), _scanKey(-1), _maskTexture(nullptr), _maskKey(-1), _bloomW(0), _bloomH(0),
-	  _prescaleTexture(nullptr), _prescaleW(0), _prescaleH(0), _zoomSetting(kZoomDefaultQuarters), _zoomScale16(kScaleOne), _menuOpen(false),
+	  _prescaleTexture(nullptr), _prescaleW(0), _prescaleH(0), _zoomSetting(kZoomDefaultQuarters), _aspect(0), _zoomScale16(kScaleOne), _menuOpen(false),
 	  _outW(640), _outH(480), _safe{0, 0, 640, 480}, _wantW(640), _wantH(480), _resizePending(false),
 	  _cursorFormat(Graphics::PixelFormat::createFormatCLUT8()), _cursorHasMask(false), _cursorKeyColor(0),
 	  _cursorHotX(0), _cursorHotY(0), _cursorPaletteEnabled(false), _cursorVisible(false), _cursorDirty(true),
@@ -234,6 +235,7 @@ void OSystem_SDL3::createWindow() {
 	_zoomSetting = parseZoom(ConfMan.get("view_zoom"));
 	if (_zoomSetting < 0)
 		_zoomSetting = kZoomDefaultQuarters;
+	_aspect = confAspectRatio();
 
 	_window = SDL_CreateWindow("Templar: No Misgivings", 640, 480, flags);
 	if (!_window)
@@ -298,7 +300,9 @@ float OSystem_SDL3::getDisplayScale() const {
 }
 
 void OSystem_SDL3::setWindowResolution(int w, int h) {
-	if (!_window || _fullscreen)
+	// Headless runs have no display: their window size (--resolution) stands
+	// in for it, full screen too, so tests can see full screen layouts.
+	if (!_window || (_fullscreen && !_options.headless))
 		return;
 	float density = SDL_GetWindowPixelDensity(_window);
 	if (density <= 0.0f)
@@ -311,6 +315,16 @@ void OSystem_SDL3::setWindowResolution(int w, int h) {
 
 void OSystem_SDL3::setZoomSetting(int quarters) {
 	_zoomSetting = quarters;
+	updateLayout();
+}
+
+int OSystem_SDL3::confAspectRatio() const {
+	const int index = parseAspectRatio(ConfMan.get("fullscreen_aspect").c_str());
+	return index < 0 ? (int)kAspectDisplay : index;
+}
+
+void OSystem_SDL3::setAspectRatio(int index) {
+	_aspect = index >= 0 && index < aspectRatioCount() ? index : (int)kAspectDisplay;
 	updateLayout();
 }
 
@@ -342,6 +356,16 @@ void OSystem_SDL3::updateLayout() {
 	// Phones with a notch or punch hole: the game (and its HUD) stays in the
 	// safe area and the cutouts get black bands, like any border.
 	_safe = safeArea(w, h);
+	// Full screen in a chosen aspect ratio: the game gets a centred box of
+	// that shape and the rest stays black (pillarboxes, or letterboxes if the
+	// ratio is wider than the display). Never stretched: the zoom works in
+	// the box as on a display of that size, with square pixels.
+	if (_fullscreen && _aspect != kAspectDisplay) {
+		int bx, by, bw, bh;
+		aspectBox(_aspect, _safe.x, _safe.y, _safe.w, _safe.h, bx, by, bw, bh);
+		if (bw >= 320 && bh >= 200)
+			_safe = PixelRect{ bx, by, bw, bh };
+	}
 	w = _safe.w;
 	h = _safe.h;
 	// Menus want 480 lines: past 1x the zoom waits until they close.
@@ -409,7 +433,9 @@ void OSystem_SDL3::setFeatureState(Feature f, bool enable) {
 	switch (f) {
 	case kFeatureFullscreenMode:
 		_fullscreen = enable;
+		_aspect = confAspectRatio(); // set from the command line after the window opened
 		applyFullscreen();
+		updateLayout(); // the aspect ratio box applies in full screen only
 		break;
 	case kFeatureFilteringMode:
 		if (enable)
@@ -812,8 +838,11 @@ void OSystem_SDL3::applyFullscreen() {
 		else
 			warning("Refresh rate %d Hz isn't offered at the desktop resolution; using the desktop's", want);
 	}
-	SDL_SetWindowFullscreenMode(_window, use);
-	SDL_SetWindowFullscreen(_window, _fullscreen);
+	// Headless: the dummy display isn't the --resolution the test asked for.
+	if (!_options.headless) {
+		SDL_SetWindowFullscreenMode(_window, use);
+		SDL_SetWindowFullscreen(_window, _fullscreen);
+	}
 	if (modes)
 		SDL_free(modes);
 	refreshBfi();
@@ -1737,6 +1766,9 @@ void displaySetScreenFilter(int filter) { sdlSystem()->setScreenFilter(filter); 
 bool displayScreenLinesAllowed() { int w, h; displayOutputSize(w, h); return screenLinesAllowed(h); }
 void displaySetZoomSetting(int halves) { sdlSystem()->setZoomSetting(halves); }
 void displaySetWindowSize(int w, int h) { sdlSystem()->setWindowResolution(w, h); }
+int displayAspectRatio() { return sdlSystem()->getAspectRatio(); }
+void displaySetAspectRatio(int index) { sdlSystem()->setAspectRatio(index); }
+bool displayFullscreen() { return sdlSystem()->getFeatureState(OSystem::kFeatureFullscreenMode); }
 void displaySetHudImage(const uint32 *pixels, int w, int h, int pitch, int gameX, int gameY) {
 	sdlSystem()->setHudImage(pixels, w, h, pitch, gameX, gameY);
 }

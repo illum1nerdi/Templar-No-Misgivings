@@ -159,6 +159,15 @@ def smoke(exe):
         ok &= r.returncode == 0
     else:
         print("bfi: templar-bfi-test not built, skipped")
+    # Full screen aspect ratio: pillarbox and letterbox boxes, square pixels.
+    aspect = exe.parent / ("templar-aspect-test.exe" if exe.suffix == ".exe" else "templar-aspect-test")
+    if aspect.exists():
+        r = run([str(aspect)], 60)
+        fails = [l for l in r.stdout.splitlines() if l.startswith("FAIL")]
+        print(f"aspect: exit {r.returncode}" + ("" if not fails else ": " + "; ".join(fails)))
+        ok &= r.returncode == 0
+    else:
+        print("aspect: templar-aspect-test not built, skipped")
     # Modern movement: animation speeds, start skipping, free analog movement.
     movement = exe.parent / ("templar-movement-test.exe" if exe.suffix == ".exe" else "templar-movement-test")
     if movement.exists():

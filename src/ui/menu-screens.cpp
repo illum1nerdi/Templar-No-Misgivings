@@ -33,6 +33,7 @@
 #include "ui/minimap-hud.h"
 #include "ui/templar-ui.h"
 #include "platform/zoom.h"
+#include "platform/aspect.h"
 #include "ui/hud-zoom.h"
 #include "platform/screen-filter.h"
 #include "platform/bfi.h"
@@ -1332,7 +1333,7 @@ class OptionsScreen : public MenuScreen {
 public:
 	enum {
 		kTabBase = 900,
-		kFullscreen = 1, kResolution, kFiltering, kFrameSkip, kZoom, kWideActivation, kBfi, kBfiBoost, kRefreshRate,
+		kFullscreen = 1, kResolution, kFiltering, kFrameSkip, kZoom, kWideActivation, kBfi, kBfiBoost, kRefreshRate, kAspect = 60,
 		kMusic = 10, kSfx, kSpeech, kMute, kAudioQuality, kMusicStereo, kMusicReverb,
 		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40, kInstantFalling = 45,
 		kMinimap = 50, kMinimapSize, kMinimapOpacity, kMeterNumbers = 55, kStanceIcon = 56, kTacticalRelative = 57, kHudZoom = 80, kMinimapZoom,
@@ -1358,11 +1359,12 @@ public:
 		_rowY = top + 40;
 		_rowX = x0 + 16;
 		_rowW = pw - 32;
-		// The panel holds 10 rows at the usual spacing; the gameplay page has 12.
-		_rowStep = _tab == 2 ? 22 : 26;
+		// The panel holds 10 rows at the usual spacing; the video page has 11, gameplay 12.
+		_rowStep = _tab == 2 || _tab == 0 ? 22 : 26;
 		switch (_tab) {
 		case 0: {
-			row(kFullscreen, Widget::kToggle, "FULL SCREEN", "Play in a window or full screen. Alt+Enter also switches.").value =
+			row(kFullscreen, Widget::kToggle, "FULL SCREEN",
+				"Play in a window or full screen. Full screen is borderless; picking a REFRESH RATE other than DESKTOP makes it exclusive. Alt+Enter also switches.").value =
 				g_system->getFeatureState(OSystem::kFeatureFullscreenMode);
 			int ow, oh;
 			displayOutputSize(ow, oh);
@@ -1380,6 +1382,12 @@ public:
 			if (res.value < 0) {
 				res.choices.push_back(Common::String::format("%d x %d", cw, ch));
 				res.value = res.choices.size() - 1;
+			}
+			{
+				Widget &a = row(kAspect, Widget::kChoice, "ASPECT RATIO", "");
+				fillAspectRatios(a);
+				a.enabled = full;
+				a.desc = aspectHelp(full);
 			}
 			Widget &z = row(kZoom, Widget::kChoice, "ZOOM", "");
 			for (int q = kZoomMinQuarters; q <= kZoomMaxQuarters; q++)
@@ -1673,14 +1681,29 @@ public:
 		Ultima8Engine *engine = Ultima8Engine::get_instance();
 		switch (w.id) {
 		case kFullscreen:
-			g_system->setFeatureState(OSystem::kFeatureFullscreenMode, w.value != 0);
+			ConfMan.removeKey("fullscreen", Common::ConfigManager::kTransientDomain); // --fullscreen / --windowed
 			ConfMan.setBool("fullscreen", w.value != 0);
+			g_system->setFeatureState(OSystem::kFeatureFullscreenMode, w.value != 0);
 			if (Widget *r = findWidget(kRefreshRate)) {
 				r->enabled = displayRefreshRateSelectable();
 				r->desc = refreshHelp(r->enabled);
 			}
 			if (Widget *b = findWidget(kBfi))
 				b->desc = bfiHelp();
+			if (Widget *a = findWidget(kAspect)) {
+				fillAspectRatios(*a);
+				a->enabled = w.value != 0;
+				a->desc = aspectHelp(a->enabled);
+			}
+			break;
+		case kAspect:
+			if (w.value >= 0 && w.value < (int)_aspectChoices.size()) {
+				const int index = _aspectChoices[w.value];
+				ConfMan.set("fullscreen_aspect", aspectRatio(index).ini);
+				displaySetAspectRatio(index); // the engine resizes on EVENT_SCREEN_CHANGED
+				w.desc = aspectHelp(true);
+				logEvent("aspect ratio %s", aspectRatio(index).ini);
+			}
 			break;
 		case kRefreshRate:
 			ConfMan.setInt("refresh_rate", w.value <= 0 || w.value > (int)_refreshRates.size() ? 0 : _refreshRates[w.value - 1]);
@@ -1891,6 +1914,33 @@ private:
 		}
 	}
 
+	// Aspect ratios offered: DISPLAY and those no wider than the display (a
+	// wider one would only add bars above and below), plus the one in use.
+	void fillAspectRatios(Widget &a) {
+		int ow, oh;
+		displayOutputSize(ow, oh);
+		const int current = displayAspectRatio();
+		a.choices.clear();
+		_aspectChoices.clear();
+		a.value = 0;
+		for (int i = 0; i < aspectRatioCount(); i++) {
+			if (i != kAspectDisplay && i != current && !aspectFitsWidth(i, ow, oh))
+				continue;
+			if (i == current)
+				a.value = a.choices.size();
+			a.choices.push_back(aspectRatio(i).label);
+			_aspectChoices.push_back(i);
+		}
+	}
+
+	static Common::String aspectHelp(bool full) {
+		Common::String s = "The shape of the picture in full screen. DISPLAY fills the screen; a narrower ratio puts black bars at the sides. "
+		                   "Never stretched: the zoom works inside it, with square pixels.";
+		if (!full)
+			s += " Full screen only: a window is the shape you give it.";
+		return s;
+	}
+
 	static Common::String refreshHelp(bool full) {
 		Common::String s = "The refresh rate in full screen. DESKTOP keeps your display's own. "
 		                   "Black frame insertion wants 60, 120 or 240 Hz.";
@@ -1971,6 +2021,7 @@ private:
 	int _tab;
 	int _focusAfter = -1;
 	Common::Array<int> _refreshRates; // the REFRESH RATE choices after DESKTOP, in Hz
+	Common::Array<int> _aspectChoices; // the ASPECT RATIO choices, as platform/aspect.h indexes
 	Common::Rect _panel, _helpPanel;
 	int _rowX = 0, _rowY = 0, _rowW = 0, _titleX = 0, _rowStep = 26;
 };

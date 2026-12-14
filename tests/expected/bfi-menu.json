@@ -1,8 +1,8 @@
 {
-  "01-bfi-off.png": "0a1ace5136cb22914c7916e5f6d30efb",
-  "02-bfi-on.png": "e05f840932da4eb11ec06369a62c9ed6",
-  "03-boost-off.png": "734b19be852803a3e01054786a7c5310",
-  "04-game.png": "632fbe9d2e85e78015fe16c6e9a6c7c2",
+  "01-bfi-off.png": "4cbff9b71a72b814bad375cfb5bdd5c7",
+  "02-bfi-on.png": "3fab8612f7b3977fc8294ce7eec27fd4",
+  "03-boost-off.png": "0f9a6be647d2ef525be417484628a139",
+  "04-game.png": "83949e3e0299ef17b913195613aa002a",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
