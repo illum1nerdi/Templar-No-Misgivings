@@ -63,6 +63,7 @@ that landed them.
 | Movement: setting-off turn 300%; letting go of the stick after a run (passing the walk zone) no longer stops holstered | #97 |
 | Movement: a run begun holstered ends holstered; holstering plays the holster animation in full at normal speed; forward step (weapon drawn) speed and distance settings | #105 |
 | Controller: jump while running is a long jump at once (even a tap), cutting the running step short and played in full | #112 |
+| Camera smoothing defaults to 200 ms; a run ends holstered after holstering with the stick held or mid-run | #112 |
 | Controller button glyphs redrawn as pixel art (scripts/pad_glyphs.py, no outside art): bevelled metal buttons and key caps, bumper/trigger shapes, Xbox buttons in their colours (`--set pad_glyphs=dark` for dark ones), own 5x7 letters so labels sit in the exact centre; HUD item box glyph centred on the box's top-left corner | #101 |
 | HUD: Use item and Medikit button glyphs half a glyph inside the item and health boxes' top-left corners; both follow remapping (test hud-glyphs-remap) | #103 |
 | Starting inventory checked against the DOS original (same items); a newly picked-up item becomes the selected one, as in the original (a new game starts on the energy cube, not the datalink); input script `do inventory`; docs/accuracy.md | #88 |

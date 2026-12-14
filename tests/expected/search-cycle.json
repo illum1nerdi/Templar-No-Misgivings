@@ -1,10 +1,10 @@
 {
-  "01-auto-weapon.png": "35597c5bac9ed1269d0e6bd49665210b",
-  "02-ammo.png": "401b3020f92451bd48e9208037eb4580",
+  "01-auto-weapon.png": "9f515d006ba73b4c9f80158940b9ecf5",
+  "02-ammo.png": "2e1ac3cd71ac1fb388a8a0d11be7f4f3",
   "03-panel.png": "4933135167d1b941f54b0a9b259d5de7",
   "04-weapon.png": "e327b9aaa08c22362a061f1e4c74a8ed",
-  "05-still-ammo.png": "2fba704b717957290334d7ef7e2e5b91",
-  "06-auto-again.png": "8f80668da025c5678e65ee66fe9f46b0",
+  "05-still-ammo.png": "8040327b1d8b6d54a04783631180cdd3",
+  "06-auto-again.png": "141d7a87dcc25f555ff3ff739f8658e1",
   "07-picked-up.png": "5729cb180362593f7659a2d91e59633b",
   "events": [
     "tick 4: movie grey fade 40 ticks",
