@@ -1030,9 +1030,9 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		return true;
 	}
 	else if (!strcmp(what, "canexist")) {
-		// Log what usecode's "can exist at" (Intrinsic0BC) answers for a
-		// shape at an offset from the Silencer, next to ScummVM's old test
-		// with the shape's own flags.
+		// Log what usecode's "can exist at" (Intrinsic0BC) and "can exist at
+		// point" (Intrinsic032) answer for a shape at an offset from the
+		// Silencer, next to ScummVM's old test with the shape's own flags.
 		unsigned shape = 0;
 		int dx = 0, dy = 0, dz = 0;
 		if (sscanf(arg, "%i %d %d %d", (int *)&shape, &dx, &dy, &dz) != 4)
@@ -1040,8 +1040,9 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		const Point3 a = getMainActor()->getLocation();
 		const CurrentMap *cm = World::get_instance()->getCurrentMap();
 		const int32 x = a.x + dx, y = a.y + dy, z = a.z + dz;
-		logEvent("can exist shape 0x%X at %d %d %d: original %d, own flags %d", shape, x, y, z,
-		         cm->canExistAtCru(shape, x, y, z) ? 1 : 0, cm->getPositionInfo(x, y, z, shape, 0).valid ? 1 : 0);
+		logEvent("can exist shape 0x%X at %d %d %d: original %d, at point %d, own flags %d", shape, x, y, z,
+		         cm->canExistAtCru(shape, x, y, z) ? 1 : 0, cm->canExistAtPointCru(shape, x, y, z) ? 1 : 0,
+		         shape < 0x800 && cm->getPositionInfo(x, y, z, shape, 0).valid ? 1 : 0);
 		return true;
 	}
 	else if (!strcmp(what, "eggs")) {
