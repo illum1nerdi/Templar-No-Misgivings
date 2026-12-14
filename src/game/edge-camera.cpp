@@ -155,7 +155,7 @@ void EdgeCamera::keepInView(int32_t &sx, int32_t &sy, int32_t px, int32_t py, in
 }
 
 CamPoint EdgeCamera::update(const LevelGrid &grid, const CamPoint &target, int32_t playerSx, int32_t playerSy,
-                            int32_t halfW, int32_t halfH, double snapPixels) {
+                            int32_t halfW, int32_t halfH, uint32_t nowMs, double returnMs, double snapPixels) {
 	const int32_t tx = (int32_t)floor(camScreenX(target) + 0.5);
 	const int32_t ty = (int32_t)floor(camScreenY(target) + 0.5);
 	const int32_t z = target.z;
@@ -163,7 +163,38 @@ CamPoint EdgeCamera::update(const LevelGrid &grid, const CamPoint &target, int32
 	if (!_valid || grid.empty() || abs(tx - _tx) > snapPixels || abs(ty - _ty) > snapPixels) {
 		_sx = tx;
 		_sy = ty;
-	} else if (tx != _sx || ty != _sy || z != _z) {
+	} else {
+		// Where the camera would like to be: on the target, less whatever
+		// offset an edge left it with, which fades out over returnMs (an
+		// exponential ease), so leaving an edge doesn't snap back to him.
+		// Truncating toward zero lets the last pixel go.
+		double decay = 0.0;
+		if (returnMs > 0.0) {
+			double dt = (double)(uint32_t)(nowMs - _lastMs);
+			if (dt > 100.0)
+				dt = 1000.0 / 60.0; // a stall counts as one frame
+			decay = exp(-dt / returnMs);
+		}
+		// The offset is from the last target, so a camera that isn't held
+		// back follows the target exactly.
+		const int32_t gx = tx + (int32_t)((_sx - _tx) * decay);
+		const int32_t gy = ty + (int32_t)((_sy - _ty) * decay);
+		moveToward(grid, gx, gy, z, halfW, halfH);
+	}
+	_lastMs = nowMs;
+	_z = z;
+	_tx = tx;
+	_ty = ty;
+	_valid = true;
+
+	// Never lose the Silencer.
+	keepInView(_sx, _sy, playerSx, playerSy, halfW, halfH);
+
+	return camFromScreen(_sx, _sy, z);
+}
+
+void EdgeCamera::moveToward(const LevelGrid &grid, int32_t tx, int32_t ty, int32_t z, int32_t halfW, int32_t halfH) {
+	if (tx != _sx || ty != _sy || z != _z) {
 		// Candidate moves: all the way, along world x only, along world y
 		// only. Screen steps of (2k, k) move the camera 8k along world x and
 		// not at all along y; (-2k, k) move it 8k along y only, so a slide
@@ -189,15 +220,6 @@ CamPoint EdgeCamera::update(const LevelGrid &grid, const CamPoint &target, int32
 			}
 		}
 	}
-	_z = z;
-	_tx = tx;
-	_ty = ty;
-	_valid = true;
-
-	// Never lose the Silencer.
-	keepInView(_sx, _sy, playerSx, playerSy, halfW, halfH);
-
-	return camFromScreen(_sx, _sy, z);
 }
 
 } // namespace Templar

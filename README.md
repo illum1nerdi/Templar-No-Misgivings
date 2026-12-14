@@ -148,6 +148,8 @@ Wherever the view reaches past a level's edge (a wide view, or the camera follow
 the space beyond is plain black. **Stop at level edges** (debug menu > CAMERA, off by default, an
 experiment; `camera_stop_at_edges`) makes the camera stop scrolling where it would show more of that
 empty space, and slide along walls, while always keeping the Silencer in the middle 70% of the view.
+When the edge stops holding it back it eases back onto him (**EDGE RETURN**, default 400 ms,
+`camera_edge_return_ms`) instead of snapping.
 
 ## Autosaves
 
