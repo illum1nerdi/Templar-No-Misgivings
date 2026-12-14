@@ -1,7 +1,7 @@
 {
-  "01-minimap.png": "aa3c232345d92bffa194cf8cdccc5989",
-  "02-hidden.png": "e385071c13a528089a951a8dbf7f45f3",
-  "03-shown.png": "c1bf1ad0bb2f1c4cd8e60e24817f6aa8",
+  "01-minimap.png": "f7153392042c69c191635a20e7820168",
+  "02-hidden.png": "b804f92c786b6bab845791530017ca4d",
+  "03-shown.png": "ada986ec9bd8cce2e9c9793066dcc2ed",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
