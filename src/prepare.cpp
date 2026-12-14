@@ -46,7 +46,8 @@ namespace fs = std::filesystem;
 namespace Templar {
 
 // Bump when the import's contents or layout change, so every install re-imports.
-static const char *kImportVersion = "templar-import 1";
+// 2: the credits files a store install keeps only on its CD image.
+static const char *kImportVersion = "templar-import 2";
 static const char *kDoneMarker = "templar-import.done";
 
 // Top level folders of the game that the engine reads ("data" is No Regret's German release).
@@ -214,6 +215,68 @@ static std::string readMarker(const fs::path &gameDir) {
 	if (in)
 		std::getline(in, line);
 	return line;
+}
+
+/** Lowercase names of the files in dir/static (any case of "static"). */
+static std::vector<std::string> staticFileNames(const fs::path &dir) {
+	std::vector<std::string> out;
+	std::error_code ec;
+	for (auto it = fs::directory_iterator(dir, ec); !ec && it != fs::directory_iterator(); it.increment(ec)) {
+		std::error_code ec2;
+		if (!it->is_directory(ec2) || lower(it->path().filename().u8string()) != "static")
+			continue;
+		for (auto f = fs::directory_iterator(it->path(), ec2); !ec2 && f != fs::directory_iterator(); f.increment(ec2)) {
+			std::error_code ec3;
+			if (f->is_regular_file(ec3))
+				out.push_back(lower(f->path().filename().u8string()));
+		}
+	}
+	return out;
+}
+
+static fs::path findDiscImageUnderPath(const fs::path &dir) {
+	fs::path best;
+	size_t bestDepth = 99;
+	std::error_code ec;
+	for (auto it = fs::recursive_directory_iterator(dir, fs::directory_options::skip_permission_denied, ec); !ec && it != fs::recursive_directory_iterator(); it.increment(ec)) {
+		if (it.depth() >= 3)
+			it.disable_recursion_pending();
+		std::error_code ec2;
+		if (it->is_regular_file(ec2) && isDiscImageName(lower(it->path().filename().u8string())) && (size_t)it.depth() < bestDepth) {
+			best = it->path();
+			bestDepth = it.depth();
+		}
+	}
+	return best;
+}
+
+static int copyCdOnlyFilesPath(const fs::path &image, const fs::path &haveDir, const fs::path &outDir) {
+	std::string err;
+	std::unique_ptr<DiscImage> disc(DiscImage::open(resolveCueSheet(image), err));
+	if (!disc)
+		return -1;
+	std::vector<std::string> have = staticFileNames(haveDir);
+	std::vector<std::string> haveOut = staticFileNames(outDir);
+	have.insert(have.end(), haveOut.begin(), haveOut.end());
+	int copied = 0;
+	for (const auto &e : disc->files()) {
+		std::string rel = lower(e.path);
+		// The game's static folder sits at the root of the CD.
+		if (rel.compare(0, 7, "static/") != 0 || rel.find('/', 7) != std::string::npos)
+			continue;
+		std::string name = rel.substr(7);
+		bool present = false;
+		for (const auto &h : have)
+			present = present || h == name;
+		if (present)
+			continue;
+		std::error_code ec;
+		fs::create_directories(outDir / "static", ec);
+		if (!disc->extract(e, outDir / "static" / fs::u8path(name)))
+			return -1;
+		copied++;
+	}
+	return copied;
 }
 
 static int runImport(const Common::String &dataDir, const Common::String &gameCopy, const Common::String &gameId) {
@@ -412,6 +475,17 @@ static int runImport(const Common::String &dataDir, const Common::String &gameCo
 		}
 	}
 
+	// A store install keeps a few files only on its CD image (GOG's GAME.GOG): the
+	// credits, as the original reads them from the CD drive. Take the missing ones.
+	if (dynamic_cast<FolderSource *>(source.get())) {
+		fs::path image = findDiscImageUnderPath(copyPath);
+		if (!image.empty()) {
+			int n = copyCdOnlyFilesPath(image, tmpDir, tmpDir);
+			if (n > 0)
+				printf("copied %d file%s found only on the CD image %s\n", n, n == 1 ? "" : "s", image.u8string().c_str());
+		}
+	}
+
 	// Close the copy (Windows can't move an open file), and keep CD images the
 	// player put in <data>/game: they move into the new folder.
 	source.reset();
@@ -455,6 +529,14 @@ Common::String findDiscImageIn(const Common::String &dir) {
 			return Common::String(name.c_str());
 	}
 	return Common::String();
+}
+
+Common::String findDiscImageUnder(const Common::String &dir) {
+	return Common::String(findDiscImageUnderPath(toPath(dir)).u8string().c_str());
+}
+
+int copyCdOnlyFiles(const Common::String &image, const Common::String &haveDir, const Common::String &outDir) {
+	return copyCdOnlyFilesPath(toPath(image), toPath(haveDir), toPath(outDir));
 }
 
 int runPrepare(const Common::String &dataDir, const Common::String &gameCopy, const Common::String &gameId) {

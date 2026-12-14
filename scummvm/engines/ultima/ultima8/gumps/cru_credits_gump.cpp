@@ -117,6 +117,12 @@ CruCreditsGump::~CruCreditsGump() {
 
 void CruCreditsGump::InitGump(Gump *newparent, bool take_focus) {
 	ModalGump::InitGump(newparent, take_focus);
+#ifdef TEMPLAR
+	// Fill the screen (black) and draw the 640x480 credits in its middle, at 1x.
+	if (_parent)
+		_dims = _parent->getDims();
+	_x = _y = 0;
+#endif
 
 	Mouse::get_instance()->pushMouseCursor(Mouse::MOUSE_NONE);
 
@@ -141,6 +147,10 @@ void CruCreditsGump::Close(bool no_del) {
 
 void CruCreditsGump::run() {
 	ModalGump::run();
+#ifdef TEMPLAR
+	if (_parent)
+		_dims = _parent->getDims(); // follows a window resize
+#endif
 
 	_timer++;
 
@@ -188,7 +198,14 @@ void CruCreditsGump::run() {
 
 void CruCreditsGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled) {
 	Common::Rect srcRect(640, 480);
-	surf->Blit(*_background->getRawSurface(), srcRect, 0, 0);
+#ifdef TEMPLAR
+	const int ox = MAX<int>(0, (_dims.width() - 640) / 2);
+	const int oy = MAX<int>(0, (_dims.height() - 480) / 2);
+	surf->fill32(TEX32_PACK_RGB(0, 0, 0), _dims);
+#else
+	const int ox = 0, oy = 0;
+#endif
+	surf->Blit(*_background->getRawSurface(), srcRect, ox, oy);
 
 	unsigned int nlines = _currentLines.size();
 	if (!nlines)
@@ -199,10 +216,10 @@ void CruCreditsGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scal
 	int vlead = _currentLines[0]->getVlead();
 
 	int total = nlines * (height + vlead);
-	int yoffset = 240 - total / 2;
+	int yoffset = oy + 240 - total / 2;
 
 	for (auto *line : _currentLines) {
-		line->draw(surf, 0, yoffset);
+		line->draw(surf, ox, yoffset);
 		yoffset += (height + vlead);
 	}
 }

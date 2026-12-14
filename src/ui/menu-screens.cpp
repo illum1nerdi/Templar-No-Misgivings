@@ -26,6 +26,7 @@
 #include "game/pad-rumble.h"
 #include "game/templar-stats.h"
 #include "game/autosave-logic.h"
+#include "ui/credits.h"
 #include "ui/menu-gump.h"
 #include "ui/pad-art.h"
 #include "game/templar-search.h"
@@ -43,6 +44,7 @@
 #include "engines/savestate.h"
 #include "graphics/surface.h"
 
+#include "ultima/ultima8/audio/music_process.h"
 #include "ultima/ultima8/games/cru_game.h"
 #include "ultima/ultima8/games/game.h"
 #include "ultima/ultima8/games/game_data.h"
@@ -252,6 +254,7 @@ private:
 static bool s_difficultyChosen = false; // a difficulty was picked: start the mission
 static bool s_skipTitle = false;        // a new game from the game menu: no main menu first
 static bool s_titleShowing = false;     // the boot main menu is open (nothing to resume)
+static bool s_focusCredits = false;     // the menu opens again after the credits: on CREDITS
 
 class DifficultyScreen : public MenuScreen {
 public:
@@ -2015,6 +2018,10 @@ public:
 			wd.enabled = e.enabled;
 			y += rowH + gap;
 		}
+		if (s_focusCredits) {
+			s_focusCredits = false;
+			setFocusId(kCredits);
+		}
 
 		// Info panel on the right, over the old button holes in the picture.
 		const int iw = 236;
@@ -2126,11 +2133,16 @@ public:
 			_menu->push(new OptionsScreen());
 			break;
 		case kCredits: {
-			// At boot the start process opens this menu again after them.
+			Common::String problem;
+			if (!findCreditsFiles(problem)) {
+				_menu->push(new NoticeScreen("CREDITS", problem, 8000));
+				break;
+			}
 			_menu->Close();
-			CruGame *game = dynamic_cast<CruGame *>(Game::get_instance());
-			if (game)
-				game->playCreditsNoMenu();
+			s_focusCredits = true;
+			// At boot the start process opens the menu again; in a mission, the credits do.
+			if (!playCredits(!_title))
+				warning("Credits: the game's credits files could not be read");
 			break;
 		}
 		case kQuit:
@@ -2216,6 +2228,12 @@ bool startMenuDone() {
 		return false;
 	}
 	s_titleShowing = true;
+	if (s_focusCredits) {
+		// Back from the credits: their music ends here, not held under the menu's.
+		MusicProcess *music = MusicProcess::get_instance();
+		if (music)
+			music->playMusic(0);
+	}
 	TemplarMenuGump *g = new TemplarMenuGump(new MainScreen(true));
 	g->setMenuMusic(true);
 	g->InitGump(nullptr, true);
