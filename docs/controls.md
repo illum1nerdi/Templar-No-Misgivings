@@ -3,7 +3,7 @@
 ## Controller (in the game)
 
 The sticks are fixed. Every other action can be moved to another button or trigger in
-**Options > Controls > Controller buttons** (or in `templar.ini`, section `[controller]`).
+**Options > Controls > Remap controls** or the pause menu's Controls screen (or in `templar.ini`, section `[controller]`).
 Button names below are Xbox; the menus show the names of the controller you use.
 
 | Input | Action |
@@ -52,7 +52,7 @@ which use the input scripts' `mark` and `expect` commands.
 
 ## Keyboard
 
-**Options > Controls > Keyboard keys** lists 30 in-game actions with their keys. Pick one and
+**Options > Controls > Remap controls**, picked with the keyboard, opens the keyboard keys (from the controller screen, **Keyboard keys** at the bottom). It lists 30 in-game actions with their keys. Pick one and
 press its new key (modifiers count: Shift+M is a different key from M); Escape cancels. If
 another action had that key, the two swap, so nothing is left without a key by accident.
 RESET TO DEFAULTS puts every action back. Escape always opens the game menu and can't be

@@ -1,4 +1,4 @@
-# Give the middle mouse button an action in Options > Controls > Keyboard keys
+# Give the middle mouse button an action in Options > Controls > Remap controls (the keyboard keys, since the keyboard was used last)
 # > Mouse buttons, then check in the game that it does the job: the middle
 # button starts with none, so it fires nothing; after picking FIRE for it,
 # holding it fires. Leaving the screen saves it to templar.ini's [keyboard]
@@ -24,11 +24,8 @@ f1200  key press return             # Loose Cannon
 +30    pad press rb
 +5     pad press rb
 +5     pad press rb
-+30    key press down
-+5     key press down
-+5     key press down
-+5     key press down
-+5     key press return             # keyboard keys
++30    key press down               # remap controls (the keys: keyboard used last)
++5     key press return             # remap controls: keyboard keys
 +30    key press up                 # (wraps to CROUCH)
 +5     key press down               # mouse buttons
 +10    screenshot 01-keys.png
