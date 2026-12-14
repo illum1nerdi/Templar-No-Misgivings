@@ -1088,8 +1088,11 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		// Give the Silencer shield type T and full energy, then hit him with
 		// the first fire type that shield stops (MainActor::receiveShieldHit),
 		// and log where the zap sprite sits relative to him.
-		int type = 0;
-		if (sscanf(arg, "%d", &type) != 1)
+		// Optional DX DY DZ: where the hit lands, from the Silencer
+		// (shields 1 and 2 put their sprite there).
+		int type = 0, hx = 0, hy = 0, hz = 0;
+		const int nargs = sscanf(arg, "%d %d %d %d", &type, &hx, &hy, &hz);
+		if (nargs != 1 && nargs != 4)
 			return false;
 		MainActor *av = getMainActor();
 		if (!av)
@@ -1106,7 +1109,14 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		if (!ft)
 			return false;
 		const uint16 before = av->getMana();
+		if (nargs == 4) {
+			const Point3 a = av->getLocation();
+			av->setHitPoint(Point3(a.x + hx, a.y + hy, a.z + hz));
+		}
+		MainActor::_logShieldSprites = true;
 		av->receiveHit(0, av->getDir(), 10, ft->getTypeNo());
+		MainActor::_logShieldSprites = false;
+		av->clearHitPoint();
 		logEvent("shield %d hit by fire type %u: energy %u -> %u", type, ft->getTypeNo(), before, av->getMana());
 		return shieldSpriteLog(av);
 	}

@@ -1,7 +1,9 @@
 # The big shield's zap sprite as in the DOS original. CRUSADER.EXE 1128:026b
 # puts it at the Silencer's halved x, y plus 0x10, 0x18 (world +32, +48;
 # ScummVM used +16, +24), and when he moves (10a8:1df5) it moves by the same
-# offset, so it stays beside him (ScummVM put it on his position).
+# offset, so it stays beside him (ScummVM put it on his position). Shields 1
+# and 2 put their (unremembered) sprite where the hit lands, the point the
+# shot (1138:1098) or splash (1120:039c) hands over; ScummVM used his centre.
 f100   key press escape
 f200   key press escape
 f300   key press escape
@@ -9,6 +11,9 @@ f400   key press escape
 f1100  key press return             # NEW GAME on the main menu
 f1200  key press return             # Loose Cannon
 +600   key press escape             # skip the briefing
++30    do shieldhit 1 -20 10 40     # shield 1, hit 20 west 10 south 40 up: sprite there
++30    do shieldhit 2 5 -30 60      # shield 2 likewise
++30    do shieldhit 2               # no hit point (usecode hits): his centre
 +600   do shieldhit 3               # big shield: sprite +32 +48
 +3     screenshot 01-zap.png
 +1     do shieldmove 64 0           # he steps east: the sprite follows, still +32 +48
