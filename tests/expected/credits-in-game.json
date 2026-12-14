@@ -2,7 +2,7 @@
   "01-menu-credits.png": "2c760fd216c37ebf60708274a56c2816",
   "02-credits.png": "4e0aced22f55b278d7df84bd787f1e24",
   "03-menu-again.png": "91c99a2154bac76554e3ebfdcba42fc2",
-  "04-playing.png": "02e4ad7d04d7f7e6ff84ba6b4a10f609",
+  "04-playing.png": "c1f544a50696d4bf5b46f36de6c7baca",
   "events": [
     "tick 4: movie grey fade 40 ticks",
     "movie starts after the grey fade (40 frames)",
