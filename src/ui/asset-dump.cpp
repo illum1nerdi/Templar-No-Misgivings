@@ -122,18 +122,22 @@ static void dumpStanceIcons(const Common::Path &base) {
 	}
 	g_stanceIconDir = dir_east;
 	extern int g_stanceWeaponScale;
-	for (int k = 1; k <= 2; k++) {
+	for (int k : { 10, 15, 20 }) {
 		g_stanceWeaponScale = k;
-		for (int d : { 2, 3, 4 }) {
+		for (int d : { 2, 4 }) {
 			g_stanceIconDir = (Direction)d;
-			for (int st = kStanceTactical; st <= kStanceCrouch; st++) {
+			for (uint32 sh = 0; sh < shapes->getCount(); sh++) {
+				const ShapeInfo *si = shapes->getShapeInfo(sh);
+				const WeaponInfo *wi = si ? si->_weaponInfo : nullptr;
+				if (!wi || !wi->_overlayShape || !wi->_small)
+					continue;
 				StanceIcon icon;
-				if (buildStanceIcon((Stance)st, 0x32e, 2, 3, 1, icon))
-					write(icon, Common::String::format("gun%dx_dir%02d_%d.png", k, d, st));
+				if (buildStanceIcon(kStanceTactical, sh, 2, 3, 1, icon))
+					write(icon, Common::String::format("gun%02d_dir%02d_%03x_%s.png", k, d, sh, wi->_name.c_str()));
 			}
 		}
 	}
-	g_stanceWeaponScale = 1;
+	g_stanceWeaponScale = 10;
 	g_stanceIconDir = dir_east;
 	static const struct { int num, den; const char *tag; } kScales[] = { { 2, 3, "66" }, { 1, 1, "100" } };
 	for (const auto &sc : kScales) {

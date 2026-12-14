@@ -41,6 +41,7 @@
 #include "ultima/ultima8/world/get_object.h"
 
 #include <map>
+#include <math.h>
 
 namespace Templar {
 
@@ -107,7 +108,7 @@ static const uint32 kActions[kStanceCount] = {
 	Animation::walkCru, Animation::runCru, Animation::combatStandSmallWeapon, Animation::kneelingWithSmallWeapon
 };
 Direction g_stanceIconDir = dir_east;
-int g_stanceWeaponScale = 1;
+int g_stanceWeaponScale = 10; // tenths
 #define kIconDir g_stanceIconDir
 
 // The Silencer's starting pistol (BA-40): its weapon overlay goes in his
@@ -151,7 +152,7 @@ static bool spriteMask(Stance s, uint32 weaponShape, std::vector<unsigned char> 
 		Shape *wshape = wi ? shapes->getShape(wi->_overlayShape) : nullptr;
 		if (wf && wshape && wshape->getFrame(wf->_frame)) {
 			const int wx = ax + wf->_xOff, wy = ay + wf->_yOff;
-			if (g_stanceWeaponScale <= 1) {
+			if (g_stanceWeaponScale <= 10) {
 				canvas.Paint(wshape, wf->_frame, wx, wy, false);
 			} else {
 				// The gun drawn bigger around the point the game hangs it from.
@@ -185,8 +186,8 @@ static bool spriteMask(Stance s, uint32 weaponShape, std::vector<unsigned char> 
 				}
 				for (int y = 0; y < ch; y++)
 					for (int x = 0; x < cw; x++) {
-						const int sx = wxs + (x - wxs) / k - ((x - wxs) < 0 && (x - wxs) % k ? 1 : 0);
-						const int sy = wys + (y - wys) / k - ((y - wys) < 0 && (y - wys) % k ? 1 : 0);
+						const int sx = wxs + (int)floor((x - wxs + 0.5) * 10.0 / k - 0.5 + 0.5);
+						const int sy = wys + (int)floor((y - wys + 0.5) * 10.0 / k - 0.5 + 0.5);
 						if (sx < 0 || sy < 0 || sx >= cw || sy >= ch)
 							continue;
 						const uint32 v = *(const uint32 *)g->getBasePtr(sx, sy);
