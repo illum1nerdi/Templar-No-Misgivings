@@ -82,11 +82,13 @@ const int kEdgeReturnChoices[] = { 0, 200, 400, 700, 1000, 1500 };
 const int kEdgeReturnCount = sizeof(kEdgeReturnChoices) / sizeof(kEdgeReturnChoices[0]);
 const int kEdgeMarginChoices[] = { -256, -128, -64, 0, 64, 128, 256, 512, 1024 };
 const int kEdgeMarginCount = sizeof(kEdgeMarginChoices) / sizeof(kEdgeMarginChoices[0]);
+const int kEdgeBoxChoices[] = { 20, 30, 40, 50, 60, 70, 80, 90 };
+const int kEdgeBoxCount = sizeof(kEdgeBoxChoices) / sizeof(kEdgeBoxChoices[0]);
 
 class DebugMenuScreen : public MenuScreen {
 public:
 	enum { kTabBase = 900, kMovement = 1, kReset = 2, kStopAtEdges = 3, kEdgeReturn = 4,
-	       kSmoothMotion = 5, kMotionWindow = 6, kMotionAll = 7, kTurnBlend = 8, kTurnMs = 9, kCrouchAim = 10, kEdgeMargin = 11, kQuickStyle = 12, kSearchHold = 13, kBombSpeed = 14, kSettingBase = 100 };
+	       kSmoothMotion = 5, kMotionWindow = 6, kMotionAll = 7, kTurnBlend = 8, kTurnMs = 9, kCrouchAim = 10, kEdgeMargin = 11, kQuickStyle = 12, kSearchHold = 13, kBombSpeed = 14, kEdgeBox = 15, kEdgeBoxShow = 16, kSettingBase = 100 };
 
 	Backdrop backdrop() const override { return kBackdropWorld; }
 
@@ -166,6 +168,24 @@ public:
 				}
 			}
 			m.enabled = e.value != 0;
+			Widget &b = row(kEdgeBox, Widget::kChoice, "TRACKING BOX",
+				"With STOP AT LEVEL EDGES: the box in the middle of the screen the Silencer is kept in, as a share of "
+				"the screen's width and height. If he leaves it the camera follows him, edges or not.");
+			const int curB = ConfMan.getInt("camera_edge_box");
+			b.value = 0;
+			best = INT_MAX;
+			for (int c = 0; c < kEdgeBoxCount; c++) {
+				b.choices.push_back(Common::String::format("%d%%", kEdgeBoxChoices[c]));
+				if (ABS(kEdgeBoxChoices[c] - curB) < best) {
+					best = ABS(kEdgeBoxChoices[c] - curB);
+					b.value = c;
+				}
+			}
+			b.enabled = e.value != 0;
+			Widget &bs = row(kEdgeBoxShow, Widget::kToggle, "SHOW TRACKING BOX",
+				"Draw the tracking box on screen while playing.");
+			bs.value = ConfMan.getBool("camera_edge_box_show");
+			bs.enabled = e.value != 0;
 		}
 		if (_page == kDrawingPage) {
 			const bool motion = ConfMan.getBool("actor_motion_smoothing");
@@ -315,7 +335,7 @@ public:
 		if (w.id == kStopAtEdges) {
 			ConfMan.setBool("camera_keep_in_level", w.value != 0);
 			logEvent("debug menu: camera_keep_in_level=%d", w.value != 0);
-			rebuild(w.id); // EDGE RETURN and MARGIN are only live with it on
+			rebuild(w.id); // the other edge rows are only live with it on
 			return;
 		}
 		if (w.id == kEdgeReturn) {
@@ -328,6 +348,17 @@ public:
 			const int v = kEdgeMarginChoices[CLIP(w.value, 0, kEdgeMarginCount - 1)];
 			ConfMan.setInt("camera_edge_margin", v);
 			logEvent("debug menu: camera_edge_margin=%d", v);
+			return;
+		}
+		if (w.id == kEdgeBox) {
+			const int v = kEdgeBoxChoices[CLIP(w.value, 0, kEdgeBoxCount - 1)];
+			ConfMan.setInt("camera_edge_box", v);
+			logEvent("debug menu: camera_edge_box=%d", v);
+			return;
+		}
+		if (w.id == kEdgeBoxShow) {
+			ConfMan.setBool("camera_edge_box_show", w.value != 0);
+			logEvent("debug menu: camera_edge_box_show=%d", w.value != 0);
 			return;
 		}
 		if (w.id == kSmoothMotion || w.id == kMotionAll) {
