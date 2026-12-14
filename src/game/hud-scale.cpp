@@ -1,0 +1,132 @@
+/* Templar: No Misgivings
+ *
+ * The HUD's own scale (see hud-scale.h).
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "game/hud-scale.h"
+
+#include <ctype.h>
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+namespace Templar {
+
+int parseHudZoom(const char *in) {
+	if (!in)
+		return -1;
+	char s[32];
+	size_t n = 0;
+	for (const char *p = in; *p && n + 1 < sizeof(s); p++)
+		if (!isspace((unsigned char)*p))
+			s[n++] = (char)tolower((unsigned char)*p);
+	s[n] = '\0';
+	if (n > 0 && s[n - 1] == 'x')
+		s[--n] = '\0';
+	if (n == 0)
+		return -1;
+	char *end = nullptr;
+	const double v = strtod(s, &end);
+	if (!end || *end != '\0')
+		return -1;
+	const int halves = (int)floor(v * 2.0 + 0.5);
+	if (halves < kHudZoomMinHalves || halves > kHudZoomMaxHalves || (double)halves != v * 2.0)
+		return -1;
+	return halves;
+}
+
+void formatHudZoom(int halves, char *buf, size_t size) {
+	if (halves % 2)
+		snprintf(buf, size, "%d.5", halves / 2);
+	else
+		snprintf(buf, size, "%d", halves / 2);
+}
+
+static int gcd(int a, int b) {
+	while (b) {
+		const int t = a % b;
+		a = b;
+		b = t;
+	}
+	return a;
+}
+
+static HudScale reduce(int num, int den) {
+	const int g = gcd(num, den);
+	HudScale s = { num / g, den / g };
+	return s;
+}
+
+HudScale hudScaleFor(int readableHalves, int zoomHalves, int hudZoomHalves, int viewW, int viewH) {
+	if (readableHalves < 2)
+		readableHalves = 2;
+	if (zoomHalves < 2)
+		zoomHalves = 2;
+	if (hudZoomHalves < kHudZoomMinHalves || hudZoomHalves > kHudZoomMaxHalves)
+		hudZoomHalves = kHudZoomDefaultHalves;
+	// The HUD's 1x: the readable size, or the zoom when that's bigger (a
+	// zoom past the readable size never shrinks the HUD under a game pixel).
+	const int base = readableHalves > zoomHalves ? readableHalves : zoomHalves;
+	// Screen pixels per HUD pixel: base/2 * hudZoom/2; per game pixel: zoom/2.
+	int num = base * hudZoomHalves, den = 2 * zoomHalves;
+	// Fit: the largest half step that still leaves kHudMinWidth x kHudMinHeight.
+	if ((long)num * kHudMinWidth > (long)den * viewW || (long)num * kHudMinHeight > (long)den * viewH) {
+		int fit = 2 * viewW / kHudMinWidth;
+		if (2 * viewH / kHudMinHeight < fit)
+			fit = 2 * viewH / kHudMinHeight;
+		if (fit < 2)
+			fit = 2;
+		// Never raise a small HUD zoom to fit: only lower a big one.
+		if ((long)fit * den < 2L * num) {
+			num = fit;
+			den = 2;
+		}
+	}
+	return reduce(num, den);
+}
+
+void hudTap(int u, HudScale s, int len, int &i0, int &i1, int &t) {
+	// Where the destination pixel's centre falls, in HUD pixels (centres at +0.5).
+	const double k = (double)s.num / s.den;
+	const double x = (u + 0.5) / k - 0.5;
+	const double fl = floor(x);
+	const double f = x - fl;
+	// Sharp bilinear: hard inside a HUD pixel, a one pixel ramp at its edge.
+	double w = (f - 0.5) * k + 0.5;
+	if (w < 0.0)
+		w = 0.0;
+	if (w > 1.0)
+		w = 1.0;
+	int a = (int)fl, b = a + 1;
+	if (a < 0)
+		a = 0;
+	if (a > len - 1)
+		a = len - 1;
+	if (b < 0)
+		b = 0;
+	if (b > len - 1)
+		b = len - 1;
+	i0 = a;
+	i1 = b;
+	t = (int)floor(w * 256.0 + 0.5);
+	if (t == 0 || i0 == i1)
+		i1 = i0, t = 0;
+	else if (t == 256)
+		i0 = i1, t = 0;
+}
+
+} // End of namespace Templar

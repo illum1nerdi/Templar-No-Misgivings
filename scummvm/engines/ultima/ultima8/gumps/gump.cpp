@@ -30,6 +30,10 @@
 #include "ultima/ultima8/kernel/mouse.h"
 #include "ultima/ultima8/kernel/object_manager.h"
 #include "ultima/ultima8/ultima8.h"
+#ifdef TEMPLAR
+#include "game/hud-scale.h"
+#include "graphics/managed_surface.h"
+#endif
 
 namespace Ultima {
 namespace Ultima8 {
@@ -211,6 +215,12 @@ bool Gump::GetMouseCursor(int32 mx, int32 my, Shape &shape, int32 &frame) {
 void Gump::Paint(RenderSurface *surf, int32 lerp_factor, bool scaled) {
 	// Don't paint if hidden
 	if (IsHidden()) return;
+#ifdef TEMPLAR
+	if (templarHudScaled()) {
+		paintTemplarHud(surf, lerp_factor, scaled);
+		return;
+	}
+#endif
 
 	// Get old Origin
 	int32 ox = 0, oy = 0;
@@ -241,6 +251,183 @@ void Gump::Paint(RenderSurface *surf, int32 lerp_factor, bool scaled) {
 	// Reset The Origin
 	surf->SetOrigin(ox, oy);
 }
+
+#ifdef TEMPLAR
+int Gump::_templarHudNum = 1;
+int Gump::_templarHudDen = 1;
+int Gump::_templarMapNum = 1;
+int Gump::_templarMapDen = 1;
+
+bool Gump::templarHudScaled() const {
+	return templarNum() != templarDen() && _parent && !_parent->_parent && isTemplarHud();
+}
+
+namespace {
+
+// A HUD gump drawn at 1x before it's scaled onto the screen.
+struct HudCanvas {
+	RenderSurface *surf = nullptr;
+	int w = 0, h = 0;
+	Graphics::PixelFormat format;
+	Common::Array<byte> before; // the background it started with
+	Common::Array<byte> changed; // per HUD pixel: painted over
+};
+HudCanvas g_hudCanvas[4];
+uint g_hudCanvasNext = 0;
+
+RenderSurface *hudCanvas(int w, int h, const Graphics::PixelFormat &format, HudCanvas *&slot) {
+	for (auto &c : g_hudCanvas)
+		if (c.surf && c.w == w && c.h == h && c.format == format) {
+			slot = &c;
+			return c.surf;
+		}
+	HudCanvas &c = g_hudCanvas[g_hudCanvasNext++ % ARRAYSIZE(g_hudCanvas)];
+	delete c.surf;
+	c.surf = new RenderSurface(w, h, format);
+	c.w = w;
+	c.h = h;
+	c.format = format;
+	slot = &c;
+	return c.surf;
+}
+
+inline uint32 readPixel(const byte *p, int bpp) {
+	switch (bpp) {
+	case 4: return *(const uint32 *)p;
+	case 2: return *(const uint16 *)p;
+	default: return *p;
+	}
+}
+
+inline void writePixel(byte *p, int bpp, uint32 c) {
+	switch (bpp) {
+	case 4: *(uint32 *)p = c; break;
+	case 2: *(uint16 *)p = (uint16)c; break;
+	default: *p = (byte)c; break;
+	}
+}
+
+struct Tap {
+	int i0, i1, t;
+};
+
+} // End of anonymous namespace
+
+static int32 templarFloorDiv(int64 a, int64 b) {
+	int64 q = a / b;
+	if ((a % b != 0) && ((a < 0) != (b < 0)))
+		q--;
+	return (int32)q;
+}
+
+// Paint into a 1x canvas that starts as the screen under it (so blending
+// HUD parts mix with the world), then scale the pixels the HUD painted onto
+// the screen: whole scales nearest neighbour, half steps sharp bilinear.
+// Pixels the HUD left alone keep the world at full resolution.
+void Gump::paintTemplarHud(RenderSurface *surf, int32 lerp_factor, bool scaled) {
+	const int w = _dims.width(), h = _dims.height();
+	if (w <= 0 || h <= 0)
+		return;
+	const Templar::HudScale s = { templarNum(), templarDen() };
+	Graphics::ManagedSurface *raw = surf->getRawSurface();
+	const int bpp = raw->format.bytesPerPixel;
+	int32 ox = 0, oy = 0;
+	surf->GetOrigin(ox, oy);
+	Common::Rect32 clip = surf->getClippingRect();
+	clip.translate(ox, oy);
+	clip.clip(Common::Rect32(0, 0, raw->w, raw->h));
+	// The HUD gump's top left corner on the screen, and its scaled size.
+	const int32 x0 = ox + templarFloorDiv((int64)_x * s.num, s.den);
+	const int32 y0 = oy + templarFloorDiv((int64)_y * s.num, s.den);
+	const int32 dw = (w * s.num + s.den - 1) / s.den, dh = (h * s.num + s.den - 1) / s.den;
+	Common::Rect32 dst(x0, y0, x0 + dw, y0 + dh);
+	dst.clip(clip);
+	if (dst.isEmpty())
+		return;
+
+	HudCanvas *slot = nullptr;
+	RenderSurface *canvas = hudCanvas(w, h, raw->format, slot);
+	Graphics::ManagedSurface *c = canvas->getRawSurface();
+	// The background: the screen pixel under each HUD pixel's centre.
+	for (int y = 0; y < h; y++) {
+		const int32 sy = CLIP<int32>(y0 + templarFloorDiv((int64)(2 * y + 1) * s.num, 2 * s.den), 0, raw->h - 1);
+		const byte *in = (const byte *)raw->getBasePtr(0, sy);
+		byte *out = (byte *)c->getBasePtr(0, y);
+		for (int x = 0; x < w; x++) {
+			const int32 sx = CLIP<int32>(x0 + templarFloorDiv((int64)(2 * x + 1) * s.num, 2 * s.den), 0, raw->w - 1);
+			memcpy(out + x * bpp, in + sx * bpp, bpp);
+		}
+	}
+	slot->before.resize(w * h * bpp);
+	for (int y = 0; y < h; y++)
+		memcpy(&slot->before[y * w * bpp], c->getBasePtr(0, y), w * bpp);
+
+	canvas->BeginPainting();
+	canvas->SetOrigin(-_dims.left, -_dims.top);
+	canvas->setClippingRect(_dims);
+	PaintThis(canvas, lerp_factor, scaled);
+	PaintChildren(canvas, lerp_factor, scaled);
+	canvas->EndPainting();
+
+	slot->changed.resize(w * h);
+	bool any = false;
+	for (int y = 0; y < h; y++) {
+		const byte *now = (const byte *)c->getBasePtr(0, y);
+		const byte *was = &slot->before[y * w * bpp];
+		for (int x = 0; x < w; x++) {
+			const bool ch = memcmp(now + x * bpp, was + x * bpp, bpp) != 0;
+			slot->changed[y * w + x] = ch;
+			any |= ch;
+		}
+	}
+	if (!any)
+		return;
+
+	Common::Array<Tap> tx(dst.width()), ty(dst.height());
+	for (int i = 0; i < dst.width(); i++)
+		Templar::hudTap(dst.left + i - x0, s, w, tx[i].i0, tx[i].i1, tx[i].t);
+	for (int i = 0; i < dst.height(); i++)
+		Templar::hudTap(dst.top + i - y0, s, h, ty[i].i0, ty[i].i1, ty[i].t);
+
+	const Graphics::PixelFormat &fmt = raw->format;
+	const byte *cp = (const byte *)c->getPixels();
+	const int cpitch = c->pitch;
+	for (int j = 0; j < dst.height(); j++) {
+		const Tap &vy = ty[j];
+		byte *out = (byte *)raw->getBasePtr(dst.left, dst.top + j);
+		const byte *row0 = cp + vy.i0 * cpitch;
+		const byte *row1 = cp + vy.i1 * cpitch;
+		const byte *ch0 = &slot->changed[vy.i0 * w];
+		const byte *ch1 = &slot->changed[vy.i1 * w];
+		for (int i = 0; i < dst.width(); i++, out += bpp) {
+			const Tap &vx = tx[i];
+			if (vx.t == 0 && vy.t == 0) {
+				// Inside one HUD pixel.
+				if (ch0[vx.i0])
+					writePixel(out, bpp, readPixel(row0 + vx.i0 * bpp, bpp));
+				continue;
+			}
+			if (!(ch0[vx.i0] || ch0[vx.i1] || ch1[vx.i0] || ch1[vx.i1]))
+				continue;
+			// Where two (or four) HUD pixels meet: blend them.
+			const int wx1 = vx.t, wx0 = 256 - wx1, wy1 = vy.t, wy0 = 256 - wy1;
+			const int wt[4] = { wx0 * wy0, wx1 * wy0, wx0 * wy1, wx1 * wy1 };
+			const byte *px[4] = { row0 + vx.i0 * bpp, row0 + vx.i1 * bpp, row1 + vx.i0 * bpp, row1 + vx.i1 * bpp };
+			uint32 r = 0, g = 0, b = 0;
+			for (int k = 0; k < 4; k++) {
+				if (!wt[k])
+					continue;
+				uint8 pr, pg, pb;
+				fmt.colorToRGB(readPixel(px[k], bpp), pr, pg, pb);
+				r += pr * wt[k];
+				g += pg * wt[k];
+				b += pb * wt[k];
+			}
+			writePixel(out, bpp, fmt.RGBToColor((r + 32768) >> 16, (g + 32768) >> 16, (b + 32768) >> 16));
+		}
+	}
+}
+#endif
 
 void Gump::PaintThis(RenderSurface *surf, int32 /*lerp_factor*/, bool /*scaled*/) {
 	if (_shape)
@@ -333,6 +520,12 @@ Gump *Gump::FindGump(int mx, int my) {
 void Gump::setRelativePosition(Gump::Position pos, int xoffset, int yoffset) {
 	if (_parent) {
 		Common::Rect32 rect = _parent->getDims();
+#ifdef TEMPLAR
+		// A scaled HUD gump lays out in HUD pixels.
+		if (templarHudScaled())
+			rect = Common::Rect32(0, 0, rect.width() * templarDen() / templarNum(),
+			                      rect.height() * templarDen() / templarNum());
+#endif
 
 		switch (pos) {
 		case CENTER:
@@ -422,6 +615,12 @@ void Gump::GumpToScreenSpace(int32 &gx, int32 &gy, PointRoundDir r) {
 
 // Convert a parent relative point to a gump point
 void Gump::ParentToGump(int32 &px, int32 &py, PointRoundDir) {
+#ifdef TEMPLAR
+	if (templarHudScaled()) {
+		px = templarFloorDiv((int64)px * templarDen(), templarNum());
+		py = templarFloorDiv((int64)py * templarDen(), templarNum());
+	}
+#endif
 	px -= _x;
 	px += _dims.left;
 	py -= _y;
@@ -434,6 +633,12 @@ void Gump::GumpToParent(int32 &gx, int32 &gy, PointRoundDir) {
 	gx += _x;
 	gy -= _dims.top;
 	gy += _y;
+#ifdef TEMPLAR
+	if (templarHudScaled()) {
+		gx = templarFloorDiv((int64)gx * templarNum(), templarDen());
+		gy = templarFloorDiv((int64)gy * templarNum(), templarDen());
+	}
+#endif
 }
 
 // Transform a rectangle to screenspace from gumpspace

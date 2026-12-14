@@ -22,6 +22,8 @@ f1200  key press return               # Loose Cannon (the default)
 +5     pad press down
 +5     pad press down
 +5     pad press down
++5     pad press down                 # (past HUD zoom)
++5     pad press down                 # (past minimap zoom)
 +5     pad press down                 # black frame insertion
 +5     pad press right                # on (kept, but not running)
 +20    screenshot 01-bfi-144hz.png

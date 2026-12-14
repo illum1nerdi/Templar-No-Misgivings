@@ -152,6 +152,24 @@ public:
 	// \param lerp_factor The lerp_factor to paint at (0-256)
 	// \param scaled Set if the gump is being drawn scaled.
 	virtual void        Paint(RenderSurface *surf, int32 lerp_factor, bool scaled);
+#ifdef TEMPLAR
+	//! Templar: part of the HUD, drawn at the HUD's own scale (see
+	//! src/game/hud-scale.h) when it sits straight on the desktop. Its
+	//! position and size are then in HUD pixels.
+	virtual bool        isTemplarHud() const { return false; }
+	//! The minimap: a HUD gump with its own scale (minimap_zoom).
+	virtual bool        isTemplarMap() const { return false; }
+	//! Set while the HUD scale isn't 1: true for a HUD gump on the desktop.
+	bool                templarHudScaled() const;
+	//! The HUD scale (HUD pixels to game pixels), set each frame.
+	static int          _templarHudNum, _templarHudDen;
+	static int          _templarMapNum, _templarMapDen;
+	int                 templarNum() const { return isTemplarMap() ? _templarMapNum : _templarHudNum; }
+	int                 templarDen() const { return isTemplarMap() ? _templarMapDen : _templarHudDen; }
+private:
+	void                paintTemplarHud(RenderSurface *surf, int32 lerp_factor, bool scaled);
+public:
+#endif
 
 	//! Paint the unscaled compontents of the Gump with compositing (RenderSurface is relative to parent).
 	//! Calls PaintComposited on self and PaintCompositing on children

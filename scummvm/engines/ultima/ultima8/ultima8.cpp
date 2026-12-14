@@ -28,6 +28,7 @@
 #include "game/autosave.h"
 #include "game/loadout.h"
 #include "ui/minimap-hud.h"
+#include "ui/hud-zoom.h"
 #include "game/frame-profile.h"
 #include "platform/bfi.h"
 #endif
@@ -787,6 +788,7 @@ void Ultima8Engine::paint() {
 #endif
 
 #ifdef TEMPLAR
+	Templar::hudFrame();
 	Templar::minimapFrame();
 #endif
 #ifdef TEMPLAR
