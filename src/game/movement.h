@@ -12,7 +12,7 @@
  *  - turns him to face the way he sets off from a standstill, faster,
  *  - carries him further with the side steps (and optionally the back step).
  * Free analog movement (any angle, speed from the stick) was tried and
- * mothballed (Ben, 2026-12-14): the code stays, switched off.
+ * mothballed (Illuminerdi, 2026-12-14): the code stays, switched off.
  * Every number and switch is a setting ([movement] in templar.ini), changed
  * live in the debug menu (L3 + R3 or Ctrl+Alt+D in debug builds, ui/debug-menu).
  *

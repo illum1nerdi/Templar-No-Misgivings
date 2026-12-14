@@ -2154,7 +2154,7 @@ public:
 			break;
 		}
 		case kQuit:
-			// In a mission (Ben): back to the main menu, not the desktop.
+			// In a mission (Illuminerdi): back to the main menu, not the desktop.
 			if (_title)
 				_menu->push(new ConfirmScreen(kTagQuit, "QUIT", "Quit Crusader and go back to the desktop?", true));
 			else if (avatarAlive())
@@ -2187,10 +2187,10 @@ private:
 	bool shown(int id, bool alive) const {
 		if (_title && id == kSave)
 			return false;
-		// Credits only on the main menu (Ben).
+		// Credits only on the main menu (Illuminerdi).
 		if (!_title && id == kCredits)
 			return false;
-		// Paused in a mission (Ben): no New Game. It stays at boot and when
+		// Paused in a mission (Illuminerdi): no New Game. It stays at boot and when
 		// the Silencer is down.
 		if (!_title && alive && id == kNewGame)
 			return false;

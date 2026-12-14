@@ -1,4 +1,4 @@
-# Black frame insertion only while the game is played (Ben): with bfi on,
+# Black frame insertion only while the game is played (Illuminerdi): with bfi on,
 # it pauses for the game menu, the item wheel, the full map and the Start menu,
 # and comes back each time play resumes. Logged as events (headless runs
 # never draw black frames, but the gameplay switch is the same).
