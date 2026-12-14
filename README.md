@@ -160,6 +160,14 @@ seconds after he is hit. On Android the game also autosaves when it goes to the 
 at least 30 seconds of play since the last one). **Autosave** in Options > Gameplay sets the interval
 (off, 5, 10, 15 or 30 minutes); in `templar.ini` it is `autosave_minutes` (0 = off).
 
+## Touch controls
+
+On Android the game shows on-screen controls: a move stick on the left, an aim stick on the right
+and buttons for fire, stand, use, roll, crouch, search, weapons, items, the loadout and the menu.
+They hide while a controller is connected. **Touch control size** (60 to 160%) and **Touch control
+opacity** (20 to 100%) in Options > Controls change how big and how solid they are; in
+`templar.ini` they are `touch_size` and `touch_opacity`. On a PC, `TEMPLAR_TOUCH=1` shows them.
+
 ## Pausing when you switch away
 
 On Android, going to the background (another app, the home button, the screen turning off) opens

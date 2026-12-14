@@ -25,6 +25,7 @@
 namespace Templar {
 
 bool (*g_touchGameplayProbe)() = nullptr;
+void (*g_touchLookProbe)(int &sizePercent, int &opacityPercent) = nullptr;
 
 bool touchControlsWanted() {
 #ifdef __ANDROID__
@@ -41,7 +42,7 @@ static const Sint16 kTriggerDown = 32767;
 
 TouchControls::TouchControls()
 	: _window(nullptr), _padId(0), _pad(nullptr), _visible(false), _gameplay(false),
-	  _outW(0), _outH(0), _unit(1), _buttonCount(0), _stickR(1),
+	  _outW(0), _outH(0), _unit(1), _opacity(1), _buttonCount(0), _stickR(1),
 	  _leftIdleX(0), _leftIdleY(0), _rightIdleX(0), _rightIdleY(0) {
 	memset(&_safe, 0, sizeof(_safe));
 	memset(_buttonDown, 0, sizeof(_buttonDown));
@@ -144,7 +145,14 @@ void TouchControls::layout() {
 		safe = SDL_Rect{ 0, 0, w, h };
 	_safe = safe;
 
-	const float u = SDL_min(safe.w, safe.h) / 10.0f;
+	int sizePct = 100, opacityPct = 100;
+	if (g_touchLookProbe)
+		g_touchLookProbe(sizePct, opacityPct);
+	sizePct = SDL_clamp(sizePct, 60, 160);
+	_opacity = SDL_clamp(opacityPct, 20, 100) / 100.0f;
+	// Bigger controls stay inside the safe area: everything is laid out from
+	// its edges, and at 160% the clusters still don't meet on a 16:9 screen.
+	const float u = SDL_min(safe.w, safe.h) / 10.0f * sizePct / 100.0f;
 	_unit = u;
 	_stickR = 1.3f * u;
 	const float right = (float)(safe.x + safe.w), bottom = (float)(safe.y + safe.h);
@@ -422,9 +430,10 @@ void TouchControls::draw(SDL_Renderer *renderer) {
 	SDL_GetRenderDrawBlendMode(renderer, &prev);
 	SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
 
-	const SDL_FColor fill = { 0.05f, 0.05f, 0.05f, 0.35f };
-	const SDL_FColor fillDown = { 0.45f, 0.08f, 0.08f, 0.55f };
-	const SDL_FColor edge = { 0.47f, 1.0f, 0.47f, 0.45f };
+	const float o = _opacity;
+	const SDL_FColor fill = { 0.05f, 0.05f, 0.05f, 0.35f * o };
+	const SDL_FColor fillDown = { 0.45f, 0.08f, 0.08f, 0.55f * o };
+	const SDL_FColor edge = { 0.47f, 1.0f, 0.47f, 0.45f * o };
 	const float line = SDL_max(2.0f, _unit * 0.04f);
 	const int labelScale = SDL_max(1, (int)(_unit / 54.0f + 0.5f));
 
@@ -434,7 +443,7 @@ void TouchControls::draw(SDL_Renderer *renderer) {
 			continue;
 		fillCircle(renderer, c.x, c.y, c.r, _buttonDown[i] ? fillDown : fill);
 		ring(renderer, c.x, c.y, c.r, line, edge);
-		label(renderer, c.x, c.y, c.r * 1.8f, labelScale, c.label, 200);
+		label(renderer, c.x, c.y, c.r * 1.8f, labelScale, c.label, (Uint8)(200 * o));
 	}
 
 	if (_gameplay) {
@@ -459,14 +468,14 @@ void TouchControls::draw(SDL_Renderer *renderer) {
 				kx = bx + vx;
 				ky = by + vy;
 			}
-			const SDL_FColor base = { 0.05f, 0.05f, 0.05f, held ? 0.35f : 0.18f };
-			const SDL_FColor baseEdge = { 0.47f, 1.0f, 0.47f, held ? 0.45f : 0.22f };
+			const SDL_FColor base = { 0.05f, 0.05f, 0.05f, (held ? 0.35f : 0.18f) * o };
+			const SDL_FColor baseEdge = { 0.47f, 1.0f, 0.47f, (held ? 0.45f : 0.22f) * o };
 			fillCircle(renderer, bx, by, _stickR, base);
 			ring(renderer, bx, by, _stickR, line, baseEdge);
 			fillCircle(renderer, kx, ky, _stickR * 0.42f, held ? fillDown : fill);
 			ring(renderer, kx, ky, _stickR * 0.42f, line, baseEdge);
 			if (!held)
-				label(renderer, bx, by, _stickR * 1.2f, labelScale, which == kLeftStick ? "MOVE" : "AIM", 110);
+				label(renderer, bx, by, _stickR * 1.2f, labelScale, which == kLeftStick ? "MOVE" : "AIM", (Uint8)(110 * o));
 		}
 	}
 
