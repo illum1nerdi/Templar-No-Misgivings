@@ -19,6 +19,27 @@ cd android
 Options (`-P`): `abis` (comma separated, default `arm64-v8a`), `versionCode` (default from the
 CMake project version: x*1000000 + y*1000 + z), `ndkVersion`, `sdlDir` (an SDL checkout to use).
 
+### Local debug builds with your game bundled
+
+For testing on your own devices, a debug APK can carry your copy of the game, so a fresh install
+imports it on first start without the file picker:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build_android_local.ps1 -Install
+```
+
+It finds the game in `TEMPLAR_GAME_DIR` or GOG's registry entry (or pass `-GameData <folder>`),
+runs `./gradlew assembleDebug -PgameData=<folder>`, copies the APK to
+`build-latest\templar-debug.apk` and, with `-Install`, installs it over adb (`-Clean` uninstalls
+first, for replacing a release-signed install; that deletes the app's saves). `adb install -r`
+keeps the app's data, so the import only runs again after an uninstall or a storage clear. The
+scheduled local build can make one for every new master too: run
+`scripts\install_local_autobuild.ps1 -Android -AndroidInstall` once.
+
+The bundled files go into the debug source set only (`templar.gameData` in `local.properties`
+works too), so release APKs never have them, and the option is refused in CI. The APK holds your
+game files: keep it to your own devices and never share or upload it.
+
 ### Signing
 
 Release builds are signed with the key in `TEMPLAR_KEYSTORE` (a `.jks` path), with
