@@ -24,29 +24,84 @@
 namespace Templar {
 
 void LevelGrid::reset(int32_t worldSize, int32_t cellSize) {
+	const int32_t cell = cellSize > 0 ? cellSize : 64;
+	const int32_t n = (worldSize + cell - 1) / cell;
+	resetArea(0, 0, n, n, cell);
+}
+
+void LevelGrid::resetArea(int32_t cx0, int32_t cy0, int32_t w, int32_t h, int32_t cellSize) {
 	_cell = cellSize > 0 ? cellSize : 64;
-	_n = (worldSize + _cell - 1) / _cell;
-	if (_n < 1)
-		_n = 1;
+	_ox = cx0;
+	_oy = cy0;
+	_w = w > 1 ? w : 1;
+	_h = h > 1 ? h : 1;
 	delete[] _cells;
-	_cells = new uint8_t[(size_t)_n * _n]();
+	_cells = new uint8_t[(size_t)_w * _h]();
 }
 
 void LevelGrid::addItem(int32_t x, int32_t y, int32_t xd, int32_t yd) {
-	if (_n == 0)
+	if (_w == 0)
 		return;
 	// Cells the footprint covers; a footprint that only touches a cell's
 	// edge doesn't fill it.
-	int32_t x0 = (x - xd) / _cell, y0 = (y - yd) / _cell;
-	int32_t x1 = xd > 0 ? (x - 1) / _cell : x / _cell;
-	int32_t y1 = yd > 0 ? (y - 1) / _cell : y / _cell;
+	int32_t x0 = (x - xd) / _cell - _ox, y0 = (y - yd) / _cell - _oy;
+	int32_t x1 = (xd > 0 ? (x - 1) / _cell : x / _cell) - _ox;
+	int32_t y1 = (yd > 0 ? (y - 1) / _cell : y / _cell) - _oy;
 	if (x0 < 0) x0 = 0;
 	if (y0 < 0) y0 = 0;
-	if (x1 >= _n) x1 = _n - 1;
-	if (y1 >= _n) y1 = _n - 1;
+	if (x1 >= _w) x1 = _w - 1;
+	if (y1 >= _h) y1 = _h - 1;
 	for (int32_t cy = y0; cy <= y1; cy++)
 		for (int32_t cx = x0; cx <= x1; cx++)
-			_cells[cy * _n + cx] = 1;
+			_cells[cy * _w + cx] = 1;
+}
+
+void LevelGrid::setCell(int32_t cx, int32_t cy) {
+	cx -= _ox;
+	cy -= _oy;
+	if (cx >= 0 && cy >= 0 && cx < _w && cy < _h)
+		_cells[cy * _w + cx] = 1;
+}
+
+int32_t LevelGrid::count() const {
+	int32_t n = 0;
+	for (int32_t i = 0; i < _w * _h; i++)
+		n += _cells[i] != 0;
+	return n;
+}
+
+void LevelGrid::grow(int32_t cells) {
+	if (_w == 0 || cells == 0)
+		return;
+	// A square grows (or shrinks) as a row pass then a column pass: a cell
+	// is filled after growing if any cell within r along the row is (after
+	// shrinking: if every one is; outside the grid counts as empty).
+	const bool shrink = cells < 0;
+	const int32_t r = shrink ? -cells : cells;
+	uint8_t *tmp = new uint8_t[(size_t)_w * _h];
+	for (int pass = 0; pass < 2; pass++) {
+		const bool rows = pass == 0;
+		const int32_t lines = rows ? _h : _w, len = rows ? _w : _h;
+		for (int32_t l = 0; l < lines; l++) {
+			// Count filled cells in a running window [i - r, i + r].
+			int32_t inWin = 0;
+			for (int32_t j = 0; j < r && j < len; j++)
+				inWin += _cells[rows ? l * _w + j : j * _w + l] != 0;
+			for (int32_t i = 0; i < len; i++) {
+				const int32_t add = i + r, drop = i - r - 1;
+				if (add < len)
+					inWin += _cells[rows ? l * _w + add : add * _w + l] != 0;
+				if (drop >= 0)
+					inWin -= _cells[rows ? l * _w + drop : drop * _w + l] != 0;
+				const int32_t win = 2 * r + 1;
+				tmp[rows ? l * _w + i : i * _w + l] = shrink ? inWin == win : inWin > 0;
+			}
+		}
+		uint8_t *t = _cells;
+		_cells = tmp;
+		tmp = t;
+	}
+	delete[] tmp;
 }
 
 namespace {

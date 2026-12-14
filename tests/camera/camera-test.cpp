@@ -283,6 +283,29 @@ int main() {
 		check(j.screenX() == (int)camScreenX(far) && j.screenY() == (int)camScreenY(far), "edges: a teleport moves the camera at once");
 	}
 
+	// ---- The camera's bounds: a grid away from the origin, grown and shrunk ----
+	{
+		LevelGrid g;
+		g.resetArea(100, 200, 20, 20, 32); // world cells 100..119, 200..219
+		for (int cy = 205; cy < 215; cy++)
+			for (int cx = 105; cx < 115; cx++)
+				g.setCell(cx, cy);
+		g.setCell(99, 205); // outside the grid: ignored
+		check(g.count() == 100, "bounds: a 10x10 patch of cells is set");
+		check(g.filled(105, 205) && !g.filled(104, 205) && !g.filled(5, 5), "bounds: cells are found by their world cell");
+		g.grow(2);
+		check(g.count() == 14 * 14 && g.filled(103, 203) && !g.filled(102, 203), "bounds: growing by 2 adds 2 cells each way");
+		g.grow(-4);
+		check(g.count() == 6 * 6 && g.filled(107, 207) && !g.filled(106, 207), "bounds: shrinking by 4 takes 4 cells each way");
+		// A view over the patch at world (cell 110, 210) * 32 shows no emptiness;
+		// one well to the side is all emptiness.
+		const CamPoint mid = { 110 * 32, 210 * 32, 0 };
+		check(g.emptyArea((int)camScreenX(mid), (int)camScreenY(mid), 0, 8, 4) == 0.0, "bounds: a small view on the patch shows none of the rest");
+		const CamPoint off = { 150 * 32, 210 * 32, 0 };
+		check(fabs(g.emptyArea((int)camScreenX(off), (int)camScreenY(off), 0, 8, 4) - 16.0 * 8.0) < 0.5,
+		      "bounds: a view past the grid is all emptiness");
+	}
+
 	printf("%s\n", g_failures ? "camera: FAILED" : "camera: all checks passed");
 	return g_failures ? 1 : 0;
 }
