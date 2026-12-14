@@ -136,6 +136,13 @@ public:
 	bool loadData(Common::ReadStream *rs, uint32 version);
 	void saveData(Common::WriteStream *ws) override;
 
+#ifdef TEMPLAR
+	//! Volume (0-255) and balance a sound on this item would get now (tests).
+	bool soundVolumeFor(ObjId objId, int16 &volume, int8 &balance) const {
+		return calculateSoundVolume(objId, volume, balance);
+	}
+#endif
+
 private:
 	uint32 _paused;
 
