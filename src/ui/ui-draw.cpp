@@ -573,11 +573,12 @@ int glyphSet(PadStyle style) {
 		return 1;
 	if (style == kPadNintendo)
 		return 2;
-	// --set pad_glyphs=colour: Xbox buttons in their own colours.
-	static int colour = -1;
-	if (colour < 0)
-		colour = ConfMan.hasKey("pad_glyphs") && ConfMan.get("pad_glyphs") == "colour" ? 1 : 0;
-	return colour ? 3 : 0;
+	// Xbox buttons in their own colours; --set pad_glyphs=dark gives the
+	// dark buttons with coloured letters instead.
+	static int dark = -1;
+	if (dark < 0)
+		dark = ConfMan.hasKey("pad_glyphs") && ConfMan.get("pad_glyphs") == "dark" ? 1 : 0;
+	return dark ? 0 : 3;
 }
 
 int glyphIndex(Glyph g) {
