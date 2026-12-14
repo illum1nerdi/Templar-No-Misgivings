@@ -502,7 +502,7 @@ bool roomsToggleAt(int32 x, int32 y, int32 z) {
 	}
 	g_flashMap = a.map;
 	g_flashHidden = hide;
-	g_flashUntil = g_system->getMillis() + 1500;
+	g_flashUntil = Kernel::get_instance()->getFrameNum() + 45; // kernel frames (30 a second): 1.5 s
 	logEvent("room map %u at %d %d %d (%d cells, was %s) now %s%s", a.map, x, y, z, cells,
 	         a.rooms.reachable[r] ? "reachable" : "unreachable", hide ? "hidden" : "shown",
 	         saved ? "" : " (could not save the marks)");
@@ -562,7 +562,7 @@ bool roomsToggleUnderMouse() {
 }
 
 bool roomsFlash(uint32 map, int32 wx, int32 wy, bool &hidden) {
-	if (g_flashCells.empty() || map != g_flashMap || (int32)(g_system->getMillis() - g_flashUntil) > 0)
+	if (g_flashCells.empty() || map != g_flashMap || (int32)(Kernel::get_instance()->getFrameNum() - g_flashUntil) > 0)
 		return false;
 	uint32 key;
 	if (!visitKey(map, wx, wy, key) || !g_flashCells.contains(key))

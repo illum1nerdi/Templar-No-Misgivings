@@ -685,7 +685,7 @@ void TemplarMinimapGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool 
 	// back, red when it goes (debug builds).
 	{
 		bool hidden = false;
-		const bool on = (g_system->getMillis() / 150) & 1;
+		const bool on = (Kernel::get_instance()->getFrameNum() / 4) & 1;
 		for (int gy = 0; gy < _gridN && on; gy++) {
 			const int32 wy = _gridY + gy * kCell + kCell / 2;
 			for (int gx = 0; gx < _gridN; gx++) {

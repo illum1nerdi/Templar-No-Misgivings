@@ -32,8 +32,8 @@ f1200  pad press a                  # Loose Cannon
 # Ctrl+A over the hall: hidden, with its walls (it blinks red first).
 +5     mouse move 420 330
 +5     key press a ctrl
-+36    screenshot 03-hall-blinks.png
-+200   screenshot 04-hall-hidden.png
++20    screenshot 03-hall-blinks.png
++380   screenshot 04-hall-hidden.png
 +5     key press a ctrl             # and back
 +200   do roomstate 59258 61686 0
 +5     key press m shift            # the full map
