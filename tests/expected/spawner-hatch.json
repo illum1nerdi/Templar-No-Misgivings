@@ -1,6 +1,6 @@
 {
-  "01-spawned.png": "be991d29f424a308a2841a7ddd9e3db8",
-  "02-later.png": "c3f04e3b324b8006ea0b4ca6addccc8f",
+  "01-spawned.png": "6c223dc1594cdbd98e26ff7eec897453",
+  "02-later.png": "f2a8e49813070656acc480435f1d534d",
   "spawned.state": "f98b8791a2fdc7c6ddfce54e21024d3c",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
