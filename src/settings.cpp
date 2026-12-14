@@ -122,6 +122,8 @@ static const SettingKey kSettings[] = {
 	                                                    "# It scrolls evenly at the display's rate instead of jumping with his steps. 0 = locked to him." },
 	{ "autosave_minutes", "autosave_minutes", "int", "Autosave every this many minutes of play (0 = off). The last 3 autosaves are kept, apart\n"
 	                                              "# from your own saves: each new one pushes the others down and the oldest is dropped." },
+	{ "pause_on_background", "pause_on_background", "bool", "Open the game menu (pausing the game) when the app goes to the background on a phone or tablet." },
+	{ "pause_on_focus_loss", "pause_on_focus_loss", "bool", "Open the game menu (pausing the game) when the game's window loses focus on a PC." },
 	{ "cheats", "cheat", "bool", "Allow cheats (debug console commands and the cheat menu)." },
 	{ "screen_filter", "screen_filter", "text", "How pixels are drawn: clean (sharp), smooth (blended), scanlines, or crt (a 90s PC monitor\n"
 	                                              "# at 640x480: fine scanlines, an RGB grille and a little glow). Scanlines and crt want zoom 2 or more." },
