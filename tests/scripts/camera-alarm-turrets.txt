@@ -1,0 +1,34 @@
+# Security cameras and the hidden turrets in mission 1, as in the DOS original.
+# Cameras ask the usecode intrinsic I_getRangeIfVisible whether they see the
+# Silencer; the original (CRUSADER.EXE 1128:1c01) sweeps the camera's box to
+# his location raised near his top. ScummVM swept a point to his feet, so the
+# floor always blocked it and cameras never saw him. The targeting reticle
+# only goes on a target he could shoot (1130:0459 calls the fire-distance
+# check, 1128:1755), so the turrets hidden behind the wall panels get none.
+# "do sight ID" logs the camera's range (0: not seen) and his fire distance.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++300   do teleport 59258 61686 0 0     # facing the wall that hides a turret
++5     pad axis rx 0.85
++1     pad axis ry -0.5
++300   do sight 9436
++1     screenshot 01-hidden.png
++5     pad axis rx 0
++5     pad axis ry 0
++5     do teleport 60256 61908 0 12    # in view of the first camera: alarm
++400   do sight 9955
++5     do teleport 59440 61908 0 12    # the second camera: panels drop, turrets fire
++600   do sight 9909
++5     do teleport 59258 61686 0 0     # the turret is out: reticle on it
++5     pad axis rx 0.85
++1     pad axis ry -0.5
++300   do sight 9436
++1     screenshot 02-turret.png
++5     pad axis rx 0
++5     pad axis ry 0
++5     quit

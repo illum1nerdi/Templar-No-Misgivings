@@ -74,15 +74,15 @@ struct PadActionInfo {
 
 static const PadActionInfo kActions[kPadActionCount] = {
 	{ "fire", "FIRE", "Hold to shoot. The Silencer stops walking while he fires, but either stick still turns him to aim.", kPadInputRightTrigger },
-	{ "aim", "TACTICAL", "Hold for tactical mode: weapon drawn, the left stick steps forward, backs off and side steps relative to where he faces (rolls when crouched), the right stick turns him, LB and RB roll, and the left stick click crouches.", kPadInputLeftTrigger },
+	{ "aim", "TACTICAL", "Hold for tactical mode: weapon drawn, the left stick steps forward, backs off and side steps relative to where he faces (rolls when crouched), the right stick turns him, RB with the stick left or right rolls, and the left stick click crouches.", kPadInputLeftTrigger },
 	{ "use", "USE", "Use the selected item: doors, switches, terminals and pickups. Hold for half a second to bring up the weapon wheel: point the left stick at a weapon and let go to take it.", Common::JOYSTICK_BUTTON_X },
 	{ "search", "SEARCH", "Select the next item in reach.", kPadInputNone },
-	{ "roll", "ROLL", "Combat roll the way the left stick points (with no stick, to his right). He ends up crouched, as in the original. In tactical mode LB and RB roll too.", kPadInputNone },
+	{ "roll", "ROLL", "Combat roll the way the left stick points (with no stick, to his right). He ends up crouched, as in the original. In tactical mode RB with the stick left or right rolls too.", kPadInputNone },
 	{ "crouch", "CROUCH", "Kneel, or stand up again. Clicking the left stick while holding Tactical does this too.", kPadInputNone },
 	{ "next_weapon", "NEXT WEAPON", "Switch to the next weapon you carry.", kPadInputNone },
 	{ "next_item", "NEXT ITEM", "Select the next item in your inventory.", kPadInputNone },
 	{ "use_item", "USE ITEM", "Use the inventory item that is selected. Hold for half a second to bring up the item wheel: point the left stick at an item and let go to select it.", Common::JOYSTICK_BUTTON_B },
-	{ "medikit", "MEDIKIT", "Use a medikit. Hold for half a second to set off the DetPacs you placed.", Common::JOYSTICK_BUTTON_Y },
+	{ "medikit", "MEDIKIT", "Use a medikit.", Common::JOYSTICK_BUTTON_Y },
 	{ "energy_cube", "ENERGY CUBE", "Use an energy cube.", kPadInputNone },
 	{ "bomb", "DETONATE", "Set off the DetPacs you placed.", kPadInputNone },
 	{ "draw_weapon", "DRAW WEAPON", "Draw or holster your weapon.", kPadInputNone },
@@ -96,7 +96,8 @@ static const PadActionInfo kActions[kPadActionCount] = {
 	{ "walk_toggle", "WALK / RUN", "Switch between walk mode (the left stick always walks) and run mode (pushed most of the way, it runs).", Common::JOYSTICK_BUTTON_LEFT_STICK },
 	{ "full_map", "FULL MAP", "Open the full-size map of the mission.", Common::JOYSTICK_BUTTON_RIGHT_STICK },
 	{ "jump", "JUMP", "Tap for a short hop, hold for a long jump, the way the left stick points (else the way he faces).", Common::JOYSTICK_BUTTON_A },
-	{ "holster", "HOLSTER", "Put the weapon away. Holding Tactical draws it again.", Common::JOYSTICK_BUTTON_LEFT_SHOULDER },
+	{ "holster", "HOLSTER", "Put the weapon away. Holding Tactical draws it again. Hold for half a second to set off the DetPacs you placed.", Common::JOYSTICK_BUTTON_LEFT_SHOULDER },
+	{ "tactical_roll", "TACTICAL ROLL", "In tactical mode, hold and push the left stick left or right to roll that way (standing too). He ends up crouched, as in the original.", Common::JOYSTICK_BUTTON_RIGHT_SHOULDER },
 };
 
 static const struct { int input; const char *key; } kInputKeys[] = {
@@ -238,14 +239,14 @@ static const int kTriggerOff = Common::JOYAXIS_MAX * 3 / 10;
 static bool g_walkMode = false;
 // Buttons that do one thing on a tap (on release) and another when held:
 // Jump (tap: short hop, hold: long jump), Use (hold: weapon wheel), Use item
-// (hold: item wheel) and Medikit (hold: detonate). Times are kernel
+// (hold: item wheel) and Holster (hold: detonate). Times are kernel
 // ticks, 60 a second (Kernel::getTickNum; getFrameNum counts 30 a second).
 // Inventory (Select) held for half a second opens the full map instead.
 static const int kHoldWheel = -2, kHoldWeaponWheel = -3, kHoldLongJump = -4;
 struct HoldAction { int action, holdAction; uint32 ticks; };
 static const HoldAction kHoldActions[] = {
 	{ kPadJump, kHoldLongJump, 15 }, { kPadUse, kHoldWeaponWheel, 30 }, { kPadUseItem, kHoldWheel, 30 },
-	{ kPadMedikit, kPadBomb, 30 }, { kPadLoadout, kPadFullMap, 0 }
+	{ kPadHolster, kPadBomb, 30 }, { kPadLoadout, kPadFullMap, 0 }
 };
 // Holds timed in milliseconds rather than kernel ticks (ticks == 0 above).
 static const uint32 kHoldMapMs = 500;
@@ -298,6 +299,10 @@ static bool actionHeld(int action);
 
 bool padAimHeld() {
 	return actionHeld(kPadAim);
+}
+
+bool padTacticalRollHeld() {
+	return actionHeld(kPadTacticalRoll);
 }
 
 void padSetWalkMode(bool on) {
@@ -537,18 +542,6 @@ static void inputChanged(int input, bool down, bool inGame) {
 	if (input < 0 || input >= (int)ARRAYSIZE(g_pressedInGame))
 		return;
 	int action = padActionForInput(input);
-	// Tactical mode (Aim held): LB and RB roll left and right instead.
-	if (down && inGame && (input == Common::JOYSTICK_BUTTON_LEFT_SHOULDER || input == Common::JOYSTICK_BUTTON_RIGHT_SHOULDER) &&
-	    action != kPadAim && actionHeld(kPadAim)) {
-		g_pressedInGame[input] = false; // nothing to do on the release
-		Ultima8Engine *engine = Ultima8Engine::get_instance();
-		CruAvatarMoverProcess *mover = cruMover();
-		if (mover && engine && !engine->isAvatarInStasis()) {
-			mover->padRollSide(input == Common::JOYSTICK_BUTTON_LEFT_SHOULDER ? -1 : 1);
-			engine->moveKeyEvent();
-		}
-		return;
-	}
 	// A D-pad direction with no action of its own: its quick item (selected, not used).
 	if (action < 0 && quickSlotForInput(input) >= 0) {
 		if (down && inGame)
@@ -811,14 +804,17 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 	else if (!strcmp(what, "teleport")) {
 		// Move the Silencer on the current map (world coordinates: twice the
 		// ones in FIXED.DAT), camera and active area with him. Unlike the
-		// debugger's MainActor::teleport this needs no cheats.
-		int x = 0, y = 0, z = 0;
-		if (sscanf(arg, "%d %d %d", &x, &y, &z) != 3)
+		// debugger's MainActor::teleport this needs no cheats. An optional
+		// fourth number turns him to that direction (0-15, 0 is north).
+		int x = 0, y = 0, z = 0, dir = -1;
+		if (sscanf(arg, "%d %d %d %d", &x, &y, &z, &dir) < 3)
 			return false;
 		MainActor *av = getMainActor();
 		if (!av)
 			return false;
 		av->teleport(av->getMapNum(), x, y, z);
+		if (dir >= 0 && dir < 16)
+			av->setDir(static_cast<Direction>(dir));
 		const Point3 p(x, y, z);
 		World::get_instance()->getCurrentMap()->updateFastArea(p, p);
 		return true;
@@ -858,6 +854,26 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 			         id, npc->getShape(), si ? si->_x : 0, si ? si->_y : 0, si ? si->_z : 0,
 			         p.x, p.y, p.z, r.x, r.y, r.z, t.x, t.y, t.z);
 		}
+		return true;
+	}
+	else if (!strcmp(what, "sight")) {
+		// Log whether an item (a camera, a guard, a turret) can see the
+		// Silencer and he can shoot it: the range the usecode intrinsic
+		// I_getRangeIfVisible gives cameras (0: not visible), and his fire
+		// distance in the direction he faces, which the reticle needs
+		// (0: no clear shot).
+		const uint32 id = strtoul(arg, nullptr, 0);
+		const Item *it = getItem(id);
+		const Actor *av = getControlledActor();
+		if (!it || !av)
+			return false;
+		int range = it->getRangeIfVisible(*av) / 32;
+		if ((range & 0xf) != 0)
+			range++;
+		if (range > 48)
+			range = 0;
+		logEvent("sight %u shape 0x%X frame %u range %d fire %u", id, it->getShape(), it->getFrame(),
+		         range, av->fireDistance(it, av->getDir(), 0, 0, 0));
 		return true;
 	}
 	else if (!strcmp(what, "inventory")) {

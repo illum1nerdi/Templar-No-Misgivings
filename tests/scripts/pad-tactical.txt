@@ -2,7 +2,8 @@
 # Tactical mode (hold LT): the weapon comes out; the left stick steps
 # relative to where he faces ("Relative movement" on; the default, camera
 # relative, is pad-tactical-camera.txt): forward, back, side steps, the
-# left stick click crouches, crouched left and right roll, LB / RB roll, and
+# left stick click crouches, crouched left and right roll, RB with the stick
+# left or right rolls, and
 # he is crouched after every roll (as in the original). LB alone holsters.
 f100   pad press b
 f200   pad press b
@@ -40,8 +41,14 @@ f1200  pad press a                  # Loose Cannon
 +1     pad press ls                 # stand up
 +200   expect kneeling off
 +1     mark standing
-+5     pad press rb                 # RB with LT: roll right, standing too
-+250   expect moved standing
++5     pad press rb                 # RB alone does nothing
++100   expect still standing
++1     expect kneeling off
++1     pad down rb                  # RB with LT and the stick right: roll right, standing too
++1     pad axis lx 1.0
++20    pad axis lx 0
++1     pad up rb
++230   expect moved standing
 +1     expect kneeling on
 +1     screenshot 01-rolled.png
 +1     pad axis lt 0

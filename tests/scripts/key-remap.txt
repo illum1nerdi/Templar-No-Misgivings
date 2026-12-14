@@ -1,4 +1,4 @@
-# Remap the keyboard in Options > Controls > Keyboard keys, then check in the
+# Remap the keyboard in Options > Controls > Remap controls (the keyboard keys, since the keyboard was used last), then check in the
 # game that the new key does the job: FIRE moves from Space to V (V had no
 # job, so Space is left with none), and JUMP takes J from SHORT JUMP, which
 # gets JUMP's Left Control in exchange. Leaving the screen saves the change to
@@ -20,12 +20,9 @@ f1200  key press return             # Loose Cannon
 +30    pad press rb
 +5     pad press rb
 +5     pad press rb
-+30    key press down
-+5     key press down
-+5     key press down
-+5     key press down
++30    key press down               # remap controls (the keys: keyboard used last)
 +5     screenshot 01-controls.png
-+5     key press return             # keyboard keys
++5     key press return             # remap controls: keyboard keys
 +30    screenshot 02-keys.png
 +5     key press return             # change FIRE...
 +20    screenshot 03-waiting.png

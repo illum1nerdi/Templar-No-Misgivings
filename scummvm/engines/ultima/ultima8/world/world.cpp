@@ -41,6 +41,9 @@
 #include "ultima/ultima8/audio/audio_process.h"
 #include "ultima/ultima8/world/snap_process.h"
 #include "ultima/ultima8/gfx/main_shape_archive.h"
+#ifdef TEMPLAR
+#include "game/templar-search.h"
+#endif
 
 namespace Ultima {
 namespace Ultima8 {
@@ -394,7 +397,15 @@ bool World::load(Common::ReadStream *rs, uint32 version) {
 
 	if (GAME_IS_CRUSADER) {
 		_alertActive = (rs->readByte() != 0);
+#ifdef TEMPLAR
+		// Templar fix: go through setGameDifficulty so the BA-40's ammo
+		// data matches the save's difficulty. Without it a game loaded right
+		// after starting the program kept the default (unlimited ammo, no
+		// ammo box on the HUD) on every difficulty but the easiest.
+		setGameDifficulty(rs->readByte());
+#else
 		_difficulty = rs->readByte();
+#endif
 		_controlledNPCNum = rs->readUint16LE();
 		_vargasShield = rs->readUint32LE();
 	}
@@ -435,6 +446,11 @@ bool World::loadMaps(Common::ReadStream *rs, uint32 version) {
 void World::setAlertActive(bool active)
 {
 	assert(GAME_IS_CRUSADER);
+#ifdef TEMPLAR
+	// Templar: input-script tests check when the alarm goes on and off.
+	if (active != _alertActive)
+		Templar::logEvent("alert %s", active ? "on" : "off");
+#endif
 	_alertActive = active;
 
 	if (GAME_IS_REMORSE) {

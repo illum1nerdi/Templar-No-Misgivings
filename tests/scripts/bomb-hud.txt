@@ -1,0 +1,25 @@
+# Placed bombs on the HUD: two DetPacs in the world show the DetPac icon at
+# the stance icon's bottom right, with a pulsing red glow, the count (2,
+# outlined) over it and the LB glyph (Detonate = hold LB) at its top left.
+# Holding LB sets them off and the indicator goes; tapping LB holsters.
+#! --resolution=1920x1080 --display-scale=1.0
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return              # NEW GAME on the main menu
+f1200  key press return              # Loose Cannon
++600   key press escape              # skip the briefing
++600   pad axis lt 1.0               # a controller is in use; weapon drawn
++200   pad axis lt 0
++5     do spawn 0x55F 0 0 -400 0 0
++1     do spawn 0x55F 0 0 0 -400 0
++100   screenshot 01-two-bombs.png
++1     expect combat on
++1     pad down lb                   # hold LB: detonate
++150   pad up lb
++1     expect combat on              # a hold doesn't holster
++300   screenshot 02-detonated.png
++5     pad press lb                  # tap LB: holster
++200   expect combat off
++5     quit

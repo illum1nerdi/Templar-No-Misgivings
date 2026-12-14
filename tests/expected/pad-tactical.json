@@ -1,16 +1,16 @@
 {
-  "01-rolled.png": "185bba4ba98d920c79908346a3da2fd0",
+  "01-rolled.png": "84d163246e099b9d5859ba6e173dd0f2",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 455: search none (out of reach)",
-    "tick 590: search auto 9263 shape 0x102 (nearest)",
+    "tick 621: search auto 9263 shape 0x102 (nearest)",
     "rumble hit low 28211 high 42106 ms 192",
-    "tick 682: search none (out of reach)",
-    "tick 693: search auto 9280 shape 0x54f (nearest)",
-    "tick 706: search auto 9223 shape 0x30 (previous out of reach)",
+    "tick 710: search none (out of reach)",
+    "tick 721: search auto 9280 shape 0x54f (nearest)",
     "rumble hit low 28211 high 42106 ms 192",
+    "tick 734: search auto 9223 shape 0x30 (previous out of reach)",
     "reticle on 3 shape 0x2FD at 61798 60290 48",
     "rumble hit low 29572 high 43171 ms 196",
     "rumble hit low 25584 high 39976 ms 184"

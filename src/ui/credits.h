@@ -34,11 +34,8 @@ void setCreditsDataDir(const Common::String &dataDir);
  */
 bool findCreditsFiles(Common::String &problem);
 
-/**
- * Open the credits (the game's screens over its credits picture, then
- * Templar's). With reopenMenu the game menu opens again when they end.
- */
-bool playCredits(bool reopenMenu);
+/** Open the credits (the game's screens over its credits picture, then Templar's). */
+bool playCredits();
 
 } // End of namespace Templar
 

@@ -128,7 +128,8 @@ enum DialogTag {
 	kTagOverwrite,
 	kTagDelete,
 	kTagLoad,
-	kTagNewGame
+	kTagNewGame,
+	kTagMainMenu
 };
 
 class ConfirmScreen : public MenuScreen {
@@ -673,9 +674,13 @@ private:
 // Controller buttons (Options > Controls)
 // ---------------------------------------------------------------------------
 
+/** Remapping: the controller's buttons, or the keys when the keyboard was used last. */
+static MenuScreen *newRemapScreen();
+static MenuScreen *newKeyboardKeysScreen();
+
 class PadButtonsScreen : public MenuScreen {
 public:
-	enum { kActionBase = 1, kReset = 100, kMouse = 101 };
+	enum { kActionBase = 1, kReset = 100, kKeys = 102 };
 
 	Backdrop backdrop() const override { return kBackdropTech; }
 
@@ -685,18 +690,23 @@ public:
 		const int top = 16 + Painter::fontHeight(kFontTitle) + Painter::fontHeight(kFontSmall) + 22;
 		_titleX = x0;
 		const int rows = (kPadActionCount + 1) / 2;
-		const int panelH = 16 + rows * 26 + 30;
+		// Rows close up when they would push the help panel under the prompts.
+		const int helpH = 46;
+		const int step = CLIP((h - 30 - helpH - 8 - top - 16 - 30) / (rows + 1), 18, 26);
+		const int panelH = 16 + rows * step + 30;
 		_panel = Common::Rect(x0, top, x0 + pw, top + panelH);
-		_helpPanel = Common::Rect(x0, _panel.bottom + 8, x0 + pw, _panel.bottom + 8 + 46);
+		_helpPanel = Common::Rect(x0, _panel.bottom + 8, x0 + pw, _panel.bottom + 8 + helpH);
 		const int colW = (pw - 40) / 2;
 		for (int a = 0; a < kPadActionCount; a++) {
 			const int col = a / rows, r = a % rows;
-			const int x = x0 + 16 + col * (colW + 8), y = top + 10 + r * 26;
-			Widget &wd = add(kActionBase + a, Widget::kButton, Common::Rect(x, y, x + colW, y + 22), padActionLabel(a), padActionHelp(a));
+			const int x = x0 + 16 + col * (colW + 8), y = top + 10 + r * step;
+			Widget &wd = add(kActionBase + a, Widget::kButton, Common::Rect(x, y, x + colW, y + step - 4), padActionLabel(a), padActionHelp(a));
 			wd.detail = a == _capturing ? Common::String("PRESS A BUTTON") : padInputName(padBinding(a));
 		}
-		const int ry = top + 10 + rows * 26;
-		add(kReset, Widget::kButton, Common::Rect(x0 + pw / 2 - 110, ry, x0 + pw / 2 + 110, ry + 22), "RESET TO DEFAULTS",
+		const int ry = top + 10 + rows * step;
+		add(kKeys, Widget::kButton, Common::Rect(x0 + pw / 2 - 230, ry, x0 + pw / 2 - 10, ry + 22), "KEYBOARD KEYS",
+		    "Change the keys instead: fire, movement, rolls, items, the map and more.");
+		add(kReset, Widget::kButton, Common::Rect(x0 + pw / 2 + 10, ry, x0 + pw / 2 + 230, ry + 22), "RESET TO DEFAULTS",
 		    "Put every action back on its standard button.");
 		if (_focusId >= 0)
 			setFocusId(_focusId);
@@ -716,6 +726,11 @@ public:
 	}
 
 	void activate(Widget &w) override {
+		if (w.id == kKeys) {
+			_menu->playSound(1);
+			_menu->push(newKeyboardKeysScreen());
+			return;
+		}
 		if (w.id == kReset) {
 			padResetBindings();
 			_menu->playSound(1);
@@ -852,7 +867,7 @@ public:
 
 	void activate(Widget &w) override {
 		if (w.id == kChange)
-			_menu->push(new PadButtonsScreen());
+			_menu->push(newRemapScreen());
 	}
 
 	void prompts(Common::Array<Prompt> &out) const override {
@@ -882,7 +897,7 @@ private:
 		if (a == kPadJump) { press = "HOP"; h = "LONG JUMP"; }
 		else if (a == kPadUse) { press = "USE"; h = "WEAPONS"; }
 		else if (a == kPadUseItem) { press = "USE ITEM"; h = "ITEMS"; }
-		else if (a == kPadMedikit) { press = "MEDIKIT"; h = "DETONATE"; }
+		else if (a == kPadHolster) { press = "HOLSTER"; h = "DETONATE"; }
 		if (!press)
 			return padActionLabel(a);
 		if (hold)
@@ -1266,6 +1281,16 @@ private:
 	int _titleX = 0;
 };
 
+static MenuScreen *newKeyboardKeysScreen() {
+	return new KeyboardKeysScreen();
+}
+
+static MenuScreen *newRemapScreen() {
+	if (g_lastInputWasPad)
+		return new PadButtonsScreen();
+	return new KeyboardKeysScreen();
+}
+
 // ---------------------------------------------------------------------------
 // Options
 // ---------------------------------------------------------------------------
@@ -1311,9 +1336,8 @@ public:
 		kMusic = 10, kSfx, kSpeech, kMute, kAudioQuality, kMusicStereo, kMusicReverb,
 		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40, kInstantFalling = 45,
 		kMinimap = 50, kMinimapSize, kMinimapOpacity, kMeterNumbers = 55, kStanceIcon = 56, kTacticalRelative = 57, kHudZoom = 80, kMinimapZoom,
-		kPrompts = 25, kPadButtons, kRumble, kDpadMove, kTank, kKeyboardKeys = 60, kCameraSmoothing = 70, kAutosave = 75,
-		kMovement = 85, kTouchSize = 90, kTouchOpacity,
-		kInfo = 30
+		kPrompts = 25, kPadButtons, kRumble, kDpadMove, kTank, kCameraSmoothing = 70, kAutosave = 75,
+		kMovement = 85, kTouchSize = 90, kTouchOpacity
 	};
 
 	OptionsScreen() : _tab(0) {}
@@ -1520,9 +1544,11 @@ public:
 				if (cur == kPromptKeys[i])
 					pr.value = i;
 			}
-			Widget &pb = row(kPadButtons, Widget::kButton, "CONTROLLER BUTTONS",
-				"See and change the in-game controller buttons: fire, aim, roll, crouch, use, weapons and items.");
-			pb.detail = Common::String::format("FIRE %s, AIM %s", padInputName(padBinding(kPadFire)).c_str(), padInputName(padBinding(kPadAim)).c_str());
+			Widget &pb = row(kPadButtons, Widget::kButton, "REMAP CONTROLS",
+				"Change the in-game buttons, or the keys when you are playing on the keyboard. "
+				"Menus always select with A / Enter and go back with B / Escape.");
+			pb.detail = g_lastInputWasPad ? Common::String::format("FIRE %s", padInputName(padBinding(kPadFire)).c_str())
+			                              : Common::String::format("FIRE %s", keyBindingName(0).c_str());
 			Widget &ru = row(kRumble, Widget::kSlider, "RUMBLE",
 				"How hard the controller shakes when you are hit or something explodes nearby. 0 turns it off.");
 			ru.max = 100; ru.step = 10;
@@ -1530,9 +1556,6 @@ public:
 			row(kDpadMove, Widget::kToggle, "D-PAD MOVEMENT",
 				"Move with the D-pad instead of the left stick. The left stick then does the D-pad's jobs: push it up, down, left or right. Its click still switches walk and run.").value =
 				padDpadMoves();
-			Widget &kk = row(kKeyboardKeys, Widget::kButton, "KEYBOARD KEYS",
-				"See and change the in-game keys: fire, movement, rolls, items, the map and more.");
-			kk.detail = Common::String::format("FIRE %s", keyBindingName(0).c_str());
 			row(kTank, Widget::kToggle, "TANK MOVEMENT",
 				"Left and right on the stick turn the Silencer, forward walks the way he faces and back steps back, like the PC arrow keys.").value =
 				padTankMode();
@@ -1553,23 +1576,6 @@ public:
 				mv.choices.push_back("CLASSIC");
 				mv.choices.push_back("MODERN");
 				mv.value = moveTuning().modern ? 1 : 0;
-			}
-			// Button names as printed on the controller in use.
-			static const char *const kNames[3][5] = {
-				// south, east, west, shoulders, start
-				{ "A", "B", "X", "LB RB", "START" },
-				{ "CROSS", "CIRCLE", "SQUARE", "L1 R1", "OPTIONS" },
-				{ "B", "A", "Y", "L R", "+" },
-			};
-			const char *const *n = kNames[padStyle()];
-			const Common::String rows[][2] = {
-				{ "SELECT", Common::String::format("%s / ENTER", n[0]) },
-				{ "BACK", Common::String::format("%s / ESC", n[1]) },
-				{ "GAME MENU", Common::String::format("%s / ESC", padInputName(padBinding(kPadMenu)).c_str()) },
-			};
-			for (uint i = 0; i < ARRAYSIZE(rows); i++) {
-				Widget &c = row(kInfo + i, Widget::kStatic, rows[i][0].c_str(), "");
-				c.detail = rows[i][1];
 			}
 			break;
 		}
@@ -1659,10 +1665,7 @@ public:
 			switchTab(w.id - kTabBase, true);
 		else if (w.id == kPadButtons) {
 			_menu->playSound(1);
-			_menu->push(new PadButtonsScreen());
-		} else if (w.id == kKeyboardKeys) {
-			_menu->playSound(1);
-			_menu->push(new KeyboardKeysScreen());
+			_menu->push(newRemapScreen());
 		}
 	}
 
@@ -2002,7 +2005,7 @@ public:
 			{ kOptions, "OPTIONS", "Video, sound, gameplay and controls.", true },
 			{ kControls, "CONTROLS", "The controller and what each button does. You can change them here too.", true },
 			{ kCredits, "CREDITS", "The people who made Crusader: No Remorse.", true },
-			{ kQuit, "QUIT", "Leave the game.", true },
+			{ kQuit, "QUIT", _title ? "Leave the game." : "Leave the mission and go back to the main menu.", true },
 		};
 		const int rowH = 24, gap = 4;
 		int n = 0;
@@ -2144,13 +2147,19 @@ public:
 			}
 			_menu->Close();
 			s_focusCredits = true;
-			// At boot the start process opens the menu again; in a mission, the credits do.
-			if (!playCredits(!_title))
+			// The start process opens the menu again after them.
+			if (!playCredits())
 				warning("Credits: the game's credits files could not be read");
 			break;
 		}
 		case kQuit:
-			_menu->push(new ConfirmScreen(kTagQuit, "QUIT", "Quit Crusader and go back to the desktop?", true));
+			// In a mission (Ben): back to the main menu, not the desktop.
+			if (_title)
+				_menu->push(new ConfirmScreen(kTagQuit, "QUIT", "Quit Crusader and go back to the desktop?", true));
+			else if (avatarAlive())
+				_menu->push(new ConfirmScreen(kTagMainMenu, "QUIT", "Go back to the main menu? Anything since your last save will be lost.", false));
+			else
+				toMainMenu();
 			break;
 		default:
 			break;
@@ -2160,6 +2169,8 @@ public:
 	void dialogResult(int tag, bool yes) override {
 		if (tag == kTagNewGame && yes)
 			startNewGame(); // last: the menu is gone after this
+		else if (tag == kTagMainMenu && yes)
+			toMainMenu(); // last, as above
 	}
 
 	void prompts(Common::Array<Prompt> &out) const override {
@@ -2175,11 +2186,24 @@ private:
 	bool shown(int id, bool alive) const {
 		if (_title && id == kSave)
 			return false;
+		// Credits only on the main menu (Ben).
+		if (!_title && id == kCredits)
+			return false;
 		// Paused in a mission (Ben): no New Game. It stays at boot and when
 		// the Silencer is down.
 		if (!_title && alive && id == kNewGame)
 			return false;
 		return alive || (id != kResume && id != kInventory && id != kMap);
+	}
+
+	/** Leave the mission: the game starts again at the main menu, without the intro movie. */
+	void toMainMenu() {
+		_menu->Close();
+		s_skipTitle = false;
+		Ultima8Engine::get_instance()->newGame(-1);
+		CruGame *game = dynamic_cast<CruGame *>(Game::get_instance());
+		if (game)
+			game->setSkipIntroMovie();
 	}
 
 	void startNewGame() {

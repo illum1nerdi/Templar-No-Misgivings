@@ -756,6 +756,54 @@ int Item::getRangeIfVisible(const Item &item2) const {
 	CurrentMap *map = world->getCurrentMap();
 	Common::List<CurrentMap::SweepItem> hitItems;
 
+#ifdef TEMPLAR
+	// Templar: as the DOS original (CRUSADER.EXE 1128:1c01, which security
+	// cameras, guards and surrendering NPCs all use): sweep this item's whole
+	// box from its location to the other item's location raised to near its
+	// top (+8 for every footpad height step above the first), and it is
+	// visible if the first solid thing the box runs into is the other item
+	// (10e0:0b39, 10e0:032e, 10e0:0228). ScummVM swept a point from centre to
+	// centre at the items' base z, so on level ground the line ran along the
+	// floor and the floor always blocked it: cameras never saw the Silencer.
+	// The distance is the original's: the largest of |dx|/2, |dy|/2 and |dz|
+	// (it keeps x and y halved), returned doubled so callers can keep
+	// dividing by 32.
+	if (GAME_IS_CRUSADER) {
+		if (!map)
+			return 0;
+		const Point3 start = getLocation();
+		Point3 end = item2.getLocation();
+		const ShapeInfo *si2 = item2.getShapeInfo();
+		const int h2 = si2 ? si2->_z : 0;
+		if (h2 > 1)
+			end.z = (end.z + (h2 - 1) * 8) & 0xff;
+
+		const ShapeInfo *si = getShapeInfo();
+		if (!si)
+			return 0;
+		int32 dims[3];
+		getFootpadWorld(dims[0], dims[1], dims[2]);
+		if (dims[2] == 0 && !si->is_fixed())
+			dims[2] = 1;
+
+		map->sweepTest(start, end, dims, si->_flags, _objId, true, &hitItems);
+		bool seen = false;
+		for (const auto &hit : hitItems) {
+			if (hit._item == _objId || hit._touching)
+				continue;
+			seen = hit._item == item2.getObjId();
+			break;
+		}
+		if (!seen)
+			return 0;
+
+		const int dx = abs(start.x / 2 - end.x / 2);
+		const int dy = abs(start.y / 2 - end.y / 2);
+		const int dz = abs(start.z - end.z);
+		return MAX(MAX(dx, dy), dz) * 2;
+	}
+#endif
+
 	Point3 start = getCentre();
 	Point3 end = item2.getCentre();
 	int32 dims[3] = {1, 1, 1};
