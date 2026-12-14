@@ -1,7 +1,7 @@
 {
-  "01-game-clean.png": "f5bccd96fe109a51d0d023d2eed6abfe",
-  "02-menu.png": "811cb83c574948efed7b4293dff20575",
-  "03-menu-right.png": "1923f16532f88f36f424fbe8a03998a6",
+  "01-game-clean.png": "ffb92b7efe53dc50d441fb311ede9b72",
+  "02-menu.png": "0d392727cef26cf822e60c0ddc61cc71",
+  "03-menu-right.png": "0074a947316298500c7e96c780f2a01a",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "rumble hit low 26882 high 41041 ms 188",
