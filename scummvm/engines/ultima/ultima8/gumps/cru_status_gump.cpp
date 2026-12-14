@@ -19,9 +19,15 @@
  *
  */
 
+// ui/stance-hud.h pulls in <vector>, which Android's libc++ builds on time.h.
+#define FORBIDDEN_SYMBOL_ALLOW_ALL
+
 #include "ultima/ultima8/gumps/cru_status_gump.h"
 #ifdef TEMPLAR
 #include "common/config-manager.h"
+#ifdef TEMPLAR
+#include "ui/stance-hud.h"
+#endif
 #endif
 #include "ultima/ultima8/gumps/cru_weapon_gump.h"
 #include "ultima/ultima8/gumps/cru_ammo_gump.h"
@@ -44,7 +50,8 @@ static const int PX_FROM_LEFT = 15;  	//! gap (x) from left of screen to weapon 
 static const int PX_GAP = 17;			//! gap (x) between boxes in status bar
 #ifdef TEMPLAR
 static const int PX_GAP_NUMBERS = 10;	//! gap with the meter numbers on
-static const int PX_METER_EXTRA = 20;	//! extra width of the health/energy boxes then
+static const int PX_METER_EXTRA = 20;
+static const int PX_STANCE_GAP = 3;	//! gap (y) between the stance icon and the boxes	//! extra width of the health/energy boxes then
 #endif
 
 static const int FRAME_GUMP_SHAPE = 1;
@@ -88,15 +95,30 @@ void CruStatusGump::createStatusItems() {
 	int h = frameShape->getFrame(0)->_height;
 
 	int xoff = 0;
+	int yoff = 0;
 #ifdef TEMPLAR
 	// Meter numbers (hud_meter_numbers): the health and energy boxes are
 	// 20 px wider (bar 67 -> 87 px) and the gaps shrink to fit 640 wide.
 	_meterNumbers = ConfMan.getBool("hud_meter_numbers");
 	const int extra = _meterNumbers ? PX_METER_EXTRA : 0;
-	const int gap = _meterNumbers ? PX_GAP_NUMBERS : PX_GAP;
+	int gap = _meterNumbers ? PX_GAP_NUMBERS : PX_GAP;
+	// Stance icon (stance_icon): on a row of its own above the boxes, at
+	// the weapon box's left edge; the boxes keep their usual place.
+	_stanceOn = Templar::stanceIconOn();
+	_stanceBorder = Templar::stanceIconBorder();
+	Templar::stanceIconScale(_stanceNum, _stanceDen);
+	_leftMargin = PX_FROM_LEFT;
+	int slotW = 0, slotH = 0;
+	if (_stanceOn)
+		Templar::stanceSlotSize(_stanceNum, _stanceDen, slotW, slotH);
+	const int totalH = slotH > 0 ? slotH + PX_STANCE_GAP + h : h;
+	yoff = totalH - h;
+	_stanceSlotH = slotW > 0 ? slotH : 0;
 #else
 	const int extra = 0;
 	const int gap = PX_GAP;
+	const int totalH = h;
+	const int slotW = 0;
 #endif
 	Gump *weaponGump = new CruWeaponGump(frameShape, xoff);
 	weaponGump->InitGump(this);
@@ -111,17 +133,31 @@ void CruStatusGump::createStatusItems() {
 #ifdef TEMPLAR
 	health->setExtraWidth(extra);
 	energyGump->setExtraWidth(extra);
+	if (yoff) {
+		for (Gump *g : { weaponGump, ammoGump, inventoryGump, (Gump *)health, (Gump *)energyGump }) {
+			int32 gx, gy;
+			g->getLocation(gx, gy);
+			g->Move(gx, yoff);
+		}
+	}
 #endif
 
-	_dims.setWidth(w * 5 + gap * 4 + extra * 2);
-	_dims.setHeight(h);
-	setRelativePosition(BOTTOM_LEFT, PX_FROM_LEFT, -PX_FROM_BOTTOM);
+	_dims.setWidth(MAX(slotW, xoff + w * 5 + gap * 4 + extra * 2));
+	_dims.setHeight(totalH);
+#ifdef TEMPLAR
+	_boxesHeight = h;
+#endif
+	setRelativePosition(BOTTOM_LEFT, _leftMargin, -PX_FROM_BOTTOM);
 }
 
 void CruStatusGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled) {
 #ifdef TEMPLAR
 	// The options menu can turn the meter numbers on or off: lay out again.
-	if (!_children.empty() && ConfMan.getBool("hud_meter_numbers") != _meterNumbers) {
+	int sNum = 0, sDen = 1;
+	Templar::stanceIconScale(sNum, sDen);
+	if (!_children.empty() && (ConfMan.getBool("hud_meter_numbers") != _meterNumbers ||
+	                           Templar::stanceIconOn() != _stanceOn || sNum * _stanceDen != sDen * _stanceNum ||
+	                           Templar::stanceIconBorder() != _stanceBorder)) {
 		Common::List<Gump *> old = _children;
 		for (Gump *child : old) {
 			RemoveChild(child);
@@ -138,9 +174,15 @@ void CruStatusGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scale
 	// the position from whatever size they were made at, so stay anchored
 	// to the bottom left.
 	if (_parent && _parent->getDims().height() > 0)
-		setRelativePosition(BOTTOM_LEFT, PX_FROM_LEFT, -PX_FROM_BOTTOM);
+		setRelativePosition(BOTTOM_LEFT, _leftMargin, -PX_FROM_BOTTOM);
 #endif
 	Gump::PaintThis(surf, lerp_factor, scaled);
+#ifdef TEMPLAR
+	// The stance icon, drawn here rather than by a child gump (which would
+	// take an object number and shift every item's).
+	if (_stanceSlotH > 0)
+		Templar::paintStanceIcon(this, surf, _stanceSlotH, _stanceNum, _stanceDen);
+#endif
 
 	// All the painting logic is in the children.
 }
@@ -148,7 +190,7 @@ void CruStatusGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scale
 #ifdef TEMPLAR
 void CruStatusGump::templarAnchor() {
 	if (_parent && _parent->getDims().height() > 0 && !_children.empty())
-		setRelativePosition(BOTTOM_LEFT, PX_FROM_LEFT, -PX_FROM_BOTTOM);
+		setRelativePosition(BOTTOM_LEFT, _leftMargin, -PX_FROM_BOTTOM);
 }
 #endif
 

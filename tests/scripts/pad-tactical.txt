@@ -1,5 +1,7 @@
-# Tactical mode (hold LT): the weapon comes out; the left stick's four
-# directions step relative to where he faces (forward, back, side steps), the
+#! --set tactical_relative=true
+# Tactical mode (hold LT): the weapon comes out; the left stick steps
+# relative to where he faces ("Relative movement" on; the default, camera
+# relative, is pad-tactical-camera.txt): forward, back, side steps, the
 # left stick click crouches, crouched left and right roll, LB / RB roll, and
 # he is crouched after every roll (as in the original). LB alone holsters.
 f100   pad press b

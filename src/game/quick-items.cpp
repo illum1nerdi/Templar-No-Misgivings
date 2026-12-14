@@ -137,7 +137,7 @@ public:
 	void place() {
 		int gap = kMargin;
 		if (CruStatusGump *status = CruStatusGump::get_instance())
-			gap += status->getDims().height() + 4;
+			gap += status->boxesHeight() + 4; // the bar itself: the stance icon sits at the left
 		setRelativePosition(BOTTOM_RIGHT, -kMargin, -gap);
 	}
 

@@ -130,12 +130,22 @@ bool padDpadMoves();
  */
 bool padTankMode();
 
+/**
+ * "Relative movement" option for tactical mode (LT held): on, the left
+ * stick's up/down/left/right mean his forward/back/left/right whatever way he
+ * faces. Off (default), the stick points on screen and he steps the nearest
+ * of his four ways.
+ */
+bool padTacticalRelative();
+
 /** How far the stick must be pushed to count (0..1), and to run. */
 double padStickDeadzone();
 double padRunAt();
 
 /** Walk mode: the left stick always walks. Off: pushed most of the way, it runs. */
 bool padWalkMode();
+/** The Aim action (left trigger: tactical mode) is held. */
+bool padAimHeld();
 void padSetWalkMode(bool on);
 
 /** How long a button with a hold job must be held, in kernel ticks (60 a second); 0 if none. */

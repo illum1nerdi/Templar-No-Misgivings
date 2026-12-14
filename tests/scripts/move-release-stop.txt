@@ -1,0 +1,29 @@
+# Modern: letting go of the stick after a run passes through the walk zone on
+# its way to the centre; a walking step started there used to end in the
+# walking stop, weapon holstered (Ben saw it about one run in six). A walk
+# that short still stops like a run. A real walk still stops holstered.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   do teleport 61328 60808 0    # a long corridor
++600   do teleport 61328 60808 0    # a long corridor
++100   key press c                  # draw the weapon
++60    pad axis lx -1.0             # run screen-left
++250   pad axis lx -0.5             # let go: a moment in the walk zone
++6     pad axis lx 0
++80    expect anim 15               # combatStand
++1     expect combat on
++5     pad axis lx 1.0              # run back screen-right
++250   pad axis lx 0.3              # a slower let-go
++20    pad axis lx 0
++80    expect anim 15
++1     expect combat on
++5     pad axis lx -0.5             # a real walk
++300   pad axis lx 0
++80    expect anim 2                # stand: walking stops holstered
++1     expect combat off
++1     quit

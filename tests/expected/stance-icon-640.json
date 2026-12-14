@@ -1,0 +1,11 @@
+{
+  "01-walk.png": "a867f4e4655b50c60941032c7268303e",
+  "02-run.png": "c9792f2a32b82d2358d38a7621e632c8",
+  "03-tactical.png": "f2e69fab330158e54203c2b0fdc2dfd9",
+  "04-crouch.png": "9b7dcdf65d07e996d320204540d4ac83",
+  "events": [
+    "tick 4: movie grey fade 40 ticks",
+    "movie starts after the grey fade (40 frames)",
+    "tick 116: search auto 9263 shape 0x102 (nearest)"
+  ]
+}
