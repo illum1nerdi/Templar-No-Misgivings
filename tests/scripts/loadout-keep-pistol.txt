@@ -1,0 +1,16 @@
+# On Mama's Boy the pistol can't be dropped (MainActor::dropWeapon's rule), so
+# the loadout shows no DROP prompt and X does nothing.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press up
++5     pad press up                 # Mama's Boy
++5     pad press a
++600   pad press b                  # skip the briefing movie
++1200  pad press start
++30    screenshot 01-loadout.png    # no DROP prompt
++5     pad press x                  # refused
++30    screenshot 02-still-there.png
++1     quit

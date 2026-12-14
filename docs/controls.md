@@ -24,9 +24,9 @@ Button names below are Xbox; the menus show the names of the controller you use.
 | D-pad right | Search (select the next item in reach) |
 | Right stick click | Full-size map screen |
 | Left stick click | Switch walk / run mode (walk mode: the left stick always walks) |
-| Start | Loadout (weapons and items grid; the storage locker on the rebel base) |
+| Start | Loadout (weapons and items grid; the storage locker on the rebel base). In the grid, X drops the weapon under the cursor at his feet (the pistol only on the two harder difficulties, as in the original) |
 | Back | Game menu |
-| (unbound) | Corner minimap on/off (keyboard N), Draw / holster weapon (Fire and Aim draw it anyway), Center camera, Highlight items, Drop weapon, Grab |
+| (unbound) | Corner minimap on/off (keyboard N), Draw / holster weapon (Fire and Aim draw it anyway), Center camera, Highlight items, Drop weapon (or X in the loadout), Grab |
 
 The controller rumbles when the Silencer is hit (harder for bigger hits) and when something
 explodes near him (fading with distance, nothing past about two screens' width of map). Set the

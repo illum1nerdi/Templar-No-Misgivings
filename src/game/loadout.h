@@ -114,6 +114,14 @@ void equipWeapon(Item *weapon);
 void selectInvItem(Item *item);
 /** Use an item from the loadout (a medikit, an energy cube...). */
 void useItem(Item *item);
+/**
+ * Drop a carried weapon at the Silencer's feet, as the Drop weapon key does
+ * for the one in his hands (which then switches to the next). Like the
+ * original, the pistol can't be dropped below the hardest two difficulties.
+ * False if it can't be dropped.
+ */
+bool canDropWeapon(const Item *weapon);
+bool dropCarriedWeapon(Item *weapon);
 
 /**
  * Move count (or all, if count < 0) of a carried weapon or stack to the

@@ -53,6 +53,7 @@ that landed them.
 | HUD keeps a readable size at any zoom: its 1x is the size auto zoom picks for the display, scaled on its own (nearest neighbour, sharp bilinear for half steps) instead of shrinking with the zoom; Options > Video > HUD zoom and Minimap zoom, 0.5x-3x each (`hud_zoom`, `minimap_zoom`); minimap 20% smaller under 720p, no dotted view frame | #71 |
 | HUD meter numbers: health and energy as current/max in the border's grey, meters 20 px wider (border pixels repeated, never stretched) with narrower gaps; energy bar measured against the battery while they're on; Options > Gameplay > Meter numbers (`hud_meter_numbers`) brings back the original meters | #74 |
 | Movement: Modern (default) cuts the stop-and-draw to its end and lets moving cancel it, cuts walking and running steps short to stop or turn (keeping the stride), turns sharply without slowing to a walk, skips the run wind-up, speeds up draw, holster, kneel, rolls and turns; optional free analog movement (off); Classic keeps the original; every value tunable live in a debug menu (L3 + R3 / Ctrl+Alt+D, debug builds only). docs/movement.md | #73 |
+| Drop on the loadout screen (X / Delete) for the weapon under the cursor, same rule as Drop weapon (the pistol only on the two harder difficulties); dropping the last weapon empties his hands; debug menu moved to Ctrl+Alt+D so Drop weapon keeps Ctrl+D | #77 |
 
 ## Phase 1: standalone port, parity with ScummVM
 

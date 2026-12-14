@@ -196,7 +196,11 @@ public:
 				use();
 			return true;
 		case kInAction:
-			if (!_storage || !w)
+			if (!_storage) {
+				drop();
+				return true;
+			}
+			if (!w)
 				return true;
 			if (_carry) {
 				place();
@@ -259,8 +263,11 @@ public:
 			return;
 		}
 		if (e.valid()) {
-			if (w && idSection(w->id) == kWeapons)
+			if (w && idSection(w->id) == kWeapons) {
 				out.push_back({kInAccept, "EQUIP"});
+				if (canDropWeapon(e.item))
+					out.push_back({kInAction, "DROP"});
+			}
 			else if (!isAmmo(e.shape)) {
 				out.push_back({kInAccept, "SELECT"});
 				out.push_back({kInAction2, "USE"});
@@ -397,6 +404,23 @@ private:
 		}
 		useItem(e.item);
 		_menu->playSound(1);
+	}
+
+	/** Drop the focused weapon at his feet; the grid closes up behind it. */
+	void drop() {
+		Widget *w = focused();
+		Entry e = w ? entryAt(w->id) : Entry();
+		if (!e.valid() || !e.item || idSection(w->id) != kWeapons || !dropCarriedWeapon(e.item)) {
+			_menu->playSound(3);
+			return;
+		}
+		_menu->playSound(1);
+		// Stay on the same cell, or the last weapon if that was the end.
+		const int n = count(kPlayer, kWeapons);
+		if (n > 0)
+			requestFocus(cellId(kPlayer, kWeapons, MIN(idSlot(w->id), n - 1)));
+		else
+			relayout();
 	}
 
 	/** Move count (all if < 0) of the focused cell's contents to the other side. */
