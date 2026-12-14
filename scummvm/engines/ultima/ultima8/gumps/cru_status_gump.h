@@ -79,6 +79,7 @@ private:
 	int _stanceBorder = 1;
 	int _boxesHeight = 28;
 	int _stanceSlotH = 0;
+	int _stanceSlotW = 0;
 #endif
 	static CruStatusGump *_instance;
 };

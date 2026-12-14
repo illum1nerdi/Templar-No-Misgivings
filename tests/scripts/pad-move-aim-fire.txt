@@ -65,11 +65,15 @@ f1200  pad press a                  # Loose Cannon
 +1     pad axis ly 0
 +60    pad press ls
 
-# LT + LB: roll to his left, ending crouched (Roll has no button of its own).
+# LT + RB + the stick sideways: roll (facing down the screen, screen left is
+# his right), ending crouched (Roll has no button of its own).
 +100   mark beforeroll
 +5     pad axis lt 1.0
-+30    pad press lb
-+250   expect moved beforeroll
++100   pad down rb
++1     pad axis lx -1.0
++20    pad axis lx 0
++1     pad up rb
++230   expect moved beforeroll
 +1     expect kneeling on
 +1     pad axis lt 0
 

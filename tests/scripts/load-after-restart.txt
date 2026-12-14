@@ -1,0 +1,15 @@
+#= first save-loose-cannon
+# Load a Loose Cannon save straight after starting the game (the setup run
+# made it in an earlier game process). The BA-40's ammo data depends on the
+# difficulty, so loading has to set it (World::load -> setGameDifficulty):
+# before the fix the pistol had unlimited ammo and the ammo box was missing.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press down                 # LOAD GAME
++20    key press return
++30    key press return               # slot 2
++30    key press return               # yes
++400   screenshot loaded.png
++1     quit

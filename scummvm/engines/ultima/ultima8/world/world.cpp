@@ -394,7 +394,15 @@ bool World::load(Common::ReadStream *rs, uint32 version) {
 
 	if (GAME_IS_CRUSADER) {
 		_alertActive = (rs->readByte() != 0);
+#ifdef TEMPLAR
+		// Templar fix: go through setGameDifficulty so the BA-40's ammo
+		// data matches the save's difficulty. Without it a game loaded right
+		// after starting the program kept the default (unlimited ammo, no
+		// ammo box on the HUD) on every difficulty but the easiest.
+		setGameDifficulty(rs->readByte());
+#else
 		_difficulty = rs->readByte();
+#endif
 		_controlledNPCNum = rs->readUint16LE();
 		_vargasShield = rs->readUint32LE();
 	}

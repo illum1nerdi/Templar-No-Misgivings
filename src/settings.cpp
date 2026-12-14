@@ -185,7 +185,7 @@ static const char *kSection = "settings";
 static const char *kPadSection = "controller";
 // [controller] layout: 2 since Start opens the game menu and Back/Select the inventory.
 static const char *kPadLayoutKey = "layout";
-static const int kPadLayout = 5;
+static const int kPadLayout = 6;
 // [keyboard]: changed in-game keys only, one line per action (game/key-bindings.h).
 static const char *kKeySection = "keyboard";
 // [movement]: Modern movement's tuning (game/movement.h; the debug menu changes it).
@@ -357,6 +357,13 @@ void loadSettings(const Common::String &dataDir) {
 		for (const auto &c : kClears)
 			if (padInputKey(padBinding(c.action)) == Common::String(c.from))
 				ConfMan.set(padConfKey(c.action), "none");
+	}
+	// Layout 6 added Tactical roll on RB (and moved Detonate to holding
+	// Holster). Where RB already does something else, it stays unbound.
+	if (layout < 6) {
+		for (int a = 0; a < kPadActionCount; a++)
+			if (a != kPadTacticalRoll && padBinding(a) == Common::JOYSTICK_BUTTON_RIGHT_SHOULDER)
+				ConfMan.set(padConfKey(kPadTacticalRoll), "none");
 	}
 	// The keymapper reads its changes from the game's config domain (the
 	// active one) when the game's keymap is added.

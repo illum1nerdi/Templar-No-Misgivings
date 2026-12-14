@@ -70,6 +70,7 @@ enum PadAction {
 	kPadFullMap,
 	kPadJump,
 	kPadHolster,
+	kPadTacticalRoll,
 	kPadActionCount
 };
 
@@ -146,6 +147,8 @@ double padRunAt();
 bool padWalkMode();
 /** The Aim action (left trigger: tactical mode) is held. */
 bool padAimHeld();
+/** Tactical roll (RB) is held: in tactical mode, left or right on the stick rolls. */
+bool padTacticalRollHeld();
 void padSetWalkMode(bool on);
 
 /** How long a button with a hold job must be held, in kernel ticks (60 a second); 0 if none. */

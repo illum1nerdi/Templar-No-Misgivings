@@ -67,6 +67,20 @@ void stanceSlotSize(int num, int den, int &w, int &h);
  */
 void paintStanceIcon(Ultima::Ultima8::Gump *owner, Ultima::Ultima8::RenderSurface *surf, int slotH, int num, int den);
 
+/**
+ * DetPacs placed and waiting (the ones Detonate would set off): how many.
+ * Rechecked every few ticks.
+ */
+int placedBombCount();
+
+/**
+ * The placed-bombs indicator: the DetPac icon at half size with a pulsing
+ * red glow, the count on top (outlined) and the Detonate button's glyph at
+ * its top left (follows remapping). Bottom left corner at x,bottom in the
+ * owner's coordinates. Nothing while no bomb is placed.
+ */
+void paintBombIndicator(Ultima::Ultima8::RenderSurface *surf, int x, int bottom);
+
 } // End of namespace Templar
 
 #endif
