@@ -7,9 +7,9 @@
     "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "reticle on 3 shape 0x2FD at 61470 60290 48",
+    "alert on",
     "reticle on 3 shape 0x2FD at 61798 60290 48",
     "tick 916: search none (out of reach)",
-    "reticle on 9284 shape 0xAA at 62012 60068 16",
     "reticle on 3 shape 0x2FD at 61798 60290 48"
   ]
 }
