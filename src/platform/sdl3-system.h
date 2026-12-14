@@ -170,7 +170,7 @@ public:
 	bool bfiRunning() const { return _bfiActive && _bfiGameplay; }
 	/** The engine says whether the game is being played (no menu, map, wheel or movie up). */
 	void setBfiGameplay(bool gameplay);
-	bool bfiStartsFrame() const { return _bfiPacer.startsFrame(); }
+	bool bfiStartsStrobe() const { return _bfiPacer.startsStrobe(); }
 	/** Present the next refresh without a new picture: the held frame or black. */
 	void presentHeld();
 	const BfiPlan &bfiPlanNow() const { return _bfiPlan; }

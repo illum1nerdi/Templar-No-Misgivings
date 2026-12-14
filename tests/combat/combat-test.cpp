@@ -117,6 +117,23 @@ int main() {
 	for (int zs = 31; zs <= 43; zs++)
 		expectSameArc(25, zs, 8);
 
+	// Rate of fire as measured in the DOS original: shot delay + 2 ticks
+	// (BA-40 12 -> 14, PA-21 20 -> 22, GL-303 60 -> 62, UV-9 35 -> 37),
+	// burst rounds 4 ticks apart; crouched shotgun with tweaks: the standing
+	// wait (27) plus the pump and the tick after it.
+	{
+		const struct { int delay, want; } rates[] = { { 12, 14 }, { 9, 11 }, { 20, 22 }, { 60, 62 }, { 35, 37 }, { 6, 8 } };
+		for (const auto &r : rates)
+			if (fireWaitTicks(r.delay) != r.want) {
+				printf("FAIL fireWaitTicks(%d) = %d, want %d\n", r.delay, fireWaitTicks(r.delay), r.want);
+				g_fails++;
+			}
+		if (kBurstGapTicks != 4 || crouchedShotgunWaitTicks(25, 30) != 58) {
+			printf("FAIL burst gap %d, crouched shotgun wait %d (want 4, 58)\n", kBurstGapTicks, crouchedShotgunWaitTicks(25, 30));
+			g_fails++;
+		}
+	}
+
 	printf("combat: %s\n", g_fails ? "failed" : "ok");
 	return g_fails ? 1 : 0;
 }

@@ -2,8 +2,8 @@
  *
  * Checks black frame insertion's planning, pacing and brightness boost
  * (src/platform/bfi.cpp) with made-up displays: which refresh rates split a
- * 30 Hz game frame evenly into lit and black refreshes, that every game frame
- * is lit and dark for the same time, how late presents (missed vsyncs) move
+ * 60 Hz strobe evenly into lit and black refreshes (never a 30 Hz flicker),
+ * that every strobe is lit and dark for the same time, how late presents (missed vsyncs) move
  * through the pattern, that presents which don't wait for the display are
  * caught, and that the boost brightens without clipping.
  * Run by tests/run_tests.py --smoke-only; exits 0 when every check passes.
@@ -39,7 +39,7 @@ static void check(bool ok, const char *what) {
 
 // Present on a display at hz for seconds, every present on time except the
 // ones listed in late (present numbers that take two refreshes). Returns the
-// number of game frames started; lit/dark count refreshes.
+// number of strobes started; lit/dark count refreshes.
 struct Run {
 	int frames = 0, lit = 0, dark = 0;
 	int litRun = 0, maxLitRun = 0, darkRun = 0, maxDarkRun = 0;
@@ -55,7 +55,7 @@ static Run simulate(float hz, double seconds, const int *late = nullptr, int lat
 	bool litThisFrame = false;
 	const int presents = (int)(seconds * hz);
 	for (int i = 0; i < presents; i++) {
-		if (p.startsFrame()) {
+		if (p.startsStrobe()) {
 			if (i > 0 && !litThisFrame)
 				r.everyFrameLit = false;
 			r.frames++;
@@ -87,64 +87,59 @@ static Run simulate(float hz, double seconds, const int *late = nullptr, int lat
 }
 
 int main() {
-	// Which displays fit: even multiples of 30 Hz, give or take 0.5%.
+	// Which displays fit: even multiples of 60 Hz, give or take 0.5%. 60 Hz
+	// doesn't: a lit and a black refresh there is a 30 Hz flicker.
 	{
 		struct { float hz; bool ok; int n; } cases[] = {
-			{ 60.0f, true, 2 }, { 59.94f, true, 2 }, { 59.95f, true, 2 }, { 120.0f, true, 4 },
-			{ 119.88f, true, 4 }, { 180.0f, true, 6 }, { 240.0f, true, 8 }, { 239.76f, true, 8 },
-			{ 360.0f, true, 12 }, { 480.0f, true, 16 },
-			{ 50.0f, false, 0 }, { 30.0f, false, 0 }, { 75.0f, false, 0 }, { 90.0f, false, 0 },
-			{ 100.0f, false, 0 }, { 144.0f, false, 0 }, { 165.0f, false, 0 }, { 170.0f, false, 0 },
-			{ 200.0f, false, 0 }, { 0.0f, false, 0 }, { 540.0f, false, 0 },
+			{ 120.0f, true, 2 }, { 119.88f, true, 2 }, { 119.95f, true, 2 }, { 240.0f, true, 4 },
+			{ 239.76f, true, 4 }, { 360.0f, true, 6 }, { 480.0f, true, 8 },
+			{ 60.0f, false, 0 }, { 59.94f, false, 0 }, { 50.0f, false, 0 }, { 30.0f, false, 0 },
+			{ 75.0f, false, 0 }, { 90.0f, false, 0 }, { 100.0f, false, 0 }, { 144.0f, false, 0 },
+			{ 165.0f, false, 0 }, { 170.0f, false, 0 }, { 180.0f, false, 0 }, { 200.0f, false, 0 },
+			{ 0.0f, false, 0 }, { 540.0f, false, 0 }, { 600.0f, false, 0 },
 		};
 		bool ok = true;
 		for (const auto &c : cases) {
 			BfiPlan p = bfiPlan(c.hz);
-			if (p.ok() != c.ok || p.refreshesPerFrame != c.n || p.litRefreshes * 2 != c.n) {
-				printf("     %.2f Hz: ok %d N %d (want ok %d N %d)\n", c.hz, p.ok(), p.refreshesPerFrame, c.ok, c.n);
+			if (p.ok() != c.ok || p.refreshesPerStrobe != c.n || p.litRefreshes * 2 != c.n) {
+				printf("     %.2f Hz: ok %d N %d (want ok %d N %d)\n", c.hz, p.ok(), p.refreshesPerStrobe, c.ok, c.n);
 				ok = false;
 			}
 		}
-		check(ok, "plans: 60/120/180/240/360/480 Hz (and NTSC rates) fit, 50/75/90/100/144/165 Hz don't");
-		check(bfiPlan(50.0f).problem == kBfiTooSlow && bfiPlan(144.0f).problem == kBfiNotMultiple &&
+		check(ok, "plans: 120/240/360/480 Hz (and NTSC rates) fit, 60/90/144/165/180 Hz don't");
+		check(bfiPlan(60.0f).problem == kBfiTooSlow && bfiPlan(144.0f).problem == kBfiNotMultiple &&
 		      bfiPlan(0.0f).problem == kBfiUnknownRate, "plans: say why a display doesn't fit");
 	}
 
-	// 60 Hz: one lit and one black refresh per game frame, 30 game frames a second.
-	{
-		Run r = simulate(60.0f, 10.0);
-		check(r.frames == 300, "60 Hz: 30 game frames a second");
-		check(r.lit == r.dark && r.maxLitRun == 1 && r.maxDarkRun == 1, "60 Hz: lit, black, lit, black (1:1)");
-	}
-	// 120 Hz and 240 Hz: the lit half then the black half of every game frame.
+	// 120 Hz: one lit and one black refresh per strobe, 60 strobes a second.
 	{
 		Run r = simulate(120.0f, 10.0);
-		check(r.frames == 300 && r.lit == r.dark && r.maxLitRun == 2 && r.maxDarkRun == 2,
-		      "120 Hz: 2 lit then 2 black refreshes per game frame, 30 frames a second");
+		check(r.frames == 600, "120 Hz: 60 strobes a second");
+		check(r.lit == r.dark && r.maxLitRun == 1 && r.maxDarkRun == 1, "120 Hz: lit, black, lit, black (1:1)");
 		Run r2 = simulate(240.0f, 10.0);
-		check(r2.frames == 300 && r2.lit == r2.dark && r2.maxLitRun == 4 && r2.maxDarkRun == 4,
-		      "240 Hz: 4 lit then 4 black refreshes per game frame");
-		Run r3 = simulate(59.94f, 10.0);
-		check(r3.lit - r3.dark <= 1 && r3.dark <= r3.lit && r3.maxLitRun == 1, "59.94 Hz: still 1:1");
+		check(r2.frames == 600 && r2.lit == r2.dark && r2.maxLitRun == 2 && r2.maxDarkRun == 2,
+		      "240 Hz: 2 lit then 2 black refreshes per strobe, 60 strobes a second");
+		Run r3 = simulate(119.88f, 10.0);
+		check(r3.lit - r3.dark <= 1 && r3.dark <= r3.lit && r3.maxLitRun == 1, "119.88 Hz: still 1:1");
 	}
 
 	// Missed vsyncs: the pattern moves on as far as the screen did, so no run
 	// of lit or black refreshes is ever longer than it should be by more than
-	// the miss itself, and every game frame is still shown lit.
+	// the miss itself, and every strobe is still shown lit.
 	{
 		const int late[] = { 7, 50, 51, 133, 400, 401, 402 };
-		Run r = simulate(120.0f, 5.0, late, 7);
-		check(r.maxLitRun <= 3 && r.maxDarkRun <= 3, "120 Hz with missed vsyncs: no long lit or dark stretch");
-		check(r.everyFrameLit, "120 Hz with missed vsyncs: every game frame is shown lit");
-		Run r2 = simulate(60.0f, 5.0, late, 7);
-		check(r2.maxLitRun <= 2 && r2.maxDarkRun <= 2, "60 Hz with missed vsyncs: at most one repeated refresh");
-		check(r2.everyFrameLit, "60 Hz with missed vsyncs: every game frame is shown lit");
+		Run r = simulate(240.0f, 5.0, late, 7);
+		check(r.maxLitRun <= 3 && r.maxDarkRun <= 3, "240 Hz with missed vsyncs: no long lit or dark stretch");
+		check(r.everyFrameLit, "240 Hz with missed vsyncs: every strobe is shown lit");
+		Run r2 = simulate(120.0f, 5.0, late, 7);
+		check(r2.maxLitRun <= 2 && r2.maxDarkRun <= 2, "120 Hz with missed vsyncs: at most one repeated refresh");
+		check(r2.everyFrameLit, "120 Hz with missed vsyncs: every strobe is shown lit");
 		BfiPacer p;
-		p.reset(bfiPlan(60.0f));
+		p.reset(bfiPlan(120.0f));
 		p.presented(0);
-		p.presented(16667);
-		p.presented(16667 + 50000); // three refreshes late
-		check(p.missedRefreshes() == 1, "missed refreshes are counted (capped at a game frame)");
+		p.presented(8333);
+		p.presented(8333 + 25000); // three refreshes late
+		check(p.missedRefreshes() == 1, "missed refreshes are counted (capped at a strobe)");
 	}
 
 	// Presents that come back at once (no vsync) are caught.

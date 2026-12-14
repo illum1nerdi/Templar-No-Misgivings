@@ -281,6 +281,12 @@ void TypeFlags::loadWeaponInfo() {
 		else
 			wi->_shotDelay = 0;
 
+		// Templar: rounds per trigger pull (CRUSADER.EXE weapon table 1478:20c6 +8).
+		if (config->get(category, section, "burst", val))
+			wi->_burst = static_cast<uint8>(val);
+		else
+			wi->_burst = 1;
+
 		// TODO: this should be 1, 2, or 3 depending on weapon.
 		// It's used in the AttackProcess
 		wi->_field8 = 1;

@@ -657,9 +657,8 @@ Common::Error Ultima8Engine::runGame() {
 		_inBetweenFrame = true;  // Will get set false if it's not an _inBetweenFrame
 
 #ifdef TEMPLAR
-		// Templar: black frame insertion (platform/bfi.h). The display paces
-		// the game: one game frame, painted once, at the first of every N
-		// refreshes; the rest only show that picture again or black.
+		// Templar: black frame insertion (platform/bfi.h). The game keeps its
+		// own clock below; BFI only picks what each display refresh shows.
 		{
 			// Black frames only while the game is played: never over a menu,
 			// the loadout, the map, the wheels, a terminal or a movie (all modal).
@@ -674,26 +673,8 @@ Common::Error Ultima8Engine::runGame() {
 			}
 			Templar::bfiSetGameplay(gameplay);
 		}
-		const bool bfiLocked = _frameLimit && Templar::bfiFrameLocked();
-		if (bfiLocked && !Templar::bfiStartsFrame()) {
-			while (_isRunning && pollEvent(event))
-				handleEvent(event);
-			handleDelayedEvents();
-			_mouse->update();
-			Templar::bfiPresentHeld();
-			continue;
-		}
+		const bool bfi = Templar::bfiRunning();
 		Templar::profileBegin(Templar::kProfileLogic);
-		if (bfiLocked) {
-			for (unsigned int tick = 0; tick < Kernel::TICKS_PER_FRAME; tick++) {
-				_kernel->runProcesses();
-				_desktopGump->run();
-			}
-			_inBetweenFrame = false;
-			// Keep the clock in step for when BFI goes off.
-			next_ticks = _animationRate + _fastTicksNow();
-			_lerpFactor = 256;
-		} else
 #endif
 		if (!_frameLimit) {
 			for (unsigned int tick = 0; tick < Kernel::TICKS_PER_FRAME; tick++) {
@@ -750,10 +731,17 @@ Common::Error Ultima8Engine::runGame() {
 
 		// Paint Screen
 #ifdef TEMPLAR
-		Templar::profileBegin(Templar::kProfilePaint);
-		paint();
-		Templar::profileEnd(Templar::kProfilePaint);
-		Templar::profileFrame();
+		// With BFI on, every loop presents one display refresh (vsync waits):
+		// the game is painted at the first refresh of each 60 Hz strobe, the
+		// others show that picture again or black.
+		if (bfi && !Templar::bfiStartsStrobe()) {
+			Templar::bfiPresentHeld();
+		} else {
+			Templar::profileBegin(Templar::kProfilePaint);
+			paint();
+			Templar::profileEnd(Templar::kProfilePaint);
+			Templar::profileFrame();
+		}
 #else
 		paint();
 #endif
@@ -764,7 +752,7 @@ Common::Error Ultima8Engine::runGame() {
 
 		// Do a delay
 #ifdef TEMPLAR
-		if (!bfiLocked) // presents wait for the display
+		if (!bfi) // presents wait for the display
 #endif
 		g_system->delayMillis(5);
 	}

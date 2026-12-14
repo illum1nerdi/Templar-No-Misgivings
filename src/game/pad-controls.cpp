@@ -1294,6 +1294,21 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		}
 		return true;
 	}
+	else if (!strcmp(what, "weapon")) {
+		// "weapon SHAPE": the weapon in the Silencer's hands becomes that
+		// weapon, loaded with 200 rounds, and his energy is filled (fire rate tests).
+		unsigned shape = 0;
+		if (sscanf(arg, "%i", (int *)&shape) != 1)
+			return false;
+		Actor *av = getControlledActor();
+		Item *wpn = av ? getItem(av->getActiveWeapon()) : nullptr;
+		if (!wpn)
+			return false;
+		wpn->setShape(shape);
+		wpn->setQuality(200);
+		av->setMana(av->getMaxMana());
+		return true;
+	}
 	else if (!strcmp(what, "spawn")) {
 		// Any item by shape, frame and quality at an offset from the Silencer.
 		unsigned shape = 0, frame = 0, quality = 0;

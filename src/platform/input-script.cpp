@@ -210,7 +210,7 @@ bool InputScript::parseLine(const Common::String &lineIn, int lineNo, uint32 &la
 		return true;
 	}
 	if ((cmd == "open" && w.size() >= 4 && (w[2] == "keypad" || w[2] == "terminal")) ||
-	    (cmd == "do" && w.size() >= 4 && (w[2] == "hurt" || w[2] == "explode" || w[2] == "barrels" || w[2] == "spawn" || w[2] == "teleport" || w[2] == "map" || w[2] == "targets" || w[2] == "sight" || w[2] == "guards" || w[2] == "sounds" || w[2] == "eggs" || w[2] == "canexist" || w[2] == "shieldhit" || w[2] == "shieldmove" || w[2] == "roofs" || w[2] == "items" || w[2] == "hurl" || w[2] == "find" || w[2] == "room" || w[2] == "roomstate" || w[2] == "stance")) ||
+	    (cmd == "do" && w.size() >= 4 && (w[2] == "hurt" || w[2] == "explode" || w[2] == "barrels" || w[2] == "spawn" || w[2] == "teleport" || w[2] == "map" || w[2] == "targets" || w[2] == "sight" || w[2] == "guards" || w[2] == "sounds" || w[2] == "eggs" || w[2] == "canexist" || w[2] == "shieldhit" || w[2] == "shieldmove" || w[2] == "roofs" || w[2] == "items" || w[2] == "hurl" || w[2] == "find" || w[2] == "room" || w[2] == "roomstate" || w[2] == "stance" || w[2] == "weapon")) ||
 	    (cmd == "do" && w.size() >= 3 && (w[2] == "fastarea" || w[2] == "where" || w[2] == "roof" || w[2] == "minimap" || w[2] == "inventory"))) {
 		c.kind = kOpen;
 		c.arg = w[2];
@@ -495,6 +495,7 @@ void InputScript::runCheck(const Command &c, uint32 frame) {
 		const bool want = w.size() >= 2 && w[1] == "on";
 		ok = (check == "combat" ? now.combat : check == "kneeling" ? now.kneeling : now.busy) == want;
 	} else if (w.size() >= 2) {
+		// "rounds <mark> <n>": exactly n rounds fired since the mark.
 		const ScriptProbe *m = nullptr;
 		for (uint i = 0; i < _markNames.size(); i++)
 			if (_markNames[i] == w[1])
@@ -522,6 +523,8 @@ void InputScript::runCheck(const Command &c, uint32 frame) {
 			ok = now.roundsFired > m->roundsFired;
 		else if (check == "not-fired")
 			ok = now.roundsFired == m->roundsFired;
+		else if (check == "rounds" && w.size() >= 3)
+			ok = now.roundsFired - m->roundsFired == (uint32)atol(w[2].c_str());
 		else
 			known = false;
 	} else {

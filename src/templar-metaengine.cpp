@@ -66,6 +66,8 @@ void registerEngineDefaults() {
 	ConfMan.registerDefault("crouch_aim_bonus", 50);
 	// Templar: the floor-hatch spewer's bombs fly at this percent of their speed.
 	ConfMan.registerDefault("bomb_speed", 70);
+	// Templar: "Weapon Tweaks and Fixes" (src/game/weapon-tweaks.h).
+	ConfMan.registerDefault("weapon_tweaks", true);
 	// Templar: rotating autosaves (src/game/autosave.h).
 	ConfMan.registerDefault("autosave_minutes", 5);
 	// Templar: search auto-target and highlight (src/game/templar-search.h).

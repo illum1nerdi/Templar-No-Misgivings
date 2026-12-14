@@ -1,13 +1,13 @@
 {
-  "01-bfi-off.png": "4cbff9b71a72b814bad375cfb5bdd5c7",
-  "02-bfi-on.png": "3fab8612f7b3977fc8294ce7eec27fd4",
+  "01-bfi-off.png": "a02b00ef45e7c35652763bb7e191b0ad",
+  "02-bfi-on.png": "02c70c5491b5baf50cb35e4690e141d2",
   "03-boost-off.png": "0f9a6be647d2ef525be417484628a139",
   "04-game.png": "ba1d744bb687d95bda22852cfe0e3e78",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 114: search auto 9263 shape 0x102 (nearest)",
-    "bfi on: 120.00 Hz, 2 lit + 2 black refreshes per game frame, not running",
+    "bfi on: 120.00 Hz, 1 lit + 1 black refreshes per 60 Hz strobe, not running",
     "bfi boost off",
     "bfi back on: gameplay"
   ]

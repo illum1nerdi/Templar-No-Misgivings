@@ -1,0 +1,22 @@
+# "Weapon Tweaks and Fixes" off: the SG-A1 shotgun crouched fires as in the
+# original, without the pump's wait: every 25 + 2 kernel ticks, about twice
+# as often as standing (weapon-fire-rate has the tweak on: 5 shots in the
+# same time).
+#! --set weapon_tweaks=false
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   pad axis lt 1.0              # tactical mode
++200   do weapon 0x332
++5     pad press ls                 # L3 with LT: crouch
++200   expect kneeling on
++1     mark sgk
++1     pad axis rt 1.0
++900   pad axis rt 0
++300   expect rounds sgk 10
++1     expect kneeling on
++1     quit

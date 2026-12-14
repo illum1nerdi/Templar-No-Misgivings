@@ -1,23 +1,24 @@
 /* Templar: No Misgivings
  *
  * Black frame insertion (Options > Video > Black frame insertion, templar.ini
- * bfi and bfi_boost): every game frame is shown, then the screen goes black
- * for as long again, the way a CRT's picture fades between refreshes. Motion
+ * bfi and bfi_boost): the screen shows the picture, then black for as long,
+ * 60 times a second, the way a CRT's picture fades between refreshes. Motion
  * looks much clearer on a sample-and-hold LCD or OLED.
  *
- * The game runs at 30 frames a second, so one game frame lasts N display
- * refreshes (2 at 60 Hz, 4 at 120 Hz, 8 at 240 Hz). The first half of them
- * show the frame and the second half are black: an even 1:1 split. That
- * needs N to be a whole, even number, so the display must run at a multiple
- * of 60 Hz (59.94 Hz and the like are fine). At 144 Hz or 165 Hz a game frame
- * would not fit a whole number of refreshes, the black frames would drift
- * and flicker, so BFI stays off there and the menu says why.
+ * The strobe runs at 60 Hz, never slower: a 30 Hz strobe (one lit and one
+ * black refresh per 30 Hz game frame on a 60 Hz display) is a visible
+ * flicker. So BFI needs a display at an even multiple of 60 Hz: 120 Hz (one
+ * lit, one black refresh per strobe), 240 Hz (two and two), 360 or 480 Hz
+ * (119.88 Hz and the like are fine). Below 120 Hz, or at 144 Hz or 165 Hz
+ * (a strobe wouldn't fit a whole number of refreshes and would drift), BFI
+ * stays off and the menu says why. Each 30 Hz game frame is strobed twice,
+ * as a CRT showed a 30 fps game.
  *
- * While BFI is on, the display paces the game: the engine runs one game
- * frame and paints it at the first refresh of every N, and the other
- * refreshes only re-show that picture or show black (see bfiFrameLocked()).
- * So the follow camera (src/game/smooth-camera.h) is sampled once per game
- * frame, on the lit refresh, and every lit refresh shows the same picture.
+ * The game keeps its own clock (30 game frames, 60 ticks a second, whatever
+ * the display does); BFI only decides what each refresh shows. With BFI on
+ * the engine presents once per refresh (vsync paces the loop): it paints at
+ * the first refresh of every strobe and the others re-show that picture or
+ * show black (see bfiStartsStrobe()).
  *
  * This file has no SDL or engine dependencies: tests/bfi checks it.
  *
@@ -42,54 +43,54 @@
 
 namespace Templar {
 
-/** Game frames per second: Crusader's animation rate (100 "fast ticks" of 1/3000 s). */
-enum { kBfiGameHz = 30 };
-/** The most refreshes per game frame handled (480 Hz). */
-enum { kBfiMaxRefreshes = 16 };
+/** Strobes per second: one lit and one black stretch each. */
+enum { kBfiStrobeHz = 60 };
+/** The most refreshes per strobe handled (480 Hz). */
+enum { kBfiMaxRefreshes = 8 };
 
 enum BfiProblem {
 	kBfiOk = 0,
 	kBfiUnknownRate, ///< the display didn't say its refresh rate
-	kBfiTooSlow,     ///< under 60 Hz: no room for a black frame
-	kBfiNotMultiple  ///< not a multiple of 60 Hz (144, 165, 90 Hz ...)
+	kBfiTooSlow,     ///< under 120 Hz: a black refresh would make a 30 Hz flicker
+	kBfiNotMultiple  ///< not an even multiple of 60 Hz (144, 165, 180 Hz ...)
 };
 
 /** How BFI fits a display. */
 struct BfiPlan {
 	BfiProblem problem = kBfiUnknownRate;
 	float refreshHz = 0.0f;    ///< as the display reported it (0 = unknown)
-	int refreshesPerFrame = 0; ///< N: refreshes per game frame (0 when !ok())
+	int refreshesPerStrobe = 0; ///< N: refreshes per 60 Hz strobe (0 when !ok())
 	int litRefreshes = 0;      ///< N / 2: refreshes showing the picture
 
 	bool ok() const { return problem == kBfiOk; }
 };
 
 /**
- * How a display refreshing refreshHz times a second fits 30 game frames:
- * ok when the rate is within 0.5% of an even multiple of 30 Hz (60, 120,
- * 180, 240 ... up to 480 Hz).
+ * How a display refreshing refreshHz times a second fits a 60 Hz strobe:
+ * ok when the rate is within 0.5% of an even multiple of 60 Hz (120, 240,
+ * 360 or 480 Hz).
  */
 BfiPlan bfiPlan(float refreshHz);
 
 /**
- * Which refresh of the game frame comes next, from how long each present
- * took. A present that spans two or more refreshes (a missed vsync) moves
- * through the pattern as far as the screen did, so the picture stays lit
- * or dark for at most the missed refreshes longer; a late lit present still
- * gets one black refresh after it, and past the last refresh the next game
- * frame starts.
+ * Which refresh of the strobe comes next, from how long each present took.
+ * A present that spans two or more refreshes (a missed vsync) moves through
+ * the pattern as far as the screen did, so the picture stays lit or dark
+ * for at most the missed refreshes longer; a late lit present still gets
+ * one black refresh after it, and past the last refresh the next strobe
+ * starts.
  */
 class BfiPacer {
 public:
 	BfiPacer() { reset(BfiPlan()); }
 
-	/** Start over with a plan (the next present starts a game frame). */
+	/** Start over with a plan (the next present starts a strobe). */
 	void reset(const BfiPlan &plan);
 
-	/** The refresh the next present fills: 0 .. refreshesPerFrame-1. */
+	/** The refresh the next present fills: 0 .. refreshesPerStrobe-1. */
 	int phase() const { return _phase; }
-	/** The next present starts a new game frame: run the game and paint. */
-	bool startsFrame() const { return _phase == 0; }
+	/** The next present starts a strobe: paint the game's latest picture. */
+	bool startsStrobe() const { return _phase == 0; }
 	/** The next present shows the picture (else black). */
 	bool lit() const { return _phase < _plan.litRefreshes; }
 
@@ -102,13 +103,13 @@ public:
 	/**
 	 * Several presents in a row came back much sooner than a refresh: the
 	 * display isn't waiting for vsync (a hidden window, or a driver that
-	 * ignores it), and pacing the game by presents would run it too fast.
+	 * ignores it), so the black refreshes aren't where they should be.
 	 */
 	bool vsyncBroken() const { return _early >= kEarlyLimit; }
 	/** Refreshes skipped by late presents since reset(). */
 	uint32_t missedRefreshes() const { return _missed; }
-	/** Game frames started since reset(). */
-	uint32_t framesStarted() const { return _frames; }
+	/** Strobes started since reset(). */
+	uint32_t strobes() const { return _strobes; }
 	const BfiPlan &plan() const { return _plan; }
 
 private:
@@ -119,7 +120,7 @@ private:
 	bool _haveLast;
 	uint64_t _lastUs;
 	uint32_t _missed;
-	uint32_t _frames;
+	uint32_t _strobes;
 };
 
 /**
@@ -149,16 +150,16 @@ int pickRefreshRate(const float *rates, int count, int wantHz);
 // (sdl3-system.cpp).
 
 /**
- * BFI is on, working and the game is being played: the display paces the
- * game (see the top of the file). Menus, the loadout, the map, the item and
- * weapon wheels, terminals, keypads and movies get no black frames.
+ * BFI is on, working and the game is being played: the engine presents
+ * once per refresh (see the top of the file). Menus, the loadout, the map,
+ * the item and weapon wheels, terminals, keypads and movies get no black frames.
  */
-bool bfiFrameLocked();
+bool bfiRunning();
 /** The engine, every loop: is the game being played (no modal gump: menu, map, wheel, movie ...)? */
 void bfiSetGameplay(bool gameplay);
-/** While bfiFrameLocked(): the next present starts a game frame. */
-bool bfiStartsFrame();
-/** While bfiFrameLocked(): show the next refresh without a new picture from the engine. */
+/** While bfiRunning(): the next present starts a strobe (the engine paints). */
+bool bfiStartsStrobe();
+/** While bfiRunning(): show the next refresh without a new picture from the engine. */
 void bfiPresentHeld();
 /** The plan for the display the window is on now (refreshHz 0 in headless runs). */
 BfiPlan displayBfiPlan();
