@@ -134,6 +134,9 @@ static const SettingKey kSettings[] = {
 	{ "turn_blend", "turn_blend", "int", "How a turn while moving is drawn: 0 = snap to the new facing (the original), 1 = show the\n"
 	                                      "# facings in between, 2 = fade the old facing out over the new one." },
 	{ "turn_blend_ms", "turn_blend_ms", "int", "With turn_blend: how long a half turn (180 degrees) takes to draw, in ms (smaller turns take their share)." },
+	{ "crouch_aim_bonus", "crouch_aim_bonus", "int", "Templar tweak (also in the debug menu): how much steadier the Silencer's aim is while crouched, in percent\n"
+	                                              "# (0-200, default 50). His shot spread is divided by 1 + this/100, so 50 leaves two thirds of it.\n"
+	                                              "# 0 = the original, where crouching doesn't change his aim." },
 	{ "autosave_minutes", "autosave_minutes", "int", "Autosave every this many minutes of play (0 = off). The last 3 autosaves are kept, apart\n"
 	                                              "# from your own saves: each new one pushes the others down and the oldest is dropped." },
 	{ "touch_size", "touch_size", "int", "Size of the on-screen touch controls in percent (60-160, default 100)." },

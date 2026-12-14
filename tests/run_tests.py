@@ -177,6 +177,15 @@ def smoke(exe):
         ok &= r.returncode == 0
     else:
         print("autosave: templar-autosave-test not built, skipped")
+    # Shot spread: the original's dodge windows, the crouched aim bonus.
+    combat = exe.parent / ("templar-combat-test.exe" if exe.suffix == ".exe" else "templar-combat-test")
+    if combat.exists():
+        r = run([str(combat)], 60)
+        fails = [l for l in r.stdout.splitlines() if l.startswith("FAIL")]
+        print(f"combat: exit {r.returncode}" + ("" if not fails else ": " + "; ".join(fails)))
+        ok &= r.returncode == 0
+    else:
+        print("combat: templar-combat-test not built, skipped")
     # Minimap rooms: rooms, doors, which can be reached, on made-up floor plans.
     rooms = exe.parent / ("templar-rooms-test.exe" if exe.suffix == ".exe" else "templar-rooms-test")
     if rooms.exists():

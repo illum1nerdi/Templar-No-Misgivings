@@ -1,7 +1,8 @@
 {
-  "01-stop-start.png": "850f74fdfa12490bf669b64771d3e33f",
-  "02-speeds.png": "0a5db8af4c4a699687b0b64b145933e1",
-  "03-turns-steps.png": "d9ca9943b9f27bb1fe5e118e1ffe316d",
+  "01-stop-start.png": "a4dfe77029cae0764a7cef974e43bc73",
+  "02-speeds.png": "5334be56dbda312e1eb86fa345b8d005",
+  "03-turns-steps.png": "f36e5ff0ffeeeb3845aaf092be8f4ce7",
+  "04-aim.png": "ed7a1c005ad629bccef8a152190c130e",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
@@ -9,9 +10,10 @@
     "tick 169: search none (out of reach)",
     "debug menu opened",
     "debug menu: move_stop_frames=6",
+    "debug menu: crouch_aim_bonus=75",
     "debug menu closed",
     "debug menu opened",
     "debug menu closed",
-    "tick 205: search auto 10122 shape 0x32e (nearest)"
+    "tick 209: search auto 10122 shape 0x32e (nearest)"
   ]
 }

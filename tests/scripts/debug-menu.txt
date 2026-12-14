@@ -19,8 +19,11 @@ f1200  pad press a                  # Loose Cannon
 +10    pad press right              # 5 -> 6
 +10    pad press rb                 # SPEEDS page
 +30    screenshot 02-speeds.png
-+5     pad press rb                 # TURN/STEP page
++5     pad press rb                 # TURNS page
 +30    screenshot 03-turns-steps.png
++5     pad press rb                 # AIM page
++30    screenshot 04-aim.png
++10    pad press right              # CROUCHED AIM +50% -> +75% (logged)
 +5     pad press b                  # close
 +30    expect open none
 +5     key press d ctrl alt         # Ctrl+Alt+D opens it too...
