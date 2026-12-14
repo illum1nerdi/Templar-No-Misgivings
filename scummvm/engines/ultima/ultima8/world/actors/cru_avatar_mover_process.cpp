@@ -471,10 +471,13 @@ void CruAvatarMoverProcess::handleNormalMode() {
 
 #ifdef TEMPLAR
 	// Templar: in Modern, a run that ended against something (the step fell
-	// back to standing) or was cut during its wind-up still stops with the
-	// weapon out, as a run does; only walking stops holstered.
+	// back to standing), was cut during its wind-up, or slowed to a walking
+	// step for a moment as the stick passed through the walk zone on its way
+	// back to the centre, still stops with the weapon out, as a run does; only
+	// walking stops holstered (see modernInterrupt).
 	const bool ranLast = lastanim == Animation::run ||
-		(Templar::modernMovement() && _modernRan && (lastanim == Animation::startRun || lastanim == Animation::stand));
+		(Templar::modernMovement() && _modernRan &&
+		 (lastanim == Animation::startRun || lastanim == Animation::stand || lastanim == Animation::walk));
 	if (!hasMovementFlags(MOVE_ANY_DIRECTION) && ranLast) {
 		_modernRan = false;
 #else
@@ -1146,21 +1149,33 @@ bool CruAvatarMoverProcess::runPadTactical(const Templar::PadIntent &pad) {
 	if (padFaceAim(idleanim))
 		return true;
 	const Direction dir = Direction_FromCentidegrees(_avatarAngle);
-	// The stick's four directions, relative to where he faces (not the map):
-	// up forward, down back, left and right his own left and right.
+	// Which of his four directions the stick asks for: forward, back, left or
+	// right. "Relative movement" on: the stick's own four directions, taken
+	// relative to where he faces (up forward, left his left). Off (default):
+	// camera relative, the stick points on screen and he steps whichever of
+	// his four ways is nearest (facing right, up is his left).
+	bool sideways, negative; // negative = forward or left
+	if (Templar::padTacticalRelative()) {
+		sideways = ABS(pad.moveY) < ABS(pad.moveX);
+		negative = sideways ? pad.moveX < 0 : pad.moveY < 0;
+	} else {
+		const int32 rel = angleDiff(pad.moveAngle, facingCentidegrees());
+		sideways = ABS(rel) > 4500 && ABS(rel) < 13500;
+		negative = sideways ? rel < 0 : ABS(rel) <= 4500;
+	}
 	// Crouched, left and right roll; forward and back stand him up first (the
 	// game's kneeling advance and retreat don't move him).
-	if (ABS(pad.moveY) >= ABS(pad.moveX)) {
+	if (!sideways) {
 		if (kneeling) {
 			avatar->doAnim(Animation::kneelEndCru, dir);
 			avatar->clearActorFlag(Actor::ACT_KNEELING);
 		} else {
-			step(pad.moveY < 0 ? Animation::advance : Animation::retreat, dir);
+			step(negative ? Animation::advance : Animation::retreat, dir);
 		}
 	} else if (kneeling) {
-		avatar->doAnim(pad.moveX < 0 ? Animation::kneelCombatRollLeft : Animation::kneelCombatRollRight, dir);
+		avatar->doAnim(negative ? Animation::kneelCombatRollLeft : Animation::kneelCombatRollRight, dir);
 	} else {
-		avatar->doAnim(pad.moveX < 0 ? Animation::slideLeft : Animation::slideRight, dir);
+		avatar->doAnim(negative ? Animation::slideLeft : Animation::slideRight, dir);
 	}
 	return true;
 }
@@ -1225,11 +1240,18 @@ bool CruAvatarMoverProcess::modernInterrupt() {
 	const Animation::Sequence cur = avatar->getLastAnim();
 	const bool rebelBase = avatar->getMapNum() == REBEL_BASE_MAP;
 	// Remember he was running until he does something other than stand
-	// (blocked steps and turns on the spot are stands): see handleNormalMode.
-	if (cur == Animation::run || cur == Animation::startRun)
+	// (blocked steps and turns on the spot are stands), or walks for longer
+	// than a let-go of the stick takes to pass the walk zone: see
+	// handleNormalMode.
+	const uint32 tick = Kernel::get_instance()->getTickNum();
+	if (cur == Animation::run || cur == Animation::startRun) {
 		_modernRan = true;
-	else if (cur != Animation::stand)
+		_modernRunTick = tick;
+	} else if (cur == Animation::walk && tick - _modernRunTick <= kModernRunGraceTicks) {
+		// still counts as running
+	} else if (cur != Animation::stand) {
 		_modernRan = false;
+	}
 
 	// What the controls ask for: 0 stand still, 1 plain walk or run, 2 move
 	// while aiming (advance, combat run, side steps), 3 something else.

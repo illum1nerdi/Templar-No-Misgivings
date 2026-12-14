@@ -25,13 +25,15 @@ only reads the controls again when it ends. Measured from the game's own animati
   the stride on into the new direction;
 - goes straight off the new way on a sharp turn while moving, and turns faster on the spot;
 - setting off from a standstill in a new direction, turns to face it first as the original
-  does, but faster (150%);
+  does, but faster (300%);
 - skips the wind-up of starting to run;
 - plays drawing, holstering, kneeling, rolls and steps faster;
 - carries him further with a side step (150%); the back step with the weapon out can go further
   too (100% by default);
 - a run that ends against something (he is left standing) still stops with the weapon out when
-  the stick is let go; Classic (like the original port) puts it away there.
+  the stick is let go, and so does a run that slows to a walking step for a moment as the stick
+  passes the walk zone on its way back to the centre (a walk of up to a third of a second after
+  running); Classic (like the original port) puts it away in both cases.
 
 Free analog movement (any stick angle, speed from how far it is pushed) was tried and
 mothballed (Ben, 2026-12-14: it doesn't look good): `runAnalog` and its maths are still in the
@@ -53,7 +55,7 @@ and are saved when the menu closes. Pages:
   wind-up frames skipped and speed; reset to defaults.
 - **SPEEDS**: walk and run animation speed (faster also moves faster); draw / holster, kneel /
   stand, roll, side step / advance speeds.
-- **TURN/STEP**: turn before setting off (on) and its speed (150%); turn-on-the-spot speed
+- **TURN/STEP**: turn before setting off (on) and its speed (300%); turn-on-the-spot speed
   (or instant); quick turns while moving; side step distance (150%) and back step distance
   (100%), in `AnimationTracker::step`.
 - **CAMERA**: stop at level edges and how softly the camera returns to the Silencer after one
