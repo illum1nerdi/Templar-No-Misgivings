@@ -1,8 +1,8 @@
 {
-  "01-panels-shut.png": "10ed4d27b48dd05d2f27eae0df2b8c0e",
-  "02-panels-open.png": "56674c77e97eabf1fa87f4a7a9455523",
-  "03-hall-blinks.png": "e503c10a0139454aac925753f00eb888",
-  "04-hall-hidden.png": "80897097540945e40d290ac9101ba45e",
+  "01-panels-shut.png": "9080c6e9093448e78c88834a079095ee",
+  "02-panels-open.png": "a0f7d3d12c8444e1df580f405b14e8c0",
+  "03-hall-blinks.png": "0bb7c845302fbef6aeb8679f5c3d1059",
+  "04-hall-hidden.png": "7c172c83ead53fce73e0d45de4ac707b",
   "05-map-screen.png": "7ea520e2aa48c1eaeacf777fee625a0b",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
