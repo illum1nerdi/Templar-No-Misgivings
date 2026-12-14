@@ -12,6 +12,7 @@ f1200  pad press a                  # Loose Cannon
 +100   pad axis lx -1.0             # run screen-left, to the end of it
 +2000  expect anim 2                # blocked: standing
 +1     pad axis lx 0                # let go
++60    expect combat on
 +60    expect anim 15               # combatStand
 +1     expect combat on
 +1     quit

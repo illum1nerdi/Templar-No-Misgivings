@@ -104,6 +104,10 @@ private:
 	double _analogFx = 0, _analogFy = 0, _analogPhase = 0;
 	int _analogAnim = -1;
 	bool _modernRan = false; // ran, then only stood since (a blocked run): stops like a run
+	uint32 _modernRunTick = 0; // the last tick he was running
+	// A walk this soon after running is the stick passing the walk zone on
+	// its way back to the centre (a third of a second).
+	static const uint32 kModernRunGraceTicks = 20;
 	int _modernLastWant = 0; // what the controls asked for last tick (see modernInterrupt)
 #endif
 
