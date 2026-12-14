@@ -35,6 +35,7 @@
 #include "ultima/ultima8/usecode/uc_list.h"
 #include "ultima/ultima8/usecode/uc_machine.h"
 #ifdef TEMPLAR
+#include "game/templar-search.h"
 #include "ultima/ultima8/usecode/uc_process.h"
 #include "ultima/ultima8/usecode/usecode.h"
 #endif
@@ -365,6 +366,10 @@ const ShapeInfo *MainActor::getShapeInfoFromGameInstance() const {
 
 	return _kneelingShapeInfo;
 }
+
+#ifdef TEMPLAR
+bool MainActor::_logShieldSprites = false;
+#endif
 
 void MainActor::move(int32 x, int32 y, int32 z) {
 #ifdef TEMPLAR
@@ -1110,14 +1115,23 @@ int MainActor::receiveShieldHit(int damage, uint16 damage_type) {
 				remembersprite = false;
 				// NOTE: In the game, this is put in the location of the
 				// hit.  For now just put in centre.
+#ifdef TEMPLAR
+				// Templar: the hit point when the caller knows it (1128:026b).
+				pt = _hasHitPoint ? _hitPoint : getCentre();
+#else
 				pt = getCentre();
+#endif
 				break;
 			case 2:
 				shieldsprite = 0x5a9;
 				shieldstartframe = 0;
 				shieldendframe = 6;
 				remembersprite = false;
+#ifdef TEMPLAR
+				pt = _hasHitPoint ? _hitPoint : getCentre();
+#else
 				pt = getCentre();
+#endif
 				break;
 			default:
 				shieldsprite = 0x52b;
@@ -1138,6 +1152,13 @@ int MainActor::receiveShieldHit(int damage, uint16 damage_type) {
 			}
 			Process *p = new SpriteProcess(shieldsprite, shieldstartframe,
 										   shieldendframe, 1, 4, pt.x, pt.y, pt.z);
+#ifdef TEMPLAR
+			if (_logShieldSprites) {
+				const Point3 me = getLocation();
+				Templar::logEvent("shield %u zap sprite 0x%X at %+d %+d %+d from the Silencer", shieldtype,
+				                  shieldsprite, pt.x - me.x, pt.y - me.y, pt.z - me.z);
+			}
+#endif
 			kernel->addProcess(p);
 			if (remembersprite) {
 				_shieldSpriteProc = p->getPid();

@@ -136,6 +136,18 @@ public:
 	uint16 getShieldSpriteProc() const {
 		return _shieldSpriteProc;
 	}
+	//! Where the next hit lands (CRUSADER.EXE 1128:026b's point argument):
+	//! shields 1 and 2 put their zap sprite there. Callers set it just
+	//! before receiveHit and clear it after; without one, his centre.
+	void setHitPoint(const Point3 &pt) {
+		_hitPoint = pt;
+		_hasHitPoint = true;
+	}
+	void clearHitPoint() {
+		_hasHitPoint = false;
+	}
+	//! Log each shield zap sprite made (script command do shieldhit)
+	static bool _logShieldSprites;
 #endif
 	uint16 getShieldType() {
 		return _shieldType;
@@ -226,6 +238,10 @@ protected:
 
 	//! Process for a shield zap animation sprite
 	uint16 _shieldSpriteProc;
+#ifdef TEMPLAR
+	Point3 _hitPoint;
+	bool _hasHitPoint = false;
+#endif
 	//! Type of shield (only used in Crusader)
 	uint16 _shieldType;
 
