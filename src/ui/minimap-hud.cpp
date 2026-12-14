@@ -29,6 +29,7 @@
 #include "game/loadout.h"
 #include "ui/templar-ui.h"
 #include "platform/zoom.h"
+#include "game/pad-controls.h"
 #include "common/system.h"
 
 #include "common/config-manager.h"
@@ -504,7 +505,7 @@ public:
 		}
 	}
 
-	void PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled) override;
+	void Paint(RenderSurface *surf, int32 lerp_factor, bool scaled) override;
 
 private:
 	void rebuild(const MainActor *avatar);
@@ -518,7 +519,10 @@ private:
 	}
 
 	void blend(int x, int y, Rgba c);
-	void line(int x0, int y0, int x1, int y1, Rgba c);
+	void blendCov(int x, int y, Rgba c, int cov);
+	void aaRect(double x0, double y0, double x1, double y1, Rgba c);
+	void aaLine(double ax, double ay, double bx, double by, Rgba c);
+	void buildLayer(int W, int H, int opacity);
 
 	Common::Array<uint8> _grid;
 	Common::Array<uint8> _seen; // per grid cell: seen at some point (fog of war)
@@ -531,11 +535,20 @@ private:
 	uint32 _builtMap = 0;
 	int _builtSize = -1;
 
-	// While painting
-	Graphics::ManagedSurface *_raw = nullptr;
-	int _ox = 0, _oy = 0;
-	Common::Rect32 _clip;
+	// While painting: the map as an ARGB image, _k image pixels per map pixel.
+	Common::Array<uint32> _img;
+	int _imgW = 0, _imgH = 0;
 	int _opacity = 255;
+	double _k = 1.0;
+
+	// The glass, floors and walls of the image, kept until the map changes.
+	Common::Array<uint8> _lattice, _latticeTmp; // cell kinds at each sample
+	Common::Array<uint32> _layer; // ARGB per image pixel
+	bool _layerValid = false;
+	int _layerW = 0, _layerH = 0, _layerOpacity = -1;
+	double _layerK = 0;
+	int32 _layerCenterX = 0, _layerCenterY = 0, _layerGridX = 0, _layerGridY = 0;
+	Common::Array<uint8> _layerGrid;
 };
 
 DEFINE_RUNTIME_CLASSTYPE_CODE(TemplarMinimapGump)
@@ -631,47 +644,228 @@ bool lineOfSight(const Common::Array<uint8> &grid, int gridW, int gridH, int32 g
 	return true;
 }
 
+// The map is drawn into an image at the screen's own resolution: its walls
+// run along the game's diagonals, and every pixel's colour is the average of
+// a few samples inside it, so the lines come out smooth (antialiased)
+// instead of as stair steps (Illuminerdi, 2026-12-14). In play the image goes
+// to the platform layer, which draws it over the zoomed game picture; while a
+// menu or dialog is open (it could cover the map) it is blended into the game
+// picture at the game's resolution instead. Everything is laid out in map
+// pixels (the box's own pixels, kBoxW x kBoxH); _k image pixels make one.
+
+// Blend a colour over one image pixel, at the map's opacity.
 void TemplarMinimapGump::blend(int x, int y, Rgba c) {
-	if (!_clip.contains(x, y))
+	if (x < 0 || y < 0 || x >= _imgW || y >= _imgH)
 		return;
-	const int px = x + _ox, py = y + _oy;
-	if (px < 0 || py < 0 || px >= _raw->w || py >= _raw->h)
+	const uint32 a = (uint32)c.a * _opacity / 255;
+	if (!a)
 		return;
-	const int a = c.a * _opacity / 255;
-	if (a <= 0)
+	uint32 &p = _img[y * _imgW + x];
+	const uint32 pa = p >> 24;
+	if (a == 255 || !pa) {
+		p = (a << 24) | ((uint32)c.r << 16) | ((uint32)c.g << 8) | c.b;
 		return;
-	const Graphics::PixelFormat &fmt = _raw->format;
-	uint8 r = c.r, g = c.g, b = c.b;
-	if (a < 255) {
-		const uint32 old = fmt.bytesPerPixel == 4 ? *(const uint32 *)_raw->getBasePtr(px, py) : *(const uint16 *)_raw->getBasePtr(px, py);
-		uint8 or_, og, ob;
-		fmt.colorToRGB(old, or_, og, ob);
-		r = (r * a + or_ * (255 - a)) / 255;
-		g = (g * a + og * (255 - a)) / 255;
-		b = (b * a + ob * (255 - a)) / 255;
 	}
-	const uint32 col = fmt.RGBToColor(r, g, b);
-	if (fmt.bytesPerPixel == 4)
-		*(uint32 *)_raw->getBasePtr(px, py) = col;
-	else
-		*(uint16 *)_raw->getBasePtr(px, py) = (uint16)col;
+	// "Over", straight alpha: what was there shows through by 1 - a.
+	const uint32 below = pa * (255 - a); // in 255ths of 255ths
+	const uint32 outA = a * 255 + below;
+	const uint32 r = ((uint32)c.r * a * 255 + ((p >> 16) & 0xFF) * below + outA / 2) / outA;
+	const uint32 g = ((uint32)c.g * a * 255 + ((p >> 8) & 0xFF) * below + outA / 2) / outA;
+	const uint32 b = ((uint32)c.b * a * 255 + (p & 0xFF) * below + outA / 2) / outA;
+	p = (((outA + 127) / 255) << 24) | (r << 16) | (g << 8) | b;
 }
 
-void TemplarMinimapGump::line(int x0, int y0, int x1, int y1, Rgba c) {
-	const int dx = ABS(x1 - x0), dy = -ABS(y1 - y0);
-	const int sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
-	int err = dx + dy;
-	for (;;) {
-		blend(x0, y0, c);
-		if (x0 == x1 && y0 == y1)
-			break;
-		const int e2 = 2 * err;
-		if (e2 >= dy) { err += dy; x0 += sx; }
-		if (e2 <= dx) { err += dx; y0 += sy; }
+void TemplarMinimapGump::blendCov(int x, int y, Rgba c, int cov) {
+	if (cov <= 0)
+		return;
+	if (cov < 255)
+		c.a = (uint8)(c.a * cov / 255);
+	blend(x, y, c);
+}
+
+// A filled rectangle in map pixels; image pixels it only partly covers get
+// that part of its colour.
+void TemplarMinimapGump::aaRect(double x0, double y0, double x1, double y1, Rgba c) {
+	const double sx0 = x0 * _k, sy0 = y0 * _k, sx1 = x1 * _k, sy1 = y1 * _k;
+	for (int y = (int)floor(sy0); y < (int)ceil(sy1); y++) {
+		const double cy = MIN<double>(y + 1, sy1) - MAX<double>(y, sy0);
+		for (int x = (int)floor(sx0); x < (int)ceil(sx1); x++) {
+			const double cx = MIN<double>(x + 1, sx1) - MAX<double>(x, sx0);
+			blendCov(x, y, c, (int)(cx * cy * 255 + 0.5));
+		}
 	}
 }
 
-void TemplarMinimapGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled) {
+// A line one map pixel wide between two points in map pixels, with square
+// ends, so a line between pixel centres covers the same pixels as a 1 pixel
+// line did.
+void TemplarMinimapGump::aaLine(double ax, double ay, double bx, double by, Rgba c) {
+	ax *= _k; ay *= _k; bx *= _k; by *= _k;
+	const double hw = _k / 2;
+	double dx = bx - ax, dy = by - ay;
+	const double len = sqrt(dx * dx + dy * dy);
+	if (len < 1e-6) {
+		dx = 1;
+		dy = 0;
+	} else {
+		dx /= len;
+		dy /= len;
+	}
+	const double mx = (ax + bx) / 2, my = (ay + by) / 2, hl = len / 2 + hw;
+	const int x0 = (int)floor(MIN(ax, bx) - hw - 1), x1 = (int)ceil(MAX(ax, bx) + hw + 1);
+	const int y0 = (int)floor(MIN(ay, by) - hw - 1), y1 = (int)ceil(MAX(ay, by) + hw + 1);
+	for (int y = y0; y <= y1; y++) {
+		for (int x = x0; x <= x1; x++) {
+			const double px = x + 0.5 - mx, py = y + 0.5 - my;
+			const double along = fabs(px * dx + py * dy), across = fabs(py * dx - px * dy);
+			const double ca = CLIP(hl + 0.5 - along, 0.0, 1.0), cc = CLIP(hw + 0.5 - across, 0.0, 1.0);
+			blendCov(x, y, c, (int)(ca * cc * 255 + 0.5));
+		}
+	}
+}
+
+// One image pixel's colour and alpha (ARGB) from how many of its S x S
+// samples are floor or wall, inside or on an outline (count[4]: floor fill,
+// floor edge, wall fill, wall edge), over the glass (its green level), all at
+// the map's opacity op.
+static uint32 mixColor(const int count[4], int glassG, double op, int S) {
+	// Floors faint, things in the way brighter, walls solid with bright edges.
+	static const Rgba kLook[4] = { withAlpha(kPhosphor, 34), withAlpha(kPhosphor, 110), withAlpha(kPhosphor, 125), kPhosphorBright };
+	int sa = 0, sr = 0, sg = 0, sb = 0;
+	for (int i = 0; i < 4; i++) {
+		const Rgba &c = kLook[i];
+		sa += count[i] * c.a;
+		sr += count[i] * c.r * c.a;
+		sg += count[i] * c.g * c.a;
+		sb += count[i] * c.b * c.a;
+	}
+	// The map's share of the pixel. Partly covered pixels count a bit more
+	// than their share, so thin lines don't fade (a gamma of sorts).
+	const double fa = sa ? pow(sa / (255.0 * S * S), 0.8) : 0.0;
+	// The glass, then the map over it, folded into one colour and alpha.
+	double r = 0, g = glassG * op * (1 - fa * op), b = 0;
+	if (sa > 0) {
+		r += (double)sr / sa * fa * op;
+		g += (double)sg / sa * fa * op;
+		b += (double)sb / sa * fa * op;
+	}
+	const double A = 1 - (1 - op) * (1 - fa * op);
+	if (A <= 0)
+		return 0;
+	const uint32 a8 = (uint32)CLIP((int)lround(A * 255), 1, 255);
+	const uint32 r8 = (uint32)CLIP((int)lround(r / A), 0, 255);
+	const uint32 g8 = (uint32)CLIP((int)lround(g / A), 0, 255);
+	const uint32 b8 = (uint32)CLIP((int)lround(b / A), 0, 255);
+	return (a8 << 24) | (r8 << 16) | (g8 << 8) | b8;
+}
+
+// The map itself (glass, floors and walls) as one colour and alpha per image
+// pixel. Kept until the map is rebuilt.
+void TemplarMinimapGump::buildLayer(int W, int H, int opacity) {
+	const int w = _dims.width(), h = _dims.height();
+	const int cxp = w / 2, cyp = h / 2;
+	const int ch = 5; // corner chamfer
+	// Samples per image pixel along each axis: about four per map pixel at
+	// least, fewer per pixel when pixels are small.
+	const int S = _k < 1.5 ? 4 : _k < 3.0 ? 3 : 2;
+	const double step = 1.0 / (_k * S); // map pixels between samples
+	// One map pixel in samples: the reach of the outline test.
+	const int n = MAX(1, (int)lround(_k * S));
+	// Walls one cell thick are thinner than a map pixel when zoomed out;
+	// widen them (up and down the screen, which thickens both diagonals) so
+	// they read as unbroken lines. On small maps (a screen pixel or so per
+	// map pixel) a smoothed line one pixel wide looks faint: a bit more there.
+	const double thick = kCell * 0.894427 / _scale; // across a wall one cell thick, in map pixels
+	const double minThick = _k < 1.5 ? 1.35 : 1.0;
+	const int dv = (int)lround(MAX(0.0, (minThick - thick) * 1.118034 / 2) / step);
+	const int M = n + dv;
+	const int LW = W * S + 2 * M, LH = H * S + 2 * M;
+
+	// The cell kind under each sample, stepped in fixed point (1/65536 world
+	// units). Sample (i, j) is at map pixel ((i - M + 0.5) * step, ...): world
+	// dx = scale * (u + 2v) / 2, dy = scale * (2v - u) / 2 from his centre,
+	// with u, v the map pixel offsets from the box's centre pixel.
+	_lattice.resize(LW * LH);
+	const double fix = 65536.0;
+	const int64 diX = (int64)lround(_scale * step / 2 * fix); // per sample right: dx up, dy down
+	static_assert(kCell == 32, "cells are 2^5 world units");
+	const int kCellShift = 16 + 5;
+	const int64 spanFix = ((int64)kCell << 16) * _gridN;
+	for (int j = 0; j < LH; j++) {
+		const double u0 = (-M + 0.5) * step - 0.5 - cxp;
+		const double v2 = 2 * ((j - M + 0.5) * step - 0.5 - cyp);
+		int64 fx = (int64)lround((_centerX - _gridX + _scale * (u0 + v2) / 2) * fix);
+		int64 fy = (int64)lround((_centerY - _gridY + _scale * (v2 - u0) / 2) * fix);
+		uint8 *row = &_lattice[j * LW];
+		for (int i = 0; i < LW; i++, fx += diX, fy -= diX) {
+			if (fx < 0 || fy < 0 || fx >= spanFix || fy >= spanFix) {
+				row[i] = kNone;
+				continue;
+			}
+			row[i] = _grid[(int)(fy >> kCellShift) * _gridN + (int)(fx >> kCellShift)];
+		}
+	}
+	if (dv > 0) {
+		// Walls stretched dv samples up and down.
+		_latticeTmp = _lattice;
+		for (int j = 0; j < LH; j++) {
+			const uint8 *in = &_lattice[j * LW];
+			const int j0 = MAX(0, j - dv), j1 = MIN(LH - 1, j + dv);
+			for (const uint8 *p = in; (p = (const uint8 *)memchr(p, kWall, LW - (p - in))) != nullptr; p++) {
+				const int i = p - in;
+				for (int jj = j0; jj <= j1; jj++)
+					_latticeTmp[jj * LW + i] = kWall;
+			}
+		}
+		_lattice.swap(_latticeTmp);
+	}
+
+	_layer.resize(W * H);
+	const double op = opacity / 255.0;
+	uint32 lastKey = 0xFFFFFFFF, lastColor = 0;
+	for (int Y = 0; Y < H; Y++) {
+		const double myc = (Y + 0.5) / _k;
+		// Dark glass with faint scanlines (one map pixel per line).
+		const int glassG = ((int)floor(myc) & 1) ? 3 : 10;
+		const double iy = MIN(myc, h - myc) - 0.5;
+		for (int X = 0; X < W; X++) {
+			const double mxc = (X + 0.5) / _k;
+			const double ix = MIN(mxc, w - mxc) - 0.5;
+			if (mxc >= w || myc >= h || ix + iy < ch) {
+				_layer[Y * W + X] = 0; // outside the chamfered box
+				continue;
+			}
+			// The map: how many samples in this pixel are floor or wall, inside
+			// or on an outline. Neighbouring pixels mostly come out the same,
+			// so the colour of the last mix is kept.
+			int count[4] = { 0, 0, 0, 0 }; // floor fill, floor edge, wall fill, wall edge
+			for (int sj = 0; sj < S; sj++) {
+				const int j = M + Y * S + sj;
+				const uint8 *row = &_lattice[j * LW];
+				const uint8 *up = row - n * LW, *down = row + n * LW;
+				for (int si = 0; si < S; si++) {
+					const int i = M + X * S + si;
+					const uint8 k = row[i];
+					if (k != kFloor && k != kWall)
+						continue;
+					// An outline where a neighbour a map pixel away is something lower.
+					const bool edge = row[i - n] < k || row[i + n] < k || up[i] < k || down[i] < k;
+					count[(k == kWall ? 2 : 0) + (edge ? 1 : 0)]++;
+				}
+			}
+			const uint32 key = (uint32)(glassG == 3) | count[0] << 1 | count[1] << 6 | count[2] << 11 | count[3] << 16;
+			if (key != lastKey) {
+				lastKey = key;
+				lastColor = mixColor(count, glassG, op, S);
+			}
+			_layer[Y * W + X] = lastColor;
+		}
+	}
+}
+
+void TemplarMinimapGump::Paint(RenderSurface *surf, int32 lerp_factor, bool scaled) {
+	if (IsHidden())
+		return;
 	const MinimapSettings s = minimapSettings();
 	MainActor *avatar = getMainActor();
 	CruStatusGump *status = CruStatusGump::get_instance();
@@ -687,79 +881,55 @@ void TemplarMinimapGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool 
 		_builtAt = tick;
 		_builtMap = mapNum;
 		_builtSize = s.size;
+		_layerValid = false;
 	}
 
-	_raw = surf->getRawSurface();
-	int32 ox, oy;
-	surf->GetOrigin(ox, oy);
-	_ox = ox;
-	_oy = oy;
-	_clip = surf->getClippingRect();
+	// Game pixels per map pixel (the minimap's zoom), and output pixels per
+	// map pixel when drawn at the screen's resolution.
+	int num = 1, den = 1;
+	if (templarHudScaled()) {
+		num = templarNum();
+		den = templarDen();
+	}
+	const double outScale = displayZoom() * num / den;
+	const bool onTop = outScale > 1.01 && padGameplayActive();
+	_k = onTop ? outScale : (double)num / den;
+	const int w = _dims.width(), h = _dims.height();
+	const int W = (int)ceil(w * _k - 1e-6), H = (int)ceil(h * _k - 1e-6);
+	if (W <= 0 || H <= 0)
+		return;
 	_opacity = s.opacity * 255 / 100;
 
-	const int w = _dims.width(), h = _dims.height();
+	// Rebuilt only when the map under it changed (a rebuild with him
+	// standing still gives the same grid and centre) or its size did.
+	const bool sameLook = W == _layerW && H == _layerH && _opacity == _layerOpacity && _k == _layerK;
+	if (!sameLook || (!_layerValid && !(_centerX == _layerCenterX && _centerY == _layerCenterY &&
+	                                    _gridX == _layerGridX && _gridY == _layerGridY && _grid == _layerGrid))) {
+		buildLayer(W, H, _opacity);
+		_layerW = W;
+		_layerH = H;
+		_layerK = _k;
+		_layerOpacity = _opacity;
+		_layerCenterX = _centerX;
+		_layerCenterY = _centerY;
+		_layerGridX = _gridX;
+		_layerGridY = _gridY;
+		_layerGrid = _grid;
+	}
+	_layerValid = true;
+	_img = _layer;
+	_imgW = W;
+	_imgH = H;
+
 	const int cxp = w / 2, cyp = h / 2;
 	const int ch = 5; // corner chamfer
-
-	// The map, classified per pixel: screen (u, v) from the centre is world
-	// dx - dy = scale * u, dx + dy = 2 * scale * v (the game's own angle).
-	Common::Array<uint8> kinds(w * h, kNone);
-	for (int y = 0; y < h; y++) {
-		const int v2 = 2 * (y - cyp);
-		for (int x = 0; x < w; x++) {
-			const int u = x - cxp;
-			const int32 dx = _scale * (u + v2) / 2;
-			const int32 dy = _scale * (v2 - u) / 2;
-			kinds[y * w + x] = cellAt(_centerX + dx, _centerY + dy);
-		}
-	}
-	// Each cell also marks the pixel it falls in, so walls thinner than a
-	// pixel still draw as unbroken lines when the map is zoomed out.
-	for (int gy = 0; gy < _gridN; gy++) {
-		const int32 dy = _gridY + gy * kCell + kCell / 2 - _centerY;
-		const uint8 *row = &_grid[gy * _gridN];
-		for (int gx = 0; gx < _gridN; gx++) {
-			const uint8 k = row[gx];
-			if (k <= kFloor)
-				continue;
-			const int32 dx = _gridX + gx * kCell + kCell / 2 - _centerX;
-			const int x = cxp + (int)floor((double)(dx - dy) / _scale + 0.5);
-			const int y = cyp + (int)floor((double)(dx + dy) / (2 * _scale) + 0.5);
-			if (x >= 0 && y >= 0 && x < w && y < h && kinds[y * w + x] < k)
-				kinds[y * w + x] = k;
-		}
-	}
-
 	auto inside = [&](int x, int y) {
-		// The chamfered box.
+		// The chamfered box, in map pixels.
 		if (x < 0 || y < 0 || x >= w || y >= h)
 			return false;
 		const int ix = MIN(x, w - 1 - x), iy = MIN(y, h - 1 - y);
 		return ix + iy >= ch;
 	};
-
-	// Floors faint, things in the way brighter, walls solid with bright edges.
-	static const Rgba kFill[] = { { 0, 0, 0, 0 }, withAlpha(kPhosphor, 34), { 0, 0, 0, 0 }, withAlpha(kPhosphor, 125) };
-	static const Rgba kEdge[] = { { 0, 0, 0, 0 }, withAlpha(kPhosphor, 110), { 0, 0, 0, 0 }, kPhosphorBright };
-
-	for (int y = 0; y < h; y++) {
-		for (int x = 0; x < w; x++) {
-			if (!inside(x, y))
-				continue;
-			// Dark glass with faint scanlines.
-			blend(x, y, Rgba{ 0, (uint8)((y & 1) ? 3 : 10), 0, 255 });
-			const uint8 k = kinds[y * w + x];
-			if (k == kNone)
-				continue;
-			// An outline where a neighbour is something lower.
-			bool edge = false;
-			if (x > 0 && kinds[y * w + x - 1] < k) edge = true;
-			else if (x < w - 1 && kinds[y * w + x + 1] < k) edge = true;
-			else if (y > 0 && kinds[(y - 1) * w + x] < k) edge = true;
-			else if (y < h - 1 && kinds[(y + 1) * w + x] < k) edge = true;
-			blend(x, y, edge ? kEdge[k] : kFill[k]);
-		}
-	}
 
 	// A room flipped with Ctrl+A a moment ago blinks: white when it comes
 	// back, red when it goes (debug builds).
@@ -773,29 +943,30 @@ void TemplarMinimapGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool 
 				if (!roomsFlash(mapNum, wx, wy, hidden))
 					continue;
 				const int32 dx = wx - _centerX, dy = wy - _centerY;
-				const int x = cxp + (int)floor((double)(dx - dy) / _scale + 0.5);
-				const int y = cyp + (int)floor((double)(dx + dy) / (2 * _scale) + 0.5);
-				if (inside(x, y))
-					blend(x, y, hidden ? Rgba{ 238, 56, 48, 200 } : Rgba{ 240, 255, 240, 200 });
+				const double fx = cxp + (double)(dx - dy) / _scale, fy = cyp + (double)(dx + dy) / (2 * _scale);
+				if (inside((int)floor(fx + 0.5), (int)floor(fy + 0.5)))
+					aaRect(fx, fy, fx + 1, fy + 1, hidden ? Rgba{ 238, 56, 48, 200 } : Rgba{ 240, 255, 240, 200 });
 			}
 		}
 	}
 
-	// Blips: red for enemies, grey for everyone else.
+	// Blips: red for enemies, grey for everyone else. They move in image
+	// pixels, not map pixels, but start on one so they stay sharp.
 	const uint32 ms = g_system->getMillis();
 	for (const MapBlip &b : _blips) {
 		const int32 dx = b.x - _centerX, dy = b.y - _centerY;
-		const int bx = cxp + (dx - dy) / _scale;
-		const int by = cyp + (dx + dy) / (2 * _scale);
-		if (!inside(bx, by))
+		double fx = cxp + (double)(dx - dy) / _scale, fy = cyp + (double)(dx + dy) / (2 * _scale);
+		if (!inside((int)floor(fx), (int)floor(fy)))
 			continue;
+		fx = floor(fx * _k) / _k;
+		fy = floor(fy * _k) / _k;
 		const Rgba c = b.enemy ? kBlipEnemy : kBlipNpc;
 		const int pulse = b.enemy ? 150 + (int)(105 * (0.5 + 0.5 * sin(ms / 120.0))) : 200;
-		blend(bx, by, withAlpha(c, 255));
-		blend(bx - 1, by, withAlpha(c, pulse));
-		blend(bx + 1, by, withAlpha(c, pulse));
-		blend(bx, by - 1, withAlpha(c, pulse));
-		blend(bx, by + 1, withAlpha(c, pulse));
+		aaRect(fx, fy, fx + 1, fy + 1, withAlpha(c, 255));
+		aaRect(fx - 1, fy, fx, fy + 1, withAlpha(c, pulse));
+		aaRect(fx + 1, fy, fx + 2, fy + 1, withAlpha(c, pulse));
+		aaRect(fx, fy - 1, fx + 1, fy, withAlpha(c, pulse));
+		aaRect(fx, fy + 1, fx + 1, fy + 2, withAlpha(c, pulse));
 	}
 
 	// The Silencer: an arrowhead pointing where he faces. Directions are
@@ -808,32 +979,81 @@ void TemplarMinimapGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool 
 		fx /= len;
 		fy /= len;
 		const double lx = -fy, ly = fx; // perpendicular
-		const int tipX = cxp + (int)lround(fx * 5), tipY = cyp + (int)lround(fy * 5);
-		const int bl = cxp + (int)lround(-fx * 3 + lx * 3.5), blY = cyp + (int)lround(-fy * 3 + ly * 3.5);
-		const int br = cxp + (int)lround(-fx * 3 - lx * 3.5), brY = cyp + (int)lround(-fy * 3 - ly * 3.5);
-		line(tipX, tipY, bl, blY, kMarker);
-		line(tipX, tipY, br, brY, kMarker);
-		line(bl, blY, cxp, cyp, kMarker);
-		line(br, brY, cxp, cyp, kMarker);
+		const double c0x = cxp + 0.5, c0y = cyp + 0.5;
+		const double tipX = c0x + fx * 5, tipY = c0y + fy * 5;
+		const double bl = c0x - fx * 3 + lx * 3.5, blY = c0y - fy * 3 + ly * 3.5;
+		const double br = c0x - fx * 3 - lx * 3.5, brY = c0y - fy * 3 - ly * 3.5;
+		aaLine(tipX, tipY, bl, blY, kMarker);
+		aaLine(tipX, tipY, br, brY, kMarker);
+		aaLine(bl, blY, c0x, c0y, kMarker);
+		aaLine(br, brY, c0x, c0y, kMarker);
 	}
 
-	// The frame: a chamfered outline with bright corner ticks.
+	// The frame: a chamfered outline with bright corner ticks. Lines run
+	// between pixel centres.
+	auto frameLine = [&](int x0, int y0, int x1, int y1, Rgba c) {
+		aaLine(x0 + 0.5, y0 + 0.5, x1 + 0.5, y1 + 0.5, c);
+	};
 	const Rgba frame = withAlpha(kPhosphor, 210);
-	line(ch, 0, w - 1 - ch, 0, frame);
-	line(ch, h - 1, w - 1 - ch, h - 1, frame);
-	line(0, ch, 0, h - 1 - ch, frame);
-	line(w - 1, ch, w - 1, h - 1 - ch, frame);
-	line(0, ch, ch, 0, frame);
-	line(w - 1 - ch, 0, w - 1, ch, frame);
-	line(0, h - 1 - ch, ch, h - 1, frame);
-	line(w - 1 - ch, h - 1, w - 1, h - 1 - ch, frame);
+	frameLine(ch, 0, w - 1 - ch, 0, frame);
+	frameLine(ch, h - 1, w - 1 - ch, h - 1, frame);
+	frameLine(0, ch, 0, h - 1 - ch, frame);
+	frameLine(w - 1, ch, w - 1, h - 1 - ch, frame);
+	frameLine(0, ch, ch, 0, frame);
+	frameLine(w - 1 - ch, 0, w - 1, ch, frame);
+	frameLine(0, h - 1 - ch, ch, h - 1, frame);
+	frameLine(w - 1 - ch, h - 1, w - 1, h - 1 - ch, frame);
 	const int tick2 = 10;
-	line(ch, 1, ch + tick2, 1, kPhosphorBright);
-	line(w - 1 - ch - tick2, 1, w - 1 - ch, 1, kPhosphorBright);
-	line(ch, h - 2, ch + tick2, h - 2, kPhosphorBright);
-	line(w - 1 - ch - tick2, h - 2, w - 1 - ch, h - 2, kPhosphorBright);
+	frameLine(ch, 1, ch + tick2, 1, kPhosphorBright);
+	frameLine(w - 1 - ch - tick2, 1, w - 1 - ch, 1, kPhosphorBright);
+	frameLine(ch, h - 2, ch + tick2, h - 2, kPhosphorBright);
+	frameLine(w - 1 - ch - tick2, h - 2, w - 1 - ch, h - 2, kPhosphorBright);
 
-	_raw = nullptr;
+	if (onTop) {
+		// Drawn by the platform layer over the zoomed picture, its corner on
+		// the box's game pixel.
+		int32 gx = 0, gy = 0;
+		GumpToScreenSpace(gx, gy);
+		displaySetHudImage(_img.data(), W, H, W, gx, gy, kHudImageMinimap);
+		return;
+	}
+
+	// Into the game picture: the box's corner in surface pixels.
+	Graphics::ManagedSurface *raw = surf->getRawSurface();
+	int32 ox, oy;
+	surf->GetOrigin(ox, oy);
+	int32 nx = 0, ny = 0;
+	GumpToParent(nx, ny);
+	const int32 x0 = ox + nx, y0 = oy + ny;
+	Common::Rect32 clip = surf->getClippingRect();
+	clip.translate(ox, oy);
+	clip.clip(Common::Rect32(x0, y0, x0 + W, y0 + H));
+	clip.clip(Common::Rect32(0, 0, raw->w, raw->h));
+	const Graphics::PixelFormat &fmt = raw->format;
+	for (int py = clip.top; py < clip.bottom; py++) {
+		const uint32 *row = &_img[(py - y0) * W];
+		for (int px = clip.left; px < clip.right; px++) {
+			const uint32 c = row[px - x0];
+			const uint32 a = c >> 24;
+			if (!a)
+				continue;
+			uint8 r = (c >> 16) & 0xFF, g = (c >> 8) & 0xFF, b = c & 0xFF;
+			byte *dst = (byte *)raw->getBasePtr(px, py);
+			if (a < 255) {
+				const uint32 old = fmt.bytesPerPixel == 4 ? *(const uint32 *)dst : *(const uint16 *)dst;
+				uint8 or_, og, ob;
+				fmt.colorToRGB(old, or_, og, ob);
+				r = (r * a + or_ * (255 - a) + 127) / 255;
+				g = (g * a + og * (255 - a) + 127) / 255;
+				b = (b * a + ob * (255 - a) + 127) / 255;
+			}
+			const uint32 col = fmt.RGBToColor(r, g, b);
+			if (fmt.bytesPerPixel == 4)
+				*(uint32 *)dst = col;
+			else
+				*(uint16 *)dst = (uint16)col;
+		}
+	}
 }
 
 // ---------------------------------------------------------------------------

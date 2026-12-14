@@ -2,8 +2,8 @@
   "after-difficulty.png": "1c842a9ce83339e6f5505e8d9d0dbf05",
   "difficulty.png": "400e23f36e0d08e8619a060bf1fd7ce5",
   "main-menu.png": "92bdc4bb7f26f22ffd2144e803e8e4e8",
-  "mission1-a.png": "e0d99105f25821c7970053613c2ab2be",
-  "mission1-b.png": "007055977149be108e87b118ddcd687b",
+  "mission1-a.png": "9013b74c9f84307e5a0ddd55173bd73b",
+  "mission1-b.png": "5bd6061ff82bb95a918b464c1ffd8140",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
