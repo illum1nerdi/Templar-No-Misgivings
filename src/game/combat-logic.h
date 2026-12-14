@@ -89,6 +89,53 @@ const int kShotgunShape = 0x332;
  */
 inline int crouchedShotgunWaitTicks(int delayTicks, int pumpTicks) { return fireWaitTicks(delayTicks) + pumpTicks + 1; }
 
+/**
+ * The x/y spread (half width, world units) of a shot the Silencer fires at a
+ * point dist away (max of |dx|, |dy|, |dz|), as CRUSADER.EXE 1138:09c9 sets it
+ * for the controlled actor: divided by a fire type divisor, Templar's crouched
+ * bonus while kneeling, capped at 0x50. Accurate fire types get none.
+ * The z spread is a third of this, capped at 0x18 (shotSpreadZ).
+ */
+int playerShotSpread(int dist, int fireType, bool accurate, bool kneeling, int crouchBonusPct);
+/** The spread before the 0x50 cap (what 1138:09c9 divides by 3 for z). */
+int playerShotSpreadUncapped(int dist, int fireType, bool accurate, bool kneeling, int crouchBonusPct);
+int shotSpreadZ(int uncappedSpread);
+
+/**
+ * Chance (0..1) that one shot fired from start at aim, its end point moved by
+ * an even random offset in [-rxy, rxy] on x and y and [-rz, rz] on z (as the
+ * game does), flies through the box lo..hi. The shot keeps going past its end
+ * point, so only which way it leaves the gun counts. Walls in between are not
+ * taken into account. Each pellet of a shotgun is one shot.
+ */
+double shotHitChance(const int start[3], const int aim[3], int rxy, int rz, const int lo[3], const int hi[3]);
+
+/** Accuracy reticle settings: sizes in percent of the original reticle. */
+const int kReticleMinPctDefault = 100;  // a sure hit (100 = the final lock-on frame)
+const int kReticleMaxPctDefault = 200;  // a poor shot (300 = the first lock-on frame)
+const int kReticleMinPctLow = 50;
+const int kReticleMaxPctHigh = 300;
+
+/** The hit chance (percent) at or under which the reticle is at its largest. */
+const int kReticleMaxAtDefault = 50;
+const int kReticleMaxAtHigh = 90;
+
+/**
+ * The reticle size (percent) for a hit chance (0..1): minPct for a sure hit,
+ * maxPct at a chance of maxAtPct percent or less, in a straight line between.
+ */
+int reticleSizePct(double chance, int minPct, int maxPct, int maxAtPct);
+
+/**
+ * How to draw the reticle at sizePct percent of its final lock-on frame. The
+ * original's lock-on frames are the same reticle drawn smaller each frame
+ * (shape 0x59A frames 0-5: 72, 62, 54, 44, 34 and 24 pixels wide), so the
+ * frame nearest the size is used, and its four quarters are moved out (or
+ * in) by shift pixels each to make up the rest. widths[] holds the frames'
+ * widths, the last one being 100%.
+ */
+void reticleFrameFor(int sizePct, const int *widths, int count, int &frame, int &shift);
+
 } // namespace Templar
 
 #endif

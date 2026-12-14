@@ -71,6 +71,17 @@ public:
 #ifdef TEMPLAR
 	//! Where the reticle goes on an item, as in the DOS original.
 	static Point3 getReticlePoint(const Item *item);
+
+	//! Templar's accuracy reticle: the chance (0..1) the Silencer's next shot
+	//! hits the item, from the game's own spread rules (game/combat-logic.h).
+	static double hitChance(const Actor *shooter, const Item *target);
+	//! The size (percent of the original) to draw the reticle at, eased
+	//! toward the hit chance; -1 with the setting off.
+	static int getDrawSizePct();
+	//! The latest hit chance and the size it asks for (for `do reticle`).
+	static double getLastChance() { return _templarChance; }
+	static int getTargetSizePct() { return _templarTargetPct; }
+	uint16 getTargetItem() const { return _reticleSpriteProcess ? _lastTargetItem : 0; }
 #endif
 
 private:
@@ -88,6 +99,13 @@ private:
 	uint16 _reticleStyle;
 
 	static TargetReticleProcess *_instance;
+#ifdef TEMPLAR
+	void updateAccuracySize();
+	static double _templarChance;
+	static int _templarTargetPct;
+	static double _templarDrawPct;
+	static uint32 _templarLastTick;
+#endif
 };
 
 } // End of namespace Ultima8

@@ -70,6 +70,11 @@ void registerEngineDefaults() {
 	ConfMan.registerDefault("bomb_speed", 70);
 	// Templar: "Weapon Tweaks and Fixes" (src/game/weapon-tweaks.h).
 	ConfMan.registerDefault("weapon_tweaks", true);
+	// Templar: the reticle grows and shrinks with the chance to hit (game/combat-logic.h).
+	ConfMan.registerDefault("reticle_accuracy", true);
+	ConfMan.registerDefault("reticle_min_size", 100);
+	ConfMan.registerDefault("reticle_max_size", 200);
+	ConfMan.registerDefault("reticle_max_at", 50);
 	// Templar: rotating autosaves (src/game/autosave.h).
 	ConfMan.registerDefault("autosave_minutes", 5);
 	// Templar: search auto-target and highlight (src/game/templar-search.h).

@@ -67,6 +67,11 @@ and are saved when the menu closes. Pages:
   steps, default +50%; 0% is the original). `crouch_aim_bonus` in `[settings]`; see `docs/accuracy.md`.
   SPEWER BOMBS: how fast the floor-hatch spewer's bombs fly (30-100% in 10% steps, default 70%), along
   the same arc so they land in the same place. `bomb_speed` in `[settings]`.
+  ACCURACY RETICLE (on): the reticle's size follows the chance the next shot hits, with no lock-on
+  animation; SURE HIT SIZE (50-100%, default 100%), POOR SHOT SIZE (100-300%, default 200%) and
+  LARGEST AT, the hit chance at or under which it is largest (0-90%, default 50%). 100% is the
+  original reticle once locked on. `reticle_accuracy`, `reticle_min_size`, `reticle_max_size`,
+  `reticle_max_at` in `[settings]`; see `docs/accuracy.md`.
 - **CAMERA**: stop at level edges (on by default), how far past what the Silencer can see the camera
   may look (EDGE MARGIN), and how softly it returns to him after an edge (`camera_keep_in_level`,
   `camera_edge_margin`, `camera_edge_return_ms` in `[settings]`; see the README's Camera section).

@@ -99,6 +99,17 @@ target; `tests/scripts/reticle-aim.txt` checks them on mission 1's first room.
   **Weapon Tweaks and Fixes** (Options > Gameplay, `weapon_tweaks`, on by default) a crouched shot
   waits as long as the pump would have taken (58 ticks, as standing); off plays the original
   (`weapon-shotgun-crouch-original`).
+- Reticle size: the original's reticle has no accuracy logic. When it picks a new target
+  (`1130:0459`) it plays shape 0x59A frames 0-5 once, 20 kernel ticks each (2 seconds; the
+  frames are the same reticle drawn 72, 62, 54, 44, 34 and 24 pixels wide, so it closes in),
+  then holds the last frame; when the target moves (`10a0:1531`) it only moves the sprite.
+  Templar's accuracy reticle (`reticle_accuracy`, on by default) skips the lock-on and sizes the
+  reticle by the chance the Silencer's next shot hits: the same spread his shot gets
+  (`1138:09c9`'s divisors by fire type, the crouched bonus, the 0x50 cap, a third of it for
+  height) from the gun's position in his fire animation to the target point, with rays through
+  the whole spread box tested against the target's box (each shotgun pellet is one shot; walls in
+  between are not counted). The size is drawn with the nearest lock-on frame, its quarters moved
+  out or in by whole pixels for the rest, so no pixel is resampled. Off = the original.
 - Spare pistol clips at the start of a new game: mission 1's start egg (`MISS1EGG`) gives the
   Silencer one spare clip (shape 0x33D, quality 1) on every difficulty. Templar gives 3 on
   Mama's Boy and Weekend Warrior, 2 on Loose Cannon and 1 (as the original) on No Remorse. There
