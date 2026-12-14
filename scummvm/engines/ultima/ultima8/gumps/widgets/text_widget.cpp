@@ -98,8 +98,23 @@ int TextWidget::getVlead() {
 Font *TextWidget::getFont() const {
 	if (_gameFont)
 		return FontManager::get_instance()->getGameFont(_fontNum, true);
+#ifdef TEMPLAR
+	Font *font = FontManager::get_instance()->getTTFont(_fontNum);
+	if (!font) {
+		// A build without FreeType has no TrueType fonts: fall back to the
+		// game's own font 0 instead of crashing on a null font.
+		static bool warned = false;
+		if (!warned) {
+			warning("TrueType font %d missing (no FreeType?); using game font 0", _fontNum);
+			warned = true;
+		}
+		font = FontManager::get_instance()->getGameFont(0, true);
+	}
+	return font;
+#else
 	else
 		return FontManager::get_instance()->getTTFont(_fontNum);
+#endif
 }
 
 bool TextWidget::setupNextText() {
