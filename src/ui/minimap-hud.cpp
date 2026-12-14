@@ -398,7 +398,7 @@ public:
 	void place(const MinimapSettings &s) {
 		int w = kBoxW[s.size], h = kBoxH[s.size];
 		// Screens under 720 pixels tall (640x480 and the like): 20% smaller,
-		// so the map doesn't crowd the view (Ben, 2026-12-13).
+		// so the map doesn't crowd the view (Illuminerdi, 2026-12-13).
 		int ow = 0, oh = 0;
 		displayOutputSize(ow, oh);
 		if (oh > 0 && oh < 720) {

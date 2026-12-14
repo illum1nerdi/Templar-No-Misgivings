@@ -466,7 +466,7 @@ void CurrentMap::updateFastArea(const Point3 &from, const Point3 &to) {
 
 #ifdef TEMPLAR
 	// Templar: the activation (wake) area is 1280x720 game pixels around the
-	// same point (Ben's minimum, 2026-12-14; the original woke only its
+	// same point (Illuminerdi's minimum, 2026-12-14; the original woke only its
 	// 640x480 view), the whole view when it is no bigger or wide activation
 	// is on.
 	{
