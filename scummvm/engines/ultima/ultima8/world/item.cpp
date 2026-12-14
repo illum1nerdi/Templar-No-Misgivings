@@ -21,6 +21,7 @@
 
 #include "ultima/ultima.h"
 #include "ultima/ultima8/ultima8.h"
+#include "common/config-manager.h"
 #include "ultima/ultima8/usecode/usecode.h"
 #include "ultima/ultima8/games/game_data.h"
 #include "ultima/ultima8/usecode/uc_machine.h"
@@ -635,6 +636,74 @@ bool Item::isCentreOn(const Item &item2) const {
 	return false;
 }
 
+#ifdef TEMPLAR
+// Templar: the original (CRUSADER.EXE v1.21) tests items against the game
+// view's 640x480 rectangle (the gump at 1478:4014). A wider view must not
+// let guards, cameras and turrets see further than they did, so game logic
+// keeps that rectangle unless wide_activation is on (as the activation area
+// does, CurrentMap::updateFastArea).
+Common::Rect32 Item::logicViewRect() {
+	GameMapGump *game_map = Ultima8Engine::get_instance()->getGameMapGump();
+	if (!game_map)
+		return Common::Rect32();
+	const Common::Rect32 dims = game_map->getDims();
+	const bool wide = ConfMan.hasKey("wide_activation") && ConfMan.getBool("wide_activation");
+	if (wide || !GAME_IS_CRUSADER)
+		return dims;
+	// The wake area (CurrentMap::updateFastArea): the original used its whole
+	// 640x480 view, Templar wakes at least 1280x720, and what is awake can see.
+	const int32 w = MIN<int32>(dims.width(), kWakeWidth);
+	const int32 h = MIN<int32>(dims.height(), kWakeHeight);
+	return Common::Rect32(-w / 2, -h / 2, w - w / 2, h - h / 2);
+}
+
+bool Item::getScreenRect(Common::Rect32 &r) const {
+	GameMapGump *game_map = Ultima8Engine::get_instance()->getGameMapGump();
+	if (!game_map)
+		return false;
+	int32 screenx = -1;
+	int32 screeny = -1;
+	if (!game_map->GetLocationOfItem(_objId, screenx, screeny))
+		return false;
+	const Shape *shape = getShapeObject();
+	if (!shape)
+		return false;
+	const ShapeFrame *frame = shape->getFrame(getFrame());
+	if (!frame)
+		return false;
+	r = Common::Rect32(screenx - frame->_xoff, screeny - frame->_yoff,
+	                   screenx - frame->_xoff + frame->_width, screeny - frame->_yoff + frame->_height);
+	return true;
+}
+
+bool Item::isOnScreen() const {
+	Common::Rect32 r;
+	if (!getScreenRect(r))
+		return false;
+	return logicViewRect().contains(r);
+}
+
+// CRUSADER.EXE 10a0:40c8: the sprite rectangle overlaps the view
+// (1268:02db). ScummVM tested only two corners, one of them misplaced.
+bool Item::isPartlyOnScreen() const {
+	Common::Rect32 r;
+	if (!getScreenRect(r))
+		return false;
+	return logicViewRect().intersects(r);
+}
+
+// CRUSADER.EXE 10a0:41f0: the sprite clipped to the view (1268:0104) keeps
+// at least half its width and all of its height.
+bool Item::isMajorityOnScreen() const {
+	Common::Rect32 r;
+	if (!getScreenRect(r))
+		return false;
+	Common::Rect32 v = r.findIntersectingRect(logicViewRect());
+	if (v.isEmpty())
+		return false;
+	return v.width() >= r.width() / 2 && v.height() == r.height();
+}
+#else
 bool Item::isOnScreen() const {
 	GameMapGump *game_map = Ultima8Engine::get_instance()->getGameMapGump();
 
@@ -684,6 +753,8 @@ bool Item::isPartlyOnScreen() const {
 
 	return false;
 }
+
+#endif
 
 bool Item::canExistAt(int32 x, int32 y, int32 z, bool needsupport) const {
 	CurrentMap *cm = World::get_instance()->getCurrentMap();
@@ -1437,6 +1508,10 @@ uint16 Item::fireWeapon(int32 x, int32 y, int32 z, Direction dir, int firetype, 
 	return spriteprocpid;
 }
 
+#ifdef TEMPLAR
+bool Item::s_fireLineTested = false;
+#endif
+
 uint16 Item::fireDistance(const Item *other, Direction dir, int16 xoff, int16 yoff, int16 zoff) const {
 	if (!other)
 		return 0;
@@ -1498,7 +1573,20 @@ uint16 Item::fireDistance(const Item *other, Direction dir, int16 xoff, int16 yo
 				}
 			}
 		}
+#ifdef TEMPLAR
+		// CRUSADER.EXE 1128:1755: an NPC whose fire animation has no attack
+		// frame can't fire at all (0), and the line of fire is not tested
+		// (1478:26bc stays 0, so the guards' sight check falls back to the
+		// line of sight test).
+		if (!first_offsets) {
+			s_fireLineTested = false;
+			return 0;
+		}
+#endif
 	}
+#ifdef TEMPLAR
+	s_fireLineTested = true;
+#endif
 
 	Point3 pt = getLocation();
 	Point3 pto = other->getLocation();

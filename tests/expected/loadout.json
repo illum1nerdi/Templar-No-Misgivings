@@ -1,12 +1,12 @@
 {
-  "01-loadout.png": "54cabd018e212e479c5d1010d4278079",
-  "02-equipment.png": "c72e3e9800b9fefdb0eda97a1299a1d4",
-  "02b-stats-hidden.png": "851bcff741a87d8a8c039aaf0d49b042",
-  "03-keyboard.png": "b687f2d98ab62f68a075a2a954595d2c",
-  "04-closed.png": "51630028515058a2a1b7f2132bc10d61",
+  "01-loadout.png": "fafc8d3454915ffdf428be230334a4b6",
+  "02-equipment.png": "cbb8fa2b4697be6cab88f9a9e27c236b",
+  "02b-stats-hidden.png": "9cedd80a98d1914c9a1b86aba060a173",
+  "03-keyboard.png": "813e370b7d98e124f282008ce7e1b9a1",
+  "04-closed.png": "9f3975d74f957f2578f30be368f304fc",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
-    "tick 116: search auto 9263 shape 0x102 (nearest)"
+    "tick 114: search auto 9263 shape 0x102 (nearest)"
   ]
 }

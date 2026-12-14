@@ -28,7 +28,7 @@ that landed them.
 | Keyboard rebinding in Options > Controls > Keyboard keys (30 actions, keys swap, saved to templar.ini's [keyboard]) | #27 |
 | Tank movement option (classic controls: the stick works like the PC arrow keys), LT while holstered = tank, hold A to draw/holster | #31 |
 | Frame profiler (`--profile`: logic/draw time and processes per frame, slowest process classes) and a chained-explosion stress scene; first measurements in docs/performance.md | #37 |
-| Widescreen activation area: a wider view or zoom draws more of the map but wakes enemies, eggs and triggers only in a 1280x720 area (the original's was 640x480; 720p minimum since this PR); Options > Display > Wake the whole view turns that off | #39 |
+| Widescreen activation area: a wider view or zoom draws more of the map but wakes enemies, eggs and triggers only in a 1280x720 area (the original's was 640x480); Options > Display > Wake the whole view turns that off | #39, #117 |
 | Mouse button rebinding: middle, side buttons and wheel each get an action (Options > Controls > Keyboard keys > Mouse buttons) | #40 |
 | Chained explosions: processes indexed by item, so usecode's "process exclude" check no longer walks every process; the 400-barrel stall drops from 354 ms to 76 ms with the same results | #41 |
 | Chained explosions: pid lookups from a table instead of a list walk; the stall is now 41 ms | #42 |

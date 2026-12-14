@@ -21,6 +21,7 @@
 
 #include "ultima/ultima8/audio/audio_process.h"
 #include "ultima/ultima8/world/actors/surrender_process.h"
+#include "ultima/ultima8/kernel/delay_process.h"
 #include "ultima/ultima8/world/actors/attack_process.h"
 #include "ultima/ultima8/world/actors/main_actor.h"
 #include "ultima/ultima8/kernel/kernel.h"
@@ -73,6 +74,29 @@ void SurrenderProcess::run() {
 		return;
 	}
 
+#ifdef TEMPLAR
+	// CRUSADER.EXE 1100:04ab: the original runs this once a second (sleep
+	// 0x3c ticks at the end of every run) and only while the NPC is not busy
+	// and mostly on screen; ScummVM ran it every tick anywhere in the fast area.
+	if (GAME_IS_REMORSE) {
+		if (a->hasFlags(Item::FLG_FASTAREA) && !a->isBusy() && a->isMajorityOnScreen()) {
+			a->setActorFlag(Actor::ACT_SURRENDERED);
+			const Direction direction = a->getDirToItemCentre(*main);
+			if (a->getDir() != direction) {
+				a->turnTowardDir(direction);
+			} else {
+				const int16 soundno = checkRandomSoundRemorse();
+				AudioProcess *audio = AudioProcess::get_instance();
+				if (soundno != -1 && audio)
+					audio->playSFX(soundno, 0x80, _itemNum, 1);
+			}
+		}
+		DelayProcess *dp = new DelayProcess(0x3c);
+		Kernel::get_instance()->addProcess(dp);
+		waitFor(dp);
+		return;
+	}
+#endif
 	// do nothing while we are not in the fast area or busy
 	if (!a->hasFlags(Item::FLG_FASTAREA) || a->isBusy())
 		return;
