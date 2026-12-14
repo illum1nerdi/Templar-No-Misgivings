@@ -1294,7 +1294,7 @@ public:
 		kFullscreen = 1, kResolution, kFiltering, kFrameSkip, kZoom, kWideActivation,
 		kMusic = 10, kSfx, kSpeech, kMute, kAudioQuality, kMusicStereo, kMusicReverb,
 		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40, kInstantFalling = 45,
-		kMinimap = 50, kMinimapSize, kMinimapOpacity, kHudZoom = 80,
+		kMinimap = 50, kMinimapSize, kMinimapOpacity, kHudZoom = 80, kMinimapZoom,
 		kPrompts = 25, kPadButtons, kRumble, kDpadMove, kTank, kKeyboardKeys = 60, kCameraSmoothing = 70, kAutosave = 75,
 		kInfo = 30
 	};
@@ -1354,6 +1354,10 @@ public:
 			}
 			hz.value = hudZoomSetting() - kHudZoomMinHalves;
 			hz.desc = hudZoomHelp();
+			Widget &mz = row(kMinimapZoom, Widget::kChoice, "MINIMAP ZOOM", "");
+			mz.choices = hz.choices;
+			mz.value = minimapZoomSetting() - kHudZoomMinHalves;
+			mz.desc = minimapZoomHelp();
 			{
 				// Scanlines and CRT only on screens 720 pixels tall or more.
 				Widget &f = row(kFiltering, Widget::kChoice, "SCREEN FILTER", "");
@@ -1605,6 +1609,10 @@ public:
 			setHudZoomSetting(w.value + kHudZoomMinHalves);
 			w.desc = hudZoomHelp();
 			break;
+		case kMinimapZoom:
+			setMinimapZoomSetting(w.value + kHudZoomMinHalves);
+			w.desc = minimapZoomHelp();
+			break;
 		case kFiltering:
 			displaySetScreenFilter(w.value);
 			ConfMan.set("screen_filter", screenFilterKey(w.value));
@@ -1704,12 +1712,19 @@ private:
 	}
 
 	static Common::String hudZoomHelp() {
-		Common::String s = "How big the status bar, pickups and minimap are drawn. 1X is a readable size for your display "
-		                   "(the size AUTO zoom picks), whatever the zoom.";
-		const HudScale hs = hudScaleFor(displayReadableZoomHalves(), displayZoomHalves(), hudZoomSetting(),
+		return zoomSettingHelp("How big the status bar and pickups are drawn. 1X is a readable size for your display "
+		                       "(the size AUTO zoom picks), whatever the zoom.", hudZoomSetting());
+	}
+	static Common::String minimapZoomHelp() {
+		return zoomSettingHelp("How big the minimap is drawn, on its own. 1X is a readable size for your display, "
+		                       "whatever the zoom; MINIMAP SIZE sets how much of the map it shows.", minimapZoomSetting());
+	}
+	static Common::String zoomSettingHelp(const char *what, int setting) {
+		Common::String s = what;
+		const HudScale hs = hudScaleFor(displayReadableZoomHalves(), displayZoomHalves(), setting,
 		                                gameViewW(), gameViewH());
-		s += Common::String::format(" Now %s screen pixels per HUD pixel", hudScaleLabel(hs).c_str());
-		const HudScale want = hudScaleFor(displayReadableZoomHalves(), displayZoomHalves(), hudZoomSetting(), 1 << 16, 1 << 16);
+		s += Common::String::format(" Now %s screen pixels per pixel", hudScaleLabel(hs).c_str());
+		const HudScale want = hudScaleFor(displayReadableZoomHalves(), displayZoomHalves(), setting, 1 << 16, 1 << 16);
 		s += (long)want.num * hs.den > (long)hs.num * want.den ? " (lowered to fit the screen)." : ".";
 		if (!hs.isWhole())
 			s += " Half steps are blended at the pixel edges to stay even.";
@@ -1720,6 +1735,8 @@ private:
 	void updateHudZoomHelp() {
 		if (Widget *wd = findWidget(kHudZoom))
 			wd->desc = hudZoomHelp();
+		if (Widget *wd = findWidget(kMinimapZoom))
+			wd->desc = minimapZoomHelp();
 	}
 
 	static Common::String zoomHelp(int ow, int oh) {

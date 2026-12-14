@@ -255,9 +255,11 @@ void Gump::Paint(RenderSurface *surf, int32 lerp_factor, bool scaled) {
 #ifdef TEMPLAR
 int Gump::_templarHudNum = 1;
 int Gump::_templarHudDen = 1;
+int Gump::_templarMapNum = 1;
+int Gump::_templarMapDen = 1;
 
 bool Gump::templarHudScaled() const {
-	return _templarHudNum != _templarHudDen && _parent && !_parent->_parent && isTemplarHud();
+	return templarNum() != templarDen() && _parent && !_parent->_parent && isTemplarHud();
 }
 
 namespace {
@@ -326,7 +328,7 @@ void Gump::paintTemplarHud(RenderSurface *surf, int32 lerp_factor, bool scaled) 
 	const int w = _dims.width(), h = _dims.height();
 	if (w <= 0 || h <= 0)
 		return;
-	const Templar::HudScale s = { _templarHudNum, _templarHudDen };
+	const Templar::HudScale s = { templarNum(), templarDen() };
 	Graphics::ManagedSurface *raw = surf->getRawSurface();
 	const int bpp = raw->format.bytesPerPixel;
 	int32 ox = 0, oy = 0;
@@ -521,8 +523,8 @@ void Gump::setRelativePosition(Gump::Position pos, int xoffset, int yoffset) {
 #ifdef TEMPLAR
 		// A scaled HUD gump lays out in HUD pixels.
 		if (templarHudScaled())
-			rect = Common::Rect32(0, 0, rect.width() * _templarHudDen / _templarHudNum,
-			                      rect.height() * _templarHudDen / _templarHudNum);
+			rect = Common::Rect32(0, 0, rect.width() * templarDen() / templarNum(),
+			                      rect.height() * templarDen() / templarNum());
 #endif
 
 		switch (pos) {
@@ -615,8 +617,8 @@ void Gump::GumpToScreenSpace(int32 &gx, int32 &gy, PointRoundDir r) {
 void Gump::ParentToGump(int32 &px, int32 &py, PointRoundDir) {
 #ifdef TEMPLAR
 	if (templarHudScaled()) {
-		px = templarFloorDiv((int64)px * _templarHudDen, _templarHudNum);
-		py = templarFloorDiv((int64)py * _templarHudDen, _templarHudNum);
+		px = templarFloorDiv((int64)px * templarDen(), templarNum());
+		py = templarFloorDiv((int64)py * templarDen(), templarNum());
 	}
 #endif
 	px -= _x;
@@ -633,8 +635,8 @@ void Gump::GumpToParent(int32 &gx, int32 &gy, PointRoundDir) {
 	gy += _y;
 #ifdef TEMPLAR
 	if (templarHudScaled()) {
-		gx = templarFloorDiv((int64)gx * _templarHudNum, _templarHudDen);
-		gy = templarFloorDiv((int64)gy * _templarHudNum, _templarHudDen);
+		gx = templarFloorDiv((int64)gx * templarNum(), templarDen());
+		gy = templarFloorDiv((int64)gy * templarNum(), templarDen());
 	}
 #endif
 }

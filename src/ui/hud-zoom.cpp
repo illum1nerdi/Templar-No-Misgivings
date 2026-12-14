@@ -31,20 +31,25 @@ namespace Templar {
 
 using namespace Ultima::Ultima8;
 
-int hudZoomSetting() {
-	if (!ConfMan.hasKey("hud_zoom"))
+static int zoomSetting(const char *key) {
+	if (!ConfMan.hasKey(key))
 		return kHudZoomDefaultHalves;
-	const int halves = parseHudZoom(ConfMan.get("hud_zoom").c_str());
+	const int halves = parseHudZoom(ConfMan.get(key).c_str());
 	return halves < 0 ? (int)kHudZoomDefaultHalves : halves;
 }
 
-void setHudZoomSetting(int halves) {
+static void setZoomSetting(const char *key, int halves) {
 	char buf[16];
 	formatHudZoom(CLIP<int>(halves, kHudZoomMinHalves, kHudZoomMaxHalves), buf, sizeof(buf));
-	ConfMan.set("hud_zoom", buf);
+	ConfMan.set(key, buf);
 }
 
-HudScale currentHudScale() {
+int hudZoomSetting() { return zoomSetting("hud_zoom"); }
+void setHudZoomSetting(int halves) { setZoomSetting("hud_zoom", halves); }
+int minimapZoomSetting() { return zoomSetting("minimap_zoom"); }
+void setMinimapZoomSetting(int halves) { setZoomSetting("minimap_zoom", halves); }
+
+static HudScale scaleFor(int zoomHalves) {
 	int w = 640, h = 480;
 	Ultima8Engine *engine = Ultima8Engine::get_instance();
 	if (engine && engine->getDesktopGump()) {
@@ -54,8 +59,11 @@ HudScale currentHudScale() {
 	} else {
 		displayGameViewSize(w, h);
 	}
-	return hudScaleFor(displayReadableZoomHalves(), displayZoomHalves(), hudZoomSetting(), w, h);
+	return hudScaleFor(displayReadableZoomHalves(), displayZoomHalves(), zoomHalves, w, h);
 }
+
+HudScale currentHudScale() { return scaleFor(hudZoomSetting()); }
+HudScale currentMinimapScale() { return scaleFor(minimapZoomSetting()); }
 
 Common::String hudScaleLabel(HudScale s) {
 	// Screen pixels per HUD pixel, to two places at most.
@@ -73,6 +81,9 @@ void hudFrame() {
 	const HudScale s = currentHudScale();
 	Gump::_templarHudNum = s.num;
 	Gump::_templarHudDen = s.den;
+	const HudScale m = currentMinimapScale();
+	Gump::_templarMapNum = m.num;
+	Gump::_templarMapDen = m.den;
 	// The status bar anchors itself while painting; do it now so it's
 	// already in place when it's scaled this frame.
 	if (CruStatusGump *status = CruStatusGump::get_instance())

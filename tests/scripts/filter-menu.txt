@@ -18,6 +18,7 @@ f1200  key press return               # Loose Cannon (the default)
 +30    pad press down
 +5     pad press down
 +5     pad press down                 # (past HUD zoom)
++5     pad press down                 # (past minimap zoom)
 +5     pad press down                 # screen filter
 +5     pad press right
 +5     pad press right

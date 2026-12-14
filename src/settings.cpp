@@ -128,7 +128,8 @@ static const SettingKey kSettings[] = {
 	{ "zoom", "zoom", "text", "How big the game is drawn: auto, or 1 to 4 in steps of 0.5 (1 = the original pixel size).\n"
 	                            "# auto picks the size closest to (or a little under) how big the game looked on a CRT,\n"
 	                            "# from the display's DPI. The rest of the screen shows more of the map." },
-	{ "hud_zoom", "hud_zoom", "text", "How big the HUD (status bar, pickups, minimap) is drawn: 0.5 to 3 in steps of 0.5 (default 1).\n"
+	{ "minimap_zoom", "minimap_zoom", "text", "How big the minimap is drawn, separately from the HUD: 0.5 to 3 in steps of 0.5 (default 1)." },
+	{ "hud_zoom", "hud_zoom", "text", "How big the HUD (status bar, pickups) is drawn: 0.5 to 3 in steps of 0.5 (default 1).\n"
 	                                    "# 1 is a readable size for the display (the size auto zoom picks), whatever the zoom." },
 	{ "music_volume", "music_volume", "int", "Music volume, 0-256." },
 	{ "sfx_volume", "sfx_volume", "int", "Sound effects volume, 0-256." },

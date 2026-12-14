@@ -27,9 +27,13 @@ namespace Templar {
 /** The hud_zoom setting in halves (1 = 0.5x ... 6 = 3x; default 2 = 1x). */
 int hudZoomSetting();
 void setHudZoomSetting(int halves);
+/** The minimap_zoom setting: the minimap's own scale, same steps and rules as the HUD's. */
+int minimapZoomSetting();
+void setMinimapZoomSetting(int halves);
 
 /** The HUD's scale right now (HUD pixels to game pixels). */
 HudScale currentHudScale();
+HudScale currentMinimapScale();
 /** How many screen pixels one HUD pixel covers, for the menus ("1.5X"). */
 Common::String hudScaleLabel(HudScale s);
 
