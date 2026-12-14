@@ -52,6 +52,7 @@ struct WeaponInfo {
 	uint16 _energyUse; //! Energy used by each shot
 	uint8 _field8;	//! Not totally sure, used like "cycle time" in Attack Process
 	uint16 _shotDelay; //! Delay between shots
+	uint8 _burst;	//! Rounds per trigger pull (Templar: CRUSADER.EXE weapon table +8; BA-41/RP-22 2, RP-32 3)
 
 	enum DmgType {
 		DMG_NORMAL = 0x0001,

@@ -12,6 +12,19 @@
  *    0x2C9) throws MINELET bombs (shape 0x29E) with the usecode hurl
  *    intrinsic. Templar plays their flight slower (bomb_speed percent,
  *    default 70) along the same arc, so they land where they would have.
+ *  - the Silencer's rate of fire, as the original times it (measured in
+ *    DOSBox-X): after a shot the mover sleeps the weapon's shot delay
+ *    (CRUSADER.EXE weapon table 1478:20c6, = remorseweapons.ini shot_delay)
+ *    and wakes once start + delay < now (11e0:0379), firing on its next run:
+ *    delay + 2 kernel ticks between shots. Reloads sleep 15 and an empty
+ *    weapon 20 the same way. Burst weapons (BA-41, RP-22: 2 rounds; RP-32:
+ *    3; table +8) fire the extra rounds on their own, 4 ticks apart
+ *    (1130:01a5), and the delay then counts from the last round.
+ *  - Templar's "Weapon Tweaks and Fixes" (weapon_tweaks, default on): the
+ *    SG-A1 shotgun pumps after every shot standing (as in the original),
+ *    which sets its pace; crouched the original skips the pump and fires
+ *    about twice as fast. With the tweak a crouched shot waits as long as the
+ *    pump would have taken. Off: as the original.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -61,6 +74,20 @@ const int kBombSpeedMin = 30;
  * Gravity stays at least 1 when it was non-zero.
  */
 void slowedHurl(int speedPct, int &xs, int &ys, int &zs, int &grav);
+
+/** Kernel ticks from the original's sleep (delay ticks) to the next shot: delay + 2. */
+const int kFireWakeTicks = 2;
+inline int fireWaitTicks(int delayTicks) { return delayTicks + kFireWakeTicks; }
+/** Kernel ticks between the rounds of a burst (BA-41, RP-22, RP-32). */
+const int kBurstGapTicks = 4;
+/** SG-A1 shotgun shape: pumps after every standing shot. */
+const int kShotgunShape = 0x332;
+/**
+ * With weapon tweaks on: the wait after a crouched shotgun shot, as long as
+ * standing: the shot's wait, the pump animation, and the tick after it ends
+ * on which the next shot goes.
+ */
+inline int crouchedShotgunWaitTicks(int delayTicks, int pumpTicks) { return fireWaitTicks(delayTicks) + pumpTicks + 1; }
 
 /**
  * The x/y spread (half width, world units) of a shot the Silencer fires at a

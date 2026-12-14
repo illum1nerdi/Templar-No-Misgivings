@@ -1,6 +1,6 @@
 /* Templar: No Misgivings
  *
- * Black frame insertion: fitting the 30 Hz game to the display, pacing, and
+ * Black frame insertion: fitting a 60 Hz strobe to the display, pacing, and
  * the brightness boost. See bfi.h.
  *
  * This program is free software: you can redistribute it and/or modify
@@ -30,18 +30,18 @@ BfiPlan bfiPlan(float refreshHz) {
 		p.problem = kBfiUnknownRate;
 		return p;
 	}
-	if (refreshHz < 2 * kBfiGameHz * 0.995f) {
+	if (refreshHz < 2 * kBfiStrobeHz * 0.995f) {
 		p.problem = kBfiTooSlow;
 		return p;
 	}
-	const int n = (int)floorf(refreshHz / kBfiGameHz + 0.5f);
-	const float off = fabsf(refreshHz - (float)(n * kBfiGameHz));
+	const int n = (int)floorf(refreshHz / kBfiStrobeHz + 0.5f);
+	const float off = fabsf(refreshHz - (float)(n * kBfiStrobeHz));
 	if (n % 2 != 0 || n > kBfiMaxRefreshes || off > refreshHz * 0.005f) {
 		p.problem = kBfiNotMultiple;
 		return p;
 	}
 	p.problem = kBfiOk;
-	p.refreshesPerFrame = n;
+	p.refreshesPerStrobe = n;
 	p.litRefreshes = n / 2;
 	return p;
 }
@@ -52,14 +52,14 @@ void BfiPacer::reset(const BfiPlan &plan) {
 	_haveLast = false;
 	_lastUs = 0;
 	_missed = 0;
-	_frames = 0;
+	_strobes = 0;
 	_early = 0;
 }
 
 int BfiPacer::presented(uint64_t nowUs) {
-	const int n = _plan.refreshesPerFrame;
+	const int n = _plan.refreshesPerStrobe;
 	if (_phase == 0)
-		_frames++;
+		_strobes++;
 	int took = 1;
 	if (_haveLast && n > 0 && _plan.refreshHz > 0.0f) {
 		const double period = 1e6 / _plan.refreshHz;
@@ -81,8 +81,8 @@ int BfiPacer::presented(uint64_t nowUs) {
 	_phase += took;
 	if (_phase >= n) {
 		// A late lit present must not swallow the whole black half: show at
-		// least one black refresh before the next game frame. Late black
-		// presents just start the next game frame.
+		// least one black refresh before the next strobe. Late black
+		// presents just start the next strobe.
 		_phase = wasLit ? _plan.litRefreshes : 0;
 	}
 	return took;

@@ -22,6 +22,7 @@
  *   mark <name>                  remember the Silencer's position, facing and rounds fired
  *   expect <check> [<name>]      fail the run (exit code 1) unless the check holds:
  *                                moved|still|turned|same-dir|fired|not-fired <name>,
+ *                                rounds <name> <n> (exactly n rounds fired since the mark),
  *                                fell (more than 8 lower)|level (same height) <name>,
  *                                combat on|off, kneeling on|off, busy on|off (animating),
  *                                anim <n> (the animation playing, an Animation::Sequence number),
@@ -36,6 +37,7 @@
  *   do items <range>             log the solid items within <range> world units of him
  *   do hurl <shape> <xs> <ys> <zs> <g>  throw the nearest item of that shape, as the usecode hurl intrinsic
  *   do find <shape>              log the nearest item of that shape (flying ones first) and where it is
+ *   do weapon <shape>            the weapon in his hands becomes that one (200 rounds, full energy)
  *   do minimap                   log the height the minimap was last drawn for
  *   do room <x> <y> <z>          flip the room with floor at world x y z between shown and hidden on the maps (as Ctrl+A)
  *   do roomstate <x> <y> <z>     log whether that room is reachable and shown

@@ -895,11 +895,11 @@ void OSystem_SDL3::refreshBfi() {
 	const bool canRun = _bfiWanted && plan.ok() && _vsync && !_options.headless && _window &&
 	                    !(SDL_GetWindowFlags(_window) & (SDL_WINDOW_MINIMIZED | SDL_WINDOW_HIDDEN)) &&
 	                    SDL_GetTicks() >= _bfiRetryAt;
-	if (canRun != _bfiActive || plan.refreshesPerFrame != _bfiPlan.refreshesPerFrame) {
+	if (canRun != _bfiActive || plan.refreshesPerStrobe != _bfiPlan.refreshesPerStrobe) {
 		_bfiPacer.reset(plan);
 		if (canRun != _bfiActive)
-			debug(1, "Black frame insertion %s (%.2f Hz, %d refreshes per game frame)", canRun ? "on" : "off",
-			      plan.refreshHz, plan.refreshesPerFrame);
+			debug(1, "Black frame insertion %s (%.2f Hz, %d refreshes per 60 Hz strobe)", canRun ? "on" : "off",
+			      plan.refreshHz, plan.refreshesPerStrobe);
 	}
 	_bfiPlan = plan;
 	_bfiActive = canRun;
@@ -907,11 +907,11 @@ void OSystem_SDL3::refreshBfi() {
 
 void OSystem_SDL3::bfiPresented() {
 	_bfiPacer.presented(SDL_GetTicksNS() / 1000);
-	if (_bfiPacer.startsFrame() && _bfiPacer.framesStarted() % 300 == 0)
-		debug(2, "Black frame insertion: %u game frames, %u missed refreshes, %u ms", _bfiPacer.framesStarted(),
+	if (_bfiPacer.startsStrobe() && _bfiPacer.strobes() % 600 == 0)
+		debug(2, "Black frame insertion: %u strobes, %u missed refreshes, %u ms", _bfiPacer.strobes(),
 		      _bfiPacer.missedRefreshes(), getMillis());
-	// Presents that don't wait for the display would run the game too fast:
-	// give up on BFI for a while (the window may be hidden, or vsync ignored).
+	// Presents that don't wait for the display put the black refreshes in the
+	// wrong places: give up on BFI for a while (a hidden window, or vsync ignored).
 	if (_bfiPacer.vsyncBroken()) {
 		warning("Black frame insertion: the display isn't waiting for vsync; off for now");
 		_bfiRetryAt = SDL_GetTicks() + 5000;
@@ -1791,9 +1791,9 @@ void displaySetHudImage(const uint32 *pixels, int w, int h, int pitch, int gameX
 }
 float displayZoom() { return sdlSystem()->zoomFactor(); }
 
-bool bfiFrameLocked() { return sdlSystem()->bfiRunning(); }
+bool bfiRunning() { return sdlSystem()->bfiRunning(); }
 void bfiSetGameplay(bool gameplay) { sdlSystem()->setBfiGameplay(gameplay); }
-bool bfiStartsFrame() { return sdlSystem()->bfiStartsFrame(); }
+bool bfiStartsStrobe() { return sdlSystem()->bfiStartsStrobe(); }
 void bfiPresentHeld() { sdlSystem()->presentHeld(); }
 BfiPlan displayBfiPlan() { return sdlSystem()->bfiPlanNow(); }
 void displayBfiSettingsChanged() { sdlSystem()->refreshBfi(); }

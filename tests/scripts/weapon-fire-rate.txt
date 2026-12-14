@@ -1,0 +1,50 @@
+# The Silencer's rate of fire, as the DOS original (measured in DOSBox-X;
+# src/game/combat-logic.h): a shot every shot delay + 2 kernel ticks
+# (BA-40: 12 + 2 = 14 ticks), bursts of 2 (BA-41) or 3 (RP-32) rounds 4 ticks
+# apart, the SG-A1 shotgun pumping after every standing shot, and with
+# "Weapon Tweaks and Fixes" on (the default) the shotgun crouched waits as
+# long as its pump would take. Each weapon fires with RT held for the same
+# time; "expect rounds" counts the shots (a burst round is a shot).
+# The weapon in his hands is swapped with "do weapon".
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   pad axis rx -1.0             # draw and aim (screen left)
++200   mark ba40
++1     pad axis rt 1.0
++600   pad axis rt 0
++150   expect rounds ba40 12
++1     do weapon 0x32F              # BA-41: bursts of 2
++50    mark ba41
++1     pad axis rt 1.0
++600   pad axis rt 0
++150   expect rounds ba41 22
++1     do weapon 0x334              # RP-32: bursts of 3
++50    mark rp32
++1     pad axis rt 1.0
++600   pad axis rt 0
++150   expect rounds rp32 33
++1     do weapon 0x330              # PA-21: energy, 20 + 2 ticks
++50    mark pa21
++1     pad axis rt 1.0
++600   pad axis rt 0
++150   expect rounds pa21 8
++1     do weapon 0x332              # SG-A1 standing: shot, pump, shot
++50    mark sg
++1     pad axis rt 1.0
++900   pad axis rt 0
++300   expect rounds sg 4
++1     pad axis rx 0
++1     pad axis lt 1.0              # tactical mode
++50    pad press ls                 # L3 with LT: crouch
++200   expect kneeling on
++1     mark sgk
++1     pad axis rt 1.0
++900   pad axis rt 0
++300   expect rounds sgk 5
++1     expect kneeling on
++1     quit

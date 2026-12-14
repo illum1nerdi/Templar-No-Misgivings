@@ -1353,7 +1353,7 @@ public:
 		kTabBase = 900,
 		kFullscreen = 1, kResolution, kFiltering, kFrameSkip, kZoom, kWideActivation, kBfi, kBfiBoost, kRefreshRate, kAspect = 60,
 		kMusic = 10, kSfx, kSpeech, kMute, kAudioQuality, kMusicStereo, kMusicReverb,
-		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40, kInstantFalling = 45,
+		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40, kInstantFalling = 45, kWeaponTweaks = 46,
 		kMinimap = 50, kMinimapSize, kMinimapOpacity, kMeterNumbers = 55, kStanceIcon = 56, kTacticalRelative = 57, kSearchIcon = 58, kSearchPress = 59, kHudZoom = 80, kMinimapZoom,
 		kPrompts = 25, kPadButtons, kRumble, kDpadMove, kTank, kCameraSmoothing = 70, kAutosave = 75,
 		kMovement = 85, kTouchSize = 90, kTouchOpacity
@@ -1567,6 +1567,10 @@ public:
 				sp.choices.push_back("TAP TO SEARCH");
 				sp.value = padTapSearches() ? 1 : 0;
 			}
+			row(kWeaponTweaks, Widget::kToggle, "WEAPON TWEAKS AND FIXES",
+				"On: the SG-A1 shotgun fires crouched at the same pace as standing, as if he still pumped it. "
+				"Off: as in the original, which skips the pump crouched and fires about twice as fast.").value =
+				confBool("weapon_tweaks", true);
 			break;
 		case 3: {
 			Widget &pr = row(kPrompts, Widget::kChoice, "BUTTON PROMPTS",
@@ -1821,9 +1825,9 @@ public:
 			displayBfiSettingsChanged();
 			{
 				const BfiPlan plan = displayBfiPlan();
-				logEvent("bfi %s: %.2f Hz, %d lit + %d black refreshes per game frame, %s", w.value ? "on" : "off",
-				         plan.refreshHz, plan.litRefreshes, plan.refreshesPerFrame - plan.litRefreshes,
-				         bfiFrameLocked() ? "running" : "not running");
+				logEvent("bfi %s: %.2f Hz, %d lit + %d black refreshes per 60 Hz strobe, %s", w.value ? "on" : "off",
+				         plan.refreshHz, plan.litRefreshes, plan.refreshesPerStrobe - plan.litRefreshes,
+				         bfiRunning() ? "running" : "not running");
 			}
 			w.desc = bfiHelp();
 			if (Widget *bb = findWidget(kBfiBoost))
@@ -1885,6 +1889,10 @@ public:
 		case kTacticalRelative: ConfMan.setBool("tactical_relative", w.value != 0); break;
 		case kSearchIcon: ConfMan.setBool("search_icon", w.value != 0); break;
 		case kSearchPress: ConfMan.set("search_press", w.value ? "tap" : "hold"); break;
+		case kWeaponTweaks:
+			ConfMan.setBool("weapon_tweaks", w.value != 0);
+			logEvent("weapon tweaks %s", w.value ? "on" : "off");
+			break;
 		case kMinimap:
 			ConfMan.setBool("minimap", w.value != 0);
 			if (w.value > 0)
@@ -2012,7 +2020,7 @@ private:
 
 	static Common::String refreshHelp(bool full) {
 		Common::String s = "The refresh rate in full screen. DESKTOP keeps your display's own. "
-		                   "Black frame insertion wants 60, 120 or 240 Hz.";
+		                   "Black frame insertion wants 120 or 240 Hz.";
 		const int hz = displayCurrentRefreshHz();
 		if (!full)
 			s += " Full screen only: a window runs at the desktop's rate.";
@@ -2022,21 +2030,24 @@ private:
 	}
 
 	static Common::String bfiHelp() {
-		Common::String s = "WARNING: FLICKERS 30 TIMES A SECOND. Leave off if you are sensitive to flashing light (photosensitive epilepsy). "
-		                   "Clearer motion, like a CRT: each game frame is shown, then black for as long.";
+		Common::String s = "WARNING: STROBES 60 TIMES A SECOND. Leave off if you are sensitive to flashing light (photosensitive epilepsy). "
+		                   "Clearer motion, like a CRT: the picture is shown, then black for as long, 60 times a second.";
 		const BfiPlan plan = displayBfiPlan();
 		const int hz = (int)(plan.refreshHz + 0.5f);
 		switch (plan.problem) {
 		case kBfiOk:
-			s += Common::String::format(" Your %d Hz display: %d lit, %d black refresh%s per frame.", hz,
-			                            plan.litRefreshes, plan.refreshesPerFrame - plan.litRefreshes,
+			s += Common::String::format(" Your %d Hz display: %d lit, %d black refresh%s per strobe.", hz,
+			                            plan.litRefreshes, plan.refreshesPerStrobe - plan.litRefreshes,
 			                            plan.litRefreshes > 1 ? "es" : "");
 			break;
 		case kBfiUnknownRate:
-			s += " Needs vsync on a 60, 120 or 240 Hz display; this display's rate is unknown, so it stays off.";
+			s += " Needs vsync on a 120 or 240 Hz display; this display's rate is unknown, so it stays off.";
+			break;
+		case kBfiTooSlow:
+			s += Common::String::format(" Needs 120 or 240 Hz: at %d Hz it stays off, as black refreshes would flicker 30 times a second (see Refresh rate, full screen).", hz);
 			break;
 		default:
-			s += Common::String::format(" Needs 60, 120 or 240 Hz: at %d Hz it stays off (see Refresh rate, full screen).", hz);
+			s += Common::String::format(" Needs 120 or 240 Hz: at %d Hz it stays off (see Refresh rate, full screen).", hz);
 			break;
 		}
 		return s;

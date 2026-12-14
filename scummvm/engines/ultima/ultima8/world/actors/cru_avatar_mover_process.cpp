@@ -31,6 +31,8 @@
 #include "ultima/ultima8/audio/audio_process.h"
 
 #ifdef TEMPLAR
+#include "game/combat-logic.h"
+#include "game/weapon-tweaks.h"
 #include "game/falling.h"
 #include "game/movement.h"
 #include "game/movement-logic.h"
@@ -115,6 +117,10 @@ void CruAvatarMoverProcess::run() {
 	// A turn to set off (checkTurn) is over once the mover runs again.
 	Templar::moveSetStartTurn(false);
 	checkFooting();
+
+	// The rest of a burst goes whether fire is still held or not (CRUSADER.EXE 1130:01a5).
+	if (_burstLeft > 0 && Kernel::get_instance()->getTickNum() >= _burstNextTick)
+		tryAttack(true);
 
 	// Templar: the controller's twin-stick moves, when it is in use.
 	Templar::padTick();
@@ -705,7 +711,7 @@ void CruAvatarMoverProcess::step(Animation::Sequence action, Direction direction
 	avatar->doAnim(action, direction);
 }
 
-void CruAvatarMoverProcess::tryAttack() {
+void CruAvatarMoverProcess::tryAttack(bool burstShot) {
 	// Don't do it while this process is waiting
 	if (is_suspended())
 		return;
@@ -719,8 +725,14 @@ void CruAvatarMoverProcess::tryAttack() {
 		return;
 
 	Kernel *kernel = Kernel::get_instance();
+#ifdef TEMPLAR
+	// A burst finishes on its own (run()); only then does the trigger count again.
+	if (!burstShot && (_burstLeft > 0 || kernel->getTickNum() < _nextFireTick))
+		return;
+#else
 	if (kernel->getTickNum() < _nextFireTick)
 		return;
+#endif
 
 	if (!avatar->isInCombat()) {
 		avatar->setInCombat(0);
@@ -766,11 +778,22 @@ void CruAvatarMoverProcess::tryAttack() {
 				avatar->doAnim(Animation::reloadSmallWeapon, dir_current);
 			}
 
+#ifdef TEMPLAR
+			// CRUSADER.EXE 1130:2790 sleeps 15 ticks, waking as after a shot.
+			_nextFireTick = kernel->getTickNum() + Templar::fireWaitTicks(15);
+			_burstLeft = 0;
+#else
 			_nextFireTick = kernel->getTickNum() + 15;
+#endif
 		} else {
 			// no shots left
 			audio->playSFX(0x2a, 0x80, avatar->getObjId(), 1);
+#ifdef TEMPLAR
+			_nextFireTick = kernel->getTickNum() + Templar::fireWaitTicks(20);
+			_burstLeft = 0;
+#else
 			_nextFireTick = kernel->getTickNum() + 20;
+#endif
 		}
 	} else {
 		// Check for SGA1 reload anim (which happens every shot)
@@ -802,14 +825,51 @@ void CruAvatarMoverProcess::tryAttack() {
 			// Check if we should alert nearby NPCs
 			checkForAlertingNPCs();
 
+#ifdef TEMPLAR
+			// The original's pace (see combat-logic.h): delay + 2 ticks between
+			// shots, bursts of 2 or 3 rounds 4 ticks apart.
+			const uint32 now = kernel->getTickNum();
+			if (burstShot)
+				_burstLeft--;
+			else
+				_burstLeft = wpninfo->_burst > 1 ? wpninfo->_burst - 1 : 0;
+			_burstNextTick = now + Templar::kBurstGapTicks;
+			if (wpninfo->_shotDelay) {
+				int wait = Templar::fireWaitTicks(wpninfo->_shotDelay);
+				// Weapon tweaks: crouched, the shotgun skips its pump in the
+				// original and fires twice as fast; wait as long as the pump.
+				if (wpn->getShape() == Templar::kShotgunShape && avatar->isKneeling() && Templar::weaponTweaks())
+					wait = Templar::crouchedShotgunWaitTicks(wpninfo->_shotDelay, shotgunPumpTicks());
+				_nextFireTick = now + wait;
+			} else {
+				waitFor(fireanimpid);
+			}
+			debug(1, "Silencer fires 0x%X at tick %u%s", wpn->getShape(), now, burstShot ? " (burst)" : "");
+#else
 			if (wpninfo->_shotDelay) {
 				_nextFireTick = kernel->getTickNum() + wpninfo->_shotDelay;
 			} else {
 				waitFor(fireanimpid);
 			}
+#endif
 		}
 	}
 }
+
+#ifdef TEMPLAR
+int CruAvatarMoverProcess::shotgunPumpTicks() const {
+	// The pump is the small-weapon reload animation (tryAttack plays it after
+	// every standing SG-A1 shot): every frame shows for repeat + 1 ticks.
+	const Actor *avatar = getControlledActor();
+	if (!avatar)
+		return 0;
+	const uint32 action = AnimDat::getActionNumberForSequence(Animation::reloadSmallWeapon, avatar);
+	const AnimAction *anim = GameData::get_instance()->getMainShapes()->getAnim(avatar->getShape(), action);
+	if (!anim)
+		return 0;
+	return (int)anim->getSize() * (anim->getFrameRepeat() + 1);
+}
+#endif
 
 void CruAvatarMoverProcess::checkForAlertingNPCs() {
 	uint32 nowtick = Kernel::get_instance()->getTickNum();

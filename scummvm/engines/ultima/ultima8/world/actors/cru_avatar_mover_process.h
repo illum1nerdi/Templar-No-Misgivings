@@ -117,7 +117,8 @@ private:
 #endif
 
 	/** Try readying or firing weapon. */
-	void tryAttack();
+	/** Fire if the weapon is ready. Templar: burstShot fires the next round of a burst. */
+	void tryAttack(bool burstShot = false);
 
 	/** Check if we need to alert NPCs after firing. */
 	void checkForAlertingNPCs();
@@ -169,6 +170,11 @@ private:
 	bool runPadTactical(const Templar::PadIntent &pad);
 	uint32 _padTankFlags = 0; // movement flags tank mode set for the controller
 	void setPadTankFlags(uint32 flags);
+	/** Burst weapons (BA-41, RP-22, RP-32): rounds still to fire, and the tick the next may go. */
+	int _burstLeft = 0;
+	uint32 _burstNextTick = 0;
+	/** Kernel ticks the SG-A1's pump animation takes the Silencer (weapon tweaks). */
+	int shotgunPumpTicks() const;
 #endif
 };
 
