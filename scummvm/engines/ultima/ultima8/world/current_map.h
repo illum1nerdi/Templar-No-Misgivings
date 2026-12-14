@@ -125,6 +125,11 @@ public:
 
 	// Note that this version of getPositionInfo can not take 'flipped' into account!
 	PositionInfo getPositionInfo(int32 x, int32 y, int32 z, uint32 shape, ObjId id) const;
+#ifdef TEMPLAR
+	//! No Remorse's "can exist at" test (CRUSADER.EXE 1148:0b67): the shape's
+	//! size with shape 0x31A's flags.
+	bool canExistAtCru(uint32 shape, int32 x, int32 y, int32 z) const;
+#endif
 
 	//! Scan for a valid position for item in directions orthogonal to movedir
 	bool scanForValidPosition(int32 x, int32 y, int32 z, const Item *item,
