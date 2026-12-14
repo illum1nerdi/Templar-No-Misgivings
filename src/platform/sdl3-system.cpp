@@ -83,7 +83,7 @@ OSystem_SDL3::OSystem_SDL3(const LaunchOptions &options)
 	  _bfiCheckFrame(0), _bfiRetryAt(0),
 	  _scanTexture(nullptr), _scanKey(-1), _maskTexture(nullptr), _maskKey(-1), _bloomW(0), _bloomH(0),
 	  _prescaleTexture(nullptr), _prescaleW(0), _prescaleH(0), _zoomSetting(kZoomAuto), _zoomHalves(kZoomMinHalves),
-	  _outW(640), _outH(480), _wantW(640), _wantH(480), _resizePending(false),
+	  _outW(640), _outH(480), _safe{0, 0, 640, 480}, _wantW(640), _wantH(480), _resizePending(false),
 	  _cursorFormat(Graphics::PixelFormat::createFormatCLUT8()), _cursorHasMask(false), _cursorKeyColor(0),
 	  _cursorHotX(0), _cursorHotY(0), _cursorPaletteEnabled(false), _cursorVisible(false), _cursorDirty(true),
 	  _mouseX(0), _mouseY(0), _mixer(nullptr), _audioStream(nullptr), _startTicks(0), _virtualMillis(0),
@@ -324,6 +324,11 @@ void OSystem_SDL3::updateLayout() {
 	}
 	_outW = w;
 	_outH = h;
+	// Phones with a notch or punch hole: the game (and its HUD) stays in the
+	// safe area and the cutouts get black bands, like any border.
+	_safe = safeArea(w, h);
+	w = _safe.w;
+	h = _safe.h;
 	_zoomHalves = effectiveZoomHalves(_zoomSetting, getDisplayScale(), w, h);
 	_wantW = w * 2 / _zoomHalves;
 	_wantH = h * 2 / _zoomHalves;
@@ -337,10 +342,31 @@ void OSystem_SDL3::updateLayout() {
 	_screenDirty = true;
 }
 
+OSystem_SDL3::PixelRect OSystem_SDL3::safeArea(int w, int h) const {
+	const PixelRect whole = { 0, 0, w, h };
+	PixelRect safe = whole;
+	const int *in = _options.safeInsets;
+	SDL_Rect sdl;
+	if (in[0] >= 0) {
+		safe = PixelRect{ in[0], in[1], w - in[0] - in[2], h - in[1] - in[3] };
+	} else if (_window && SDL_GetWindowSafeArea(_window, &sdl)) {
+		// SDL gives it in window points.
+		float d = SDL_GetWindowPixelDensity(_window);
+		if (d <= 0)
+			d = 1;
+		safe = PixelRect{ (int)(sdl.x * d), (int)(sdl.y * d), (int)(sdl.w * d), (int)(sdl.h * d) };
+	}
+	// Never smaller than the smallest game screen, never outside the window.
+	if (safe.w < 320 || safe.h < 200 || safe.x < 0 || safe.y < 0 || safe.x + safe.w > w || safe.y + safe.h > h)
+		safe = whole;
+	return safe;
+}
+
 SDL_FRect OSystem_SDL3::gameRect() const {
-	// Whole pixels so the screenshot scaler and the GPU agree.
+	// Whole pixels so the screenshot scaler and the GPU agree; centred in
+	// the safe area (the whole window unless the display has cutouts).
 	const int w = _screen.w * _zoomHalves / 2, h = _screen.h * _zoomHalves / 2;
-	SDL_FRect r = { (float)((_outW - w) / 2), (float)((_outH - h) / 2), (float)w, (float)h };
+	SDL_FRect r = { (float)(_safe.x + (_safe.w - w) / 2), (float)(_safe.y + (_safe.h - h) / 2), (float)w, (float)h };
 	return r;
 }
 
@@ -1336,6 +1362,7 @@ bool OSystem_SDL3::translateEvent(const SDL_Event &evIn, Common::Event &event) {
 		return false;
 
 	case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
+	case SDL_EVENT_WINDOW_SAFE_AREA_CHANGED:
 	case SDL_EVENT_WINDOW_DISPLAY_CHANGED:
 	case SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED:
 		// A new window size or display: new game size (and auto zoom).

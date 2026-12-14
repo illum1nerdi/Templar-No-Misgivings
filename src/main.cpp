@@ -96,6 +96,7 @@ static void printUsage() {
 	"  --fullscreen / --windowed\n"
 	"  --scale=N              Initial window size as a multiple of the game resolution\n"
 	"  --resolution=WxH       Window size for this run (e.g. 640x480, 1920x1080)\n"
+	"  --safe-insets=L,T,R,B  Stand-in display cutouts in pixels (tests): the game stays inside\n"
 	"  --zoom=Z               Zoom for this run: auto, or 1 to 4 in steps of 0.5\n"
 	"  --display-scale=F      Pretend the display's scale is F (1.0 = 96 dpi) for auto zoom\n"
 	"  --refresh-rate=HZ      Pretend the display refreshes HZ times a second (black frame insertion)\n"
@@ -173,6 +174,14 @@ static bool parseCommandLine(int argc, char **argv, CommandLine &cl) {
 		else if (takeValue(i, argc, argv, "--resolution", v)) {
 			if (sscanf(v.c_str(), "%dx%d", &o.width, &o.height) != 2 || o.width < 320 || o.height < 200) {
 				fprintf(stderr, "--resolution wants WIDTHxHEIGHT, e.g. 1920x1080\n");
+				return false;
+			}
+		}
+		else if (takeValue(i, argc, argv, "--safe-insets", v)) {
+			int *in = o.safeInsets;
+			if (sscanf(v.c_str(), "%d,%d,%d,%d", &in[0], &in[1], &in[2], &in[3]) != 4 ||
+			    in[0] < 0 || in[1] < 0 || in[2] < 0 || in[3] < 0) {
+				fprintf(stderr, "--safe-insets wants LEFT,TOP,RIGHT,BOTTOM in pixels, e.g. 96,0,0,0\n");
 				return false;
 			}
 		}

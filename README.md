@@ -81,6 +81,7 @@ Options for testing and debugging (`templar --help` lists them all):
 | `--headless` | no window and no sound (implies `--mute`) |
 | `--windowed`, `--fullscreen`, `--scale=N` | window mode for this run |
 | `--resolution=WxH` | game resolution for this run (the options menu sets it for good) |
+| `--safe-insets=L,T,R,B` | stand-in display cutouts in pixels (tests): the game stays inside the rest, as it does in a phone's safe area |
 | `--virtual-time` | the clock moves one frame at a time, as fast as the PC allows: runs are repeatable |
 | `--play-input=<script>` | replay recorded keyboard, mouse and controller input |
 | `--record-input=<script>` | record your input to a script |

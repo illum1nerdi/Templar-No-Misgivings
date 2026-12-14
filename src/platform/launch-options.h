@@ -48,6 +48,7 @@ struct LaunchOptions {
 	int width = 0, height = 0;   // --resolution=WxH: window size for this run
 	Common::String zoom;         // --zoom: auto, 1, 1.5 ... 4 for this run
 	float displayScale = 0.0f;   // --display-scale: stand-in display scale for auto zoom (tests)
+	int safeInsets[4] = {-1, -1, -1, -1}; // --safe-insets=L,T,R,B: stand-in display cutouts in pixels (tests)
 	float bfiRefreshHz = 0.0f;   // --refresh-rate: stand-in display refresh rate (black frame insertion)
 	Common::String refreshRates; // --refresh-rates=60,120,...: stand-in full screen rates (tests)
 	Common::String dumpGumpsDir; // --dump-gumps: write gump shapes and fonts as PNGs
