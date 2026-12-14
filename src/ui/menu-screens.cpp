@@ -882,7 +882,7 @@ private:
 		if (a == kPadJump) { press = "HOP"; h = "LONG JUMP"; }
 		else if (a == kPadUse) { press = "USE"; h = "WEAPONS"; }
 		else if (a == kPadUseItem) { press = "USE ITEM"; h = "ITEMS"; }
-		else if (a == kPadMedikit) { press = "MEDIKIT"; h = "DETONATE"; }
+		else if (a == kPadHolster) { press = "HOLSTER"; h = "DETONATE"; }
 		if (!press)
 			return padActionLabel(a);
 		if (hold)

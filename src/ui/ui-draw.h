@@ -115,6 +115,12 @@ public:
 	 * edges blended by how much of the block is covered), top-left at x,y.
 	 */
 	void shapeHalf(Shape *s, uint32 frame, int x, int y);
+	/**
+	 * A glow around shape's picture (shapeHalf's when half) at the same x,y:
+	 * col (its alpha at full strength) fading out over radius pixels from
+	 * the picture's edge.
+	 */
+	void shapeGlow(Shape *s, uint32 frame, int x, int y, int radius, uint32 col, bool half = false);
 	/** Size of a shape frame (0,0 if missing). */
 	static Common::Point shapeSize(Shape *s, uint32 frame);
 
