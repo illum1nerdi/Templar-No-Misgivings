@@ -201,8 +201,9 @@ double LevelGrid::emptyArea(int32_t sx, int32_t sy, int32_t z, int32_t halfW, in
 	return area;
 }
 
-void EdgeCamera::keepInView(int32_t &sx, int32_t &sy, int32_t px, int32_t py, int32_t halfW, int32_t halfH) {
-	const int32_t mw = halfW * 7 / 10, mh = halfH * 7 / 10;
+void EdgeCamera::keepInView(int32_t &sx, int32_t &sy, int32_t px, int32_t py, int32_t halfW, int32_t halfH,
+                            int boxPercent) {
+	const int32_t mw = halfW * boxPercent / 100, mh = halfH * boxPercent / 100;
 	if (sx < px - mw) sx = px - mw;
 	if (sx > px + mw) sx = px + mw;
 	if (sy < py - mh) sy = py - mh;
@@ -243,7 +244,7 @@ CamPoint EdgeCamera::update(const LevelGrid &grid, const CamPoint &target, int32
 	_valid = true;
 
 	// Never lose the Silencer.
-	keepInView(_sx, _sy, playerSx, playerSy, halfW, halfH);
+	keepInView(_sx, _sy, playerSx, playerSy, halfW, halfH, _boxPercent);
 
 	return camFromScreen(_sx, _sy, z);
 }

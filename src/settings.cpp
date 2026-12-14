@@ -128,6 +128,9 @@ static const SettingKey kSettings[] = {
 	                                                    "# edge). On by default." },
 	{ "camera_edge_margin", "camera_edge_margin", "int", "Debug, with camera_keep_in_level: how far past what he can see (the floor and walls round him)\n"
 	                                                  "# the camera may still look, in world units. Below 0 stops it sooner. Default 0." },
+	{ "camera_edge_box", "camera_edge_box", "int", "Debug, with camera_keep_in_level: the tracking box, in percent of the view's width and height. If the\n"
+	                                          "# Silencer leaves it the camera follows him whatever the level's edges say. Default 50." },
+	{ "camera_edge_box_show", "camera_edge_box_show", "bool", "Debug: draw the tracking box on screen." },
 	{ "camera_edge_return_ms", "camera_edge_return_ms", "int", "Debug, with camera_keep_in_level: once an edge stops holding the camera back, it eases back onto the\n"
 	                                                      "# Silencer over about this many ms instead of snapping (0 = at once). Default 400." },
 	{ "actor_motion_smoothing", "actor_motion_smoothing", "bool", "Draw the Silencer moving at an even speed instead of in the game's uneven 30 Hz steps\n"

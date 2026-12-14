@@ -57,6 +57,8 @@ void registerEngineDefaults() {
 	ConfMan.registerDefault("camera_keep_in_level", true);
 	ConfMan.registerDefault("camera_edge_margin", 0);
 	ConfMan.registerDefault("camera_edge_return_ms", 400);
+	ConfMan.registerDefault("camera_edge_box", 50);
+	ConfMan.registerDefault("camera_edge_box_show", false);
 	ConfMan.registerDefault("actor_motion_smoothing", false);
 	ConfMan.registerDefault("actor_motion_all", false);
 	ConfMan.registerDefault("actor_motion_window_ms", 133);

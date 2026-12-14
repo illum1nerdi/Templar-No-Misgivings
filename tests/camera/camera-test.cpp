@@ -275,6 +275,26 @@ int main() {
 			check(q.screenX() == (int)camScreenX(o), "edges: a return time of 0 goes straight back to him");
 		}
 
+		// The tracking box: at 50% he is kept in the middle half of the view,
+		// whatever the edges say; at 100% only the view's own edge holds.
+		{
+			int32_t sx = 0, sy = 0;
+			EdgeCamera::keepInView(sx, sy, 400, -300, hw, hh, 50);
+			check(sx == 400 - 160 && sy == -300 + 120, "edges: a 50% tracking box keeps him in the middle half of the view");
+			EdgeCamera b;
+			b.setBoxPercent(50);
+			CamPoint p = centre;
+			b.update(g, p, csx, csy, hw, hh, 0);
+			bool out = false;
+			for (int i = 0; i < 300; i++) {
+				p.x += 16;
+				b.update(g, p, (int)camScreenX(p), (int)camScreenY(p), hw, hh, (uint32_t)(i + 1) * 16);
+				if (abs((int)camScreenX(p) - b.screenX()) > hw / 2 || abs((int)camScreenY(p) - b.screenY()) > hh / 2)
+					out = true;
+			}
+			check(!out, "edges: walking past a wall he never leaves a 50% tracking box");
+		}
+
 		// A teleport is taken at once.
 		EdgeCamera j;
 		j.update(g, centre, csx, csy, hw, hh, clk += 33);

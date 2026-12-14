@@ -383,6 +383,7 @@ Point3 GameMapGump::smoothViewCamera(const Point3 &logic) {
 			const int32 tsx = (int32)floor(Templar::camScreenX(target) + 0.5);
 			const int32 tsy = (int32)floor(Templar::camScreenY(target) + 0.5);
 			const int returnMs = CLIP(ConfMan.getInt("camera_edge_return_ms"), 0, 5000);
+			g_edgeCamera.setBoxPercent(ConfMan.getInt("camera_edge_box"));
 			target = g_edgeCamera.update(levelGrid(map, _dims.width() / 2, _dims.height() / 2), target, tsx, tsy, _dims.width() / 2, _dims.height() / 2,
 			                             g_system->getMillis(), returnMs);
 		}
@@ -397,7 +398,8 @@ Point3 GameMapGump::smoothViewCamera(const Point3 &logic) {
 		const Templar::CamPoint steady = { logic.x - quake.x, logic.y - quake.y, logic.z };
 		int32 sx = g_smoothCamera.screenX(), sy = g_smoothCamera.screenY();
 		Templar::EdgeCamera::keepInView(sx, sy, (int32)floor(Templar::camScreenX(steady) + 0.5),
-		                                (int32)floor(Templar::camScreenY(steady) + 0.5), _dims.width() / 2, _dims.height() / 2);
+		                                (int32)floor(Templar::camScreenY(steady) + 0.5), _dims.width() / 2, _dims.height() / 2,
+		                                g_edgeCamera.boxPercent());
 		if (sx != g_smoothCamera.screenX() || sy != g_smoothCamera.screenY())
 			v = Templar::camFromScreen(sx, sy, v.z);
 	}
@@ -547,6 +549,19 @@ void GameMapGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled)
 	Templar::profileBegin(Templar::kProfileSprites);
 #endif
 	_displayList->PaintDisplayList(surf, _highlightItems, _showFootpads, gridlines);
+#ifdef TEMPLAR
+	// Templar: debug menu > CAMERA > SHOW TRACKING BOX: the box the Silencer
+	// is kept in with "Keep camera in the level" on (0,0 is the view centre).
+	if (ConfMan.getBool("camera_keep_in_level") && ConfMan.getBool("camera_edge_box_show")) {
+		const int pct = g_edgeCamera.boxPercent();
+		const int32 bw = _dims.width() / 2 * pct / 100, bh = _dims.height() / 2 * pct / 100;
+		const uint32 col = TEX32_PACK_RGB(0xFF, 0xD0, 0x20);
+		surf->drawLine32(col, -bw, -bh, bw, -bh);
+		surf->drawLine32(col, -bw, bh, bw, bh);
+		surf->drawLine32(col, -bw, -bh, -bw, bh);
+		surf->drawLine32(col, bw, -bh, bw, bh);
+	}
+#endif
 #ifdef TEMPLAR
 	Templar::profileEnd(Templar::kProfileSprites);
 	// Templar: the search prompt (the Search / Use button, see-through, with
