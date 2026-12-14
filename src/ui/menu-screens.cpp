@@ -1307,7 +1307,7 @@ public:
 		kFullscreen = 1, kResolution, kFiltering, kFrameSkip, kZoom, kWideActivation, kBfi, kBfiBoost, kRefreshRate,
 		kMusic = 10, kSfx, kSpeech, kMute, kAudioQuality, kMusicStereo, kMusicReverb,
 		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40, kInstantFalling = 45,
-		kMinimap = 50, kMinimapSize, kMinimapOpacity, kMeterNumbers = 55, kStanceIcon = 56, kHudZoom = 80, kMinimapZoom,
+		kMinimap = 50, kMinimapSize, kMinimapOpacity, kMeterNumbers = 55, kStanceIcon = 56, kTacticalRelative = 57, kHudZoom = 80, kMinimapZoom,
 		kPrompts = 25, kPadButtons, kRumble, kDpadMove, kTank, kKeyboardKeys = 60, kCameraSmoothing = 70, kAutosave = 75,
 		kMovement = 85, kTouchSize = 90, kTouchOpacity,
 		kInfo = 30
@@ -1500,6 +1500,9 @@ public:
 			row(kStanceIcon, Widget::kToggle, "STANCE ICON",
 				"An outline of the Silencer above the bottom left box showing how he moves: walking, running, "
 				"weapon drawn (tactical) or crouched.").value = confBool("stance_icon", true);
+			row(kTacticalRelative, Widget::kToggle, "RELATIVE MOVEMENT",
+				"Tactical mode (LT held): on, up on the stick steps forward and left steps to his left, whichever way "
+				"he faces. Off, he steps the way the stick points on screen.").value = confBool("tactical_relative", false);
 			break;
 		case 3: {
 			Widget &pr = row(kPrompts, Widget::kChoice, "BUTTON PROMPTS",
@@ -1783,6 +1786,7 @@ public:
 			break;
 		case kMeterNumbers: ConfMan.setBool("hud_meter_numbers", w.value != 0); break;
 		case kStanceIcon: ConfMan.setBool("stance_icon", w.value != 0); break;
+		case kTacticalRelative: ConfMan.setBool("tactical_relative", w.value != 0); break;
 		case kMinimap:
 			ConfMan.setBool("minimap", w.value != 0);
 			if (w.value > 0)

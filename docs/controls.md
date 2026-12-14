@@ -11,7 +11,7 @@ Button names below are Xbox; the menus show the names of the controller you use.
 | Left stick | Walk the way it points; push it most of the way to run |
 | Right stick | Aim. Alone, the Silencer stands and turns to aim. With the left stick he keeps facing the aim and steps relative to it (advance, retreat, side step) |
 | RT (hold) | Fire. Walking and running stop while it is held, but either stick still turns him to aim |
-| LT (hold) | Tactical mode (draws the weapon). Left stick, relative to where he faces: up steps forward, down backs off, left and right side step (crouched: left and right roll, up or down stands him up). Right stick turns him. LB / RB roll left / right. Left stick click crouches / stands up |
+| LT (hold) | Tactical mode (draws the weapon). Left stick: he steps whichever of his four ways (forward, back, side step left or right) is nearest to where the stick points on screen; facing right, up is a side step to his left (crouched: side steps roll, forward or back stands him up). With **Relative movement** on (Options > Gameplay), the stick is relative to where he faces instead: up steps forward, down backs off, left and right side step. Right stick turns him. LB / RB roll left / right. Left stick click crouches / stands up |
 | A | Tap: short hop. Hold (a quarter of a second): long jump. Both go the way the left stick points, else the way he faces |
 | X | Tap: use / interact (the search target: doors, switches, terminals, pickups). Hold half a second: weapon wheel (point the left stick at a weapon, let go of X to take it) |
 | B | Tap: use the selected inventory item (the HUD's item box shows this button). Hold half a second: item wheel (point the left stick at an item, let go of B to select it) |
@@ -46,7 +46,7 @@ around), A presses the button under it, X deletes the last digit, Start (or Y) e
 and B or Back cancels. Terminals: A skips the typing, then shows the next page or closes the last one; B
 closes. Both show these buttons under the screen while you use a controller.
 
-The rules are checked by `tests/scripts/pad-move-aim-fire.txt`, `tests/scripts/pad-tactical.txt`, `tests/scripts/pad-jump.txt`, `tests/scripts/pad-remap.txt` and
+The rules are checked by `tests/scripts/pad-move-aim-fire.txt`, `tests/scripts/pad-tactical.txt`, `tests/scripts/pad-tactical-camera.txt`, `tests/scripts/pad-tactical-relative.txt`, `tests/scripts/pad-jump.txt`, `tests/scripts/pad-remap.txt` and
 `tests/scripts/pad-keypad.txt`,
 which use the input scripts' `mark` and `expect` commands.
 
