@@ -53,6 +53,16 @@ void rasterizeMap(const Ultima::Ultima8::CurrentMap *map, const Ultima::Ultima8:
                   int32 pz, int32 height, int32 gridX, int32 gridY, int gridW, int gridH,
                   Common::Array<uint8> &grid, Common::Array<MapBlip> *blips);
 
+/**
+ * The height the maps are drawn for: where his feet are, except while he is
+ * in the air (jumping, falling, or not standing on anything), when it stays
+ * at the floor he left. So a jump doesn't redraw the map for every height he
+ * passes through; it changes only if he lands on a different floor.
+ */
+int32 mapFloorZ(const Ultima::Ultima8::Item *avatar);
+/** The height the minimap was last drawn for (input script `do minimap`). */
+int32 minimapDrawnZ();
+
 /** How far he sees, in world units. */
 static const int32 kSightRange = 2048;
 

@@ -210,8 +210,8 @@ bool InputScript::parseLine(const Common::String &lineIn, int lineNo, uint32 &la
 		return true;
 	}
 	if ((cmd == "open" && w.size() >= 4 && (w[2] == "keypad" || w[2] == "terminal")) ||
-	    (cmd == "do" && w.size() >= 4 && (w[2] == "hurt" || w[2] == "explode" || w[2] == "barrels" || w[2] == "spawn" || w[2] == "teleport" || w[2] == "targets")) ||
-	    (cmd == "do" && w.size() >= 3 && w[2] == "fastarea")) {
+	    (cmd == "do" && w.size() >= 4 && (w[2] == "hurt" || w[2] == "explode" || w[2] == "barrels" || w[2] == "spawn" || w[2] == "teleport" || w[2] == "targets" || w[2] == "items")) ||
+	    (cmd == "do" && w.size() >= 3 && (w[2] == "fastarea" || w[2] == "where" || w[2] == "minimap"))) {
 		c.kind = kOpen;
 		c.arg = w[2];
 		// Keep the rest of the line as written (terminal text has spaces).
@@ -487,6 +487,8 @@ void InputScript::runCheck(const Command &c, uint32 frame) {
 		ok = now.openDialog >= 0 && now.openDialog < 4 && w[1] == names[now.openDialog];
 	} else if (check == "anim" && w.size() >= 2) {
 		ok = now.anim == (int)atol(w[1].c_str());
+	} else if (check == "z" && w.size() >= 2) {
+		ok = now.z == (int32)atol(w[1].c_str());
 	} else if (check == "keypad" && w.size() >= 2) {
 		ok = now.keypadResult == (int32)atol(w[1].c_str());
 	} else if (check == "combat" || check == "kneeling" || check == "busy") {

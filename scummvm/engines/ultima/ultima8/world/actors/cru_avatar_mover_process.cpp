@@ -80,7 +80,8 @@ void CruAvatarMoverProcess::checkFooting() {
 	const Box box = avatar->getWorldBox();
 	const PositionInfo info = World::get_instance()->getCurrentMap()->getPositionInfo(
 		box, box, avatar->getShapeInfo()->_flags, avatar->getObjId());
-	if (info.supported) {
+	const Point3 at = avatar->getLocation();
+	if (info.supported || Templar::atRestSpot(at.x, at.y, at.z)) {
 		_unsupportedSince = 0;
 		return;
 	}
