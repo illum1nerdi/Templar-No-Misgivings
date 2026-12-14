@@ -25,6 +25,7 @@
 #include "platform/aspect.h"
 #include "platform/screen-filter.h"
 #include "platform/bfi.h"
+#include "platform/android.h"
 #include "platform/touch-controls.h"
 #include "ui/templar-ui.h"
 #include "game/app-pause.h"
@@ -814,6 +815,14 @@ void OSystem_SDL3::getFullscreenRates(Common::Array<float> &rates) const {
 		}
 		return;
 	}
+#ifdef __ANDROID__
+	// SDL knows only the mode the window has now; Android offers more.
+	Common::Array<float> android;
+	androidRefreshRates(android);
+	for (uint i = 0; i < android.size(); i++)
+		rates.push_back(android[i]);
+	return;
+#endif
 	if (!_window)
 		return;
 	SDL_DisplayID display = SDL_GetDisplayForWindow(_window);
@@ -837,6 +846,19 @@ void OSystem_SDL3::applyFullscreen() {
 	const SDL_DisplayMode *use = nullptr;
 	SDL_DisplayMode **modes = nullptr;
 	const int want = confRefreshRate();
+#ifdef __ANDROID__
+	// Android picks the window's rate itself: ask for the chosen one, or,
+	// with BFI on and DESKTOP, for one BFI can use (a 120 Hz panel otherwise
+	// often runs the game at 60 Hz).
+	if (!_options.headless && _options.refreshRates.empty()) {
+		Common::Array<float> rates;
+		getFullscreenRates(rates);
+		int pick = rates.empty() ? -1 : pickRefreshRate(&rates[0], rates.size(), want);
+		if (pick < 0 && want <= 0 && ConfMan.getBool("bfi") && !rates.empty())
+			pick = pickBfiRefreshRate(&rates[0], rates.size());
+		androidRequestRefreshRate(pick >= 0 ? rates[pick] : 0.0f);
+	}
+#else
 	if (_fullscreen && want > 0 && _options.refreshRates.empty()) {
 		SDL_DisplayID display = SDL_GetDisplayForWindow(_window);
 		const SDL_DisplayMode *desk = display ? SDL_GetDesktopDisplayMode(display) : nullptr;
@@ -855,6 +877,7 @@ void OSystem_SDL3::applyFullscreen() {
 		else
 			warning("Refresh rate %d Hz isn't offered at the desktop resolution; using the desktop's", want);
 	}
+#endif
 	// Headless: the dummy display isn't the --resolution the test asked for.
 	if (!_options.headless) {
 		SDL_SetWindowFullscreenMode(_window, use);
@@ -878,6 +901,13 @@ float OSystem_SDL3::displayRefreshHz() const {
 		return _options.bfiRefreshHz;
 	if (!_window || _options.headless)
 		return 0.0f;
+#ifdef __ANDROID__
+	// SDL reads the rate only when the surface changes; a mode switch the
+	// game asked for may come later.
+	const float now = androidRefreshHz();
+	if (now > 0.0f)
+		return now;
+#endif
 	SDL_DisplayID display = SDL_GetDisplayForWindow(_window);
 	const SDL_DisplayMode *mode = display ? SDL_GetCurrentDisplayMode(display) : nullptr;
 	if (!mode)
@@ -1796,7 +1826,13 @@ void bfiSetGameplay(bool gameplay) { sdlSystem()->setBfiGameplay(gameplay); }
 bool bfiStartsStrobe() { return sdlSystem()->bfiStartsStrobe(); }
 void bfiPresentHeld() { sdlSystem()->presentHeld(); }
 BfiPlan displayBfiPlan() { return sdlSystem()->bfiPlanNow(); }
-void displayBfiSettingsChanged() { sdlSystem()->refreshBfi(); }
+void displayBfiSettingsChanged() {
+#ifdef __ANDROID__
+	sdlSystem()->applyFullscreen(); // asks for a rate BFI can use, then refreshBfi
+#else
+	sdlSystem()->refreshBfi();
+#endif
+}
 int displayRefreshRateChoices(int *out, int maxOut) {
 	Common::Array<float> rates;
 	sdlSystem()->getFullscreenRates(rates);

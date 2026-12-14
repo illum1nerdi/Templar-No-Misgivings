@@ -145,6 +145,13 @@ int refreshRateChoices(const float *rates, int count, int *out, int maxOut);
  * -1 if none does (0 = the desktop's own mode, also -1).
  */
 int pickRefreshRate(const float *rates, int count, int wantHz);
+/**
+ * Android: with BFI on and refresh_rate at DESKTOP, the game asks for the
+ * lowest offered rate BFI can use (120 Hz over 240 Hz, for the battery), as
+ * Android runs most apps at 60 Hz on a 120 Hz panel unless they ask. The
+ * index of that rate, -1 if BFI can use none of them.
+ */
+int pickBfiRefreshRate(const float *rates, int count);
 
 // The platform layer's BFI state, for the engine and the menus
 // (sdl3-system.cpp).

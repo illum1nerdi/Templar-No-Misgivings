@@ -134,4 +134,12 @@ int pickRefreshRate(const float *rates, int count, int wantHz) {
 	return best;
 }
 
+int pickBfiRefreshRate(const float *rates, int count) {
+	int best = -1;
+	for (int i = 0; i < count; i++)
+		if (bfiPlan(rates[i]).ok() && (best < 0 || rates[i] < rates[best]))
+			best = i;
+	return best;
+}
+
 } // End of namespace Templar
