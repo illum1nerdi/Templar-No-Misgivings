@@ -18,15 +18,12 @@ Button names below are Xbox; the menus show the names of the controller you use.
 | Y | Tap: medikit. Hold half a second: detonate (sets off the DetPacs you placed) |
 | RB | (free; with LT held: roll right) |
 | LB | Holster the weapon (with LT held: roll left) |
-| D-pad up | Detonate (as holding Y) |
-| D-pad down | (free) |
-| D-pad left | Energy cube |
-| D-pad right | Search (select the next item in reach) |
+| D-pad | Quick items: each direction selects the item put on it (B then uses it). To put an item on a direction, hold B for the item wheel, point at the item and press that direction. The quick items show in a cross at the bottom right of the screen (kept with the save game) |
 | Right stick click | Full-size map screen |
 | Left stick click | Switch walk / run mode (walk mode: the left stick always walks) |
 | Start | Game menu |
 | Back / Select | Tap: inventory (the loadout: weapons and items grid; the storage locker on the rebel base). In the grid, X drops the weapon under the cursor at his feet (the pistol only on the two harder difficulties, as in the original). Hold 0.5 s: full map |
-| (unbound) | Corner minimap on/off (keyboard N), Roll (LT + LB / RB roll anyway), Next weapon, Next inventory item, Crouch, Draw / holster weapon (Fire and LT draw it anyway), Center camera, Highlight items, Drop weapon (or X in the loadout), Grab |
+| (unbound) | Corner minimap on/off (keyboard N), Detonate (holding Y does it), Energy cube, Search (select the next item in reach), Roll (LT + LB / RB roll anyway), Next weapon, Next inventory item, Crouch, Draw / holster weapon (Fire and LT draw it anyway), Center camera, Highlight items, Drop weapon (or X in the loadout), Grab |
 
 The controller rumbles when the Silencer is hit (harder for bigger hits) and when something
 explodes near him (fading with distance, nothing past about two screens' width of map). Set the
@@ -40,7 +37,7 @@ strength, or turn it off, with **Options > Controls > Rumble** (`pad_rumble` in 
 Classic (the original's, every step and stop played in full). See [movement.md](movement.md);
 in debug builds, L3 + R3 together (or Ctrl+Alt+D) opens the debug menu to tune it while playing.
 
-**D-pad movement** (Options > Controls, off by default): the D-pad moves the Silencer in eight directions (running, or walking in walk mode), and the left stick takes over the D-pad's jobs: push it up for Detonate, left for Energy cube and right for Search (down is free by default). Left stick click still switches walk / run. By default the D-pad never moves the Silencer.
+**D-pad movement** (Options > Controls, off by default): the D-pad moves the Silencer in eight directions (running, or walking in walk mode), and the left stick takes over the D-pad's jobs: push it in a direction for that quick item. Left stick click still switches walk / run. By default the D-pad never moves the Silencer.
 
 Menus and dialogs use the D-pad or left stick, A to select and B or Back to go back. Start closes a menu and returns to the game. The level music picks up where it was when the game menu closes. The full map's title is the mission under way (MISSION ONE ...; the game data has no level names), known from the mission's briefing, so a save from before Templar kept it says MAP until the next briefing. The pause menu (no NEW GAME while a mission is under way; it is there at boot and after the Silencer dies) also has INVENTORY, MAP and CONTROLS (a drawing of the controller with what every button does right now, following your remaps, the D-pad movement option and the Xbox / PlayStation / Nintendo button names).
 

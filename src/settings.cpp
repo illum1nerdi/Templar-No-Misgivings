@@ -181,7 +181,7 @@ static const char *kSection = "settings";
 static const char *kPadSection = "controller";
 // [controller] layout: 2 since Start opens the game menu and Back/Select the inventory.
 static const char *kPadLayoutKey = "layout";
-static const int kPadLayout = 4;
+static const int kPadLayout = 5;
 // [keyboard]: changed in-game keys only, one line per action (game/key-bindings.h).
 static const char *kKeySection = "keyboard";
 // [movement]: Modern movement's tuning (game/movement.h; the debug menu changes it).
@@ -342,6 +342,17 @@ void loadSettings(const Common::String &dataDir) {
 		if (all)
 			for (const auto &m : kMoves)
 				ConfMan.set(padConfKey(m.action), m.to);
+	}
+	// Before layout 5 the D-pad had Detonate, Energy cube and Search: it is
+	// the quick items now (set from the item wheel). Cleared where they still
+	// had those defaults.
+	if (layout < 5) {
+		static const struct { int action; const char *from; } kClears[] = {
+			{ kPadBomb, "dpad_up" }, { kPadEnergyCube, "dpad_left" }, { kPadSearch, "dpad_right" }, { kPadMedikit, "dpad_down" }
+		};
+		for (const auto &c : kClears)
+			if (padInputKey(padBinding(c.action)) == Common::String(c.from))
+				ConfMan.set(padConfKey(c.action), "none");
 	}
 	// The keymapper reads its changes from the game's config domain (the
 	// active one) when the game's keymap is added.
