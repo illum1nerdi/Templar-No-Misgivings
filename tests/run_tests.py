@@ -17,6 +17,10 @@ Game data: --game-dir, or $TEMPLAR_GAME_DIR, or a folder imported with
 Screenshots of the last run are kept in build/test-output/<script>/.
 A script can add command line options for its run with lines starting "#!",
 e.g. "#! --resolution=1920x1080 --zoom=2".
+A line "#= first NAME" runs tests/scripts/setup/NAME.txt before the script, in its
+own game process but with the same data folder, so a script can load a save that
+an earlier run of the game made (as after restarting the game). Its screenshots
+go to build/test-output/<script>/setup/ and aren't checked.
 
 Besides screenshots, the game prints "Event:" lines for changes the tests
 follow (for now, the search target: see src/game/templar-search.h). They are
@@ -249,7 +253,19 @@ def _run_script(exe, game_args, script, update, timeout, print):
     # checks its columns (times vary, so they're never hashed).
     profile = out / "profile.tsv" if "--profile" in extra else None
     extra = [f"--profile={profile}" if a == "--profile" else a for a in extra]
+    firsts = [line.split()[2] for line in script.read_text().splitlines()
+              if line.startswith("#= first ")]
     with tempfile.TemporaryDirectory() as data:
+        for first in firsts:
+            setup_out = out / "setup" / first
+            setup_out.mkdir(parents=True, exist_ok=True)
+            r = run([str(exe), f"--data={data}", *game_args, "--headless", "--virtual-time",
+                     f"--play-input={SCRIPTS / 'setup' / (first + '.txt')}",
+                     f"--screenshot-dir={setup_out}"], timeout)
+            (setup_out / "log.txt").write_text(r.stdout + r.stderr)
+            if r.returncode != 0:
+                print(f"FAIL {name}: setup script {first}: exit code {r.returncode} (log in {setup_out / 'log.txt'})")
+                return False
         cmd = [str(exe), f"--data={data}", *game_args, "--headless", "--virtual-time",
                f"--play-input={script}", f"--screenshot-dir={out}", "--log-events", *extra]
         r = run(cmd, timeout)
