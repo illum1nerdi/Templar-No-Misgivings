@@ -71,7 +71,7 @@ void searchSettingsReload() {
 		Common::String h = ConfMan.get("search_highlight");
 		h.trim();
 		h.toLowercase();
-		s.highlight = h == "outline" ? kHighlightOutline : kHighlightTriangles;
+		s.highlight = h == "triangles" ? kHighlightTriangles : kHighlightOutline;
 	}
 	if (ConfMan.hasKey("search_sticky_ms")) {
 		int ms = ConfMan.getInt("search_sticky_ms");

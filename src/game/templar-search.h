@@ -33,7 +33,7 @@ enum SearchHighlight {
 
 struct SearchSettings {
 	bool autoTarget = true;      // search_auto_target: always mark the nearest searchable item
-	SearchHighlight highlight = kHighlightTriangles; // search_highlight
+	SearchHighlight highlight = kHighlightOutline; // search_highlight
 	uint32 stickyMs = 500;       // search_sticky_ms: how long a nearer item must stay nearer
 	int outlineColor = 0;        // search_outline_color: index into the presets below
 };

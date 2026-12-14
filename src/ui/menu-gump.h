@@ -65,6 +65,9 @@ struct Widget {
 	Common::String detail; // right-hand text (slot date, static value)
 	bool enabled = true;
 	bool focusable = true;
+	// Scrolled out of its list's view: not drawn and not under the mouse, but
+	// still reached by up/down (the list scrolls to it).
+	bool hidden = false;
 	int value = 0, min = 0, max = 1, step = 1;
 	Common::StringArray choices;
 	// Sliders that name their value in detail: the widest value, so the bar stays put.
@@ -108,6 +111,8 @@ public:
 	virtual void changed(Widget &w) {}
 	/** B / Escape. Return true to leave the screen. */
 	virtual bool back() { return true; }
+	/** A left click at canvas point p on no widget (scroll arrows). True if used. */
+	virtual bool click(const Common::Point &p) { return false; }
 	/** Called every frame (timers, toasts). */
 	virtual void tick(uint32 now) {}
 	/** Called when a dialog pushed above this screen closes with a result. */

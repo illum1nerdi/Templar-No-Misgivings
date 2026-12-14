@@ -113,7 +113,7 @@ public:
 	 * Move toward target (the camera wanted, at its height), stopping where
 	 * the view would show more emptiness. player: the Silencer's screen
 	 * position (game pixels from the world origin); he is kept inside the
-	 * middle of the view (see keepInView). snapPixels: a target jump bigger than
+	 * tracking box (see keepInView, setBoxPercent). snapPixels: a target jump bigger than
 	 * this since the last update (teleport, new map) is taken at once.
 	 * nowMs: the real clock. returnMs: once an edge stops holding it back,
 	 * the camera eases back onto the target with this time constant
@@ -125,10 +125,15 @@ public:
 
 	/**
 	 * Move a view centre (sx, sy) just enough that the point (px, py) is in
-	 * the middle 70% of a halfW x halfH view (30% of each half kept clear
-	 * between him and the edge).
+	 * the tracking box: the middle boxPercent of a halfW x halfH view's width
+	 * and height. Leaving the box moves the camera whatever the edges say.
 	 */
-	static void keepInView(int32_t &sx, int32_t &sy, int32_t px, int32_t py, int32_t halfW, int32_t halfH);
+	static void keepInView(int32_t &sx, int32_t &sy, int32_t px, int32_t py, int32_t halfW, int32_t halfH,
+	                       int boxPercent = 70);
+
+	/** The tracking box update() keeps the Silencer in, in percent of the view (10-100). */
+	void setBoxPercent(int pct) { _boxPercent = pct < 10 ? 10 : (pct > 100 ? 100 : pct); }
+	int boxPercent() const { return _boxPercent; }
 
 	int32_t screenX() const { return _sx; }
 	int32_t screenY() const { return _sy; }
@@ -137,6 +142,7 @@ private:
 	void moveToward(const LevelGrid &grid, int32_t tx, int32_t ty, int32_t z, int32_t halfW, int32_t halfH);
 
 	bool _valid = false;
+	int _boxPercent = 70;
 	uint32_t _lastMs = 0;
 	int32_t _sx = 0, _sy = 0, _z = 0;
 	int32_t _tx = 0, _ty = 0; // the last target, to spot a jump

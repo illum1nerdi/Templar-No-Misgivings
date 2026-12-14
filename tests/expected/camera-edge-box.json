@@ -1,0 +1,19 @@
+{
+  "01-box.png": "fe9cd30382e5813d2eab0e92c371772c",
+  "02-debug-box-70.png": "9b9f49628ceb4bf8568a977b79c0d915",
+  "03-running.png": "d617f80f3b3549eae2813996f3105e60",
+  "04-past-edge.png": "ca169fe36f27bc3a184fe582f17353b3",
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "tick 169: search auto 9279 shape 0x477 (previous out of reach)",
+    "debug menu opened",
+    "debug menu: camera_edge_box=60",
+    "debug menu: camera_edge_box=70",
+    "debug menu: camera_edge_box=60",
+    "debug menu: camera_edge_box=50",
+    "debug menu closed",
+    "tick 226: search none (out of reach)"
+  ]
+}

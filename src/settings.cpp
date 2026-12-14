@@ -128,6 +128,9 @@ static const SettingKey kSettings[] = {
 	                                                    "# edge). On by default." },
 	{ "camera_edge_margin", "camera_edge_margin", "int", "Debug, with camera_keep_in_level: how far past what he can see (the floor and walls round him)\n"
 	                                                  "# the camera may still look, in world units. Below 0 stops it sooner. Default 0." },
+	{ "camera_edge_box", "camera_edge_box", "int", "Debug, with camera_keep_in_level: the tracking box, in percent of the view's width and height. If the\n"
+	                                          "# Silencer leaves it the camera follows him whatever the level's edges say. Default 50." },
+	{ "camera_edge_box_show", "camera_edge_box_show", "bool", "Debug: draw the tracking box on screen." },
 	{ "camera_edge_return_ms", "camera_edge_return_ms", "int", "Debug, with camera_keep_in_level: once an edge stops holding the camera back, it eases back onto the\n"
 	                                                      "# Silencer over about this many ms instead of snapping (0 = at once). Default 400." },
 	{ "actor_motion_smoothing", "actor_motion_smoothing", "bool", "Draw the Silencer moving at an even speed instead of in the game's uneven 30 Hz steps\n"
@@ -188,7 +191,7 @@ static const SettingKey kSettings[] = {
 	{ "instant_falling", "instant_falling", "bool", "The Silencer falls as soon as the floor under him gives way. Off waits about 1.4 s first,\n"
 	                                                 "# as the original does." },
 	{ "search_auto_target", "search_auto_target", "bool", "Always mark the nearest item you can search or use. The search button steps through the rest in reach." },
-	{ "search_highlight", "search_highlight", "text", "How the search marks an item: triangles (the game's own marker) or outline (traced around the item)." },
+	{ "search_highlight", "search_highlight", "text", "How the search marks an item: outline (traced around the item, the default) or triangles (the game's own marker)." },
 	{ "search_outline_color", "search_outline_color", "text", "Colour of the outline highlight: red (Crusader red), yellow, cyan, white, green or magenta." },
 	{ "search_sticky_ms", "search_sticky_ms", "int", "How long (in ms, 0-5000) a nearer item must stay nearer before the auto-target moves to it." },
 	{ "search_hold_ms", "search_hold_ms", "int", "How long (in ms, 50-3000) the controller's Search / Use button is held to search the marked item. A tap marks the next one." },
