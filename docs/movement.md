@@ -60,9 +60,11 @@ and are saved when the menu closes. Pages:
   wind-up frames skipped and speed; reset to defaults.
 - **SPEEDS**: walk and run animation speed (faster also moves faster); draw / holster, kneel /
   stand, roll, side / back step and forward step speeds.
-- **TURN/STEP**: turn before setting off (on) and its speed (300%); turn-on-the-spot speed
+- **TURNS**: turn before setting off (on) and its speed (300%); turn-on-the-spot speed
   (or instant); quick turns while moving; side step distance (150%), forward step and back step
   distance (100%), in `AnimationTracker::step`.
+- **AIM**: crouched aim, how much steadier the Silencer's aim is while kneeling (0-200% in 25%
+  steps, default +50%; 0% is the original). `crouch_aim_bonus` in `[settings]`; see `docs/accuracy.md`.
 - **CAMERA**: stop at level edges and how softly the camera returns to the Silencer after one
   (`camera_stop_at_edges`, `camera_edge_return_ms` in `[settings]`; see the README's Camera section).
 

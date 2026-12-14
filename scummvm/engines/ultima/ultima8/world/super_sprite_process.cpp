@@ -32,6 +32,10 @@
 #include "ultima/ultima8/world/item_factory.h"
 #include "ultima/ultima8/world/sprite_process.h"
 #include "ultima/ultima8/world/world.h"
+#ifdef TEMPLAR
+#include "common/config-manager.h"
+#include "game/combat-logic.h"
+#endif
 
 namespace Ultima {
 namespace Ultima8 {
@@ -73,6 +77,13 @@ SuperSpriteProcess::SuperSpriteProcess(int shape, int frame, int sx, int sy, int
 				rng /= 5;
 			else
 				rng /= 10;
+#ifdef TEMPLAR
+			// Templar tweak (not in the original, which never checks kneeling
+			// for the player's own shots, 1138:09c9): a steadier aim crouched.
+			const Actor *srcactor = dynamic_cast<Actor *>(srcitem);
+			if (srcactor && srcactor->isKneeling())
+				rng = Templar::crouchedAimSpread(rng, ConfMan.getInt("crouch_aim_bonus"));
+#endif
 		} else {
 			Actor *srcnpc = dynamic_cast<Actor *>(srcitem);
 			Actor *controlled = getControlledActor();
