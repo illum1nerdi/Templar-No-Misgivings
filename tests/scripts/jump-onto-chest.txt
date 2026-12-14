@@ -16,7 +16,8 @@ f1200  key press return             # Loose Cannon
 +0     pad axis ly -0.7
 +6     pad axis lx 0
 +0     pad axis ly 0
-+20    pad press y
++20    pad down a   (hold A: long jump)
++50    pad up a
 +400   expect z 24                  # on the chest
 +1     do where
 +1     screenshot 01-on-chest.png
@@ -35,7 +36,8 @@ f1200  key press return             # Loose Cannon
 +0     pad axis ly -0.7
 +6     pad axis lx 0
 +0     pad axis ly 0
-+20    pad press y
++20    pad down a   (hold A: long jump)
++50    pad up a
 +400   mark edge
 +1     do where
 +1     screenshot 02-edge.png

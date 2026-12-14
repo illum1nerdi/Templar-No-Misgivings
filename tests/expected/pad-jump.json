@@ -1,10 +1,14 @@
 {
-  "01-jump.png": "74787994f5baff37ef2b2f56975905dc",
-  "02-leap.png": "4a5ee40ade9f288f2862bd722a5fac25",
+  "01-hop.png": "3089606411b56dfdf2c48bd75feb93cf",
+  "02-long.png": "d6daf83495a10eefbd3c2f6235e2eb29",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
-    "tick 264: search none (out of reach)",
-    "tick 277: search auto 9280 shape 0x54f (nearest)",
-    "tick 290: search auto 9223 shape 0x30 (previous out of reach)"
+    "tick 256: search none (out of reach)",
+    "tick 265: search auto 9280 shape 0x54f (nearest)",
+    "reticle on 9286 shape 0xAA at 62102 60338 16",
+    "rumble hit low 26882 high 41041 ms 188",
+    "rumble hit low 28211 high 42106 ms 192",
+    "rumble hit low 29572 high 43171 ms 196",
+    "tick 520: search none (out of reach)"
   ]
 }

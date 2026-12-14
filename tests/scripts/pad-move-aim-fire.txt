@@ -2,8 +2,7 @@
 # position, facing and rounds fired (a failed check fails the run):
 #   left stick walks/runs; right stick aims (in place, or stepping relative
 #   to the aim while the left stick moves); right trigger fires and stops
-#   walking but not turning; left trigger holds him still to aim; X crouches;
-#   B rolls.
+#   walking but not turning. Tactical mode (LT) is pad-tactical.txt.
 # The game is started and played from the controller alone.
 f100   pad press b
 f200   pad press b
@@ -58,24 +57,6 @@ f1200  pad press a                  # Loose Cannon
 +5     pad axis rx 0
 +200   mark released
 
-# Left trigger: stand still and turn to aim with the left stick.
-+5     pad axis lt 1.0
-+5     pad axis lx 1.0
-+300   expect still released
-+1     expect turned released
-+1     expect not-fired released
-+1     pad axis lx 0
-+5     pad axis lt 0
-+200   mark beforecrouch
-
-# Hold Y (jump) for a second: crouch, and again to stand up. No jump.
-+5     pad down y
-+1000  pad up y
-+200   expect kneeling on
-+1     pad down y
-+1000  pad up y
-+200   expect kneeling off
-
 # Left stick click: walk mode (pushed all the way, the stick walks).
 +5     pad press ls
 +1     mark walkmode
@@ -84,14 +65,13 @@ f1200  pad press a                  # Loose Cannon
 +1     pad axis ly 0
 +60    pad press ls
 
-# B with the stick centred: dive forward (face the open floor first).
-+5     pad axis lt 1.0
-+5     pad axis ly 1.0
-+200   pad axis ly 0
-+5     pad axis lt 0
+# LT + LB: roll to his left, ending crouched (Roll has no button of its own).
 +100   mark beforeroll
-+5     pad press b
-+200   expect moved beforeroll
++5     pad axis lt 1.0
++30    pad press lb
++250   expect moved beforeroll
++1     expect kneeling on
++1     pad axis lt 0
 
 # Right stick click: the full map; it closes again on the same click.
 +5     pad press rs

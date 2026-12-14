@@ -10,7 +10,8 @@ f1200  key press return             # Loose Cannon
 +600   key press escape             # skip the briefing
 +900   do teleport 60800 59742 0
 +30    do minimap
-+1     pad press y                  # standing jump east
++1     pad down a                  # standing jump east   (hold A: long jump)
++50    pad up a
 +40    do where
 +1     do minimap
 +20    screenshot 01-mid-jump.png
@@ -24,7 +25,8 @@ f1200  key press return             # Loose Cannon
 +0     pad axis ly -0.7
 +10    pad axis lx 0
 +0     pad axis ly 0
-+30    pad press y
++30    pad down a   (hold A: long jump)
++50    pad up a
 +50    do where
 +1     do minimap
 +25    do where

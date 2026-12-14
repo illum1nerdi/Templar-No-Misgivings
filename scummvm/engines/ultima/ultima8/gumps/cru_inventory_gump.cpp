@@ -28,6 +28,11 @@
 #include "ultima/ultima8/world/get_object.h"
 #include "ultima/ultima8/gumps/widgets/text_widget.h"
 
+#ifdef TEMPLAR
+#include "game/pad-controls.h"
+#include "ui/templar-ui.h"
+#endif
+
 namespace Ultima {
 namespace Ultima8 {
 
@@ -124,6 +129,14 @@ void CruInventoryGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool sc
 		}
 		// Now that the shape is configured, we can paint.
 		CruStatGump::PaintThis(surf, lerp_factor, scaled);
+#ifdef TEMPLAR
+		// Templar: with a controller in use, the button that uses the item.
+		if (Templar::g_lastInputWasPad && item) {
+			const int input = Templar::padBinding(Templar::kPadUseItem);
+			if (input != Templar::kPadInputNone)
+				Templar::paintInputGlyph(surf, 4, 4, input);
+		}
+#endif
 	}
 }
 

@@ -873,10 +873,10 @@ private:
 			return "-";
 		const char *h = nullptr;
 		const char *press = nullptr;
-		if (a == kPadJump) { press = "JUMP"; h = "CROUCH"; }
-		else if (a == kPadUse) { press = "USE"; h = "HOLSTER"; }
+		if (a == kPadJump) { press = "HOP"; h = "LONG JUMP"; }
+		else if (a == kPadUse) { press = "USE"; h = "WEAPONS"; }
 		else if (a == kPadUseItem) { press = "USE ITEM"; h = "ITEMS"; }
-		else if (a == kPadRoll) { press = "ROLL"; h = "WEAPONS"; }
+		else if (a == kPadMedikit) { press = "MEDIKIT"; h = "DETONATE"; }
 		if (!press)
 			return padActionLabel(a);
 		if (hold)
@@ -904,8 +904,6 @@ private:
 			to.push_back(c);
 		};
 		Common::String lt = actionText(kPadInputLeftTrigger);
-		if (padActionForInput(kPadInputLeftTrigger) == kPadAim && !padTankMode())
-			lt += " / TANK MOVE";
 		add(left, kArtLT, kPadInputLeftTrigger, padInputName(kPadInputLeftTrigger), lt);
 		add(left, kArtLB, Common::JOYSTICK_BUTTON_LEFT_SHOULDER, "", actionText(Common::JOYSTICK_BUTTON_LEFT_SHOULDER));
 		add(left, kArtLStick, kPadInputNone, ps ? "L STICK" : "LS",
@@ -1524,7 +1522,7 @@ public:
 				"See and change the in-game keys: fire, movement, rolls, items, the map and more.");
 			kk.detail = Common::String::format("FIRE %s", keyBindingName(0).c_str());
 			row(kTank, Widget::kToggle, "TANK MOVEMENT",
-				"Left and right on the stick turn the Silencer, forward walks the way he faces and back steps back, like the PC arrow keys. Holding Aim with the weapon holstered does this too.").value =
+				"Left and right on the stick turn the Silencer, forward walks the way he faces and back steps back, like the PC arrow keys.").value =
 				padTankMode();
 			if (g_touchControlsOn) {
 				Widget &ts = row(kTouchSize, Widget::kSlider, "TOUCH CONTROL SIZE",
@@ -1599,7 +1597,7 @@ public:
 		if (f && !f->desc.empty())
 			p.textWrapped(kFontTerminal, f->desc, _helpPanel.left + 12, _helpPanel.top + 10, _helpPanel.width() - 24);
 		else if (_tab == 3)
-			p.textWrapped(kFontTerminal, "Plug in a controller at any time. In the game the left stick moves, the right stick aims, the right trigger fires and the left trigger holds you still to aim.",
+			p.textWrapped(kFontTerminal, "Plug in a controller at any time. In the game the left stick moves, the right stick aims, the right trigger fires and holding the left trigger is tactical mode (step, side step and roll with the weapon drawn).",
 			              _helpPanel.left + 12, _helpPanel.top + 10, _helpPanel.width() - 24);
 	}
 
