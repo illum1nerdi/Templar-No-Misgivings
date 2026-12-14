@@ -1,0 +1,13 @@
+# Spare clips at the start of a new game depend on the difficulty (a deliberate difference,
+# docs/accuracy.md): 3 on the two easiest levels, 2 on Loose Cannon, 1 on No Remorse.
+# Difficulty: No Remorse (one down from Loose Cannon).
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return             # NEW GAME on the main menu
+f1150  key press down
+f1200  key press return
++600   key press escape             # skip the briefing
++200   do inventory
++1     quit

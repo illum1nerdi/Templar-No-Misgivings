@@ -1,9 +1,9 @@
 {
-  "01-storage.png": "37614d2211d25664492e09ec84f019f0",
-  "02-weapon-stored.png": "4d9aa50091a43d9ae7a19b243cb74470",
-  "03-items-stored.png": "35188e5d3ad2cecc5987c45304d25b31",
-  "04-carrying.png": "a8e5721c5e79ab02f3f2c01111f639aa",
-  "05-placed.png": "f44cf58602db824a04db320f267a0eb1",
+  "01-storage.png": "9042f6027ef8c33544f865599c6f62ea",
+  "02-weapon-stored.png": "60407bb9ae0cbaedd01edc39a6b58ae4",
+  "03-items-stored.png": "7c511770753919352295aca3fc43bc04",
+  "04-carrying.png": "88f620d23d02ed94d434d1fe286e51dd",
+  "05-placed.png": "cd1358a20ee7cee15ceb8495affd120c",
   "events": [
     "tick 4: movie grey fade 40 ticks",
     "movie starts after the grey fade (40 frames)",

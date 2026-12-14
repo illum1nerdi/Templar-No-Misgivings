@@ -1,5 +1,5 @@
 {
-  "01-hole.png": "3522b1b093c6c263fec4ee15e446aca4",
+  "01-hole.png": "31d49a1338680e933fe69c7f4e9507de",
   "events": [
     "tick 4: movie grey fade 40 ticks",
     "movie starts after the grey fade (40 frames)",

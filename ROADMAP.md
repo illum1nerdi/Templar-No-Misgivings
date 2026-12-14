@@ -41,6 +41,7 @@ that landed them.
 | State dumps for Phase 2: input script `state NAME` writes dbxxtender's `dbxx-state 1` format (tick, Silencer and awake NPCs); docs/state-dumps.md | #44 |
 | docs/accuracy.md: first checks against the DOS original through dbxxtender's NE support (start position, hit points, maximum energy per battery, shields before hit points) and where the original keeps item and NPC data | #55 |
 | A new game starts with a full battery (2500 instead of mission 1's 2400); `full_battery_start` in templar.ini turns it off | #57 |
+| Spare pistol clips at the start of a new game depend on the difficulty: 3 on the two easiest, 2 on Loose Cannon, 1 on No Remorse (the original gives 1 on all); no setting. docs/accuracy.md | #PR |
 | Targeting reticle and shot aim placed as the original does (reticle on the chest, not the feet; shots compare against the target's base z); docs/accuracy.md | #61 |
 | Release workflow: a tag v<version> builds, packs (RecompLauncher names) and publishes Windows, Linux and Android to GitHub Releases; pull requests that touch it do a dry run | #45 |
 | Linux AppImage in releases (AppRun, desktop file, project-drawn icon) | #47 |
