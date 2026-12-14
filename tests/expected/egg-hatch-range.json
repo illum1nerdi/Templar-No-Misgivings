@@ -1,0 +1,13 @@
+{
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "egg 9104 shape 0x11 at 61124 59284 8 range 2 2 in range by height -49:0 -48:1 +48:1 +49:0",
+    "egg 9123 shape 0x194 at 60644 59316 16 range 0 0 in range by height -49:0 -48:1 +48:1 +49:0",
+    "egg 9124 shape 0x194 at 60656 59312 16 range 0 0 in range by height -49:0 -48:1 +48:1 +49:0",
+    "egg 9222 shape 0x11 at 61374 59678 0 range 0 4 in range by height -49:0 -48:1 +48:1 +49:0",
+    "egg 9259 shape 0x11 at 61150 59614 0 range 4 0 in range by height -49:0 -48:1 +48:1 +49:0",
+    "egg 9290 shape 0x11 at 61694 59934 8 range 6 0 in range by height -49:0 -48:1 +48:1 +49:0"
+  ]
+}
