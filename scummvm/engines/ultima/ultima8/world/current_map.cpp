@@ -1433,21 +1433,79 @@ uint32 CurrentMap::I_canExistAt(const uint8 *args, unsigned int argsize) {
 #ifdef TEMPLAR
 // CRUSADER.EXE 1148:0b67 (Intrinsic0BC): the original copies only the
 // target shape's x, y and z size into shape 0x31A's type info, runs the
-// placement test (10e0:1874) with 0x31A and restores it. 0x31A's own flags
-// (solid, not damaging) stay, so any shape is tested as a solid block of
-// its size. ScummVM used the target shape's own flags, so non-solid shapes
-// always fit.
+// placement test (10e0:1874 -> 10e0:00d9) with 0x31A and restores it. 0x31A's
+// own flags (solid, not damaging, not fixed) stay, so any shape is tested as a
+// solid block of its size. ScummVM used the target shape's own flags, so
+// non-solid shapes always fit.
 bool CurrentMap::canExistAtCru(uint32 shape, int32 x, int32 y, int32 z) const {
+	return placementFreeCru(shape, 0x31A, x, y, z);
+}
+
+// CRUSADER.EXE 10a0:406b (Intrinsic032 "can exist at point"): shape numbers
+// from 0x800 up fail, otherwise the same placement test with the shape's own
+// size and flags.
+bool CurrentMap::canExistAtPointCru(uint32 shape, int32 x, int32 y, int32 z) const {
+	if (shape >= 0x800)
+		return false;
+	return placementFreeCru(shape, shape, x, y, z);
+}
+
+// CRUSADER.EXE 10e0:00d9 and 1010:00fd, in the original's halved x, y units.
+// A shape of zero height counts as 1 high unless it is fixed, for the shape
+// being placed and for the items around it (ScummVM's boxes never overlap
+// a zero-height box). The placed shape asks for solid items if it is solid
+// and for damaging items if it is damaging (1010:0000); the items' boxes are
+// [x - xd + 1, x] and [z, z + zd - 1], the query's top is clipped to 255, and
+// a box reaching below 0 in x or y fails outright.
+bool CurrentMap::placementFreeCru(uint32 sizeShape, uint32 flagShape, int32 x, int32 y, int32 z) const {
 	MainShapeArchive *shapes = GameData::get_instance()->getMainShapes();
-	const ShapeInfo *si = shapes->getShapeInfo(shape);
-	const ShapeInfo *test = shapes->getShapeInfo(0x31A);
-	if (!si || !test)
-		return getPositionInfo(x, y, z, shape, 0).valid;
-	int32 xd, yd, zd;
-	si->getFootpadWorld(xd, yd, zd, 0);
-	Box target(x, y, z, xd, yd, zd);
-	Box empty;
-	return getPositionInfo(target, empty, test->_flags, 0).valid;
+	const ShapeInfo *sizeInfo = shapes->getShapeInfo(sizeShape);
+	const ShapeInfo *flagInfo = shapes->getShapeInfo(flagShape);
+	if (!sizeInfo || !flagInfo)
+		return false; // no such shape (ScummVM's getPositionInfo crashed)
+
+	const uint32 want = flagInfo->_flags & (ShapeInfo::SI_SOLID | ShapeInfo::SI_DAMAGING);
+	const int32 hx = x / 2, hy = y / 2;
+	const int32 xd = sizeInfo->_x * 16, yd = sizeInfo->_y * 16;
+	int32 zd = sizeInfo->_z * 8;
+	if (zd == 0 && !(flagInfo->_flags & ShapeInfo::SI_FIXED))
+		zd = 1;
+	const int32 x0 = hx - xd + 1, y0 = hy - yd + 1;
+	if (x0 < 0 || y0 < 0 || hx < 0 || hy < 0)
+		return false;
+	const int32 z1 = MIN<int32>(z + zd - 1, 255);
+	if (!want)
+		return true;
+
+	// The original walks the 1024-unit chunks from the box's low corner to
+	// 512 units past its high corner.
+	int minx = (x0 * 2) / _mapChunkSize, maxx = (hx * 2 + 512) / _mapChunkSize;
+	int miny = (y0 * 2) / _mapChunkSize, maxy = (hy * 2 + 512) / _mapChunkSize;
+	clipMapChunks(minx, maxx, miny, maxy);
+	for (int cx = minx; cx <= maxx; cx++) {
+		for (int cy = miny; cy <= maxy; cy++) {
+			for (const auto *item : _items[cx][cy]) {
+				if (item->hasExtFlags(Item::EXT_SPRITE))
+					continue;
+				const ShapeInfo *si = item->getShapeInfo();
+				if (!si || !(si->_flags & want))
+					continue;
+				const Point3 p = item->getLocation();
+				const int32 ix = p.x / 2, iy = p.y / 2, iz = p.z;
+				int32 izd = si->_z * 8;
+				if (izd == 0 && !(si->_flags & ShapeInfo::SI_FIXED))
+					izd = 1;
+				if (ix < x0 || iy < y0 || iz > z1)
+					continue;
+				if (ix - si->_x * 16 + 1 > hx || iy - si->_y * 16 + 1 > hy)
+					continue;
+				if (z > iz + izd - 1)
+					continue;
+				return false;
+			}
+		}
+	}
+	return true;
 }
 #endif
 
@@ -1471,6 +1529,10 @@ uint32 CurrentMap::I_canExistAtPoint(const uint8 *args, unsigned int /*argsize*/
 	World_FromUsecodeXY(x, y);
 
 	const CurrentMap *cm = World::get_instance()->getCurrentMap();
+#ifdef TEMPLAR
+	if (GAME_IS_REMORSE)
+		return cm->canExistAtPointCru(shape, x, y, z) ? 1 : 0;
+#endif
 	PositionInfo info = cm->getPositionInfo(x, y, z, shape, 0);
 
 	if (info.valid)
