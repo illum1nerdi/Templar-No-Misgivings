@@ -106,17 +106,29 @@ void stanceIconScale(int &num, int &den) {
 static const uint32 kActions[kStanceCount] = {
 	Animation::walkCru, Animation::runCru, Animation::combatStandSmallWeapon, Animation::kneelingWithSmallWeapon
 };
-static const Direction kIconDir = dir_east;
+Direction g_stanceIconDir = dir_east;
+int g_stanceWeaponScale = 1;
+#define kIconDir g_stanceIconDir
 
 // The Silencer's starting pistol (BA-40): its weapon overlay goes in his
 // hand for the stances with the weapon out.
 static const uint32 kPistolShape = 0x32e;
 
-static bool spriteMask(Stance s, std::vector<unsigned char> &mask, int &w, int &h) {
+static bool spriteMask(Stance s, uint32 weaponShape, std::vector<unsigned char> &mask, int &w, int &h) {
 	GameData *gd = GameData::get_instance();
 	MainShapeArchive *shapes = gd ? gd->getMainShapes() : nullptr;
 	Shape *shape = shapes ? shapes->getShape(1) : nullptr;
-	const AnimAction *aa = shapes ? shapes->getAnim(1, kActions[s]) : nullptr;
+	const ShapeInfo *wsi = (shapes && weaponShape) ? shapes->getShapeInfo(weaponShape) : nullptr;
+	const WeaponInfo *wi = wsi ? wsi->_weaponInfo : nullptr;
+	// Big guns have their own stances.
+	uint32 action = kActions[s];
+	if (wi && !wi->_small) {
+		if (s == kStanceTactical)
+			action = Animation::combatStandLargeWeapon;
+		else if (s == kStanceCrouch)
+			action = Animation::kneelingWithLargeWeapon;
+	}
+	const AnimAction *aa = shapes ? shapes->getAnim(1, action) : nullptr;
 	if (!shape || !aa || aa->getDirCount() == 0 || aa->getSize() == 0)
 		return false;
 	const AnimFrame &af = aa->getFrame(kIconDir, 0);
@@ -133,14 +145,56 @@ static bool spriteMask(Stance s, std::vector<unsigned char> &mask, int &w, int &
 	canvas.BeginPainting();
 	canvas.fill32(key, 0, 0, cw, ch);
 	canvas.Paint(shape, af._frame, ax, ay, mirrored);
-	if (s == kStanceTactical || s == kStanceCrouch) {
-		const ShapeInfo *si = shapes->getShapeInfo(kPistolShape);
-		const WeaponInfo *wi = si ? si->_weaponInfo : nullptr;
+	if ((s == kStanceTactical || s == kStanceCrouch) && wi) {
 		const WpnOvlayDat *ovl = gd->getWeaponOverlay();
-		const WeaponOverlayFrame *wf = (wi && ovl) ? ovl->getOverlayFrame(kActions[s], wi->_overlayType, kIconDir, 0) : nullptr;
+		const WeaponOverlayFrame *wf = ovl ? ovl->getOverlayFrame(action, wi->_overlayType, kIconDir, 0) : nullptr;
 		Shape *wshape = wi ? shapes->getShape(wi->_overlayShape) : nullptr;
-		if (wf && wshape && wshape->getFrame(wf->_frame))
-			canvas.Paint(wshape, wf->_frame, ax + wf->_xOff, ay + wf->_yOff, false);
+		if (wf && wshape && wshape->getFrame(wf->_frame)) {
+			const int wx = ax + wf->_xOff, wy = ay + wf->_yOff;
+			if (g_stanceWeaponScale <= 1) {
+				canvas.Paint(wshape, wf->_frame, wx, wy, false);
+			} else {
+				// The gun drawn bigger around the point the game hangs it from.
+				RenderSurface gun(cw, ch, fmt);
+				gun.BeginPainting();
+				gun.fill32(key, 0, 0, cw, ch);
+				gun.Paint(wshape, wf->_frame, wx, wy, false);
+				gun.EndPainting();
+				const Graphics::ManagedSurface *g = gun.getRawSurface();
+				int wxs = wx, wys = wy;
+				Graphics::ManagedSurface *c = canvas.getRawSurface();
+				const uint32 keyCol = fmt.RGBToColor(255, 0, 255);
+				const int k = g_stanceWeaponScale;
+				// Scale around where the gun meets his hand: the middle of the
+				// gun pixels next to his own (else the middle of the gun).
+				{
+					long sx = 0, sy = 0, n = 0, bx = 0, by = 0, bn = 0;
+					for (int y = 1; y < ch - 1; y++)
+						for (int x = 1; x < cw - 1; x++) {
+							if (*(const uint32 *)g->getBasePtr(x, y) == keyCol)
+								continue;
+							bx += x; by += y; bn++;
+							bool touch = false;
+							for (int dy = -1; dy <= 1 && !touch; dy++)
+								for (int dx = -1; dx <= 1 && !touch; dx++)
+									touch = *(const uint32 *)c->getBasePtr(x + dx, y + dy) != keyCol;
+							if (touch) { sx += x; sy += y; n++; }
+						}
+					if (n) { wxs = (int)(sx / n); wys = (int)(sy / n); }
+					else if (bn) { wxs = (int)(bx / bn); wys = (int)(by / bn); }
+				}
+				for (int y = 0; y < ch; y++)
+					for (int x = 0; x < cw; x++) {
+						const int sx = wxs + (x - wxs) / k - ((x - wxs) < 0 && (x - wxs) % k ? 1 : 0);
+						const int sy = wys + (y - wys) / k - ((y - wys) < 0 && (y - wys) % k ? 1 : 0);
+						if (sx < 0 || sy < 0 || sx >= cw || sy >= ch)
+							continue;
+						const uint32 v = *(const uint32 *)g->getBasePtr(sx, sy);
+						if (v != keyCol)
+							*(uint32 *)c->getBasePtr(x, y) = v;
+					}
+			}
+		}
 	}
 	canvas.EndPainting();
 
@@ -178,15 +232,21 @@ const StanceIcon *stanceIcon(Stance s, int num, int den) {
 	if (it != cache.end())
 		return it->second.w ? &it->second : nullptr;
 	StanceIcon &icon = cache[key];
+	buildStanceIcon(s, kPistolShape, num, den, border, icon);
+	return icon.w ? &icon : nullptr;
+}
+
+bool buildStanceIcon(Stance s, uint32 weaponShape, int num, int den, int border, StanceIcon &icon) {
 	std::vector<unsigned char> mask;
 	int w = 0, h = 0;
-	if (spriteMask(s, mask, w, h)) {
-		int sw = 0, sh = 0;
-		std::vector<unsigned char> small = scaleMask(mask, w, h, num, den, sw, sh);
-		fillHoles(small, sw, sh);
-		icon = outlineIcon(small, sw, sh, border);
-	}
-	return icon.w ? &icon : nullptr;
+	icon = StanceIcon();
+	if (!spriteMask(s, weaponShape, mask, w, h))
+		return false;
+	int sw = 0, sh = 0;
+	std::vector<unsigned char> small = scaleMask(mask, w, h, num, den, sw, sh);
+	fillHoles(small, sw, sh);
+	icon = outlineIcon(small, sw, sh, border);
+	return true;
 }
 
 void stanceSlotSize(int num, int den, int &w, int &h) {

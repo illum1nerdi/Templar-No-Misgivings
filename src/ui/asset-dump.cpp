@@ -20,6 +20,9 @@
 #define FORBIDDEN_SYMBOL_ALLOW_ALL
 
 #include "ui/templar-ui.h"
+#include "ui/stance-hud.h"
+#include "ultima/ultima8/gfx/shape_info.h"
+#include "ultima/ultima8/world/weapon_info.h"
 
 #include "common/file.h"
 #include "common/fs.h"
@@ -86,6 +89,73 @@ static void dumpSilencerFrames(const Common::Path &base, const Graphics::PixelFo
 	}
 }
 
+// Stance icons: the tactical and crouch icons with every weapon that has an
+// overlay, and the four plain ones, at 2/3 and full size (RGBA: white edge,
+// grey fill, black shadow, transparent).
+static void dumpStanceIcons(const Common::Path &base) {
+	Common::Path sub = base.join("stance");
+	Common::FSNode(sub).createDirectory();
+	MainShapeArchive *shapes = GameData::get_instance()->getMainShapes();
+	const Graphics::PixelFormat rgba(4, 8, 8, 8, 8, 24, 16, 8, 0);
+	auto write = [&](const StanceIcon &icon, const Common::String &name) {
+		Graphics::Surface out;
+		out.create(icon.w, icon.h, rgba);
+		static const uint32 cols[4] = { 0, 0x000000FF, 0x686868FF, 0xFFFFFFFF };
+		for (int y = 0; y < icon.h; y++)
+			for (int x = 0; x < icon.w; x++)
+				*(uint32 *)out.getBasePtr(x, y) = cols[icon.at(x, y)];
+		Common::DumpFile f;
+		if (f.open(sub.join(name), true))
+			Image::writePNG(f, out);
+		out.free();
+	};
+	extern Direction g_stanceIconDir;
+	for (int d = 0; d < 16; d++) {
+		g_stanceIconDir = (Direction)d;
+		for (uint32 sh : { 0x32eu, 0x38eu, 0x332u, 0x38bu }) {
+			for (int st = kStanceTactical; st <= kStanceCrouch; st++) {
+				StanceIcon icon;
+				if (buildStanceIcon((Stance)st, sh, 2, 3, 1, icon))
+					write(icon, Common::String::format("dir%02d_%03x_%d.png", d, sh, st));
+			}
+		}
+	}
+	g_stanceIconDir = dir_east;
+	extern int g_stanceWeaponScale;
+	for (int k = 1; k <= 2; k++) {
+		g_stanceWeaponScale = k;
+		for (int d : { 2, 3, 4 }) {
+			g_stanceIconDir = (Direction)d;
+			for (int st = kStanceTactical; st <= kStanceCrouch; st++) {
+				StanceIcon icon;
+				if (buildStanceIcon((Stance)st, 0x32e, 2, 3, 1, icon))
+					write(icon, Common::String::format("gun%dx_dir%02d_%d.png", k, d, st));
+			}
+		}
+	}
+	g_stanceWeaponScale = 1;
+	g_stanceIconDir = dir_east;
+	static const struct { int num, den; const char *tag; } kScales[] = { { 2, 3, "66" }, { 1, 1, "100" } };
+	for (const auto &sc : kScales) {
+		for (int st = 0; st < kStanceCount; st++) {
+			StanceIcon icon;
+			if (buildStanceIcon((Stance)st, 0x32e, sc.num, sc.den, 1, icon))
+				write(icon, Common::String::format("stance%d_%s.png", st, sc.tag));
+		}
+		for (uint32 sh = 0; sh < shapes->getCount(); sh++) {
+			const ShapeInfo *si = shapes->getShapeInfo(sh);
+			if (!si || !si->_weaponInfo || !si->_weaponInfo->_overlayShape)
+				continue;
+			for (int st = kStanceTactical; st <= kStanceCrouch; st++) {
+				StanceIcon icon;
+				if (buildStanceIcon((Stance)st, sh, sc.num, sc.den, 1, icon))
+					write(icon, Common::String::format("weapon_%03x_%s_%d_%s.png", sh,
+					      si->_weaponInfo->_name.c_str(), st, sc.tag));
+			}
+		}
+	}
+}
+
 void dumpGumpShapes(const Common::String &dir) {
 	Common::Path base(dir, Common::Path::kNativeSeparator);
 	Common::FSNode(base).createDirectory();
@@ -102,6 +172,7 @@ void dumpGumpShapes(const Common::String &dir) {
 	};
 
 	dumpSilencerFrames(base, fmt);
+	dumpStanceIcons(base);
 	int written = 0;
 	for (const auto &p : kPals) {
 		const Palette *pal = palman->getPalette(p.index);

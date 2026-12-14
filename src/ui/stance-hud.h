@@ -48,6 +48,9 @@ void stanceIconScale(int &num, int &den);
 /** The icon for a stance at a scale, built from the game's shapes on first use. */
 const StanceIcon *stanceIcon(Stance s, int num, int den);
 
+/** The icon for a stance holding a weapon (item shape; 0 = empty-handed), built now. */
+bool buildStanceIcon(Stance s, unsigned int weaponShape, int num, int den, int border, StanceIcon &icon);
+
 /** Largest width and height of the four icons at a scale (the HUD keeps room for the widest). */
 void stanceSlotSize(int num, int den, int &w, int &h);
 
