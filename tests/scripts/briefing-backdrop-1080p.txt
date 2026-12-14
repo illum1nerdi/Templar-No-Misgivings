@@ -1,6 +1,6 @@
-# Mission briefing backdrop in a 1920x1080 window at 2x (a 960x540 widescreen
+# Mission briefing backdrop in a 1920x1080 window at 1x (an 853x480 widescreen
 # view): the whole screen is black during the fade, then 8,8,8 around the movie.
-#! --resolution=1920x1080 --display-scale=1.0 --zoom=2
+#! --resolution=1920x1080 --display-scale=1.0 --zoom=1
 f100   key press escape
 f200   key press escape
 f300   key press escape

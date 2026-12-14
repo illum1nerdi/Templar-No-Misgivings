@@ -33,6 +33,7 @@
 #include "ui/minimap-hud.h"
 #include "ui/templar-ui.h"
 #include "platform/zoom.h"
+#include "platform/aspect.h"
 #include "ui/hud-zoom.h"
 #include "platform/screen-filter.h"
 #include "platform/bfi.h"
@@ -1332,7 +1333,7 @@ class OptionsScreen : public MenuScreen {
 public:
 	enum {
 		kTabBase = 900,
-		kFullscreen = 1, kResolution, kFiltering, kFrameSkip, kZoom, kWideActivation, kBfi, kBfiBoost, kRefreshRate,
+		kFullscreen = 1, kResolution, kFiltering, kFrameSkip, kZoom, kWideActivation, kBfi, kBfiBoost, kRefreshRate, kAspect = 60,
 		kMusic = 10, kSfx, kSpeech, kMute, kAudioQuality, kMusicStereo, kMusicReverb,
 		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40, kInstantFalling = 45,
 		kMinimap = 50, kMinimapSize, kMinimapOpacity, kMeterNumbers = 55, kStanceIcon = 56, kTacticalRelative = 57, kHudZoom = 80, kMinimapZoom,
@@ -1358,11 +1359,12 @@ public:
 		_rowY = top + 40;
 		_rowX = x0 + 16;
 		_rowW = pw - 32;
-		// The panel holds 10 rows at the usual spacing; the gameplay page has 12.
-		_rowStep = _tab == 2 ? 22 : 26;
+		// The panel holds 10 rows at the usual spacing; the video page has 11, gameplay 12.
+		_rowStep = _tab == 2 || _tab == 0 ? 22 : 26;
 		switch (_tab) {
 		case 0: {
-			row(kFullscreen, Widget::kToggle, "FULL SCREEN", "Play in a window or full screen. Alt+Enter also switches.").value =
+			row(kFullscreen, Widget::kToggle, "FULL SCREEN",
+				"Play in a window or full screen. Full screen is borderless; picking a REFRESH RATE other than DESKTOP makes it exclusive. Alt+Enter also switches.").value =
 				g_system->getFeatureState(OSystem::kFeatureFullscreenMode);
 			int ow, oh;
 			displayOutputSize(ow, oh);
@@ -1381,11 +1383,16 @@ public:
 				res.choices.push_back(Common::String::format("%d x %d", cw, ch));
 				res.value = res.choices.size() - 1;
 			}
+			{
+				Widget &a = row(kAspect, Widget::kChoice, "ASPECT RATIO", "");
+				fillAspectRatios(a);
+				a.enabled = full;
+				a.desc = aspectHelp(full);
+			}
 			Widget &z = row(kZoom, Widget::kChoice, "ZOOM", "");
-			for (int i = kZoomMinHalves - 1; i <= kZoomMaxHalves; i++)
-				z.choices.push_back(zoomLabel(i < kZoomMinHalves ? kZoomAuto : i));
-			const int setting = displayZoomSetting();
-			z.value = setting == kZoomAuto ? 0 : setting - kZoomMinHalves + 1;
+			for (int q = kZoomMinQuarters; q <= kZoomMaxQuarters; q++)
+				z.choices.push_back(zoomLabel(q));
+			z.value = displayZoomSetting() - kZoomMinQuarters;
 			z.desc = zoomHelp(ow, oh);
 			Widget &hz = row(kHudZoom, Widget::kChoice, "HUD ZOOM", "");
 			for (int i = kHudZoomMinHalves; i <= kHudZoomMaxHalves; i++) {
@@ -1674,14 +1681,29 @@ public:
 		Ultima8Engine *engine = Ultima8Engine::get_instance();
 		switch (w.id) {
 		case kFullscreen:
-			g_system->setFeatureState(OSystem::kFeatureFullscreenMode, w.value != 0);
+			ConfMan.removeKey("fullscreen", Common::ConfigManager::kTransientDomain); // --fullscreen / --windowed
 			ConfMan.setBool("fullscreen", w.value != 0);
+			g_system->setFeatureState(OSystem::kFeatureFullscreenMode, w.value != 0);
 			if (Widget *r = findWidget(kRefreshRate)) {
 				r->enabled = displayRefreshRateSelectable();
 				r->desc = refreshHelp(r->enabled);
 			}
 			if (Widget *b = findWidget(kBfi))
 				b->desc = bfiHelp();
+			if (Widget *a = findWidget(kAspect)) {
+				fillAspectRatios(*a);
+				a->enabled = w.value != 0;
+				a->desc = aspectHelp(a->enabled);
+			}
+			break;
+		case kAspect:
+			if (w.value >= 0 && w.value < (int)_aspectChoices.size()) {
+				const int index = _aspectChoices[w.value];
+				ConfMan.set("fullscreen_aspect", aspectRatio(index).ini);
+				displaySetAspectRatio(index); // the engine resizes on EVENT_SCREEN_CHANGED
+				w.desc = aspectHelp(true);
+				logEvent("aspect ratio %s", aspectRatio(index).ini);
+			}
 			break;
 		case kRefreshRate:
 			ConfMan.setInt("refresh_rate", w.value <= 0 || w.value > (int)_refreshRates.size() ? 0 : _refreshRates[w.value - 1]);
@@ -1702,9 +1724,9 @@ public:
 			}
 			break;
 		case kZoom: {
-			const int halves = w.value <= 0 ? (int)kZoomAuto : w.value + kZoomMinHalves - 1;
-			ConfMan.set("zoom", formatZoom(halves));
-			displaySetZoomSetting(halves); // the engine resizes on EVENT_SCREEN_CHANGED
+			const int quarters = CLIP<int>(w.value + kZoomMinQuarters, kZoomMinQuarters, kZoomMaxQuarters);
+			ConfMan.set("view_zoom", formatZoom(quarters));
+			displaySetZoomSetting(quarters); // the engine resizes on EVENT_SCREEN_CHANGED
 			int ow, oh;
 			displayOutputSize(ow, oh);
 			w.desc = zoomHelp(ow, oh);
@@ -1845,22 +1867,22 @@ private:
 	}
 
 	static Common::String hudZoomHelp() {
-		return zoomSettingHelp("How big the status bar and pickups are drawn. 1X is a readable size for your display "
-		                       "(the size AUTO zoom picks), whatever the zoom.", hudZoomSetting());
+		return zoomSettingHelp("How big the status bar and pickups are drawn. 1X is the original's size on this screen "
+		                       "(as at 1X zoom), whatever the zoom.", hudZoomSetting());
 	}
 	static Common::String minimapZoomHelp() {
-		return zoomSettingHelp("How big the minimap is drawn, on its own. 1X is a readable size for your display, "
+		return zoomSettingHelp("How big the minimap is drawn, on its own. 1X is the original's size on this screen, "
 		                       "whatever the zoom; MINIMAP SIZE sets how much of the map it shows.", minimapZoomSetting());
 	}
 	static Common::String zoomSettingHelp(const char *what, int setting) {
 		Common::String s = what;
-		const HudScale hs = hudScaleFor(displayReadableZoomHalves(), displayZoomHalves(), setting,
+		const HudScale hs = hudScaleFor(displayOriginalScale16(), displayZoomScale16(), setting,
 		                                gameViewW(), gameViewH());
 		s += Common::String::format(" Now %s screen pixels per pixel", hudScaleLabel(hs).c_str());
-		const HudScale want = hudScaleFor(displayReadableZoomHalves(), displayZoomHalves(), setting, 1 << 16, 1 << 16);
+		const HudScale want = hudScaleFor(displayOriginalScale16(), displayZoomScale16(), setting, 1 << 16, 1 << 16);
 		s += (long)want.num * hs.den > (long)hs.num * want.den ? " (lowered to fit the screen)." : ".";
 		if (!hs.isWhole())
-			s += " Half steps are blended at the pixel edges to stay even.";
+			s += " Pixels that aren't a whole number of screen pixels are blended at their edges to stay even.";
 		return s;
 	}
 	static int gameViewW() { int w, h; displayGameViewSize(w, h); return w; }
@@ -1890,6 +1912,33 @@ private:
 			r.choices.push_back(Common::String::format("%d HZ", want));
 			r.value = r.choices.size() - 1;
 		}
+	}
+
+	// Aspect ratios offered: DISPLAY and those no wider than the display (a
+	// wider one would only add bars above and below), plus the one in use.
+	void fillAspectRatios(Widget &a) {
+		int ow, oh;
+		displayOutputSize(ow, oh);
+		const int current = displayAspectRatio();
+		a.choices.clear();
+		_aspectChoices.clear();
+		a.value = 0;
+		for (int i = 0; i < aspectRatioCount(); i++) {
+			if (i != kAspectDisplay && i != current && !aspectFitsWidth(i, ow, oh))
+				continue;
+			if (i == current)
+				a.value = a.choices.size();
+			a.choices.push_back(aspectRatio(i).label);
+			_aspectChoices.push_back(i);
+		}
+	}
+
+	static Common::String aspectHelp(bool full) {
+		Common::String s = "The shape of the picture in full screen. DISPLAY fills the screen; a narrower ratio puts black bars at the sides. "
+		                   "Never stretched: the zoom works inside it, with square pixels.";
+		if (!full)
+			s += " Full screen only: a window is the shape you give it.";
+		return s;
 	}
 
 	static Common::String refreshHelp(bool full) {
@@ -1925,14 +1974,19 @@ private:
 	}
 
 	static Common::String zoomHelp(int ow, int oh) {
-		int gw, gh;
-		displayGameViewSize(gw, gh);
-		const int halves = displayZoomHalves();
-		Common::String s = "How big the game is drawn. 1X is the original pixel size. AUTO picks the size it had on a CRT, from your display's DPI.";
-		s += Common::String::format(" Now %s: %d x %d of the game on a %d x %d screen.", zoomLabel(halves).c_str(), gw, gh, ow, oh);
+		// What the setting draws in play (menus hold it at 1x or below).
 		const int setting = displayZoomSetting();
-		if (setting != kZoomAuto && setting != halves)
-			s += " (Bigger zooms need a bigger screen.)";
+		const int s16 = zoomScale16(setting, ow, oh);
+		const int gw = ow * kScaleOne / s16, gh = oh * kScaleOne / s16;
+		Common::String s = "1X is the size characters were in the original at 480p. Smaller values make pixels smaller "
+		                   "and show more of the playing field; larger values make pixels bigger.";
+		s += Common::String::format(" Now %s screen pixels per game pixel: %d x %d of the game", scaleLabel(s16).c_str(), gw, gh);
+		if (setting > displayMaxZoomSetting())
+			s += " (the most this screen allows).";
+		else if (setting < displayMinZoomSetting())
+			s += " (pixels never get smaller than a screen pixel).";
+		else
+			s += ".";
 		return s;
 	}
 
@@ -1967,6 +2021,7 @@ private:
 	int _tab;
 	int _focusAfter = -1;
 	Common::Array<int> _refreshRates; // the REFRESH RATE choices after DESKTOP, in Hz
+	Common::Array<int> _aspectChoices; // the ASPECT RATIO choices, as platform/aspect.h indexes
 	Common::Rect _panel, _helpPanel;
 	int _rowX = 0, _rowY = 0, _rowW = 0, _titleX = 0, _rowStep = 26;
 };

@@ -1123,7 +1123,42 @@ void RenderSurface::PaintOutline(const Shape *s, uint32 framenum, int32 x, int32
 		}
 	}
 }
+void RenderSurface::PaintFaded(const Shape *s, uint32 framenum, int32 x, int32 y, bool mirrored, uint32 alpha) {
+	const ShapeFrame *frame = s ? s->getFrame(framenum) : nullptr;
+	if (!frame || !s->getPalette() || alpha == 0)
+		return;
+	if (alpha > 255)
+		alpha = 255;
+	const uint32 *map = s->getPalette()->_native;
+	const Graphics::Surface &src = frame->getSurface();
+	const int w = src.w, h = src.h;
+	const uint8 key = frame->_keycolor;
+	const int32 top = y - frame->_yoff;
+	const int32 left = mirrored ? x + frame->_xoff + 1 - w : x - frame->_xoff;
+	for (int sy = 0; sy < h; sy++) {
+		const int32 py = top + sy;
+		if (py < _clipWindow.top || py >= _clipWindow.bottom)
+			continue;
+		const uint8 *row = static_cast<const uint8 *>(src.getBasePtr(0, sy));
+		for (int sx = 0; sx < w; sx++) {
+			const uint8 c = row[mirrored ? w - 1 - sx : sx];
+			if (c == key)
+				continue;
+			const int32 px = left + sx;
+			if (px < _clipWindow.left || px >= _clipWindow.right)
+				continue;
+			uint8 r, g, b;
+			_surface->format.colorToRGB(map[c], r, g, b);
+			const uint32 col32 = TEX32_PACK_RGBA(r, g, b, alpha);
+			if (_surface->format.bytesPerPixel == 4)
+				blendPixel<uint32>(_pixels, _pitch, _surface->format, px, py, col32);
+			else if (_surface->format.bytesPerPixel == 2)
+				blendPixel<uint16>(_pixels, _pitch, _surface->format, px, py, col32);
+		}
+	}
+}
 #endif
+
 
 //
 // void RenderSurface::PaintHighlightInvis(Shape* s, uint32 frame, int32 x, int32 y, bool mirrored)

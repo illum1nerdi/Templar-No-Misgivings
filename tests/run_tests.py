@@ -130,6 +130,15 @@ def smoke(exe):
         ok &= r.returncode == 0
     else:
         print("camera: templar-camera-test not built, skipped")
+    # Smooth on-screen motion and turns, with a made-up running Silencer.
+    motion = exe.parent / ("templar-motion-test.exe" if exe.suffix == ".exe" else "templar-motion-test")
+    if motion.exists():
+        r = run([str(motion)], 60)
+        fails = [l for l in r.stdout.splitlines() if l.startswith("FAIL")]
+        print(f"motion: exit {r.returncode}" + ("" if not fails else ": " + "; ".join(fails)))
+        ok &= r.returncode == 0
+    else:
+        print("motion: templar-motion-test not built, skipped")
     # The HUD's own scale (readable at any zoom, HUD zoom, sharp bilinear taps).
     hud = exe.parent / ("templar-hud-test.exe" if exe.suffix == ".exe" else "templar-hud-test")
     if hud.exists():
@@ -157,6 +166,15 @@ def smoke(exe):
         ok &= r.returncode == 0
     else:
         print("bfi: templar-bfi-test not built, skipped")
+    # Full screen aspect ratio: pillarbox and letterbox boxes, square pixels.
+    aspect = exe.parent / ("templar-aspect-test.exe" if exe.suffix == ".exe" else "templar-aspect-test")
+    if aspect.exists():
+        r = run([str(aspect)], 60)
+        fails = [l for l in r.stdout.splitlines() if l.startswith("FAIL")]
+        print(f"aspect: exit {r.returncode}" + ("" if not fails else ": " + "; ".join(fails)))
+        ok &= r.returncode == 0
+    else:
+        print("aspect: templar-aspect-test not built, skipped")
     # Modern movement: animation speeds, start skipping, free analog movement.
     movement = exe.parent / ("templar-movement-test.exe" if exe.suffix == ".exe" else "templar-movement-test")
     if movement.exists():
@@ -175,6 +193,15 @@ def smoke(exe):
         ok &= r.returncode == 0
     else:
         print("autosave: templar-autosave-test not built, skipped")
+    # Shot spread: the original's dodge windows, the crouched aim bonus.
+    combat = exe.parent / ("templar-combat-test.exe" if exe.suffix == ".exe" else "templar-combat-test")
+    if combat.exists():
+        r = run([str(combat)], 60)
+        fails = [l for l in r.stdout.splitlines() if l.startswith("FAIL")]
+        print(f"combat: exit {r.returncode}" + ("" if not fails else ": " + "; ".join(fails)))
+        ok &= r.returncode == 0
+    else:
+        print("combat: templar-combat-test not built, skipped")
     # Minimap rooms: rooms, doors, which can be reached, on made-up floor plans.
     rooms = exe.parent / ("templar-rooms-test.exe" if exe.suffix == ".exe" else "templar-rooms-test")
     if rooms.exists():

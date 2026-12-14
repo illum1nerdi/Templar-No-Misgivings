@@ -111,7 +111,8 @@ struct SettingKey {
 };
 
 static const SettingKey kSettings[] = {
-	{ "fullscreen", "fullscreen", "bool", "Start in full screen (Alt+Enter toggles it while playing)." },
+	{ "fullscreen", "fullscreen", "bool", "Start in full screen (Alt+Enter toggles it while playing). Borderless, filling the desktop;\n"
+	                                      "# exclusive only when refresh_rate picks a rate other than the desktop's." },
 	{ "high_resolution", "usehighres", "bool", "Render at a higher resolution than the original 640x480." },
 	{ "wide_activation", "wide_activation", "bool", "Wake enemies, traps and triggers across the whole view. Off (default) wakes them in a\n"
 	                                                  "# 1280x720 area around the centre (the original woke 640x480), so a wider view or zoom shows more\n"
@@ -129,6 +130,17 @@ static const SettingKey kSettings[] = {
 	                                                  "# the camera may still look, in world units. Below 0 stops it sooner. Default 0." },
 	{ "camera_edge_return_ms", "camera_edge_return_ms", "int", "Debug, with camera_keep_in_level: once an edge stops holding the camera back, it eases back onto the\n"
 	                                                      "# Silencer over about this many ms instead of snapping (0 = at once). Default 400." },
+	{ "actor_motion_smoothing", "actor_motion_smoothing", "bool", "Draw the Silencer moving at an even speed instead of in the game's uneven 30 Hz steps\n"
+	                                                          "# (drawing only: where he really is, and everything the game does, is unchanged)." },
+	{ "actor_motion_all", "actor_motion_all", "bool", "With actor_motion_smoothing (and turn_blend): smooth every actor on screen, not only the Silencer." },
+	{ "actor_motion_window_ms", "actor_motion_window_ms", "int", "With actor_motion_smoothing: how long a stretch of his path is averaged, in ms (0-400), to even\n"
+	                                                           "# out his stride. Larger is steadier but he trails further behind. 0 = only the 30 Hz steps glided." },
+	{ "turn_blend", "turn_blend", "int", "How a turn while moving is drawn: 0 = snap to the new facing (the original), 1 = show the\n"
+	                                      "# facings in between, 2 = fade the old facing out over the new one." },
+	{ "turn_blend_ms", "turn_blend_ms", "int", "With turn_blend: how long a half turn (180 degrees) takes to draw, in ms (smaller turns take their share)." },
+	{ "crouch_aim_bonus", "crouch_aim_bonus", "int", "Templar tweak (also in the debug menu): how much steadier the Silencer's aim is while crouched, in percent\n"
+	                                              "# (0-200, default 50). His shot spread is divided by 1 + this/100, so 50 leaves two thirds of it.\n"
+	                                              "# 0 = the original, where crouching doesn't change his aim." },
 	{ "autosave_minutes", "autosave_minutes", "int", "Autosave every this many minutes of play (0 = off). The last 3 autosaves are kept, apart\n"
 	                                              "# from your own saves: each new one pushes the others down and the oldest is dropped." },
 	{ "touch_size", "touch_size", "int", "Size of the on-screen touch controls in percent (60-160, default 100)." },
@@ -137,19 +149,22 @@ static const SettingKey kSettings[] = {
 	{ "pause_on_focus_loss", "pause_on_focus_loss", "bool", "Open the game menu (pausing the game) when the game's window loses focus on a PC." },
 	{ "cheats", "cheat", "bool", "Allow cheats (debug console commands and the cheat menu)." },
 	{ "screen_filter", "screen_filter", "text", "How pixels are drawn: clean (sharp), smooth (blended), scanlines, or crt (a 90s PC monitor\n"
-	                                              "# at 640x480: fine scanlines, an RGB grille and a little glow). Scanlines and crt want zoom 2 or more." },
+	                                              "# at 640x480: fine scanlines, an RGB grille and a little glow). Scanlines and crt want 2 or more screen pixels per game pixel." },
 	{ "bfi", "bfi", "bool", "Black frame insertion: each game frame is shown, then a black frame as long, for clearer motion.\n"
 	                        "# Needs vsync and a display at a multiple of 60 Hz (60, 120, 240 ...). It flickers 30 times a\n"
 	                        "# second: leave it off if flicker bothers you (photosensitive epilepsy)." },
 	{ "bfi_boost", "bfi_boost", "bool", "With black frame insertion: brighten the picture to make up for the black frames." },
 	{ "refresh_rate", "refresh_rate", "int", "Full screen refresh rate in Hz (one the display offers at its desktop resolution), 0 = the desktop's.\n"
 	                                        "# Black frame insertion wants 60, 120 or 240. Windows always run at the desktop's rate." },
-	{ "zoom", "zoom", "text", "How big the game is drawn: auto, or 1 to 4 in steps of 0.5 (1 = the original pixel size).\n"
-	                            "# auto picks the size closest to (or a little under) how big the game looked on a CRT,\n"
-	                            "# from the display's DPI. The rest of the screen shows more of the map." },
+	{ "aspect_ratio", "fullscreen_aspect", "text", "Full screen only: the shape the game is drawn in: display (the whole screen), 4:3, 5:4, 3:2,\n"
+	                                               "# 16:10, 16:9, 21:9 or 32:9. The rest of the screen is black (pillarboxes at the sides, or bars\n"
+	                                               "# above and below for a ratio wider than the screen). Never stretched: pixels stay square." },
+	{ "view_zoom", "view_zoom", "text", "How big the game is drawn: 0.5 to 2 in steps of 0.25. 1 = the original's size: 480 game\n"
+	                                      "# lines top to bottom, as 640x480 filled the screen's height (3 screen pixels per game pixel\n"
+	                                      "# at 1440p, 2.25 at 1080p). A wider screen shows more at the sides; lower shows more, higher less." },
 	{ "minimap_zoom", "minimap_zoom", "text", "How big the minimap is drawn, separately from the HUD: 0.5 to 3 in steps of 0.5 (default 1)." },
 	{ "hud_zoom", "hud_zoom", "text", "How big the HUD (status bar, pickups) is drawn: 0.5 to 3 in steps of 0.5 (default 1).\n"
-	                                    "# 1 is a readable size for the display (the size auto zoom picks), whatever the zoom." },
+	                                    "# 1 is the original's size on the screen (as at zoom 1), whatever the zoom." },
 	{ "music_volume", "music_volume", "int", "Music volume, 0-256." },
 	{ "sfx_volume", "sfx_volume", "int", "Sound effects volume, 0-256." },
 	{ "speech_volume", "speech_volume", "int", "Speech volume, 0-256." },

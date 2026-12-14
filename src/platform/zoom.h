@@ -20,41 +20,26 @@
 #define TEMPLAR_PLATFORM_ZOOM_H
 
 #include "common/str.h"
+#include "platform/zoom-math.h"
 
 namespace Templar {
 
-/**
- * Zoom steps are counted in halves: 2 = 1x (the original pixel size),
- * 3 = 1.5x, ... 8 = 4x. kZoomAuto picks a step from the display's DPI.
- */
-enum {
-	kZoomAuto = 0,
-	kZoomMinHalves = 2,
-	kZoomMaxHalves = 8
-};
-
-/** "auto", "1", "1.5", "2x" ... "4" -> halves (or kZoomAuto). -1 if not a zoom step. */
+/** "1", "1.25", "0.5x" ... -> quarters (zoom-math.h). -1 if not a zoom step. */
 int parseZoom(const Common::String &s);
-/** The ini spelling: "auto", "1", "1.5" ... */
-Common::String formatZoom(int halves);
-/** The menu spelling: "AUTO", "1X", "1.5X" ... */
-Common::String zoomLabel(int halves);
+/** The ini spelling: "1", "1.25" ... */
+Common::String formatZoom(int quarters);
+/** The menu spelling: "1X", "1.25X" ... */
+Common::String zoomLabel(int quarters);
+/** A pixel scale (sixteenths) as the menu shows it: "2.25", "3" ... */
+Common::String scaleLabel(int scale16);
 
 /**
- * Auto zoom for a display whose scale is displayScale (1.0 = 96 dpi, the
- * OS's own measure of pixel density, which it picks from the panel's real
- * DPI). The original ran 640x480 on a 14-15 inch CRT, about 60 pixels per
- * inch; auto picks the step nearest that size, preferring a little smaller,
- * and only going up a step when that is within 5% of the CRT size.
+ * The first window's size only: how many screen pixels per game pixel a
+ * 640x480 window should get on a display whose scale is displayScale (1.0 =
+ * 96 dpi), in halves, so it is about as big as 640x480 was on a 14-15 inch
+ * CRT (about 60 pixels per inch). The zoom itself follows the window.
  */
 int autoZoomHalves(float displayScale);
-
-/**
- * The step actually used for an output (window or full screen) of outW x
- * outH: the setting (or auto), lowered until the game still gets at least
- * 640x480 game pixels to draw in.
- */
-int effectiveZoomHalves(int setting, float displayScale, int outW, int outH);
 
 /*
  * The platform layer's display state, for the engine and the menus.
@@ -65,15 +50,28 @@ int effectiveZoomHalves(int setting, float displayScale, int outW, int outH);
 void displayGameViewSize(int &w, int &h);
 /** The window (or full screen) size in pixels. */
 void displayOutputSize(int &w, int &h);
-/** The zoom setting (halves, or kZoomAuto) and the step in use right now. */
+/** The zoom setting (quarters, 4 = 1x). */
 int displayZoomSetting();
-int displayZoomHalves();
-/** The zoom auto picks for this display (whatever the setting): the HUD's 1x. */
-int displayReadableZoomHalves();
+/** Screen pixels per game pixel in use right now, in sixteenths. */
+int displayZoomScale16();
+/** The original's size on this output (sixteenths): the HUD's 1x. */
+int displayOriginalScale16();
+/** The zoom settings the output draws as asked (outside them it is lowered or raised). */
+int displayMaxZoomSetting();
+int displayMinZoomSetting();
 /** Change the zoom; the engine is told to resize through EVENT_SCREEN_CHANGED. */
-void displaySetZoomSetting(int halves);
+void displaySetZoomSetting(int quarters);
+/**
+ * While a menu is open the zoom is held at 1x or below: menus are laid out
+ * for at least 640x480 game pixels, and a zoom over 1x leaves fewer lines.
+ */
+void displaySetMenuOpen(bool open);
 /** Resize the window (ignored while full screen, which uses the whole display). */
 void displaySetWindowSize(int w, int h);
+/** Full screen aspect ratio (platform/aspect.h index, 0 = the display's) and setting it now. */
+int displayAspectRatio();
+void displaySetAspectRatio(int index);
+bool displayFullscreen();
 
 /**
  * A HUD image drawn over the game at the output's own resolution (not

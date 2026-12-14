@@ -27,6 +27,7 @@ namespace Ultima {
 namespace Ultima8 {
 class CurrentMap;
 class Item;
+class ShapeInfo;
 }
 }
 
@@ -43,6 +44,24 @@ struct MapBlip {
 	bool enemy; // fighting, or on a side hostile to him
 };
 
+/** A piece of scenery a glob egg expands into. */
+struct GlobPiece {
+	const Ultima::Ultima8::ShapeInfo *si;
+	int32 x, y, z;    // where the game puts it
+	int32 xd, yd, zd; // its footpad
+};
+
+/**
+ * The fixed scenery pieces of the glob eggs in chunks cx0..cx1, cy0..cy1 (and
+ * the eggs close enough for their pieces to reach in) whose items don't exist
+ * right now. Most of a level's floors and walls are globs, and the game makes
+ * a glob's items only while the egg is in the fast area round the camera
+ * (and drops any that land in a chunk outside it), so maps that read only
+ * the items would lose walls as the camera moves.
+ */
+void unexpandedGlobPieces(const Ultima::Ultima8::CurrentMap *map, int cx0, int cy0, int cx1, int cy1,
+                          Common::Array<GlobPiece> &out);
+
 /**
  * Fill grid (gridW x gridH cells, cell 0,0 at world gridX,gridY) with the
  * kinds of the items there: floors he can stand on at height pz, low
@@ -50,6 +69,7 @@ struct MapBlip {
  * height go into blips when it isn't null. doors, when not null, gets 1 for
  * the wall cells that are doors, sliding walls or panels (walls that aren't
  * plain building walls: their shapes have a family other than generic).
+ * Glob scenery counts whether it is expanded or not (unexpandedGlobPieces).
  */
 void rasterizeMap(const Ultima::Ultima8::CurrentMap *map, const Ultima::Ultima8::Item *avatar,
                   int32 pz, int32 height, int32 gridX, int32 gridY, int gridW, int gridH,

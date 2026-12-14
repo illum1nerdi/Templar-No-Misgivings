@@ -198,8 +198,12 @@ if(NOT ANDROID)
 	add_executable(templar-camera-test tests/camera/camera-test.cpp src/game/smooth-camera.cpp src/game/edge-camera.cpp)
 	set_target_properties(templar-camera-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 	target_include_directories(templar-camera-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-	# The HUD's own scale (tests/hud).
-	add_executable(templar-hud-test tests/hud/hud-test.cpp src/game/hud-scale.cpp)
+	# Smooth actor motion and turn drawing (tests/motion): pure math, no engine.
+	add_executable(templar-motion-test tests/motion/motion-test.cpp src/game/actor-smoothing.cpp)
+	set_target_properties(templar-motion-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
+	target_include_directories(templar-motion-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+	# The zoom and the HUD's own scale (tests/hud).
+	add_executable(templar-hud-test tests/hud/hud-test.cpp src/game/hud-scale.cpp src/platform/zoom-math.cpp)
 	set_target_properties(templar-hud-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 	target_include_directories(templar-hud-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 	# Stance icon shapes (tests/stance): scaling, outline, Scale3x smoothing, no engine.
@@ -210,6 +214,10 @@ if(NOT ANDROID)
 	add_executable(templar-bfi-test tests/bfi/bfi-test.cpp src/platform/bfi.cpp)
 	set_target_properties(templar-bfi-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 	target_include_directories(templar-bfi-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+	# Full screen aspect ratio box (tests/aspect): pillarboxes, letterboxes, no engine.
+	add_executable(templar-aspect-test tests/aspect/aspect-test.cpp src/platform/aspect.cpp src/platform/zoom-math.cpp)
+	set_target_properties(templar-aspect-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
+	target_include_directories(templar-aspect-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 	# Modern movement's arithmetic (tests/movement): speeds, start skipping, analog, no engine.
 	add_executable(templar-movement-test tests/movement/movement-test.cpp src/game/movement-logic.cpp)
 	set_target_properties(templar-movement-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
@@ -222,6 +230,10 @@ if(NOT ANDROID)
 	add_executable(templar-autosave-test tests/autosave/autosave-test.cpp src/game/autosave-logic.cpp)
 	set_target_properties(templar-autosave-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 	target_include_directories(templar-autosave-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+	# Shot spread rules (tests/combat): dodge windows, crouched aim bonus, no engine.
+	add_executable(templar-combat-test tests/combat/combat-test.cpp src/game/combat-logic.cpp)
+	set_target_properties(templar-combat-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
+	target_include_directories(templar-combat-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 endif()
 
 enable_testing()

@@ -268,8 +268,7 @@ void Item::move(int32 X, int32 Y, int32 Z) {
 #ifdef TEMPLAR
 		// Templar: outside the original-size activation area of a wide view,
 		// only scenery wakes up; the rest waits until the area reaches it.
-		if (CurrentMap::wakesWithView(this) ||
-		    map->isChunkActive(X / mapChunkSize, Y / mapChunkSize))
+		if (map->canWake(this, X / mapChunkSize, Y / mapChunkSize))
 			enterFastArea();
 #else
 		enterFastArea();

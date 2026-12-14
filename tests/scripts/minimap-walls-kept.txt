@@ -1,0 +1,39 @@
+# Minimap walls stay once seen. Most floors and walls are glob scenery that the
+# game makes only in the fast area round the camera; the minimap reads the
+# globs themselves, so walls he has seen don't drop out as he walks away.
+# He steps west along the first big hall: at the end the wall at its east end
+# is out of the fast area but still on the minimap (it used to drop out).
+#! --resolution=1280x720 --zoom=0.25 --set cheat=true
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++300   do teleport 60300 61908 0 12   # the east end of the hall
++30    screenshot 01-east.png
++30    do teleport 60252 61908 0 12
++30    do teleport 60204 61908 0 12
++30    do teleport 60156 61908 0 12
++30    do teleport 60108 61908 0 12
++30    do teleport 60060 61908 0 12
++30    do teleport 60012 61908 0 12
++30    do teleport 59964 61908 0 12
++30    do teleport 59916 61908 0 12
++30    do teleport 59868 61908 0 12
++30    do teleport 59820 61908 0 12
++30    do teleport 59772 61908 0 12
++30    do teleport 59724 61908 0 12
++30    do teleport 59676 61908 0 12
++30    do teleport 59628 61908 0 12
++30    do teleport 59580 61908 0 12
++30    do teleport 59532 61908 0 12
++30    do teleport 59484 61908 0 12
++30    do teleport 59436 61908 0 12
++30    do teleport 59388 61908 0 12
++30    screenshot 02-west.png         # the east wall still shows (top right)
++5     key press m shift              # the full map
++30    screenshot 03-map-screen.png
++5     key press escape
++5     quit

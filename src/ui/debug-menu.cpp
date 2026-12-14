@@ -2,8 +2,10 @@
  *
  * The debug menu (debug builds only: TEMPLAR_DEBUG_MENU). Opened over the
  * game with L3 + R3 together on a controller, or Ctrl+Alt+D on the keyboard. For
- * now it holds the movement tuning (game/movement.h) and the camera's "stop
- * at level edges" switch and margin (game/edge-camera.h): every number and switch takes
+ * now it holds the movement tuning (game/movement.h), the camera's "stop
+ * at level edges" switch and margin (game/edge-camera.h) and the smooth motion and turn
+ * drawing (game/actor-smoothing.h) and the crouched aim bonus
+ * (game/combat-logic.h): every number and switch takes
  * effect at once, so the feel can be tried while playing, and is saved to
  * templar.ini ([movement], and the camera_ settings in [settings]) when the
  * menu closes.
@@ -24,6 +26,7 @@
 
 #define FORBIDDEN_SYMBOL_ALLOW_ALL
 
+#include "game/combat-logic.h"
 #include "game/movement.h"
 #include "game/templar-search.h"
 #include "ui/menu-gump.h"
@@ -49,9 +52,29 @@ namespace {
 
 using namespace Ultima::Ultima8;
 
-const int kPageCount = 4;
-const char *const kPages[kPageCount] = { "STOP/GO", "SPEEDS", "TURN/STEP", "CAMERA" };
-const int kCameraPage = 3;
+const int kPageCount = 6;
+// AIM sits before DRAWING and CAMERA so those stay one and two pages back
+// from the first (the test scripts reach them that way).
+const char *const kPages[kPageCount] = { "STOP/GO", "SPEEDS", "TURNS", "AIM", "DRAWING", "CAMERA" };
+const int kCombatPage = 3;
+const int kDrawingPage = 4;
+const int kCameraPage = 5;
+const int kWindowChoices[] = { 0, 67, 100, 133, 167, 200, 267 };
+const int kWindowCount = sizeof(kWindowChoices) / sizeof(kWindowChoices[0]);
+const int kTurnMsChoices[] = { 60, 90, 120, 160, 200, 250, 330 };
+const int kTurnMsCount = sizeof(kTurnMsChoices) / sizeof(kTurnMsChoices[0]);
+
+// The choice nearest to the current value.
+int nearestChoice(const int *choices, int count, int cur) {
+	int best = INT_MAX, at = 0;
+	for (int c = 0; c < count; c++) {
+		if (ABS(choices[c] - cur) < best) {
+			best = ABS(choices[c] - cur);
+			at = c;
+		}
+	}
+	return at;
+}
 const int kEdgeReturnChoices[] = { 0, 200, 400, 700, 1000, 1500 };
 const int kEdgeReturnCount = sizeof(kEdgeReturnChoices) / sizeof(kEdgeReturnChoices[0]);
 const int kEdgeMarginChoices[] = { -256, -128, -64, 0, 64, 128, 256, 512, 1024 };
@@ -59,7 +82,8 @@ const int kEdgeMarginCount = sizeof(kEdgeMarginChoices) / sizeof(kEdgeMarginChoi
 
 class DebugMenuScreen : public MenuScreen {
 public:
-	enum { kTabBase = 900, kMovement = 1, kReset = 2, kStopAtEdges = 3, kEdgeReturn = 4, kEdgeMargin = 5, kSettingBase = 100 };
+	enum { kTabBase = 900, kMovement = 1, kReset = 2, kStopAtEdges = 3, kEdgeReturn = 4,
+	       kSmoothMotion = 5, kMotionWindow = 6, kMotionAll = 7, kTurnBlend = 8, kTurnMs = 9, kCrouchAim = 10, kEdgeMargin = 11, kSettingBase = 100 };
 
 	Backdrop backdrop() const override { return kBackdropWorld; }
 
@@ -140,18 +164,71 @@ public:
 			}
 			m.enabled = e.value != 0;
 		}
+		if (_page == kDrawingPage) {
+			const bool motion = ConfMan.getBool("actor_motion_smoothing");
+			Widget &m = row(kSmoothMotion, Widget::kToggle, "SMOOTH MOTION",
+				"ON: the Silencer is drawn moving at an even speed instead of in the game's uneven 30 Hz steps. "
+				"Drawing only: where he really is, and everything the game does, is unchanged.");
+			m.value = motion;
+			Widget &w = row(kMotionWindow, Widget::kChoice, "AVERAGING",
+				"How long a stretch of his path is averaged to even out his stride. Longer is steadier, but he is "
+				"drawn further behind where he really is. 0 MS only glides each 30 Hz step.");
+			for (int c = 0; c < kWindowCount; c++)
+				w.choices.push_back(Common::String::format("%d MS", kWindowChoices[c]));
+			w.value = nearestChoice(kWindowChoices, kWindowCount, ConfMan.getInt("actor_motion_window_ms"));
+			w.enabled = motion;
+			Widget &t = row(kTurnBlend, Widget::kChoice, "TURNS WHILE MOVING",
+				"SNAP: the new facing at once (the original). FACINGS: he swings through the facings in between. "
+				"CROSSFADE: the old facing fades out over the new one.");
+			t.choices.push_back("SNAP");
+			t.choices.push_back("FACINGS");
+			t.choices.push_back("CROSSFADE");
+			t.value = CLIP(ConfMan.getInt("turn_blend"), 0, 2);
+			Widget &tm = row(kTurnMs, Widget::kChoice, "TURN TIME",
+				"How long a half turn (180 degrees) takes to draw with FACINGS or CROSSFADE. Smaller turns take their share.");
+			for (int c = 0; c < kTurnMsCount; c++)
+				tm.choices.push_back(Common::String::format("%d MS", kTurnMsChoices[c]));
+			tm.value = nearestChoice(kTurnMsChoices, kTurnMsCount, ConfMan.getInt("turn_blend_ms"));
+			tm.enabled = t.value != 0;
+			Widget &al = row(kMotionAll, Widget::kToggle, "ALL ACTORS",
+				"ON: smooth motion and turns for every actor on screen, not only the Silencer.");
+			al.value = ConfMan.getBool("actor_motion_all");
+			al.enabled = motion || t.value != 0;
+		}
+		if (_page == kCombatPage) {
+			Widget &c = row(kCrouchAim, Widget::kChoice, "CROUCHED AIM",
+				"How much steadier the Silencer's aim is while crouched: his shot spread is divided by 1 + this. "
+				"+50% leaves two thirds of the spread, +100% half. 0% is the original, where crouching doesn't help his aim.");
+			const int cur = ConfMan.getInt("crouch_aim_bonus");
+			c.value = 0;
+			for (int pct = 0, i = 0; pct <= kCrouchAimBonusMax; pct += 25, i++) {
+				c.choices.push_back(pct ? Common::String::format("+%d%%", pct) : Common::String("0% (ORIGINAL)"));
+				if (pct <= cur)
+					c.value = i;
+			}
+		}
 		if (_page == 0)
 			row(kReset, Widget::kButton, "RESET TO DEFAULTS", "Put every movement setting on every page back to its default.");
 
-		const int tabW = (pw - 16) / kPageCount;
-		for (int i = 0; i < kPageCount; i++)
-			add(kTabBase + i, Widget::kButton, Common::Rect(x0 + 8 + i * tabW, top + 8, x0 + 8 + (i + 1) * tabW - 4, top + 28),
+		// Tabs as wide as their names, the spare width shared out evenly.
+		int widths[kPageCount], used = 0;
+		for (int i = 0; i < kPageCount; i++) {
+			widths[i] = Painter::textWidth(kFontItem, kPages[i]) + 4;
+			used += widths[i];
+		}
+		const int spare = MAX(0, pw - 16 - used - 3 * (kPageCount - 1));
+		int tx = x0 + 8;
+		for (int i = 0; i < kPageCount; i++) {
+			const int tw = widths[i] + spare / kPageCount;
+			add(kTabBase + i, Widget::kButton, Common::Rect(tx, top + 8, tx + tw, top + 28),
 			    kPages[i], "Switch pages with the shoulder buttons, or Q and E.");
+			tx += tw + 3;
+		}
 	}
 
 	void paint(Painter &p) override {
 		p.text(kFontTitle, "DEBUG", _titleX, 16, kAlignLeft);
-		p.text(kFontSmall, "MOVEMENT AND CAMERA TUNING: CHANGES APPLY AT ONCE", _titleX + 2, 16 + Painter::fontHeight(kFontTitle) + 2, kAlignLeft, kColGrey);
+		p.text(kFontSmall, "MOVEMENT, CAMERA AND AIM TUNING: CHANGES APPLY AT ONCE", _titleX + 2, 16 + Painter::fontHeight(kFontTitle) + 2, kAlignLeft, kColGrey);
 		p.panel(_panel);
 		for (uint i = 0; i < _widgets.size(); i++) {
 			const Widget &w = _widgets[i];
@@ -226,6 +303,33 @@ public:
 			const int v = kEdgeMarginChoices[CLIP(w.value, 0, kEdgeMarginCount - 1)];
 			ConfMan.setInt("camera_edge_margin", v);
 			logEvent("debug menu: camera_edge_margin=%d", v);
+			return;
+		}
+		if (w.id == kSmoothMotion || w.id == kMotionAll) {
+			const char *key = w.id == kSmoothMotion ? "actor_motion_smoothing" : "actor_motion_all";
+			ConfMan.setBool(key, w.value != 0);
+			logEvent("debug menu: %s=%d", key, w.value != 0);
+			rebuild(w.id);
+			return;
+		}
+		if (w.id == kMotionWindow || w.id == kTurnMs) {
+			const bool win = w.id == kMotionWindow;
+			const int v = win ? kWindowChoices[CLIP(w.value, 0, kWindowCount - 1)] : kTurnMsChoices[CLIP(w.value, 0, kTurnMsCount - 1)];
+			const char *key = win ? "actor_motion_window_ms" : "turn_blend_ms";
+			ConfMan.setInt(key, v);
+			logEvent("debug menu: %s=%d", key, v);
+			return;
+		}
+		if (w.id == kCrouchAim) {
+			const int v = CLIP(w.value * 25, 0, kCrouchAimBonusMax);
+			ConfMan.setInt("crouch_aim_bonus", v);
+			logEvent("debug menu: crouch_aim_bonus=%d", v);
+			return;
+		}
+		if (w.id == kTurnBlend) {
+			ConfMan.setInt("turn_blend", CLIP(w.value, 0, 2));
+			logEvent("debug menu: turn_blend=%d", CLIP(w.value, 0, 2));
+			rebuild(w.id);
 			return;
 		}
 		if (w.id < kSettingBase)

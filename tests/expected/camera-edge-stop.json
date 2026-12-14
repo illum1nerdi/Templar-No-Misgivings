@@ -1,11 +1,11 @@
 {
-  "01-debug-camera.png": "b782c1b518a98c5e9a06c99f7705c105",
+  "01-debug-camera.png": "c83105ea59fc730341a181309306650c",
   "02-running.png": "3717e69bb08380618839a84b21a7f931",
-  "03-at-edge.png": "0187b941915c037d1cce8d0ea439cbc6",
-  "04-past-edge.png": "d91e9a856f13bbe68e9ee68bfdb26b59",
-  "05-turning-back.png": "b99975e10668ccf8efc1b1859e67bbf5",
-  "06-easing-back.png": "5a0d93b608cbd88c5099a0692e76ee2e",
-  "07-back-on-him.png": "a80f99fd98423fcdde500ac11ad0d71d",
+  "03-at-edge.png": "a97cef7d0a410db8418bae12650fd304",
+  "04-past-edge.png": "ffe08cf8a16daa7cb35d0625065ce8ca",
+  "05-turning-back.png": "25ae173741bf259b5eacce9ebdb51b4e",
+  "06-easing-back.png": "d6eda5aba6cb41ec8b2e00f396a3d653",
+  "07-back-on-him.png": "97cbc2aba362bf6fe520a8444317002a",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

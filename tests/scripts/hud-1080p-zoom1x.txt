@@ -1,6 +1,6 @@
-# HUD: zoomed out to 1x on a 1920x1080 window at a 100% display scale. The world
-# draws 1920x1080 game pixels; the HUD keeps its readable 1.5x size (sharp bilinear).
-#! --resolution=1920x1080 --display-scale=1.0 --zoom=1
+# HUD: zoomed out to 0.25 on a 1920x1080 window (1 screen pixel per game pixel).
+# The world draws 1920x1080 game pixels; the HUD keeps the original's 2.25x size (sharp bilinear).
+#! --resolution=1920x1080 --display-scale=1.0 --zoom=0.25
 f100   key press escape
 f200   key press escape
 f300   key press escape

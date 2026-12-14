@@ -25,6 +25,8 @@
 #include "common/array.h"
 #include "ultima/ultima8/kernel/process.h"
 
+#include "ultima/ultima8/misc/point3.h"
+
 namespace Ultima {
 namespace Ultima8 {
 
@@ -41,6 +43,12 @@ public:
 
 	void addEgg(Egg *egg);
 	void addEgg(uint16 egg);
+
+#ifdef TEMPLAR
+	//! Whether an avatar standing at pta (footpad axs x ays) is inside the
+	//! egg's hatch area (CRUSADER.EXE 1090:0718 for No Remorse).
+	static bool inHatchRange(const Egg *egg, const Point3 &pta, int32 axs, int32 ays);
+#endif
 
 	bool loadData(Common::ReadStream *rs, uint32 version);
 	void saveData(Common::WriteStream *ws) override;

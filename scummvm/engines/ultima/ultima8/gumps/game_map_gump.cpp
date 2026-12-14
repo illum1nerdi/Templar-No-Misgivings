@@ -44,6 +44,13 @@
 #include "game/smooth-camera.h"
 #include "game/edge-camera.h"
 #include "ui/map-rooms.h"
+#include "game/actor-smoothing.h"
+#include "ultima/ultima8/kernel/kernel.h"
+#include "ultima/ultima8/world/actors/actor_anim_process.h"
+#include "ultima/ultima8/world/actors/anim_action.h"
+#include "common/hashmap.h"
+#include "ultima/ultima8/gfx/shape.h"
+#include "ultima/ultima8/gfx/shape_frame.h"
 #include "game/frame-profile.h"
 #include "common/config-manager.h"
 #include "common/system.h"
@@ -151,6 +158,198 @@ static const Templar::LevelGrid &levelGrid(CurrentMap *map, int32 halfW, int32 h
 	return g_levelGrid;
 }
 
+// Templar: smooth on-screen motion and turns for actors (drawing only, see
+// src/game/actor-smoothing.h). One state per actor drawn recently.
+namespace {
+
+struct ActorDraw {
+	Templar::MotionSmoother motion;
+	Templar::TurnBlender turn;
+	uint32 seenTick = 0;
+};
+
+struct ActorDrawSettings {
+	bool motion = false, all = false;
+	int windowMs = 0;
+	Templar::TurnBlendMode turn = Templar::kTurnSnap;
+	int turnMs = 0;
+	double logicMs = 0, nowMs = 0;
+	uint32 tick = 0;
+};
+
+Common::HashMap<uint16, ActorDraw> g_actorDraw;
+ActorDrawSettings g_ads;
+uint32 g_adLastTick = 0xFFFFFFFF, g_adTickRealMs = 0, g_adPurgeTick = 0;
+
+// Where a shape frame puts the head and shoulders, in screen pixels from the
+// item's foot point: the middle of the frame's pixels in its top third.
+// Smooth motion averages this point rather than the feet while an actor
+// moves (src/game/actor-smoothing.h). Cached per shape and frame.
+struct Anchor {
+	int16 x, y;
+};
+Common::HashMap<uint32, Anchor> g_anchors;
+
+bool frameAnchor(const Item *item, uint32 frameNum, double &ax, double &ay) {
+	const uint32 key = (item->getShape() << 12) ^ frameNum;
+	auto it = g_anchors.find(key);
+	if (it == g_anchors.end()) {
+		int16 cx = 0x7fff, cy = 0;
+		const Shape *shape = item->getShapeObject();
+		const ShapeFrame *frame = shape ? shape->getFrame(frameNum) : nullptr;
+		if (frame) {
+			const Graphics::Surface &src = frame->getSurface();
+			const uint8 key8 = frame->_keycolor;
+			int top = -1, bottom = -1;
+			for (int y = 0; y < src.h && top < 0; y++) {
+				const uint8 *row = static_cast<const uint8 *>(src.getBasePtr(0, y));
+				for (int x = 0; x < src.w; x++)
+					if (row[x] != key8) { top = y; break; }
+			}
+			for (int y = src.h - 1; y >= 0 && bottom < 0; y--) {
+				const uint8 *row = static_cast<const uint8 *>(src.getBasePtr(0, y));
+				for (int x = 0; x < src.w; x++)
+					if (row[x] != key8) { bottom = y; break; }
+			}
+			if (top >= 0) {
+				const int end = top + MAX(1, (bottom - top + 1) / 3);
+				long sx = 0, sy = 0, n = 0;
+				for (int y = top; y < end; y++) {
+					const uint8 *row = static_cast<const uint8 *>(src.getBasePtr(0, y));
+					for (int x = 0; x < src.w; x++)
+						if (row[x] != key8) { sx += x; sy += y; n++; }
+				}
+				if (n) {
+					cx = (int16)(sx / n - frame->_xoff);
+					cy = (int16)(sy / n - frame->_yoff);
+				}
+			}
+		}
+		g_anchors.setVal(key, Anchor{cx, cy});
+		it = g_anchors.find(key);
+	}
+	if (it->_value.x == 0x7fff)
+		return false;
+	ax = item->hasFlags(Item::FLG_FLIPPED) ? -it->_value.x : it->_value.x;
+	ay = it->_value.y;
+	return true;
+}
+
+// Read the settings and the clocks once per paint.
+void beginActorDraw() {
+	ActorDrawSettings &a = g_ads;
+	a.motion = ConfMan.getBool("actor_motion_smoothing");
+	a.all = ConfMan.getBool("actor_motion_all");
+	a.windowMs = CLIP(ConfMan.getInt("actor_motion_window_ms"), 0, 400);
+	a.turn = (Templar::TurnBlendMode)CLIP(ConfMan.getInt("turn_blend"), 0, 2);
+	a.turnMs = CLIP(ConfMan.getInt("turn_blend_ms"), 0, 1000);
+
+	// The logic clock (kernel ticks), and the time being shown on it: the
+	// real time since the tick changed, up to one logic frame (so a pause,
+	// a menu or a slow frame stops it rather than running ahead).
+	Kernel *kernel = Kernel::get_instance();
+	const uint32 tick = kernel->getTickNum();
+	const uint32 now = g_system->getMillis();
+	if (tick != g_adLastTick) {
+		g_adLastTick = tick;
+		g_adTickRealMs = now;
+	}
+	a.tick = tick;
+	a.logicMs = tick * (1000.0 / Kernel::TICKS_PER_SECOND);
+	double since = (double)(uint32)(now - g_adTickRealMs);
+	if (since > Templar::MotionSmoother::kFrameMs || kernel->isPaused())
+		since = kernel->isPaused() ? 0.0 : Templar::MotionSmoother::kFrameMs;
+	a.nowMs = a.logicMs + since;
+
+	if (!a.motion && a.turn == Templar::kTurnSnap) {
+		g_actorDraw.clear();
+	} else if (tick - g_adPurgeTick > 120 || tick < g_adPurgeTick) {
+		g_adPurgeTick = tick;
+		Common::Array<uint16> gone;
+		for (auto &e : g_actorDraw)
+			if (tick - e._value.seenTick > 120 || tick < e._value.seenTick)
+				gone.push_back(e._key);
+		for (uint16 id : gone)
+			g_actorDraw.erase(id);
+	}
+}
+
+// Set up the display list's next AddItem for this actor: the smoothed
+// offset, and the facing to draw (and fade) while it turns. Returns the
+// frame to draw.
+uint32 prepareActorDraw(ItemSorter *list, const Actor *actor) {
+	const ActorDrawSettings &a = g_ads;
+	uint32 frame = actor->getFrame();
+	if (!a.motion && a.turn == Templar::kTurnSnap)
+		return frame;
+	if (!a.all && actor->getObjId() != kMainActorId)
+		return frame;
+	if (actor->hasFlags(Item::FLG_CONTAINED))
+		return frame;
+
+	ActorDraw &d = g_actorDraw[actor->getObjId()];
+	if (d.seenTick && (a.tick - d.seenTick > 30 || a.tick < d.seenTick)) {
+		// Not drawn for a while (off screen, a load): start afresh.
+		d.motion.reset();
+		d.turn.reset();
+	}
+	d.seenTick = a.tick;
+
+	const Point3 p = actor->getLocation();
+	int32 dx = 0, dy = 0;
+	if (a.motion) {
+		double ax = 0, ay = 0;
+		frameAnchor(actor, actor->getFrame(), ax, ay);
+		d.motion.update(p.x, p.y, p.z, a.logicMs, a.nowMs, a.windowMs, ax, ay);
+		dx = d.motion.offsetX();
+		dy = d.motion.offsetY();
+	} else if (a.turn != Templar::kTurnSnap) {
+		// Turns judge moving from the logic position, even
+		// with motion smoothing off (no averaging: offset stays 0).
+		d.motion.update(p.x, p.y, p.z, a.logicMs, a.nowMs, 0);
+	} else {
+		d.motion.reset();
+	}
+
+	int32 fadeFrame = -1;
+	uint32 fadeAlpha = 0;
+	bool otherFacing = false;
+	if (a.turn != Templar::kTurnSnap) {
+		// Only while it moves (its position changed in the last few ticks),
+		// and only when its frame is the playing animation's frame for its
+		// facing, so the in-between facings come from the same animation.
+		const ActorAnimProcess *proc = dynamic_cast<ActorAnimProcess *>(
+			Kernel::get_instance()->findProcess(actor->getObjId(), ActorAnimProcess::ACTOR_ANIM_PROC_TYPE));
+		const AnimAction *action = proc ? proc->getAnimAction() : nullptr;
+		const int animFrame = proc ? proc->getCurrentAnimFrame() : -1;
+		const int logicDir = (int)actor->getDir();
+		bool usable = action && animFrame >= 0 && logicDir >= 0 && logicDir < 16 &&
+			(action->getDirCount() == 8 || action->getDirCount() == 16) &&
+			animFrame < (int)action->getSize();
+		if (usable)
+			usable = (uint32)action->getFrame((Direction)logicDir, animFrame)._frame == frame;
+		const bool moving = usable && d.motion.movedWithin(a.logicMs, 150.0);
+		const int step = usable && action->getDirCount() == 8 ? 2 : 1;
+		const int shown = d.turn.update(logicDir, step, a.nowMs, a.turn, a.turnMs, moving);
+		if (usable && shown != logicDir) {
+			frame = action->getFrame((Direction)shown, animFrame)._frame;
+			otherFacing = true;
+		}
+		if (usable && d.turn.fadeAlpha() > 0 && d.turn.fadeDir() != logicDir) {
+			fadeFrame = action->getFrame((Direction)d.turn.fadeDir(), animFrame)._frame;
+			fadeAlpha = d.turn.fadeAlpha();
+			otherFacing = true;
+		}
+	} else {
+		d.turn.reset();
+	}
+
+	list->SetNextDraw(dx, dy, fadeFrame, fadeAlpha, otherFacing);
+	return frame;
+}
+
+} // namespace
+
 // Templar: the camera the map is drawn from. With "Camera follows Silencer"
 // on, it trails the logic camera through a spring so the screen scrolls
 // evenly (src/game/smooth-camera.h); otherwise it is the logic camera. With
@@ -256,6 +455,9 @@ void GameMapGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled)
 	Templar::profileBegin(Templar::kProfileSort);
 #endif
 	_displayList->BeginDisplayList(clipWindow, loc);
+#ifdef TEMPLAR
+	beginActorDraw();
+#endif
 
 	uint32 gametick = Kernel::get_instance()->getFrameNum();
 
@@ -290,12 +492,26 @@ void GameMapGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled)
 						if (item->hasExtFlags(Item::EXT_TRANSPARENT))
 							continue;
 
+#ifdef TEMPLAR
+						const uint32 drawFrame = prepareActorDraw(_displayList, dynamic_cast<const Actor *>(item));
+						_displayList->AddItem(item->getLerped(), item->getShape(), drawFrame,
+							item->getFlags() & ~Item::FLG_INVISIBLE, item->getExtFlags() | Item::EXT_TRANSPARENT, 1);
+						continue;
+#endif
 						_displayList->AddItem(item->getLerped(), item->getShape(), item->getFrame(),
 							item->getFlags() & ~Item::FLG_INVISIBLE, item->getExtFlags() | Item::EXT_TRANSPARENT, 1);
 					}
 
 					continue;
 				}
+#ifdef TEMPLAR
+				if (const Actor *actor = dynamic_cast<const Actor *>(item)) {
+					const uint32 drawFrame = prepareActorDraw(_displayList, actor);
+					_displayList->AddItem(item->getLerped(), item->getShape(), drawFrame,
+						item->getFlags(), item->getExtFlags(), item->getObjId());
+					continue;
+				}
+#endif
 				_displayList->AddItem(item);
 			}
 		}

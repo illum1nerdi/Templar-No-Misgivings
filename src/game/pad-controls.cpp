@@ -52,10 +52,14 @@
 #include "ultima/ultima8/kernel/kernel.h"
 #include "ultima/ultima8/world/current_map.h"
 #include "ultima/ultima8/world/camera_process.h"
+#include "ultima/ultima8/audio/audio_process.h"
+#include "ultima/ultima8/world/egg.h"
+#include "ultima/ultima8/world/egg_hatcher_process.h"
 #include "ultima/ultima8/world/position_info.h"
 #include "ultima/ultima8/world/world.h"
 #include "ultima/ultima8/world/actors/main_actor.h"
 #include "ultima/ultima8/world/camera_process.h"
+#include "ultima/ultima8/audio/audio_process.h"
 #include "ultima/ultima8/world/target_reticle_process.h"
 
 #include <math.h>
@@ -931,6 +935,112 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 			         (int)npc->getDir(), npc->getCurrentActivityNo(), npc->getDefaultActivity(0),
 			         npc->getDefaultActivity(1), npc->getDefaultActivity(2), fully ? "full" : mostly ? "most" : partly ? "part" : "off",
 			         sees ? 1 : 0);
+		}
+		return true;
+	}
+	else if (!strcmp(what, "roofs")) {
+		// Log each item within range (world units) of the Silencer that is
+		// under a black roof piece (shape 0x21A: an unopened room) and does
+		// not wake with the view (NPCs, eggs, pickups...), and whether it is
+		// awake (in the fast area): a count of those awake, a line for each
+		// one asleep.
+		int range = atoi(arg);
+		Actor *av = getControlledActor();
+		CurrentMap *map = World::get_instance()->getCurrentMap();
+		const Point3 a = av->getLocation();
+		int awake = 0, asleep = 0, roofs = 0;
+		for (uint32 id = 2; id < 0x10000; id++) {
+			const Item *it = dynamic_cast<const Item *>(getObject(id));
+			if (!it || it->getParent())
+				continue;
+			const Point3 p = it->getLocation();
+			if (ABS(p.x - a.x) > range || ABS(p.y - a.y) > range)
+				continue;
+			if (it->getShape() == 0x21A) {
+				roofs++;
+				continue;
+			}
+			if (CurrentMap::wakesWithView(it) || !map->isUnderBlackRoof(it))
+				continue;
+			const bool on = it->hasFlags(Item::FLG_FASTAREA);
+			(on ? awake : asleep)++;
+			if (on)
+				continue;
+			const ShapeInfo *si = it->getShapeInfo();
+			const int32 cs = map->getChunkSize();
+			logEvent("asleep under roof %u shape 0x%X family %u at %d %d %d original area %d", id, it->getShape(),
+			         si ? si->_family : 0, p.x, p.y, p.z,
+			         map->isChunkInOriginalArea(p.x / cs, p.y / cs) ? 1 : 0);
+		}
+		logEvent("roofed items from %d %d %d awake %d asleep %d (black roof pieces %d)", a.x, a.y, a.z, awake, asleep, roofs);
+		return true;
+	}
+	else if (!strcmp(what, "canexist")) {
+		// Log what usecode's "can exist at" (Intrinsic0BC) answers for a
+		// shape at an offset from the Silencer, next to ScummVM's old test
+		// with the shape's own flags.
+		unsigned shape = 0;
+		int dx = 0, dy = 0, dz = 0;
+		if (sscanf(arg, "%i %d %d %d", (int *)&shape, &dx, &dy, &dz) != 4)
+			return false;
+		const Point3 a = getMainActor()->getLocation();
+		const CurrentMap *cm = World::get_instance()->getCurrentMap();
+		const int32 x = a.x + dx, y = a.y + dy, z = a.z + dz;
+		logEvent("can exist shape 0x%X at %d %d %d: original %d, own flags %d", shape, x, y, z,
+		         cm->canExistAtCru(shape, x, y, z) ? 1 : 0, cm->getPositionInfo(x, y, z, shape, 0).valid ? 1 : 0);
+		return true;
+	}
+	else if (!strcmp(what, "eggs")) {
+		// Log each egg within range (world units) of the Silencer and whether
+		// he would be in its hatch area (EggHatcherProcess::inHatchRange,
+		// CRUSADER.EXE 1090:0718) standing on the egg at heights from 49
+		// below to 49 above it.
+		int range = atoi(arg);
+		const MainActor *av = getMainActor();
+		if (!av)
+			return false;
+		int32 axs, ays, azs;
+		av->getFootpadWorld(axs, ays, azs);
+		const Point3 a = av->getLocation();
+		for (uint32 id = 2; id < 0x10000; id++) {
+			const Egg *egg = dynamic_cast<const Egg *>(getObject(id));
+			if (!egg || egg->getParent())
+				continue;
+			const Point3 p = egg->getLocation();
+			if (ABS(p.x - a.x) > range || ABS(p.y - a.y) > range)
+				continue;
+			Common::String in;
+			for (int dz : { -49, -48, 48, 49 }) {
+				const Point3 at(p.x, p.y, p.z + dz);
+				in += Common::String::format(" %+d:%d", dz, EggHatcherProcess::inHatchRange(egg, at, axs, ays) ? 1 : 0);
+			}
+			logEvent("egg %u shape 0x%X at %d %d %d range %d %d in range by height%s", id, egg->getShape(), p.x, p.y, p.z,
+			         egg->getXRange(), egg->getYRange(), in.c_str());
+		}
+		return true;
+	}
+	else if (!strcmp(what, "sounds")) {
+		// Log the volume (0-255) and balance a sound on each live NPC within
+		// range (world units) would play at, to check the DOS original's
+		// distance steps (CRUSADER.EXE 1450:0000, docs/accuracy.md).
+		int range = atoi(arg);
+		AudioProcess *ap = AudioProcess::get_instance();
+		const MainActor *av = getMainActor();
+		if (!ap || !av)
+			return false;
+		const Point3 a = av->getLocation();
+		for (uint32 id = 2; id < 256; id++) {
+			const Actor *npc = getActor(id);
+			if (!npc || npc->getParent())
+				continue;
+			const Point3 p = npc->getLocation();
+			if (ABS(p.x - a.x) > range || ABS(p.y - a.y) > range)
+				continue;
+			int16 vol = 0;
+			int8 bal = 0;
+			ap->soundVolumeFor(id, vol, bal);
+			logEvent("sound on %u at %d %d (dx %d dy %d) volume %d balance %d", id, p.x, p.y, p.x - a.x, p.y - a.y,
+			         vol, bal);
 		}
 		return true;
 	}

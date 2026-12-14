@@ -1,7 +1,8 @@
 /* Templar: No Misgivings
  *
- * Checks the HUD's own scale (src/game/hud-scale.cpp): the HUD stays the
- * readable size whatever the zoom, the HUD zoom setting multiplies it, it
+ * Checks the zoom arithmetic (src/platform/zoom-math.cpp: 1x is the
+ * original's size, the view keeps room to draw) and the HUD's own scale
+ * (src/game/hud-scale.cpp): the HUD stays the original size whatever the zoom, the HUD zoom setting multiplies it, it
  * is lowered when it wouldn't fit, and the sharp bilinear taps keep whole
  * scales pixel-exact and every HUD pixel the same width at half steps.
  * Run by tests/run_tests.py --smoke-only; exits 0 when every check passes.
@@ -21,6 +22,7 @@
  */
 
 #include "game/hud-scale.h"
+#include "platform/zoom-math.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -40,11 +42,43 @@ static bool is(HudScale s, int num, int den) {
 }
 
 // Screen pixels per HUD pixel, times 4 (so half steps of half steps are whole).
-static int screenQuarters(HudScale s, int zoomHalves) {
-	return s.num * zoomHalves * 2 / s.den;
+static int screenQuarters(HudScale s, int zoom16) {
+	return s.num * zoom16 / (4 * s.den);
+}
+
+static void zoomChecks() {
+	// 1x is the original's size: the screen's height over 480.
+	check(zoomScale16(4, 2560, 1440) == 48, "1440p, 1x: 3 screen pixels per game pixel");
+	check(zoomScale16(4, 1920, 1080) == 36, "1080p, 1x: 2.25 screen pixels per game pixel");
+	check(zoomScale16(4, 1280, 720) == 24 && zoomScale16(4, 3840, 2160) == 72, "720p 1.5, 4K 4.5");
+	check(zoomScale16(4, 640, 480) == 16, "640x480, 1x: 1 screen pixel per game pixel");
+	check(originalScale16(1440) == 48 && originalScale16(300) == 16, "original size, never under 1");
+	// A window a little short of a step rounds down, so 480 lines still fit.
+	check(zoomScale16(4, 1920, 1009) == 33 && 1009 * 16 / 33 >= 480, "1009 tall: 2.0625, 489 lines");
+	// Below 1x: smaller pixels, more of the field; never under 1 screen pixel.
+	check(zoomScale16(2, 2560, 1440) == 24, "1440p, 0.5x: 1.5 screen pixels");
+	check(zoomScale16(1, 2560, 1440) == 16 && zoomScale16(1, 3840, 2160) == 18, "0.25x: raised to 1 at 1440p, 1.125 at 4K");
+	check(minZoomQuarters(2560, 1440) == 2 && minZoomQuarters(3840, 2160) == 1, "smallest zoom drawn as asked");
+	// Above 1x: bigger pixels, limited so the game keeps 640x360 game pixels.
+	check(zoomScale16(5, 2560, 1440) == 60, "1440p, 1.25x: 3.75 screen pixels");
+	check(zoomScale16(6, 2560, 1440) == 64, "1440p, 1.5x: lowered to 4 (640x360 game pixels)");
+	check(zoomScale16(6, 1920, 1440) == 48, "4:3 1440 tall, 1.5x: lowered to 640 wide");
+	check(maxZoomQuarters(2560, 1440) == 5 && maxZoomQuarters(1920, 1440) == 4, "largest zoom drawn as asked");
+	// Settings.
+	check(parseZoomQuarters("1") == 4 && parseZoomQuarters("0.25") == 1 && parseZoomQuarters("1.5x") == 6 &&
+	      parseZoomQuarters(" 1.25X ") == 5, "parse 0.25 to 1.5");
+	check(parseZoomQuarters("2") < 0 && parseZoomQuarters("0") < 0 && parseZoomQuarters("1.1") < 0 &&
+	      parseZoomQuarters("auto") < 0, "reject other zooms");
+	char buf[16];
+	formatZoomQuarters(5, buf, sizeof(buf));
+	bool fmt = strcmp(buf, "1.25") == 0;
+	formatZoomQuarters(1, buf, sizeof(buf));
+	fmt &= strcmp(buf, "0.25") == 0;
+	check(fmt, "format 1.25 and 0.25");
 }
 
 int main() {
+	zoomChecks();
 	// Parsing.
 	check(parseHudZoom("1") == 2 && parseHudZoom("0.5") == 1 && parseHudZoom("3x") == 6 && parseHudZoom(" 2.5X ") == 5,
 	      "parse 0.5 to 3");
@@ -57,35 +91,41 @@ int main() {
 	fmt &= strcmp(buf, "3") == 0;
 	check(fmt, "format 0.5 and 3");
 
-	// 640x480 at 1x on a 100% display (readable 1.5x, but the window only fits 1x): unchanged.
-	check(hudScaleFor(3, 2, 2, 640, 480).isOne(), "640x480, zoom 1x: HUD at 1 game pixel");
-	// 1080p at a 100% display, auto zoom 1.5x: unchanged.
-	check(hudScaleFor(3, 3, 2, 1280, 720).isOne(), "1080p, auto zoom 1.5x: HUD unchanged");
+	// 640x480 at 1x on a screen whose original size is 1.5x (original size 1.5x, but the window only fits 1x): unchanged.
+	check(hudScaleFor(24, 16, 2, 640, 480).isOne(), "640x480, zoom 1x: HUD at 1 game pixel");
+	// 1080p at a screen whose original size is 1.5x, auto zoom 1.5x: unchanged.
+	check(hudScaleFor(24, 24, 2, 1280, 720).isOne(), "1080p, auto zoom 1.5x: HUD unchanged");
 	// Zoomed out to 1x on the same display: the HUD keeps its 1.5x screen size.
-	HudScale s = hudScaleFor(3, 2, 2, 1920, 1080);
-	check(is(s, 3, 2) && screenQuarters(s, 2) == 6, "1080p, zoom 1x: HUD 1.5 game pixels = 1.5 screen pixels");
-	// 4K at 150% (readable 2.5x), zoomed out to 1x: 2.5 screen pixels.
-	s = hudScaleFor(5, 2, 2, 3840, 2160);
+	HudScale s = hudScaleFor(24, 16, 2, 1920, 1080);
+	check(is(s, 3, 2) && screenQuarters(s, 16) == 6, "1080p, zoom 1x: HUD 1.5 game pixels = 1.5 screen pixels");
+	// 4K at 150% (original size 2.5x), zoomed out to 1x: 2.5 screen pixels.
+	s = hudScaleFor(40, 16, 2, 3840, 2160);
 	check(is(s, 5, 2), "4K 150%, zoom 1x: HUD 2.5 game pixels");
-	// Zoom 2x on a 100% display: the HUD never drops under one game pixel at 1x.
-	check(hudScaleFor(3, 4, 2, 1280, 720).isOne(), "zoom past readable: HUD stays 1 game pixel");
+	// Zoom 2x on a screen whose original size is 1.5x: the HUD never drops under one game pixel at 1x.
+	check(hudScaleFor(24, 32, 2, 1280, 720).isOne(), "zoom past original size: HUD stays 1 game pixel");
 	// The setting multiplies it.
-	s = hudScaleFor(3, 2, 4, 1920, 1080);
+	s = hudScaleFor(24, 16, 4, 1920, 1080);
 	check(is(s, 3, 1), "1080p, zoom 1x, HUD 2x: 3 game pixels");
-	s = hudScaleFor(3, 3, 1, 1280, 720);
-	check(is(s, 1, 2), "HUD 0.5x at the readable zoom: half a game pixel");
-	s = hudScaleFor(4, 2, 3, 2560, 1440);
-	check(is(s, 3, 1), "1440p 125% (readable 2x), zoom 1x, HUD 1.5x: 3 game pixels");
-	// The same screen size whatever the zoom (readable 2x display, HUD 1x).
+	s = hudScaleFor(24, 24, 1, 1280, 720);
+	check(is(s, 1, 2), "HUD 0.5x at the original size zoom: half a game pixel");
+	s = hudScaleFor(32, 16, 3, 2560, 1440);
+	check(is(s, 3, 1), "1440p 125% (original size 2x), zoom 1x, HUD 1.5x: 3 game pixels");
+	// The same screen size whatever the zoom (original size 2x display, HUD 1x).
 	bool same = true;
 	for (int z = 2; z <= 4; z++)
-		same &= screenQuarters(hudScaleFor(4, z, 2, 3840 * 2 / z, 2160 * 2 / z), z) == 8;
+		same &= screenQuarters(hudScaleFor(32, 8 * z, 2, 3840 * 2 / z, 2160 * 2 / z), 8 * z) == 8;
 	check(same, "HUD keeps 2 screen pixels at zoom 1x, 1.5x and 2x");
 	// Too big to fit: lowered to the largest half step that leaves 640x360, never under 1.
-	s = hudScaleFor(3, 2, 6, 1280, 720); // wants 4.5
+	s = hudScaleFor(24, 16, 6, 1280, 720); // wants 4.5
 	check(is(s, 2, 1), "HUD 3x on 1280x720 game pixels: lowered to 2");
-	check(hudScaleFor(3, 2, 6, 640, 480).isOne(), "HUD 3x on 640x480: lowered to 1");
-	check(is(hudScaleFor(3, 2, 1, 640, 480), 3, 4), "a small HUD zoom isn't raised to fit");
+	check(hudScaleFor(24, 16, 6, 640, 480).isOne(), "HUD 3x on 640x480: lowered to 1");
+	check(is(hudScaleFor(24, 16, 1, 640, 480), 3, 4), "a small HUD zoom isn't raised to fit");
+
+	// Pixel scales between half steps (1080p at 1x: 2.25).
+	s = hudScaleFor(36, 36, 2, 853, 480);
+	check(s.isOne(), "1080p, zoom 1x: HUD 1 game pixel (2.25 screen pixels)");
+	s = hudScaleFor(36, 27, 2, 1137, 640);
+	check(is(s, 4, 3), "1080p, zoom 0.75x: HUD keeps 2.25 screen pixels (4/3 game pixels)");
 
 	// Taps: whole scales are nearest neighbour.
 	bool exact = true;

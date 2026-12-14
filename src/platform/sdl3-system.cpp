@@ -22,6 +22,7 @@
 #include "platform/input-script.h"
 #include "platform/sdl3-keys.h"
 #include "platform/zoom.h"
+#include "platform/aspect.h"
 #include "platform/screen-filter.h"
 #include "platform/bfi.h"
 #include "platform/touch-controls.h"
@@ -82,7 +83,7 @@ OSystem_SDL3::OSystem_SDL3(const LaunchOptions &options)
 	  _vsync(false), _bfiWanted(false), _bfiBoostWanted(true), _bfiActive(false), _bfiGameplay(false), _boostInTexture(false),
 	  _bfiCheckFrame(0), _bfiRetryAt(0),
 	  _scanTexture(nullptr), _scanKey(-1), _maskTexture(nullptr), _maskKey(-1), _bloomW(0), _bloomH(0),
-	  _prescaleTexture(nullptr), _prescaleW(0), _prescaleH(0), _zoomSetting(kZoomAuto), _zoomHalves(kZoomMinHalves),
+	  _prescaleTexture(nullptr), _prescaleW(0), _prescaleH(0), _zoomSetting(kZoomDefaultQuarters), _aspect(0), _zoomScale16(kScaleOne), _menuOpen(false),
 	  _outW(640), _outH(480), _safe{0, 0, 640, 480}, _wantW(640), _wantH(480), _resizePending(false),
 	  _cursorFormat(Graphics::PixelFormat::createFormatCLUT8()), _cursorHasMask(false), _cursorKeyColor(0),
 	  _cursorHotX(0), _cursorHotY(0), _cursorPaletteEnabled(false), _cursorVisible(false), _cursorDirty(true),
@@ -231,7 +232,10 @@ void OSystem_SDL3::createWindow() {
 	_screenFilter = parseScreenFilter(ConfMan.get("screen_filter"));
 	if (_screenFilter < 0)
 		_screenFilter = ConfMan.getBool("filtering") ? kFilterSmooth : kFilterClean;
-	_zoomSetting = MAX(parseZoom(ConfMan.get("zoom")), (int)kZoomAuto);
+	_zoomSetting = parseZoom(ConfMan.get("view_zoom"));
+	if (_zoomSetting < 0)
+		_zoomSetting = kZoomDefaultQuarters;
+	_aspect = confAspectRatio();
 
 	_window = SDL_CreateWindow("Templar: No Misgivings", 640, 480, flags);
 	if (!_window)
@@ -261,12 +265,13 @@ void OSystem_SDL3::initialWindowSize(int &w, int &h) const {
 	w = ConfMan.hasKey("width") ? ConfMan.getInt("width") : 0;
 	h = ConfMan.hasKey("height") ? ConfMan.getInt("height") : 0;
 	if (w < 320 || h < 200) {
-		// 640x480 game pixels at the zoom the display wants (headless runs: 1x).
-		int halves = kZoomMinHalves;
+		// 640x480 at the size it had on a CRT, from the display's DPI
+		// (headless runs: 1 screen pixel per game pixel).
+		int halves = 2;
 		if (_options.scale > 0)
 			halves = _options.scale * 2;
 		else if (!_options.headless)
-			halves = _zoomSetting == kZoomAuto ? autoZoomHalves(getDisplayScale()) : _zoomSetting;
+			halves = autoZoomHalves(getDisplayScale());
 		w = 640 * halves / 2;
 		h = 480 * halves / 2;
 	}
@@ -295,7 +300,9 @@ float OSystem_SDL3::getDisplayScale() const {
 }
 
 void OSystem_SDL3::setWindowResolution(int w, int h) {
-	if (!_window || _fullscreen)
+	// Headless runs have no display: their window size (--resolution) stands
+	// in for it, full screen too, so tests can see full screen layouts.
+	if (!_window || (_fullscreen && !_options.headless))
 		return;
 	float density = SDL_GetWindowPixelDensity(_window);
 	if (density <= 0.0f)
@@ -306,9 +313,27 @@ void OSystem_SDL3::setWindowResolution(int w, int h) {
 	updateLayout();
 }
 
-void OSystem_SDL3::setZoomSetting(int halves) {
-	_zoomSetting = halves;
+void OSystem_SDL3::setZoomSetting(int quarters) {
+	_zoomSetting = quarters;
 	updateLayout();
+}
+
+int OSystem_SDL3::confAspectRatio() const {
+	const int index = parseAspectRatio(ConfMan.get("fullscreen_aspect").c_str());
+	return index < 0 ? (int)kAspectDisplay : index;
+}
+
+void OSystem_SDL3::setAspectRatio(int index) {
+	_aspect = index >= 0 && index < aspectRatioCount() ? index : (int)kAspectDisplay;
+	updateLayout();
+}
+
+void OSystem_SDL3::setMenuOpen(bool open) {
+	if (open == _menuOpen)
+		return;
+	_menuOpen = open;
+	if (_zoomSetting > kZoomDefaultQuarters)
+		updateLayout();
 }
 
 void OSystem_SDL3::setScreenFilter(int filter) {
@@ -331,11 +356,22 @@ void OSystem_SDL3::updateLayout() {
 	// Phones with a notch or punch hole: the game (and its HUD) stays in the
 	// safe area and the cutouts get black bands, like any border.
 	_safe = safeArea(w, h);
+	// Full screen in a chosen aspect ratio: the game gets a centred box of
+	// that shape and the rest stays black (pillarboxes, or letterboxes if the
+	// ratio is wider than the display). Never stretched: the zoom works in
+	// the box as on a display of that size, with square pixels.
+	if (_fullscreen && _aspect != kAspectDisplay) {
+		int bx, by, bw, bh;
+		aspectBox(_aspect, _safe.x, _safe.y, _safe.w, _safe.h, bx, by, bw, bh);
+		if (bw >= 320 && bh >= 200)
+			_safe = PixelRect{ bx, by, bw, bh };
+	}
 	w = _safe.w;
 	h = _safe.h;
-	_zoomHalves = effectiveZoomHalves(_zoomSetting, getDisplayScale(), w, h);
-	_wantW = w * 2 / _zoomHalves;
-	_wantH = h * 2 / _zoomHalves;
+	// Menus want 480 lines: past 1x the zoom waits until they close.
+	_zoomScale16 = zoomScale16(_menuOpen ? MIN<int>(_zoomSetting, kZoomDefaultQuarters) : _zoomSetting, w, h);
+	_wantW = w * kScaleOne / _zoomScale16;
+	_wantH = h * kScaleOne / _zoomScale16;
 	// Tell the engine to change its resolution (it calls initSize()).
 	if (_screen.getPixels() && (_wantW != _screen.w || _wantH != _screen.h) && !_resizePending) {
 		Common::Event ev;
@@ -369,7 +405,7 @@ OSystem_SDL3::PixelRect OSystem_SDL3::safeArea(int w, int h) const {
 SDL_FRect OSystem_SDL3::gameRect() const {
 	// Whole pixels so the screenshot scaler and the GPU agree; centred in
 	// the safe area (the whole window unless the display has cutouts).
-	const int w = _screen.w * _zoomHalves / 2, h = _screen.h * _zoomHalves / 2;
+	const int w = _screen.w * _zoomScale16 / kScaleOne, h = _screen.h * _zoomScale16 / kScaleOne;
 	SDL_FRect r = { (float)(_safe.x + (_safe.w - w) / 2), (float)(_safe.y + (_safe.h - h) / 2), (float)w, (float)h };
 	return r;
 }
@@ -397,7 +433,9 @@ void OSystem_SDL3::setFeatureState(Feature f, bool enable) {
 	switch (f) {
 	case kFeatureFullscreenMode:
 		_fullscreen = enable;
+		_aspect = confAspectRatio(); // set from the command line after the window opened
 		applyFullscreen();
+		updateLayout(); // the aspect ratio box applies in full screen only
 		break;
 	case kFeatureFilteringMode:
 		if (enable)
@@ -626,15 +664,15 @@ void OSystem_SDL3::present() {
 	SDL_RenderClear(_renderer);
 
 	// Zoom with square pixels. Whole steps (and smooth scaling) draw straight
-	// to the window. Half steps use sharp bilinear: scale up by the next whole
+	// to the window. Other sizes use sharp bilinear: scale up by the next whole
 	// number with hard pixels, then shrink that smoothly to the zoom, so every
 	// game pixel is the same size and only its edges are blended.
 	const SDL_FRect dst = gameRect();
-	const int n = (_zoomHalves + 1) / 2;
+	const int n = (_zoomScale16 + kScaleOne - 1) / kScaleOne;
 	if (activeScreenFilter() >= kFilterScanlines) {
 		presentFiltered(dst);
-	} else if (_screenFilter == kFilterSmooth || _zoomHalves % 2 == 0) {
-		drawScene(_zoomHalves / 2.0f, dst.x, dst.y);
+	} else if (_screenFilter == kFilterSmooth || _zoomScale16 % kScaleOne == 0) {
+		drawScene(zoomFactor(), dst.x, dst.y);
 	} else {
 		const int pw = _screen.w * n, ph = _screen.h * n;
 		if (!_prescaleTexture || _prescaleW != pw || _prescaleH != ph) {
@@ -652,7 +690,7 @@ void OSystem_SDL3::present() {
 			SDL_SetRenderTarget(_renderer, nullptr);
 			SDL_RenderTexture(_renderer, _prescaleTexture, nullptr, &dst);
 		} else {
-			drawScene(_zoomHalves / 2.0f, dst.x, dst.y);
+			drawScene(zoomFactor(), dst.x, dst.y);
 		}
 	}
 
@@ -702,7 +740,7 @@ void OSystem_SDL3::drawHudImage(const SDL_FRect &game) {
 		SDL_UpdateTexture(_hudImageTexture, nullptr, _hudImage.getPixels(), _hudImage.pitch);
 		_hudImageDirty = false;
 	}
-	const float zoom = _zoomHalves / 2.0f;
+	const float zoom = zoomFactor();
 	const SDL_FRect r = { floorf(game.x + _hudImageX * zoom + 0.5f), floorf(game.y + _hudImageY * zoom + 0.5f),
 	                      (float)_hudImage.w, (float)_hudImage.h };
 	SDL_RenderTexture(_renderer, _hudImageTexture, nullptr, &r);
@@ -711,7 +749,7 @@ void OSystem_SDL3::drawHudImage(const SDL_FRect &game) {
 void OSystem_SDL3::compositeHudImage(Graphics::Surface &shot, int rx, int ry) const {
 	if (!hudImageShown())
 		return;
-	const float zoom = _zoomHalves / 2.0f;
+	const float zoom = zoomFactor();
 	const int x0 = (int)floorf(rx + _hudImageX * zoom + 0.5f), y0 = (int)floorf(ry + _hudImageY * zoom + 0.5f);
 	for (int y = 0; y < _hudImage.h; y++) {
 		if (y0 + y < 0 || y0 + y >= shot.h)
@@ -800,8 +838,11 @@ void OSystem_SDL3::applyFullscreen() {
 		else
 			warning("Refresh rate %d Hz isn't offered at the desktop resolution; using the desktop's", want);
 	}
-	SDL_SetWindowFullscreenMode(_window, use);
-	SDL_SetWindowFullscreen(_window, _fullscreen);
+	// Headless: the dummy display isn't the --resolution the test asked for.
+	if (!_options.headless) {
+		SDL_SetWindowFullscreenMode(_window, use);
+		SDL_SetWindowFullscreen(_window, _fullscreen);
+	}
 	if (modes)
 		SDL_free(modes);
 	refreshBfi();
@@ -892,7 +933,7 @@ void OSystem_SDL3::destroyFilterTextures() {
 // Scanlines and CRT on the GPU: the same steps as applyScreenFilter() (the
 // screenshot path), see FilterLook in platform/screen-filter.h.
 void OSystem_SDL3::presentFiltered(const SDL_FRect &dst) {
-	FilterLook look = screenFilterLook(activeScreenFilter(), _zoomHalves);
+	FilterLook look = screenFilterLook(activeScreenFilter(), _zoomScale16);
 	const int n = look.prescale;
 	const int pw = _screen.w * n, ph = _screen.h * n;
 	if (!_prescaleTexture || _prescaleW != pw || _prescaleH != ph) {
@@ -903,7 +944,7 @@ void OSystem_SDL3::presentFiltered(const SDL_FRect &dst) {
 		_prescaleH = ph;
 	}
 	if (!_prescaleTexture || !SDL_SetRenderTarget(_renderer, _prescaleTexture)) {
-		drawScene(_zoomHalves / 2.0f, dst.x, dst.y);
+		drawScene(zoomFactor(), dst.x, dst.y);
 		return;
 	}
 	SDL_SetTextureScaleMode(_prescaleTexture, SDL_SCALEMODE_LINEAR);
@@ -1078,11 +1119,11 @@ void OSystem_SDL3::scaleToOutput(const Graphics::Surface &src, Graphics::Surface
 	const SDL_FRect r = gameRect();
 	const int rx = (int)r.x, ry = (int)r.y, rw = (int)r.w, rh = (int)r.h;
 	if (activeScreenFilter() >= kFilterScanlines) {
-		applyScreenFilter(screenFilterLook(activeScreenFilter(), _zoomHalves), src, dst, rx, ry, rw, rh);
+		applyScreenFilter(screenFilterLook(activeScreenFilter(), _zoomScale16), src, dst, rx, ry, rw, rh);
 		return;
 	}
-	const float zoom = _zoomHalves / 2.0f;
-	const int n = _screenFilter == kFilterSmooth ? 1 : (_zoomHalves + 1) / 2;
+	const float zoom = zoomFactor();
+	const int n = _screenFilter == kFilterSmooth ? 1 : (_zoomScale16 + kScaleOne - 1) / kScaleOne;
 	Common::Array<AxisTap> tx, ty;
 	zoomAxis(src.w, rw, zoom, n, tx);
 	zoomAxis(src.h, rh, zoom, n, ty);
@@ -1227,7 +1268,7 @@ bool OSystem_SDL3::lockMouse(bool lock) {
 
 void OSystem_SDL3::toWindowCoords(int gx, int gy, float &wx, float &wy) const {
 	const SDL_FRect r = gameRect();
-	const float zoom = _zoomHalves / 2.0f;
+	const float zoom = zoomFactor();
 	float density = _window ? SDL_GetWindowPixelDensity(_window) : 1.0f;
 	if (density <= 0.0f)
 		density = 1.0f;
@@ -1237,7 +1278,7 @@ void OSystem_SDL3::toWindowCoords(int gx, int gy, float &wx, float &wy) const {
 
 void OSystem_SDL3::fromWindowCoords(float wx, float wy, int &gx, int &gy) const {
 	const SDL_FRect r = gameRect();
-	const float zoom = _zoomHalves / 2.0f;
+	const float zoom = zoomFactor();
 	float density = _window ? SDL_GetWindowPixelDensity(_window) : 1.0f;
 	if (density <= 0.0f)
 		density = 1.0f;
@@ -1370,7 +1411,7 @@ bool OSystem_SDL3::translateEvent(const SDL_Event &evIn, Common::Event &event) {
 		event.type = Common::EVENT_MOUSEMOVE;
 		event.mouse = Common::Point(_mouseX, _mouseY);
 		float density = SDL_GetWindowPixelDensity(_window);
-		const float k = (density > 0.0f ? density : 1.0f) * 2.0f / _zoomHalves;
+		const float k = (density > 0.0f ? density : 1.0f) / zoomFactor();
 		event.relMouse = Common::Point((int16)(ev.motion.xrel * k), (int16)(ev.motion.yrel * k));
 		return true;
 	}
@@ -1715,17 +1756,23 @@ static OSystem_SDL3 *sdlSystem() {
 void displayGameViewSize(int &w, int &h) { sdlSystem()->getGameViewSize(w, h); }
 void displayOutputSize(int &w, int &h) { sdlSystem()->getOutputSize(w, h); }
 int displayZoomSetting() { return sdlSystem()->getZoomSetting(); }
-int displayZoomHalves() { return sdlSystem()->getZoomHalves(); }
-int displayReadableZoomHalves() { return autoZoomHalves(sdlSystem()->getDisplayScale()); }
+int displayZoomScale16() { return sdlSystem()->getZoomScale16(); }
+int displayOriginalScale16() { return sdlSystem()->getOriginalScale16(); }
+int displayMaxZoomSetting() { return sdlSystem()->getMaxZoomSetting(); }
+int displayMinZoomSetting() { return sdlSystem()->getMinZoomSetting(); }
+void displaySetMenuOpen(bool open) { sdlSystem()->setMenuOpen(open); }
 int displayScreenFilter() { return sdlSystem()->getScreenFilter(); }
 void displaySetScreenFilter(int filter) { sdlSystem()->setScreenFilter(filter); }
 bool displayScreenLinesAllowed() { int w, h; displayOutputSize(w, h); return screenLinesAllowed(h); }
 void displaySetZoomSetting(int halves) { sdlSystem()->setZoomSetting(halves); }
 void displaySetWindowSize(int w, int h) { sdlSystem()->setWindowResolution(w, h); }
+int displayAspectRatio() { return sdlSystem()->getAspectRatio(); }
+void displaySetAspectRatio(int index) { sdlSystem()->setAspectRatio(index); }
+bool displayFullscreen() { return sdlSystem()->getFeatureState(OSystem::kFeatureFullscreenMode); }
 void displaySetHudImage(const uint32 *pixels, int w, int h, int pitch, int gameX, int gameY) {
 	sdlSystem()->setHudImage(pixels, w, h, pitch, gameX, gameY);
 }
-float displayZoom() { return sdlSystem()->getZoomHalves() / 2.0f; }
+float displayZoom() { return sdlSystem()->zoomFactor(); }
 
 bool bfiFrameLocked() { return sdlSystem()->bfiRunning(); }
 void bfiSetGameplay(bool gameplay) { sdlSystem()->setBfiGameplay(gameplay); }

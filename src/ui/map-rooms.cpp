@@ -182,8 +182,43 @@ void buildWalkGrid(const CurrentMap *map, const Item *avatar, int32 x, int32 y, 
                    std::vector<WalkSeed> &seeds) {
 	g.reset(w, h);
 	const int chunk = map->getChunkSize();
-	for (int ccy = MAX(0, (int)(y / chunk) - 1); ccy <= MIN(MAP_NUM_CHUNKS - 1, (int)((y + h * kCell) / chunk) + 1); ccy++) {
-		for (int ccx = MAX(0, (int)(x / chunk) - 1); ccx <= MIN(MAP_NUM_CHUNKS - 1, (int)((x + w * kCell) / chunk) + 1); ccx++) {
+	// Floors and walls: footpad [x - xd, x) x [y - yd, y), z0 up to z0 + zd.
+	auto addScenery = [&](const ShapeInfo *si, const Point3 &l, int32 xd, int32 yd, int32 zd) {
+		if (xd <= 0 || yd <= 0 || (!si->is_solid() && !si->is_land()))
+			return;
+		const int32 thin = MIN(xd, yd), longest = MAX(xd, yd);
+		if (si->is_solid() && si->is_fixed() && si->_family != ShapeInfo::SF_GENERIC && zd >= 64 &&
+		    (thin <= 64 || longest >= 4 * thin))
+			return; // a door, sliding wall or panel
+		const int32 z0 = l.z, z1 = l.z + zd;
+		int gx0, gx1, gy0, gy1;
+		// The top of a wall isn't somewhere to walk, even when its shape says
+		// land (many walls do): walking along them would join rooms the
+		// walls keep apart.
+		const bool wallTop = thin < 64 && zd >= 64;
+		if (!wallTop && (si->is_land() || (si->is_solid() && thin >= 64))) {
+			// Its top is somewhere to stand (half a cell covered counts):
+			// floors, and solid things wide enough.
+			coveredCells(l.x - xd, l.x, x, w, kCell / 2, gx0, gx1);
+			coveredCells(l.y - yd, l.y, y, h, kCell / 2, gy0, gy1);
+			for (int gy = gy0; gy <= gy1; gy++)
+				for (int gx = gx0; gx <= gx1; gx++)
+					g.addSurface(gy * w + gx, z1);
+		}
+		if (si->is_solid() && zd > 0) {
+			// In the way (a quarter of a cell covered counts, so thin walls leave no gaps).
+			coveredCells(l.x - xd, l.x, x, w, kCell / 4, gx0, gx1);
+			coveredCells(l.y - yd, l.y, y, h, kCell / 4, gy0, gy1);
+			for (int gy = gy0; gy <= gy1; gy++)
+				for (int gx = gx0; gx <= gx1; gx++)
+					g.addBlock(gy * w + gx, z0, z1);
+		}
+	};
+	const int cx0 = MAX(0, (int)(x / chunk) - 1), cy0 = MAX(0, (int)(y / chunk) - 1);
+	const int cx1 = MIN(MAP_NUM_CHUNKS - 1, (int)((x + w * kCell) / chunk) + 1);
+	const int cy1 = MIN(MAP_NUM_CHUNKS - 1, (int)((y + h * kCell) / chunk) + 1);
+	for (int ccy = cy0; ccy <= cy1; ccy++) {
+		for (int ccx = cx0; ccx <= cx1; ccx++) {
 			const Common::List<Item *> *items = map->getItemList(ccx, ccy);
 			if (!items)
 				continue;
@@ -208,34 +243,17 @@ void buildWalkGrid(const CurrentMap *map, const Item *avatar, int32 x, int32 y, 
 						seeds.push_back({ (cy / kCell) * w + cx / kCell, l.z });
 					continue;
 				}
-				if (item->canDrag() || xd <= 0 || yd <= 0 || (!si->is_solid() && !si->is_land()))
+				if (item->canDrag())
 					continue;
-				const int32 thin = MIN(xd, yd), longest = MAX(xd, yd);
-				if (si->is_solid() && si->is_fixed() && si->_family != ShapeInfo::SF_GENERIC && zd >= 64 &&
-				    (thin <= 64 || longest >= 4 * thin))
-					continue; // a door, sliding wall or panel
-				const int32 z0 = l.z, z1 = l.z + zd;
-				int gx0, gx1, gy0, gy1;
-				if (si->is_land() || (si->is_solid() && thin >= 64)) {
-					// Its top is somewhere to stand (half a cell covered counts):
-					// floors, and solid things wide enough (not the tops of walls).
-					coveredCells(l.x - xd, l.x, x, w, kCell / 2, gx0, gx1);
-					coveredCells(l.y - yd, l.y, y, h, kCell / 2, gy0, gy1);
-					for (int gy = gy0; gy <= gy1; gy++)
-						for (int gx = gx0; gx <= gx1; gx++)
-							g.addSurface(gy * w + gx, z1);
-				}
-				if (si->is_solid() && zd > 0) {
-					// In the way (a quarter of a cell covered counts, so thin walls leave no gaps).
-					coveredCells(l.x - xd, l.x, x, w, kCell / 4, gx0, gx1);
-					coveredCells(l.y - yd, l.y, y, h, kCell / 4, gy0, gy1);
-					for (int gy = gy0; gy <= gy1; gy++)
-						for (int gx = gx0; gx <= gx1; gx++)
-							g.addBlock(gy * w + gx, z0, z1);
-				}
+				addScenery(si, l, xd, yd, zd);
 			}
 		}
 	}
+	// Glob scenery that isn't expanded right now (see unexpandedGlobPieces).
+	Common::Array<GlobPiece> pieces;
+	unexpandedGlobPieces(map, cx0, cy0, cx1, cy1, pieces);
+	for (const GlobPiece &gp : pieces)
+		addScenery(gp.si, Point3(gp.x, gp.y, gp.z), gp.xd, gp.yd, gp.zd);
 }
 
 /** Find the rooms of the area x, y (w x h cells) at height pz. */

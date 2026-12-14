@@ -17,13 +17,14 @@ f1200  key press return               # Loose Cannon (the default)
 +5     pad press a                    # options
 +30    pad press down
 +5     pad press down
-+20    screenshot 01-zoom-auto.png
-+5     pad press right                # 1X
-+30    screenshot 02-zoom-1x.png
++20    screenshot 01-zoom-1x.png
++5     pad press left                 # 0.75X: smaller pixels, more of the field
++30    screenshot 02-zoom-0.75x.png
 +5     pad press right
-+5     pad press right                # 2X
-+30    screenshot 03-zoom-2x.png
++5     pad press right
++5     pad press right                # 1.5X: lowered to 1.33 on 1080 lines
++30    screenshot 03-zoom-1.5x.png
 +5     pad press b
 +10    pad press start                # back to the game
-+60    screenshot 04-game-2x.png
++60    screenshot 04-game-1.5x.png
 +1     quit
