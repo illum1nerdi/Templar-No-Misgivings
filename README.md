@@ -144,6 +144,11 @@ exactly. Teleports and cuts to other cameras jump at once; earthquakes still sha
 300 ms in 20 ms steps (default 120, about how many ms behind him it runs); it takes effect at once,
 no restart. In `templar.ini` it is `camera_smoothing_ms`.
 
+Wherever the view reaches past a level's edge (a wide view, or the camera following him to a wall),
+the space beyond is plain black. **Stop at level edges** (debug menu > CAMERA, off by default, an
+experiment; `camera_stop_at_edges`) makes the camera stop scrolling where it would show more of that
+empty space, and slide along walls, while always keeping the Silencer in the middle 70% of the view.
+
 ## Autosaves
 
 The game saves by itself every 5 minutes of play and keeps the last three autosaves, apart from your

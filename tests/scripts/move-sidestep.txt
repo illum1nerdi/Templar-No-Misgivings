@@ -1,0 +1,21 @@
+# Side steps carry him 150% as far in Modern (move_sidestep_distance), and the
+# back step with the weapon out by move_backstep_distance (100%). The state
+# dumps record where each step left him.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   do teleport 61328 60808 0    # a long corridor
++60    key press c                  # draw the weapon (combat stance)
++60    mark start
++1     key press delete             # sidestep left
++120   expect moved start
++1     state 01-sidestep.state
++1     mark side
++1     key press end                # step back
++120   expect moved side
++1     state 02-backstep.state
++5     quit

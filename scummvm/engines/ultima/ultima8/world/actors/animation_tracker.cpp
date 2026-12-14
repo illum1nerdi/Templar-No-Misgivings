@@ -96,6 +96,11 @@ bool AnimationTracker::init(const Actor *actor, Animation::Sequence action,
 	_start = _curr;
 
 #ifdef TEMPLAR
+	_distPct = 100;
+	_distFx = _distFy = 0;
+	if (state == 0 && _actor == World::get_instance()->getControlledNPCNum())
+		_distPct = Templar::moveAnimDistance(action);
+
 	// Templar: Modern movement leaves out frames at the start of some of the
 	// controlled actor's animations (the wind-up of starting to run, most of
 	// the stop-and-draw), and carries a walking stride on when a step is cut
@@ -185,6 +190,10 @@ void AnimationTracker::evaluateMaxAnimTravel(int32 &max_endx, int32 &max_endy, D
 		// determine movement for this frame
 		int32 dx = 4 * Direction_XFactor(dir) * f._deltaDir;
 		int32 dy = 4 * Direction_YFactor(dir) * f._deltaDir;
+#ifdef TEMPLAR
+		dx = dx * _distPct / 100;
+		dy = dy * _distPct / 100;
+#endif
 		max_endx += dx;
 		max_endy += dy;
 		testframe = getNextFrame(testframe);
@@ -239,6 +248,16 @@ bool AnimationTracker::step() {
 	int32 dx = 4 * Direction_XFactor(movedir) * f._deltaDir;
 	int32 dy = 4 * Direction_YFactor(movedir) * f._deltaDir;
 	int32 dz = f._deltaZ;
+#ifdef TEMPLAR
+	if (_distPct != 100) {
+		_distFx += dx * _distPct;
+		_distFy += dy * _distPct;
+		dx = _distFx / 100;
+		dy = _distFy / 100;
+		_distFx -= dx * 100;
+		_distFy -= dy * 100;
+	}
+#endif
 
 	if (_mode == TargetMode && !f.is_onground()) {
 		dx += _targetDx / _targetOffGroundLeft;

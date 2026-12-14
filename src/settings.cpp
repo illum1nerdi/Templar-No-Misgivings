@@ -121,6 +121,8 @@ static const SettingKey kSettings[] = {
 	{ "camera_with_silencer", "camera_on_player", "bool", "The camera follows the Silencer instead of snapping between areas." },
 	{ "camera_smoothing_ms", "camera_smoothing_ms", "int", "How softly the camera follows the Silencer, in ms (0-1000; about how far behind him it runs).\n"
 	                                                    "# It scrolls evenly at the display's rate instead of jumping with his steps. 0 = locked to him." },
+	{ "camera_stop_at_edges", "camera_stop_at_edges", "bool", "Debug (an experiment, also in the debug menu): the camera stops where it would show more of the\n"
+	                                                    "# empty space past a level's edge instead of panning past it. Off by default." },
 	{ "autosave_minutes", "autosave_minutes", "int", "Autosave every this many minutes of play (0 = off). The last 3 autosaves are kept, apart\n"
 	                                              "# from your own saves: each new one pushes the others down and the oldest is dropped." },
 	{ "pause_on_background", "pause_on_background", "bool", "Open the game menu (pausing the game) when the app goes to the background on a phone or tablet." },
