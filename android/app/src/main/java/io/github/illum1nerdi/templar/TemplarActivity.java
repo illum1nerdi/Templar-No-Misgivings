@@ -22,17 +22,23 @@
 package io.github.illum1nerdi.templar;
 
 import android.content.ContentResolver;
+import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
+import android.graphics.Insets;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.ParcelFileDescriptor;
 import android.provider.DocumentsContract;
 import android.system.Os;
 import android.system.OsConstants;
 import android.util.Log;
+import android.view.View;
+import android.view.WindowInsets;
 
 import org.libsdl.app.SDLActivity;
+import org.libsdl.app.SDLSurface;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -73,6 +79,35 @@ public class TemplarActivity extends SDLActivity {
                 }
             }
         }
+    }
+
+    /**
+     * SDL counts the system bars and the edge swipe (system gesture) zones as
+     * outside the window's safe area. The game is always full screen with the
+     * bars hidden, and it only needs to keep clear of display cutouts (a
+     * notch or punch hole). The gesture zones come and go, after the lock
+     * screen for one, and shrank the picture by 5-10% until the next resize.
+     * So report the cutout insets alone.
+     */
+    private static final class TemplarSurface extends SDLSurface {
+        TemplarSurface(Context context) {
+            super(context);
+        }
+
+        @Override
+        public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
+            WindowInsets result = super.onApplyWindowInsets(v, insets); // keyboard shown/hidden
+            if (Build.VERSION.SDK_INT >= 30 /* Android 11 (R), as SDL */) {
+                Insets cutout = insets.getInsets(WindowInsets.Type.displayCutout());
+                SDLActivity.onNativeInsetsChanged(cutout.left, cutout.right, cutout.top, cutout.bottom);
+            }
+            return result;
+        }
+    }
+
+    @Override
+    protected SDLSurface createSDLSurface(Context context) {
+        return new TemplarSurface(context);
     }
 
     @Override
