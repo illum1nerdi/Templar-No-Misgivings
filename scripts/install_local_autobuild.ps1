@@ -11,6 +11,12 @@
         powershell -ExecutionPolicy Bypass -File scripts\install_local_autobuild.ps1             # install, build now
         powershell -ExecutionPolicy Bypass -File scripts\install_local_autobuild.ps1 -Uninstall  # remove the task
 
+    -Android also builds build-latest\templar-debug.apk, an Android debug build with your own game
+    files bundled in (scripts/build_android_local.ps1); add -AndroidInstall to install each new one
+    on the device attached over adb. Run the installer again without them to turn that off.
+
+        powershell -ExecutionPolicy Bypass -File scripts\install_local_autobuild.ps1 -Android -AndroidInstall
+
     -Uninstall leaves build-latest\ (your last build) and build-auto\ (sources and build cache) in
     place; delete them by hand if you want the space back.
 #>
@@ -18,7 +24,9 @@
 param(
     [string]$Repo,
     [int]$Minutes = 10,
-    [switch]$Uninstall
+    [switch]$Uninstall,
+    [switch]$Android,
+    [switch]$AndroidInstall
 )
 
 $ErrorActionPreference = 'Stop'
@@ -42,7 +50,10 @@ if (-not $Repo) {
 $Repo = (Resolve-Path $Repo).Path
 
 # First run builds now and creates build-auto\src, where the task's copy of the updater lives.
-& (Join-Path $PSScriptRoot 'update_local_build.ps1') -Repo $Repo -Force
+$extra = @{}
+if ($Android) { $extra.Android = $true }
+if ($Android -and $AndroidInstall) { $extra.AndroidInstall = $true }
+& (Join-Path $PSScriptRoot 'update_local_build.ps1') -Repo $Repo -Force @extra
 if ($LASTEXITCODE -ne 0) { throw "The first build failed; see $Repo\build-auto\update.log" }
 
 $updater = Join-Path $Repo 'build-auto\src\scripts\update_local_build.ps1'
@@ -51,6 +62,8 @@ if (-not (Test-Path $updater)) {
 }
 
 $psArgs = "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$updater`" -Repo `"$Repo`""
+if ($Android) { $psArgs += ' -Android' }
+if ($Android -and $AndroidInstall) { $psArgs += ' -AndroidInstall' }
 $action = New-ScheduledTaskAction -Execute 'conhost.exe' -Argument "--headless powershell.exe $psArgs" -WorkingDirectory $Repo
 $every = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes $Minutes)
 $logon = New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\$env:USERNAME"
@@ -64,5 +77,6 @@ Register-ScheduledTask -TaskName $taskName -Action $action -Trigger @($every, $l
 Write-Host ""
 Write-Host "Installed '$taskName' (every $Minutes minutes and at logon)."
 Write-Host "  Game:  $Repo\build-latest\templar.exe   (BUILD_INFO.txt says which commit)"
+if ($Android) { Write-Host "  APK:   $Repo\build-latest\templar-debug.apk   (your game files inside: never share it)" }
 Write-Host "  Log:   $Repo\build-auto\update.log"
 Write-Host "  Stop:  powershell -ExecutionPolicy Bypass -File `"$PSCommandPath`" -Uninstall"

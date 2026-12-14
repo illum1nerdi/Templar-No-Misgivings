@@ -1,5 +1,7 @@
 // Templar: No Misgivings for Android: SDL3's Android activity around the same
 // CMake tree as the PC builds. See ../README.md.
+import groovy.io.FileType
+
 plugins {
     id 'com.android.application'
 }
@@ -114,3 +116,51 @@ def packUltima8Dat = tasks.register('packUltima8Dat', Zip) {
     reproducibleFileOrder = true
 }
 tasks.named('preBuild') { dependsOn packUltima8Dat }
+
+// Local debug builds only: bundle the developer's own copy of the game into the debug APK, so a
+// fresh install imports it without the file picker (src/platform/android.cpp). Opt in with
+// -PgameData=<folder> or templar.gameData=<folder> in local.properties (gitignored); the folder
+// is a game install with STATIC, USECODE, SOUND and FLICS (the GOG release's folder, or an
+// imported game/ folder). The files go into the debug source set only, so release APKs never
+// carry them, and CI refuses the option: the game is never in the repository or a shared build.
+// scripts/build_android_local.ps1 does all of this in one step.
+def localProps = new Properties()
+def localPropsFile = rootProject.file('local.properties')
+if (localPropsFile.exists())
+    localPropsFile.withInputStream { localProps.load(it) }
+def gameDataSetting = project.findProperty('gameData') ?: localProps.getProperty('templar.gameData')
+if (gameDataSetting) {
+    if (System.getenv('CI') || System.getenv('GITHUB_ACTIONS'))
+        throw new GradleException('gameData bundles your own game files: it is for local builds only, never CI.')
+    def gameRoot = file(gameDataSetting)
+    def wanted = ['static', 'usecode', 'sound', 'flics', 'data']
+    def found = [:]
+    gameRoot.listFiles()?.each { f ->
+        if (f.directory && wanted.contains(f.name.toLowerCase()))
+            found[f.name.toLowerCase()] = f
+    }
+    if (!found['static'] || !found['usecode'])
+        throw new GradleException("gameData: ${gameRoot} has no STATIC and USECODE folders. " +
+                'Point it at the game\'s install folder (the GOG release\'s).')
+    logger.lifecycle("Debug APK bundles the game files from ${gameRoot} (${found.keySet().join(', ')})")
+
+    def bundleRoot = layout.buildDirectory.dir('generated/templar-debug-assets').get().asFile
+    def bundleDir = new File(bundleRoot, 'bundled-game')
+    def bundleGameData = tasks.register('bundleGameData', Sync) {
+        destinationDir = bundleDir
+        found.each { name, dir -> from(dir) { into(dir.name) } }
+        preserve { include 'files.txt' }
+        // The list the game reads to copy the files out ("<size>\t<path>"): Android can't list assets.
+        doLast {
+            def lines = []
+            bundleDir.eachFileRecurse(FileType.FILES) { f ->
+                def rel = bundleDir.toPath().relativize(f.toPath()).toString().replace('\\', '/')
+                if (rel != 'files.txt')
+                    lines << "${f.length()}\t${rel}"
+            }
+            new File(bundleDir, 'files.txt').text = lines.sort().join('\n') + '\n'
+        }
+    }
+    android.sourceSets.debug.assets.srcDirs += bundleRoot
+    tasks.matching { it.name == 'preDebugBuild' }.configureEach { dependsOn bundleGameData }
+}

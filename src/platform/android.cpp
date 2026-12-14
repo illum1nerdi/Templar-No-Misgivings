@@ -37,9 +37,11 @@ bool androidImportGame(const Common::String &, const Common::String &) { return 
 #include <unistd.h>
 
 #include <atomic>
+#include <cstring>
 #include <filesystem>
 #include <mutex>
 #include <string>
+#include <vector>
 
 namespace fs = std::filesystem;
 
@@ -223,6 +225,7 @@ void closeDocument() {
 struct ImportJob {
 	std::string dataDir, gameId, uri;
 	bool folder = false;
+	bool bundled = false;   // local debug build: the game's files are in the APK's assets
 
 	std::mutex lock;
 	std::string stage;      // what the progress screen says
@@ -244,7 +247,7 @@ void onPrepareProgress(double f, const char *text) {
 	if (!g_job)
 		return;
 	// The folder copy takes the first half of the bar when there is one.
-	g_job->fraction = g_job->folder ? 0.5 + f * 0.5 : f;
+	g_job->fraction = (g_job->folder || g_job->bundled) ? 0.5 + f * 0.5 : f;
 	setStage(text);
 }
 
@@ -259,10 +262,90 @@ void onPrepareMessage(const char *text) {
 	g_job->message = s;
 }
 
+// Local debug builds made with -PgameData (scripts/build_android_local.ps1) carry the
+// developer's own game files in the APK's assets under bundled-game/, listed in
+// bundled-game/files.txt as "<size>\t<path>" lines. Release and CI builds never have them.
+const char kBundleList[] = "bundled-game/files.txt";
+
+bool haveBundledGame() {
+	SDL_IOStream *in = SDL_IOFromFile(kBundleList, "rb");
+	if (!in)
+		return false;
+	SDL_CloseIO(in);
+	return true;
+}
+
+/** Copies the bundled game files into dest. Returns an error message, empty on success. */
+std::string copyBundledGame(const fs::path &dest, std::atomic<double> &fraction) {
+	size_t listSize = 0;
+	char *list = (char *)SDL_LoadFile(kBundleList, &listSize);
+	if (!list)
+		return std::string("The bundled game files can't be read: ") + SDL_GetError();
+	std::vector<std::pair<Uint64, std::string>> files;
+	Uint64 total = 0;
+	const char *p = list, *end = list + listSize;
+	while (p < end) {
+		const char *nl = (const char *)memchr(p, '\n', end - p);
+		std::string line(p, nl ? nl : end);
+		p = nl ? nl + 1 : end;
+		const size_t tab = line.find('\t');
+		if (tab == std::string::npos)
+			continue;
+		const Uint64 size = SDL_strtoull(line.c_str(), nullptr, 10);
+		std::string rel = line.substr(tab + 1);
+		if (!rel.empty() && rel.back() == '\r')
+			rel.pop_back();
+		if (rel.empty() || rel.find("..") != std::string::npos)
+			continue;
+		files.emplace_back(size, rel);
+		total += size;
+	}
+	SDL_free(list);
+
+	std::vector<char> buf(1 << 20);
+	Uint64 done = 0;
+	for (const auto &f : files) {
+		const std::string asset = "bundled-game/" + f.second;
+		SDL_IOStream *in = SDL_IOFromFile(asset.c_str(), "rb");
+		if (!in)
+			return "The bundled file " + f.second + " is missing: " + SDL_GetError();
+		const fs::path dst = dest / fs::u8path(f.second);
+		std::error_code ec;
+		fs::create_directories(dst.parent_path(), ec);
+		SDL_IOStream *out = SDL_IOFromFile(dst.string().c_str(), "wb");
+		bool ok = out != nullptr;
+		size_t n;
+		while (ok && (n = SDL_ReadIO(in, buf.data(), buf.size())) > 0) {
+			ok = SDL_WriteIO(out, buf.data(), n) == n;
+			done += n;
+			fraction = total ? 0.5 * (double)done / (double)total : 0.0;
+		}
+		if (out)
+			ok = SDL_CloseIO(out) && ok;
+		SDL_CloseIO(in);
+		if (!ok)
+			return "The bundled file " + f.second + " can't be copied: " + SDL_GetError();
+	}
+	return std::string();
+}
+
 int SDLCALL importThread(void *) {
 	ImportJob &job = *g_job;
 	std::error_code ec;
-	if (job.folder) {
+	if (job.bundled) {
+		const fs::path staging = fs::u8path(job.dataDir) / "import";
+		fs::remove_all(staging, ec);
+		setStage("Unpacking the game files bundled in this build");
+		std::string err = copyBundledGame(staging, job.fraction);
+		if (!err.empty()) {
+			std::lock_guard<std::mutex> l(job.lock);
+			job.message = err;
+			job.result = 1;
+		} else {
+			job.result = runPrepare(job.dataDir.c_str(), staging.string().c_str(), job.gameId.c_str());
+		}
+		fs::remove_all(staging, ec);
+	} else if (job.folder) {
 		const fs::path staging = fs::u8path(job.dataDir) / "import";
 		fs::remove_all(staging, ec);
 		setStage("Copying the game's files from the folder");
@@ -408,6 +491,29 @@ bool androidImportGame(const Common::String &dataDir, const Common::String &game
 	bool imported = false;
 	bool afterError = false;
 	std::string error;
+	// A local debug build with the game bundled imports it without asking (once: if that
+	// fails or the result isn't playable, the player is asked as usual).
+	static bool triedBundled = false;
+	if (!triedBundled && haveBundledGame()) {
+		triedBundled = true;
+		SDL_Log("Templar: game data missing, importing the copy bundled in this debug build");
+		ImportJob job;
+		job.dataDir = dataDir.c_str();
+		job.gameId = gameId.c_str();
+		job.bundled = true;
+		if (!runWithProgress(job)) {
+			SDL_QuitSubSystem(SDL_INIT_VIDEO);
+			return false;
+		}
+		if (job.result == 0) {
+			SDL_Log("Templar: bundled import done");
+			SDL_QuitSubSystem(SDL_INIT_VIDEO);
+			return true;
+		}
+		error = job.message.empty() ? "The bundled game files could not be imported." : job.message;
+		SDL_Log("Templar: bundled import failed (%d): %s", job.result, error.c_str());
+		afterError = true;
+	}
 	for (;;) {
 		SDL_Log("Templar: game data missing, asking for the player's copy");
 		const int choice = askSource(afterError, error);
