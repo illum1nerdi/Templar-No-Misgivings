@@ -5,7 +5,7 @@
   "04-weapon.png": "c998bff4540aaf57f31956a529bda0ad",
   "05-still-ammo.png": "8073f3ef0125d7ac8a23eae73c58efc3",
   "06-auto-again.png": "49a4fa8db5eaafe953c30d6f5fa3c354",
-  "07-picked-up.png": "2b4b57d001b53e86098aeb46e38d6e3b",
+  "07-picked-up.png": "c1b7bba23a5ff528962791bdd1183a65",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 169: search auto 3512 shape 0x332 (previous out of reach)",

@@ -29,6 +29,10 @@
 #include "ultima/ultima8/gfx/shape_frame.h"
 #include "ultima/ultima8/world/actors/main_actor.h"
 #include "ultima/ultima8/gumps/widgets/text_widget.h"
+#ifdef TEMPLAR
+#include "ultima/ultima8/gfx/fonts/font.h"
+#include "ultima/ultima8/gfx/fonts/font_manager.h"
+#endif
 
 namespace Ultima {
 namespace Ultima8 {
@@ -99,14 +103,28 @@ void CruPickupGump::InitGump(Gump *newparent, bool take_focus) {
 
 	// Paint a semi-transparent background
 	const FrameID bfgrameid(GameData::GUMPS, PICKUP_GUMP_SHAPE, 0);
+#ifdef TEMPLAR
+	// Templar: as in the original (1188:049c), the box is the name's width
+	// plus 15, rounded down to whole 28-pixel pieces, plus two pieces (the
+	// item area). ScummVM always drew 5 pieces.
+	int pieces = 5;
+	if (Font *font = FontManager::get_instance()->getGameFont(ITEM_TEXT_FONT, true)) {
+		int32 tw = 0, th = 0;
+		font->getStringSize(_itemName, tw, th);
+		const int piece = bgframe->_width > 0 ? bgframe->_width : 28;
+		pieces = (tw + 15) / piece + 2;
+	}
+#else
 	// TODO: The game uses a variable number of these depending on the text length
 	// For now 5 is ok.
-	for (int i = 0; i < 5; i++) {
+	const int pieces = 5;
+#endif
+	for (int i = 0; i < pieces; i++) {
 		Gump *gump = new TranslucentGump(i * bgframe->_width, 0, bgframe->_width, bgframe->_height);
 		gump->SetShape(bfgrameid, false);
 		gump->InitGump(this, false);
 	}
-	_dims.setWidth(bgframe->_width * 5);
+	_dims.setWidth(bgframe->_width * pieces);
 	_dims.setHeight(bgframe->_height);
 
 	// Paint the item name text
