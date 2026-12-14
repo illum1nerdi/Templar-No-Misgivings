@@ -167,6 +167,9 @@ and with all of them off the game behaves as in Phase 2.
    - Explosions: `Item::explode`, `FireballProcess`, `SpriteProcess` and the damage pass spawn
      one process each and search the map for everything nearby. Batch the damage searches
      and sprite updates so a chain reaction costs about the same as one blast.
+     (Done for now, 2026-12-14: after #41-#43, #54 and #66 a 400-barrel chain stalls one tick
+     for ~41 ms and draws at ~16 ms per frame, which is fast enough. No more explosion, sorter
+     or drawing-speed work unless it becomes a problem again.)
    - The Silencer reacting late to the floor going away: in the original he falls freely about
      1.4 s after the panel under him (measured in DOSBox-X from a real save); the engine never
      noticed while he stood still. (Done: he falls at once; Options > Gameplay > Instant
@@ -176,6 +179,7 @@ and with all of them off the game behaves as in Phase 2.
      against the whole nearby map every tick. Use a spatial grid for the collision tests, settle
      items that have stopped, and let a whole collapsing floor fall as one group.
    - Item sorting and drawing (`ItemSorter`) at high resolution with many sprites on screen.
+     (Parked with the explosions above: fast enough now.)
    - Keep game logic at the original tick rate (fixed timestep) so speed changes never change
      gameplay. Rendering runs at the display's refresh rate with interpolated positions.
    - Done means: the stress scenes hold 60 fps on a low-end laptop with no visible pause, and
