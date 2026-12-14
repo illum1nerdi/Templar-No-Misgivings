@@ -1,6 +1,6 @@
 {
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "guards from 60656 59312 16",
     "guard 2 shape 0x2FD at 61412 61692 0 dir 8 activity 8 (default 8 8 5) screen off sees 0",
