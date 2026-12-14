@@ -1,7 +1,7 @@
 {
   "01-moved.png": "0133ca11980c33804eb7adc4772b08b1",
   "02-firing.png": "b010f97d899a7c27a1b2bd628dc24e3d",
-  "03-map.png": "cc094361da826c2c3c7e630ed6a36a35",
+  "03-map.png": "af269971a94c82b35f2aafc5ca08dcdd",
   "events": [
     "tick 4: movie grey fade 40 ticks",
     "movie starts after the grey fade (40 frames)",
@@ -10,6 +10,6 @@
     "reticle on 9269 shape 0xAA at 60858 60278 16",
     "rumble explosion low 24292 high 12146 ms 463",
     "reticle on 9284 shape 0xAA at 62012 60068 16",
-    "tick 916: search none (out of reach)"
+    "reticle on 3 shape 0x2FD at 61798 60290 48"
   ]
 }
