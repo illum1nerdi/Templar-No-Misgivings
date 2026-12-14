@@ -40,6 +40,15 @@
 #include "ultima/ultima8/world/actors/animation.h"
 #include "ultima/ultima8/world/actors/main_actor.h"
 #include "ultima/ultima8/world/get_object.h"
+#include "ultima/ultima8/kernel/kernel.h"
+#include "ultima/ultima8/usecode/uc_list.h"
+#include "ultima/ultima8/world/current_map.h"
+#include "ultima/ultima8/world/loop_script.h"
+#include "ultima/ultima8/world/world.h"
+#include "ultima/ultima8/gfx/gump_shape_archive.h"
+#include "common/system.h"
+#include "game/loadout.h"
+#include "ui/ui-draw.h"
 
 #include <map>
 #include <math.h>
@@ -356,6 +365,94 @@ void paintStanceIcon(Gump *owner, RenderSurface *surf, int slotH, int num, int d
 			else
 				*(uint16 *)raw->getBasePtr(px, py) = (uint16)cols[k];
 		}
+}
+
+// ---------------------------------------------------------------------------
+// Placed bombs
+// ---------------------------------------------------------------------------
+
+static const uint16 kDetPacShape = 0x55F; // as MainActor::detonateBomb
+
+int placedBombCount() {
+	static int cached = 0;
+	static uint32 at = 0;
+	static bool valid = false;
+	Kernel *k = Kernel::get_instance();
+	MainActor *av = getMainActor();
+	if (!k || !av || !World::get_instance() || !World::get_instance()->getCurrentMap())
+		return 0;
+	const uint32 now = k->getTickNum();
+	if (valid && now - at < 10 && now >= at)
+		return cached;
+	// The same search detonateBomb makes: what Detonate would set off.
+	UCList uclist(2);
+	LOOPSCRIPT(script, LS_SHAPE_EQUAL(kDetPacShape));
+	const Point3 pt = av->getLocation();
+	World::get_instance()->getCurrentMap()->areaSearch(&uclist, script, sizeof(script), nullptr, 0x800, true, pt.x, pt.y);
+	int n = 0;
+	for (unsigned int i = 0; i < uclist.getSize(); ++i) {
+		const Item *it = getItem(uclist.getuint16(i));
+		if (it && !it->hasFlags(Item::FLG_CONTAINED))
+			n++;
+	}
+	cached = n;
+	at = now;
+	valid = true;
+	return n;
+}
+
+void paintBombIndicator(RenderSurface *surf, int x, int bottom) {
+	const MainActor *av = getMainActor();
+	if (!av || av->isDead())
+		return;
+	const int count = placedBombCount();
+	if (count <= 0)
+		return;
+	uint16 gs, gf;
+	if (!itemIcon(kDetPacShape, gs, gf))
+		return;
+	Shape *sh = GameData::get_instance()->getGumps()->getShape(gs);
+	if (!sh)
+		return;
+	const Common::Point sz = UI::Painter::shapeSize(sh, gf);
+	const int w = sz.x, h = sz.y;
+	// The Detonate button (its own binding, else holding Holster), shown
+	// while a controller is in use: its glyph overlaps the icon's top left.
+	int input = kPadInputNone;
+	if (g_lastInputWasPad) {
+		input = padBinding(kPadBomb);
+		if (input == kPadInputNone)
+			input = padBinding(kPadHolster);
+	}
+	const int gx = 0, gy = bottom - h - 7;
+	const int iconX = input != kPadInputNone ? x + 10 : x;
+	// Painter mixes origin-relative and absolute drawing: draw from 0,0.
+	int32 ox, oy;
+	surf->GetOrigin(ox, oy);
+	surf->SetOrigin(0, 0);
+	// It may stand above the status bar's own area (stance icon off).
+	const Common::Rect32 clip = surf->getClippingRect();
+	surf->setClippingRect(Common::Rect32(0, 0, surf->getRawSurface()->w, surf->getRawSurface()->h));
+	UI::Painter p(surf);
+	const int left = ox + iconX, top = oy + bottom - h;
+	// Live bombs: a red glow, pulsing about once a second.
+	const double t = g_system->getMillis() / 1000.0;
+	const int alpha = 120 + (int)(120 * (0.5 + 0.5 * sin(t * 2 * M_PI)));
+	p.shapeGlow(sh, gf, left, top, 5, UI::rgba(0xFF, 0x18, 0x08, alpha));
+	p.shape(sh, gf, left, top);
+	// The count, centred, outlined in black so it reads over the icon.
+	const Common::String num = Common::String::format("%d", count);
+	const int font = UI::kFontSmall;
+	const int tx = left + w / 2, ty = top + (h - UI::Painter::fontHeight(font)) / 2;
+	for (int dy = -1; dy <= 1; dy++)
+		for (int dx = -1; dx <= 1; dx++)
+			if (dx || dy)
+				p.text(font, num, tx + dx, ty + dy, UI::kAlignCenter, UI::rgba(0, 0, 0, 255));
+	p.text(font, num, tx, ty, UI::kAlignCenter, UI::rgba(0xFF, 0xFF, 0xFF, 255));
+	surf->setClippingRect(clip);
+	surf->SetOrigin(ox, oy);
+	if (input != kPadInputNone)
+		paintInputGlyph(surf, x + gx, gy, input);
 }
 
 } // End of namespace Templar
