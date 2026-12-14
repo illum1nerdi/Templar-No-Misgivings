@@ -193,7 +193,9 @@ Point3 GameMapGump::smoothViewCamera(const Point3 &logic) {
 			// looking elsewhere isn't pulled back to him.
 			const int32 tsx = (int32)floor(Templar::camScreenX(target) + 0.5);
 			const int32 tsy = (int32)floor(Templar::camScreenY(target) + 0.5);
-			target = g_edgeCamera.update(levelGrid(map), target, tsx, tsy, _dims.width() / 2, _dims.height() / 2);
+			const int returnMs = CLIP(ConfMan.getInt("camera_edge_return_ms"), 0, 5000);
+			target = g_edgeCamera.update(levelGrid(map), target, tsx, tsy, _dims.width() / 2, _dims.height() / 2,
+			                             g_system->getMillis(), returnMs);
 		}
 	} else {
 		g_edgeCamera.reset();

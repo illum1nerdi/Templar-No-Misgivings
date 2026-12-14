@@ -55,6 +55,7 @@ void registerEngineDefaults() {
 	ConfMan.registerDefault("camera_smoothing_ms", 120);
 	// Templar: debug switch, stop the camera at level edges (src/game/edge-camera.h).
 	ConfMan.registerDefault("camera_stop_at_edges", false);
+	ConfMan.registerDefault("camera_edge_return_ms", 400);
 	// Templar: rotating autosaves (src/game/autosave.h).
 	ConfMan.registerDefault("autosave_minutes", 5);
 	// Templar: search auto-target and highlight (src/game/templar-search.h).

@@ -123,6 +123,8 @@ static const SettingKey kSettings[] = {
 	                                                    "# It scrolls evenly at the display's rate instead of jumping with his steps. 0 = locked to him." },
 	{ "camera_stop_at_edges", "camera_stop_at_edges", "bool", "Debug (an experiment, also in the debug menu): the camera stops where it would show more of the\n"
 	                                                    "# empty space past a level's edge instead of panning past it. Off by default." },
+	{ "camera_edge_return_ms", "camera_edge_return_ms", "int", "Debug, with camera_stop_at_edges: once an edge stops holding the camera back, it eases back onto the\n"
+	                                                      "# Silencer over about this many ms instead of snapping (0 = at once). Default 400." },
 	{ "autosave_minutes", "autosave_minutes", "int", "Autosave every this many minutes of play (0 = off). The last 3 autosaves are kept, apart\n"
 	                                              "# from your own saves: each new one pushes the others down and the oldest is dropped." },
 	{ "touch_size", "touch_size", "int", "Size of the on-screen touch controls in percent (60-160, default 100)." },
