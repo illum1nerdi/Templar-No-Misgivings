@@ -48,6 +48,12 @@ public:
 
 	void read(Common::SeekableReadStream *rs);
 
+#ifdef TEMPLAR
+	//! Templar: the items the glob expands into (read by the level grid
+	//! for "Stop camera at level edges", gumps/game_map_gump.cpp).
+	const Common::Array<GlobItem> &contents() const { return _contents; }
+#endif
+
 private:
 	Common::Array<GlobItem> _contents;
 };
