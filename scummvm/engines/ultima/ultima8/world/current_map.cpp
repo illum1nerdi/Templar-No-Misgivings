@@ -43,6 +43,13 @@
 #include "common/config-manager.h"
 #include "ultima/ultima8/world/glob_egg.h"
 #endif
+#ifdef TEMPLAR
+// Shape 0x21A (family 1, 16x16 footpad, mostly at z 192) covers the rooms
+// behind closed doors in black; DOOR usecode removes the pieces when the
+// door opens (CRUSADER.EXE has no reference to the shape). The original
+// still woke what lay under them inside its 640x480 area.
+static const uint32 kBlackRoofShape = 0x21A;
+#endif
 
 // Uncomment to check that a single object doesn't appear in multiple chunks
 // during updates
@@ -388,6 +395,12 @@ Item *CurrentMap::findBestTargetItem(int32 x, int32 y, int32 z, Direction dir, D
 
 
 void CurrentMap::removeItemFromList(Item *item, int32 oldx, int32 oldy) {
+#ifdef TEMPLAR
+	// A black roof went (a door opened): wake what it covered on the next
+	// fast area update.
+	if (item->getShape() == kBlackRoofShape && GAME_IS_CRUSADER)
+		_fastXMin = _fastYMin = _fastXMax = _fastYMax = INT32_MIN;
+#endif
 	//! This might a bit too inefficient
 	// if it's really a problem we could change the item lists into sets
 	// or something, but let's see how it turns out
@@ -478,6 +491,12 @@ void CurrentMap::updateFastArea(const Point3 &from, const Point3 &to) {
 		_actYMin = ((x_min + y_min) / 8 - z_max) - (ah / 2 + _mapChunkSize / 8);
 		_actXMax = ((x_max - y_max) / 4)         + (aw / 2 + _mapChunkSize / 4);
 		_actYMax = ((x_max + y_max) / 8 - z_min) + (ah / 2 + _mapChunkSize / 8);
+		const int dw = MIN<int>(dims.width(), 640);
+		const int dh = MIN<int>(dims.height(), 480);
+		_dosXMin = ((x_min - y_min) / 4)         - (dw / 2 + _mapChunkSize / 4);
+		_dosYMin = ((x_min + y_min) / 8 - z_max) - (dh / 2 + _mapChunkSize / 8);
+		_dosXMax = ((x_max - y_max) / 4)         + (dw / 2 + _mapChunkSize / 4);
+		_dosYMax = ((x_max + y_max) / 8 - z_min) + (dh / 2 + _mapChunkSize / 8);
 	}
 #endif
 	// Don't do anything IF the regions are the same
@@ -562,9 +581,47 @@ void CurrentMap::setChunkFastTemplar(int32 cx, int32 cy, bool active) {
 	for (auto *item : _items[cx][cy]) {
 		if (item->hasFlags(Item::FLG_FASTAREA))
 			continue;
-		if (active || wakesWithView(item))
+		if (wakesWithView(item) || (active && canWake(item, cx, cy)))
 			item->enterFastArea();
 	}
+}
+
+bool CurrentMap::isUnderBlackRoof(const Item *item) const {
+	if (!GAME_IS_CRUSADER || !item)
+		return false;
+	const Point3 pt = item->getLocation();
+	const int32 cx = pt.x / _mapChunkSize;
+	const int32 cy = pt.y / _mapChunkSize;
+	// A roof's origin is its far corner, so it lies in this chunk or the
+	// next ones up in x and y.
+	for (int32 ry = cy; ry <= cy + 1 && ry < MAP_NUM_CHUNKS; ry++) {
+		for (int32 rx = cx; rx <= cx + 1 && rx < MAP_NUM_CHUNKS; rx++) {
+			if (rx < 0 || ry < 0)
+				continue;
+			for (const auto *roof : _items[rx][ry]) {
+				if (roof->getShape() != kBlackRoofShape || roof->hasFlags(Item::FLG_INVISIBLE))
+					continue;
+				const Point3 r = roof->getLocation();
+				int32 xd, yd, zd;
+				roof->getFootpadWorld(xd, yd, zd);
+				if (pt.x <= r.x && pt.x > r.x - xd && pt.y <= r.y && pt.y > r.y - yd && pt.z < r.z)
+					return true;
+			}
+		}
+	}
+	return false;
+}
+
+bool CurrentMap::canWake(const Item *item, int32 cx, int32 cy) const {
+	if (wakesWithView(item))
+		return true;
+	if (!isChunkActive(cx, cy))
+		return false;
+	return isChunkInOriginalArea(cx, cy) || !isUnderBlackRoof(item);
+}
+
+bool CurrentMap::isChunkInOriginalArea(int32 cx, int32 cy) const {
+	return ChunkOnScreen(cx, cy, _dosXMin, _dosYMin, _dosXMax, _dosYMax, _mapChunkSize);
 }
 
 void CurrentMap::countChunks(int &fast, int &active) const {
