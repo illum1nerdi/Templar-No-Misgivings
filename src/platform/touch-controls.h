@@ -29,6 +29,10 @@ namespace Templar {
 /** True while the Silencer is under the player's control (no menu or dialog open). */
 extern bool (*g_touchGameplayProbe)();
 
+/** The player's look for the controls (Options > Controls): size and opacity in
+ *  percent (size 60-160, opacity 20-100; 100 = the default layout). */
+extern void (*g_touchLookProbe)(int &sizePercent, int &opacityPercent);
+
 /** Whether touch controls are used on this platform (Android, or TEMPLAR_TOUCH=1). */
 bool touchControlsWanted();
 
@@ -86,6 +90,7 @@ private:
 	bool _gameplay;
 	int _outW, _outH;
 	float _unit;
+	float _opacity;   // 0.2-1, from g_touchLookProbe
 	SDL_Rect _safe;
 	Control _buttons[16];
 	int _buttonCount;
