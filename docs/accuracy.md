@@ -63,7 +63,7 @@ target; `tests/scripts/reticle-aim.txt` checks them on mission 1's first room.
 - Wake area and what guards count as "on screen": the original woke things in map chunks
   around its 640x480 view (`10a8:13dd`), and guards look for the Silencer only when mostly on
   that screen; the "alert NPCs near the avatar" call (`1130:2db6`) reaches only NPCs at least
-  partly on it. Templar wakes a 1280x720 area around the view centre (Ben's minimum), or the
+  partly on it. Templar wakes a 1280x720 area around the view centre (Illuminerdi's minimum), or the
   whole view with **Wake the whole view**, and uses that area as the screen for these checks, so
   in a wider view a guard who is drawn and awake can spot the Silencer from further away. He
   still needs a clear line of fire (walls block him). In mission 1 at 1080p the pacing guard
