@@ -2,7 +2,7 @@
   "01-zoom-auto.png": "c85995852081c66d3e377bbc725d296c",
   "02-zoom-1x.png": "b61cd1f15783dc3e83c5b9116b9ceaf3",
   "03-zoom-2x.png": "0d8bcef471c32be3c933e94ac1944d14",
-  "04-game-2x.png": "1e87ea9a08d2bfdad838bbfc0d0cf256",
+  "04-game-2x.png": "2a41ad43e1d859fe6d158b111880a0d2",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
@@ -15,6 +15,7 @@
     "rumble hit low 25584 high 39976 ms 184",
     "rumble hit low 28211 high 42106 ms 192",
     "rumble hit low 23086 high 37846 ms 176",
-    "rumble hit low 29572 high 43171 ms 196"
+    "rumble hit low 29572 high 43171 ms 196",
+    "rumble hit low 28211 high 42106 ms 192"
   ]
 }

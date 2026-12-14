@@ -30,7 +30,7 @@ namespace Ultima { namespace Ultima8 { class RenderSurface; } }
 
 namespace Templar {
 
-/** stance_icon_border in templar.ini (1 or 2). */
+/** stance_icon_border in templar.ini (1 or 2): the white edge outside the figure. */
 int stanceIconBorder();
 
 /** stance_icon in templar.ini. */
@@ -42,8 +42,8 @@ Stance currentStance();
 bool forceStance(const char *name);
 
 /**
- * Icon size as a fraction of the sprite: 2/3 on outputs 720 px tall and up,
- * 1/2 below (640x480 is cramped).
+ * Icon size as a fraction of the Silencer's sprite height: 77% on outputs
+ * 720 px tall and up, 75% below (stance_icon_scale overrides it).
  */
 void stanceIconScale(int &num, int &den);
 

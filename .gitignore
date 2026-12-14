@@ -15,3 +15,6 @@
 # Python bytecode from running the tests
 __pycache__/
 *.pyc
+
+# Illuminerdi's own AI-generated art (stance icon sources): kept out of git
+/generated_assets/

@@ -1,5 +1,5 @@
 {
-  "01-dpad-walk.png": "40667e0bc118b9cc5879a2eaeb959cb2",
+  "01-dpad-walk.png": "fcd3dfa6f17db2efd0aec1a31dc5c248",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

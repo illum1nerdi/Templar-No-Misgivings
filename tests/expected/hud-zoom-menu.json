@@ -1,7 +1,7 @@
 {
   "01-hud-zoom-1x.png": "1183571bdcf9431e7ad2a9c553ba4cf9",
   "02-hud-zoom-2.5x.png": "2616387ce9c21dfe72e9318d5687714b",
-  "03-game-hud-2.5x.png": "16aaa490be7943e5b9b7b90b1f7be163",
+  "03-game-hud-2.5x.png": "358c25f79d1f11674c06b18067380ee3",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
@@ -14,6 +14,7 @@
     "rumble hit low 25584 high 39976 ms 184",
     "rumble hit low 28211 high 42106 ms 192",
     "rumble hit low 23086 high 37846 ms 176",
-    "rumble hit low 29572 high 43171 ms 196"
+    "rumble hit low 29572 high 43171 ms 196",
+    "rumble hit low 28211 high 42106 ms 192"
   ]
 }

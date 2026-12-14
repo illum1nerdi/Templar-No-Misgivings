@@ -112,6 +112,48 @@ void cleanSpecks(std::vector<unsigned char> &mask, int w, int h);
 ArgbImage smoothMask(const std::vector<unsigned char> &mask, int w, int h, double s, double edge, double shadow,
                      unsigned int fill, unsigned int border);
 
+// ---------------------------------------------------------------------------
+// Stance art: Illuminerdi's silhouettes (data/stance-art, cut by scripts/stance_art.py)
+// ---------------------------------------------------------------------------
+
+/** One figure of the art: w x h, run lengths alternating off/on from off. */
+struct StanceArt {
+	int w, h;
+	const unsigned char *runs;
+	unsigned int bytes;
+};
+
+/** Height of the walk figure in the art; every stance is scaled by the same factor. */
+int stanceArtWalkHeight();
+
+/** The figure's shape at full size (w x h, 1 = on). */
+std::vector<unsigned char> stanceArtMask(Stance s, int &w, int &h);
+
+/**
+ * Distance (in pixels, 3-4 chamfer) from each pixel to the nearest pixel
+ * where target is non-zero (0 on those pixels).
+ */
+std::vector<float> chamferDistance(const std::vector<unsigned char> &target, int w, int h);
+
+/** The image cut to its visible pixels (alpha above zero). */
+ArgbImage trimImage(const ArgbImage &in);
+
+/**
+ * The figure drawn with hard pixels at k times the art's size: fill inside
+ * (holes filled), then a ring pixels wide edge around the outside
+ * (8-neighbour). Cut to its visible pixels.
+ */
+ArgbImage stanceArtCrisp(Stance s, double k, int ring, unsigned int fill, unsigned int edge);
+
+/**
+ * The figure smoothed at k times the art's size: the edge is drawn at full
+ * size, inner output pixels inside the outline and outer outside it, the
+ * inside fill (gaps inside the figure, such as the visor, in hole), then
+ * shrunk by area averaging. Cut to its visible pixels.
+ */
+ArgbImage stanceArtSmooth(Stance s, double k, double inner, double outer, unsigned int fill, unsigned int edge,
+                          unsigned int hole);
+
 } // End of namespace Templar
 
 #endif

@@ -296,4 +296,158 @@ ArgbImage smoothMask(const std::vector<unsigned char> &mask, int w, int h, doubl
 	return areaResample(crop, ow, oh);
 }
 
+// ---------------------------------------------------------------------------
+// Stance art
+// ---------------------------------------------------------------------------
+
+#include "game/stance-art-data.h"
+
+int stanceArtWalkHeight() {
+	return kStanceArt[kStanceWalk].h;
+}
+
+std::vector<unsigned char> stanceArtMask(Stance s, int &w, int &h) {
+	const StanceArt &a = kStanceArt[s];
+	w = a.w;
+	h = a.h;
+	std::vector<unsigned char> m(w * h, 0);
+	size_t at = 0;
+	for (unsigned int i = 0; i < a.bytes && at < m.size(); i++) {
+		const unsigned char on = i & 1;
+		for (int n = 0; n < a.runs[i] && at < m.size(); n++)
+			m[at++] = on;
+	}
+	return m;
+}
+
+std::vector<float> chamferDistance(const std::vector<unsigned char> &target, int w, int h) {
+	// 3-4 chamfer: 3 a step across, 4 a diagonal step; two passes.
+	const int kBig = 1 << 28;
+	std::vector<int> d(w * h);
+	for (int i = 0; i < w * h; i++)
+		d[i] = target[i] ? 0 : kBig;
+	auto relax = [&](int x, int y, int dx, int dy, int c) {
+		const int nx = x + dx, ny = y + dy;
+		if (nx < 0 || ny < 0 || nx >= w || ny >= h)
+			return;
+		const int v = d[ny * w + nx] + c;
+		if (v < d[y * w + x])
+			d[y * w + x] = v;
+	};
+	for (int y = 0; y < h; y++)
+		for (int x = 0; x < w; x++) {
+			relax(x, y, -1, 0, 3);
+			relax(x, y, -1, -1, 4);
+			relax(x, y, 0, -1, 3);
+			relax(x, y, 1, -1, 4);
+		}
+	for (int y = h - 1; y >= 0; y--)
+		for (int x = w - 1; x >= 0; x--) {
+			relax(x, y, 1, 0, 3);
+			relax(x, y, 1, 1, 4);
+			relax(x, y, 0, 1, 3);
+			relax(x, y, -1, 1, 4);
+		}
+	std::vector<float> out(w * h);
+	for (int i = 0; i < w * h; i++)
+		out[i] = d[i] >= kBig ? 1e9f : d[i] / 3.0f;
+	return out;
+}
+
+ArgbImage trimImage(const ArgbImage &in) {
+	int x0 = in.w, y0 = in.h, x1 = -1, y1 = -1;
+	for (int y = 0; y < in.h; y++)
+		for (int x = 0; x < in.w; x++)
+			if (in.px[y * in.w + x] >> 24) {
+				x0 = std::min(x0, x);
+				y0 = std::min(y0, y);
+				x1 = std::max(x1, x);
+				y1 = std::max(y1, y);
+			}
+	ArgbImage out;
+	if (x1 < 0)
+		return out;
+	out.w = x1 - x0 + 1;
+	out.h = y1 - y0 + 1;
+	out.px.resize(out.w * out.h);
+	for (int y = 0; y < out.h; y++)
+		for (int x = 0; x < out.w; x++)
+			out.px[y * out.w + x] = in.px[(y0 + y) * in.w + x0 + x];
+	return out;
+}
+
+ArgbImage stanceArtCrisp(Stance s, double k, int ring, unsigned int fill, unsigned int edge) {
+	int w = 0, h = 0;
+	std::vector<unsigned char> m = stanceArtMask(s, w, h);
+	fillHoles(m, w, h);
+	ArgbImage big;
+	big.w = w;
+	big.h = h;
+	big.px.resize(w * h);
+	for (int i = 0; i < w * h; i++)
+		big.px[i] = m[i] ? 0xFFFFFFFFu : 0;
+	const int sw = std::max(1, (int)std::lround(w * k)), sh = std::max(1, (int)std::lround(h * k));
+	const ArgbImage cov = areaResample(big, sw, sh);
+	// On where at least half the pixel is covered; the edge ring around it.
+	const int W = sw + 2 * ring, H = sh + 2 * ring;
+	std::vector<unsigned char> on(W * H, 0);
+	for (int y = 0; y < sh; y++)
+		for (int x = 0; x < sw; x++)
+			on[(y + ring) * W + x + ring] = (cov.px[y * sw + x] >> 24) >= 128;
+	fillHoles(on, W, H);
+	ArgbImage out;
+	out.w = W;
+	out.h = H;
+	out.px.assign(W * H, 0);
+	for (int y = 0; y < H; y++)
+		for (int x = 0; x < W; x++) {
+			if (on[y * W + x]) {
+				out.px[y * W + x] = fill;
+				continue;
+			}
+			bool near = false;
+			for (int dy = -ring; dy <= ring && !near; dy++)
+				for (int dx = -ring; dx <= ring && !near; dx++) {
+					const int nx = x + dx, ny = y + dy;
+					near = nx >= 0 && ny >= 0 && nx < W && ny < H && on[ny * W + nx];
+				}
+			if (near)
+				out.px[y * W + x] = edge;
+		}
+	return trimImage(out);
+}
+
+ArgbImage stanceArtSmooth(Stance s, double k, double inner, double outer, unsigned int fill, unsigned int edge,
+                          unsigned int hole) {
+	int w = 0, h = 0;
+	const std::vector<unsigned char> m = stanceArtMask(s, w, h);
+	// Edge widths in art pixels, and room around the figure for the outer one.
+	const double ri = inner / k, ro = outer / k;
+	const int pad = (int)std::ceil(ro) + 2;
+	const int W = w + 2 * pad, H = h + 2 * pad;
+	std::vector<unsigned char> body(W * H, 0);
+	for (int y = 0; y < h; y++)
+		for (int x = 0; x < w; x++)
+			body[(y + pad) * W + x + pad] = m[y * w + x];
+	std::vector<unsigned char> solid = body;
+	fillHoles(solid, W, H);
+	std::vector<unsigned char> outside(W * H);
+	for (int i = 0; i < W * H; i++)
+		outside[i] = !solid[i];
+	const std::vector<float> toOutside = chamferDistance(outside, W, H);
+	const std::vector<float> toInside = chamferDistance(solid, W, H);
+	ArgbImage big;
+	big.w = W;
+	big.h = H;
+	big.px.assign(W * H, 0);
+	for (int i = 0; i < W * H; i++) {
+		if (solid[i])
+			big.px[i] = toOutside[i] <= ri ? edge : body[i] ? fill : hole;
+		else if (toInside[i] <= ro)
+			big.px[i] = edge;
+	}
+	const int ow = std::max(1, (int)std::lround(W * k)), oh = std::max(1, (int)std::lround(H * k));
+	return trimImage(areaResample(big, ow, oh));
+}
+
 } // End of namespace Templar
