@@ -84,25 +84,23 @@ void fillHoles(std::vector<unsigned char> &mask, int w, int h) {
 			mask[i] = 1;
 }
 
-StanceIcon outlineIcon(const std::vector<unsigned char> &mask, int w, int h) {
+StanceIcon outlineIcon(const std::vector<unsigned char> &mask, int w, int h, int border) {
+	if (border < 1)
+		border = 1;
 	StanceIcon icon;
-	icon.w = w + 3;
-	icon.h = h + 3;
+	icon.w = w + 1;
+	icon.h = h + 1;
 	icon.px.assign(icon.w * icon.h, kIconNone);
 	auto in = [&](int x, int y) { return x >= 0 && y >= 0 && x < w && y < h && mask[y * w + x]; };
-	for (int y = 0; y < icon.h; y++) {
-		for (int x = 0; x < icon.w; x++) {
-			const int mx = x - 1, my = y - 1;
-			if (in(mx, my)) {
-				icon.px[y * icon.w + x] = kIconFill;
+	for (int y = 0; y < h; y++) {
+		for (int x = 0; x < w; x++) {
+			if (!in(x, y))
 				continue;
-			}
-			bool near = false;
-			for (int dy = -1; dy <= 1 && !near; dy++)
-				for (int dx = -1; dx <= 1 && !near; dx++)
-					near = in(mx + dx, my + dy);
-			if (near)
-				icon.px[y * icon.w + x] = kIconBorder;
+			bool edge = false;
+			for (int dy = -border; dy <= border && !edge; dy++)
+				for (int dx = -border; dx <= border && !edge; dx++)
+					edge = !in(x + dx, y + dy);
+			icon.px[y * icon.w + x] = edge ? kIconBorder : kIconFill;
 		}
 	}
 	// Shadow: wherever the icon would land one pixel down and right.

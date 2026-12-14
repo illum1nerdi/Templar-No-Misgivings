@@ -37,8 +37,8 @@ enum Stance {
 enum {
 	kIconNone = 0,
 	kIconShadow = 1, //!< 1 px black drop shadow (down and right)
-	kIconFill = 2,   //!< the sprite's own pixels, grey
-	kIconBorder = 3  //!< 1 px light grey ring around them
+	kIconFill = 2,   //!< the sprite's inside, grey
+	kIconBorder = 3  //!< the sprite's edge (1 or 2 px), white
 };
 
 struct StanceIcon {
@@ -60,12 +60,12 @@ std::vector<unsigned char> scaleMask(const std::vector<unsigned char> &mask, int
 void fillHoles(std::vector<unsigned char> &mask, int w, int h);
 
 /**
- * The icon for a mask already at its final size: the mask filled grey, a
- * one pixel light grey ring around it (8-neighbour), then a one pixel
- * shadow down and to the right of both. One pixel bigger than the mask on
- * the top and left, two on the bottom and right.
+ * The icon for a mask already at its final size: the silhouette's own edge
+ * pixels (within border pixels of the outside, 8-neighbour) are the outline,
+ * the rest of it the fill, then a one pixel shadow down and to the right.
+ * One pixel bigger than the mask on the right and bottom.
  */
-StanceIcon outlineIcon(const std::vector<unsigned char> &mask, int w, int h);
+StanceIcon outlineIcon(const std::vector<unsigned char> &mask, int w, int h, int border = 1);
 
 } // End of namespace Templar
 

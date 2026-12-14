@@ -3,7 +3,8 @@
  * Stance icon on the HUD (bottom left, before the status boxes): the
  * Silencer's movement state as a grey outline of his own sprite.
  *
- * Settings (templar.ini): stance_icon (true/false, default true).
+ * Settings (templar.ini): stance_icon (true/false, default true),
+ * stance_icon_border (outline width, 1 or 2).
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -26,6 +27,9 @@
 #include "ultima/ultima8/gumps/gump.h"
 
 namespace Templar {
+
+/** stance_icon_border in templar.ini (1 or 2). */
+int stanceIconBorder();
 
 /** stance_icon in templar.ini. */
 bool stanceIconOn();

@@ -48,8 +48,7 @@ static const int PX_GAP = 17;			//! gap (x) between boxes in status bar
 #ifdef TEMPLAR
 static const int PX_GAP_NUMBERS = 10;	//! gap with the meter numbers on
 static const int PX_METER_EXTRA = 20;
-static const int PX_GAP_TIGHT = 4;		//! gaps with the stance icon on a 640 wide HUD
-static const int PX_FROM_LEFT_TIGHT = 4;	//! left margin then	//! extra width of the health/energy boxes then
+static const int PX_STANCE_GAP = 3;	//! gap (y) between the stance icon and the boxes	//! extra width of the health/energy boxes then
 #endif
 
 static const int FRAME_GUMP_SHAPE = 1;
@@ -100,33 +99,26 @@ void CruStatusGump::createStatusItems() {
 	_meterNumbers = ConfMan.getBool("hud_meter_numbers");
 	const int extra = _meterNumbers ? PX_METER_EXTRA : 0;
 	int gap = _meterNumbers ? PX_GAP_NUMBERS : PX_GAP;
-	// Stance icon (stance_icon): a slot before the weapon box as wide as the
-	// widest of the four icons; the boxes move right to make room, and on a
-	// HUD too narrow for that the margin and gaps shrink until they fit.
+	// Stance icon (stance_icon): on a row of its own above the boxes, at
+	// the weapon box's left edge; the boxes keep their usual place.
 	_stanceOn = Templar::stanceIconOn();
-	_layoutWidth = hudWidth();
+	_stanceBorder = Templar::stanceIconBorder();
 	Templar::stanceIconScale(_stanceNum, _stanceDen);
 	_leftMargin = PX_FROM_LEFT;
 	int slotW = 0, slotH = 0;
 	if (_stanceOn)
 		Templar::stanceSlotSize(_stanceNum, _stanceDen, slotW, slotH);
-	int totalH = MAX(h, slotH);
+	const int totalH = slotH > 0 ? slotH + PX_STANCE_GAP + h : h;
 	yoff = totalH - h;
 	if (slotW > 0) {
-		const int avail = hudWidth();
-		auto widthFor = [&](int m, int g) { return m + slotW + g + w * 5 + g * 4 + extra * 2 + m; };
-		if (widthFor(_leftMargin, gap) > avail) {
-			gap = MIN(gap, PX_GAP_TIGHT);
-			_leftMargin = PX_FROM_LEFT_TIGHT;
-		}
-		xoff = slotW + gap;
-		Gump *stance = Templar::newStanceGump(0, 0, slotW, totalH, _stanceNum, _stanceDen);
+		Gump *stance = Templar::newStanceGump(0, 0, slotW, slotH, _stanceNum, _stanceDen);
 		stance->InitGump(this, false);
 	}
 #else
 	const int extra = 0;
 	const int gap = PX_GAP;
 	const int totalH = h;
+	const int slotW = 0;
 #endif
 	Gump *weaponGump = new CruWeaponGump(frameShape, xoff);
 	weaponGump->InitGump(this);
@@ -150,7 +142,7 @@ void CruStatusGump::createStatusItems() {
 	}
 #endif
 
-	_dims.setWidth(xoff + w * 5 + gap * 4 + extra * 2);
+	_dims.setWidth(MAX(slotW, xoff + w * 5 + gap * 4 + extra * 2));
 	_dims.setHeight(totalH);
 	setRelativePosition(BOTTOM_LEFT, _leftMargin, -PX_FROM_BOTTOM);
 }
@@ -162,7 +154,7 @@ void CruStatusGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scale
 	Templar::stanceIconScale(sNum, sDen);
 	if (!_children.empty() && (ConfMan.getBool("hud_meter_numbers") != _meterNumbers ||
 	                           Templar::stanceIconOn() != _stanceOn || sNum * _stanceDen != sDen * _stanceNum ||
-	                           (_stanceOn && hudWidth() != _layoutWidth))) {
+	                           Templar::stanceIconBorder() != _stanceBorder)) {
 		Common::List<Gump *> old = _children;
 		for (Gump *child : old) {
 			RemoveChild(child);
@@ -187,13 +179,6 @@ void CruStatusGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scale
 }
 
 #ifdef TEMPLAR
-int CruStatusGump::hudWidth() const {
-	// The screen's width in HUD pixels (one covers num/den game pixels).
-	if (!_parent || _parent->getDims().width() <= 0)
-		return 640;
-	return (int)((int64)_parent->getDims().width() * _templarHudDen / _templarHudNum);
-}
-
 void CruStatusGump::templarAnchor() {
 	if (_parent && _parent->getDims().height() > 0 && !_children.empty())
 		setRelativePosition(BOTTOM_LEFT, _leftMargin, -PX_FROM_BOTTOM);

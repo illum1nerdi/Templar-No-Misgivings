@@ -26,6 +26,10 @@
 
 #include "ultima/ultima8/games/game_data.h"
 #include "ultima/ultima8/gfx/main_shape_archive.h"
+#include "ultima/ultima8/gfx/shape_info.h"
+#include "ultima/ultima8/gfx/wpn_ovlay_dat.h"
+#include "ultima/ultima8/world/actors/weapon_overlay.h"
+#include "ultima/ultima8/world/weapon_info.h"
 #include "ultima/ultima8/gfx/render_surface.h"
 #include "ultima/ultima8/gfx/texture.h"
 #include "ultima/ultima8/gfx/shape.h"
@@ -42,8 +46,8 @@ namespace Templar {
 
 using namespace Ultima::Ultima8;
 
-// Light grey ring (the meter numbers' grey), mid grey inside, black shadow.
-static const uint8 kBorderGrey = 174, kFillGrey = 96;
+// White edge, mid grey inside, black shadow.
+static const uint8 kBorderGrey = 255, kFillGrey = 104;
 
 bool stanceIconOn() {
 	return !ConfMan.hasKey("stance_icon") || ConfMan.getBool("stance_icon");
@@ -98,6 +102,10 @@ static const uint32 kActions[kStanceCount] = {
 };
 static const Direction kIconDir = dir_east;
 
+// The Silencer's starting pistol (BA-40): its weapon overlay goes in his
+// hand for the stances with the weapon out.
+static const uint32 kPistolShape = 0x32e;
+
 static bool spriteMask(Stance s, std::vector<unsigned char> &mask, int &w, int &h) {
 	GameData *gd = GameData::get_instance();
 	MainShapeArchive *shapes = gd ? gd->getMainShapes() : nullptr;
@@ -106,23 +114,60 @@ static bool spriteMask(Stance s, std::vector<unsigned char> &mask, int &w, int &
 	if (!shape || !aa || aa->getDirCount() == 0 || aa->getSize() == 0)
 		return false;
 	const AnimFrame &af = aa->getFrame(kIconDir, 0);
-	const ShapeFrame *fr = shape->getFrame(af._frame);
-	if (!fr || fr->_width <= 0 || fr->_height <= 0)
+	if (!shape->getFrame(af._frame))
 		return false;
 	const bool mirrored = af.is_flipped() || af.is_cruflipped();
-	const Graphics::Surface &src = fr->getSurface();
-	w = src.w;
-	h = src.h;
+
+	// Paint the frame (and the pistol) the way the world does, around the
+	// same anchor point, then keep every pixel that isn't the key colour.
+	const int cw = 256, ch = 256, ax = cw / 2, ay = ch * 3 / 4;
+	Graphics::PixelFormat fmt(4, 8, 8, 8, 8, 24, 16, 8, 0);
+	RenderSurface canvas(cw, ch, fmt);
+	const uint32 key = TEX32_PACK_RGB(255, 0, 255);
+	canvas.BeginPainting();
+	canvas.fill32(key, 0, 0, cw, ch);
+	canvas.Paint(shape, af._frame, ax, ay, mirrored);
+	if (s == kStanceTactical || s == kStanceCrouch) {
+		const ShapeInfo *si = shapes->getShapeInfo(kPistolShape);
+		const WeaponInfo *wi = si ? si->_weaponInfo : nullptr;
+		const WpnOvlayDat *ovl = gd->getWeaponOverlay();
+		const WeaponOverlayFrame *wf = (wi && ovl) ? ovl->getOverlayFrame(kActions[s], wi->_overlayType, kIconDir, 0) : nullptr;
+		Shape *wshape = wi ? shapes->getShape(wi->_overlayShape) : nullptr;
+		if (wf && wshape && wshape->getFrame(wf->_frame))
+			canvas.Paint(wshape, wf->_frame, ax + wf->_xOff, ay + wf->_yOff, false);
+	}
+	canvas.EndPainting();
+
+	const Graphics::ManagedSurface *raw = canvas.getRawSurface();
+	const uint32 keyCol = fmt.RGBToColor(255, 0, 255);
+	int x0 = cw, y0 = ch, x1 = -1, y1 = -1;
+	for (int y = 0; y < ch; y++)
+		for (int x = 0; x < cw; x++)
+			if (*(const uint32 *)raw->getBasePtr(x, y) != keyCol) {
+				x0 = MIN(x0, x);
+				y0 = MIN(y0, y);
+				x1 = MAX(x1, x);
+				y1 = MAX(y1, y);
+			}
+	if (x1 < 0)
+		return false;
+	w = x1 - x0 + 1;
+	h = y1 - y0 + 1;
 	mask.assign(w * h, 0);
 	for (int y = 0; y < h; y++)
 		for (int x = 0; x < w; x++)
-			mask[y * w + (mirrored ? w - 1 - x : x)] = *(const uint8 *)src.getBasePtr(x, y) != fr->_keycolor;
+			mask[y * w + x] = *(const uint32 *)raw->getBasePtr(x0 + x, y0 + y) != keyCol;
 	return true;
+}
+
+int stanceIconBorder() {
+	return ConfMan.hasKey("stance_icon_border") ? CLIP(ConfMan.getInt("stance_icon_border"), 1, 2) : 1;
 }
 
 const StanceIcon *stanceIcon(Stance s, int num, int den) {
 	static std::map<int, StanceIcon> cache;
-	const int key = (num * 64 + den) * kStanceCount + s;
+	const int border = stanceIconBorder();
+	const int key = ((num * 64 + den) * 4 + border) * kStanceCount + s;
 	auto it = cache.find(key);
 	if (it != cache.end())
 		return it->second.w ? &it->second : nullptr;
@@ -133,7 +178,7 @@ const StanceIcon *stanceIcon(Stance s, int num, int den) {
 		int sw = 0, sh = 0;
 		std::vector<unsigned char> small = scaleMask(mask, w, h, num, den, sw, sh);
 		fillHoles(small, sw, sh);
-		icon = outlineIcon(small, sw, sh);
+		icon = outlineIcon(small, sw, sh, border);
 	}
 	return icon.w ? &icon : nullptr;
 }
@@ -181,8 +226,8 @@ void CruStanceGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scale
 	const Graphics::PixelFormat &fmt = raw->format;
 	const uint32 cols[4] = { 0, fmt.RGBToColor(0, 0, 0), fmt.RGBToColor(kFillGrey, kFillGrey, kFillGrey),
 	                         fmt.RGBToColor(kBorderGrey, kBorderGrey, kBorderGrey) };
-	// Centred in the slot, standing on its bottom edge.
-	const int x0 = (_dims.width() - icon->w) / 2, y0 = _dims.height() - icon->h;
+	// At the left of the slot, standing on its bottom edge.
+	const int x0 = 0, y0 = _dims.height() - icon->h;
 	for (int y = 0; y < icon->h; y++)
 		for (int x = 0; x < icon->w; x++) {
 			const unsigned char k = icon->at(x, y);

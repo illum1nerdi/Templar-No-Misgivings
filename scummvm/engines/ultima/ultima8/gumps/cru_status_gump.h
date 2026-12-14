@@ -74,8 +74,7 @@ private:
 	bool _stanceOn = false;
 	int _stanceNum = 0, _stanceDen = 1;
 	int _leftMargin = 15;
-	int _layoutWidth = 0;
-	int hudWidth() const;
+	int _stanceBorder = 1;
 #endif
 	static CruStatusGump *_instance;
 };
