@@ -23,8 +23,9 @@
  *   expect <check> [<name>]      fail the run (exit code 1) unless the check holds:
  *                                moved|still|turned|same-dir|fired|not-fired <name>,
  *                                fell (more than 8 lower)|level (same height) <name>,
- *                                combat on|off, kneeling on|off,
- *                                open keypad|terminal|none (the dialog on screen),
+ *                                combat on|off, kneeling on|off, busy on|off (animating),
+ *                                anim <n> (the animation playing, an Animation::Sequence number),
+ *                                open keypad|terminal|debug|none (the dialog on screen),
  *                                keypad <value> (what the last keypad closed with; -1 = cancelled)
  *   open keypad <code>           show the game's keypad (as a door would) expecting <code>
  *   open terminal <text>         show a computer terminal with <text> ('^' starts a new screen)

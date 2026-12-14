@@ -36,6 +36,10 @@ strength, or turn it off, with **Options > Controls > Rumble** (`pad_rumble` in 
 
 **Tank movement** (Options > Controls, off by default): left and right on the stick turn the Silencer, forward walks (or runs) the way he faces and back steps back, like the PC arrow keys. Holding LT with the weapon holstered gives tank movement for as long as it is held.
 
+**Movement** (Options > Controls): Modern (the default: quicker stops, starts and turns) or
+Classic (the original's, every step and stop played in full). See [movement.md](movement.md);
+in debug builds, L3 + R3 together (or Ctrl+D) opens the debug menu to tune it while playing.
+
 **D-pad movement** (Options > Controls, off by default): the D-pad moves the Silencer in eight directions (running, or walking in walk mode), and the left stick takes over the D-pad's jobs: push it up for Detonate, down for Medikit, left for Energy cube and right for Search. Left stick click still switches walk / run. By default the D-pad never moves the Silencer.
 
 Menus and dialogs use the D-pad or left stick, A to select and B or Back to go back. Start closes a menu and returns to the game. The pause menu also has INVENTORY, MAP and CONTROLS (a drawing of the controller with what every button does right now, following your remaps, the D-pad movement option and the Xbox / PlayStation / Nintendo button names).

@@ -1,0 +1,38 @@
+# The debug menu (debug builds): L3 + R3 together, or Ctrl+D, opens the
+# movement tuning over the game; changes apply at once. Turns on free analog
+# movement from the menu and walks at an angle between the eight directions.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   do teleport 61328 60808 0    # a long corridor
++60    pad down ls                  # both stick clicks: the debug menu
++1     pad down rs
++30    expect open debug
++1     pad up ls
++0     pad up rs
++30    screenshot 01-stop-start.png
++5     pad press down               # STOP-AND-DRAW FRAMES
++10    pad press right              # 3 -> 4
++10    pad press rb                 # SPEEDS page
++30    screenshot 02-speeds.png
++5     pad press rb                 # ANALOG page
++10    pad press right              # free analog movement on
++30    screenshot 03-analog.png
++5     pad press b                  # close
++30    expect open none
++5     key press d ctrl             # Ctrl+D opens it too...
++30    expect open debug
++5     key press d ctrl             # ...and closes it
++30    expect open none
++5     mark start
++5     pad axis lx -1.0             # free analog: screen-left and a little up,
++0     pad axis ly -0.35            # between two of the eight directions
++150   expect moved start
++1     screenshot 04-analog-walk.png
++1     pad axis lx 0
++0     pad axis ly 0
++60    quit

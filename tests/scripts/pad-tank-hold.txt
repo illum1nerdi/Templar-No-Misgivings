@@ -1,3 +1,4 @@
+#! --set movement=classic
 # Holding Aim (LT) with the weapon holstered: tank movement while held.
 f100   pad press b
 f200   pad press b

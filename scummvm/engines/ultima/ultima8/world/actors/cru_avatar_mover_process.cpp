@@ -32,7 +32,13 @@
 
 #ifdef TEMPLAR
 #include "game/falling.h"
+#include "game/movement.h"
+#include "game/movement-logic.h"
 #include "game/pad-controls.h"
+#include "ultima/ultima8/games/game_data.h"
+#include "ultima/ultima8/gfx/anim_dat.h"
+#include "ultima/ultima8/gfx/main_shape_archive.h"
+#include "ultima/ultima8/world/actors/anim_action.h"
 #endif
 
 namespace Ultima {
@@ -109,6 +115,7 @@ void CruAvatarMoverProcess::run() {
 
 	// Templar: the controller's twin-stick moves, when it is in use.
 	Templar::padTick();
+	modernInterrupt();
 	if (runPadJump() || runPad())
 		return;
 #endif
@@ -282,6 +289,10 @@ void CruAvatarMoverProcess::handleCombatMode() {
 				nextanim = Animation::combatRunSmallWeapon;
 			else
 				nextanim = Animation::startRunSmallWeapon;
+#ifdef TEMPLAR
+			if (nextanim == Animation::startRunSmallWeapon)
+				nextanim = modernStartAnim(nextanim, Animation::combatRunSmallWeapon);
+#endif
 		} else if (hasMovementFlags(MOVE_JUMP) && avatar->hasAnim(Animation::jumpForward)) {
 			if (lastanim == Animation::walk || lastanim == Animation::run || lastanim == Animation::combatRunSmallWeapon)
 				nextanim = Animation::jumpForward;
@@ -364,6 +375,9 @@ void CruAvatarMoverProcess::handleCombatMode() {
 		if ((lastanim == Animation::run || lastanim == Animation::combatRunSmallWeapon) && !hasMovementFlags(MOVE_RUN)) {
 			// want to go back to combat mode  from run
 			nextanim = Animation::stopRunningAndDrawSmallWeapon;
+#ifdef TEMPLAR
+			nextanim = modernStopAnim(nextanim);
+#endif
 		} else if (hasMovementFlags(MOVE_BACK)) {
 			nextanim = Animation::retreat;
 			nextdir = Direction_Invert(direction);
@@ -396,12 +410,22 @@ void CruAvatarMoverProcess::handleCombatMode() {
 
 	if (_isAnimRunningJumping(lastanim) || _isAnimStartRunning(idleanim)) {
 		idleanim = Animation::stopRunningAndDrawSmallWeapon;
+#ifdef TEMPLAR
+		idleanim = modernStopAnim(idleanim);
+#endif
 	}
 
 	// Not doing anything in particular? stand.
 	if (lastanim != idleanim) {
 		Animation::Sequence nextanim = Animation::checkWeapon(idleanim, lastanim);
+#ifdef TEMPLAR
+		// Straight from a run into the stance (no stop-and-draw): the weapon is already out.
+		if (idleanim == Animation::combatStand && _isAnimRunningJumping(lastanim))
+			nextanim = idleanim;
+		modernWait(avatar->doAnim(nextanim, direction));
+#else
 		waitFor(avatar->doAnim(nextanim, direction));
+#endif
 	}
 }
 
@@ -443,7 +467,19 @@ void CruAvatarMoverProcess::handleNormalMode() {
 			if (!avatar->hasAnim(nextanim))
 				nextanim = Animation::stand;
 		}
+#ifdef TEMPLAR
+		// Templar: Modern movement can stop with the weapon holstered, or
+		// play only the end of the stop-and-draw (game/movement.h).
+		if (!rebelBase && Templar::moveTuning().stopHolstered) {
+			modernWait(avatar->doAnim(Animation::stand, direction));
+			return;
+		}
+		if (nextanim == Animation::stopRunningAndDrawSmallWeapon)
+			nextanim = modernStopAnim(nextanim);
+		modernWait(avatar->doAnim(nextanim, direction));
+#else
 		waitFor(avatar->doAnim(nextanim, direction));
+#endif
 		avatar->setInCombat(0);
 		return;
 	}
@@ -477,6 +513,9 @@ void CruAvatarMoverProcess::handleNormalMode() {
 		} else {
 			// start running
 			nextanim = Animation::startRun;
+#ifdef TEMPLAR
+			nextanim = modernStartAnim(nextanim, Animation::run);
+#endif
 		}
 	}
 
@@ -515,7 +554,11 @@ void CruAvatarMoverProcess::handleNormalMode() {
 
 	// not doing anything in particular? stand
 	if (lastanim != Animation::stand && currentIdleTime == 0) {
+#ifdef TEMPLAR
+		modernWait(avatar->doAnim(Animation::stand, direction));
+#else
 		waitFor(avatar->doAnim(Animation::stand, direction));
+#endif
 		return;
 	}
 
@@ -834,14 +877,15 @@ bool CruAvatarMoverProcess::padFaceAim(Animation::Sequence idleanim) {
 
 	// Running: stop first (this also draws the weapon).
 	if (_isAnimRunningJumping(lastanim) || _isAnimStartRunning(lastanim)) {
-		waitFor(avatar->doAnim(Animation::stopRunningAndDrawSmallWeapon, avatar->getDir()));
+		const Animation::Sequence stop = modernStopAnim(Animation::stopRunningAndDrawSmallWeapon);
+		modernWait(avatar->doAnim(stop, avatar->getDir()));
 		return true;
 	}
 
 	const Direction dir = Direction_FromCentidegrees(_avatarAngle);
 	const Animation::Sequence ready = Animation::checkWeapon(idleanim, lastanim);
 	if (ready != idleanim) {
-		waitFor(avatar->doAnim(ready, dir));
+		modernWait(avatar->doAnim(ready, dir));
 		return true;
 	}
 	if (avatar->getDir() != dir) {
@@ -995,7 +1039,7 @@ bool CruAvatarMoverProcess::runPad() {
 			return true;
 		}
 		if (lastanim != idleanim)
-			waitFor(avatar->doAnim(idleanim, Direction_FromCentidegrees(_avatarAngle)));
+			modernWait(avatar->doAnim(idleanim, Direction_FromCentidegrees(_avatarAngle)));
 		return true;
 	}
 
@@ -1009,7 +1053,7 @@ bool CruAvatarMoverProcess::runPad() {
 			Animation::Sequence anim = kneeling ? Animation::kneelingAdvance : Animation::advance;
 			if (!kneeling && pad.run && avatar->hasAnim(Animation::combatRunSmallWeapon)) {
 				anim = (lastanim == Animation::combatRunSmallWeapon || _isAnimStartRunning(lastanim))
-					? Animation::combatRunSmallWeapon : Animation::startRunSmallWeapon;
+					? Animation::combatRunSmallWeapon : modernStartAnim(Animation::startRunSmallWeapon, Animation::combatRunSmallWeapon);
 			}
 			step(anim, dir);
 		} else if (ABS(rel) >= 13500) {
@@ -1029,6 +1073,9 @@ bool CruAvatarMoverProcess::runPad() {
 	if (avatar->isInCombat() && mainactor)
 		mainactor->toggleInCombat();
 
+	if (runAnalog(pad))
+		return true;
+
 	Animation::Sequence nextanim = Animation::walk;
 	if (pad.run) {
 		if (lastanim == Animation::run || lastanim == Animation::startRun ||
@@ -1036,12 +1083,242 @@ bool CruAvatarMoverProcess::runPad() {
 			lastanim == Animation::walk)
 			nextanim = Animation::run;
 		else
-			nextanim = Animation::startRun;
+			nextanim = modernStartAnim(Animation::startRun, Animation::run);
 	}
 	Direction dir = Direction_FromCentidegrees(pad.moveAngle);
 	if (avatar->animDirMode(nextanim) == dirmode_8dirs)
 		dir = dir8FromCentidegrees(pad.moveAngle);
 	step(nextanim, dir);
+	return true;
+}
+
+
+// ---------------------------------------------------------------------------
+// Templar: Modern movement (game/movement.h)
+// ---------------------------------------------------------------------------
+
+static const AnimAction *avatarAnimAction(const Actor *avatar, Animation::Sequence anim) {
+	const MainShapeArchive *shapes = GameData::get_instance()->getMainShapes();
+	if (!avatar || !shapes)
+		return nullptr;
+	return shapes->getAnim(avatar->getShape(), AnimDat::getActionNumberForSequence(anim, avatar));
+}
+
+static bool isPlainWalkRun(Animation::Sequence a) {
+	return a == Animation::walk || a == Animation::step || a == Animation::run || a == Animation::startRun;
+}
+
+static bool isCombatRun(Animation::Sequence a) {
+	return a == Animation::combatRunSmallWeapon || a == Animation::combatRunLargeWeapon ||
+		a == Animation::startRunSmallWeapon;
+}
+
+static bool isStopAndDraw(Animation::Sequence a) {
+	return a == Animation::stopRunningAndDrawSmallWeapon || a == Animation::stopRunningAndDrawLargeWeapon;
+}
+
+Animation::Sequence CruAvatarMoverProcess::modernStopAnim(Animation::Sequence stop) const {
+	const Templar::MoveTuning &t = Templar::moveTuning();
+	if (!t.modern || t.stopFrames > 0)
+		return stop;
+	return Animation::combatStand;
+}
+
+Animation::Sequence CruAvatarMoverProcess::modernStartAnim(Animation::Sequence start, Animation::Sequence run) const {
+	const Templar::MoveTuning &t = Templar::moveTuning();
+	if (!t.modern || t.startSkip <= 0)
+		return start;
+	const AnimAction *a = avatarAnimAction(getControlledActor(), start);
+	if (a && t.startSkip >= (int)a->getSize())
+		return run;
+	return start;
+}
+
+void CruAvatarMoverProcess::modernWait(ProcId pid) {
+	// Not waiting keeps the mover running every tick, so modernInterrupt()
+	// can see the controls; while the animation plays, the rest of the mover
+	// still does nothing new (the Silencer is busy).
+	if (Templar::modernMovement())
+		return;
+	waitFor(pid);
+}
+
+bool CruAvatarMoverProcess::modernInterrupt() {
+	const Templar::MoveTuning &t = Templar::moveTuning();
+	if (!t.modern)
+		return false;
+	Actor *avatar = getControlledActor();
+	if (!avatar)
+		return false;
+	const Animation::Sequence cur = avatar->getLastAnim();
+	const bool rebelBase = avatar->getMapNum() == REBEL_BASE_MAP;
+
+	// What the controls ask for: 0 stand still, 1 plain walk or run, 2 move
+	// while aiming (advance, combat run, side steps), 3 something else.
+	int want = 0;
+	bool dirKnown = false, wantRun = false, padAnalog = false;
+	Direction wantDir = avatar->getDir();
+	Templar::PadIntent pad;
+	const bool padActive = Templar::padIntent(pad);
+	const bool tank = padActive && !pad.fireHeld &&
+		(Templar::padTankMode() || (pad.aimHeld && !avatar->isInCombat()));
+	if (padActive && !tank) {
+		const bool hold = !rebelBase && (pad.fireHeld || pad.aimHeld);
+		const bool aiming = !rebelBase && (hold || pad.aim);
+		if (pad.move && !hold) {
+			want = aiming ? 2 : 1;
+			if (want == 1) {
+				dirKnown = true;
+				wantDir = dir8FromCentidegrees(pad.moveAngle);
+				wantRun = pad.run;
+				padAnalog = t.analog && !avatar->isKneeling();
+			}
+		}
+	} else if (hasMovementFlags(MOVE_ANY_DIRECTION)) {
+		want = hasMovementFlags(MOVE_BACK | MOVE_STEP | MOVE_JUMP) ? 3 : 1;
+		int x, y;
+		getMovementFlagAxes(x, y);
+		if ((x || y) && !hasMovementFlags(MOVE_FORWARD | MOVE_BACK)) {
+			dirKnown = true;
+			wantDir = Direction_Get(y, x, dirmode_8dirs);
+		}
+		wantRun = hasMovementFlags(MOVE_RUN);
+	}
+
+	const int lastWant = _modernLastWant;
+	_modernLastWant = want;
+	if (!avatar->isBusy() || avatar->getGravityPID() || avatar->isDead() ||
+		Ultima8Engine::get_instance()->isAvatarInStasis())
+		return false;
+	bool cut = false, stride = false;
+	if (isStopAndDraw(cur)) {
+		cut = t.stopCancel && want != 0;
+	} else if (cur == Animation::stand || cur == Animation::combatStand) {
+		// The idle poses (a tenth of a second each), when he has just been
+		// told to move again (not when a blocked step fell back to one).
+		cut = t.interrupt && want != 0 && lastWant == 0;
+	} else if (isPlainWalkRun(cur)) {
+		if (!t.interrupt)
+			return false;
+		if (want != 1 || padAnalog) {
+			cut = true;
+		} else if (dirKnown && wantDir != avatar->getDir()) {
+			cut = true;
+			stride = (cur == Animation::run) == wantRun && cur != Animation::startRun;
+		} else if (padActive && !tank && cur != Animation::startRun && (cur == Animation::run) != wantRun) {
+			cut = true;
+		}
+	} else if (isCombatRun(cur)) {
+		cut = t.interrupt && want != 2 && !(want == 1 && !padActive);
+	}
+	if (!cut)
+		return false;
+
+	Kernel *kernel = Kernel::get_instance();
+	if (stride && t.keepStride) {
+		for (const auto *p : kernel->getProcesses()) {
+			const ActorAnimProcess *ap = dynamic_cast<const ActorAnimProcess *>(p);
+			if (ap && ap->getItemNum() == avatar->getObjId() && !ap->is_terminated() && ap->getCurrentAnimFrame() >= 0) {
+				Templar::moveSetStride(avatar->getObjId(), cur, (unsigned)ap->getCurrentAnimFrame());
+				break;
+			}
+		}
+	}
+	kernel->killProcesses(avatar->getObjId(), ActorAnimProcess::ACTOR_ANIM_PROC_TYPE, true);
+	return true;
+}
+
+bool CruAvatarMoverProcess::analogStep(int32 mx, int32 my, Direction face) {
+	Actor *avatar = getControlledActor();
+	const Point3 pt = avatar->getLocation();
+	int32 xd, yd, zd;
+	avatar->getFootpadWorld(xd, yd, zd);
+	CurrentMap *cm = World::get_instance()->getCurrentMap();
+	int32 tx = pt.x + mx, ty = pt.y + my, tz = pt.z;
+	const Box target(tx, ty, tz, xd, yd, zd);
+	const Box start(pt.x, pt.y, pt.z, xd, yd, zd);
+	const PositionInfo info = cm->getPositionInfo(target, start, avatar->getShapeInfo()->_flags, avatar->getObjId());
+	if (!info.valid || !info.supported) {
+		// Up or down a step, or round a corner, as the walk animation would.
+		int32 ax, ay, az;
+		if (cm->scanForValidPosition(tx, ty, tz, avatar, face, true, ax, ay, az)) {
+			tx = ax;
+			ty = ay;
+			tz = az;
+		} else if (!info.valid) {
+			return false;
+		}
+		// Otherwise nothing holds him up there: step anyway and let him fall
+		// (checkFooting), as walking into a hole does.
+	}
+	avatar->collideMove(tx, ty, tz, false, true);
+	return avatar->getLocation() != pt;
+}
+
+bool CruAvatarMoverProcess::runAnalog(const Templar::PadIntent &pad) {
+	const Templar::MoveTuning &t = Templar::moveTuning();
+	Actor *avatar = getControlledActor();
+	if (!t.analog || !avatar || avatar->isKneeling() || !pad.move)
+		return false;
+
+	const double mag = MIN(1.0, sqrt(pad.moveX * pad.moveX + pad.moveY * pad.moveY));
+	const double v = Templar::analogSpeed(mag, Templar::padStickDeadzone(), Templar::padRunAt(),
+		t.analogWalk, t.analogRun, t.analogProportional, Templar::padWalkMode());
+	if (v <= 0)
+		return false;
+	const bool running = v > (t.analogWalk + t.analogRun) / 2.0 && !Templar::padWalkMode();
+	const Animation::Sequence anim = running ? Animation::run : Animation::walk;
+	const AnimAction *action = avatarAnimAction(avatar, anim);
+	if (!action || action->getSize() < 2)
+		return false;
+	const Direction face = static_cast<Direction>(Templar::analogFacing8(pad.moveAngle));
+
+	// Move at the stick's exact angle, carrying the fractions between ticks.
+	double dx, dy;
+	Templar::analogVector(pad.moveAngle, v, dx, dy);
+	_analogFx += dx;
+	_analogFy += dy;
+	const int32 mx = (int32)_analogFx, my = (int32)_analogFy;
+	_analogFx -= mx;
+	_analogFy -= my;
+	const Point3 before = avatar->getLocation();
+	if ((mx || my) && !analogStep(mx, my, face)) {
+		// Blocked: slide along the wall on whichever axis is free.
+		if (!(mx && analogStep(mx, 0, face)) && !(my && analogStep(0, my, face))) {
+			_analogFx = _analogFy = 0;
+		}
+	}
+	const Point3 after = avatar->getLocation();
+	const double moved = sqrt((double)(after.x - before.x) * (after.x - before.x) +
+		(double)(after.y - before.y) * (after.y - before.y));
+
+	// The legs: the walk or run frames for the nearest facing, advanced by
+	// the distance covered, at the animation's own stride length.
+	const bool diagonal = (static_cast<int>(face) / 2) % 2 == 1;
+	double total = 0;
+	for (unsigned int i = 1; i < action->getSize(); i++)
+		total += ABS(action->getFrame(face, i)._deltaDir) * 4.0 * (diagonal ? 1.41421356 : 1.0);
+	const double frameLength = total / (action->getSize() - 1);
+	if (_analogAnim != (int)anim) {
+		_analogAnim = (int)anim;
+		_analogPhase = 1;
+	}
+	const int oldFrame = (int)_analogPhase;
+	const int frame = Templar::advanceStride(_analogPhase, moved, frameLength, 1, action->getSize());
+	const AnimFrame &f = action->getFrame(face, frame);
+	avatar->setFrame(f._frame);
+	if (f.is_cruflipped())
+		avatar->setFlag(Item::FLG_FLIPPED);
+	else
+		avatar->clearFlag(Item::FLG_FLIPPED);
+	if (frame != oldFrame && f._sfx) {
+		AudioProcess *audio = AudioProcess::get_instance();
+		if (audio)
+			audio->playSFX(f._sfx, 0x60, avatar->getObjId(), 0);
+	}
+	avatar->setLastAnim(anim);
+	avatar->setDir(face);
+	_idleTime = 0;
 	return true;
 }
 

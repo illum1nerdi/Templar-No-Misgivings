@@ -1,0 +1,18 @@
+# Modern movement: a sharp turn while running goes straight off the new way.
+# (Classic first slows to a walking step the old way, then turns on the spot.)
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   do teleport 61328 60808 0    # a long corridor
++100   pad axis lx -1.0             # run screen-left
++150   mark running
++1     pad axis lx 0                # sharp turn: screen-up
++0     pad axis ly -1.0
++15    expect turned running
++1     expect anim 1                # already running the new way
++60    pad axis ly 0
++5     quit

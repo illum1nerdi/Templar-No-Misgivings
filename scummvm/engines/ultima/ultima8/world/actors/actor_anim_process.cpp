@@ -39,6 +39,11 @@
 #include "ultima/ultima8/world/sprite_process.h"
 #include "ultima/ultima8/world/world.h"
 
+#ifdef TEMPLAR
+#include "game/movement.h"
+#include "game/movement-logic.h"
+#endif
+
 namespace Ultima {
 namespace Ultima8 {
 
@@ -140,7 +145,39 @@ bool ActorAnimProcess::init() {
 }
 
 
+#ifdef TEMPLAR
+// Templar: Modern movement plays some of the controlled actor's animations
+// faster (or slower): a sped-up animation runs two ticks of itself in some
+// game ticks, exactly as if time passed faster for it (game/movement.h).
 void ActorAnimProcess::run() {
+	// Only while he is under the player's control (not in scripted scenes).
+	const int pct = (!_firstFrame && _itemNum == World::get_instance()->getControlledNPCNum() &&
+		!Ultima8Engine::get_instance()->isAvatarInStasis())
+		? Templar::moveAnimSpeed(_action) : 100;
+	if (pct == 100) {
+		_speedAcc = 0;
+		runTick();
+		return;
+	}
+	const int ticks = Templar::animTicksThisTick(_speedAcc, pct);
+	for (int i = 0; i < ticks; i++) {
+		runTick();
+		if (is_terminated() || _animAborted)
+			break;
+		const Actor *a = getActor(_itemNum);
+		if (!a || a->getGravityPID())
+			break; // falling: the gravity process takes over
+	}
+}
+
+int ActorAnimProcess::getCurrentAnimFrame() const {
+	return _tracker && !_firstFrame ? _tracker->getCurrentFrame() : -1;
+}
+
+void ActorAnimProcess::runTick() {
+#else
+void ActorAnimProcess::run() {
+#endif
 	if (_firstFrame) {
 		bool ret = init();
 		if (!ret) {

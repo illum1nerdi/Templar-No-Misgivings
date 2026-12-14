@@ -32,6 +32,12 @@
 #include "ultima/ultima8/usecode/uc_list.h"
 #include "ultima/ultima8/world/loop_script.h"
 #include "ultima/ultima8/world/get_object.h"
+#include "ultima/ultima8/ultima8.h"
+
+#ifdef TEMPLAR
+#include "game/movement.h"
+#include "game/movement-logic.h"
+#endif
 
 namespace Ultima {
 namespace Ultima8 {
@@ -88,6 +94,33 @@ bool AnimationTracker::init(const Actor *actor, Animation::Sequence action,
 		_curr = state->_point;
 	}
 	_start = _curr;
+
+#ifdef TEMPLAR
+	// Templar: Modern movement leaves out frames at the start of some of the
+	// controlled actor's animations (the wind-up of starting to run, most of
+	// the stop-and-draw), and carries a walking stride on when a step is cut
+	// short to change direction (game/movement.h).
+	if (state == 0 && _actor == World::get_instance()->getControlledNPCNum() &&
+		!Ultima8Engine::get_instance()->isAvatarInStasis()) {
+		unsigned int reached;
+		if (Templar::moveTakeStride(_actor, action, reached)) {
+			// Carry on from the frame after the one the cut step reached, if
+			// this step's range (which can wrap round a looping cycle) has it.
+			const unsigned int next = getNextFrame(reached);
+			unsigned int f = _startFrame;
+			for (unsigned int i = 0; next != _endFrame && i < _animAction->getSize() && f != _endFrame; i++) {
+				if (f == next) {
+					_startFrame = next;
+					break;
+				}
+				f = getNextFrame(f);
+			}
+		} else {
+			_startFrame = Templar::skipStartFrames(_startFrame, _endFrame,
+				Templar::moveAnimStartSkip(action, _animAction->getSize()));
+		}
+	}
+#endif
 
 #ifdef WATCHACTOR
 	if (actor && actor->getObjId() == watchactor) {

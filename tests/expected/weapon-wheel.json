@@ -1,9 +1,10 @@
 {
   "01-wheel.png": "069de70d9022c632740d4c4484e01892",
   "02-wheel-down.png": "139fc54d5c8d64b8597dada4288148d3",
-  "03-selected.png": "e5aa6986ece0a2c8842aecbe2fdd718f",
+  "03-selected.png": "e6b11cf583b905ec27ab9c0b2a9c772e",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
-    "weapon wheel: shape 0x32e"
+    "weapon wheel: shape 0x32e",
+    "reticle on 4 shape 0x2F6 at 61464 59776 48"
   ]
 }

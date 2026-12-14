@@ -82,6 +82,18 @@ target_compile_definitions(templar_options INTERFACE
 	HAVE_CONFIG_H
 	USE_TEXT_CONSOLE_FOR_DEBUGGER
 )
+# The in-game debug menu (L3 + R3 or Ctrl+D: movement tuning) is in every build except
+# releases: release.yml sets TEMPLAR_RELEASE_BUILD, or pass -DTEMPLAR_DEBUG_MENU=OFF.
+if(DEFINED ENV{TEMPLAR_RELEASE_BUILD})
+	set(TEMPLAR_DEBUG_MENU_DEFAULT OFF)
+else()
+	set(TEMPLAR_DEBUG_MENU_DEFAULT ON)
+endif()
+option(TEMPLAR_DEBUG_MENU "Build the in-game debug menu" ${TEMPLAR_DEBUG_MENU_DEFAULT})
+if(TEMPLAR_DEBUG_MENU)
+	target_compile_definitions(templar_options INTERFACE TEMPLAR_DEBUG_MENU)
+endif()
+message(STATUS "Debug menu: ${TEMPLAR_DEBUG_MENU}")
 if(WIN32)
 	target_compile_definitions(templar_options INTERFACE WIN32 _WIN32_WINNT=0x0601)
 else()
@@ -194,6 +206,10 @@ if(NOT ANDROID)
 	add_executable(templar-bfi-test tests/bfi/bfi-test.cpp src/platform/bfi.cpp)
 	set_target_properties(templar-bfi-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 	target_include_directories(templar-bfi-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+	# Modern movement's arithmetic (tests/movement): speeds, start skipping, analog, no engine.
+	add_executable(templar-movement-test tests/movement/movement-test.cpp src/game/movement-logic.cpp)
+	set_target_properties(templar-movement-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
+	target_include_directories(templar-movement-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 	# Rotating autosaves (tests/autosave): timing and slot rotation, no engine.
 	add_executable(templar-autosave-test tests/autosave/autosave-test.cpp src/game/autosave-logic.cpp)
 	set_target_properties(templar-autosave-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})

@@ -137,6 +137,15 @@ def smoke(exe):
         ok &= r.returncode == 0
     else:
         print("bfi: templar-bfi-test not built, skipped")
+    # Modern movement: animation speeds, start skipping, free analog movement.
+    movement = exe.parent / ("templar-movement-test.exe" if exe.suffix == ".exe" else "templar-movement-test")
+    if movement.exists():
+        r = run([str(movement)], 60)
+        fails = [l for l in r.stdout.splitlines() if l.startswith("FAIL")]
+        print(f"movement: exit {r.returncode}" + ("" if not fails else ": " + "; ".join(fails)))
+        ok &= r.returncode == 0
+    else:
+        print("movement: templar-movement-test not built, skipped")
     # Rotating autosaves: timing and slot rotation, with made-up frames.
     autosave = exe.parent / ("templar-autosave-test.exe" if exe.suffix == ".exe" else "templar-autosave-test")
     if autosave.exists():

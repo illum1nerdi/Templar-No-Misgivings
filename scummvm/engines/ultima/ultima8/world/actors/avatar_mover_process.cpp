@@ -21,6 +21,10 @@
 
 #include "ultima/ultima8/world/actors/avatar_mover_process.h"
 
+#ifdef TEMPLAR
+#include "game/movement.h"
+#endif
+
 #include "common/system.h"
 #include "ultima/ultima8/kernel/kernel.h"
 #include "ultima/ultima8/misc/direction_util.h"
@@ -91,6 +95,13 @@ bool AvatarMoverProcess::checkTurn(Direction direction, bool moving) {
 		return true;
 	}
 
+#ifdef TEMPLAR
+	// Templar: Modern movement's quick turns: a walking or running step goes
+	// straight off the new way (game/movement.h).
+	if (GAME_IS_CRUSADER && Templar::moveTuning().quickTurns)
+		return false;
+#endif
+
 	// Do not turn if moving backward in combat stance
 	bool combat = avatar->isInCombat() && !avatar->hasActorFlags(Actor::ACT_COMBATRUN);
 	if (combat && Direction_Invert(direction) == curdir)
@@ -119,6 +130,13 @@ bool AvatarMoverProcess::checkTurn(Direction direction, bool moving) {
 
 void AvatarMoverProcess::turnToDirection(Direction direction) {
 	Actor *avatar = getControlledActor();
+#ifdef TEMPLAR
+	// Templar: Modern movement can face the new way at once (game/movement.h).
+	if (GAME_IS_CRUSADER && Templar::moveTuning().modern && Templar::moveTuning().turnSpeed == 0) {
+		avatar->setDir(direction);
+		return;
+	}
+#endif
 	uint16 turnpid = avatar->turnTowardDir(direction);
 	if (turnpid)
 		waitFor(turnpid);

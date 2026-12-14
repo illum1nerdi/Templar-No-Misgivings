@@ -1,3 +1,4 @@
+#! --set movement=classic
 #! --set pad_tank=true
 # Tank movement: left / right turn on the spot, forward walks the way he faces.
 f100   pad press b

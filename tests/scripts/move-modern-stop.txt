@@ -1,0 +1,25 @@
+# Modern movement (the default): letting go of the stick while running cuts
+# the running step short, and only the end of the stop-and-draw plays, faster,
+# so he is ready for a new move almost at once. move-classic-stop.txt is the
+# same run with movement=classic, where he is still busy at the same moment.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   do teleport 61328 60808 0    # a long corridor
++100   mark start
++5     pad axis lx -1.0             # run screen-left
++250   expect moved start
++1     expect busy on
++1     pad axis lx 0                # let go
++40    expect anim 15                # combatStand: the stop is over
++1     expect combat on             # stopped with the weapon out, as the original
++1     mark stopped
++5     screenshot 01-stopped.png
++5     pad axis lx -1.0             # off again at once
++120   expect moved stopped
++1     pad axis lx 0
++5     quit

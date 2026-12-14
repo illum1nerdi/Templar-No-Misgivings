@@ -879,6 +879,14 @@ void Ultima8Engine::handleEvent(const Common::Event &event) {
 
 	switch (event.type) {
 	case Common::EVENT_KEYDOWN:
+#ifdef TEMPLAR_DEBUG_MENU
+		// Templar: Ctrl+D opens (and closes) the debug menu in debug builds.
+		if (event.kbd.keycode == Common::KEYCODE_d && (event.kbd.flags & Common::KBD_CTRL) &&
+			!(event.kbd.flags & (Common::KBD_ALT | Common::KBD_SHIFT)) && !event.kbdRepeat) {
+			if (Templar::toggleDebugMenu())
+				break;
+		}
+#endif
 		if (modal) {
 			// Paste from Clip-Board on Ctrl-V - Note this should be a flag of some sort
 			if (event.kbd.keycode == Common::KEYCODE_v && (event.kbd.flags & Common::KBD_CTRL)) {

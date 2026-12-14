@@ -20,6 +20,7 @@
 #define FORBIDDEN_SYMBOL_ALLOW_ALL
 
 #include "game/key-bindings.h"
+#include "game/movement.h"
 #include "game/pad-controls.h"
 #include "game/pad-rumble.h"
 #include "game/templar-stats.h"
@@ -1325,6 +1326,7 @@ public:
 		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40, kInstantFalling = 45,
 		kMinimap = 50, kMinimapSize, kMinimapOpacity, kMeterNumbers = 55, kHudZoom = 80, kMinimapZoom,
 		kPrompts = 25, kPadButtons, kRumble, kDpadMove, kTank, kKeyboardKeys = 60, kCameraSmoothing = 70, kAutosave = 75,
+		kMovement = 85,
 		kInfo = 30
 	};
 
@@ -1542,6 +1544,14 @@ public:
 			row(kTank, Widget::kToggle, "TANK MOVEMENT",
 				"Left and right on the stick turn the Silencer, forward walks the way he faces and back steps back, like the PC arrow keys. Holding Aim with the weapon holstered does this too.").value =
 				padTankMode();
+			{
+				Widget &mv = row(kMovement, Widget::kChoice, "MOVEMENT",
+					"MODERN: quicker stops, starts and turns (walking and running steps can be cut short, no long stop-and-draw). "
+					"CLASSIC: the original's movement, every step and stop played in full.");
+				mv.choices.push_back("CLASSIC");
+				mv.choices.push_back("MODERN");
+				mv.value = moveTuning().modern ? 1 : 0;
+			}
 			// Button names as printed on the controller in use.
 			static const char *const kNames[3][5] = {
 				// south, east, west, shoulders, start
@@ -1732,6 +1742,10 @@ public:
 		case kFrameLimit: ConfMan.setBool("frameLimit", w.value != 0); engine->applyGameSettings(); break;
 		case kDpadMove: ConfMan.setBool("pad_dpad_move", w.value != 0); break;
 		case kTank: ConfMan.setBool("pad_tank", w.value != 0); break;
+		case kMovement:
+			ConfMan.set("movement", w.value ? "modern" : "classic");
+			moveTuningChanged();
+			break;
 		case kCheats: ConfMan.setBool("cheat", w.value != 0); engine->applyGameSettings(); break;
 		case kInstantFalling: ConfMan.setBool("instant_falling", w.value != 0); break;
 		case kAutoSearch: ConfMan.setBool("search_auto_target", w.value != 0); engine->applyGameSettings(); break;

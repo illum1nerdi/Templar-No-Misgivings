@@ -26,6 +26,7 @@
 #include "ui/templar-ui.h"
 
 #include "common/config-manager.h"
+#include "common/system.h"
 #include "common/util.h"
 
 #include "ultima/ultima8/gumps/computer_gump.h"
@@ -217,6 +218,14 @@ static bool g_pressedInGame[kPadInputRightTrigger + 1];
 
 static const double kStickDeadzone = 0.25;
 static const double kRunAt = 0.80;
+
+double padStickDeadzone() {
+	return kStickDeadzone;
+}
+
+double padRunAt() {
+	return kRunAt;
+}
 static const int kTriggerOn = Common::JOYAXIS_MAX / 2;
 static const int kTriggerOff = Common::JOYAXIS_MAX * 3 / 10;
 
@@ -267,6 +276,16 @@ void padSetWalkMode(bool on) {
 	g_walkMode = on;
 }
 
+// The debug menu chord (debug builds): both stick clicks together. A stick
+// click's own job (walk / run, full map) waits a moment for the other one, so
+// the chord doesn't also do them.
+static const uint32 kChordWaitMs = 150;
+static int g_chordPending = -1;     // the stick click waiting for its partner
+static uint32 g_chordPendingAt = 0;
+static bool g_chordInGame = false;
+static bool g_chordUsed[2] = { false, false }; // left, right: part of a chord, until released
+static void chordTick();
+
 void padReset() {
 	memset(g_axes, 0, sizeof(g_axes));
 	memset(g_buttons, 0, sizeof(g_buttons));
@@ -275,6 +294,8 @@ void padReset() {
 	g_stickDpad = -1;
 	memset(g_heldSince, 0, sizeof(g_heldSince));
 	memset(g_heldLong, 0, sizeof(g_heldLong));
+	g_chordPending = -1;
+	g_chordUsed[0] = g_chordUsed[1] = false;
 }
 
 static bool inputHeld(int input) {
@@ -443,6 +464,7 @@ static bool holdPressed(int action) {
 }
 
 void padTick() {
+	chordTick();
 	for (int h = 0; h < (int)ARRAYSIZE(kHoldActions); h++) {
 		if (!g_heldSince[h] || g_heldLong[h])
 			continue;
@@ -506,6 +528,64 @@ static void stickAsDpad(bool inGame) {
 		inputChanged(now, true, inGame);
 }
 
+
+static bool isStickClick(int b) {
+	return b == Common::JOYSTICK_BUTTON_LEFT_STICK || b == Common::JOYSTICK_BUTTON_RIGHT_STICK;
+}
+
+static int chordIndex(int b) {
+	return b == Common::JOYSTICK_BUTTON_LEFT_STICK ? 0 : 1;
+}
+
+static void chordFirePending() {
+	if (g_chordPending < 0)
+		return;
+	const int b = g_chordPending;
+	g_chordPending = -1;
+	inputChanged(b, true, g_chordInGame && !modalOpen());
+}
+
+/** A stick click went up or down. True if the chord logic used it. */
+static bool chordButton(int b, bool down, bool inGame) {
+	if (!kDebugMenuBuilt || !isStickClick(b))
+		return false;
+	const int other = b == Common::JOYSTICK_BUTTON_LEFT_STICK ? Common::JOYSTICK_BUTTON_RIGHT_STICK : Common::JOYSTICK_BUTTON_LEFT_STICK;
+	if (down) {
+		if (g_buttons[other]) {
+			// Both clicks held: the chord. Whatever the first one was going to do is dropped.
+			if (g_chordPending == other)
+				g_chordPending = -1;
+			else if (g_pressedInGame[other])
+				g_pressedInGame[other] = false; // its job already ran; don't run the release half
+			g_chordUsed[0] = g_chordUsed[1] = true;
+			toggleDebugMenu();
+			return true;
+		}
+		if (!inGame)
+			return false;
+		g_chordPending = b;
+		g_chordPendingAt = g_system->getMillis();
+		g_chordInGame = inGame;
+		return true;
+	}
+	if (g_chordUsed[chordIndex(b)]) {
+		g_chordUsed[chordIndex(b)] = false;
+		return true;
+	}
+	if (g_chordPending == b) {
+		// A quick click on its own: do its job now.
+		chordFirePending();
+		inputChanged(b, false, inGame);
+		return true;
+	}
+	return false;
+}
+
+static void chordTick() {
+	if (g_chordPending >= 0 && g_system->getMillis() - g_chordPendingAt >= kChordWaitMs)
+		chordFirePending();
+}
+
 bool padHandleEvent(const Common::Event &ev, bool inGame) {
 	switch (ev.type) {
 	case Common::EVENT_JOYAXIS_MOTION: {
@@ -546,6 +626,8 @@ bool padHandleEvent(const Common::Event &ev, bool inGame) {
 				Ultima8Engine::get_instance()->moveKeyEvent();
 			return inGame;
 		}
+		if (chordButton(b, down, inGame))
+			return true;
 		inputChanged(b, down, inGame);
 		return inGame;
 	}
@@ -567,6 +649,7 @@ bool probeControlledActor(ScriptProbe &out) {
 	out.anim = (int)a->getLastAnim();
 	out.combat = a->isInCombat();
 	out.kneeling = a->isKneeling();
+	out.busy = a->isBusy();
 	out.roundsFired = gameStats().roundsFired;
 	out.keypadResult = g_lastKeypadResult;
 	Ultima8Engine *engine = Ultima8Engine::get_instance();
@@ -575,6 +658,8 @@ bool probeControlledActor(ScriptProbe &out) {
 		out.openDialog = 1;
 	else if (desktop && desktop->FindGump<ComputerGump>())
 		out.openDialog = 2;
+	else if (debugMenuShowing())
+		out.openDialog = 3;
 	return true;
 }
 
