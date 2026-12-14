@@ -1,0 +1,11 @@
+{
+  "01-menu-quit.png": "18b90e4b43260ad92ff038d0a974559e",
+  "02-confirm.png": "623e31c616a7abe43fa91d28d3743c55",
+  "03-main-menu.png": "33d5a52ffa842cf736a3ba0c7e28baa8",
+  "04-main-credits.png": "13db7072e3993b54acf3bae97236c6cf",
+  "events": [
+    "tick 4: movie grey fade 40 ticks",
+    "movie starts after the grey fade (40 frames)",
+    "tick 116: search auto 9263 shape 0x102 (nearest)"
+  ]
+}
