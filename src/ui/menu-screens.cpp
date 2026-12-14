@@ -815,15 +815,19 @@ public:
 		_titleX = x0;
 		const int top = 16 + Painter::fontHeight(kFontTitle) + Painter::fontHeight(kFontSmall) + 14;
 		_panel = Common::Rect(x0, top, x0 + pw, h - 30);
-		add(kChange, Widget::kButton, Common::Rect(x0 + pw / 2 - 110, _panel.bottom - 30, x0 + pw / 2 + 110, _panel.bottom - 8),
-		    "CHANGE BUTTONS", "Pick an action, then press its new button.");
+		// The button fits its label: the text starts 12 in, so 12 either side.
+		static const char *const kRemap = "REMAP CONTROLS";
+		const int bw = Painter::textWidth(kFontItem, kRemap) + 24;
+		const int bh = Painter::fontHeight(kFontItem) + 8;
+		add(kChange, Widget::kButton, Common::Rect(x0 + (pw - bw) / 2, _panel.bottom - 8 - bh, x0 + (pw - bw) / 2 + bw, _panel.bottom - 8),
+		    kRemap, "Pick an action, then press its new button.");
 		// The drawing gets what the callout columns leave, within limits.
 		const int colW = 150;
-		const int areaTop = _panel.top + 10, areaBottom = _panel.bottom - 40;
+		const int areaTop = _panel.top + 10, areaBottom = _panel.bottom - 16 - bh;
 		_artW = CLIP(pw - 2 * colW - 36, 280, 560);
-		while (_artW > 280 && padArtHeight(_artW) > (areaBottom - areaTop) * 4 / 5)
+		while (_artW > 280 && padArtHeight(padStyle(), _artW) > (areaBottom - areaTop) * 4 / 5)
 			_artW -= 4;
-		const int artH = padArtHeight(_artW);
+		const int artH = padArtHeight(padStyle(), _artW);
 		_artX = x0 + (pw - _artW) / 2;
 		_artY = areaTop + MAX(0, (areaBottom - areaTop - artH) / 2);
 		// The callouts spread over the drawing's height, or more if they need it.
@@ -847,7 +851,7 @@ public:
 	}
 
 	void prompts(Common::Array<Prompt> &out) const override {
-		out.push_back({kInAccept, "CHANGE"});
+		out.push_back({kInAccept, "REMAP"});
 		out.push_back({kInBack, "BACK"});
 	}
 

@@ -1,9 +1,8 @@
 /* Templar: No Misgivings
  *
- * The controller drawing on the Controls screen: two silhouettes drawn
- * from scratch for Templar (one with offset sticks, one with the sticks
- * side by side and a touch pad), rendered with anti-aliased edges at any
- * size and cached.
+ * The controller drawing on the Controls screen: line drawings of an Xbox,
+ * a PlayStation and a Switch Pro style controller by xUMR (CC-BY 4.0, see
+ * data/pad-art/CREDITS.txt), drawn in the menus' colours at any size.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -42,7 +41,7 @@ enum PadArtSpot {
 };
 
 /** The drawing's height for a width, both in pixels. */
-int padArtHeight(int width);
+int padArtHeight(PadStyle style, int width);
 
 /** Draws the controller in the style's shape with its top left at (x, y). */
 void paintPadArt(Painter &p, PadStyle style, int x, int y, int width);
