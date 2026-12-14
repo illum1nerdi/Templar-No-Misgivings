@@ -18,4 +18,7 @@ f1200  pad press a                  # Loose Cannon
 +60    screenshot 02-hud.png
 +5     pad press up                 # D-pad up selects the first again
 +60    screenshot 03-selected-up.png
++5     pad press left               # D-pad left selects its item: brackets round it
++30    screenshot 04-selected-left.png
++500   screenshot 05-brackets-gone.png  # ...gone 2 s after the selection
 +5     quit
