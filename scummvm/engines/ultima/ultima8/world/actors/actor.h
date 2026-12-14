@@ -224,6 +224,14 @@ public:
 		return _lastActivityNo;
 	}
 
+#ifdef TEMPLAR
+	//! CRUSADER.EXE 10e8:2cbe: record a new activity number without
+	//! starting or stopping any process.
+	void recordActivityNo(uint16 activity) {
+		_lastActivityNo = _currentActivityNo;
+		_currentActivityNo = activity;
+	}
+#endif
 	void clearLastActivityNo() {
 		_lastActivityNo = 0;
 	}

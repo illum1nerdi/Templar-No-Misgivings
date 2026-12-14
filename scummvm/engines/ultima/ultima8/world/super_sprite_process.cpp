@@ -76,7 +76,12 @@ SuperSpriteProcess::SuperSpriteProcess(int shape, int frame, int sx, int sy, int
 		} else {
 			Actor *srcnpc = dynamic_cast<Actor *>(srcitem);
 			Actor *controlled = getControlledActor();
+#ifdef TEMPLAR
+			// CRUSADER.EXE 1128:1180: the dodge window is in kernel ticks.
+			const uint32 frameno = Kernel::get_instance()->getTickNum();
+#else
 			const uint32 frameno = Kernel::get_instance()->getFrameNum();
+#endif
 			const uint32 timeoutfinish = controlled ? controlled->getAttackMoveTimeoutFinishFrame() : 0;
 			if (!srcnpc || !srcnpc->getAttackAimFlag()) {
 				if (!srcnpc || frameno < timeoutfinish) {
