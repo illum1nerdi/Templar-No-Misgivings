@@ -1,9 +1,9 @@
 {
-  "01-keypad.png": "3b8eaeebd8d36aa210985441fb39454a",
-  "02-keypad-1357.png": "3bf34522acd051b372e94827e28aee0a",
-  "03-terminal-typing.png": "bf0e3a3f541637bce74055412b455cee",
-  "04-terminal-more.png": "330f3456647441769da2bdee74331069",
-  "05-terminal-done.png": "16abf708b36d19c83c81773a20cfe0b0",
+  "01-keypad.png": "725cb708da6929d4c3213769062a51ae",
+  "02-keypad-1357.png": "53fb19b384385c1bd193cc510d12ffa2",
+  "03-terminal-typing.png": "4702c885c6d01d509212f14f11aba9b9",
+  "04-terminal-more.png": "087acf7c9f1a032a15c5294ae80d774f",
+  "05-terminal-done.png": "8d8ae762f8e2eced0f41da5329b4f613",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
