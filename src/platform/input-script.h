@@ -34,6 +34,8 @@
  *   do explode <dx> <dy>         an explosion (no damage) at that offset from the Silencer
  *   do where                     log the Silencer's position, facing, animation, footing and processes
  *   do items <range>             log the solid items within <range> world units of him
+ *   do hurl <shape> <xs> <ys> <zs> <g>  throw the nearest item of that shape, as the usecode hurl intrinsic
+ *   do find <shape>              log the nearest item of that shape (flying ones first) and where it is
  *   do minimap                   log the height the minimap was last drawn for
  *   do room <x> <y> <z>          flip the room with floor at world x y z between shown and hidden on the maps (as Ctrl+A)
  *   do roomstate <x> <y> <z>     log whether that room is reachable and shown

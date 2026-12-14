@@ -85,6 +85,7 @@ that landed them.
 | Loading a save straight after starting the game sets the difficulty's BA-40 ammo data (the ammo box was missing and the pistol never ran out); test load-after-restart, with `#= first` setup runs in tests/run_tests.py | #110 |
 | Stance icon above the HUD boxes (walk, run, tactical with the BA-40, crouch), built at runtime from the Silencer's own frames: white edge, grey fill, smoothed at screen resolution; Options > Gameplay > Stance icon (`stance_icon`); minimap top left by default | #89 |
 | Line of sight as in the DOS original: security cameras raise the alarm and drop the turret panels, guards spot the Silencer (ScummVM's check ran along the floor and always failed); the reticle skips targets with no clear shot, such as turrets still behind their panels; docs/accuracy.md | #111 |
+| Floor-hatch spewer bombs fly at 70% speed along the same arc (`bomb_speed`, debug menu AIM page) and never get the reticle; `do hurl`/`do find` script commands, test spewer-bombs | #PR |
 
 ## Phase 1: standalone port, parity with ScummVM
 
