@@ -160,6 +160,11 @@ uint32 padHoldTicks(int action);
 float padHoldProgress(int action);
 /** search_hold_ms: how long Search / Use must be held to search, in ms (default 500). */
 uint32 padSearchHoldMs();
+/**
+ * search_press = tap (Options > Gameplay > SEARCH BUTTON): Search / Use's tap
+ * searches and its hold marks the next item, the other way round from the default.
+ */
+bool padTapSearches();
 /** The action whose hold opens the weapon wheel (its release picks the weapon). */
 int padWeaponWheelAction();
 

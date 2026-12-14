@@ -141,6 +141,8 @@ static const SettingKey kSettings[] = {
 	{ "crouch_aim_bonus", "crouch_aim_bonus", "int", "Templar tweak (also in the debug menu): how much steadier the Silencer's aim is while crouched, in percent\n"
 	                                              "# (0-200, default 50). His shot spread is divided by 1 + this/100, so 50 leaves two thirds of it.\n"
 	                                              "# 0 = the original, where crouching doesn't change his aim." },
+	{ "bomb_speed", "bomb_speed", "int", "Templar tweak (also in the debug menu): how fast the bombs thrown by the floor-hatch spewer fly,\n"
+	                                  "# in percent (30-100, default 70) along the same arc, so they land in the same place. 100 = the plain speed." },
 	{ "autosave_minutes", "autosave_minutes", "int", "Autosave every this many minutes of play (0 = off). The last 3 autosaves are kept, apart\n"
 	                                              "# from your own saves: each new one pushes the others down and the oldest is dropped." },
 	{ "touch_size", "touch_size", "int", "Size of the on-screen touch controls in percent (60-160, default 100)." },
@@ -181,6 +183,7 @@ static const SettingKey kSettings[] = {
 	{ "search_outline_color", "search_outline_color", "text", "Colour of the outline highlight: red (Crusader red), yellow, cyan, white, green or magenta." },
 	{ "search_sticky_ms", "search_sticky_ms", "int", "How long (in ms, 0-5000) a nearer item must stay nearer before the auto-target moves to it." },
 	{ "search_hold_ms", "search_hold_ms", "int", "How long (in ms, 50-3000) the controller's Search / Use button is held to search the marked item. A tap marks the next one." },
+	{ "search_press", "search_press", "text", "The controller's Search / Use button: hold (default: a tap marks the next item, a hold searches) or tap (a tap searches, a hold marks the next item)." },
 	{ "search_icon", "search_icon", "bool", "While playing with a controller, show the Search / Use button (see-through, with a ring that fills while it is held) on the marked item." },
 	{ "button_prompts", "button_prompts", "text", "Controller button prompts: auto (match the controller), xbox, playstation or nintendo." },
 	{ "movement", "movement", "text", "How the Silencer moves: modern (quicker stops, starts and turns; tuned in [movement]) or classic (the original)." },

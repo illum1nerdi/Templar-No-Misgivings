@@ -67,4 +67,24 @@ int crouchedAimSpread(int spread, int bonusPct) {
 	return spread * 100 / (100 + bonusPct);
 }
 
+static int roundedScale(int v, int num, int den) {
+	// v * num / den, rounded half away from zero.
+	const int n = v * num;
+	return n >= 0 ? (n + den / 2) / den : -((-n + den / 2) / den);
+}
+
+void slowedHurl(int speedPct, int &xs, int &ys, int &zs, int &grav) {
+	if (speedPct >= 100)
+		return;
+	if (speedPct < kBombSpeedMin)
+		speedPct = kBombSpeedMin;
+	xs = roundedScale(xs, speedPct, 100);
+	ys = roundedScale(ys, speedPct, 100);
+	zs = roundedScale(zs, speedPct, 100);
+	if (grav != 0) {
+		const int g = roundedScale(grav, speedPct * speedPct, 10000);
+		grav = g != 0 ? g : (grav > 0 ? 1 : -1);
+	}
+}
+
 } // namespace Templar

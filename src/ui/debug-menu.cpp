@@ -4,8 +4,8 @@
  * game with L3 + R3 together on a controller, or Ctrl+Alt+D on the keyboard. For
  * now it holds the movement tuning (game/movement.h), the camera's "stop
  * at level edges" switch and margin (game/edge-camera.h) and the smooth motion and turn
- * drawing (game/actor-smoothing.h) and the crouched aim bonus
- * (game/combat-logic.h): every number and switch takes
+ * drawing (game/actor-smoothing.h), the crouched aim bonus and the
+ * spewer bomb speed (game/combat-logic.h): every number and switch takes
  * effect at once, so the feel can be tried while playing, and is saved to
  * templar.ini ([movement], and the camera_ settings in [settings]) when the
  * menu closes.
@@ -86,7 +86,7 @@ const int kEdgeMarginCount = sizeof(kEdgeMarginChoices) / sizeof(kEdgeMarginChoi
 class DebugMenuScreen : public MenuScreen {
 public:
 	enum { kTabBase = 900, kMovement = 1, kReset = 2, kStopAtEdges = 3, kEdgeReturn = 4,
-	       kSmoothMotion = 5, kMotionWindow = 6, kMotionAll = 7, kTurnBlend = 8, kTurnMs = 9, kCrouchAim = 10, kEdgeMargin = 11, kQuickStyle = 12, kSearchHold = 13, kSettingBase = 100 };
+	       kSmoothMotion = 5, kMotionWindow = 6, kMotionAll = 7, kTurnBlend = 8, kTurnMs = 9, kCrouchAim = 10, kEdgeMargin = 11, kQuickStyle = 12, kSearchHold = 13, kBombSpeed = 14, kSettingBase = 100 };
 
 	Backdrop backdrop() const override { return kBackdropWorld; }
 
@@ -221,6 +221,16 @@ public:
 			for (int i = 0; i < kSearchHoldCount; i++)
 				sh.choices.push_back(Common::String::format("%d MS", kSearchHoldChoices[i]));
 			sh.value = nearestChoice(kSearchHoldChoices, kSearchHoldCount, (int)padSearchHoldMs());
+			Widget &b = row(kBombSpeed, Widget::kChoice, "SPEWER BOMBS",
+				"How fast the bombs thrown by the floor-hatch spewer fly, along the same arc (they land in the same place). "
+				"100% is the plain speed, which looks two to three times faster than the DOS game.");
+			const int bcur = ConfMan.getInt("bomb_speed");
+			b.value = 0;
+			for (int pct = kBombSpeedMin, i = 0; pct <= 100; pct += 10, i++) {
+				b.choices.push_back(Common::String::format("%d%%", pct));
+				if (pct <= bcur)
+					b.value = i;
+			}
 		}
 		if (_page == 0)
 			row(kReset, Widget::kButton, "RESET TO DEFAULTS", "Put every movement setting on every page back to its default.");
@@ -345,6 +355,12 @@ public:
 			const int v = kSearchHoldChoices[CLIP(w.value, 0, kSearchHoldCount - 1)];
 			ConfMan.setInt("search_hold_ms", v);
 			logEvent("debug menu: search_hold_ms=%d", v);
+			return;
+		}
+		if (w.id == kBombSpeed) {
+			const int v = CLIP(kBombSpeedMin + w.value * 10, kBombSpeedMin, 100);
+			ConfMan.setInt("bomb_speed", v);
+			logEvent("debug menu: bomb_speed=%d", v);
 			return;
 		}
 		if (w.id == kQuickStyle) {

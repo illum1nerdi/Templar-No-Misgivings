@@ -50,6 +50,8 @@
 #include "ultima/ultima8/world/get_object.h"
 #include "ultima/ultima8/world/actors/actor.h"
 #include "ultima/ultima8/kernel/kernel.h"
+#include "ultima/ultima8/world/sprite_process.h"
+#include "ultima/ultima8/world/fire_type.h"
 #include "ultima/ultima8/world/current_map.h"
 #include "ultima/ultima8/world/camera_process.h"
 #include "ultima/ultima8/audio/audio_process.h"
@@ -516,6 +518,9 @@ static void actionDown(int action) {
 	}
 }
 
+static void searchHeld();
+bool padTapSearches();
+
 static void actionUp(int action) {
 	if (action == kPadHighlight)
 		engineAction(ACTION_HIGHLIGHT_ITEMS, false);
@@ -523,9 +528,17 @@ static void actionUp(int action) {
 	if (h >= 0) {
 		const bool tap = g_heldSince[h] && !g_heldLong[h];
 		g_heldSince[h] = 0;
-		if (tap && !modalOpen()) // the tap's own job: Use's is marking the next item
-			actionDown(action == kPadUse ? (int)kPadSearch : action);
+		if (tap && !modalOpen()) { // the tap's own job: Use's is marking the next item
+			if (action == kPadUse && padTapSearches())
+				searchHeld();
+			else
+				actionDown(action == kPadUse ? (int)kPadSearch : action);
+		}
 	}
+}
+
+bool padTapSearches() {
+	return ConfMan.hasKey("search_press") && ConfMan.get("search_press") == "tap";
 }
 
 float padHoldProgress(int action) {
@@ -593,7 +606,10 @@ void padTick() {
 		if (kHoldActions[h].holdAction == kHoldWeaponWheel && actionHeld(kPadAim))
 			continue;
 		if (kHoldActions[h].holdAction == kHoldSearch) {
-			searchHeld();
+			if (padTapSearches()) // swapped (Options > Gameplay > SEARCH BUTTON)
+				actionDown(kPadSearch);
+			else
+				searchHeld();
 			continue;
 		}
 		if (kHoldActions[h].holdAction == kHoldWheel)
@@ -800,6 +816,20 @@ bool probeControlledActor(ScriptProbe &out) {
 // Shape of the item "do explode" creates and blows up (it is never seen: it
 // is destroyed in the same tick). Any small world shape works.
 static const uint32 kScriptExplodeShape = 0x31C;
+
+// Log the Silencer's shield zap sprite (MainActor::_shieldSpriteProc)
+// relative to his position, for the shieldhit / shieldmove commands.
+static bool shieldSpriteLog(MainActor *av) {
+	const Point3 a = av->getLocation();
+	SpriteProcess *sp = dynamic_cast<SpriteProcess *>(Kernel::get_instance()->getProcess(av->getShieldSpriteProc()));
+	if (!sp) {
+		logEvent("shield sprite: none (Silencer at %d %d %d)", a.x, a.y, a.z);
+		return true;
+	}
+	const Point3 p = sp->getPosition();
+	logEvent("shield sprite at %+d %+d %+d from the Silencer", p.x - a.x, p.y - a.y, p.z - a.z);
+	return true;
+}
 
 bool scriptOpenDialog(const char *what, const char *arg) {
 	Ultima8Engine *engine = Ultima8Engine::get_instance();
@@ -1029,6 +1059,44 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		logEvent("roofed items from %d %d %d awake %d asleep %d (black roof pieces %d)", a.x, a.y, a.z, awake, asleep, roofs);
 		return true;
 	}
+	else if (!strcmp(what, "shieldhit")) {
+		// Give the Silencer shield type T and full energy, then hit him with
+		// the first fire type that shield stops (MainActor::receiveShieldHit),
+		// and log where the zap sprite sits relative to him.
+		int type = 0;
+		if (sscanf(arg, "%d", &type) != 1)
+			return false;
+		MainActor *av = getMainActor();
+		if (!av)
+			return false;
+		av->setShieldType(type);
+		av->setMana(av->getMaxMana());
+		const int want = type == 3 ? 4 : type;
+		const FireType *ft = nullptr;
+		for (uint16 i = 1; i < 0x40 && !ft; i++) {
+			const FireType *f = GameData::get_instance()->getFireType(i);
+			if (f && f->getShieldCost() && (f->getShieldMask() & want))
+				ft = f;
+		}
+		if (!ft)
+			return false;
+		const uint16 before = av->getMana();
+		av->receiveHit(0, av->getDir(), 10, ft->getTypeNo());
+		logEvent("shield %d hit by fire type %u: energy %u -> %u", type, ft->getTypeNo(), before, av->getMana());
+		return shieldSpriteLog(av);
+	}
+	else if (!strcmp(what, "shieldmove")) {
+		// Move the Silencer by DX DY and log the shield zap sprite again.
+		int dx = 0, dy = 0;
+		if (sscanf(arg, "%d %d", &dx, &dy) != 2)
+			return false;
+		MainActor *av = getMainActor();
+		if (!av)
+			return false;
+		const Point3 a = av->getLocation();
+		av->move(a.x + dx, a.y + dy, a.z);
+		return shieldSpriteLog(av);
+	}
 	else if (!strcmp(what, "canexist")) {
 		// Log what usecode's "can exist at" (Intrinsic0BC) and "can exist at
 		// point" (Intrinsic032) answer for a shape at an offset from the
@@ -1187,6 +1255,43 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 			pos += Common::String::format(" land 0x%X", info.land->getShape());
 		logEvent("where %d %d %d dir %d anim %d gravity %u %s procs%s", p.x, p.y, p.z, (int)av->getDir(),
 		         (int)av->getLastAnim(), av->getGravityPID(), pos.c_str(), procs.c_str());
+		return true;
+	}
+	else if (!strcmp(what, "hurl") || !strcmp(what, "find")) {
+		// "hurl SHAPE XS YS ZS GRAVITY" throws the nearest item of that shape
+		// (within 4096 world units) as the usecode hurl intrinsic does; "find
+		// SHAPE" logs where the nearest one is (one in flight first) and
+		// whether it is still flying.
+		unsigned shape = 0;
+		int xs = 0, ys = 0, zs = 0, grav = 0;
+		const bool hurl = !strcmp(what, "hurl");
+		if (sscanf(arg, "%i %d %d %d %d", (int *)&shape, &xs, &ys, &zs, &grav) != (hurl ? 5 : 1))
+			return false;
+		const Point3 a = getControlledActor()->getLocation();
+		Item *best = nullptr;
+		int bestDist = 4097;
+		for (uint32 id = 2; id < 0x10000; id++) {
+			Item *it = dynamic_cast<Item *>(getObject(id));
+			if (!it || it->getShape() != shape || it->getParent() || it->hasFlags(Item::FLG_BROKEN))
+				continue;
+			const Point3 p = it->getLocation();
+			int d = MAX(ABS(p.x - a.x), ABS(p.y - a.y));
+			if (!hurl && it->getGravityPID())
+				d -= 8192; // find: one in flight first
+			if (d < bestDist) {
+				best = it;
+				bestDist = d;
+			}
+		}
+		if (!best)
+			return false;
+		if (hurl) {
+			best->hurl(xs, ys, zs, grav);
+		} else {
+			const Point3 p = best->getLocation();
+			logEvent("find 0x%X: %u at %+d %+d %d%s", shape, best->getObjId(), p.x - a.x, p.y - a.y, p.z,
+			         best->getGravityPID() ? " flying" : "");
+		}
 		return true;
 	}
 	else if (!strcmp(what, "spawn")) {

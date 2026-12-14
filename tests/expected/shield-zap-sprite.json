@@ -1,0 +1,13 @@
+{
+  "01-zap.png": "5c9603e79bb313e7e40c44d272ab399b",
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "rumble hit low 18472 high 33586 ms 160",
+    "shield 3 hit by fire type 1: energy 10000 -> 9870",
+    "shield sprite at +32 +48 +0 from the Silencer",
+    "shield sprite at +32 +48 +0 from the Silencer",
+    "shield sprite at +32 +48 +0 from the Silencer"
+  ]
+}

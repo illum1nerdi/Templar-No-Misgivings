@@ -45,6 +45,41 @@ endif()
 find_package(ZLIB)
 find_package(PNG)
 find_package(Freetype)
+# The engine's TrueType fonts (Vera.ttf in ultima8.dat) need FreeType: without
+# it the in-game status bar has no font and the game crashes on New Game. The
+# Android NDK ships no FreeType, so build it from source there (or wherever
+# none is installed and TEMPLAR_BUNDLED_FREETYPE is on).
+if(ANDROID)
+	set(_templar_bundled_ft_default ON)
+else()
+	set(_templar_bundled_ft_default OFF)
+endif()
+option(TEMPLAR_BUNDLED_FREETYPE "Build FreeType from source when none is installed" ${_templar_bundled_ft_default})
+if(NOT FREETYPE_FOUND AND TEMPLAR_BUNDLED_FREETYPE)
+	message(STATUS "Building FreeType from source")
+	include(FetchContent)
+	FetchContent_Declare(freetype
+		GIT_REPOSITORY https://github.com/freetype/freetype.git
+		GIT_TAG VER-2-14-3
+		GIT_SHALLOW TRUE)
+	set(FT_DISABLE_ZLIB ON CACHE BOOL "" FORCE)
+	set(FT_DISABLE_BZIP2 ON CACHE BOOL "" FORCE)
+	set(FT_DISABLE_PNG ON CACHE BOOL "" FORCE)
+	set(FT_DISABLE_HARFBUZZ ON CACHE BOOL "" FORCE)
+	set(FT_DISABLE_BROTLI ON CACHE BOOL "" FORCE)
+	set(SKIP_INSTALL_ALL ON CACHE BOOL "" FORCE)
+	set(_templar_saved_bsl ${BUILD_SHARED_LIBS})
+	set(BUILD_SHARED_LIBS OFF)
+	FetchContent_MakeAvailable(freetype)
+	set(BUILD_SHARED_LIBS ${_templar_saved_bsl})
+	if(NOT TARGET Freetype::Freetype)
+		add_library(Freetype::Freetype ALIAS freetype)
+	endif()
+	set(FREETYPE_FOUND TRUE)
+endif()
+if(NOT FREETYPE_FOUND)
+	message(WARNING "FreeType not found: the engine's TrueType fonts are disabled")
+endif()
 
 include(TestBigEndian)
 test_big_endian(TEMPLAR_BIG_ENDIAN)

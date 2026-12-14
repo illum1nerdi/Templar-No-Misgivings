@@ -2,7 +2,7 @@
 # see-through, on its centre. A tap of X marks the next item in reach; holding
 # X fills a ring round the icon and searches (here: picks up) the item once
 # the ring is full (search_hold_ms, 500 ms by default). Letting go early marks the next item
-# like a tap. Out of reach: no item marked, no icon.
+# like a tap. With nothing else in reach a tap beeps (Event "nothing else in reach").
 #! --set cheat=true
 f100   pad press b
 f200   pad press b
@@ -22,4 +22,9 @@ f1200  pad press a                  # Loose Cannon
 +5     pad down x                      # a short hold, let go before the ring fills:
 +40    pad up x                        # a tap, so the next item is marked, nothing searched
 +30    screenshot 05-let-go.png
++5     pad press x                     # back round to the weapon
++30    pad down x                      # hold: pick up the weapon too
++200   pad up x
++30    pad press x                     # only the wall panel left: the "no target" beep
++30    screenshot 06-only-panel.png
 +1     quit

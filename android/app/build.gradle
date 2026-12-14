@@ -21,6 +21,19 @@ if (!new File(sdlDir, 'CMakeLists.txt').exists()) {
         throw new GradleException("Could not fetch SDL ${sdlTag}")
 }
 
+// FreeType for the engine's TrueType fonts (the NDK has none): the tag CMakeLists.txt pins,
+// fetched here because the CMake build runs with FETCHCONTENT_FULLY_DISCONNECTED.
+def ftTag = (cmakeText =~ /GIT_TAG\s+(VER-[0-9-]+)/)[0][1]
+def ftDir = file(project.findProperty('freetypeDir') ?: "${rootProject.projectDir}/build/freetype-${ftTag}")
+if (!new File(ftDir, 'CMakeLists.txt').exists()) {
+    logger.lifecycle("Fetching FreeType ${ftTag} into ${ftDir}")
+    ftDir.parentFile.mkdirs()
+    def proc = new ProcessBuilder('git', 'clone', '--quiet', '--depth', '1', '--branch', ftTag,
+            'https://github.com/freetype/freetype.git', ftDir.path).inheritIO().start()
+    if (proc.waitFor() != 0)
+        throw new GradleException("Could not fetch FreeType ${ftTag}")
+}
+
 // Version: from CMake's project(VERSION x.y.z); versionCode x*1000000 + y*1000 + z.
 def ver = (cmakeText =~ /project\(\w+ VERSION ([0-9]+)\.([0-9]+)\.([0-9]+)/)[0]
 def appVersionName = "${ver[1]}.${ver[2]}.${ver[3]}"
@@ -54,6 +67,7 @@ android {
                 arguments '-DANDROID_STL=c++_static',
                         '-DTEMPLAR_BUNDLED_SDL3=ON',
                         "-DFETCHCONTENT_SOURCE_DIR_SDL3=${sdlDir}",
+                        "-DFETCHCONTENT_SOURCE_DIR_FREETYPE=${ftDir}",
                         '-DFETCHCONTENT_FULLY_DISCONNECTED=ON'
                 targets 'templar', 'SDL3-shared'
             }

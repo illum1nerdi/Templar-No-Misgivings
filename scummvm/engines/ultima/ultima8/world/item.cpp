@@ -63,8 +63,10 @@
 #include "ultima/ultima8/world/crosshair_process.h"
 #include "ultima/ultima8/world/actors/anim_action.h"
 #ifdef TEMPLAR
+#include "game/combat-logic.h"
 #include "game/falling.h"
 #include "game/pad-rumble.h"
+#include "game/templar-search.h"
 #include "game/templar-stats.h"
 #include "ultima/ultima8/world/monster_egg.h"
 #endif
@@ -2382,6 +2384,15 @@ void Item::hurl(int xs, int ys, int zs, int grav) {
 	// the floor going away. With "instant_falling" on he falls at once.
 	if (do_sleep && _objId == World::get_instance()->getControlledNPCNum() && Templar::instantFalling())
 		do_sleep = false;
+#endif
+#ifdef TEMPLAR
+	// Templar: the floor-hatch spewer's bombs fly slower than in the port's
+	// plain speed (bomb_speed, default 70%), along the same arc.
+	if (GAME_IS_CRUSADER && getShape() == (uint32)Templar::kSpewerBombShape) {
+		const int x0 = xs, y0 = ys, z0 = zs, g0 = grav;
+		Templar::slowedHurl(ConfMan.getInt("bomb_speed"), xs, ys, zs, grav);
+		Templar::logEvent("hurl %u shape 0x%X %d %d %d g%d as %d %d %d g%d", _objId, getShape(), x0, y0, z0, g0, xs, ys, zs, grav);
+	}
 #endif
 	GravityProcess *p = ensureGravityProcess();
 	p->setGravity(grav);
