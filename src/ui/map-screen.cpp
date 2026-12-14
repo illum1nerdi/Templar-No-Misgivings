@@ -21,6 +21,7 @@
 
 #define FORBIDDEN_SYMBOL_ALLOW_ALL
 
+#include "game/templar-stats.h"
 #include "ui/menu-gump.h"
 #include "ui/map-data.h"
 #include "ui/minimap-hud.h"
@@ -149,7 +150,14 @@ public:
 	}
 
 	void paint(Painter &p) override {
-		p.text(kFontTitle, "MAP", _panel.left, 12);
+		// The game has no level names, only numbered missions (from the
+		// briefing that started it; saves from before that know none yet).
+		// The title font has letters only, so the number is spelled out.
+		static const char *const kNumbers[] = { "", "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT",
+		                                        "NINE", "TEN", "ELEVEN", "TWELVE", "THIRTEEN", "FOURTEEN", "FIFTEEN" };
+		const uint32 mission = gameStats().mission;
+		p.text(kFontTitle, mission >= 1 && mission < ARRAYSIZE(kNumbers) ? Common::String::format("MISSION %s", kNumbers[mission])
+		                                                                  : Common::String("MAP"), _panel.left, 12);
 		const int k = kZooms[_zoom];
 		static const char *const kZoomNames[] = { "CLOSE", "NORMAL", "WIDE", "WIDEST" };
 		p.text(kFontSmall, Common::String::format("AREA %u   ZOOM %s", _mapNum, kZoomNames[_zoom]),

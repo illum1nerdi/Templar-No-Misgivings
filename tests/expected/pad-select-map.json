@@ -1,0 +1,9 @@
+{
+  "01-map.png": "41773655c7518b6b472d2a83d3ab9867",
+  "02-pause-menu.png": "bbe778cd2957cb8ebaf6a60e594cd078",
+  "events": [
+    "tick 116: search auto 9263 shape 0x102 (nearest)",
+    "music held track 1",
+    "music resumed track 1"
+  ]
+}

@@ -2,9 +2,11 @@
  *
  * The debug menu (debug builds only: TEMPLAR_DEBUG_MENU). Opened over the
  * game with L3 + R3 together on a controller, or Ctrl+Alt+D on the keyboard. For
- * now it holds the movement tuning (game/movement.h): every number and
- * switch takes effect at once, so the feel can be tried while playing, and is
- * saved to templar.ini's [movement] section when the menu closes.
+ * now it holds the movement tuning (game/movement.h) and the camera's "stop
+ * at level edges" switch (game/edge-camera.h): every number and switch takes
+ * effect at once, so the feel can be tried while playing, and is saved to
+ * templar.ini ([movement], and camera_stop_at_edges in [settings]) when the
+ * menu closes.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -47,12 +49,13 @@ namespace {
 
 using namespace Ultima::Ultima8;
 
-const int kPageCount = 3;
-const char *const kPages[kPageCount] = { "STOP / START", "SPEEDS", "ANALOG" };
+const int kPageCount = 4;
+const char *const kPages[kPageCount] = { "STOP/GO", "SPEEDS", "TURN/STEP", "CAMERA" };
+const int kCameraPage = 3;
 
 class DebugMenuScreen : public MenuScreen {
 public:
-	enum { kTabBase = 900, kMovement = 1, kReset = 2, kSettingBase = 100 };
+	enum { kTabBase = 900, kMovement = 1, kReset = 2, kStopAtEdges = 3, kSettingBase = 100 };
 
 	Backdrop backdrop() const override { return kBackdropWorld; }
 
@@ -98,6 +101,12 @@ public:
 			}
 			w.enabled = modern;
 		}
+		if (_page == kCameraPage) {
+			Widget &e = row(kStopAtEdges, Widget::kToggle, "STOP AT LEVEL EDGES",
+				"ON: the camera stops scrolling where it would show more of the empty space past the level's edge, "
+				"and slides along walls. The Silencer is always kept on screen. OFF: the camera pans past edges.");
+			e.value = ConfMan.getBool("camera_stop_at_edges");
+		}
 		if (_page == 0)
 			row(kReset, Widget::kButton, "RESET TO DEFAULTS", "Put every movement setting on every page back to its default.");
 
@@ -109,7 +118,7 @@ public:
 
 	void paint(Painter &p) override {
 		p.text(kFontTitle, "DEBUG", _titleX, 16, kAlignLeft);
-		p.text(kFontSmall, "MOVEMENT TUNING: CHANGES APPLY AT ONCE", _titleX + 2, 16 + Painter::fontHeight(kFontTitle) + 2, kAlignLeft, kColGrey);
+		p.text(kFontSmall, "MOVEMENT AND CAMERA TUNING: CHANGES APPLY AT ONCE", _titleX + 2, 16 + Painter::fontHeight(kFontTitle) + 2, kAlignLeft, kColGrey);
 		p.panel(_panel);
 		for (uint i = 0; i < _widgets.size(); i++) {
 			const Widget &w = _widgets[i];
@@ -166,6 +175,11 @@ public:
 			moveTuningChanged();
 			logEvent("debug menu: movement %s", w.value ? "modern" : "classic");
 			rebuild(w.id); // the other rows are only live in Modern
+			return;
+		}
+		if (w.id == kStopAtEdges) {
+			ConfMan.setBool("camera_stop_at_edges", w.value != 0);
+			logEvent("debug menu: camera_stop_at_edges=%d", w.value != 0);
 			return;
 		}
 		if (w.id < kSettingBase)

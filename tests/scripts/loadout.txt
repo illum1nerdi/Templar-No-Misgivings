@@ -7,7 +7,7 @@ f400   pad press b
 f1100  pad press a                  # NEW GAME on the main menu
 f1200  pad press a                    # Loose Cannon
 +600   pad press b                    # skip the briefing movie
-+1200  pad press start
++1200  pad press back                # inventory (Back / Select)
 +30    screenshot 01-loadout.png
 +5     pad press down
 +30    screenshot 02-equipment.png

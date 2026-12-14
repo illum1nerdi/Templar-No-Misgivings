@@ -121,8 +121,12 @@ static const SettingKey kSettings[] = {
 	{ "camera_with_silencer", "camera_on_player", "bool", "The camera follows the Silencer instead of snapping between areas." },
 	{ "camera_smoothing_ms", "camera_smoothing_ms", "int", "How softly the camera follows the Silencer, in ms (0-1000; about how far behind him it runs).\n"
 	                                                    "# It scrolls evenly at the display's rate instead of jumping with his steps. 0 = locked to him." },
+	{ "camera_stop_at_edges", "camera_stop_at_edges", "bool", "Debug (an experiment, also in the debug menu): the camera stops where it would show more of the\n"
+	                                                    "# empty space past a level's edge instead of panning past it. Off by default." },
 	{ "autosave_minutes", "autosave_minutes", "int", "Autosave every this many minutes of play (0 = off). The last 3 autosaves are kept, apart\n"
 	                                              "# from your own saves: each new one pushes the others down and the oldest is dropped." },
+	{ "touch_size", "touch_size", "int", "Size of the on-screen touch controls in percent (60-160, default 100)." },
+	{ "touch_opacity", "touch_opacity", "int", "Opacity of the on-screen touch controls in percent (20-100, default 100)." },
 	{ "pause_on_background", "pause_on_background", "bool", "Open the game menu (pausing the game) when the app goes to the background on a phone or tablet." },
 	{ "pause_on_focus_loss", "pause_on_focus_loss", "bool", "Open the game menu (pausing the game) when the game's window loses focus on a PC." },
 	{ "cheats", "cheat", "bool", "Allow cheats (debug console commands and the cheat menu)." },
@@ -173,6 +177,9 @@ static const SettingKey kSettings[] = {
 static const char *kSection = "settings";
 // [controller]: one key per in-game controller action (see game/pad-controls.h).
 static const char *kPadSection = "controller";
+// [controller] layout: 2 since Start opens the game menu and Back/Select the inventory.
+static const char *kPadLayoutKey = "layout";
+static const int kPadLayout = 2;
 // [keyboard]: changed in-game keys only, one line per action (game/key-bindings.h).
 static const char *kKeySection = "keyboard";
 // [movement]: Modern movement's tuning (game/movement.h; the debug menu changes it).
@@ -220,6 +227,7 @@ static void writeDefaultIni(const Common::String &path) {
 	           "# Inputs: a b x y lb rb lt rt ls rs back start dpad_up dpad_down dpad_left dpad_right none\n"
 	           "# (Xbox names; a is the bottom face button on every controller). The left stick always\n"
 	           "# moves and the right stick always aims.\n", kPadSection);
+	fprintf(f, "%s=%d\n", kPadLayoutKey, kPadLayout);
 	for (int a = 0; a < kPadActionCount; a++)
 		fprintf(f, "%s=%s\n", padActionKey(a), padInputKey(padDefaultBinding(a)));
 	fprintf(f, "\n[%s]\n"
@@ -289,6 +297,14 @@ void loadSettings(const Common::String &dataDir) {
 		}
 		ConfMan.set(padConfKey(a), value);
 	}
+	// Files from before layout 2 had the game menu on Back and the loadout on
+	// Start. Ben swapped them (Start: menu, Select/Back: inventory); move them
+	// over unless they were changed.
+	if (!ini.hasKey(kPadLayoutKey, kPadSection) && padBinding(kPadMenu) == Common::JOYSTICK_BUTTON_BACK &&
+	    padBinding(kPadLoadout) == Common::JOYSTICK_BUTTON_START) {
+		ConfMan.set(padConfKey(kPadMenu), padInputKey(Common::JOYSTICK_BUTTON_START));
+		ConfMan.set(padConfKey(kPadLoadout), padInputKey(Common::JOYSTICK_BUTTON_BACK));
+	}
 	// The keymapper reads its changes from the game's config domain (the
 	// active one) when the game's keymap is added.
 	for (int i = 0; i < keyActionCount(); i++) {
@@ -331,6 +347,7 @@ void saveSettings(const Common::String &dataDir) {
 			value = ConfMan.getBool(k->confKey) ? "true" : "false";
 		ini.setKey(k->iniKey, kSection, value);
 	}
+	ini.setKey(kPadLayoutKey, kPadSection, Common::String::format("%d", kPadLayout));
 	for (int a = 0; a < kPadActionCount; a++)
 		ini.setKey(padActionKey(a), kPadSection, padInputKey(padBinding(a)));
 	for (int i = 0; i < keyActionCount(); i++) {

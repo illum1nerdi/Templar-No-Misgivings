@@ -31,6 +31,8 @@ using namespace Templar;
 static const int W = 1920, H = 1080;
 static bool g_playing = true;
 static bool playing() { return g_playing; }
+static int g_size = 100, g_opacity = 100;
+static void look(int &size, int &opacity) { size = g_size; opacity = g_opacity; }
 
 static int g_failures = 0;
 static int g_mouseDowns = 0, g_mouseUps = 0;
@@ -80,6 +82,7 @@ int main(int argc, char **argv) {
 	SDL_Window *win = SDL_CreateWindow("touch test", W, H, 0);
 	TouchControls tc;
 	g_touchGameplayProbe = playing;
+	g_touchLookProbe = look;
 	check(win && tc.init(win), "virtual gamepad attached");
 	pump(tc);
 	check(g_pad != nullptr && SDL_GetGamepadID(g_pad) == tc.virtualPadID(), "virtual gamepad opens as a gamepad");
@@ -144,24 +147,34 @@ int main(int argc, char **argv) {
 	check(SDL_GetGamepadAxis(g_pad, SDL_GAMEPAD_AXIS_LEFTX) == 0, "menus: no stick");
 	finger(SDL_EVENT_FINGER_DOWN, 7, W - 0.8f * u, 0.8f * u);
 	pump(tc);
-	check(SDL_GetGamepadButton(g_pad, SDL_GAMEPAD_BUTTON_BACK), "menus: MENU presses Back (game menu)");
+	check(SDL_GetGamepadButton(g_pad, SDL_GAMEPAD_BUTTON_BACK) && !SDL_GetGamepadButton(g_pad, SDL_GAMEPAD_BUTTON_START),
+	      "menus: MENU presses Back (goes back a screen)");
 	finger(SDL_EVENT_FINGER_UP, 7, W - 0.8f * u, 0.8f * u);
 	pump(tc);
+	check(!SDL_GetGamepadButton(g_pad, SDL_GAMEPAD_BUTTON_BACK), "menus: MENU releases Back");
 
-	// LOADOUT (Start) is a gameplay button: with a menu open that spot clicks.
+	// LOADOUT (Back / Select) is a gameplay button: with a menu open that spot clicks.
 	g_mouseDowns = 0;
 	finger(SDL_EVENT_FINGER_DOWN, 10, W - 2.2f * u, 0.8f * u);
 	pump(tc);
-	check(!SDL_GetGamepadButton(g_pad, SDL_GAMEPAD_BUTTON_START) && g_mouseDowns == 1, "menus: LOADOUT hidden");
+	check(!SDL_GetGamepadButton(g_pad, SDL_GAMEPAD_BUTTON_BACK) && g_mouseDowns == 1, "menus: LOADOUT hidden");
 	finger(SDL_EVENT_FINGER_UP, 10, W - 2.2f * u, 0.8f * u);
 	pump(tc);
 	g_playing = true;
 	finger(SDL_EVENT_FINGER_DOWN, 11, W - 2.2f * u, 0.8f * u);
 	pump(tc);
-	check(SDL_GetGamepadButton(g_pad, SDL_GAMEPAD_BUTTON_START), "LOADOUT presses Start");
+	check(SDL_GetGamepadButton(g_pad, SDL_GAMEPAD_BUTTON_BACK), "LOADOUT presses Back / Select");
 	finger(SDL_EVENT_FINGER_UP, 11, W - 2.2f * u, 0.8f * u);
 	pump(tc);
+	// While playing, MENU is Start (the game menu). The menu it opens takes
+	// over before the finger lifts: the release still lets go of Start.
+	finger(SDL_EVENT_FINGER_DOWN, 12, W - 0.8f * u, 0.8f * u);
+	pump(tc);
+	check(SDL_GetGamepadButton(g_pad, SDL_GAMEPAD_BUTTON_START), "MENU presses Start while playing");
 	g_playing = false;
+	finger(SDL_EVENT_FINGER_UP, 12, W - 0.8f * u, 0.8f * u);
+	pump(tc);
+	check(!SDL_GetGamepadButton(g_pad, SDL_GAMEPAD_BUTTON_START), "MENU releases Start after the menu opened");
 
 	// A controller connected: the on-screen controls hide, touches are clicks.
 	g_playing = true;
@@ -193,6 +206,34 @@ int main(int argc, char **argv) {
 	check(SDL_GetGamepadAxis(g_pad, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) > 30000, "controller gone: controls back");
 	finger(SDL_EVENT_FINGER_UP, 14, W - 5.0f * u, H - 1.4f * u);
 	pump(tc);
+	g_playing = false;
+
+	// The player's size (Options > Controls): at 150% FIRE sits further in
+	// and is bigger; the same spot at 100% is the right stick, not FIRE.
+	g_playing = true;
+	const float big = 1.5f * u;
+	g_size = 150;
+	finger(SDL_EVENT_FINGER_DOWN, 15, W - 5.0f * big, H - 1.4f * big);
+	pump(tc);
+	check(SDL_GetGamepadAxis(g_pad, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) > 30000, "size 150: FIRE at its bigger place");
+	finger(SDL_EVENT_FINGER_UP, 15, W - 5.0f * big, H - 1.4f * big);
+	pump(tc);
+	g_size = 100;
+	finger(SDL_EVENT_FINGER_DOWN, 16, W - 5.0f * big, H - 1.4f * big);
+	pump(tc);
+	check(SDL_GetGamepadAxis(g_pad, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) == 0, "size 100: that spot isn't FIRE");
+	finger(SDL_EVENT_FINGER_UP, 16, W - 5.0f * big, H - 1.4f * big);
+	pump(tc);
+	// Out of range values are clamped (60%): USE in the smaller diamond.
+	g_size = 10;
+	const float small = 0.6f * u;
+	finger(SDL_EVENT_FINGER_DOWN, 17, W - 2.2f * small, H - 2.3f * small + 1.05f * small);
+	pump(tc);
+	check(SDL_GetGamepadButton(g_pad, SDL_GAMEPAD_BUTTON_SOUTH), "size clamped to 60: USE in the small diamond");
+	finger(SDL_EVENT_FINGER_UP, 17, W - 2.2f * small, H - 2.3f * small + 1.05f * small);
+	pump(tc);
+	g_size = 100;
+	g_opacity = 40;
 	g_playing = false;
 
 	// Drawing must not fail (software renderer).

@@ -480,6 +480,11 @@ static int runGame(CommandLine &cl) {
 	g_scriptOpen = scriptOpenDialog;
 	g_padRumbleHook = sdl3RumbleAllPads;
 	g_touchGameplayProbe = padGameplayActive;
+	g_touchLookProbe = [](int &size, int &opacity) {
+		size = ConfMan.hasKey("touch_size") ? ConfMan.getInt("touch_size") : 100;
+		opacity = ConfMan.hasKey("touch_opacity") ? ConfMan.getInt("touch_opacity") : 100;
+	};
+	g_touchControlsOn = touchControlsWanted();
 	system->initBackend();
 	setupKeymapper(*system);
 

@@ -9,10 +9,12 @@
  *    the stride, and lets moving again cancel the stop animation,
  *  - skips the wind-up frames of starting to run,
  *  - plays the draw, holster, kneel, roll and step animations faster,
- *  - optionally (off by default) moves him freely at the stick's exact angle
- *    and a speed set by how far it is pushed ("free analog movement").
+ *  - turns him to face the way he sets off from a standstill, faster,
+ *  - carries him further with the side steps (and optionally the back step).
+ * Free analog movement (any angle, speed from the stick) was tried and
+ * mothballed (Ben, 2026-12-14): the code stays, switched off.
  * Every number and switch is a setting ([movement] in templar.ini), changed
- * live in the debug menu (L3 + R3 in debug builds, ui/debug-menu).
+ * live in the debug menu (L3 + R3 or Ctrl+Alt+D in debug builds, ui/debug-menu).
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -51,7 +53,11 @@ struct MoveTuning {
 	int drawSpeed = 100, kneelSpeed = 100, rollSpeed = 100, stepSpeed = 100;
 	int turnSpeed = 100;       // turning on the spot, percent; 0 = instant
 	bool quickTurns = false;   // sharp turns while moving don't slow to a walk and turn on the spot
-	bool analog = false;       // free analog movement
+	bool startTurn = true;     // setting off from a standstill turns to face the new way first
+	int startTurnSpeed = 100;  // that turn's speed, percent
+	int sidestepDistance = 100; // how far the side steps carry him, percent
+	int backstepDistance = 100; // the back step (retreat) with the weapon out, percent
+	bool analog = false;       // free analog movement (mothballed: always off)
 	int analogWalk = 8, analogRun = 17; // world units per tick
 	bool analogProportional = true;
 };
@@ -67,6 +73,14 @@ inline bool modernMovement() { return moveTuning().modern; }
  * unless Modern movement speeds it up. action is an Animation::Sequence.
  */
 int moveAnimSpeed(int action);
+/** How far an animation of the controlled actor carries him, in percent (side and back steps). */
+int moveAnimDistance(int action);
+/**
+ * The mover is turning him to face the way he sets off from a standstill:
+ * the stand animations of that turn play at the start-turn speed. Cleared
+ * when the mover runs again (the turn is over).
+ */
+void moveSetStartTurn(bool on);
 /** Frames to leave out at the start of an animation of the controlled actor (size frames long). */
 int moveAnimStartSkip(int action, unsigned size);
 
