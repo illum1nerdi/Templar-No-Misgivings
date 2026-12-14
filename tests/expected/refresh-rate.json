@@ -1,7 +1,7 @@
 {
-  "01-desktop.png": "6a9415680fa947af334d9ed4aba23d12",
-  "02-120hz.png": "9a9622b1cc169f9f0c4e2c6a0efe9ccf",
-  "03-bfi-at-120hz.png": "c72786e31439ae5f2ad0a31fa3b357db",
+  "01-desktop.png": "c781eaccecf8aae78f6139e2f7deeb27",
+  "02-120hz.png": "07263ede9f58b52ed601b792d39fa9b6",
+  "03-bfi-at-120hz.png": "e8e2749ba0da9839e753f26691082f19",
   "events": [
     "tick 4: movie grey fade 40 ticks",
     "movie starts after the grey fade (40 frames)",

@@ -1,6 +1,6 @@
 {
-  "01-map.png": "346e2413f45f3cc53f48e86bda87c793",
-  "02-pause-menu.png": "7f1f18cf195bf48655942cbfe87db51d",
+  "01-map.png": "24327451c089d0b1210ca02c7f57c79f",
+  "02-pause-menu.png": "c85ef6b94bb108c070b809fac3db8952",
   "events": [
     "tick 4: movie grey fade 40 ticks",
     "movie starts after the grey fade (40 frames)",
