@@ -228,6 +228,11 @@ void OSystem_SDL3::initBackend() {
 void OSystem_SDL3::createWindow() {
 	SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_HIDDEN;
 	_fullscreen = !_options.windowed && (_options.fullscreen || ConfMan.getBool("fullscreen"));
+#ifdef __ANDROID__
+	// Always full screen on Android: SDL then hides the status and navigation bars
+	// (immersive mode), so the game gets the whole panel, not the space between them.
+	_fullscreen = true;
+#endif
 	// screen_filter; older settings files only have filtering (smooth or not).
 	_screenFilter = parseScreenFilter(ConfMan.get("screen_filter"));
 	if (_screenFilter < 0)
@@ -432,6 +437,9 @@ bool OSystem_SDL3::hasFeature(Feature f) {
 void OSystem_SDL3::setFeatureState(Feature f, bool enable) {
 	switch (f) {
 	case kFeatureFullscreenMode:
+#ifdef __ANDROID__
+		enable = true; // there is no window to go back to
+#endif
 		_fullscreen = enable;
 		_aspect = confAspectRatio(); // set from the command line after the window opened
 		applyFullscreen();
