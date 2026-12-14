@@ -27,7 +27,11 @@ only reads the controls again when it ends. Measured from the game's own animati
 - setting off from a standstill in a new direction, turns to face it first as the original
   does, but faster (300%);
 - skips the wind-up of starting to run;
-- plays drawing, holstering, kneeling, rolls and steps faster;
+- plays drawing, kneeling, rolls and steps faster; holstering (the holster action, or Draw
+  weapon / Combat from the combat stance) plays the holster animation in full at its own speed
+  (the port used to snap straight to standing);
+- ends a run the way it began: begun with the weapon drawn, the stop-and-draw; begun holstered,
+  he stops holstered (the stance he stood in while the controls were idle, `_modernRunDrawn`);
 - carries him further with a side step (150%); the back step with the weapon out can go further
   too (100% by default);
 - a run that ends against something (he is left standing) still stops with the weapon out when
@@ -54,10 +58,10 @@ and are saved when the menu closes. Pages:
   stop holstered; moving cancels the stop; interruptible steps; keep stride on turns; run
   wind-up frames skipped and speed; reset to defaults.
 - **SPEEDS**: walk and run animation speed (faster also moves faster); draw / holster, kneel /
-  stand, roll, side step / advance speeds.
+  stand, roll, side / back step and forward step speeds.
 - **TURN/STEP**: turn before setting off (on) and its speed (300%); turn-on-the-spot speed
-  (or instant); quick turns while moving; side step distance (150%) and back step distance
-  (100%), in `AnimationTracker::step`.
+  (or instant); quick turns while moving; side step distance (150%), forward step and back step
+  distance (100%), in `AnimationTracker::step`.
 - **CAMERA**: stop at level edges and how softly the camera returns to the Silencer after one
   (`camera_stop_at_edges`, `camera_edge_return_ms` in `[settings]`; see the README's Camera section).
 

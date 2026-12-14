@@ -1,4 +1,4 @@
-# Modern: running into a wall leaves him standing (the step falls back to a
+# Modern, weapon drawn: running into a wall leaves him standing (the step falls back to a
 # stand); letting go then stops like any run, with the weapon out. Classic (and
 # Modern before) put the weapon away there.
 f100   pad press b
@@ -9,6 +9,7 @@ f1100  pad press a                  # NEW GAME on the main menu
 f1200  pad press a                  # Loose Cannon
 +600   pad press b                  # skip the briefing
 +600   do teleport 61328 60808 0    # a long corridor
++100   key press c                  # draw the weapon (a run begun drawn ends drawn)
 +100   pad axis lx -1.0             # run screen-left, to the end of it
 +2000  expect anim 2                # blocked: standing
 +1     pad axis lx 0                # let go

@@ -496,8 +496,10 @@ void CruAvatarMoverProcess::handleNormalMode() {
 		}
 #ifdef TEMPLAR
 		// Templar: Modern movement can stop with the weapon holstered, or
-		// play only the end of the stop-and-draw (game/movement.h).
-		if (!rebelBase && Templar::moveTuning().stopHolstered) {
+		// play only the end of the stop-and-draw (game/movement.h). A run
+		// begun with the weapon holstered also ends holstered (Ben).
+		if (!rebelBase && (Templar::moveTuning().stopHolstered ||
+			(Templar::modernMovement() && !_modernRunDrawn))) {
 			modernWait(avatar->doAnim(Animation::stand, direction));
 			return;
 		}
@@ -582,6 +584,16 @@ void CruAvatarMoverProcess::handleNormalMode() {
 	// not doing anything in particular? stand
 	if (lastanim != Animation::stand && currentIdleTime == 0) {
 #ifdef TEMPLAR
+		// Templar: in Modern, holstering from the combat stance (the holster
+		// action, Draw weapon / Combat) plays the holster animation in full,
+		// at its own speed, before he stands (the port snapped straight to
+		// standing).
+		if (Templar::modernMovement() && (lastanim == Animation::combatStand ||
+			lastanim == Animation::stopRunningAndDrawSmallWeapon || lastanim == Animation::stopRunningAndDrawLargeWeapon) &&
+			avatar->hasAnim(Animation::unreadyWeapon)) {
+			modernWait(avatar->doAnim(Animation::unreadyWeapon, direction));
+			return;
+		}
 		modernWait(avatar->doAnim(Animation::stand, direction));
 #else
 		waitFor(avatar->doAnim(Animation::stand, direction));
@@ -1287,6 +1299,10 @@ bool CruAvatarMoverProcess::modernInterrupt() {
 
 	const int lastWant = _modernLastWant;
 	_modernLastWant = want;
+	// The stance he stands in while the controls are idle: a run begun from
+	// it ends the same way (drawn: stop-and-draw; holstered: holstered).
+	if (want == 0 && !_modernRan)
+		_modernRunDrawn = avatar->isInCombat();
 	if (!avatar->isBusy() || avatar->getGravityPID() || avatar->isDead() ||
 		Ultima8Engine::get_instance()->isAvatarInStasis())
 		return false;

@@ -57,6 +57,8 @@ struct MoveTuning {
 	int startTurnSpeed = 100;  // that turn's speed, percent
 	int sidestepDistance = 100; // how far the side steps carry him, percent
 	int backstepDistance = 100; // the back step (retreat) with the weapon out, percent
+	int forwardStepSpeed = 100;    // the step forward (advance) with the weapon out, percent
+	int forwardStepDistance = 100; // and how far it carries him, percent
 	bool analog = false;       // free analog movement (mothballed: always off)
 	int analogWalk = 8, analogRun = 17; // world units per tick
 	bool analogProportional = true;
