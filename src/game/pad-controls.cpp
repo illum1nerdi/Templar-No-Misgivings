@@ -894,8 +894,9 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 				continue;
 			const bool fully = npc->isOnScreen(), mostly = npc->isMajorityOnScreen(), partly = npc->isPartlyOnScreen();
 			const bool sees = npc->canSeeControlledActor(false);
-			logEvent("guard %u shape 0x%X at %d %d %d dir %d activity %u screen %s sees %d", id, npc->getShape(), p.x, p.y, p.z,
-			         (int)npc->getDir(), npc->getCurrentActivityNo(), fully ? "full" : mostly ? "most" : partly ? "part" : "off",
+			logEvent("guard %u shape 0x%X at %d %d %d dir %d activity %u (default %u %u %u) screen %s sees %d", id, npc->getShape(), p.x, p.y, p.z,
+			         (int)npc->getDir(), npc->getCurrentActivityNo(), npc->getDefaultActivity(0),
+			         npc->getDefaultActivity(1), npc->getDefaultActivity(2), fully ? "full" : mostly ? "most" : partly ? "part" : "off",
 			         sees ? 1 : 0);
 		}
 		return true;

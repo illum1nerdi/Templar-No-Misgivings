@@ -758,6 +758,14 @@ uint16 Actor::setActivityCru(int activity) {
 	if (isDead() || World::get_instance()->getControlledNPCNum() == _objId
 		|| hasActorFlags(ACT_WEAPONREADY) || activity == 0)
 		return 0;
+#ifdef TEMPLAR
+	// CRUSADER.EXE 10e8:2cfa refuses any change while the NPC surrenders:
+	// the surrender process sets NPC record +0x5a bit 0 when it is created
+	// (1100:0383) and clears it when it ends. ScummVM let alerts and
+	// scripts pull surrendered workers out of it.
+	if (GAME_IS_REMORSE && Kernel::get_instance()->findProcess(_objId, 0x25f))
+		return 0;
+#endif
 
 	Common::RandomSource &rs = Ultima8Engine::get_instance()->getRandomSource();
 	if ((World::get_instance()->getGameDifficulty() == 4) && rs.getRandomBit()) {

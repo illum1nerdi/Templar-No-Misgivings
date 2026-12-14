@@ -3,8 +3,8 @@
     "tick 4: movie grey fade 40 ticks",
     "movie starts after the grey fade (40 frames)",
     "guards from 60656 59312 16",
-    "guard 2 shape 0x2FD at 61412 61692 0 dir 8 activity 8 screen full sees 0",
-    "guard 3 shape 0x2FD at 61614 60290 0 dir 12 activity 3 screen full sees 1",
-    "guard 4 shape 0x2F6 at 61464 59776 0 dir 6 activity 1 screen full sees 0"
+    "guard 2 shape 0x2FD at 61412 61692 0 dir 8 activity 8 (default 8 8 5) screen full sees 0",
+    "guard 3 shape 0x2FD at 61614 60290 0 dir 12 activity 3 (default 3 3 9) screen full sees 1",
+    "guard 4 shape 0x2F6 at 61464 59776 0 dir 6 activity 1 (default 1 1 7) screen full sees 0"
   ]
 }
