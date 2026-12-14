@@ -1,0 +1,12 @@
+{
+  "01-run.png": "22f199512c63d5a084a7294c8eaf8859",
+  "02-walk.png": "4882c0bebeb800360ae7c068989b8a45",
+  "03-tactical.png": "3effaebc99533e36833ec85073696a5e",
+  "04-crouch.png": "7c41f93be2efebc138a765d4c33978e5",
+  "05-crouch-no-lt.png": "58f690951bf5025d00c1e94d79d0a853",
+  "06-option.png": "fc845f72d6ca02b09f4a0bc31985f34a",
+  "07-off.png": "c203a2e991c1a6b784310dbd78f55c47",
+  "events": [
+    "tick 116: search auto 9263 shape 0x102 (nearest)"
+  ]
+}

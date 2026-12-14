@@ -1,0 +1,9 @@
+{
+  "01-walk.png": "fc1e894a3aecec91d9a16bccaa1ea99d",
+  "02-run.png": "44eb34c4ed9b3c6e57c6a2e499d1b718",
+  "03-tactical.png": "32bfeb62132e9d3ff90f658a50fc35e0",
+  "04-crouch.png": "4552c6a3d076ed264a52a1a2aa5a8308",
+  "events": [
+    "tick 116: search auto 9263 shape 0x102 (nearest)"
+  ]
+}

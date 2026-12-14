@@ -1,8 +1,8 @@
 {
-  "01-numbers.png": "a64b9ff6b1604406e345d70d1146e88f",
-  "02-option.png": "c9c455506e93ff4a82c8560036400671",
-  "03-option-off.png": "c2dd73dd0b50c74f8f54b142e37a4c90",
-  "04-classic.png": "0067aa7d62d392b6e5b05c4c76916ac7",
+  "01-numbers.png": "6a00b7c0f952da941c3f51104cd1e5a7",
+  "02-option.png": "11594fed87906e2601a9537459785bb9",
+  "03-option-off.png": "ecd0714e331f4c511beb07fa2136aa43",
+  "04-classic.png": "ff192de67a3415c2004d8bccb8db60c4",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "rumble hit low 61502 high 63405 ms 272"
