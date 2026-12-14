@@ -2,7 +2,7 @@
   "01-catwalk.png": "0841dfce734514a3ca15f60d469bd3b1",
   "02-fallen.png": "a957f10e63c22bd3597b2c3e5bd119ff",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 169: search none (out of reach)",

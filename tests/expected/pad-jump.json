@@ -2,7 +2,7 @@
   "01-hop.png": "e4a11de57572c7bf4ddde9270cf9ca9b",
   "02-long.png": "6b5c5078321065bcc42e611c2bd464be",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 254: search none (out of reach)",

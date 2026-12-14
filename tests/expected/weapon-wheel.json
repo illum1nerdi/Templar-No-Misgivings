@@ -3,7 +3,7 @@
   "02-wheel-down.png": "3f0e10ef5ec1f7429d02e6be560326a3",
   "03-selected.png": "8e8fdfb7f926049cfd8673e8f86bf3f3",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "weapon wheel: shape 0x32e"

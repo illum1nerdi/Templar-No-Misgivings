@@ -3,7 +3,7 @@
   "02-ammo.png": "98e9d7bd513a1b0f189a5bafddbb8807",
   "03-stopped.png": "646bd9af5c51fe1f5b89aab7d08feb7e",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 169: search auto 3495 shape 0x81 (previous out of reach)",

@@ -3,7 +3,7 @@
   "02-at-ammo-still-weapon.png": "ac5ec214307a52ed1246b22f258e66bc",
   "03-ammo.png": "89f6fd5f674712364de6c75cedc7e198",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 169: search auto 3512 shape 0x332 (previous out of reach)",

@@ -3,7 +3,7 @@
   "03-at-edge.png": "221c2676d7bd2eeededa02d726695613",
   "04-past-edge.png": "827a5cf86ccf27536640e1b2f1e4eb7d",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 169: search auto 9279 shape 0x477 (previous out of reach)",

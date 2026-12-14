@@ -3,7 +3,7 @@
   "02-speeds.png": "b9f66bc3b975676f4020a6814f49d13a",
   "03-turns-steps.png": "4cc4c06c7f5dd10cd3c76ea268316d58",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 169: search none (out of reach)",

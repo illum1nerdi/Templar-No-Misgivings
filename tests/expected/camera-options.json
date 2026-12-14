@@ -4,7 +4,7 @@
   "03-smoothing-locked.png": "348e18ea4fd102d0ddc595e5668168a0",
   "04-walking-locked.png": "718425a9c4aafc0b1c34a6d4728bdb9d",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)"
   ]
