@@ -1,0 +1,36 @@
+# Options > Video > Refresh rate on a display whose full screen modes offer
+# 59.94, 60, 120, 144 and 240 Hz and whose desktop runs at 144 Hz (stand-ins
+# from --refresh-rates, which also let the row be chosen in a window, since
+# headless runs stay windowed): DESKTOP comes first and BFI can't run at
+# 144 Hz; picking 120 HZ is logged and BFI's help line follows (2 lit + 2 black).
+#! --resolution=1920x1080 --display-scale=1.0 --zoom=2 --refresh-rate=144 --refresh-rates=59.94,60,120,144,240
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return               # NEW GAME on the main menu
+f1200  key press return               # Loose Cannon (the default)
++600   key press escape               # skip the briefing movie
++600   pad press back                 # game menu
++30    pad press down
++5     pad press down
++5     pad press down
++5     pad press down
++5     pad press down
++5     pad press down
++5     pad press a                    # options
++30    pad press down
++5     pad press down
++5     pad press down
++5     pad press down
++5     pad press down
++5     pad press down
++5     pad press down                 # refresh rate
++20    screenshot 01-desktop.png
++5     pad press right                # 60 HZ
++5     pad press right                # 120 HZ
++20    screenshot 02-120hz.png
++5     pad press down                 # black frame insertion
++20    screenshot 03-bfi-at-120hz.png
++5     pad press b                    # (saves the settings)
++1     quit

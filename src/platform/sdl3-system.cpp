@@ -245,7 +245,7 @@ void OSystem_SDL3::createWindow() {
 	int w, h;
 	initialWindowSize(w, h);
 	setWindowResolution(w, h);
-	SDL_SetWindowFullscreen(_window, _fullscreen);
+	applyFullscreen();
 	if (!_options.headless)
 		SDL_ShowWindow(_window);
 	SDL_HideCursor();
@@ -367,8 +367,7 @@ void OSystem_SDL3::setFeatureState(Feature f, bool enable) {
 	switch (f) {
 	case kFeatureFullscreenMode:
 		_fullscreen = enable;
-		if (_window)
-			SDL_SetWindowFullscreen(_window, enable);
+		applyFullscreen();
 		break;
 	case kFeatureFilteringMode:
 		if (enable)
@@ -638,7 +637,83 @@ void OSystem_SDL3::present() {
 // Black frame insertion (platform/bfi.h)
 // ---------------------------------------------------------------------------
 
+static int confRefreshRate() {
+	return MAX(ConfMan.getInt("refresh_rate"), 0);
+}
+
+void OSystem_SDL3::getFullscreenRates(Common::Array<float> &rates) const {
+	rates.clear();
+	if (!_options.refreshRates.empty()) {
+		Common::String list = _options.refreshRates;
+		const char *p = list.c_str();
+		while (*p) {
+			const float hz = (float)atof(p);
+			if (hz > 0.0f)
+				rates.push_back(hz);
+			const char *comma = strchr(p, ',');
+			if (!comma)
+				break;
+			p = comma + 1;
+		}
+		return;
+	}
+	if (!_window)
+		return;
+	SDL_DisplayID display = SDL_GetDisplayForWindow(_window);
+	const SDL_DisplayMode *desk = display ? SDL_GetDesktopDisplayMode(display) : nullptr;
+	int count = 0;
+	SDL_DisplayMode **modes = display ? SDL_GetFullscreenDisplayModes(display, &count) : nullptr;
+	if (!modes)
+		return;
+	// Only the desktop's own resolution: other sizes would be scaled by the monitor.
+	for (int i = 0; i < count; i++)
+		if (desk && modes[i]->w == desk->w && modes[i]->h == desk->h && modes[i]->pixel_density == desk->pixel_density)
+			rates.push_back(modes[i]->refresh_rate);
+	SDL_free(modes);
+}
+
+void OSystem_SDL3::applyFullscreen() {
+	if (!_window)
+		return;
+	// A chosen rate needs exclusive full screen in a mode of the desktop's
+	// size (same pixels, never scaled); otherwise borderless desktop full screen.
+	const SDL_DisplayMode *use = nullptr;
+	SDL_DisplayMode **modes = nullptr;
+	const int want = confRefreshRate();
+	if (_fullscreen && want > 0 && _options.refreshRates.empty()) {
+		SDL_DisplayID display = SDL_GetDisplayForWindow(_window);
+		const SDL_DisplayMode *desk = display ? SDL_GetDesktopDisplayMode(display) : nullptr;
+		int count = 0;
+		modes = display ? SDL_GetFullscreenDisplayModes(display, &count) : nullptr;
+		Common::Array<float> rates;
+		Common::Array<int> index;
+		for (int i = 0; modes && desk && i < count; i++)
+			if (modes[i]->w == desk->w && modes[i]->h == desk->h && modes[i]->pixel_density == desk->pixel_density) {
+				rates.push_back(modes[i]->refresh_rate);
+				index.push_back(i);
+			}
+		const int pick = rates.empty() ? -1 : pickRefreshRate(&rates[0], rates.size(), want);
+		if (pick >= 0)
+			use = modes[index[pick]];
+		else
+			warning("Refresh rate %d Hz isn't offered at the desktop resolution; using the desktop's", want);
+	}
+	SDL_SetWindowFullscreenMode(_window, use);
+	SDL_SetWindowFullscreen(_window, _fullscreen);
+	if (modes)
+		SDL_free(modes);
+	refreshBfi();
+}
+
 float OSystem_SDL3::displayRefreshHz() const {
+	// --refresh-rates (tests): the chosen stand-in rate applies windowed too.
+	if (!_options.refreshRates.empty() && confRefreshRate() > 0) {
+		Common::Array<float> rates;
+		getFullscreenRates(rates);
+		const int pick = rates.empty() ? -1 : pickRefreshRate(&rates[0], rates.size(), confRefreshRate());
+		if (pick >= 0)
+			return rates[pick];
+	}
 	if (_options.bfiRefreshHz > 0.0f)
 		return _options.bfiRefreshHz;
 	if (!_window || _options.headless)
@@ -1256,6 +1331,10 @@ bool OSystem_SDL3::translateEvent(const SDL_Event &evIn, Common::Event &event) {
 		_screenDirty = true;
 		return false;
 
+	case SDL_EVENT_DISPLAY_CURRENT_MODE_CHANGED:
+		refreshBfi(); // a new refresh rate
+		return false;
+
 	case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
 	case SDL_EVENT_WINDOW_DISPLAY_CHANGED:
 	case SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED:
@@ -1532,6 +1611,16 @@ bool bfiStartsFrame() { return sdlSystem()->bfiStartsFrame(); }
 void bfiPresentHeld() { sdlSystem()->presentHeld(); }
 BfiPlan displayBfiPlan() { return sdlSystem()->bfiPlanNow(); }
 void displayBfiSettingsChanged() { sdlSystem()->refreshBfi(); }
+int displayRefreshRateChoices(int *out, int maxOut) {
+	Common::Array<float> rates;
+	sdlSystem()->getFullscreenRates(rates);
+	return rates.empty() ? 0 : refreshRateChoices(&rates[0], rates.size(), out, maxOut);
+}
+void displayRefreshRateChanged() { sdlSystem()->applyFullscreen(); }
+bool displayRefreshRateSelectable() {
+	return sdlSystem()->getFeatureState(OSystem::kFeatureFullscreenMode) || !sdlSystem()->getOptions().refreshRates.empty();
+}
+int displayCurrentRefreshHz() { return (int)(sdlSystem()->bfiPlanNow().refreshHz + 0.5f); }
 
 void sdl3RumbleAllPads(uint16 low, uint16 high, uint32 ms) {
 	int count = 0;

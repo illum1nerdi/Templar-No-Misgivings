@@ -1320,7 +1320,7 @@ class OptionsScreen : public MenuScreen {
 public:
 	enum {
 		kTabBase = 900,
-		kFullscreen = 1, kResolution, kFiltering, kFrameSkip, kZoom, kWideActivation, kBfi, kBfiBoost,
+		kFullscreen = 1, kResolution, kFiltering, kFrameSkip, kZoom, kWideActivation, kBfi, kBfiBoost, kRefreshRate,
 		kMusic = 10, kSfx, kSpeech, kMute, kAudioQuality, kMusicStereo, kMusicReverb,
 		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40, kInstantFalling = 45,
 		kMinimap = 50, kMinimapSize, kMinimapOpacity, kMeterNumbers = 55, kHudZoom = 80, kMinimapZoom,
@@ -1400,6 +1400,13 @@ public:
 				f.desc = filterHelp(f.value);
 			}
 			row(kFrameSkip, Widget::kToggle, "FRAME SKIPPING", "Skip animation frames when the computer can't keep up.").value = confBool("frameSkip", false);
+			{
+				// Full screen refresh rate: DESKTOP or a rate the display offers (platform/bfi.h).
+				Widget &r = row(kRefreshRate, Widget::kChoice, "REFRESH RATE", "");
+				fillRefreshRates(r);
+				r.enabled = displayRefreshRateSelectable();
+				r.desc = refreshHelp(r.enabled);
+			}
 			{
 				// Black frame insertion (platform/bfi.h), with its photosensitivity warning.
 				Widget &b = row(kBfi, Widget::kToggle, "BLACK FRAME INSERTION", "");
@@ -1625,6 +1632,20 @@ public:
 		case kFullscreen:
 			g_system->setFeatureState(OSystem::kFeatureFullscreenMode, w.value != 0);
 			ConfMan.setBool("fullscreen", w.value != 0);
+			if (Widget *r = findWidget(kRefreshRate)) {
+				r->enabled = displayRefreshRateSelectable();
+				r->desc = refreshHelp(r->enabled);
+			}
+			if (Widget *b = findWidget(kBfi))
+				b->desc = bfiHelp();
+			break;
+		case kRefreshRate:
+			ConfMan.setInt("refresh_rate", w.value <= 0 || w.value > (int)_refreshRates.size() ? 0 : _refreshRates[w.value - 1]);
+			displayRefreshRateChanged();
+			w.desc = refreshHelp(true);
+			if (Widget *b = findWidget(kBfi))
+				b->desc = bfiHelp();
+			logEvent("refresh rate %d (display now %d Hz)", ConfMan.getInt("refresh_rate"), displayCurrentRefreshHz());
 			break;
 		case kResolution:
 			if (w.value < (int)ARRAYSIZE(kResolutions)) {
@@ -1798,6 +1819,38 @@ private:
 		if (Widget *wd = findWidget(kMinimapZoom))
 			wd->desc = minimapZoomHelp();
 	}
+	void fillRefreshRates(Widget &r) {
+		int rates[32];
+		const int n = displayRefreshRateChoices(rates, 32);
+		_refreshRates.clear();
+		r.choices.push_back("DESKTOP");
+		const int want = confInt("refresh_rate", 0);
+		r.value = 0;
+		for (int i = 0; i < n; i++) {
+			_refreshRates.push_back(rates[i]);
+			r.choices.push_back(Common::String::format("%d HZ", rates[i]));
+			if (rates[i] == want)
+				r.value = i + 1;
+		}
+		if (want > 0 && r.value == 0) {
+			// Kept from another display: show it, the desktop's rate is used.
+			_refreshRates.push_back(want);
+			r.choices.push_back(Common::String::format("%d HZ", want));
+			r.value = r.choices.size() - 1;
+		}
+	}
+
+	static Common::String refreshHelp(bool full) {
+		Common::String s = "The refresh rate in full screen. DESKTOP keeps your display's own. "
+		                   "Black frame insertion wants 60, 120 or 240 Hz.";
+		const int hz = displayCurrentRefreshHz();
+		if (!full)
+			s += " Full screen only: a window runs at the desktop's rate.";
+		if (hz > 0)
+			s += Common::String::format(" Now %d Hz.", hz);
+		return s;
+	}
+
 	static Common::String bfiHelp() {
 		Common::String s = "WARNING: FLICKERS 30 TIMES A SECOND. Leave off if you are sensitive to flashing light (photosensitive epilepsy). "
 		                   "Clearer motion, like a CRT: each game frame is shown, then black for as long.";
@@ -1813,7 +1866,7 @@ private:
 			s += " Needs vsync on a 60, 120 or 240 Hz display; this display's rate is unknown, so it stays off.";
 			break;
 		default:
-			s += Common::String::format(" Needs a 60, 120 or 240 Hz display: at %d Hz it stays off.", hz);
+			s += Common::String::format(" Needs 60, 120 or 240 Hz: at %d Hz it stays off (see Refresh rate, full screen).", hz);
 			break;
 		}
 		return s;
@@ -1861,6 +1914,7 @@ private:
 
 	int _tab;
 	int _focusAfter = -1;
+	Common::Array<int> _refreshRates; // the REFRESH RATE choices after DESKTOP, in Hz
 	Common::Rect _panel, _helpPanel;
 	int _rowX = 0, _rowY = 0, _rowW = 0, _titleX = 0, _rowStep = 26;
 };
