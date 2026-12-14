@@ -1,8 +1,11 @@
 {
-  "01-debug-camera.png": "93382c128e183ca00836e2ae3a25fe47",
-  "02-running.png": "f25b81c6619cac9b1a64c4950c79cae4",
-  "03-at-edge.png": "52f2ad04e93f911fc03bde77f3faf4ca",
-  "04-past-edge.png": "afd7941db52680c792495c91a69e9c03",
+  "01-debug-camera.png": "658c24a184ca41845c0f4f1e5f246237",
+  "02-running.png": "5513fb3d7ecd3ff222bc67385d184a4a",
+  "03-at-edge.png": "18c1b6325ffd20a070a640539a97f18f",
+  "04-past-edge.png": "f31e8fef1ee9e46b0ddb86109dbf0959",
+  "05-turning-back.png": "2f1ac6b7965c6f103ce8d01648c9f3f6",
+  "06-easing-back.png": "1376758a9cb5e3b0a39c3529f92eb624",
+  "07-back-on-him.png": "4720f43b8b13cee53e12ec89ada81f2b",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "debug menu opened",
