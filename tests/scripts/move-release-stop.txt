@@ -1,6 +1,6 @@
 # Modern: letting go of the stick after a run passes through the walk zone on
 # its way to the centre; a walking step started there used to end in the
-# walking stop, weapon holstered (Ben saw it about one run in six). A walk
+# walking stop, weapon holstered (Illuminerdi saw it about one run in six). A walk
 # that short still stops like a run. A real walk still stops holstered.
 f100   pad press b
 f200   pad press b

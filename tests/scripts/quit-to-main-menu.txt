@@ -1,4 +1,4 @@
-# Quit in a mission (Ben): a confirm, then back to the main menu (no intro
+# Quit in a mission (Illuminerdi): a confirm, then back to the main menu (no intro
 # movie), not to the desktop. The game menu has no CREDITS in a mission.
 f100   pad press b
 f200   pad press b

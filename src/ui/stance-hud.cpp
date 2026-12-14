@@ -105,7 +105,7 @@ Stance currentStance() {
 	const MainActor *av = getMainActor();
 	if (!av)
 		return kStanceRun;
-	// Crouched, whether or not the trigger is held (Ben).
+	// Crouched, whether or not the trigger is held (Illuminerdi).
 	if (av->isKneeling())
 		return kStanceCrouch;
 	if (g_lastInputWasPad) {
@@ -138,13 +138,13 @@ void stanceIconScale(int &num, int &den) {
 	den = 100;
 }
 
-// Each stance's animation (Ben picked frame 3 of walk and run), facing down-right on screen
+// Each stance's animation (Illuminerdi picked frame 3 of walk and run), facing down-right on screen
 // (direction east in the world: dir 4 of 16).
 static uint32 kActions[kStanceCount] = {
 	Animation::walkCru, Animation::runCru, Animation::combatStandSmallWeapon, Animation::kneelingWithSmallWeapon
 };
 static const Direction kIconDir = dir_east;
-// The gun drawn 1.5x its size (in tenths), so it shows in the icon (Ben).
+// The gun drawn 1.5x its size (in tenths), so it shows in the icon (Illuminerdi).
 static const int kWeaponScale = 15;
 
 // The Silencer's starting pistol (BA-40): its weapon overlay goes in his
