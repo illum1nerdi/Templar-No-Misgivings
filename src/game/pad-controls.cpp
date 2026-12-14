@@ -480,6 +480,8 @@ static void actionDown(int action) {
 		break;
 	case kPadDropWeapon: engineAction(ACTION_DROP_WEAPON, true); break;
 	case kPadHolster:
+		if (mover)
+			mover->padHolstered(); // also mid-run, when the weapon looks away already
 		if (engine && getControlledActor() && getControlledActor()->isInCombat())
 			engineAction(ACTION_COMBAT, true);
 		break;
@@ -509,6 +511,15 @@ static bool holdPressed(int action) {
 	g_heldSince[h] = MAX<uint32>(1, Kernel::get_instance()->getTickNum());
 	g_heldSinceMs[h] = g_system->getMillis();
 	g_heldLong[h] = false;
+	// Jump while running: a long jump at once, the whole of it, however
+	// short the press (Ben). Counted as the hold, so the release does nothing.
+	if (action == kPadJump && !modalOpen()) {
+		CruAvatarMoverProcess *m = cruMover();
+		if (m && m->padRunning()) {
+			g_heldLong[h] = true;
+			m->padJump(true);
+		}
+	}
 	return true;
 }
 
@@ -804,14 +815,17 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 	else if (!strcmp(what, "teleport")) {
 		// Move the Silencer on the current map (world coordinates: twice the
 		// ones in FIXED.DAT), camera and active area with him. Unlike the
-		// debugger's MainActor::teleport this needs no cheats.
-		int x = 0, y = 0, z = 0;
-		if (sscanf(arg, "%d %d %d", &x, &y, &z) != 3)
+		// debugger's MainActor::teleport this needs no cheats. An optional
+		// fourth number turns him to that direction (0-15, 0 is north).
+		int x = 0, y = 0, z = 0, dir = -1;
+		if (sscanf(arg, "%d %d %d %d", &x, &y, &z, &dir) < 3)
 			return false;
 		MainActor *av = getMainActor();
 		if (!av)
 			return false;
 		av->teleport(av->getMapNum(), x, y, z);
+		if (dir >= 0 && dir < 16)
+			av->setDir(static_cast<Direction>(dir));
 		const Point3 p(x, y, z);
 		World::get_instance()->getCurrentMap()->updateFastArea(p, p);
 		return true;
@@ -851,6 +865,26 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 			         id, npc->getShape(), si ? si->_x : 0, si ? si->_y : 0, si ? si->_z : 0,
 			         p.x, p.y, p.z, r.x, r.y, r.z, t.x, t.y, t.z);
 		}
+		return true;
+	}
+	else if (!strcmp(what, "sight")) {
+		// Log whether an item (a camera, a guard, a turret) can see the
+		// Silencer and he can shoot it: the range the usecode intrinsic
+		// I_getRangeIfVisible gives cameras (0: not visible), and his fire
+		// distance in the direction he faces, which the reticle needs
+		// (0: no clear shot).
+		const uint32 id = strtoul(arg, nullptr, 0);
+		const Item *it = getItem(id);
+		const Actor *av = getControlledActor();
+		if (!it || !av)
+			return false;
+		int range = it->getRangeIfVisible(*av) / 32;
+		if ((range & 0xf) != 0)
+			range++;
+		if (range > 48)
+			range = 0;
+		logEvent("sight %u shape 0x%X frame %u range %d fire %u", id, it->getShape(), it->getFrame(),
+		         range, av->fireDistance(it, av->getDir(), 0, 0, 0));
 		return true;
 	}
 	else if (!strcmp(what, "inventory")) {

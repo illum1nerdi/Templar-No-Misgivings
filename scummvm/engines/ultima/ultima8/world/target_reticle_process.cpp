@@ -108,6 +108,20 @@ bool TargetReticleProcess::findTargetItem() {
 	Point3 pt = mainactor->getLocation();
 
 	Item *item = currentmap->findBestTargetItem(pt.x, pt.y, pt.z, dir, dirmode_16dirs);
+#ifdef TEMPLAR
+	// Templar: as the DOS original, no reticle on a target the Silencer
+	// couldn't shoot from where he stands (CRUSADER.EXE 1130:0459 calls the
+	// fire-distance check, 1128:1755, before it places the reticle), nor on
+	// one further than 0x400 away in the original's units (x and y halved;
+	// 1120:0158, the target picker). Without this the reticle found turrets
+	// still hidden behind wall panels and other targets out of sight.
+	if (item) {
+		const Point3 ipt = item->getLocation();
+		const int dist = MAX(MAX(abs(pt.x / 2 - ipt.x / 2), abs(pt.y / 2 - ipt.y / 2)), abs(pt.z - ipt.z));
+		if (dist > 0x400 || !mainactor->fireDistance(item, dir, 0, 0, 0))
+			item = nullptr;
+	}
+#endif
 
 	if (item && item->getObjId() != _lastTargetItem) {
 		Item *lastItem = getItem(_lastTargetItem);

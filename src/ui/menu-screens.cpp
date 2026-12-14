@@ -674,9 +674,13 @@ private:
 // Controller buttons (Options > Controls)
 // ---------------------------------------------------------------------------
 
+/** Remapping: the controller's buttons, or the keys when the keyboard was used last. */
+static MenuScreen *newRemapScreen();
+static MenuScreen *newKeyboardKeysScreen();
+
 class PadButtonsScreen : public MenuScreen {
 public:
-	enum { kActionBase = 1, kReset = 100, kMouse = 101 };
+	enum { kActionBase = 1, kReset = 100, kKeys = 102 };
 
 	Backdrop backdrop() const override { return kBackdropTech; }
 
@@ -686,18 +690,23 @@ public:
 		const int top = 16 + Painter::fontHeight(kFontTitle) + Painter::fontHeight(kFontSmall) + 22;
 		_titleX = x0;
 		const int rows = (kPadActionCount + 1) / 2;
-		const int panelH = 16 + rows * 26 + 30;
+		// Rows close up when they would push the help panel under the prompts.
+		const int helpH = 46;
+		const int step = CLIP((h - 30 - helpH - 8 - top - 16 - 30) / (rows + 1), 18, 26);
+		const int panelH = 16 + rows * step + 30;
 		_panel = Common::Rect(x0, top, x0 + pw, top + panelH);
-		_helpPanel = Common::Rect(x0, _panel.bottom + 8, x0 + pw, _panel.bottom + 8 + 46);
+		_helpPanel = Common::Rect(x0, _panel.bottom + 8, x0 + pw, _panel.bottom + 8 + helpH);
 		const int colW = (pw - 40) / 2;
 		for (int a = 0; a < kPadActionCount; a++) {
 			const int col = a / rows, r = a % rows;
-			const int x = x0 + 16 + col * (colW + 8), y = top + 10 + r * 26;
-			Widget &wd = add(kActionBase + a, Widget::kButton, Common::Rect(x, y, x + colW, y + 22), padActionLabel(a), padActionHelp(a));
+			const int x = x0 + 16 + col * (colW + 8), y = top + 10 + r * step;
+			Widget &wd = add(kActionBase + a, Widget::kButton, Common::Rect(x, y, x + colW, y + step - 4), padActionLabel(a), padActionHelp(a));
 			wd.detail = a == _capturing ? Common::String("PRESS A BUTTON") : padInputName(padBinding(a));
 		}
-		const int ry = top + 10 + rows * 26;
-		add(kReset, Widget::kButton, Common::Rect(x0 + pw / 2 - 110, ry, x0 + pw / 2 + 110, ry + 22), "RESET TO DEFAULTS",
+		const int ry = top + 10 + rows * step;
+		add(kKeys, Widget::kButton, Common::Rect(x0 + pw / 2 - 230, ry, x0 + pw / 2 - 10, ry + 22), "KEYBOARD KEYS",
+		    "Change the keys instead: fire, movement, rolls, items, the map and more.");
+		add(kReset, Widget::kButton, Common::Rect(x0 + pw / 2 + 10, ry, x0 + pw / 2 + 230, ry + 22), "RESET TO DEFAULTS",
 		    "Put every action back on its standard button.");
 		if (_focusId >= 0)
 			setFocusId(_focusId);
@@ -717,6 +726,11 @@ public:
 	}
 
 	void activate(Widget &w) override {
+		if (w.id == kKeys) {
+			_menu->playSound(1);
+			_menu->push(newKeyboardKeysScreen());
+			return;
+		}
 		if (w.id == kReset) {
 			padResetBindings();
 			_menu->playSound(1);
@@ -853,7 +867,7 @@ public:
 
 	void activate(Widget &w) override {
 		if (w.id == kChange)
-			_menu->push(new PadButtonsScreen());
+			_menu->push(newRemapScreen());
 	}
 
 	void prompts(Common::Array<Prompt> &out) const override {
@@ -1267,6 +1281,16 @@ private:
 	int _titleX = 0;
 };
 
+static MenuScreen *newKeyboardKeysScreen() {
+	return new KeyboardKeysScreen();
+}
+
+static MenuScreen *newRemapScreen() {
+	if (g_lastInputWasPad)
+		return new PadButtonsScreen();
+	return new KeyboardKeysScreen();
+}
+
 // ---------------------------------------------------------------------------
 // Options
 // ---------------------------------------------------------------------------
@@ -1312,9 +1336,8 @@ public:
 		kMusic = 10, kSfx, kSpeech, kMute, kAudioQuality, kMusicStereo, kMusicReverb,
 		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40, kInstantFalling = 45,
 		kMinimap = 50, kMinimapSize, kMinimapOpacity, kMeterNumbers = 55, kStanceIcon = 56, kTacticalRelative = 57, kHudZoom = 80, kMinimapZoom,
-		kPrompts = 25, kPadButtons, kRumble, kDpadMove, kTank, kKeyboardKeys = 60, kCameraSmoothing = 70, kAutosave = 75,
-		kMovement = 85, kTouchSize = 90, kTouchOpacity,
-		kInfo = 30
+		kPrompts = 25, kPadButtons, kRumble, kDpadMove, kTank, kCameraSmoothing = 70, kAutosave = 75,
+		kMovement = 85, kTouchSize = 90, kTouchOpacity
 	};
 
 	OptionsScreen() : _tab(0) {}
@@ -1439,13 +1462,14 @@ public:
 				Widget &cs = row(kCameraSmoothing, Widget::kSlider, "CAMERA SMOOTHING",
 					"How softly the camera follows the Silencer. Higher scrolls more gently but trails further behind. LOCKED keeps it on him.");
 				cs.max = kCameraSmoothingMax; cs.step = 20;
-				cs.value = CLIP(ConfMan.hasKey("camera_smoothing_ms") ? ConfMan.getInt("camera_smoothing_ms") : 120, 0, kCameraSmoothingMax);
+				cs.value = CLIP(ConfMan.hasKey("camera_smoothing_ms") ? ConfMan.getInt("camera_smoothing_ms") : 200, 0, kCameraSmoothingMax);
 				cs.detail = cameraSmoothingLabel(cs.value);
 				cs.widestDetail = Painter::textWidth(kFontItem, "LOCKED") > Painter::textWidth(kFontItem, "300 MS") ? "LOCKED" : "300 MS";
 				cs.enabled = confBool("camera_on_player", true);
 			}
 			row(kWideActivation, Widget::kToggle, "WAKE THE WHOLE VIEW",
-				"Off: enemies and traps wake up as in the original, when they come into the old 640x480 view, even if you see further. "
+				"Off: enemies and traps wake up when they come within a 1280x720 area around the centre of the view, even if you see further "
+				"(the original woke only its 640x480 view). "
 				"On: everything you can see wakes up.").value = confBool("wide_activation", false);
 			row(kInstantFalling, Widget::kToggle, "INSTANT FALLING",
 				"On: the Silencer falls as soon as the floor under him gives way. "
@@ -1521,9 +1545,11 @@ public:
 				if (cur == kPromptKeys[i])
 					pr.value = i;
 			}
-			Widget &pb = row(kPadButtons, Widget::kButton, "CONTROLLER BUTTONS",
-				"See and change the in-game controller buttons: fire, aim, roll, crouch, use, weapons and items.");
-			pb.detail = Common::String::format("FIRE %s, AIM %s", padInputName(padBinding(kPadFire)).c_str(), padInputName(padBinding(kPadAim)).c_str());
+			Widget &pb = row(kPadButtons, Widget::kButton, "REMAP CONTROLS",
+				"Change the in-game buttons, or the keys when you are playing on the keyboard. "
+				"Menus always select with A / Enter and go back with B / Escape.");
+			pb.detail = g_lastInputWasPad ? Common::String::format("FIRE %s", padInputName(padBinding(kPadFire)).c_str())
+			                              : Common::String::format("FIRE %s", keyBindingName(0).c_str());
 			Widget &ru = row(kRumble, Widget::kSlider, "RUMBLE",
 				"How hard the controller shakes when you are hit or something explodes nearby. 0 turns it off.");
 			ru.max = 100; ru.step = 10;
@@ -1531,9 +1557,6 @@ public:
 			row(kDpadMove, Widget::kToggle, "D-PAD MOVEMENT",
 				"Move with the D-pad instead of the left stick. The left stick then does the D-pad's jobs: push it up, down, left or right. Its click still switches walk and run.").value =
 				padDpadMoves();
-			Widget &kk = row(kKeyboardKeys, Widget::kButton, "KEYBOARD KEYS",
-				"See and change the in-game keys: fire, movement, rolls, items, the map and more.");
-			kk.detail = Common::String::format("FIRE %s", keyBindingName(0).c_str());
 			row(kTank, Widget::kToggle, "TANK MOVEMENT",
 				"Left and right on the stick turn the Silencer, forward walks the way he faces and back steps back, like the PC arrow keys.").value =
 				padTankMode();
@@ -1554,23 +1577,6 @@ public:
 				mv.choices.push_back("CLASSIC");
 				mv.choices.push_back("MODERN");
 				mv.value = moveTuning().modern ? 1 : 0;
-			}
-			// Button names as printed on the controller in use.
-			static const char *const kNames[3][5] = {
-				// south, east, west, shoulders, start
-				{ "A", "B", "X", "LB RB", "START" },
-				{ "CROSS", "CIRCLE", "SQUARE", "L1 R1", "OPTIONS" },
-				{ "B", "A", "Y", "L R", "+" },
-			};
-			const char *const *n = kNames[padStyle()];
-			const Common::String rows[][2] = {
-				{ "SELECT", Common::String::format("%s / ENTER", n[0]) },
-				{ "BACK", Common::String::format("%s / ESC", n[1]) },
-				{ "GAME MENU", Common::String::format("%s / ESC", padInputName(padBinding(kPadMenu)).c_str()) },
-			};
-			for (uint i = 0; i < ARRAYSIZE(rows); i++) {
-				Widget &c = row(kInfo + i, Widget::kStatic, rows[i][0].c_str(), "");
-				c.detail = rows[i][1];
 			}
 			break;
 		}
@@ -1660,10 +1666,7 @@ public:
 			switchTab(w.id - kTabBase, true);
 		else if (w.id == kPadButtons) {
 			_menu->playSound(1);
-			_menu->push(new PadButtonsScreen());
-		} else if (w.id == kKeyboardKeys) {
-			_menu->playSound(1);
-			_menu->push(new KeyboardKeysScreen());
+			_menu->push(newRemapScreen());
 		}
 	}
 

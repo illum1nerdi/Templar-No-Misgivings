@@ -2,9 +2,9 @@
   "01-loadout.png": "54cabd018e212e479c5d1010d4278079",
   "02-dropped.png": "27abd5dcb04727488e15b2ada7c132d1",
   "03-closed.png": "5bd7ce160c51bbc72635e2f4dead7813",
-  "04-fired.png": "b2459cbf704d6b82d29a79d11d0d43d5",
+  "04-fired.png": "ecfe1f98d086d6343255e6eaf54e4eb9",
   "events": [
-    "tick 4: movie grey fade 40 ticks",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 333: search nearer 10122 shape 0x32e, waiting",
