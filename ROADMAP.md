@@ -70,7 +70,7 @@ that landed them.
 | Palette cycling pauses during fades and after "jump to all black", and resumes when the fade ends or the normal palette returns, as in the original; docs/accuracy.md | #93 |
 | Script sounds as in the original: "play sound" no longer cuts off the item's other sounds, and the second variant restarts the same sound on the item (ScummVM stopped every sound of the item for both); docs/accuracy.md | #94 |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
-| Briefing backdrop as in the original: black while the grey fade runs at a mission start (no glimpse of the map), then flat dark grey (8,8,8) around the movie over the whole window at any size; tests briefing-backdrop-640/-1080p | #PR |
+| Briefing backdrop as in the original: black while the grey fade runs at a mission start (no glimpse of the map), then flat dark grey (8,8,8) around the movie over the whole window at any size; tests briefing-backdrop-640/-1080p | #109 |
 | Crusader pathfinder step choice checked against the original (`1110:08e4`): skipped and last detour directions, both direction tables, blocked/turn flags and the shot check all match; no code change; docs/accuracy.md | #96 |
 | Stance icon above the HUD boxes (walk, run, tactical with the BA-40, crouch), built at runtime from the Silencer's own frames: white edge, grey fill, smoothed at screen resolution; Options > Gameplay > Stance icon (`stance_icon`); minimap top left by default | #89 |
 
