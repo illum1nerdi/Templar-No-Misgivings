@@ -48,14 +48,16 @@ section, and can be changed while playing in the **debug menu**: press **L3 and 
 on a controller, or **Ctrl+Alt+D** on the keyboard (the same keys close it). Changes apply at once
 and are saved when the menu closes. Pages:
 
-- **STOP / START**: Classic or Modern; stop-and-draw frames (0-10, from its end; 5) and speed (125%);
+- **STOP/GO**: Classic or Modern; stop-and-draw frames (0-10, from its end; 5) and speed (125%);
   stop holstered; moving cancels the stop; interruptible steps; keep stride on turns; run
   wind-up frames skipped and speed; reset to defaults.
 - **SPEEDS**: walk and run animation speed (faster also moves faster); draw / holster, kneel /
   stand, roll, side step / advance speeds.
-- **TURNS / STEPS**: turn before setting off (on) and its speed (150%); turn-on-the-spot speed
+- **TURN/STEP**: turn before setting off (on) and its speed (150%); turn-on-the-spot speed
   (or instant); quick turns while moving; side step distance (150%) and back step distance
   (100%), in `AnimationTracker::step`.
+- **CAMERA**: stop at level edges (`camera_stop_at_edges` in `[settings]`; see the README's Camera
+  section).
 
 The debug menu is in every build except releases (`TEMPLAR_DEBUG_MENU` in CMakeLists.txt;
 release.yml sets `TEMPLAR_RELEASE_BUILD`). Drop weapon keeps the original's Ctrl+D everywhere.
