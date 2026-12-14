@@ -516,6 +516,9 @@ static void actionDown(int action) {
 	}
 }
 
+static void searchHeld();
+bool padTapSearches();
+
 static void actionUp(int action) {
 	if (action == kPadHighlight)
 		engineAction(ACTION_HIGHLIGHT_ITEMS, false);
@@ -523,9 +526,17 @@ static void actionUp(int action) {
 	if (h >= 0) {
 		const bool tap = g_heldSince[h] && !g_heldLong[h];
 		g_heldSince[h] = 0;
-		if (tap && !modalOpen()) // the tap's own job: Use's is marking the next item
-			actionDown(action == kPadUse ? (int)kPadSearch : action);
+		if (tap && !modalOpen()) { // the tap's own job: Use's is marking the next item
+			if (action == kPadUse && padTapSearches())
+				searchHeld();
+			else
+				actionDown(action == kPadUse ? (int)kPadSearch : action);
+		}
 	}
+}
+
+bool padTapSearches() {
+	return ConfMan.hasKey("search_press") && ConfMan.get("search_press") == "tap";
 }
 
 float padHoldProgress(int action) {
@@ -593,7 +604,10 @@ void padTick() {
 		if (kHoldActions[h].holdAction == kHoldWeaponWheel && actionHeld(kPadAim))
 			continue;
 		if (kHoldActions[h].holdAction == kHoldSearch) {
-			searchHeld();
+			if (padTapSearches()) // swapped (Options > Gameplay > SEARCH BUTTON)
+				actionDown(kPadSearch);
+			else
+				searchHeld();
 			continue;
 		}
 		if (kHoldActions[h].holdAction == kHoldWheel)

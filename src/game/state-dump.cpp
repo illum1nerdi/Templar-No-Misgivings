@@ -72,7 +72,7 @@ int writeStateDump(const Common::String &path, const Common::String &moment) {
 	if (!av || !kernel)
 		return -1;
 	Writer w;
-	w.f = fopen(path.c_str(), "w");
+	w.f = fopen(path.c_str(), "wb"); // binary: "\n" on every platform (the tests hash the file)
 	if (!w.f)
 		return -1;
 	fputs("dbxx-state 1\n", w.f);

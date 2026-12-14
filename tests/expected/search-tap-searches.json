@@ -1,0 +1,14 @@
+{
+  "01-weapon.png": "cd725341e34f4f9a7dd4fe3f4f727e90",
+  "02-picked-up.png": "1329daddc41b5c569acfdf92468d2091",
+  "03-next.png": "6c8b0fe4e21d28e85669818e04c4480e",
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "tick 169: search auto 3512 shape 0x332 (previous out of reach)",
+    "tick 186: search none (cleared)",
+    "tick 187: search auto 3511 shape 0x33e (nearest)",
+    "tick 234: search manual 3495 shape 0x81 (search button)"
+  ]
+}
