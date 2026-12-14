@@ -1,7 +1,8 @@
 {
-  "01-wheel.png": "57d8eaf46fbc4922fe4ffafdf2c47f36",
-  "02-wheel-right.png": "dfdacd372ad6b49daa58e6f9902caabd",
-  "03-selected.png": "c8c7112d63b43a8c353595d8887ead86",
+  "00-b-ring.png": "7469afc1f4883d5409eb185966c728fa",
+  "01-wheel.png": "24e72cd0e12483b77e65e68ddc6fb746",
+  "02-wheel-right.png": "dda9b5fcbbbdc27d78b920125a1b5d94",
+  "03-selected.png": "766a4f40489a1c18685ce136666a7b78",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

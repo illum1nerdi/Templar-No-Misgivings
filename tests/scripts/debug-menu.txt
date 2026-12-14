@@ -24,6 +24,9 @@ f1200  pad press a                  # Loose Cannon
 +5     pad press rb                 # AIM page
 +30    screenshot 04-aim.png
 +10    pad press right              # CROUCHED AIM +50% -> +75% (logged)
++5     pad press down               # SEARCH HOLD
++10    pad press right              # 500 -> 650 ms (logged)
++10    screenshot 05-search-hold.png
 +5     pad press b                  # close
 +30    expect open none
 +5     key press d ctrl alt         # Ctrl+Alt+D opens it too...

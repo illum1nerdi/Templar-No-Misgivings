@@ -61,6 +61,7 @@
 #include "ultima/ultima8/world/camera_process.h"
 #include "ultima/ultima8/audio/audio_process.h"
 #include "ultima/ultima8/world/target_reticle_process.h"
+#include "ultima/ultima8/world/item_selection_process.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -81,7 +82,7 @@ struct PadActionInfo {
 static const PadActionInfo kActions[kPadActionCount] = {
 	{ "fire", "FIRE", "Hold to shoot. The Silencer stops walking while he fires, but either stick still turns him to aim.", kPadInputRightTrigger },
 	{ "aim", "TACTICAL", "Hold for tactical mode: weapon drawn, the left stick steps forward, backs off and side steps relative to where he faces (rolls when crouched), the right stick turns him, RB with the stick left or right rolls, and the left stick click crouches.", kPadInputLeftTrigger },
-	{ "use", "USE", "Use the selected item: doors, switches, terminals and pickups. Hold for half a second to bring up the weapon wheel: point the left stick at a weapon and let go to take it.", Common::JOYSTICK_BUTTON_X },
+	{ "use", "SEARCH / USE", "Tap to mark the next item in reach. Hold until the ring round the button fills (half a second) to search or use the marked item: doors, switches, terminals and pickups.", Common::JOYSTICK_BUTTON_X },
 	{ "search", "SEARCH", "Select the next item in reach.", kPadInputNone },
 	{ "roll", "ROLL", "Combat roll the way the left stick points (with no stick, to his right). He ends up crouched, as in the original. In tactical mode RB with the stick left or right rolls too.", kPadInputNone },
 	{ "crouch", "CROUCH", "Kneel, or stand up again. Clicking the left stick while holding Tactical does this too.", kPadInputNone },
@@ -103,7 +104,7 @@ static const PadActionInfo kActions[kPadActionCount] = {
 	{ "full_map", "FULL MAP", "Open the full-size map of the mission.", Common::JOYSTICK_BUTTON_RIGHT_STICK },
 	{ "jump", "JUMP", "Tap for a short hop, hold for a long jump, the way the left stick points (else the way he faces).", Common::JOYSTICK_BUTTON_A },
 	{ "holster", "HOLSTER", "Put the weapon away. Holding Tactical draws it again. Hold for half a second to set off the DetPacs you placed.", Common::JOYSTICK_BUTTON_LEFT_SHOULDER },
-	{ "tactical_roll", "TACTICAL ROLL", "In tactical mode, hold and push the left stick left or right to roll that way (standing too). He ends up crouched, as in the original.", Common::JOYSTICK_BUTTON_RIGHT_SHOULDER },
+	{ "tactical_roll", "TACTICAL ROLL", "In tactical mode, hold and push the left stick left or right to roll that way (standing too). He ends up crouched, as in the original. Out of tactical mode, hold for half a second to bring up the weapon wheel: point the left stick at a weapon and let go to take it.", Common::JOYSTICK_BUTTON_RIGHT_SHOULDER },
 };
 
 static const struct { int input; const char *key; } kInputKeys[] = {
@@ -244,25 +245,43 @@ static const int kTriggerOff = Common::JOYAXIS_MAX * 3 / 10;
 
 static bool g_walkMode = false;
 // Buttons that do one thing on a tap (on release) and another when held:
-// Jump (tap: short hop, hold: long jump), Use (hold: weapon wheel), Use item
-// (hold: item wheel) and Holster (hold: detonate). Times are kernel
-// ticks, 60 a second (Kernel::getTickNum; getFrameNum counts 30 a second).
-// Inventory (Select) held for half a second opens the full map instead.
-static const int kHoldWheel = -2, kHoldWeaponWheel = -3, kHoldLongJump = -4;
+// Jump (tap: short hop, hold: long jump), Use (tap: mark the next item in
+// reach, hold: search / use it), Use item (hold: item wheel), Holster (hold:
+// detonate) and Tactical roll (hold, out of tactical mode: weapon wheel).
+// Times are kernel ticks, 60 a second (Kernel::getTickNum; getFrameNum
+// counts 30 a second). Inventory (Select) held for half a second opens the
+// full map instead. Search's hold is search_hold_ms (kTicksSearch).
+static const int kHoldWheel = -2, kHoldWeaponWheel = -3, kHoldLongJump = -4, kHoldSearch = -5;
+static const uint32 kTicksSearch = 0xFFFFFFFF;
 struct HoldAction { int action, holdAction; uint32 ticks; };
 static const HoldAction kHoldActions[] = {
-	{ kPadJump, kHoldLongJump, 15 }, { kPadUse, kHoldWeaponWheel, 30 }, { kPadUseItem, kHoldWheel, 30 },
-	{ kPadHolster, kPadBomb, 30 }, { kPadLoadout, kPadFullMap, 0 }
+	{ kPadJump, kHoldLongJump, 15 }, { kPadUse, kHoldSearch, kTicksSearch }, { kPadUseItem, kHoldWheel, 30 },
+	{ kPadHolster, kPadBomb, 30 }, { kPadLoadout, kPadFullMap, 0 }, { kPadTacticalRoll, kHoldWeaponWheel, 30 }
 };
 // Holds timed in milliseconds rather than kernel ticks (ticks == 0 above).
 static const uint32 kHoldMapMs = 500;
 static uint32 g_heldSinceMs[ARRAYSIZE(kHoldActions)];
 
+uint32 padSearchHoldMs() {
+	const int ms = ConfMan.hasKey("search_hold_ms") ? ConfMan.getInt("search_hold_ms") : 500;
+	return (uint32)CLIP(ms, 50, 3000);
+}
+
+static uint32 holdTicks(const HoldAction &h) {
+	if (h.ticks == kTicksSearch)
+		return MAX<uint32>(1, (padSearchHoldMs() * 60 + 500) / 1000);
+	return h.ticks ? h.ticks : kHoldMapMs * 60 / 1000;
+}
+
 uint32 padHoldTicks(int action) {
 	for (const HoldAction &h : kHoldActions)
 		if (h.action == action)
-			return h.ticks ? h.ticks : kHoldMapMs * 60 / 1000;
+			return holdTicks(h);
 	return 0;
+}
+
+int padWeaponWheelAction() {
+	return kPadTacticalRoll;
 }
 // For each: the kernel tick it went down (0 = not held), and whether it
 // has been held long enough for the hold action.
@@ -504,9 +523,34 @@ static void actionUp(int action) {
 	if (h >= 0) {
 		const bool tap = g_heldSince[h] && !g_heldLong[h];
 		g_heldSince[h] = 0;
-		if (tap && !modalOpen())
-			actionDown(action); // the tap's own job
+		if (tap && !modalOpen()) // the tap's own job: Use's is marking the next item
+			actionDown(action == kPadUse ? (int)kPadSearch : action);
 	}
+}
+
+float padHoldProgress(int action) {
+	const int h = holdIndex(action);
+	if (h < 0 || !g_heldSince[h])
+		return 0.0f;
+	if (g_heldLong[h])
+		return 1.0f;
+	if (action == kPadTacticalRoll && actionHeld(kPadAim))
+		return 0.0f; // a roll, not the weapon wheel
+	const uint32 need = holdTicks(kHoldActions[h]);
+	const uint32 held = Kernel::get_instance()->getTickNum() - g_heldSince[h];
+	return need ? MIN(1.0f, (float)held / need) : 1.0f;
+}
+
+/** Hold X: search (use) the marked item, marking the nearest first if none is. */
+static void searchHeld() {
+	ItemSelectionProcess *sel = ItemSelectionProcess::get_instance();
+	if (!sel) {
+		engineAction(ACTION_USE_SELECTION, true);
+		return;
+	}
+	if (!sel->getSelectedItem())
+		sel->selectNextItem(false);
+	engineAction(ACTION_USE_SELECTION, true);
 }
 
 /** A hold button went down: its job waits for the release (or the hold). */
@@ -517,6 +561,9 @@ static bool holdPressed(int action) {
 	g_heldSince[h] = MAX<uint32>(1, Kernel::get_instance()->getTickNum());
 	g_heldSinceMs[h] = g_system->getMillis();
 	g_heldLong[h] = false;
+	// Tactical roll with Tactical held rolls: no weapon wheel from that press.
+	if (action == kPadTacticalRoll && actionHeld(kPadAim))
+		g_heldLong[h] = true;
 	// Jump while running: a long jump at once, the whole of it, however
 	// short the press (Illuminerdi). Counted as the hold, so the release does nothing.
 	if (action == kPadJump && !modalOpen()) {
@@ -537,11 +584,18 @@ void padTick() {
 		if (kHoldActions[h].ticks == 0) {
 			if (g_system->getMillis() - g_heldSinceMs[h] < kHoldMapMs)
 				continue;
-		} else if (Kernel::get_instance()->getTickNum() - g_heldSince[h] < kHoldActions[h].ticks)
+		} else if (Kernel::get_instance()->getTickNum() - g_heldSince[h] < holdTicks(kHoldActions[h]))
 			continue;
 		g_heldLong[h] = true;
 		if (modalOpen())
 			continue;
+		// Tactical mode came on during the hold: a roll, not the wheel.
+		if (kHoldActions[h].holdAction == kHoldWeaponWheel && actionHeld(kPadAim))
+			continue;
+		if (kHoldActions[h].holdAction == kHoldSearch) {
+			searchHeld();
+			continue;
+		}
 		if (kHoldActions[h].holdAction == kHoldWheel)
 			openItemWheel();
 		else if (kHoldActions[h].holdAction == kHoldWeaponWheel)

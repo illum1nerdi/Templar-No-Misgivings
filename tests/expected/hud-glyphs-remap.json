@@ -1,5 +1,5 @@
 {
-  "01-hud-remapped.png": "d2500ff291462ed5cb39d62629ba3de8",
+  "01-hud-remapped.png": "2829ccd247fdb76fbab1987da042e4f4",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

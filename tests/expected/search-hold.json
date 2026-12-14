@@ -1,0 +1,17 @@
+{
+  "01-icon-weapon.png": "cd725341e34f4f9a7dd4fe3f4f727e90",
+  "02-tap-ammo.png": "c13707e22827668661b4c0c81ba2449f",
+  "03-ring-part.png": "adcc3c1f7af2380422874b8512db3597",
+  "04-searched.png": "8533aed292c7faef7196eb2eee6e719c",
+  "05-let-go.png": "3be7a0241d8dc596d8799b5d9a872875",
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "tick 169: search auto 3512 shape 0x332 (previous out of reach)",
+    "tick 186: search manual 3511 shape 0x33e (search button)",
+    "tick 226: search none (cleared)",
+    "tick 227: search auto 3512 shape 0x332 (nearest)",
+    "tick 266: search manual 3495 shape 0x81 (search button)"
+  ]
+}

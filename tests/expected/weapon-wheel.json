@@ -1,11 +1,14 @@
 {
-  "01-wheel.png": "ed1db165653dbd363b79d7764513756d",
-  "02-wheel-down.png": "115071529a6b0020f424442e70c15cf6",
-  "03-selected.png": "9f7502e8d94415a86130ab87421913df",
+  "00-rb-ring.png": "ab870be2819484727abf4c9da47157e3",
+  "01-wheel.png": "fe5c80514df5c14ddcf15e7a83999581",
+  "02-wheel-down.png": "bf0bc41113abef2cda3c70df989eb979",
+  "03-selected.png": "4d3a176f9e732439fa2bf00e47e6531e",
+  "04-lt-rb-no-wheel.png": "e31d5e1cdd9619092c8d582178f44443",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 114: search auto 9263 shape 0x102 (nearest)",
-    "weapon wheel: shape 0x32e"
+    "weapon wheel: shape 0x32e",
+    "reticle on 4 shape 0x2F6 at 61464 59776 48"
   ]
 }

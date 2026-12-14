@@ -1,7 +1,7 @@
 {
   "01-far.png": "1f3c1cd83548e1aabbaf74810bfce751",
   "02-door-closed.png": "48ddc71b4788794eae9110ee3c9c3a36",
-  "03-door-open.png": "a97935266d036e2b15c8817e8dde808e",
+  "03-door-open.png": "ae4507f868aa0a97952545692c546668",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
@@ -33,8 +33,8 @@
     "asleep under roof 8931 shape 0x72 family 0 at 53278 57950 96 original area 0",
     "asleep under roof 8940 shape 0x361 family 1 at 53790 57886 96 original area 0",
     "roofed items from 53664 61712 96 awake 142 asleep 11 (black roof pieces 29)",
-    "tick 236: search none (cleared)",
-    "tick 237: search auto 9638 shape 0x2a3 (nearest)",
+    "tick 266: search none (cleared)",
+    "tick 267: search auto 9638 shape 0x2a3 (nearest)",
     "asleep under roof 8895 shape 0x4D0 family 1 at 53498 58086 96 original area 0",
     "asleep under roof 8896 shape 0x4D0 family 1 at 53498 58078 96 original area 0",
     "asleep under roof 8908 shape 0x431 family 0 at 53342 57726 96 original area 0",

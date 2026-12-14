@@ -45,7 +45,7 @@ f1200  key press return              # Loose Cannon
 +5     pad press down
 +5     pad press down
 +5     pad press down
-+5     pad press down                # STANCE ICON (the last row)
++5     pad press down                # STANCE ICON
 +20    screenshot 06-option.png
 +5     pad press right               # off
 +5     pad press b

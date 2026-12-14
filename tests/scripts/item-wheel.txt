@@ -8,7 +8,8 @@ f1100  pad press a                  # NEW GAME on the main menu
 f1200  pad press a                  # Loose Cannon
 +600   pad press b                  # skip the briefing
 +600   pad down b                   # hold Use item (B): item wheel
-+300   screenshot 01-wheel.png
++75    screenshot 00-b-ring.png     # the ring round the item box's B fills
++225   screenshot 01-wheel.png
 +5     pad axis lx 1.0              # point right
 +30    screenshot 02-wheel-right.png
 +5     pad up b                     # select
