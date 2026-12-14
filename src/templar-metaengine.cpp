@@ -56,11 +56,14 @@ void registerEngineDefaults() {
 	// Templar: debug switch, stop the camera at level edges (src/game/edge-camera.h).
 	ConfMan.registerDefault("camera_stop_at_edges", false);
 	ConfMan.registerDefault("camera_edge_return_ms", 400);
-	ConfMan.registerDefault("actor_motion_smoothing", true);
+	ConfMan.registerDefault("actor_motion_smoothing", false);
 	ConfMan.registerDefault("actor_motion_all", false);
 	ConfMan.registerDefault("actor_motion_window_ms", 133);
 	ConfMan.registerDefault("turn_blend", 1);
 	ConfMan.registerDefault("turn_blend_ms", 120);
+	ConfMan.registerDefault("motion_blur", false);
+	ConfMan.registerDefault("motion_blur_strength", 35);
+	ConfMan.registerDefault("motion_blur_length", 2);
 	// Templar: rotating autosaves (src/game/autosave.h).
 	ConfMan.registerDefault("autosave_minutes", 5);
 	// Templar: search auto-target and highlight (src/game/templar-search.h).

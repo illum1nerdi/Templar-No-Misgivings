@@ -177,6 +177,15 @@ struct ActorDraw {
 	Templar::MotionSmoother motion;
 	Templar::TurnBlender turn;
 	uint32 seenTick = 0;
+	// Motion blur: where the logic drew it on the last few logic frames,
+	// newest first (screen pixels, as the sorter places it).
+	struct Trail {
+		uint32 tick;
+		int32 sx, sy;
+		uint32 frame;
+	};
+	Trail trail[4];
+	int trailCount = 0;
 };
 
 struct ActorDrawSettings {
@@ -184,6 +193,8 @@ struct ActorDrawSettings {
 	int windowMs = 0;
 	Templar::TurnBlendMode turn = Templar::kTurnSnap;
 	int turnMs = 0;
+	bool blur = false;
+	int blurPct = 0, blurLength = 0;
 	double logicMs = 0, nowMs = 0;
 	uint32 tick = 0;
 };
@@ -254,6 +265,9 @@ void beginActorDraw() {
 	a.windowMs = CLIP(ConfMan.getInt("actor_motion_window_ms"), 0, 400);
 	a.turn = (Templar::TurnBlendMode)CLIP(ConfMan.getInt("turn_blend"), 0, 2);
 	a.turnMs = CLIP(ConfMan.getInt("turn_blend_ms"), 0, 1000);
+	a.blur = ConfMan.getBool("motion_blur");
+	a.blurPct = CLIP(ConfMan.getInt("motion_blur_strength"), 0, 100);
+	a.blurLength = CLIP(ConfMan.getInt("motion_blur_length"), 1, 3);
 
 	// The logic clock (kernel ticks), and the time being shown on it: the
 	// real time since the tick changed, up to one logic frame (so a pause,
@@ -272,7 +286,7 @@ void beginActorDraw() {
 		since = kernel->isPaused() ? 0.0 : Templar::MotionSmoother::kFrameMs;
 	a.nowMs = a.logicMs + since;
 
-	if (!a.motion && a.turn == Templar::kTurnSnap) {
+	if (!a.motion && a.turn == Templar::kTurnSnap && !a.blur) {
 		g_actorDraw.clear();
 	} else if (tick - g_adPurgeTick > 120 || tick < g_adPurgeTick) {
 		g_adPurgeTick = tick;
@@ -291,7 +305,7 @@ void beginActorDraw() {
 uint32 prepareActorDraw(ItemSorter *list, const Actor *actor) {
 	const ActorDrawSettings &a = g_ads;
 	uint32 frame = actor->getFrame();
-	if (!a.motion && a.turn == Templar::kTurnSnap)
+	if (!a.motion && a.turn == Templar::kTurnSnap && !a.blur)
 		return frame;
 	if (!a.all && actor->getObjId() != kMainActorId)
 		return frame;
@@ -303,6 +317,7 @@ uint32 prepareActorDraw(ItemSorter *list, const Actor *actor) {
 		// Not drawn for a while (off screen, a load): start afresh.
 		d.motion.reset();
 		d.turn.reset();
+		d.trailCount = 0;
 	}
 	d.seenTick = a.tick;
 
@@ -314,6 +329,10 @@ uint32 prepareActorDraw(ItemSorter *list, const Actor *actor) {
 		d.motion.update(p.x, p.y, p.z, a.logicMs, a.nowMs, a.windowMs, ax, ay);
 		dx = d.motion.offsetX();
 		dy = d.motion.offsetY();
+	} else if (a.turn != Templar::kTurnSnap || a.blur) {
+		// Turns and motion blur judge moving from the logic position, even
+		// with motion smoothing off (no averaging: offset stays 0).
+		d.motion.update(p.x, p.y, p.z, a.logicMs, a.nowMs, 0);
 	} else {
 		d.motion.reset();
 	}
@@ -335,11 +354,6 @@ uint32 prepareActorDraw(ItemSorter *list, const Actor *actor) {
 			animFrame < (int)action->getSize();
 		if (usable)
 			usable = (uint32)action->getFrame((Direction)logicDir, animFrame)._frame == frame;
-		if (!a.motion) {
-			// Moving is judged from the logic position even when motion
-			// smoothing is off.
-			d.motion.update(p.x, p.y, p.z, a.logicMs, a.nowMs, 0);
-		}
 		const bool moving = usable && d.motion.movedWithin(a.logicMs, 150.0);
 		const int step = usable && action->getDirCount() == 8 ? 2 : 1;
 		const int shown = d.turn.update(logicDir, step, a.nowMs, a.turn, a.turnMs, moving);
@@ -354,6 +368,37 @@ uint32 prepareActorDraw(ItemSorter *list, const Actor *actor) {
 		}
 	} else {
 		d.turn.reset();
+	}
+
+	if (a.blur) {
+		// Remember where the logic drew it on each logic frame (one entry
+		// per kernel tick seen), newest first.
+		const int32 lsx = p.x / 4 - p.y / 4, lsy = p.x / 8 + p.y / 8 - p.z;
+		if (d.trailCount == 0 || d.trail[0].tick != a.tick) {
+			for (int i = MIN(d.trailCount, 3); i > 0; i--)
+				d.trail[i] = d.trail[i - 1];
+			d.trailCount = MIN(d.trailCount + 1, 4);
+		}
+		d.trail[0] = { a.tick, lsx, lsy, actor->getFrame() };
+		// While it moves, the frames of the last few logic frames trail
+		// behind it, fading: strength for the newest, less for older ones.
+		if (d.motion.movedWithin(a.logicMs, 100.0) && !actor->hasExtFlags(Item::EXT_TRANSPARENT)) {
+			for (int g = 1; g <= a.blurLength && g < d.trailCount; g++) {
+				const ActorDraw::Trail &t = d.trail[g];
+				if (a.tick - t.tick > (uint32)(g + 1) * Kernel::TICKS_PER_FRAME)
+					break; // a gap: stale
+				const int32 gx = t.sx - lsx + dx, gy = t.sy - lsy + dy;
+				if (gx == dx && gy == dy)
+					continue; // didn't move: nothing to blur
+				if (ABS(gx - dx) > 48 || ABS(gy - dy) > 48)
+					break; // a jump, not motion
+				const uint32 alpha = (uint32)(a.blurPct * 255 / 100) / g;
+				if (alpha)
+					list->SetNextGhost((int32)t.frame, gx, gy, alpha);
+			}
+		}
+	} else {
+		d.trailCount = 0;
 	}
 
 	list->SetNextDraw(dx, dy, fadeFrame, fadeAlpha, otherFacing);

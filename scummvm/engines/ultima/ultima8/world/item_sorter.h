@@ -23,6 +23,9 @@
 #define ULTIMA8_WORLD_ITEMSORTER_H
 
 #include "common/rect.h"
+#ifdef TEMPLAR
+#include "ultima/ultima8/world/sort_item.h"
+#endif
 
 namespace Ultima {
 namespace Ultima8 {
@@ -51,6 +54,8 @@ class ItemSorter {
 	int32       _nextDx = 0, _nextDy = 0, _nextFadeFrame = -1;
 	uint32      _nextFadeAlpha = 0;
 	bool        _nextNoOverlay = false;
+	SortItem::Ghost _nextGhosts[SortItem::kMaxGhosts] = {};
+	int         _nextGhostCount = 0;
 #endif
 
 public:
@@ -86,6 +91,13 @@ public:
 		_nextFadeFrame = fadeFrame;
 		_nextFadeAlpha = fadeAlpha;
 		_nextNoOverlay = noOverlay;
+	}
+
+	//! Templar: the next AddItem also paints these earlier frames faded out
+	//! behind it, each at its own offset (motion blur, drawing only).
+	void SetNextGhost(int32 frame, int32 dx, int32 dy, uint32 alpha) {
+		if (_nextGhostCount < SortItem::kMaxGhosts)
+			_nextGhosts[_nextGhostCount++] = { frame, dx, dy, alpha };
 	}
 #endif
 

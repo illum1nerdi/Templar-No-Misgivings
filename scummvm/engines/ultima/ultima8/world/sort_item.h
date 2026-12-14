@@ -71,6 +71,15 @@ struct SortItem {
 	int32                   _fadeFrame = -1;
 	uint32                  _fadeAlpha = 0;
 	bool                    _noOverlay = false;
+	// Motion blur: earlier frames faded out behind the shape, each at its
+	// own offset from the sorted position (alpha 0 = none).
+	struct Ghost {
+		int32 frame, dx, dy;
+		uint32 alpha;
+	};
+	static const int kMaxGhosts = 3;
+	Ghost                   _ghosts[kMaxGhosts] = {};
+	int                     _ghostCount = 0;
 #endif
 	/*
 	            Bounding Box layout

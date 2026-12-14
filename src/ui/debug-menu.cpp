@@ -58,6 +58,8 @@ const int kWindowChoices[] = { 0, 67, 100, 133, 167, 200, 267 };
 const int kWindowCount = sizeof(kWindowChoices) / sizeof(kWindowChoices[0]);
 const int kTurnMsChoices[] = { 60, 90, 120, 160, 200, 250, 330 };
 const int kTurnMsCount = sizeof(kTurnMsChoices) / sizeof(kTurnMsChoices[0]);
+const int kBlurPctChoices[] = { 15, 25, 35, 50, 65 };
+const int kBlurPctCount = sizeof(kBlurPctChoices) / sizeof(kBlurPctChoices[0]);
 
 // The choice nearest to the current value.
 int nearestChoice(const int *choices, int count, int cur) {
@@ -76,7 +78,8 @@ const int kEdgeReturnCount = sizeof(kEdgeReturnChoices) / sizeof(kEdgeReturnChoi
 class DebugMenuScreen : public MenuScreen {
 public:
 	enum { kTabBase = 900, kMovement = 1, kReset = 2, kStopAtEdges = 3, kEdgeReturn = 4,
-	       kSmoothMotion = 5, kMotionWindow = 6, kMotionAll = 7, kTurnBlend = 8, kTurnMs = 9, kSettingBase = 100 };
+	       kSmoothMotion = 5, kMotionWindow = 6, kMotionAll = 7, kTurnBlend = 8, kTurnMs = 9,
+	       kBlur = 10, kBlurStrength = 11, kBlurLength = 12, kSettingBase = 100 };
 
 	Backdrop backdrop() const override { return kBackdropWorld; }
 
@@ -168,10 +171,27 @@ public:
 				tm.choices.push_back(Common::String::format("%d MS", kTurnMsChoices[c]));
 			tm.value = nearestChoice(kTurnMsChoices, kTurnMsCount, ConfMan.getInt("turn_blend_ms"));
 			tm.enabled = t.value != 0;
+			const bool blur = ConfMan.getBool("motion_blur");
+			Widget &b = row(kBlur, Widget::kToggle, "MOTION BLUR",
+				"ON: while he moves, his last few frames trail behind him, faded out. Whole pixels: nothing is "
+				"smeared or stretched. Drawing only.");
+			b.value = blur;
+			Widget &bs = row(kBlurStrength, Widget::kChoice, "BLUR STRENGTH",
+				"How opaque the newest trailing frame is. Older ones fade more.");
+			for (int c = 0; c < kBlurPctCount; c++)
+				bs.choices.push_back(Common::String::format("%d%%", kBlurPctChoices[c]));
+			bs.value = nearestChoice(kBlurPctChoices, kBlurPctCount, ConfMan.getInt("motion_blur_strength"));
+			bs.enabled = blur;
+			Widget &bl = row(kBlurLength, Widget::kChoice, "BLUR LENGTH",
+				"How many earlier frames trail behind him (each is one 30 Hz game frame).");
+			for (int c = 1; c <= 3; c++)
+				bl.choices.push_back(Common::String::format("%d", c));
+			bl.value = CLIP(ConfMan.getInt("motion_blur_length"), 1, 3) - 1;
+			bl.enabled = blur;
 			Widget &al = row(kMotionAll, Widget::kToggle, "ALL ACTORS",
 				"ON: smooth motion and turns for every actor on screen, not only the Silencer.");
 			al.value = ConfMan.getBool("actor_motion_all");
-			al.enabled = motion || t.value != 0;
+			al.enabled = motion || t.value != 0 || blur;
 		}
 		if (_page == 0)
 			row(kReset, Widget::kButton, "RESET TO DEFAULTS", "Put every movement setting on every page back to its default.");
@@ -276,6 +296,20 @@ public:
 			const bool win = w.id == kMotionWindow;
 			const int v = win ? kWindowChoices[CLIP(w.value, 0, kWindowCount - 1)] : kTurnMsChoices[CLIP(w.value, 0, kTurnMsCount - 1)];
 			const char *key = win ? "actor_motion_window_ms" : "turn_blend_ms";
+			ConfMan.setInt(key, v);
+			logEvent("debug menu: %s=%d", key, v);
+			return;
+		}
+		if (w.id == kBlur) {
+			ConfMan.setBool("motion_blur", w.value != 0);
+			logEvent("debug menu: motion_blur=%d", w.value != 0);
+			rebuild(w.id);
+			return;
+		}
+		if (w.id == kBlurStrength || w.id == kBlurLength) {
+			const bool str = w.id == kBlurStrength;
+			const int v = str ? kBlurPctChoices[CLIP(w.value, 0, kBlurPctCount - 1)] : CLIP(w.value, 0, 2) + 1;
+			const char *key = str ? "motion_blur_strength" : "motion_blur_length";
 			ConfMan.setInt(key, v);
 			logEvent("debug menu: %s=%d", key, v);
 			return;

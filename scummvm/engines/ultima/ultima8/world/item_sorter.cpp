@@ -138,6 +138,10 @@ void ItemSorter::AddItem(const Point3 &pt, uint32 shapeNum, uint32 frame_num, ui
 	_nextFadeFrame = -1;
 	_nextFadeAlpha = 0;
 	_nextNoOverlay = false;
+	si->_ghostCount = _nextGhostCount;
+	for (int g = 0; g < _nextGhostCount; g++)
+		si->_ghosts[g] = _nextGhosts[g];
+	_nextGhostCount = 0;
 #endif
 
 	const ShapeInfo *info = _shapes->getShapeInfo(shapeNum);
@@ -457,6 +461,11 @@ bool ItemSorter::PaintSortItem(RenderSurface *surf, SortItem *si, bool showFootp
 		si->_sxBot += si->_drawDx;
 		si->_syBot += si->_drawDy;
 #endif
+		// Motion blur: the oldest frame first, all behind the shape.
+		if (!(si->_extFlags & (Item::EXT_TRANSPARENT | Item::EXT_HIGHLIGHT)))
+			for (int g = si->_ghostCount - 1; g >= 0; g--)
+				surf->PaintFaded(si->_shape, si->_ghosts[g].frame, si->_sxBot + si->_ghosts[g].dx,
+				                 si->_syBot + si->_ghosts[g].dy, (si->_flags & Item::FLG_FLIPPED) != 0, si->_ghosts[g].alpha);
 		if (si->_extFlags & Item::EXT_HIGHLIGHT && si->_extFlags & Item::EXT_TRANSPARENT)
 			surf->PaintHighlightInvis(si->_shape, si->_frame, si->_sxBot, si->_syBot, si->_trans, (si->_flags & Item::FLG_FLIPPED) != 0, TRANSPARENT_COLOR);
 		if (si->_extFlags & Item::EXT_HIGHLIGHT)
