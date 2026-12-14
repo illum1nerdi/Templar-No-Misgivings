@@ -37,7 +37,7 @@ that landed them.
 | Frame profiler splits drawing into sorting, sprite painting and presenting (`sort_us`, `sprites_us`, `present_us`); during explosions sorting is now two thirds of the drawing. docs/performance.md | #66 |
 | Going to the background on Android opens the game menu, so the player comes back to a paused game (`pause_on_background`); `pause_on_focus_loss` does the same on a PC when the window loses focus (off by default); input script `app background|foreground|focus-lost|focus-gained` | #72 |
 | Display cutouts: the game and its HUD stay inside the window's safe area (SDL3), black bands over notches and punch holes; `--safe-insets` stands in for a phone in tests | #78 |
-| Touch controls sized and faded by the player: Options > Controls > Touch control size (60-160%) and opacity (20-100%), shown when touch controls are in use; `touch_size` / `touch_opacity` in templar.ini | #81 |
+| Touch controls sized and faded by the player: Options > Controls > Touch control size (60-160%) and opacity (20-100%), shown when touch controls are in use; `touch_size` / `touch_opacity` in templar.ini | #82 |
 | State dumps for Phase 2: input script `state NAME` writes dbxxtender's `dbxx-state 1` format (tick, Silencer and awake NPCs); docs/state-dumps.md | #44 |
 | docs/accuracy.md: first checks against the DOS original through dbxxtender's NE support (start position, hit points, maximum energy per battery, shields before hit points) and where the original keeps item and NPC data | #55 |
 | A new game starts with a full battery (2500 instead of mission 1's 2400); `full_battery_start` in templar.ini turns it off | #57 |
@@ -237,7 +237,7 @@ and with all of them off the game behaves as in Phase 2.
      controller support from Phase 3 working on Android too.
      (Done in #14: APK and CI, file-picker import, touch controls in a fixed layout and
      controllers. Release signing key done in #46. Sizing done: Options > Controls > Touch control
-     size and opacity, #81. Left: placing the controls.)
+     size and opacity, #82. Left: placing the controls.)
    - Performance on slower phones depends on Phase 3 multithreading.
    - Phone screens are widescreen, so this depends on Phase 3 widescreen and HUD anchoring.
    - Lifecycle: autosave on going to the background, and the game menu opens so the player comes
