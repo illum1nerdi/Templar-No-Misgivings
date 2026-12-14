@@ -1,8 +1,8 @@
 {
-  "01-numbers.png": "a64b9ff6b1604406e345d70d1146e88f",
+  "01-numbers.png": "b517c8803fcbbe80d12d392380c04efe",
   "02-option.png": "c9c455506e93ff4a82c8560036400671",
   "03-option-off.png": "c2dd73dd0b50c74f8f54b142e37a4c90",
-  "04-classic.png": "0067aa7d62d392b6e5b05c4c76916ac7",
+  "04-classic.png": "36ad3cdbaaad9307da0e4c7ff9b1b016",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "rumble hit low 61502 high 63405 ms 272"

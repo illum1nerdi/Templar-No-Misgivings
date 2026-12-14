@@ -1,7 +1,7 @@
 {
-  "01-walking.png": "7765b0f043dec944331bdf5c78f2cb70",
-  "02-walking.png": "4c7abc4aebaf738e151726159d38ada6",
-  "03-settled.png": "f732769c10a9c69fecf8406844a56a2c",
+  "01-walking.png": "7df35e04ec055597994265776f1c6c57",
+  "02-walking.png": "26438f9d318bb3e272e8c47a38573354",
+  "03-settled.png": "2724acf5132cbd3253c035ff96daa43a",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 225: search none (out of reach)"

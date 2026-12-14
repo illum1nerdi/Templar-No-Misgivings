@@ -1,6 +1,6 @@
 {
-  "01-hop.png": "b262279ca4cd9a55523f50fe6f983237",
-  "02-long.png": "4e80c1fabfaf04194b9ff404e13eb0f3",
+  "01-hop.png": "a242ed56826b7f49446b30fba4fd20e1",
+  "02-long.png": "1172ab182cb8724479e5099dc49e4b0c",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 256: search none (out of reach)",

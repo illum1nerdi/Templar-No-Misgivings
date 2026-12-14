@@ -1,6 +1,6 @@
 {
-  "01-on-chest.png": "4682cdc649c05b085853d88a41fdb958",
-  "02-edge.png": "7b648496c5dc461e765d32a0c68ebf93",
+  "01-on-chest.png": "75062c96e60c39cd729483d392b52c55",
+  "02-edge.png": "7c59b76953a72a75ebcf2a163a6540af",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 251: search nearer 9203 shape 0x550, waiting",

@@ -1,6 +1,6 @@
 {
-  "01-catwalk.png": "6cdb57c5047763c255f45a559c7d0743",
-  "02-fallen.png": "f071ded8b9bf33661e5f8b2163ec1c82",
+  "01-catwalk.png": "872c488bc1cf70893290de3c9929579c",
+  "02-fallen.png": "cd9e447bc2e6a1d5caa30cc36fdee42c",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 169: search none (out of reach)",
