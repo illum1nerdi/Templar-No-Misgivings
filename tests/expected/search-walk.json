@@ -1,7 +1,7 @@
 {
   "01-panel.png": "f08519dca7e3d0ef6ae03de0832221e7",
   "02-ammo.png": "88efa94ecc1107d9b0234ac554d08008",
-  "03-stopped.png": "ced4211b399d6b65000922537735b017",
+  "03-stopped.png": "4c32dfee777328b8e77120fd66d778e9",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 169: search auto 3495 shape 0x81 (previous out of reach)",

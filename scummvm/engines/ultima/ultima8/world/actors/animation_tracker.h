@@ -147,6 +147,13 @@ private:
 	ObjId _hitObject;
 
 	Mode _mode;
+
+#ifdef TEMPLAR
+	// Templar: Modern movement's side and back step distance (percent), with
+	// the fractions of a world unit carried between frames.
+	int _distPct = 100;
+	int32 _distFx = 0, _distFy = 0;
+#endif
 };
 
 } // End of namespace Ultima8
