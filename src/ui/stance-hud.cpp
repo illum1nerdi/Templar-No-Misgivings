@@ -113,7 +113,7 @@ void stanceIconScale(int &num, int &den) {
 	}
 }
 
-// The first frame of each stance's animation, facing down-right on screen
+// Each stance's animation (Ben picked frame 3 of walk and run), facing down-right on screen
 // (direction east in the world: dir 4 of 16).
 static uint32 kActions[kStanceCount] = {
 	Animation::walkCru, Animation::runCru, Animation::combatStandSmallWeapon, Animation::kneelingWithSmallWeapon
@@ -127,7 +127,7 @@ static const int kWeaponScale = 15;
 static const uint32 kPistolShape = 0x32e;
 
 // Frame of each stance's animation the icon uses (0 = first). Mockups change it.
-static int g_stanceFrame[kStanceCount] = { 0, 0, 0, 0 };
+static int g_stanceFrame[kStanceCount] = { 2, 2, 0, 0 };
 
 void setStanceIconAction(Stance s, unsigned int action) {
 	kActions[s] = action;
@@ -273,6 +273,7 @@ bool buildStanceIcon(Stance s, uint32 weaponShape, int num, int den, int border,
 	icon = StanceIcon();
 	if (!spriteMask(s, weaponShape, mask, w, h))
 		return false;
+	cleanSpecks(mask, w, h);
 	int sw = 0, sh = 0;
 	std::vector<unsigned char> small = scaleMask(mask, w, h, num, den, sw, sh);
 	fillHoles(small, sw, sh);
@@ -316,16 +317,27 @@ void paintStanceIcon(Gump *owner, RenderSurface *surf, int slotH, int num, int d
 	// the HUD with everything else.
 	if (outScale > 1.01 && padGameplayActive()) {
 		static std::map<long, ArgbImage> smoothCache;
-		const long key = ((long)(outScale * 1000 + 0.5) * 8 + currentStance()) * 4 + stanceIconBorder();
+		const long key = (((long)(outScale * 1000 + 0.5) * 8 + currentStance()) * 4 + stanceIconBorder()) * 128 + _num * 8 + _den;
 		auto it = smoothCache.find(key);
 		if (it == smoothCache.end()) {
 			const unsigned int fill = 0xFF000000u | (kFillGrey << 16) | (kFillGrey << 8) | kFillGrey;
 			const unsigned int border = 0xFF000000u | (kBorderGrey << 16) | (kBorderGrey << 8) | kBorderGrey;
-			it = smoothCache.emplace(key, smoothIcon(*icon, outScale, fill, border)).first;
+			// Smoothed from the full-size sprite (cleaned of specks), the
+			// outline drawn at the final size: see smoothMask.
+			ArgbImage img;
+			std::vector<unsigned char> mask;
+			int w = 0, h = 0;
+			if (spriteMask(currentStance(), kPistolShape, mask, w, h)) {
+				cleanSpecks(mask, w, h);
+				img = smoothMask(mask, w, h, outScale * _num / _den, stanceIconBorder() * outScale, outScale, fill, border);
+			}
+			it = smoothCache.emplace(key, img).first;
 		}
-		int32 gx = x0, gy = y0;
-		owner->GumpToScreenSpace(gx, gy);
 		const ArgbImage &img = it->second;
+		const double zoom = displayZoom();
+		int32 gx = x0, gy = slotH;
+		owner->GumpToScreenSpace(gx, gy);
+		gy -= (int)(img.h / zoom + 0.5);
 		if (img.w > 0)
 			displaySetHudImage(img.px.data(), img.w, img.h, img.w, gx, gy);
 		return;

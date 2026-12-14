@@ -17,6 +17,8 @@
  */
 
 #include "game/stance-icon.h"
+#include <algorithm>
+#include <cmath>
 
 namespace Templar {
 
@@ -217,6 +219,81 @@ ArgbImage smoothIcon(const StanceIcon &icon, double s, unsigned int fill, unsign
 	}
 	const int ow = (int)(icon.w * s + 0.5), oh = (int)(icon.h * s + 0.5);
 	return areaResample(iconColours(big, fill, border), ow, oh);
+}
+
+void cleanSpecks(std::vector<unsigned char> &mask, int w, int h) {
+	auto on = [&](const std::vector<unsigned char> &m, int x, int y) {
+		return x >= 0 && y >= 0 && x < w && y < h && m[y * w + x];
+	};
+	auto n4 = [&](const std::vector<unsigned char> &m, int x, int y) {
+		return on(m, x - 1, y) + on(m, x + 1, y) + on(m, x, y - 1) + on(m, x, y + 1);
+	};
+	std::vector<unsigned char> a = mask;
+	for (int y = 0; y < h; y++)
+		for (int x = 0; x < w; x++)
+			if (mask[y * w + x] && n4(mask, x, y) <= 1)
+				a[y * w + x] = 0;
+	mask = a;
+	for (int y = 0; y < h; y++)
+		for (int x = 0; x < w; x++)
+			if (!a[y * w + x] && n4(a, x, y) >= 3)
+				mask[y * w + x] = 1;
+}
+
+ArgbImage smoothMask(const std::vector<unsigned char> &mask, int w, int h, double s, double edge, double shadow,
+                     unsigned int fill, unsigned int border) {
+	ArgbImage out;
+	if (w <= 0 || h <= 0 || s <= 0)
+		return out;
+	StanceIcon m;
+	m.w = w;
+	m.h = h;
+	m.px.resize(w * h);
+	for (int i = 0; i < w * h; i++)
+		m.px[i] = mask[i] ? 1 : 0;
+	const StanceIcon big = scale3x(scale2x(m));
+	const double hp = 6.0 / s; // big pixels per output pixel
+	const int sh = std::max(1, (int)(shadow * hp + 0.5));
+	const int ow = (int)(w * s + shadow + 0.5), oh = (int)(h * s + shadow + 0.5);
+	// The big canvas covers the output exactly (a whole number of big
+	// pixels per output pixel is not needed: areaResample handles any ratio).
+	const int BW = std::max(big.w + sh, (int)(ow * hp + 0.5)), BH = std::max(big.h + sh, (int)(oh * hp + 0.5));
+	const double r = edge * hp;
+	const int R = (int)std::ceil(r);
+	std::vector<std::pair<int, int>> disk;
+	for (int dy = -R; dy <= R; dy++)
+		for (int dx = -R; dx <= R; dx++)
+			if (dx * dx + dy * dy <= r * r)
+				disk.push_back(std::make_pair(dx, dy));
+	auto inside = [&](int x, int y) { return x >= 0 && y >= 0 && x < big.w && y < big.h && big.px[y * big.w + x]; };
+	ArgbImage hi;
+	hi.w = BW;
+	hi.h = BH;
+	hi.px.assign(BW * BH, 0);
+	for (int y = 0; y < BH; y++)
+		for (int x = 0; x < BW; x++) {
+			if (inside(x, y)) {
+				bool edgePx = false;
+				for (const auto &d : disk)
+					if (!inside(x + d.first, y + d.second)) {
+						edgePx = true;
+						break;
+					}
+				hi.px[y * BW + x] = edgePx ? border : fill;
+			} else if (inside(x - sh, y - sh)) {
+				hi.px[y * BW + x] = 0x99000000u; // shadow, 60% black
+			}
+		}
+	// Shrink only the part that maps onto the output.
+	const int cw = std::min(BW, (int)(ow * hp + 0.5)), ch = std::min(BH, (int)(oh * hp + 0.5));
+	ArgbImage crop;
+	crop.w = cw;
+	crop.h = ch;
+	crop.px.resize(cw * ch);
+	for (int y = 0; y < ch; y++)
+		for (int x = 0; x < cw; x++)
+			crop.px[y * cw + x] = hi.px[y * BW + x];
+	return areaResample(crop, ow, oh);
 }
 
 } // End of namespace Templar

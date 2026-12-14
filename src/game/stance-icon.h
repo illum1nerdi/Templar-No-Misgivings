@@ -94,6 +94,24 @@ ArgbImage areaResample(const ArgbImage &in, int outW, int outH);
  */
 ArgbImage smoothIcon(const StanceIcon &icon, double s, unsigned int fill, unsigned int border);
 
+/**
+ * Tidy a silhouette before it is smoothed: drop lone pixels and one pixel
+ * spurs (on, with at most one of its four neighbours on), then fill one
+ * pixel notches (off, with three or four neighbours on). One pass, so thin
+ * lines (a gun barrel) only lose their tip pixel.
+ */
+void cleanSpecks(std::vector<unsigned char> &mask, int w, int h);
+
+/**
+ * The silhouette smoothed at full size and drawn at its final one (Ben's
+ * pick): Scale2x then Scale3x on the whole mask (6x), outline and shadow
+ * drawn at that resolution, then shrunk by area averaging. s is output
+ * pixels per mask pixel; edge and shadow are in output pixels. The image is
+ * round(w * s + shadow) by round(h * s + shadow).
+ */
+ArgbImage smoothMask(const std::vector<unsigned char> &mask, int w, int h, double s, double edge, double shadow,
+                     unsigned int fill, unsigned int border);
+
 } // End of namespace Templar
 
 #endif
