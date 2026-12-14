@@ -137,7 +137,7 @@ static void dumpStanceIcons(const Common::Path &base) {
 			}
 		}
 	}
-	g_stanceWeaponScale = 10;
+	g_stanceWeaponScale = 15;
 	g_stanceIconDir = dir_east;
 	static const struct { int num, den; const char *tag; } kScales[] = { { 2, 3, "66" }, { 1, 1, "100" } };
 	for (const auto &sc : kScales) {

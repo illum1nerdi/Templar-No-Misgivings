@@ -108,7 +108,7 @@ static const uint32 kActions[kStanceCount] = {
 	Animation::walkCru, Animation::runCru, Animation::combatStandSmallWeapon, Animation::kneelingWithSmallWeapon
 };
 Direction g_stanceIconDir = dir_east;
-int g_stanceWeaponScale = 10; // tenths
+int g_stanceWeaponScale = 15; // tenths: the gun drawn 1.5x (Ben)
 #define kIconDir g_stanceIconDir
 
 // The Silencer's starting pistol (BA-40): its weapon overlay goes in his
@@ -295,6 +295,28 @@ void CruStanceGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scale
 	                         fmt.RGBToColor(kBorderGrey, kBorderGrey, kBorderGrey) };
 	// At the left of the slot, standing on its bottom edge.
 	const int x0 = 0, y0 = _dims.height() - icon->h;
+
+	// Drawn bigger than one game pixel per icon pixel (the HUD's scale times
+	// the zoom): smoothed at the screen's own resolution instead (Scale3x,
+	// then shrunk to size), handed to the platform layer to draw on top.
+	const double outScale = displayZoom() * (double)_templarHudNum / _templarHudDen;
+	if (outScale > 1.01) {
+		static std::map<long, ArgbImage> smoothCache;
+		const long key = ((long)(outScale * 1000 + 0.5) * 8 + currentStance()) * 4 + stanceIconBorder();
+		auto it = smoothCache.find(key);
+		if (it == smoothCache.end()) {
+			const unsigned int fill = 0xFF000000u | (kFillGrey << 16) | (kFillGrey << 8) | kFillGrey;
+			const unsigned int border = 0xFF000000u | (kBorderGrey << 16) | (kBorderGrey << 8) | kBorderGrey;
+			it = smoothCache.emplace(key, smoothIcon(*icon, outScale, fill, border)).first;
+		}
+		int32 gx = x0, gy = y0;
+		GumpToScreenSpace(gx, gy);
+		const ArgbImage &img = it->second;
+		if (img.w > 0)
+			displaySetHudImage(img.px.data(), img.w, img.h, img.w, gx, gy);
+		return;
+	}
+
 	for (int y = 0; y < icon->h; y++)
 		for (int x = 0; x < icon->w; x++) {
 			const unsigned char k = icon->at(x, y);

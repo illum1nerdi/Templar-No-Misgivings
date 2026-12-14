@@ -67,6 +67,33 @@ void fillHoles(std::vector<unsigned char> &mask, int w, int h);
  */
 StanceIcon outlineIcon(const std::vector<unsigned char> &mask, int w, int h, int border = 1);
 
+/** Scale2x / Scale3x (AdvMAME) on the icon's pixel kinds: copies, never blends. */
+StanceIcon scale2x(const StanceIcon &in);
+StanceIcon scale3x(const StanceIcon &in);
+
+/** An ARGB8888 image (alpha in the top byte). */
+struct ArgbImage {
+	int w = 0, h = 0;
+	std::vector<unsigned int> px;
+};
+
+/** The icon's kinds as colours: shadow black, fill grey, border white. */
+ArgbImage iconColours(const StanceIcon &icon, unsigned int fill, unsigned int border);
+
+/**
+ * Area-average resample to outW x outH (each output pixel the average of
+ * the source area it covers, with premultiplied alpha). For shrinking a
+ * Scale3x/4x icon to a fractional size: square pixels, smooth edges.
+ */
+ArgbImage areaResample(const ArgbImage &in, int outW, int outH);
+
+/**
+ * The icon smoothed for drawing at scale s (output pixels per icon pixel,
+ * above 1): Scale3x (Scale2x twice past 3x, and so on) up to at least s,
+ * then shrunk to round(w * s) x round(h * s) by area averaging.
+ */
+ArgbImage smoothIcon(const StanceIcon &icon, double s, unsigned int fill, unsigned int border);
+
 } // End of namespace Templar
 
 #endif

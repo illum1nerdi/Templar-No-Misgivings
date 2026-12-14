@@ -111,4 +111,112 @@ StanceIcon outlineIcon(const std::vector<unsigned char> &mask, int w, int h, int
 	return icon;
 }
 
+static StanceIcon scaleN(const StanceIcon &in, int n) {
+	StanceIcon out;
+	out.w = in.w * n;
+	out.h = in.h * n;
+	out.px.assign(out.w * out.h, kIconNone);
+	auto at = [&](int x, int y) {
+		x = x < 0 ? 0 : (x >= in.w ? in.w - 1 : x);
+		y = y < 0 ? 0 : (y >= in.h ? in.h - 1 : y);
+		return in.px[y * in.w + x];
+	};
+	for (int y = 0; y < in.h; y++) {
+		for (int x = 0; x < in.w; x++) {
+			const unsigned char A = at(x - 1, y - 1), B = at(x, y - 1), C = at(x + 1, y - 1);
+			const unsigned char D = at(x - 1, y), E = at(x, y), F = at(x + 1, y);
+			const unsigned char G = at(x - 1, y + 1), H = at(x, y + 1), I = at(x + 1, y + 1);
+			unsigned char e[9];
+			for (int i = 0; i < 9; i++)
+				e[i] = E;
+			if (B != H && D != F) {
+				if (n == 2) {
+					if (D == B) e[0] = D;
+					if (B == F) e[1] = F;
+					if (D == H) e[2] = D;
+					if (H == F) e[3] = F;
+				} else {
+					if (D == B) e[0] = D;
+					if ((D == B && E != C) || (B == F && E != A)) e[1] = B;
+					if (B == F) e[2] = F;
+					if ((D == B && E != G) || (D == H && E != A)) e[3] = D;
+					if ((B == F && E != I) || (H == F && E != C)) e[5] = F;
+					if (D == H) e[6] = D;
+					if ((D == H && E != I) || (H == F && E != G)) e[7] = H;
+					if (H == F) e[8] = F;
+				}
+			}
+			for (int j = 0; j < n; j++)
+				for (int i = 0; i < n; i++)
+					out.px[(y * n + j) * out.w + x * n + i] = e[j * n + i];
+		}
+	}
+	return out;
+}
+
+StanceIcon scale2x(const StanceIcon &in) { return scaleN(in, 2); }
+StanceIcon scale3x(const StanceIcon &in) { return scaleN(in, 3); }
+
+ArgbImage iconColours(const StanceIcon &icon, unsigned int fill, unsigned int border) {
+	ArgbImage out;
+	out.w = icon.w;
+	out.h = icon.h;
+	out.px.resize(icon.w * icon.h);
+	const unsigned int cols[4] = { 0, 0xFF000000u, fill, border };
+	for (size_t i = 0; i < out.px.size(); i++)
+		out.px[i] = cols[icon.px[i] & 3];
+	return out;
+}
+
+ArgbImage areaResample(const ArgbImage &in, int outW, int outH) {
+	ArgbImage out;
+	out.w = outW;
+	out.h = outH;
+	out.px.assign(outW * outH, 0);
+	if (in.w <= 0 || in.h <= 0 || outW <= 0 || outH <= 0)
+		return out;
+	// In units where an input pixel is outW (x) / outH (y) long and an
+	// output pixel in.w / in.h long, both cover whole numbers.
+	for (int y = 0; y < outH; y++) {
+		const long v0 = (long)y * in.h, v1 = v0 + in.h;
+		for (int x = 0; x < outW; x++) {
+			const long u0 = (long)x * in.w, u1 = u0 + in.w;
+			double a = 0, r = 0, g = 0, b = 0;
+			for (long sy = v0 / outH; sy * outH < v1 && sy < in.h; sy++) {
+				const long t0 = sy * outH > v0 ? sy * outH : v0;
+				const long t1 = (sy + 1) * outH < v1 ? (sy + 1) * outH : v1;
+				for (long sx = u0 / outW; sx * outW < u1 && sx < in.w; sx++) {
+					const long s0 = sx * outW > u0 ? sx * outW : u0;
+					const long s1 = (sx + 1) * outW < u1 ? (sx + 1) * outW : u1;
+					const double wgt = (double)(t1 - t0) * (s1 - s0);
+					const unsigned int p = in.px[sy * in.w + sx];
+					const double pa = (p >> 24) / 255.0;
+					a += wgt * pa;
+					r += wgt * pa * ((p >> 16) & 0xFF);
+					g += wgt * pa * ((p >> 8) & 0xFF);
+					b += wgt * pa * (p & 0xFF);
+				}
+			}
+			const double area = (double)in.w * in.h;
+			if (a <= 0)
+				continue;
+			const unsigned int A = (unsigned int)(a / area * 255.0 + 0.5);
+			const unsigned int R = (unsigned int)(r / a + 0.5), G = (unsigned int)(g / a + 0.5), B = (unsigned int)(b / a + 0.5);
+			out.px[y * outW + x] = (A << 24) | (R << 16) | (G << 8) | B;
+		}
+	}
+	return out;
+}
+
+ArgbImage smoothIcon(const StanceIcon &icon, double s, unsigned int fill, unsigned int border) {
+	StanceIcon big = scale3x(icon);
+	int n = 3;
+	while (n < s - 1e-9) {
+		big = scale2x(big);
+		n *= 2;
+	}
+	const int ow = (int)(icon.w * s + 0.5), oh = (int)(icon.h * s + 0.5);
+	return areaResample(iconColours(big, fill, border), ow, oh);
+}
+
 } // End of namespace Templar
