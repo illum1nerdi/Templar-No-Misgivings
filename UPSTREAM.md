@@ -65,6 +65,7 @@ carry across a resync.
 | `audio/mods/module_mod_xm_s3m.cpp` | `loadAmf` swaps in remastered instrument samples when that mode is on and cached. |
 | `engines/ultima/ultima8/audio/sound_flex.{h,cpp}` | `getSample` returns the remastered 16-bit sample (`RemasteredAudioSample`) when that mode is on and cached; the original stays cached beside it. |
 | `engines/ultima/ultima8/audio/cru_music_process.cpp` | The music stream is wrapped in Templar's room reverb stage. |
+| `engines/ultima/ultima8/gumps/cru_pickup_gump.cpp` | The pickup notice is as wide as the original's (item name width plus 15 in whole 28-pixel pieces, plus two) instead of always five pieces. |
 
 ## Resyncing
 
