@@ -61,7 +61,7 @@ that landed them.
 | Movement tuning round 2: stop-and-draw 5 frames at 125%; turn to face before setting off from a standstill (150%, switchable); side step distance (150%) and back step distance settings; a run that ends against something stops with the weapon out; free analog movement mothballed | #80 |
 | Starting inventory checked against the DOS original (same items); a newly picked-up item becomes the selected one, as in the original (a new game starts on the energy cube, not the datalink); input script `do inventory`; docs/accuracy.md | #88 |
 | Actors stepping off a ledge are thrown with their whole last step, as in the original (ScummVM used a quarter); docs/accuracy.md | #90 |
-| Pickup notice as wide as the original's: the item name plus 15 pixels in whole 28-pixel pieces, plus two (ScummVM always drew five); docs/accuracy.md | #PR |
+| Pickup notice as wide as the original's: the item name plus 15 pixels in whole 28-pixel pieces, plus two (ScummVM always drew five); docs/accuracy.md | #92 |
 
 ## Phase 1: standalone port, parity with ScummVM
 
@@ -132,7 +132,7 @@ dumps between the original and a rebuild.
    - Pathfinder flag handling in `CruPathfinderProcess` is marked "double-check in disasm".
    - Loading a save calls every item's cache-in event, and the source isn't sure that matches.
    - The pickup gump uses a fixed number of text boxes where the original varies it by text
-     length (Done, #PR.)
+     length (Done, #92.)
 4. **Mission-breaking bugs**: ScummVM has fixed several (for example the Mission 12 softlocks,
    ticket #14680). Re-run every mission's critical path after each accuracy change so fixes
    from either side don't regress.
