@@ -122,6 +122,14 @@ X picks a thing up so you can put it where you want (in the locker, that swaps t
 jump between the grids, and B closes. The original carry limits still apply (one of each weapon,
 20 clips, 10 of most items). The locker is kept in the save file (`TPLLOCKER`).
 
+## HUD meters
+
+The health and energy meters at the bottom show their numbers, current/max (hit points out of
+150, energy out of the battery's 2500, 5000 or 10000), in the grey of the meter border. To fit
+10000/10000 the two meters are 20 pixels wider and the gaps between the five boxes narrower; the
+extra width repeats the border's own pixels, nothing is stretched. Options > Gameplay > Meter
+numbers (`hud_meter_numbers` in `templar.ini`) turns them off and brings back the original layout.
+
 ## Camera
 
 **Camera follows Silencer** (Options > Gameplay, on by default) keeps the view on the Silencer instead

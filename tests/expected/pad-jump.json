@@ -1,6 +1,6 @@
 {
-  "01-jump.png": "bef12d77c7bc67025a7d30d6d70cb0c0",
-  "02-leap.png": "5812eb461e33bd0c3a833e31e92dd5c3",
+  "01-jump.png": "0703d668dc7c23932c51d3aad0052deb",
+  "02-leap.png": "b8be41424bdf983c82d12e02ff6d1120",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 283: search none (out of reach)",

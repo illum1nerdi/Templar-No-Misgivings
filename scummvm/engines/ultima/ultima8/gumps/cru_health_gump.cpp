@@ -27,7 +27,6 @@
 #include "ultima/ultima8/world/actors/main_actor.h"
 #include "ultima/ultima8/world/get_object.h"
 
-#include "common/config-manager.h"
 namespace Ultima {
 namespace Ultima8 {
 
@@ -57,9 +56,13 @@ void CruHealthGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scale
 	const Actor *a = getControlledActor();
 	int current_hp = a ? a->getHP() : 0;
 	int max_hp = a ? a->getMaxHP() : 1;
-	// max width = 67
-	if (ConfMan.hasKey("templar_mock_hp")) current_hp = ConfMan.getInt("templar_mock_hp");
-	int width = max_hp ? ((current_hp * (barRight() - 34)) / max_hp) : (barRight() - 34);
+#ifdef TEMPLAR
+	const int barw = barRight() - 34;
+#else
+	const int barw = 67;
+#endif
+	// max width = 67 (wider with the meter numbers)
+	int width = max_hp ? ((current_hp * barw) / max_hp) : barw;
 
 	const Palette *gamepal = PaletteManager::get_instance()->getPalette(PaletteManager::Pal_Game);
 	if (!gamepal)
@@ -67,7 +70,10 @@ void CruHealthGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scale
 
 	Common::Rect32 rect(34, 7, 34 + width, 21);
 	surf->fillRect(rect, gamepal->_native[HEALTH_BAR_COLOR]);
-	paintStatNumbers(surf, current_hp, max_hp);
+#ifdef TEMPLAR
+	if (_extraWidth > 0)
+		paintMeterNumbers(surf, current_hp, max_hp);
+#endif
 }
 
 void CruHealthGump::saveData(Common::WriteStream *ws) {

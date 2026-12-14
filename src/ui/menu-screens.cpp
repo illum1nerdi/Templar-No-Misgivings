@@ -1293,7 +1293,7 @@ public:
 		kFullscreen = 1, kResolution, kFiltering, kFrameSkip, kZoom, kWideActivation,
 		kMusic = 10, kSfx, kSpeech, kMute, kAudioQuality, kMusicStereo, kMusicReverb,
 		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40, kInstantFalling = 45,
-		kMinimap = 50, kMinimapSize, kMinimapOpacity,
+		kMinimap = 50, kMinimapSize, kMinimapOpacity, kMeterNumbers = 55,
 		kPrompts = 25, kPadButtons, kRumble, kDpadMove, kTank, kKeyboardKeys = 60, kCameraSmoothing = 70, kAutosave = 75,
 		kInfo = 30
 	};
@@ -1423,6 +1423,8 @@ public:
 			}
 			row(kFrameLimit, Widget::kToggle, "FRAME LIMITER", "Keep the game at its original speed. Turn off only for testing.").value = confBool("frameLimit", true);
 			row(kCheats, Widget::kToggle, "CHEATS", "Allow the cheat keys and debug console commands.").value = confBool("cheat", false);
+			row(kMeterNumbers, Widget::kToggle, "METER NUMBERS",
+				"Show health and energy as numbers on the meters at the bottom, which are drawn wider to fit them. Off brings back the original meters.").value = confBool("hud_meter_numbers", true);
 			{
 				const MinimapSettings mm = minimapSettings();
 				Widget &m = row(kMinimap, Widget::kChoice, "MINIMAP",
@@ -1641,6 +1643,7 @@ public:
 			ConfMan.set("search_highlight", w.value == 1 ? "outline" : "triangles");
 			engine->applyGameSettings();
 			break;
+		case kMeterNumbers: ConfMan.setBool("hud_meter_numbers", w.value != 0); break;
 		case kMinimap:
 			ConfMan.setBool("minimap", w.value != 0);
 			if (w.value > 0)

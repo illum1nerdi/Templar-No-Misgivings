@@ -45,14 +45,23 @@ public:
 
 	bool loadData(Common::ReadStream *rs, uint32 version);
 	void saveData(Common::WriteStream *ws) override;
+
+#ifdef TEMPLAR
 	void PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled) override;
-	//! Templar: widen the box by repeating columns from inside the bar (1:1, never stretched)
+
+	//! Widen the box by repeating columns from inside the bar, pixel for
+	//! pixel (never scaled), to make room for the meter numbers.
 	void setExtraWidth(int extra);
-	int getExtraWidth() const { return _extraWidth; }
-protected:
-	void paintStatNumbers(RenderSurface *surf, int cur, int max);
+
+	//! The health/energy bar fills x 34 up to this (67 px in the original).
 	int barRight() const { return 101 + _extraWidth; }
+
+protected:
+	//! Draw "cur/max" centred on the bar (hud_meter_numbers).
+	void paintMeterNumbers(RenderSurface *surf, int cur, int max);
+
 	int _extraWidth = 0;
+#endif
 };
 
 } // End of namespace Ultima8

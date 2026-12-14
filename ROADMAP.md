@@ -47,6 +47,7 @@ that landed them.
 | Screen filters in Options > Video: Clean, Smooth, Scanlines, and CRT (a 90s PC monitor at 640x480: thin scanlines, a faint RGB aperture grille, a little bloom), all inside the zoom's square pixels; `screen_filter` in templar.ini | #51 |
 | Camera follows Silencer scrolls smoothly: the view trails him on a critically damped spring at display rate in whole game pixels instead of jumping with his uneven 30 Hz steps; drawing only (logic camera, events unchanged); `camera_smoothing_ms` (default 120, 0 = locked); Options > Gameplay > Camera smoothing slider (#65) | #59 |
 | Rotating autosaves: every 5 minutes of play into three slots of their own (newest first, oldest dropped), at a safe moment (not falling, hurt, dead or in a cutscene); listed first in Load game, never in Save game; Android also autosaves on going to the background; `autosave_minutes`, Options > Gameplay > Autosave | #68 |
+| HUD meter numbers: health and energy as current/max in the border's grey, meters 20 px wider (border pixels repeated, never stretched) with narrower gaps; energy bar measured against the battery while they're on; Options > Gameplay > Meter numbers (`hud_meter_numbers`) brings back the original meters | #PR |
 
 ## Phase 1: standalone port, parity with ScummVM
 

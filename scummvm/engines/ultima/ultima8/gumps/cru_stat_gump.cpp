@@ -20,12 +20,13 @@
  */
 
 #include "ultima/ultima8/gumps/cru_stat_gump.h"
-#include "ultima/ultima8/gfx/fonts/font_manager.h"
-#include "ultima/ultima8/gfx/fonts/font.h"
-#include "ultima/ultima8/gfx/fonts/rendered_text.h"
+#ifdef TEMPLAR
 #include "common/config-manager.h"
-#include "common/debug.h"
+#include "ultima/ultima8/gfx/fonts/font.h"
+#include "ultima/ultima8/gfx/fonts/font_manager.h"
+#include "ultima/ultima8/gfx/fonts/rendered_text.h"
 #include "ultima/ultima8/gfx/texture.h"
+#endif
 
 
 namespace Ultima {
@@ -51,21 +52,26 @@ void CruStatGump::InitGump(Gump *newparent, bool take_focus) {
 	UpdateDimsFromShape();
 }
 
+#ifdef TEMPLAR
+// The ammo counter's digits (game font 15), drawn in the light grey of the
+// box border with a 1 px black shadow.
+static const int METER_FONT = 15;
+static const int METER_GREY = 174;
+
 void CruStatGump::setExtraWidth(int extra) {
-	_extraWidth = extra;
+	_extraWidth = MAX(extra, 0);
 	UpdateDimsFromShape();
-	_dims.setWidth(_dims.width() + extra);
+	_dims.setWidth(_dims.width() + _extraWidth);
 }
 
 void CruStatGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled) {
-	if (!_shape)
-		return;
-	if (_extraWidth <= 0) {
+	if (!_shape || _extraWidth <= 0) {
 		TranslucentGump::PaintThis(surf, lerp_factor, scaled);
 		return;
 	}
-	// Left part up to SPLIT, then columns [SPLIT-TILE, SPLIT) repeated, then the
-	// right part shifted by _extraWidth. Every pixel is a copy, never scaled.
+	// The left part up to SPLIT, then columns [SPLIT - TILE, SPLIT) (plain
+	// border above and below the bar) repeated, then the right part shifted
+	// by _extraWidth. Each pixel is drawn once, as a copy.
 	static const int SPLIT = 70, TILE = 4;
 	const Common::Rect32 old = surf->getClippingRect();
 	const int32 w = _dims.width();
@@ -84,58 +90,22 @@ void CruStatGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled)
 	surf->setClippingRect(old);
 }
 
-void CruStatGump::paintStatNumbers(RenderSurface *surf, int cur, int max) {
-	Common::String vs = ConfMan.get("templar_hud_nums"); const char *v = vs.c_str();
-	if (!v || !*v || *v == '0')
-		return;
-		int fontno = ConfMan.hasKey("templar_hud_font") ? ConfMan.getInt("templar_hud_font") : 15;
-	Font *font = FontManager::get_instance()->getGameFont(fontno, true);
+void CruStatGump::paintMeterNumbers(RenderSurface *surf, int cur, int max) {
+	Font *font = FontManager::get_instance()->getGameFont(METER_FONT, true);
 	if (!font)
 		return;
-	Common::String s;
-	if (*v == '2')
-		s = Common::String::format("%d", cur);
-	else if (*v == '4') { // thousands with k when max >= 10000
-		if (max >= 10000)
-			s = Common::String::format("%d.%dk/%dk", cur / 1000, (cur % 1000) / 100, max / 1000);
-		else
-			s = Common::String::format("%d/%d", cur, max);
-	} else
-		s = Common::String::format("%d/%d", cur, max);
-	int tight = ConfMan.hasKey("templar_hud_tight") ? ConfMan.getInt("templar_hud_tight") : 0;
-	// measure per glyph so spacing can be tightened
-	int32 total = 0, h = 0;
-	Common::Array<int32> adv;
-	for (uint i = 0; i < s.size(); i++) {
-		int32 cw, chh;
-		font->getStringSize(Common::String(s[i]), cw, chh);
-		adv.push_back(cw - tight);
-		total += cw - tight;
-		h = MAX(h, chh);
-	}
-	total += tight;
-	debug("HUDNUM '%s' width %d (bar 67)", s.c_str(), total);
-	int x = (*v == '3') ? barRight() - total - 2 : 34 + (barRight() - 34 - total) / 2;
-	int y = 7 + (14 - h) / 2;
-	if (ConfMan.hasKey("templar_hud_yoff")) y += ConfMan.getInt("templar_hud_yoff");
-	int g = ConfMan.hasKey("templar_hud_grey") ? ConfMan.getInt("templar_hud_grey") : -1;
-	int sh = ConfMan.hasKey("templar_hud_shadow") ? ConfMan.getInt("templar_hud_shadow") : 0;
-	for (int pass = 0; pass < 2; pass++) {
-		int cx = x;
-		for (uint i = 0; i < s.size(); i++) {
-			unsigned int rem;
-			RenderedText *t = font->renderText(Common::String(s[i]), rem);
-			if (pass == 0)
-				t->drawBlended(surf, cx + 1, y + 1, TEX32_PACK_RGBA(sh, sh, sh, 0xff));
-			else if (g >= 0)
-				t->drawBlended(surf, cx, y, TEX32_PACK_RGBA(g, g, g, 0xff));
-			else
-				t->draw(surf, cx, y);
-			delete t;
-			cx += adv[i];
-		}
-	}
+	const Common::String s = Common::String::format("%d/%d", MAX(cur, 0), max);
+	int32 w, h;
+	font->getStringSize(s, w, h);
+	unsigned int remaining;
+	RenderedText *text = font->renderText(s, remaining);
+	const int x = 34 + (barRight() - 34 - w) / 2;
+	const int y = 7 + (14 - h) / 2;
+	text->drawBlended(surf, x + 1, y + 1, TEX32_PACK_RGBA(0, 0, 0, 0xff));
+	text->drawBlended(surf, x, y, TEX32_PACK_RGBA(METER_GREY, METER_GREY, METER_GREY, 0xff));
+	delete text;
 }
+#endif
 
 void CruStatGump::saveData(Common::WriteStream *ws) {
 	TranslucentGump::saveData(ws);
