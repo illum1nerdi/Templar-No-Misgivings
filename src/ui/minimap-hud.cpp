@@ -36,6 +36,8 @@
 #include "graphics/managed_surface.h"
 
 #include "ultima/ultima8/gfx/render_surface.h"
+#include "ultima/ultima8/games/game_data.h"
+#include "ultima/ultima8/gfx/main_shape_archive.h"
 #include "ultima/ultima8/gfx/shape_info.h"
 #include "ultima/ultima8/gfx/texture.h"
 #include "ultima/ultima8/gumps/cru_status_gump.h"
@@ -46,6 +48,8 @@
 #include "ultima/ultima8/world/actors/main_actor.h"
 #include "ultima/ultima8/world/actors/animation.h"
 #include "ultima/ultima8/world/current_map.h"
+#include "ultima/ultima8/world/glob_egg.h"
+#include "ultima/ultima8/world/map_glob.h"
 #include "ultima/ultima8/world/position_info.h"
 #include "ultima/ultima8/world/get_object.h"
 #include "ultima/ultima8/world/item.h"
@@ -285,6 +289,60 @@ int32 mapFloorZ(const Item *avatar) {
 	return groundZ;
 }
 
+void unexpandedGlobPieces(const CurrentMap *map, int cx0, int cy0, int cx1, int cy1, Common::Array<GlobPiece> &out) {
+	out.clear();
+	GameData *gd = GameData::get_instance();
+	MainShapeArchive *shapes = gd ? gd->getMainShapes() : nullptr;
+	if (!shapes)
+		return;
+	// Where GlobEgg::enterFastArea puts the pieces: up to a glob's size
+	// (1024 world units in Crusader) on from the egg's position rounded down.
+	const bool cru = GAME_IS_CRUSADER;
+	const uint32 mask = cru ? ~0x3FFU : ~0x1FFU;
+	const int shift = cru ? 2 : 1, offset = cru ? 2 : 1;
+	const int chunk = map->getChunkSize();
+	const int reach = (int)((~mask + 1) + chunk - 1) / chunk;
+	for (int cy = MAX(0, cy0 - reach); cy <= MIN(MAP_NUM_CHUNKS - 1, cy1 + reach); cy++) {
+		for (int cx = MAX(0, cx0 - reach); cx <= MIN(MAP_NUM_CHUNKS - 1, cx1 + reach); cx++) {
+			const Common::List<Item *> *items = map->getItemList(cx, cy);
+			if (!items)
+				continue;
+			for (const Item *item : *items) {
+				const GlobEgg *egg = dynamic_cast<const GlobEgg *>(item);
+				if (!egg || egg->hasFlags(Item::FLG_INVISIBLE))
+					continue;
+				const MapGlob *glob = gd->getGlob(egg->getQuality());
+				if (!glob)
+					continue;
+				// An expanded egg's pieces exist, except those that fell in a
+				// chunk outside the fast area.
+				const bool expanded = egg->hasFlags(Item::FLG_FASTAREA);
+				const Point3 e = egg->getLocation();
+				for (const GlobItem &gi : glob->contents()) {
+					const int32 x = (int32)(e.x & mask) + (gi.x << shift) + offset;
+					const int32 y = (int32)(e.y & mask) + (gi.y << shift) + offset;
+					const int pcx = x / chunk, pcy = y / chunk;
+					if (pcx < cx0 || pcx > cx1 || pcy < cy0 || pcy > cy1)
+						continue;
+					if (expanded && map->isChunkFast(pcx, pcy))
+						continue;
+					const ShapeInfo *si = shapes->getShapeInfo(gi.shape);
+					// Only fixed scenery: nothing that can be picked up or pushed.
+					if (!si || si->is_editor() || (!si->is_fixed() && si->_weight != 0))
+						continue;
+					GlobPiece p;
+					p.si = si;
+					p.x = x;
+					p.y = y;
+					p.z = e.z + gi.z;
+					si->getFootpadWorld(p.xd, p.yd, p.zd, 0);
+					out.push_back(p);
+				}
+			}
+		}
+	}
+}
+
 // Mark the cells of a grid (gridW x gridH cells of kCell world units, cell
 // 0,0 at gridX,gridY) with what is there at his height.
 void rasterizeMap(const CurrentMap *map, const Item *avatar, int32 pz, int32 height,
@@ -303,6 +361,45 @@ void rasterizeMap(const CurrentMap *map, const Item *avatar, int32 pz, int32 hei
 	const int cy0 = MAX(0, (int)(gridY / chunk) - 1);
 	const int cx1 = MIN(MAP_NUM_CHUNKS - 1, (int)((gridX + gridW * kCell) / chunk) + 1);
 	const int cy1 = MIN(MAP_NUM_CHUNKS - 1, (int)((gridY + gridH * kCell) / chunk) + 1);
+
+	// A floor or wall piece: its footpad [x - xd, x) x [y - yd, y), z0 up to z0 + zd.
+	auto addScenery = [&](const ShapeInfo *si, const Point3 &l, int32 xd, int32 yd, int32 zd) {
+		if (!si->is_solid() && !si->is_land())
+			return;
+		if (xd <= 0 || yd <= 0)
+			return;
+		const int32 z0 = l.z, z1 = l.z + zd;
+		uint8 kind;
+		// Only room walls and walkable floor: crates, railings,
+		// machines and other furniture are left out to keep it clean.
+		const int32 thin = MIN(xd, yd), longest = MAX(xd, yd);
+		if (z1 >= pz - height && z1 <= pz + height / 3 && (si->is_land() || xd * yd >= 64 * 64)) {
+			kind = kFloor; // something he can stand on at his level
+		} else if (si->is_solid() && si->is_fixed() && z0 < pz + height * 3 / 4 && z1 >= pz + height &&
+		           (thin <= 64 || longest >= 4 * thin)) {
+			kind = kWall; // full height and thin or long: a wall or a door
+		} else {
+			return;
+		}
+		// Its footpad: [x - xd, x) x [y - yd, y)
+		// (a cell counts when at least half of it is covered).
+		const int gx0 = MAX(0, (int)((l.x - xd - gridX + kCell / 2) / kCell));
+		const int gy0 = MAX(0, (int)((l.y - yd - gridY + kCell / 2) / kCell));
+		const int gx1 = MIN(gridW - 1, (int)((l.x - gridX + kCell / 2) / kCell) - 1);
+		const int gy1 = MIN(gridH - 1, (int)((l.y - gridY + kCell / 2) / kCell) - 1);
+		// Doors, sliding walls and wall panels are walls with a shape
+		// family (plain building walls are generic).
+		const bool door = doors && kind == kWall && si->_family != ShapeInfo::SF_GENERIC;
+		for (int gy = gy0; gy <= gy1; gy++) {
+			uint8 *row = &grid[gy * gridW];
+			for (int gx = gx0; gx <= gx1; gx++) {
+				if (row[gx] < kind)
+					row[gx] = kind;
+				if (door)
+					(*doors)[gy * gridW + gx] = 1;
+			}
+		}
+	};
 
 	for (int cy = cy0; cy <= cy1; cy++) {
 		for (int cx = cx0; cx <= cx1; cx++) {
@@ -334,46 +431,18 @@ void rasterizeMap(const CurrentMap *map, const Item *avatar, int32 pz, int32 hei
 				}
 				if (item->hasFlags(Item::FLG_INVISIBLE) || item->canDrag())
 					continue;
-				if (!si->is_solid() && !si->is_land())
-					continue;
 				int32 xd, yd, zd;
 				item->getFootpadWorld(xd, yd, zd);
-				if (xd <= 0 || yd <= 0)
-					continue;
-				const int32 z0 = l.z, z1 = l.z + zd;
-				uint8 kind;
-				// Only room walls and walkable floor: crates, railings,
-				// machines and other furniture are left out to keep it clean.
-				const int32 thin = MIN(xd, yd), longest = MAX(xd, yd);
-				if (z1 >= pz - height && z1 <= pz + height / 3 && (si->is_land() || xd * yd >= 64 * 64)) {
-					kind = kFloor; // something he can stand on at his level
-				} else if (si->is_solid() && si->is_fixed() && z0 < pz + height * 3 / 4 && z1 >= pz + height &&
-				           (thin <= 64 || longest >= 4 * thin)) {
-					kind = kWall; // full height and thin or long: a wall or a door
-				} else {
-					continue;
-				}
-				// Its footpad: [x - xd, x) x [y - yd, y)
-				// (a cell counts when at least half of it is covered).
-				const int gx0 = MAX(0, (int)((l.x - xd - gridX + kCell / 2) / kCell));
-				const int gy0 = MAX(0, (int)((l.y - yd - gridY + kCell / 2) / kCell));
-				const int gx1 = MIN(gridW - 1, (int)((l.x - gridX + kCell / 2) / kCell) - 1);
-				const int gy1 = MIN(gridH - 1, (int)((l.y - gridY + kCell / 2) / kCell) - 1);
-				// Doors, sliding walls and wall panels are walls with a shape
-				// family (plain building walls are generic).
-				const bool door = doors && kind == kWall && si->_family != ShapeInfo::SF_GENERIC;
-				for (int gy = gy0; gy <= gy1; gy++) {
-					uint8 *row = &grid[gy * gridW];
-					for (int gx = gx0; gx <= gx1; gx++) {
-						if (row[gx] < kind)
-							row[gx] = kind;
-						if (door)
-							(*doors)[gy * gridW + gx] = 1;
-					}
-				}
+				addScenery(si, l, xd, yd, zd);
 			}
 		}
 	}
+	// The floors and walls of globs that aren't expanded right now: the game
+	// makes their items only near the camera, and the map mustn't lose them.
+	Common::Array<GlobPiece> pieces;
+	unexpandedGlobPieces(map, cx0, cy0, cx1, cy1, pieces);
+	for (const GlobPiece &gp : pieces)
+		addScenery(gp.si, Point3(gp.x, gp.y, gp.z), gp.xd, gp.yd, gp.zd);
 }
 
 bool fogBounds(uint32 map, int32 &x0, int32 &y0, int32 &x1, int32 &y1) {
