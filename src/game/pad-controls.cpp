@@ -481,6 +481,8 @@ static void actionDown(int action) {
 		break;
 	case kPadDropWeapon: engineAction(ACTION_DROP_WEAPON, true); break;
 	case kPadHolster:
+		if (mover)
+			mover->padHolstered(); // also mid-run, when the weapon looks away already
 		if (engine && getControlledActor() && getControlledActor()->isInCombat())
 			engineAction(ACTION_COMBAT, true);
 		break;
@@ -510,6 +512,15 @@ static bool holdPressed(int action) {
 	g_heldSince[h] = MAX<uint32>(1, Kernel::get_instance()->getTickNum());
 	g_heldSinceMs[h] = g_system->getMillis();
 	g_heldLong[h] = false;
+	// Jump while running: a long jump at once, the whole of it, however
+	// short the press (Ben). Counted as the hold, so the release does nothing.
+	if (action == kPadJump && !modalOpen()) {
+		CruAvatarMoverProcess *m = cruMover();
+		if (m && m->padRunning()) {
+			g_heldLong[h] = true;
+			m->padJump(true);
+		}
+	}
 	return true;
 }
 
