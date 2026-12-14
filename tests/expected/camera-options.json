@@ -1,8 +1,8 @@
 {
-  "01-smoothing-120.png": "94dc3c07522dbcb901b2e982b6df3113",
-  "02-smoothing-140.png": "32c13eb563fdb4779ae132b2ae06c7f9",
-  "03-smoothing-locked.png": "a020cfe43f3ad92ac3da82c5a50a72f2",
-  "04-walking-locked.png": "64a458ae3f1773ff479a25c4a7a42191",
+  "01-smoothing-120.png": "d18cb127625f1282292986af9534ab17",
+  "02-smoothing-140.png": "b909476bf107f8ddbb742d57b4a000fe",
+  "03-smoothing-locked.png": "acc8703a740cef68d0c1f03f1182bc82",
+  "04-walking-locked.png": "08cfa590faf6c9d5822576a5fe3f49dd",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)"
   ]

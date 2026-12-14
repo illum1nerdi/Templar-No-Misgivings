@@ -56,8 +56,13 @@ void CruHealthGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scale
 	const Actor *a = getControlledActor();
 	int current_hp = a ? a->getHP() : 0;
 	int max_hp = a ? a->getMaxHP() : 1;
-	// max width = 67
-	int width = max_hp ? ((current_hp * 67) / max_hp) : 67;
+#ifdef TEMPLAR
+	const int barw = barRight() - 34;
+#else
+	const int barw = 67;
+#endif
+	// max width = 67 (wider with the meter numbers)
+	int width = max_hp ? ((current_hp * barw) / max_hp) : barw;
 
 	const Palette *gamepal = PaletteManager::get_instance()->getPalette(PaletteManager::Pal_Game);
 	if (!gamepal)
@@ -65,6 +70,10 @@ void CruHealthGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scale
 
 	Common::Rect32 rect(34, 7, 34 + width, 21);
 	surf->fillRect(rect, gamepal->_native[HEALTH_BAR_COLOR]);
+#ifdef TEMPLAR
+	if (_extraWidth > 0)
+		paintMeterNumbers(surf, current_hp, max_hp);
+#endif
 }
 
 void CruHealthGump::saveData(Common::WriteStream *ws) {

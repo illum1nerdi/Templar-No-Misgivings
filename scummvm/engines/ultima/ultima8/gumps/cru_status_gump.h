@@ -69,6 +69,9 @@ public:
 	INTRINSIC(I_showStatusGump);
 
 private:
+#ifdef TEMPLAR
+	bool _meterNumbers = false;
+#endif
 	static CruStatusGump *_instance;
 };
 

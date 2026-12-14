@@ -1,6 +1,6 @@
 {
   "01-background.png": "f7c01ca6710efd2882bba2809e422573",
-  "02-focus-lost.png": "1b592b54325e0072c818e1e4c66d650f",
+  "02-focus-lost.png": "f492bc57115c6ed95f56baf394ca6c4f",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "paused (background) tick 140"

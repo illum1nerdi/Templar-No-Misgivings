@@ -158,6 +158,7 @@ static const SettingKey kSettings[] = {
 	{ "pad_tank", "pad_tank", "bool", "Tank movement: left/right on the stick turn the Silencer, forward walks the way he faces, back steps back (like the PC arrow keys)." },
 	{ "pad_dpad_move", "pad_dpad_move", "bool", "The D-pad moves the Silencer and the left stick presses the D-pad's actions (medikit, items) instead." },
 	{ "pad_rumble", "pad_rumble", "int", "Controller rumble when the Silencer is hit or something explodes nearby, 0-100 (percent; 0 = off)." },
+	{ "hud_meter_numbers", "hud_meter_numbers", "bool", "Show health and energy as current/max numbers on the HUD meters (drawn wider to fit). Off keeps the original meters." },
 	{ "minimap", "minimap", "bool", "Show the helmet HUD minimap in a corner of the screen (N, or a controller button, toggles it)." },
 	{ "minimap_corner", "minimap_corner", "text", "Where the minimap sits: top_left, top_right, bottom_left or bottom_right." },
 	{ "minimap_size", "minimap_size", "text", "How big the minimap is: small, medium or large (each 20% smaller on screens under 720 pixels tall)." },
