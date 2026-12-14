@@ -1,0 +1,29 @@
+{
+  "01-top.png": "3a43442ac9d22bcd143c79131461b82f",
+  "02-bottom.png": "21134291a5311257a6b0f369e9a6ece5",
+  "03-arrow-up.png": "a06c135fcfb8e2a2afcab5b18e18f0ed",
+  "events": [
+    "menu focus 2 NEW GAME",
+    "menu focus 3 LOOSE CANNON",
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "menu focus 1 RESUME",
+    "menu focus 8 INVENTORY",
+    "menu focus 9 MAP",
+    "menu focus 3 LOAD GAME",
+    "menu focus 4 SAVE GAME",
+    "menu focus 5 OPTIONS",
+    "menu focus 1 FULL SCREEN",
+    "menu focus 10 MUSIC VOLUME",
+    "menu focus 20 CAMERA FOLLOWS SILENCER",
+    "menu focus 70 CAMERA SMOOTHING",
+    "menu focus 20 CAMERA FOLLOWS SILENCER",
+    "menu focus 901 AUDIO",
+    "menu focus 59 SEARCH BUTTON",
+    "menu focus 58 SEARCH ICON",
+    "menu focus 57 RELATIVE MOVEMENT",
+    "menu focus 56 STANCE ICON",
+    "menu focus 5 OPTIONS"
+  ]
+}
