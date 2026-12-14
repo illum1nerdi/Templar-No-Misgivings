@@ -143,6 +143,15 @@ static const SettingKey kSettings[] = {
 	                                              "# 0 = the original, where crouching doesn't change his aim." },
 	{ "bomb_speed", "bomb_speed", "int", "Templar tweak (also in the debug menu): how fast the bombs thrown by the floor-hatch spewer fly,\n"
 	                                  "# in percent (30-100, default 70) along the same arc, so they land in the same place. 100 = the plain speed." },
+	{ "reticle_accuracy", "reticle_accuracy", "bool", "Templar tweak (also in the debug menu): the targeting reticle grows when the Silencer's next shot is\n"
+	                                              "# unlikely to hit the target and shrinks when it is likely to (range, weapon spread, crouching, target size).\n"
+	                                              "# Shown at once, with no lock-on animation. false = the original reticle and its lock-on." },
+	{ "reticle_min_size", "reticle_min_size", "int", "With reticle_accuracy: the reticle's size for a sure hit, in percent of the original reticle\n"
+	                                              "# once locked on (50-100, default 100: as the original shows it once locked on)." },
+	{ "reticle_max_size", "reticle_max_size", "int", "With reticle_accuracy: the reticle's largest size, for a hit chance at or under reticle_max_at,\n"
+	                                              "# in percent of the original reticle once locked on (100-300, default 200; 300 = where its lock-on starts)." },
+	{ "reticle_max_at", "reticle_max_at", "int", "With reticle_accuracy: the hit chance in percent (0-90, default 50) at or under which the reticle is\n"
+	                                          "# at its largest. Between this and a sure hit its size follows the chance." },
 	{ "autosave_minutes", "autosave_minutes", "int", "Autosave every this many minutes of play (0 = off). The last 3 autosaves are kept, apart\n"
 	                                              "# from your own saves: each new one pushes the others down and the oldest is dropped." },
 	{ "touch_size", "touch_size", "int", "Size of the on-screen touch controls in percent (60-160, default 100)." },

@@ -33,12 +33,25 @@
 #include "ultima/ultima8/gfx/shape_info.h"
 #ifdef TEMPLAR
 #include "game/templar-search.h"
+#include "game/combat-logic.h"
+#include "common/config-manager.h"
+#include "ultima/ultima8/world/fire_type.h"
+#include "ultima/ultima8/world/weapon_info.h"
+#include "ultima/ultima8/world/actors/main_actor.h"
+#include "ultima/ultima8/world/actors/anim_action.h"
+#include "ultima/ultima8/gfx/main_shape_archive.h"
 #endif
 
 namespace Ultima {
 namespace Ultima8 {
 
 TargetReticleProcess *TargetReticleProcess::_instance = nullptr;
+#ifdef TEMPLAR
+double TargetReticleProcess::_templarChance = 1.0;
+int TargetReticleProcess::_templarTargetPct = 100;
+double TargetReticleProcess::_templarDrawPct = 100.0;
+uint32 TargetReticleProcess::_templarLastTick = 0;
+#endif
 
 DEFINE_RUNTIME_CLASSTYPE_CODE(TargetReticleProcess)
 
@@ -82,6 +95,10 @@ void TargetReticleProcess::run() {
 		if (target)
 			putTargetReticleOnItem(target, true);
 	}
+
+#ifdef TEMPLAR
+	updateAccuracySize();
+#endif
 
 	if (frameno - _lastUpdate < 2 * Kernel::FRAMES_PER_SECOND) {
 		return;
@@ -182,6 +199,108 @@ Point3 TargetReticleProcess::getReticlePoint(const Item *item) {
 }
 #endif
 
+#ifdef TEMPLAR
+// Where the Silencer's gun is when he fires as he stands now: the first
+// attack frame of his fire animation for his facing (as Item::fireDistance).
+static Point3 gunPoint(const Actor *a) {
+	Point3 pt = a->getLocation();
+	const bool kneeling = a->isKneeling();
+	bool smallwpn = true;
+	const Item *wpn = getItem(a->getActiveWeapon());
+	if (wpn && wpn->getShapeInfo() && wpn->getShapeInfo()->_weaponInfo)
+		smallwpn = wpn->getShapeInfo()->_weaponInfo->_small;
+	const bool ma = dynamic_cast<const MainActor *>(a) != nullptr;
+	Animation::Sequence anim;
+	if (kneeling)
+		anim = smallwpn ? Animation::kneelAndFireSmallWeapon : Animation::kneelAndFireLargeWeapon;
+	else
+		anim = (smallwpn || !ma) ? Animation::fireSmallWeapon : Animation::fireLargeWeapon;
+	const AnimAction *action = GameData::get_instance()->getMainShapes()->getAnim(a->getShape(), static_cast<int32>(anim));
+	const unsigned int nframes = action ? action->getSize() : 0;
+	for (unsigned int i = 0; i < nframes; i++) {
+		const AnimFrame &frame = action->getFrame(a->getDir(), i);
+		if (frame.is_cruattack()) {
+			pt.x += frame.cru_attackx();
+			pt.y += frame.cru_attacky();
+			pt.z += frame.cru_attackz();
+			return pt;
+		}
+	}
+	// No attack frame: about chest height.
+	pt.z += kneeling ? 24 : 40;
+	return pt;
+}
+
+double TargetReticleProcess::hitChance(const Actor *shooter, const Item *target) {
+	if (!shooter || !target)
+		return 1.0;
+	const Item *wpn = getItem(shooter->getActiveWeapon());
+	const ShapeInfo *wsi = wpn ? wpn->getShapeInfo() : nullptr;
+	if (!wsi || !wsi->_weaponInfo)
+		return 1.0;
+	const int firetype = wsi->_weaponInfo->_damageType;
+	const FireType *ft = GameData::get_instance()->getFireType(firetype);
+	if (!ft)
+		return 1.0;
+
+	// As Item::fireWeapon and SuperSpriteProcess: aim at the target point,
+	// spread by the distance from the gun to it.
+	const Point3 g = gunPoint(shooter);
+	const Point3 t = target->getTargetPointForAttackerZ(shooter->getZ());
+	const int dist = g.maxDistXYZ(t);
+	const int uncapped = Templar::playerShotSpreadUncapped(dist, firetype, ft->getAccurate(), shooter->isKneeling(),
+	                                                       ConfMan.getInt("crouch_aim_bonus"));
+	const int rxy = uncapped > 0x50 ? 0x50 : uncapped;
+	const int rz = Templar::shotSpreadZ(uncapped);
+
+	int32 fx, fy, fz;
+	target->getFootpadWorld(fx, fy, fz);
+	const Point3 loc = target->getLocation();
+	const int lo[3] = { loc.x - fx, loc.y - fy, loc.z };
+	const int hi[3] = { loc.x, loc.y, loc.z + fz };
+	const int start[3] = { g.x, g.y, g.z };
+	const int aim[3] = { t.x, t.y, t.z };
+	return Templar::shotHitChance(start, aim, rxy, rz, lo, hi);
+}
+
+int TargetReticleProcess::getDrawSizePct() {
+	if (!GAME_IS_REMORSE || !ConfMan.getBool("reticle_accuracy"))
+		return -1;
+	return (int)(_templarDrawPct + 0.5);
+}
+
+void TargetReticleProcess::updateAccuracySize() {
+	const uint32 tick = Kernel::get_instance()->getTickNum();
+	const uint32 dt = _templarLastTick && tick > _templarLastTick ? tick - _templarLastTick : 0;
+	_templarLastTick = tick;
+
+	const Item *target = getItem(_lastTargetItem);
+	const Actor *mainactor = getControlledActor();
+	if (!target || !_reticleSpriteProcess) {
+		// Nothing shown: the next reticle starts at its own size.
+		_templarChance = 1.0;
+		_templarTargetPct = -1;
+		return;
+	}
+	const int minPct = CLIP(ConfMan.getInt("reticle_min_size"), Templar::kReticleMinPctLow, 100);
+	const int maxPct = CLIP(ConfMan.getInt("reticle_max_size"), 100, Templar::kReticleMaxPctHigh);
+	_templarChance = hitChance(mainactor, target);
+	const int want = Templar::reticleSizePct(_templarChance, minPct, maxPct, ConfMan.getInt("reticle_max_at"));
+	if (_templarTargetPct < 0 || dt == 0 || dt > 30) {
+		// A new reticle: start at the right size (the lock-on plays there).
+		_templarDrawPct = want;
+	} else {
+		// Ease toward it, about two thirds of the way in 0.1 s (6 ticks),
+		// so it breathes with distance instead of twitching.
+		const double k = 1.0 - pow(1.0 / 3.0, dt / 6.0);
+		_templarDrawPct += (want - _templarDrawPct) * k;
+		if (fabs(want - _templarDrawPct) < 0.5)
+			_templarDrawPct = want;
+	}
+	_templarTargetPct = want;
+}
+#endif
+
 void TargetReticleProcess::putTargetReticleOnItem(Item *item, bool only_last_frame) {
 #ifdef TEMPLAR
 	const Point3 pt = getReticlePoint(item);
@@ -193,6 +312,13 @@ void TargetReticleProcess::putTargetReticleOnItem(Item *item, bool only_last_fra
 	pt.z -= 8;
 #endif
 
+#ifdef TEMPLAR
+	// Templar's accuracy reticle shows its size from the start, with no
+	// lock-on (Ben: the size alone tells how good the shot is). The original
+	// lock-on plays frames 0-5 once, 10 ticks each (1130:0459), then holds 5.
+	if (GAME_IS_REMORSE && ConfMan.getBool("reticle_accuracy"))
+		only_last_frame = true;
+#endif
 	Process *p;
 	const int first_frame = _reticleStyle * 6;
 	const int last_frame = first_frame + 5;

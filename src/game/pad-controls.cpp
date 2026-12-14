@@ -22,6 +22,7 @@
 #include "ui/stance-hud.h"
 #include "game/frame-profile.h"
 #include "game/quick-items.h"
+#include "game/combat-logic.h"
 #include "game/templar-search.h"
 #include "game/templar-stats.h"
 #include "platform/script-probe.h"
@@ -975,6 +976,30 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 			         id, npc->getShape(), si ? si->_x : 0, si ? si->_y : 0, si ? si->_z : 0,
 			         p.x, p.y, p.z, r.x, r.y, r.z, t.x, t.y, t.z);
 		}
+		return true;
+	}
+	else if (!strcmp(what, "reticle")) {
+		// Log the accuracy reticle: the Silencer's chance to hit with his
+		// next shot and the reticle size it asks for (game/combat-logic.h).
+		// With an item number, the chance against that item instead.
+		TargetReticleProcess *trp = TargetReticleProcess::get_instance();
+		const Actor *av = getControlledActor();
+		if (!trp || !av)
+			return false;
+		const uint32 id = *arg ? strtoul(arg, nullptr, 0) : 0;
+		if (id) {
+			const Item *it = getItem(id);
+			if (!it)
+				return false;
+			const double c = TargetReticleProcess::hitChance(av, it);
+			logEvent("hit chance on %u: %d%% (size %d%%)", id, (int)(c * 100 + 0.5),
+			         reticleSizePct(c, ConfMan.getInt("reticle_min_size"), ConfMan.getInt("reticle_max_size"),
+			                        ConfMan.getInt("reticle_max_at")));
+			return true;
+		}
+		logEvent("reticle on %u hit %d%% size %d%% drawn %d%%", trp->getTargetItem(),
+		         (int)(TargetReticleProcess::getLastChance() * 100 + 0.5), TargetReticleProcess::getTargetSizePct(),
+		         TargetReticleProcess::getDrawSizePct());
 		return true;
 	}
 	else if (!strcmp(what, "sight")) {

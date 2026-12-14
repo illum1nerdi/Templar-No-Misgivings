@@ -5,7 +5,7 @@
  * now it holds the movement tuning (game/movement.h), the camera's "stop
  * at level edges" switch and margin (game/edge-camera.h) and the smooth motion and turn
  * drawing (game/actor-smoothing.h), the crouched aim bonus and the
- * spewer bomb speed (game/combat-logic.h): every number and switch takes
+ * spewer bomb speed and the accuracy reticle (game/combat-logic.h): every number and switch takes
  * effect at once, so the feel can be tried while playing, and is saved to
  * templar.ini ([movement], and the camera_ settings in [settings]) when the
  * menu closes.
@@ -86,7 +86,8 @@ const int kEdgeMarginCount = sizeof(kEdgeMarginChoices) / sizeof(kEdgeMarginChoi
 class DebugMenuScreen : public MenuScreen {
 public:
 	enum { kTabBase = 900, kMovement = 1, kReset = 2, kStopAtEdges = 3, kEdgeReturn = 4,
-	       kSmoothMotion = 5, kMotionWindow = 6, kMotionAll = 7, kTurnBlend = 8, kTurnMs = 9, kCrouchAim = 10, kEdgeMargin = 11, kQuickStyle = 12, kSearchHold = 13, kBombSpeed = 14, kSettingBase = 100 };
+	       kSmoothMotion = 5, kMotionWindow = 6, kMotionAll = 7, kTurnBlend = 8, kTurnMs = 9, kCrouchAim = 10, kEdgeMargin = 11, kQuickStyle = 12, kSearchHold = 13, kBombSpeed = 14,
+	       kReticleAcc = 15, kReticleMin = 16, kReticleMax = 17, kReticleMaxAt = 18, kSettingBase = 100 };
 
 	Backdrop backdrop() const override { return kBackdropWorld; }
 
@@ -231,6 +232,42 @@ public:
 				if (pct <= bcur)
 					b.value = i;
 			}
+			Widget &ra = row(kReticleAcc, Widget::kToggle, "ACCURACY RETICLE",
+				"ON: the targeting reticle grows when your next shot is unlikely to hit and shrinks when it is likely to "
+				"(range, weapon spread, crouching, target size), with no lock-on animation. OFF: the original reticle.");
+			ra.value = ConfMan.getBool("reticle_accuracy");
+			Widget &rn = row(kReticleMin, Widget::kChoice, "SURE HIT SIZE",
+				"With the accuracy reticle: its size when a shot is sure to hit, in percent of the original reticle (its size once locked on).");
+			const int ncur = ConfMan.getInt("reticle_min_size");
+			rn.value = 0;
+			for (int pct = kReticleMinPctLow, i = 0; pct <= 100; pct += 10, i++) {
+				rn.choices.push_back(Common::String::format("%d%%", pct));
+				if (pct <= ncur)
+					rn.value = i;
+			}
+			rn.enabled = ra.value != 0;
+			Widget &rx = row(kReticleMax, Widget::kChoice, "POOR SHOT SIZE",
+				"With the accuracy reticle: its largest size, for a shot with a hit chance at or under LARGEST AT, "
+				"in percent of the original reticle (300% is the size its lock-on starts at).");
+			const int xcur = ConfMan.getInt("reticle_max_size");
+			rx.value = 0;
+			for (int pct = 100, i = 0; pct <= kReticleMaxPctHigh; pct += 25, i++) {
+				rx.choices.push_back(Common::String::format("%d%%", pct));
+				if (pct <= xcur)
+					rx.value = i;
+			}
+			rx.enabled = ra.value != 0;
+			Widget &rt = row(kReticleMaxAt, Widget::kChoice, "LARGEST AT",
+				"With the accuracy reticle: the hit chance at or under which it is at its largest. Between this and a "
+				"sure hit its size follows the chance. Lower spreads the sizes over more of the range.");
+			const int tcur = ConfMan.getInt("reticle_max_at");
+			rt.value = 0;
+			for (int pct = 0, i = 0; pct <= kReticleMaxAtHigh; pct += 10, i++) {
+				rt.choices.push_back(Common::String::format("%d%% HIT", pct));
+				if (pct <= tcur)
+					rt.value = i;
+			}
+			rt.enabled = ra.value != 0;
 		}
 		if (_page == 0)
 			row(kReset, Widget::kButton, "RESET TO DEFAULTS", "Put every movement setting on every page back to its default.");
@@ -361,6 +398,30 @@ public:
 			const int v = CLIP(kBombSpeedMin + w.value * 10, kBombSpeedMin, 100);
 			ConfMan.setInt("bomb_speed", v);
 			logEvent("debug menu: bomb_speed=%d", v);
+			return;
+		}
+		if (w.id == kReticleAcc) {
+			ConfMan.setBool("reticle_accuracy", w.value != 0);
+			logEvent("debug menu: reticle_accuracy=%d", w.value != 0);
+			rebuild(w.id);
+			return;
+		}
+		if (w.id == kReticleMin) {
+			const int v = CLIP(kReticleMinPctLow + w.value * 10, kReticleMinPctLow, 100);
+			ConfMan.setInt("reticle_min_size", v);
+			logEvent("debug menu: reticle_min_size=%d", v);
+			return;
+		}
+		if (w.id == kReticleMaxAt) {
+			const int v = CLIP(w.value * 10, 0, kReticleMaxAtHigh);
+			ConfMan.setInt("reticle_max_at", v);
+			logEvent("debug menu: reticle_max_at=%d", v);
+			return;
+		}
+		if (w.id == kReticleMax) {
+			const int v = CLIP(100 + w.value * 25, 100, kReticleMaxPctHigh);
+			ConfMan.setInt("reticle_max_size", v);
+			logEvent("debug menu: reticle_max_size=%d", v);
 			return;
 		}
 		if (w.id == kQuickStyle) {
