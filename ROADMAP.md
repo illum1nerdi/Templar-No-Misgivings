@@ -65,6 +65,7 @@ that landed them.
 | Palette cycling pauses during fades and after "jump to all black", and resumes when the fade ends or the normal palette returns, as in the original; docs/accuracy.md | #93 |
 | Script sounds as in the original: "play sound" no longer cuts off the item's other sounds, and the second variant restarts the same sound on the item (ScummVM stopped every sound of the item for both); docs/accuracy.md | #94 |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
+| Crusader pathfinder step choice checked against the original (`1110:08e4`): skipped and last detour directions, both direction tables, blocked/turn flags and the shot check all match; no code change; docs/accuracy.md | #96 |
 | Stance icon above the HUD boxes (walk, run, tactical with the BA-40, crouch), built at runtime from the Silencer's own frames: white edge, grey fill, smoothed at screen resolution; Options > Gameplay > Stance icon (`stance_icon`); minimap top left by default | #89 |
 
 ## Phase 1: standalone port, parity with ScummVM
@@ -137,6 +138,7 @@ dumps between the original and a rebuild.
    - Actor hurl distance is reduced by a hack ("hurl people a bit less hard in crusader")
      until the real values are known. (Done: the original throws with the whole step, #90.)
    - Pathfinder flag handling in `CruPathfinderProcess` is marked "double-check in disasm".
+     (Checked, #96: the same as the original's `1110:08e4`, including both direction tables; docs/accuracy.md.)
    - Loading a save calls every item's cache-in event, and the source isn't sure that matches.
    - The pickup gump uses a fixed number of text boxes where the original varies it by text
      length (Done, #92.)
