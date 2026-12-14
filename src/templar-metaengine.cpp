@@ -40,6 +40,8 @@ void registerEngineDefaults() {
 	ConfMan.registerDefault("frameSkip", false);
 	ConfMan.registerDefault("frameLimit", true);
 	ConfMan.registerDefault("full_battery_start", true);
+	ConfMan.registerDefault("pause_on_background", true);
+	ConfMan.registerDefault("pause_on_focus_loss", false);
 	ConfMan.registerDefault("cheat", false);
 	ConfMan.registerDefault("usehighres", false);
 	ConfMan.registerDefault("footsteps", true);
