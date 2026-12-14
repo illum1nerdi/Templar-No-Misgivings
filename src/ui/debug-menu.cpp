@@ -4,7 +4,8 @@
  * game with L3 + R3 together on a controller, or Ctrl+Alt+D on the keyboard. For
  * now it holds the movement tuning (game/movement.h), the camera's "stop
  * at level edges" switch (game/edge-camera.h) and the smooth motion and turn
- * drawing (game/actor-smoothing.h): every number and switch takes
+ * drawing (game/actor-smoothing.h) and the crouched aim bonus
+ * (game/combat-logic.h): every number and switch takes
  * effect at once, so the feel can be tried while playing, and is saved to
  * templar.ini ([movement], and camera_stop_at_edges in [settings]) when the
  * menu closes.
@@ -25,6 +26,7 @@
 
 #define FORBIDDEN_SYMBOL_ALLOW_ALL
 
+#include "game/combat-logic.h"
 #include "game/movement.h"
 #include "game/templar-search.h"
 #include "ui/menu-gump.h"
@@ -50,10 +52,13 @@ namespace {
 
 using namespace Ultima::Ultima8;
 
-const int kPageCount = 5;
-const char *const kPages[kPageCount] = { "STOP/GO", "SPEEDS", "TURN/STEP", "DRAWING", "CAMERA" };
-const int kCameraPage = 4;
-const int kDrawingPage = 3;
+const int kPageCount = 6;
+// AIM sits before DRAWING and CAMERA so those stay one and two pages back
+// from the first (the test scripts reach them that way).
+const char *const kPages[kPageCount] = { "STOP/GO", "SPEEDS", "TURNS", "AIM", "DRAWING", "CAMERA" };
+const int kCombatPage = 3;
+const int kDrawingPage = 4;
+const int kCameraPage = 5;
 const int kWindowChoices[] = { 0, 67, 100, 133, 167, 200, 267 };
 const int kWindowCount = sizeof(kWindowChoices) / sizeof(kWindowChoices[0]);
 const int kTurnMsChoices[] = { 60, 90, 120, 160, 200, 250, 330 };
@@ -76,7 +81,7 @@ const int kEdgeReturnCount = sizeof(kEdgeReturnChoices) / sizeof(kEdgeReturnChoi
 class DebugMenuScreen : public MenuScreen {
 public:
 	enum { kTabBase = 900, kMovement = 1, kReset = 2, kStopAtEdges = 3, kEdgeReturn = 4,
-	       kSmoothMotion = 5, kMotionWindow = 6, kMotionAll = 7, kTurnBlend = 8, kTurnMs = 9, kSettingBase = 100 };
+	       kSmoothMotion = 5, kMotionWindow = 6, kMotionAll = 7, kTurnBlend = 8, kTurnMs = 9, kCrouchAim = 10, kSettingBase = 100 };
 
 	Backdrop backdrop() const override { return kBackdropWorld; }
 
@@ -173,6 +178,18 @@ public:
 			al.value = ConfMan.getBool("actor_motion_all");
 			al.enabled = motion || t.value != 0;
 		}
+		if (_page == kCombatPage) {
+			Widget &c = row(kCrouchAim, Widget::kChoice, "CROUCHED AIM",
+				"How much steadier the Silencer's aim is while crouched: his shot spread is divided by 1 + this. "
+				"+50% leaves two thirds of the spread, +100% half. 0% is the original, where crouching doesn't help his aim.");
+			const int cur = ConfMan.getInt("crouch_aim_bonus");
+			c.value = 0;
+			for (int pct = 0, i = 0; pct <= kCrouchAimBonusMax; pct += 25, i++) {
+				c.choices.push_back(pct ? Common::String::format("+%d%%", pct) : Common::String("0% (ORIGINAL)"));
+				if (pct <= cur)
+					c.value = i;
+			}
+		}
 		if (_page == 0)
 			row(kReset, Widget::kButton, "RESET TO DEFAULTS", "Put every movement setting on every page back to its default.");
 
@@ -194,7 +211,7 @@ public:
 
 	void paint(Painter &p) override {
 		p.text(kFontTitle, "DEBUG", _titleX, 16, kAlignLeft);
-		p.text(kFontSmall, "MOVEMENT AND CAMERA TUNING: CHANGES APPLY AT ONCE", _titleX + 2, 16 + Painter::fontHeight(kFontTitle) + 2, kAlignLeft, kColGrey);
+		p.text(kFontSmall, "MOVEMENT, CAMERA AND AIM TUNING: CHANGES APPLY AT ONCE", _titleX + 2, 16 + Painter::fontHeight(kFontTitle) + 2, kAlignLeft, kColGrey);
 		p.panel(_panel);
 		for (uint i = 0; i < _widgets.size(); i++) {
 			const Widget &w = _widgets[i];
@@ -278,6 +295,12 @@ public:
 			const char *key = win ? "actor_motion_window_ms" : "turn_blend_ms";
 			ConfMan.setInt(key, v);
 			logEvent("debug menu: %s=%d", key, v);
+			return;
+		}
+		if (w.id == kCrouchAim) {
+			const int v = CLIP(w.value * 25, 0, kCrouchAimBonusMax);
+			ConfMan.setInt("crouch_aim_bonus", v);
+			logEvent("debug menu: crouch_aim_bonus=%d", v);
 			return;
 		}
 		if (w.id == kTurnBlend) {

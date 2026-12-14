@@ -66,6 +66,7 @@
 #include "ultima/ultima8/audio/music_process.h"
 #include "ultima/ultima8/world/gravity_process.h"
 #ifdef TEMPLAR
+#include "game/combat-logic.h"
 #include "game/pad-rumble.h"
 #include "game/templar-stats.h"
 #endif
@@ -516,6 +517,23 @@ uint16 Actor::doAnim(Animation::Sequence anim, Direction dir, unsigned int steps
 #else
 		const uint32 frameno = Kernel::get_instance()->getFrameNum();
 #endif
+#ifdef TEMPLAR
+		// 10e8:0252 picks the window by the Crusader action number actually
+		// played (after translation). ScummVM switched on U8 sequence numbers:
+		// its kneel cases (34/50) hit start run and bright kneel-and-fire,
+		// so kneeling down or standing up (40/41) opened no window, start run
+		// with a large weapon (35) none either, and retreating with a large
+		// weapon one the original doesn't.
+		{
+			int timeout = 0, factor = 0;
+			const int action = static_cast<int>(AnimDat::getActionNumberForSequence(anim, this));
+			if (Templar::dodgeWindowForAction(action, timeout, factor)) {
+				_attackMoveStartFrame = frameno;
+				_attackMoveTimeout = timeout;
+				_attackMoveDodgeFactor = factor;
+			}
+		}
+#else
 		switch(anim) {
 			case Animation::walk:
 			case Animation::retreat: // SmallWeapon
@@ -554,6 +572,7 @@ uint16 Actor::doAnim(Animation::Sequence anim, Direction dir, unsigned int steps
 			default:
 				break;
 		}
+#endif
 
 	}
 

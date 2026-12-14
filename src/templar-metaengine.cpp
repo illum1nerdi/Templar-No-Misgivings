@@ -61,6 +61,8 @@ void registerEngineDefaults() {
 	ConfMan.registerDefault("actor_motion_window_ms", 133);
 	ConfMan.registerDefault("turn_blend", 1);
 	ConfMan.registerDefault("turn_blend_ms", 120);
+	// Templar: steadier aim while crouched, percent (src/game/combat-logic.h).
+	ConfMan.registerDefault("crouch_aim_bonus", 50);
 	// Templar: rotating autosaves (src/game/autosave.h).
 	ConfMan.registerDefault("autosave_minutes", 5);
 	// Templar: search auto-target and highlight (src/game/templar-search.h).
