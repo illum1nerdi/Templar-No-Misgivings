@@ -71,6 +71,11 @@ public:
 private:
 #ifdef TEMPLAR
 	bool _meterNumbers = false;
+	bool _stanceOn = false;
+	int _stanceNum = 0, _stanceDen = 1;
+	int _leftMargin = 15;
+	int _layoutWidth = 0;
+	int hudWidth() const;
 #endif
 	static CruStatusGump *_instance;
 };

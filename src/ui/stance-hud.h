@@ -1,0 +1,55 @@
+/* Templar: No Misgivings
+ *
+ * Stance icon on the HUD (bottom left, before the status boxes): the
+ * Silencer's movement state as a grey outline of his own sprite.
+ *
+ * Settings (templar.ini): stance_icon (true/false, default true).
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TEMPLAR_UI_STANCE_HUD_H
+#define TEMPLAR_UI_STANCE_HUD_H
+
+#include "game/stance-icon.h"
+#include "ultima/ultima8/gumps/gump.h"
+
+namespace Templar {
+
+/** stance_icon in templar.ini. */
+bool stanceIconOn();
+
+/** The Silencer's stance now (or the one a script forced with "do stance"). */
+Stance currentStance();
+/** "walk", "run", "tactical", "crouch" or "off" (back to the real one): for test scripts. */
+bool forceStance(const char *name);
+
+/**
+ * Icon size as a fraction of the sprite: 2/3 on outputs 720 px tall and up,
+ * 1/2 below (640x480 is cramped).
+ */
+void stanceIconScale(int &num, int &den);
+
+/** The icon for a stance at a scale, built from the game's shapes on first use. */
+const StanceIcon *stanceIcon(Stance s, int num, int den);
+
+/** Largest width and height of the four icons at a scale (the HUD keeps room for the widest). */
+void stanceSlotSize(int num, int den, int &w, int &h);
+
+/** The icon gump (w x h, icon centred on its bottom edge): a child of the status bar, drawn at the HUD's scale with it. */
+Ultima::Ultima8::Gump *newStanceGump(int x, int y, int w, int h, int num, int den);
+
+} // End of namespace Templar
+
+#endif

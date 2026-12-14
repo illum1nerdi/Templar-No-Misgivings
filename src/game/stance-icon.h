@@ -1,0 +1,72 @@
+/* Templar: No Misgivings
+ *
+ * Stance icon: the Silencer's movement state (walk, run, tactical, crouch)
+ * as a grey outline of his own sprite, built at runtime from the game's
+ * SHAPES (nothing from the game is stored in the repo).
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TEMPLAR_GAME_STANCE_ICON_H
+#define TEMPLAR_GAME_STANCE_ICON_H
+
+#include <vector>
+
+namespace Templar {
+
+enum Stance {
+	kStanceWalk,
+	kStanceRun,
+	kStanceTactical,
+	kStanceCrouch,
+	kStanceCount
+};
+
+/** Pixel kinds of a built icon. */
+enum {
+	kIconNone = 0,
+	kIconShadow = 1, //!< 1 px black drop shadow (down and right)
+	kIconFill = 2,   //!< the sprite's own pixels, grey
+	kIconBorder = 3  //!< 1 px light grey ring around them
+};
+
+struct StanceIcon {
+	int w = 0, h = 0;
+	std::vector<unsigned char> px; //!< w * h kinds, row by row
+	unsigned char at(int x, int y) const { return px[y * w + x]; }
+};
+
+/**
+ * Scale a sprite's coverage mask (w x h, non-zero = opaque) by num/den
+ * (num <= den): each output pixel is on when at least half the source area
+ * it covers is opaque. The result is a hard-edged silhouette at the new
+ * size, so the outline drawn after it stays exactly one pixel wide.
+ */
+std::vector<unsigned char> scaleMask(const std::vector<unsigned char> &mask, int w, int h, int num, int den,
+                                     int &outW, int &outH);
+
+/** Fill gaps inside a silhouette that the outside can't reach (4-connected). */
+void fillHoles(std::vector<unsigned char> &mask, int w, int h);
+
+/**
+ * The icon for a mask already at its final size: the mask filled grey, a
+ * one pixel light grey ring around it (8-neighbour), then a one pixel
+ * shadow down and to the right of both. One pixel bigger than the mask on
+ * the top and left, two on the bottom and right.
+ */
+StanceIcon outlineIcon(const std::vector<unsigned char> &mask, int w, int h);
+
+} // End of namespace Templar
+
+#endif

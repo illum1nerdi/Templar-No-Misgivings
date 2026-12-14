@@ -35,6 +35,8 @@
 #include "ultima/ultima8/gfx/shape_frame.h"
 #include "ultima/ultima8/gfx/texture.h"
 #include "ultima/ultima8/ultima8.h"
+#include "ultima/ultima8/gfx/main_shape_archive.h"
+#include "ultima/ultima8/world/actors/anim_action.h"
 
 namespace Templar {
 
@@ -45,6 +47,43 @@ static bool writeSurface(RenderSurface *surf, const Common::Path &path) {
 	if (!out.open(path, true))
 		return false;
 	return Image::writePNG(out, *surf->getRawSurface());
+}
+
+// First frame of a few Silencer animations in all 16 directions (stance icon work).
+static void dumpSilencerFrames(const Common::Path &base, const Graphics::PixelFormat &fmt) {
+	Common::Path sub = base.join("silencer");
+	Common::FSNode(sub).createDirectory();
+	GameData *gd = GameData::get_instance();
+	MainShapeArchive *shapes = gd->getMainShapes();
+	Shape *shape = shapes->getShape(1);
+	if (!shape)
+		return;
+	for (uint32 action = 0; action < 64; action++) {
+		const AnimAction *aa = shapes->getAnim(1, action);
+		if (!aa || aa->getDirCount() == 0)
+			continue;
+		for (int d = 0; d < 16; d++) {
+			uint32 dd = aa->getDirCount() == 8 ? d / 2 : d;
+			if (aa->getDirCount() == 8 && (d & 1))
+				continue;
+			if (aa->getSize() == 0)
+				continue;
+			(void)dd;
+			const AnimFrame &af = aa->getFrame((Direction)d, 0);
+			const ShapeFrame *fr = shape->getFrame(af._frame);
+			if (!fr)
+				continue;
+			bool mir = af.is_flipped() || af.is_cruflipped();
+			int W = 160, H = 160;
+			RenderSurface surf(W, H, fmt);
+			surf.BeginPainting();
+			surf.fill32(TEX32_PACK_RGB(255, 0, 255), 0, 0, W, H);
+			surf.Paint(shape, af._frame, W / 2, H * 3 / 4, mir);
+			surf.EndPainting();
+			Common::String name = Common::String::format("act%02u_dir%02d_f%d%s.png", action, d, af._frame, mir ? "_m" : "");
+			writeSurface(&surf, sub.join(name));
+		}
+	}
 }
 
 void dumpGumpShapes(const Common::String &dir) {
@@ -62,6 +101,7 @@ void dumpGumpShapes(const Common::String &dir) {
 		{ Ultima::Ultima8::PaletteManager::Pal_Diff, "diff" },
 	};
 
+	dumpSilencerFrames(base, fmt);
 	int written = 0;
 	for (const auto &p : kPals) {
 		const Palette *pal = palman->getPalette(p.index);

@@ -38,6 +38,7 @@
 #include "ultima/ultima8/gfx/shape_info.h"
 #include "ultima/ultima8/gfx/texture.h"
 #include "ultima/ultima8/gumps/cru_status_gump.h"
+#include "ultima/ultima8/gumps/cru_pickup_area_gump.h"
 #include "ultima/ultima8/kernel/kernel.h"
 #include "ultima/ultima8/misc/direction.h"
 #include "ultima/ultima8/ultima8.h"
@@ -64,7 +65,7 @@ static const char *const kSizeKeys[] = { "small", "medium", "large" };
 MinimapSettings minimapSettings() {
 	MinimapSettings s;
 	s.on = !ConfMan.hasKey("minimap") || ConfMan.getBool("minimap");
-	s.corner = kMinimapTopRight;
+	s.corner = kMinimapTopLeft;
 	if (ConfMan.hasKey("minimap_corner")) {
 		Common::String c = ConfMan.get("minimap_corner");
 		c.trim();
@@ -701,7 +702,20 @@ void minimapFrame() {
 		g = new TemplarMinimapGump();
 		g->InitGump(nullptr, false);
 	}
-	g->place(minimapSettings());
+	const MinimapSettings s = minimapSettings();
+	g->place(s);
+	// Pickup notices stack down from the top left; with the map there, they
+	// start under it (the map's pixels converted to the HUD's).
+	if (CruPickupAreaGump *pickups = CruPickupAreaGump::get_instance()) {
+		int32 y = 5;
+		if (s.on && s.corner == kMinimapTopLeft)
+			y = (int32)((int64)(kMargin + g->getDims().height()) * Gump::_templarMapNum * Gump::_templarHudDen /
+			            ((int64)Gump::_templarMapDen * Gump::_templarHudNum)) + 6;
+		int32 px, py;
+		pickups->getLocation(px, py);
+		if (py != y)
+			pickups->Move(px, y);
+	}
 }
 
 } // End of namespace Templar
