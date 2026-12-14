@@ -82,3 +82,4 @@ carry across a resync.
    `cmake/Sources.cmake`.
 4. Run `python tests/run_tests.py` against the GOG data and look at any screenshot that changed.
 5. Update the commit in this file and in `CMakeLists.txt`.
+| `engines/ultima/ultima8/world/{map,monster_egg,item}.cpp`, `world/monster_egg.h`, `world/actors/actor.{h,cpp}`, `filesys/savegame.cpp` | No Remorse: the map loader stores the data item that follows a spawner (family 7) on the `MonsterEgg`; `Item::enterFastArea` hatches it once (frame 1 afterwards) through `Actor::createActorCru`, the body of `I_createActorCru`, and starts the NPC's default activity, as the original does. The spawn data is saved (save version 7). |
