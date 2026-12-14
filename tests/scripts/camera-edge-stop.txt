@@ -1,0 +1,39 @@
+# Stop camera at level edges (debug menu > CAMERA, src/game/edge-camera.h),
+# turned on from the debug menu (01). Mission 1: the Silencer is put 1700 units from the level's east edge and
+# runs east (screen right and down). The camera stops where going on would
+# show the empty space past the edge (03), then, once he runs on past it
+# (the spot lets him walk off the floor), moves only enough to keep him in
+# the middle of the view (04). Running back west, the camera eases back
+# onto him instead of snapping (05-07). camera-edge-black.txt is the same run with the
+# switch off: the camera follows him over the edge and the space beyond is
+# plain black.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return             # NEW GAME on the main menu
+f1200  key press return             # Loose Cannon
++600   key press escape             # skip the briefing
++600   key press d ctrl alt         # the debug menu
++30    expect open debug
++5     pad press lb                 # back one page from the first: CAMERA
++10    pad press right              # STOP AT LEVEL EDGES on
++30    screenshot 01-debug-camera.png
++5     pad press b                  # close
++30    expect open none
++5     do teleport 61800 59312 16
++100   mark start
++5     pad axis lx 1.0
++0     pad axis ly 0.5
++300   screenshot 02-running.png
++150   screenshot 03-at-edge.png
++150   screenshot 04-past-edge.png
++1     expect moved start
++0     pad axis lx -1.0             # back west: once the edge lets go, the camera
++0     pad axis ly -0.5             # eases back onto him (camera_edge_return_ms)
++30    screenshot 05-turning-back.png
++30    screenshot 06-easing-back.png
++120   screenshot 07-back-on-him.png
++1     pad axis lx 0
++0     pad axis ly 0
++5     quit

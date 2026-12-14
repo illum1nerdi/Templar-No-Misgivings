@@ -24,12 +24,18 @@ only reads the controls again when it ends. Measured from the game's own animati
 - cuts a walking or running step short when the stick is let go or points another way, carrying
   the stride on into the new direction;
 - goes straight off the new way on a sharp turn while moving, and turns faster on the spot;
+- setting off from a standstill in a new direction, turns to face it first as the original
+  does, but faster (150%);
 - skips the wind-up of starting to run;
 - plays drawing, holstering, kneeling, rolls and steps faster;
-- optionally (off by default) moves him freely: **free analog movement** moves him at the
-  stick's exact angle and a steady speed set by how far it is pushed, while the walk or run
-  animation shows the nearest of his eight facings (feet can slide a little). Keyboard movement
-  stays on the animations.
+- carries him further with a side step (150%); the back step with the weapon out can go further
+  too (100% by default);
+- a run that ends against something (he is left standing) still stops with the weapon out when
+  the stick is let go; Classic (like the original port) puts it away there.
+
+Free analog movement (any stick angle, speed from how far it is pushed) was tried and
+mothballed (Ben, 2026-12-14: it doesn't look good): `runAnalog` and its maths are still in the
+code but always off and not in the menu.
 
 Only the Silencer's animations change, and only while he is under the player's control (not in
 scripted scenes). Classic plays exactly as before: every gameplay test matches with
@@ -42,14 +48,16 @@ section, and can be changed while playing in the **debug menu**: press **L3 and 
 on a controller, or **Ctrl+Alt+D** on the keyboard (the same keys close it). Changes apply at once
 and are saved when the menu closes. Pages:
 
-- **STOP / START**: Classic or Modern; stop-and-draw frames (0-10, from its end) and speed;
+- **STOP/GO**: Classic or Modern; stop-and-draw frames (0-10, from its end; 5) and speed (125%);
   stop holstered; moving cancels the stop; interruptible steps; keep stride on turns; run
   wind-up frames skipped and speed; reset to defaults.
 - **SPEEDS**: walk and run animation speed (faster also moves faster); draw / holster, kneel /
-  stand, roll, side step / advance speeds; turn-on-the-spot speed (or instant); quick turns
-  while moving.
-- **ANALOG**: free analog movement on or off; walking and running speeds (world units per
-  tick; the animations average about 8 and 17); speed follows the stick (or two speeds).
+  stand, roll, side step / advance speeds.
+- **TURN/STEP**: turn before setting off (on) and its speed (150%); turn-on-the-spot speed
+  (or instant); quick turns while moving; side step distance (150%) and back step distance
+  (100%), in `AnimationTracker::step`.
+- **CAMERA**: stop at level edges and how softly the camera returns to the Silencer after one
+  (`camera_stop_at_edges`, `camera_edge_return_ms` in `[settings]`; see the README's Camera section).
 
 The debug menu is in every build except releases (`TEMPLAR_DEBUG_MENU` in CMakeLists.txt;
 release.yml sets `TEMPLAR_RELEASE_BUILD`). Drop weapon keeps the original's Ctrl+D everywhere.
@@ -60,11 +68,11 @@ release.yml sets `TEMPLAR_RELEASE_BUILD`). Drop weapon keeps the original's Ctrl
   the arithmetic (checked by `tests/movement/movement-test.cpp`, no game data needed).
 - `ActorAnimProcess::run` plays a sped-up animation by running extra ticks of it;
   `AnimationTracker::init` skips start frames and carries the stride; `CruAvatarMoverProcess`
-  cuts steps short (`modernInterrupt`), picks the stop and start animations and does free analog
-  movement (`runAnalog`).
+  cuts steps short (`modernInterrupt`) and picks the stop and start animations;
+  `AvatarMoverProcess::checkTurn` does the turn before setting off.
 - `src/ui/debug-menu.cpp`: the debug menu.
 - Input scripts: `move-modern-stop` / `move-classic-stop` (the same run: Modern is ready again
   while Classic is still in the stop-and-draw), `move-modern-turn` (a sharp turn goes straight
-  off), `debug-menu` (opening it both ways, changing values, free analog at an angle between
-  the eight directions). They use the `expect anim <n>`, `expect busy on|off` and
+  off), `move-start-turn` / `move-start-turn-off`, `move-blocked-stop`, `move-sidestep` (state
+  dumps of where the steps leave him), `debug-menu` (opening it both ways, changing values). They use the `expect anim <n>`, `expect busy on|off` and
   `expect open debug` checks.

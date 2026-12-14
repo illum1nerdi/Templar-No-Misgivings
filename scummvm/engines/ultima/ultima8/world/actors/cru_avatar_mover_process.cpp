@@ -80,7 +80,8 @@ void CruAvatarMoverProcess::checkFooting() {
 	const Box box = avatar->getWorldBox();
 	const PositionInfo info = World::get_instance()->getCurrentMap()->getPositionInfo(
 		box, box, avatar->getShapeInfo()->_flags, avatar->getObjId());
-	if (info.supported) {
+	const Point3 at = avatar->getLocation();
+	if (info.supported || Templar::atRestSpot(at.x, at.y, at.z)) {
 		_unsupportedSince = 0;
 		return;
 	}
@@ -111,6 +112,8 @@ void CruAvatarMoverProcess::run() {
 		return;
 
 #ifdef TEMPLAR
+	// A turn to set off (checkTurn) is over once the mover runs again.
+	Templar::moveSetStartTurn(false);
 	checkFooting();
 
 	// Templar: the controller's twin-stick moves, when it is in use.
@@ -455,7 +458,17 @@ void CruAvatarMoverProcess::handleNormalMode() {
 			mainactor->toggleInCombat();
 	}
 
+#ifdef TEMPLAR
+	// Templar: in Modern, a run that ended against something (the step fell
+	// back to standing) or was cut during its wind-up still stops with the
+	// weapon out, as a run does; only walking stops holstered.
+	const bool ranLast = lastanim == Animation::run ||
+		(Templar::modernMovement() && _modernRan && (lastanim == Animation::startRun || lastanim == Animation::stand));
+	if (!hasMovementFlags(MOVE_ANY_DIRECTION) && ranLast) {
+		_modernRan = false;
+#else
 	if (!hasMovementFlags(MOVE_ANY_DIRECTION) && lastanim == Animation::run) {
+#endif
 		// if we were running, slow to a walk before stopping
 		// (even in stasis)
 		Animation::Sequence nextanim;
@@ -1152,6 +1165,12 @@ bool CruAvatarMoverProcess::modernInterrupt() {
 		return false;
 	const Animation::Sequence cur = avatar->getLastAnim();
 	const bool rebelBase = avatar->getMapNum() == REBEL_BASE_MAP;
+	// Remember he was running until he does something other than stand
+	// (blocked steps and turns on the spot are stands): see handleNormalMode.
+	if (cur == Animation::run || cur == Animation::startRun)
+		_modernRan = true;
+	else if (cur != Animation::stand)
+		_modernRan = false;
 
 	// What the controls ask for: 0 stand still, 1 plain walk or run, 2 move
 	// while aiming (advance, combat run, side steps), 3 something else.

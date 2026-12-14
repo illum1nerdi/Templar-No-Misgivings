@@ -2,9 +2,11 @@
  *
  * The debug menu (debug builds only: TEMPLAR_DEBUG_MENU). Opened over the
  * game with L3 + R3 together on a controller, or Ctrl+Alt+D on the keyboard. For
- * now it holds the movement tuning (game/movement.h): every number and
- * switch takes effect at once, so the feel can be tried while playing, and is
- * saved to templar.ini's [movement] section when the menu closes.
+ * now it holds the movement tuning (game/movement.h) and the camera's "stop
+ * at level edges" switch (game/edge-camera.h): every number and switch takes
+ * effect at once, so the feel can be tried while playing, and is saved to
+ * templar.ini ([movement], and camera_stop_at_edges in [settings]) when the
+ * menu closes.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -47,12 +49,15 @@ namespace {
 
 using namespace Ultima::Ultima8;
 
-const int kPageCount = 3;
-const char *const kPages[kPageCount] = { "STOP / START", "SPEEDS", "ANALOG" };
+const int kPageCount = 4;
+const char *const kPages[kPageCount] = { "STOP/GO", "SPEEDS", "TURN/STEP", "CAMERA" };
+const int kCameraPage = 3;
+const int kEdgeReturnChoices[] = { 0, 200, 400, 700, 1000, 1500 };
+const int kEdgeReturnCount = sizeof(kEdgeReturnChoices) / sizeof(kEdgeReturnChoices[0]);
 
 class DebugMenuScreen : public MenuScreen {
 public:
-	enum { kTabBase = 900, kMovement = 1, kReset = 2, kSettingBase = 100 };
+	enum { kTabBase = 900, kMovement = 1, kReset = 2, kStopAtEdges = 3, kEdgeReturn = 4, kSettingBase = 100 };
 
 	Backdrop backdrop() const override { return kBackdropWorld; }
 
@@ -98,6 +103,26 @@ public:
 			}
 			w.enabled = modern;
 		}
+		if (_page == kCameraPage) {
+			Widget &e = row(kStopAtEdges, Widget::kToggle, "STOP AT LEVEL EDGES",
+				"ON: the camera stops scrolling where it would show more of the empty space past the level's edge, "
+				"and slides along walls. The Silencer is always kept on screen. OFF: the camera pans past edges.");
+			e.value = ConfMan.getBool("camera_stop_at_edges");
+			Widget &r = row(kEdgeReturn, Widget::kChoice, "EDGE RETURN",
+				"With STOP AT LEVEL EDGES: once the edge stops holding the camera back, it eases back onto the "
+				"Silencer over about this long instead of snapping. INSTANT jumps straight back.");
+			const int cur = ConfMan.getInt("camera_edge_return_ms");
+			r.value = 0;
+			int best = INT_MAX;
+			for (int c = 0; c < kEdgeReturnCount; c++) {
+				r.choices.push_back(kEdgeReturnChoices[c] ? Common::String::format("%d MS", kEdgeReturnChoices[c]) : Common::String("INSTANT"));
+				if (ABS(kEdgeReturnChoices[c] - cur) < best) {
+					best = ABS(kEdgeReturnChoices[c] - cur);
+					r.value = c;
+				}
+			}
+			r.enabled = e.value != 0;
+		}
 		if (_page == 0)
 			row(kReset, Widget::kButton, "RESET TO DEFAULTS", "Put every movement setting on every page back to its default.");
 
@@ -109,7 +134,7 @@ public:
 
 	void paint(Painter &p) override {
 		p.text(kFontTitle, "DEBUG", _titleX, 16, kAlignLeft);
-		p.text(kFontSmall, "MOVEMENT TUNING: CHANGES APPLY AT ONCE", _titleX + 2, 16 + Painter::fontHeight(kFontTitle) + 2, kAlignLeft, kColGrey);
+		p.text(kFontSmall, "MOVEMENT AND CAMERA TUNING: CHANGES APPLY AT ONCE", _titleX + 2, 16 + Painter::fontHeight(kFontTitle) + 2, kAlignLeft, kColGrey);
 		p.panel(_panel);
 		for (uint i = 0; i < _widgets.size(); i++) {
 			const Widget &w = _widgets[i];
@@ -166,6 +191,18 @@ public:
 			moveTuningChanged();
 			logEvent("debug menu: movement %s", w.value ? "modern" : "classic");
 			rebuild(w.id); // the other rows are only live in Modern
+			return;
+		}
+		if (w.id == kStopAtEdges) {
+			ConfMan.setBool("camera_stop_at_edges", w.value != 0);
+			logEvent("debug menu: camera_stop_at_edges=%d", w.value != 0);
+			rebuild(w.id); // EDGE RETURN is only live with it on
+			return;
+		}
+		if (w.id == kEdgeReturn) {
+			const int v = kEdgeReturnChoices[CLIP(w.value, 0, kEdgeReturnCount - 1)];
+			ConfMan.setInt("camera_edge_return_ms", v);
+			logEvent("debug menu: camera_edge_return_ms=%d", v);
 			return;
 		}
 		if (w.id < kSettingBase)

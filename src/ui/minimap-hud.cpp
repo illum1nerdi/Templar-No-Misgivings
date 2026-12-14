@@ -42,7 +42,9 @@
 #include "ultima/ultima8/misc/direction.h"
 #include "ultima/ultima8/ultima8.h"
 #include "ultima/ultima8/world/actors/main_actor.h"
+#include "ultima/ultima8/world/actors/animation.h"
 #include "ultima/ultima8/world/current_map.h"
+#include "ultima/ultima8/world/position_info.h"
 #include "ultima/ultima8/world/get_object.h"
 #include "ultima/ultima8/world/item.h"
 #include "ultima/ultima8/world/world.h"
@@ -235,6 +237,44 @@ static bool isRobotShape(uint32 shape) {
 	       shape == 0x4e6 || shape == 899 || shape == 0x385;
 }
 
+static bool isJumpAnim(Animation::Sequence a) {
+	return a == Animation::jump || a == Animation::jumpUp || a == Animation::runningJump ||
+	       a == Animation::jumpForward || a == Animation::quickJumpCru || a == Animation::jumpLanding;
+}
+
+static int32 g_minimapDrawnZ = 0;
+
+int32 minimapDrawnZ() {
+	return g_minimapDrawnZ;
+}
+
+int32 mapFloorZ(const Item *avatar) {
+	static bool have = false;
+	static uint32 groundMap = 0;
+	static ObjId groundId = 0;
+	static int32 groundZ = 0;
+
+	const Point3 p = avatar->getLocation();
+	const uint32 mapNum = World::get_instance()->getCurrentMap()->getNum();
+	bool airborne = avatar->getGravityPID() != 0;
+	const Actor *actor = dynamic_cast<const Actor *>(avatar);
+	if (!airborne && actor && actor->isBusy() && isJumpAnim(actor->getLastAnim()))
+		airborne = true;
+	if (!airborne && p.z > 0) {
+		const Box box = avatar->getWorldBox();
+		const PositionInfo info = World::get_instance()->getCurrentMap()->getPositionInfo(
+			box, box, avatar->getShapeInfo()->_flags, avatar->getObjId());
+		airborne = !info.supported;
+	}
+	if (airborne && have && groundMap == mapNum && groundId == avatar->getObjId())
+		return groundZ;
+	have = true;
+	groundMap = mapNum;
+	groundId = avatar->getObjId();
+	groundZ = p.z;
+	return groundZ;
+}
+
 // Mark the cells of a grid (gridW x gridH cells of kCell world units, cell
 // 0,0 at gridX,gridY) with what is there at his height.
 void rasterizeMap(const CurrentMap *map, const Item *avatar, int32 pz, int32 height,
@@ -414,7 +454,8 @@ void TemplarMinimapGump::rebuild(const MainActor *avatar) {
 	int32 axd, ayd, azd;
 	avatar->getFootpadWorld(axd, ayd, azd);
 	const int32 height = MAX<int32>(azd, 24);
-	const int32 pz = p.z;
+	const int32 pz = mapFloorZ(avatar);
+	g_minimapDrawnZ = pz;
 	// The middle of his footpad.
 	_centerX = p.x - axd / 2;
 	_centerY = p.y - ayd / 2;

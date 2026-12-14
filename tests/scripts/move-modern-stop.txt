@@ -15,7 +15,7 @@ f1200  pad press a                  # Loose Cannon
 +250   expect moved start
 +1     expect busy on
 +1     pad axis lx 0                # let go
-+40    expect anim 15                # combatStand: the stop is over
++60    expect anim 15                # combatStand: the stop is over
 +1     expect combat on             # stopped with the weapon out, as the original
 +1     mark stopped
 +5     screenshot 01-stopped.png

@@ -9,7 +9,7 @@ f1200  pad press up
 +5     pad press up                 # Mama's Boy
 +5     pad press a
 +600   pad press b                  # skip the briefing movie
-+1200  pad press start
++1200  pad press back                # inventory (Back / Select)
 +30    screenshot 01-loadout.png    # no DROP prompt
 +5     pad press x                  # refused
 +30    screenshot 02-still-there.png

@@ -111,8 +111,8 @@ at the largest whole-number scale that fits (2x at 1080p) with square pixels, ne
 
 ### Loadout and base storage
 
-The controller's Back button (or L on the keyboard; Back can be rebound in Options > Controls,
-and Highlight, which Back used to do, is now unbound by default) pauses the game and opens the loadout: a
+The controller's Back / Select button (or L on the keyboard; it can be rebound in Options > Controls;
+held for half a second it opens the full map instead, and Start opens the game menu) pauses the game and opens the loadout: a
 grid of every weapon and item the Silencer carries, each cell the size of the HUD's weapon box.
 A equips the weapon (or selects the item) and goes straight back to the game; Y uses an item
 such as a medikit. Under the selected weapon it shows its numbers from the game data: damage per
@@ -144,6 +144,13 @@ exactly. Teleports and cuts to other cameras jump at once; earthquakes still sha
 300 ms in 20 ms steps (default 120, about how many ms behind him it runs); it takes effect at once,
 no restart. In `templar.ini` it is `camera_smoothing_ms`.
 
+Wherever the view reaches past a level's edge (a wide view, or the camera following him to a wall),
+the space beyond is plain black. **Stop at level edges** (debug menu > CAMERA, off by default, an
+experiment; `camera_stop_at_edges`) makes the camera stop scrolling where it would show more of that
+empty space, and slide along walls, while always keeping the Silencer in the middle 70% of the view.
+When the edge stops holding it back it eases back onto him (**EDGE RETURN**, default 400 ms,
+`camera_edge_return_ms`) instead of snapping.
+
 ## Autosaves
 
 The game saves by itself every 5 minutes of play and keeps the last three autosaves, apart from your
@@ -154,6 +161,14 @@ autosave waits for a safe moment: not while he is falling or dead, during a cuts
 seconds after he is hit. On Android the game also autosaves when it goes to the background (after
 at least 30 seconds of play since the last one). **Autosave** in Options > Gameplay sets the interval
 (off, 5, 10, 15 or 30 minutes); in `templar.ini` it is `autosave_minutes` (0 = off).
+
+## Touch controls
+
+On Android the game shows on-screen controls: a move stick on the left, an aim stick on the right
+and buttons for fire, stand, use, roll, crouch, search, weapons, items, the loadout and the menu.
+They hide while a controller is connected. **Touch control size** (60 to 160%) and **Touch control
+opacity** (20 to 100%) in Options > Controls change how big and how solid they are; in
+`templar.ini` they are `touch_size` and `touch_opacity`. On a PC, `TEMPLAR_TOUCH=1` shows them.
 
 ## Pausing when you switch away
 

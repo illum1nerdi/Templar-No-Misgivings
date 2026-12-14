@@ -33,6 +33,8 @@ struct GameStats {
 	uint32 robotsDestroyed = 0;
 	uint32 explosions = 0;
 	uint32 roundsFired = 0;
+	/** The mission under way (1-15), from its briefing movie; 0 = not known yet. */
+	uint32 mission = 0;
 
 	uint32 totalKills() const { return humansKilled + robotsDestroyed; }
 };
@@ -45,6 +47,8 @@ void statsReset();
 void statsActorDied(bool isRobot);
 void statsExplosion();
 void statsRoundFired();
+/** A cutscene movie started: briefings (01A, 02B, ...) carry their mission number. */
+void statsMovieStarted(const char *name);
 
 /** The save game member the stats are kept in; old saves don't have it. */
 extern const char *const kStatsSaveMember;

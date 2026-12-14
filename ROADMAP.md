@@ -37,6 +37,7 @@ that landed them.
 | Frame profiler splits drawing into sorting, sprite painting and presenting (`sort_us`, `sprites_us`, `present_us`); during explosions sorting is now two thirds of the drawing. docs/performance.md | #66 |
 | Going to the background on Android opens the game menu, so the player comes back to a paused game (`pause_on_background`); `pause_on_focus_loss` does the same on a PC when the window loses focus (off by default); input script `app background|foreground|focus-lost|focus-gained` | #72 |
 | Display cutouts: the game and its HUD stay inside the window's safe area (SDL3), black bands over notches and punch holes; `--safe-insets` stands in for a phone in tests | #78 |
+| Touch controls sized and faded by the player: Options > Controls > Touch control size (60-160%) and opacity (20-100%), shown when touch controls are in use; `touch_size` / `touch_opacity` in templar.ini | #82 |
 | State dumps for Phase 2: input script `state NAME` writes dbxxtender's `dbxx-state 1` format (tick, Silencer and awake NPCs); docs/state-dumps.md | #44 |
 | docs/accuracy.md: first checks against the DOS original through dbxxtender's NE support (start position, hit points, maximum energy per battery, shields before hit points) and where the original keeps item and NPC data | #55 |
 | A new game starts with a full battery (2500 instead of mission 1's 2400); `full_battery_start` in templar.ini turns it off | #57 |
@@ -48,13 +49,16 @@ that landed them.
 | Steam release (2026, app 3066890): Steam and GOG installs found on their own (`--find-game`, `--prepare --game=auto`, first start), folders holding only a CD image (Steam's `GAME.BIN`) read through it | #52 |
 | Screen filters in Options > Video: Clean, Smooth, Scanlines, and CRT (a 90s PC monitor at 640x480: thin scanlines, a faint RGB aperture grille, a little bloom), all inside the zoom's square pixels; `screen_filter` in templar.ini | #51 |
 | Camera follows Silencer scrolls smoothly: the view trails him on a critically damped spring at display rate in whole game pixels instead of jumping with his uneven 30 Hz steps; drawing only (logic camera, events unchanged); `camera_smoothing_ms` (default 120, 0 = locked); Options > Gameplay > Camera smoothing slider (#65) | #59 |
+| Level edges: the screen is cleared to black every frame, so the view past a level's edge is black instead of a hall of mirrors; debug menu > CAMERA > Stop at level edges (`camera_stop_at_edges`, off): the camera stops where it would show more empty space (a floor grid read from the map and its globs) and slides along walls, keeping the Silencer in the middle 70% of the view | #79 |
 | Black frame insertion in Options > Video (`bfi`, `bfi_boost`): one game frame lit, then black for as long (1:1 at 60 Hz, 2+2 at 120 Hz, 4+4 at 240 Hz); the display paces the game, so every 30 Hz frame is painted once on its lit refreshes (camera sampled there); off with an explanation at rates that aren't a multiple of 60 Hz; brightness boost doubles linear light with a roll-off; photosensitivity warning | #70 |
 | Refresh rate in Options > Video (`refresh_rate`): DESKTOP or any rate the display offers at its desktop resolution, set as an exclusive full screen mode of that same size (never scaled); BFI's help follows the rate; windows keep the desktop's rate | #76 |
 | Rotating autosaves: every 5 minutes of play into three slots of their own (newest first, oldest dropped), at a safe moment (not falling, hurt, dead or in a cutscene); listed first in Load game, never in Save game; Android also autosaves on going to the background; `autosave_minutes`, Options > Gameplay > Autosave | #68 |
 | HUD keeps a readable size at any zoom: its 1x is the size auto zoom picks for the display, scaled on its own (nearest neighbour, sharp bilinear for half steps) instead of shrinking with the zoom; Options > Video > HUD zoom and Minimap zoom, 0.5x-3x each (`hud_zoom`, `minimap_zoom`); minimap 20% smaller under 720p, no dotted view frame | #71 |
 | HUD meter numbers: health and energy as current/max in the border's grey, meters 20 px wider (border pixels repeated, never stretched) with narrower gaps; energy bar measured against the battery while they're on; Options > Gameplay > Meter numbers (`hud_meter_numbers`) brings back the original meters | #74 |
 | Movement: Modern (default) cuts the stop-and-draw to its end and lets moving cancel it, cuts walking and running steps short to stop or turn (keeping the stride), turns sharply without slowing to a walk, skips the run wind-up, speeds up draw, holster, kneel, rolls and turns; optional free analog movement (off); Classic keeps the original; every value tunable live in a debug menu (L3 + R3 / Ctrl+Alt+D, debug builds only). docs/movement.md | #73 |
+| Jumping onto a chest no longer freezes the Silencer (solid tops hold him like land; a slide off an edge that can't finish ends); the minimap stays on the floor he jumped from while he is in the air and changes only if he lands on another | #84 |
 | Drop on the loadout screen (X / Delete) for the weapon under the cursor, same rule as Drop weapon (the pistol only on the two harder difficulties); dropping the last weapon empties his hands; debug menu moved to Ctrl+Alt+D so Drop weapon keeps Ctrl+D | #77 |
+| Movement tuning round 2: stop-and-draw 5 frames at 125%; turn to face before setting off from a standstill (150%, switchable); side step distance (150%) and back step distance settings; a run that ends against something stops with the weapon out; free analog movement mothballed | #80 |
 
 ## Phase 1: standalone port, parity with ScummVM
 
@@ -178,7 +182,8 @@ and with all of them off the game behaves as in Phase 2.
      1.4 s after the panel under him (measured in DOSBox-X from a real save); the engine never
      noticed while he stood still. (Done: he falls at once; Options > Gameplay > Instant
      falling off restores the original's wait. He also walks into holes left by fallen panels
-     now, instead of resting on the thin beams around them.)
+     now, instead of resting on the thin beams around them. Chests and crates still hold him:
+     jumping onto one no longer leaves him stuck in a fall that never ends.)
    - Falling panels and gravity: `GravityProcess` moves each falling item and tests collisions
      against the whole nearby map every tick. Use a spatial grid for the collision tests, settle
      items that have stopped, and let a whole collapsing floor fall as one group.
@@ -234,7 +239,8 @@ and with all of them off the game behaves as in Phase 2.
    - Touch controls: virtual twin sticks and buttons, sized and placed by the player, with
      controller support from Phase 3 working on Android too.
      (Done in #14: APK and CI, file-picker import, touch controls in a fixed layout and
-     controllers. Left: sizing and placing the controls, release signing key.)
+     controllers. Release signing key done in #46. Sizing done: Options > Controls > Touch control
+     size and opacity, #82. Left: placing the controls.)
    - Performance on slower phones depends on Phase 3 multithreading.
    - Phone screens are widescreen, so this depends on Phase 3 widescreen and HUD anchoring.
    - Lifecycle: autosave on going to the background, and the game menu opens so the player comes

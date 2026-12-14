@@ -779,8 +779,16 @@ void Ultima8Engine::paint() {
 #endif
 
 	Common::Rect32 r = _screen->getSurfaceDims();
+#ifdef TEMPLAR
+	// Templar: start every frame from black. Nothing else clears the screen,
+	// so wherever the view runs past a level's edges (wide views, a camera
+	// following the Silencer) the last frames showed through as a hall of
+	// mirrors.
+	_screen->fill32(TEX32_PACK_RGB(0, 0, 0), r);
+#else
 	if (_highRes)
 		_screen->fill32(TEX32_PACK_RGB(0, 0, 0), r);
+#endif
 
 #ifdef DEBUG
 	// Fill the screen with an annoying color so we can see fast area bugs
