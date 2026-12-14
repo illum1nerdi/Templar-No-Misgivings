@@ -1,0 +1,576 @@
+/* Templar: No Misgivings
+ *
+ * Which rooms the minimap and the full map screen show (see map-rooms.h).
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#define FORBIDDEN_SYMBOL_ALLOW_ALL
+
+#include "ui/map-rooms.h"
+#include "ui/map-rooms-data.h"
+#include "ui/map-data.h"
+#include "game/map-rooms-logic.h"
+#include "game/templar-search.h"
+
+#include "common/hashmap.h"
+#include "common/stream.h"
+#include "common/system.h"
+
+#include "ultima/ultima8/gfx/shape_info.h"
+#include "ultima/ultima8/gumps/game_map_gump.h"
+#include "ultima/ultima8/kernel/kernel.h"
+#include "ultima/ultima8/kernel/mouse.h"
+#include "ultima/ultima8/ultima8.h"
+#include "ultima/ultima8/world/actors/main_actor.h"
+#include "ultima/ultima8/world/current_map.h"
+#include "ultima/ultima8/world/get_object.h"
+#include "ultima/ultima8/world/item.h"
+#include "ultima/ultima8/world/world.h"
+
+#include <stdio.h>
+#include <string.h>
+#include <vector>
+
+namespace Templar {
+
+using namespace Ultima::Ultima8;
+
+namespace {
+
+// Rooms are found over the area the map draws plus this much around it (world
+// units), so a room crossing the edge of the drawn area is seen whole. What he
+// can walk to from the edge of that bigger area counts as reachable.
+const int32 kRoomMargin = 4096;
+// The area is lined up on this grid so the minimap's moving view reuses it.
+const int32 kRoomAlign = 1024;
+// The minimap finds its rooms again at least this often (game ticks), so a
+// wall panel that drops or a door that opens joins rooms soon after.
+const uint32 kRoomRefreshTicks = 30;
+// Where he can walk is found again at least this often (it takes longer).
+const uint32 kWalkRefreshTicks = 120;
+// Walls and doors within this many cells of a shown floor are drawn.
+const int kWallPad = 2;
+
+// ---------------------------------------------------------------------------
+// Where he has stood: per map and 32-unit cell, a bit per 8 units of height.
+// ---------------------------------------------------------------------------
+
+const uint32 kVisitVersion = 1;
+Common::HashMap<uint32, uint32> g_visited;
+bool g_walkStale = true; // find where he can walk again (a load, a new game)
+
+bool visitKey(uint32 map, int32 x, int32 y, uint32 &key) {
+	if (x < 0 || y < 0 || x >= 65536 || y >= 65536 || map >= 1024)
+		return false;
+	key = (map << 22) | ((uint32)(x / kCell) << 11) | (uint32)(y / kCell);
+	return true;
+}
+
+int heightBit(int32 z) {
+	return CLIP<int32>(z / 8, 0, 31);
+}
+
+// ---------------------------------------------------------------------------
+// Marks: rooms flipped by hand (built in, then the user's file)
+// ---------------------------------------------------------------------------
+
+struct RoomMark {
+	uint32 map;
+	int32 x, y, z;
+	bool hidden;
+};
+
+Common::String g_dataDir;
+Common::Array<RoomMark> g_marks; // the user's (minimap-rooms.txt)
+bool g_marksLoaded = false;
+uint32 g_marksVersion = 1;
+
+void loadMarks() {
+	if (g_marksLoaded)
+		return;
+	g_marksLoaded = true;
+	g_marks.clear();
+	FILE *f = fopen(roomsOverridesPath().c_str(), "r");
+	if (!f)
+		return;
+	char line[256];
+	while (fgets(line, sizeof(line), f)) {
+		unsigned map;
+		int x, y, z;
+		char what[16];
+		if (line[0] == '#' || sscanf(line, "%u %d %d %d %15s", &map, &x, &y, &z, what) != 5)
+			continue;
+		RoomMark m = { map, x, y, z, !strcmp(what, "hide") };
+		if (!m.hidden && strcmp(what, "show"))
+			continue;
+		g_marks.push_back(m);
+	}
+	fclose(f);
+}
+
+bool saveMarks() {
+	FILE *f = fopen(roomsOverridesPath().c_str(), "w");
+	if (!f)
+		return false;
+	fprintf(f, "# Templar minimap room marks, made with Ctrl+A over a floor tile (debug builds).\n"
+	           "# One room per line, named by a floor point in it: map x y z, then hide or show.\n");
+	for (const RoomMark &m : g_marks)
+		fprintf(f, "%u %d %d %d %s\n", m.map, m.x, m.y, m.z, m.hidden ? "hide" : "show");
+	fclose(f);
+	return true;
+}
+
+bool inBand(int32 z, int32 pz, int32 height) {
+	return z >= pz - height && z <= pz + height / 3;
+}
+
+// ---------------------------------------------------------------------------
+// Finding the rooms of an area
+// ---------------------------------------------------------------------------
+
+struct RoomArea {
+	uint32 map = 0;
+	int32 pz = 0;
+	int32 x = 0, y = 0; // world position of cell 0,0
+	RoomMap rooms;
+	std::vector<uint8_t> show; // per cell (roomShowMask)
+	std::vector<uint8_t> base; // per room: shown without the user's marks
+};
+
+int markRoom(const RoomArea &a, int32 x, int32 y) {
+	if (x < a.x || y < a.y)
+		return -1;
+	return roomNear(a.rooms, (x - a.x) / kCell, (y - a.y) / kCell, 1);
+}
+
+void applyMark(RoomArea &a, uint32 map, int32 x, int32 y, int32 z, bool hidden, int32 height) {
+	if (map != a.map || (x == 0 && y == 0) || !inBand(z, a.pz, height))
+		return;
+	const int r = markRoom(a, x, y);
+	if (r >= 0)
+		a.rooms.visible[r] = !hidden;
+}
+
+/** Cells [c0, c1] of the grid (cell 0 at origin) that the span [lo, hi) covers by at least min units. */
+void coveredCells(int32 lo, int32 hi, int32 origin, int cells, int32 min, int &c0, int &c1) {
+	c0 = (int)((lo - origin + kCell - min) / kCell);
+	c1 = (int)((hi - origin - min) / kCell);
+	if (c1 < c0) // thinner than that: the cell its middle is in
+		c0 = c1 = (int)(((lo + hi) / 2 - origin) / kCell);
+	c0 = MAX(c0, 0);
+	c1 = MIN(c1, cells - 1);
+}
+
+/**
+ * Everything he could stand on or bump into in the area, at every height.
+ * Doors, sliding walls and panels are left out: shut or not, he gets
+ * through them some day. So are people and things he can push about.
+ */
+void buildWalkGrid(const CurrentMap *map, const Item *avatar, int32 x, int32 y, int w, int h, WalkGrid &g,
+                   std::vector<WalkSeed> &seeds) {
+	g.reset(w, h);
+	const int chunk = map->getChunkSize();
+	for (int ccy = MAX(0, (int)(y / chunk) - 1); ccy <= MIN(MAP_NUM_CHUNKS - 1, (int)((y + h * kCell) / chunk) + 1); ccy++) {
+		for (int ccx = MAX(0, (int)(x / chunk) - 1); ccx <= MIN(MAP_NUM_CHUNKS - 1, (int)((x + w * kCell) / chunk) + 1); ccx++) {
+			const Common::List<Item *> *items = map->getItemList(ccx, ccy);
+			if (!items)
+				continue;
+			for (const Item *item : *items) {
+				if (item == avatar)
+					continue;
+				const ShapeInfo *si = item->getShapeInfo();
+				if (!si || si->is_editor() || item->hasFlags(Item::FLG_INVISIBLE))
+					continue;
+				const Point3 l = item->getLocation();
+				int32 xd, yd, zd;
+				item->getFootpadWorld(xd, yd, zd);
+				const bool person = item->hasFlags(Item::FLG_IN_NPC_LIST) || (si->_flags & ShapeInfo::SI_CRU_NPC) ||
+				                    dynamic_cast<const Actor *>(item);
+				const bool pickup = si->_family == ShapeInfo::SF_CRUWEAPON || si->_family == ShapeInfo::SF_CRUAMMO ||
+				                    si->_family == ShapeInfo::SF_CRUBOMB || si->_family == ShapeInfo::SF_CRUINVITEM;
+				if (person || pickup) {
+					// Somewhere he can get to: nobody puts people or things to
+					// pick up in scenery he can't reach.
+					const int32 cx = l.x - xd / 2 - x, cy = l.y - yd / 2 - y;
+					if (cx >= 0 && cy >= 0 && cx < w * kCell && cy < h * kCell)
+						seeds.push_back({ (cy / kCell) * w + cx / kCell, l.z });
+					continue;
+				}
+				if (item->canDrag() || xd <= 0 || yd <= 0 || (!si->is_solid() && !si->is_land()))
+					continue;
+				const int32 thin = MIN(xd, yd), longest = MAX(xd, yd);
+				if (si->is_solid() && si->is_fixed() && si->_family != ShapeInfo::SF_GENERIC && zd >= 64 &&
+				    (thin <= 64 || longest >= 4 * thin))
+					continue; // a door, sliding wall or panel
+				const int32 z0 = l.z, z1 = l.z + zd;
+				int gx0, gx1, gy0, gy1;
+				if (si->is_land() || (si->is_solid() && thin >= 64)) {
+					// Its top is somewhere to stand (half a cell covered counts):
+					// floors, and solid things wide enough (not the tops of walls).
+					coveredCells(l.x - xd, l.x, x, w, kCell / 2, gx0, gx1);
+					coveredCells(l.y - yd, l.y, y, h, kCell / 2, gy0, gy1);
+					for (int gy = gy0; gy <= gy1; gy++)
+						for (int gx = gx0; gx <= gx1; gx++)
+							g.addSurface(gy * w + gx, z1);
+				}
+				if (si->is_solid() && zd > 0) {
+					// In the way (a quarter of a cell covered counts, so thin walls leave no gaps).
+					coveredCells(l.x - xd, l.x, x, w, kCell / 4, gx0, gx1);
+					coveredCells(l.y - yd, l.y, y, h, kCell / 4, gy0, gy1);
+					for (int gy = gy0; gy <= gy1; gy++)
+						for (int gx = gx0; gx <= gx1; gx++)
+							g.addBlock(gy * w + gx, z0, z1);
+				}
+			}
+		}
+	}
+}
+
+/** Find the rooms of the area x, y (w x h cells) at height pz. */
+void findRooms(const CurrentMap *map, const Item *avatar, int32 pz, int32 height, int32 x, int32 y, int w, int h,
+               RoomArea &a) {
+	a.map = map->getNum();
+	a.pz = pz;
+	a.x = x;
+	a.y = y;
+	// The rooms at his height, as the maps draw them.
+	Common::Array<uint8> grid, doors;
+	rasterizeMap(map, avatar, pz, height, x, y, w, h, grid, nullptr, &doors);
+	std::vector<uint8_t> cells(grid.size());
+	for (uint i = 0; i < grid.size(); i++)
+		cells[i] = doors[i] ? kRoomDoor : grid[i] == kFloor ? kRoomFloor : kRoomBlock;
+	labelRooms(cells.data(), w, h, a.rooms);
+
+	// Where he can walk, climb, drop or jump to, at any height, from where he
+	// has stood and from the people and things about. That doesn't depend on
+	// his height, so it is kept a while for the same area.
+	static WalkGrid walk;
+	static std::vector<uint8_t> reached;
+	static uint32 walkMap = 0, walkTick = 0;
+	static int32 walkX = -1, walkY = -1;
+	static int walkW = 0, walkH = 0;
+	const uint32 tick = Kernel::get_instance()->getFrameNum();
+	if (walkX != x || walkY != y || walkW != w || walkH != h || walkMap != a.map || tick - walkTick >= kWalkRefreshTicks ||
+	    g_walkStale) {
+		g_walkStale = false;
+		walkX = x;
+		walkY = y;
+		walkW = w;
+		walkH = h;
+		walkMap = a.map;
+		walkTick = tick;
+		std::vector<WalkSeed> seeds;
+		buildWalkGrid(map, avatar, x, y, w, h, walk, seeds);
+		for (const auto &v : g_visited) {
+			if ((v._key >> 22) != a.map)
+				continue;
+			const int32 cx = (int32)((v._key >> 11) & 0x7FF) * kCell - x;
+			const int32 cy = (int32)(v._key & 0x7FF) * kCell - y;
+			if (cx < 0 || cy < 0 || cx >= w * kCell || cy >= h * kCell)
+				continue;
+			for (int b = 0; b < 32; b++)
+				if ((v._value >> b) & 1)
+					seeds.push_back({ (cy / kCell) * w + cx / kCell, b * 8 + 4 });
+		}
+		// And the edge of the area: what he can walk to from there may lead on
+		// to somewhere he can get to outside it.
+		for (int i = 0; i < w * h; i++) {
+			const int cx = i % w, cy = i / w;
+			if (cx != 0 && cy != 0 && cx != w - 1 && cy != h - 1)
+				continue;
+			for (int k = 0; k < walk.surfaces[i]; k++)
+				seeds.push_back({ i, walk.surface[(size_t)i * WalkGrid::kSurfaces + k] });
+		}
+		WalkRules rules;
+		rules.height = height;
+		walkReach(walk, seeds, rules, reached);
+	}
+
+	// A room is reachable if he can get onto its floor anywhere (or through
+	// one of its doors).
+	std::vector<int> roomSeeds;
+	for (int i = 0; i < w * h; i++)
+		if (a.rooms.room[i] >= 0 && reachedBetween(walk, reached, i, pz - height, pz + height / 3))
+			roomSeeds.push_back(i);
+	markReachable(a.rooms, roomSeeds, false);
+
+	for (const BuiltinRoomMark &m : kBuiltinRoomMarks)
+		applyMark(a, m.map, m.x, m.y, m.z, m.hidden, height);
+	a.base = a.rooms.visible;
+	loadMarks();
+	for (const RoomMark &m : g_marks)
+		applyMark(a, m.map, m.x, m.y, m.z, m.hidden, height);
+	roomShowMask(a.rooms, kWallPad, a.show);
+}
+
+/** The area to find rooms over for a grid: the grid and a margin, lined up. */
+void areaFor(int32 gridX, int32 gridY, int gridW, int gridH, int32 &x, int32 &y, int &w, int &h) {
+	x = MAX<int32>(0, (gridX - kRoomMargin) / kRoomAlign * kRoomAlign);
+	y = MAX<int32>(0, (gridY - kRoomMargin) / kRoomAlign * kRoomAlign);
+	const int32 x1 = (gridX + gridW * kCell + kRoomMargin + kRoomAlign - 1) / kRoomAlign * kRoomAlign;
+	const int32 y1 = (gridY + gridH * kCell + kRoomMargin + kRoomAlign - 1) / kRoomAlign * kRoomAlign;
+	w = (x1 - x) / kCell;
+	h = (y1 - y) / kCell;
+}
+
+// The minimap's last area.
+RoomArea g_cache;
+bool g_cacheValid = false;
+uint32 g_cacheTick = 0, g_cacheVersion = 0;
+int32 g_cacheW = 0, g_cacheH = 0;
+
+// The room flipped last, blinking on the minimap.
+Common::HashMap<uint32, bool> g_flashCells;
+uint32 g_flashMap = 0;
+uint32 g_flashUntil = 0;
+bool g_flashHidden = false;
+
+int32 avatarHeight(const Item *avatar) {
+	int32 xd, yd, zd;
+	avatar->getFootpadWorld(xd, yd, zd);
+	return MAX<int32>(zd, 24);
+}
+
+} // namespace
+
+const char *const kRoomsSaveMember = "TPLROOMS";
+
+void roomsReset() {
+	g_visited.clear();
+	g_walkStale = true;
+	g_cacheValid = false;
+}
+
+void roomsSave(Common::WriteStream *ws) {
+	ws->writeUint32LE(kVisitVersion);
+	ws->writeUint32LE(g_visited.size());
+	for (const auto &v : g_visited) {
+		ws->writeUint32LE(v._key);
+		ws->writeUint32LE(v._value);
+	}
+}
+
+void roomsLoad(Common::ReadStream *rs) {
+	roomsReset();
+	if (!rs)
+		return; // an older save: nowhere stood yet
+	const uint32 version = rs->readUint32LE();
+	if (rs->eos() || version < 1)
+		return;
+	const uint32 count = rs->readUint32LE();
+	for (uint32 n = 0; n < count && !rs->eos() && !rs->err(); n++) {
+		const uint32 key = rs->readUint32LE();
+		const uint32 bits = rs->readUint32LE();
+		if (rs->eos() || rs->err())
+			break;
+		g_visited[key] = bits;
+	}
+}
+
+void roomsSetDataDir(const Common::String &dir) {
+	g_dataDir = dir;
+	g_marksLoaded = false;
+	g_marksVersion++;
+}
+
+Common::String roomsOverridesPath() {
+	if (g_dataDir.empty())
+		return "minimap-rooms.txt";
+	const char last = g_dataDir.lastChar();
+	return g_dataDir + (last == '/' || last == '\\' ? "" : "/") + "minimap-rooms.txt";
+}
+
+void roomsNoteAvatar() {
+	const MainActor *av = getMainActor();
+	World *world = World::get_instance();
+	if (!av || av->isDead() || !world || !world->getCurrentMap())
+		return;
+	const Point3 p = av->getLocation();
+	// Only where he stands: not in the air (mapFloorZ holds the floor he left).
+	if (mapFloorZ(av) != p.z)
+		return;
+	int32 xd, yd, zd;
+	av->getFootpadWorld(xd, yd, zd);
+	uint32 key;
+	if (!visitKey(world->getCurrentMap()->getNum(), p.x - xd / 2, p.y - yd / 2, key))
+		return;
+	g_visited[key] |= 1u << heightBit(p.z);
+}
+
+void roomsHide(const CurrentMap *map, const Item *avatar, int32 pz, int32 height, int32 gridX, int32 gridY,
+               int gridW, int gridH, Common::Array<uint8> &grid, bool cached) {
+	int32 ax, ay;
+	int aw, ah;
+	areaFor(gridX, gridY, gridW, gridH, ax, ay, aw, ah);
+	RoomArea local;
+	RoomArea *a = &local;
+	const uint32 tick = Kernel::get_instance()->getFrameNum();
+	if (cached) {
+		a = &g_cache;
+		// The old area still does if it has the grid with half the margin round it.
+		const int32 half = kRoomMargin / 2;
+		const bool covers = g_cacheValid && g_cache.map == map->getNum() && g_cache.pz == pz &&
+		                    g_cacheVersion == g_marksVersion && tick - g_cacheTick < kRoomRefreshTicks &&
+		                    gridX - half >= MAX<int32>(0, g_cache.x) && gridY - half >= MAX<int32>(0, g_cache.y) &&
+		                    gridX + gridW * kCell + half <= g_cache.x + g_cacheW * kCell &&
+		                    gridY + gridH * kCell + half <= g_cache.y + g_cacheH * kCell;
+		if (!covers) {
+			findRooms(map, avatar, pz, height, ax, ay, aw, ah, g_cache);
+			g_cacheValid = true;
+			g_cacheTick = tick;
+			g_cacheVersion = g_marksVersion;
+			g_cacheW = aw;
+			g_cacheH = ah;
+		}
+		aw = g_cacheW;
+		ah = g_cacheH;
+	} else {
+		findRooms(map, avatar, pz, height, ax, ay, aw, ah, local);
+	}
+	for (int gy = 0; gy < gridH; gy++) {
+		const int32 wy = gridY + gy * kCell + kCell / 2;
+		const int ry = (wy - a->y) / kCell;
+		for (int gx = 0; gx < gridW; gx++) {
+			uint8 &c = grid[gy * gridW + gx];
+			if (c == kNone)
+				continue;
+			const int32 wx = gridX + gx * kCell + kCell / 2;
+			const int rx = (wx - a->x) / kCell;
+			if (wx < a->x || wy < a->y || rx >= aw || ry >= ah)
+				continue;
+			if (!a->show[ry * aw + rx])
+				c = kNone;
+		}
+	}
+}
+
+bool roomsToggleAt(int32 x, int32 y, int32 z) {
+	const MainActor *av = getMainActor();
+	World *world = World::get_instance();
+	if (!av || !world || !world->getCurrentMap())
+		return false;
+	const CurrentMap *map = world->getCurrentMap();
+	const int32 height = avatarHeight(av);
+	int32 ax, ay;
+	int aw, ah;
+	areaFor(x, y, 1, 1, ax, ay, aw, ah);
+	RoomArea a;
+	findRooms(map, av, z, height, ax, ay, aw, ah, a);
+	const int r = markRoom(a, x, y);
+	if (r < 0) {
+		logEvent("room at %d %d %d: no floor there", x, y, z);
+		return false;
+	}
+	const bool hide = a.rooms.visible[r] != 0;
+	// One mark per room: drop the ones already in it.
+	for (uint i = 0; i < g_marks.size();) {
+		const RoomMark &m = g_marks[i];
+		if (m.map == a.map && inBand(m.z, z, height) && markRoom(a, m.x, m.y) == r)
+			g_marks.remove_at(i);
+		else
+			i++;
+	}
+	// A room flipped back to what the maps would show anyway needs no mark.
+	if (!hide != (a.base[r] != 0)) {
+		RoomMark m = { a.map, x, y, z, hide };
+		g_marks.push_back(m);
+	}
+	const bool saved = saveMarks();
+	g_marksVersion++;
+
+	g_flashCells.clear();
+	int cells = 0;
+	for (int i = 0; i < aw * ah; i++) {
+		if (a.rooms.room[i] != r)
+			continue;
+		uint32 key;
+		if (visitKey(a.map, ax + (i % aw) * kCell, ay + (i / aw) * kCell, key))
+			g_flashCells[key] = true;
+		cells++;
+	}
+	g_flashMap = a.map;
+	g_flashHidden = hide;
+	g_flashUntil = Kernel::get_instance()->getFrameNum() + 45; // kernel frames (30 a second): 1.5 s
+	logEvent("room map %u at %d %d %d (%d cells, was %s) now %s%s", a.map, x, y, z, cells,
+	         a.rooms.reachable[r] ? "reachable" : "unreachable", hide ? "hidden" : "shown",
+	         saved ? "" : " (could not save the marks)");
+	return true;
+}
+
+void roomsLogState(int32 x, int32 y, int32 z) {
+	const MainActor *av = getMainActor();
+	World *world = World::get_instance();
+	if (!av || !world || !world->getCurrentMap())
+		return;
+	int32 ax, ay;
+	int aw, ah;
+	areaFor(x, y, 1, 1, ax, ay, aw, ah);
+	RoomArea a;
+	findRooms(world->getCurrentMap(), av, z, avatarHeight(av), ax, ay, aw, ah, a);
+	const int r = markRoom(a, x, y);
+	if (r < 0)
+		logEvent("room at %d %d %d: no floor there", x, y, z);
+	else
+		logEvent("room at %d %d %d: %s, %s", x, y, z, a.rooms.reachable[r] ? "reachable" : "unreachable",
+		         a.rooms.visible[r] ? "shown" : "hidden");
+}
+
+bool roomsToggleUnderMouse() {
+	Ultima8Engine *engine = Ultima8Engine::get_instance();
+	GameMapGump *gmg = engine ? engine->getGameMapGump() : nullptr;
+	const MainActor *av = getMainActor();
+	if (!gmg || !av)
+		return false;
+	int32 mx, my;
+	Mouse::get_instance()->getMouseCoords(mx, my);
+	gmg->ScreenSpaceToGump(mx, my);
+	// The floor tile under the mouse: what the game's own click trace hits,
+	// if that is the top of something flat.
+	Point3 c;
+	const Item *hit = getItem(gmg->TraceCoordinates(mx, my, c));
+	if (hit) {
+		int32 xd, yd, zd;
+		hit->getFootpadWorld(xd, yd, zd);
+		if (c.z == hit->getLocation().z + zd && roomsToggleAt(c.x, c.y, c.z))
+			return true;
+	}
+	// Otherwise (a wall, a crate, a person): the point at his floor's height
+	// under the mouse, from where he is drawn on screen.
+	int32 sx, sy;
+	if (!gmg->GetLocationOfItem(av->getObjId(), sx, sy))
+		return false;
+	const Point3 p = av->getLocation();
+	const int32 z = mapFloorZ(av);
+	const int32 du = mx - sx, dv = my - sy + (z - p.z);
+	const int32 wx = p.x + 2 * du + 4 * dv, wy = p.y - 2 * du + 4 * dv;
+	if (roomsToggleAt(wx, wy, z))
+		return true;
+	logEvent("room under the mouse: no floor at %d %d %d", wx, wy, z);
+	return false;
+}
+
+bool roomsFlash(uint32 map, int32 wx, int32 wy, bool &hidden) {
+	if (g_flashCells.empty() || map != g_flashMap || (int32)(Kernel::get_instance()->getFrameNum() - g_flashUntil) > 0)
+		return false;
+	uint32 key;
+	if (!visitKey(map, wx, wy, key) || !g_flashCells.contains(key))
+		return false;
+	hidden = g_flashHidden;
+	return true;
+}
+
+} // End of namespace Templar
+
+

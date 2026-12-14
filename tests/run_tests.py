@@ -168,6 +168,15 @@ def smoke(exe):
         ok &= r.returncode == 0
     else:
         print("autosave: templar-autosave-test not built, skipped")
+    # Minimap rooms: rooms, doors, which can be reached, on made-up floor plans.
+    rooms = exe.parent / ("templar-rooms-test.exe" if exe.suffix == ".exe" else "templar-rooms-test")
+    if rooms.exists():
+        r = run([str(rooms)], 60)
+        fails = [l for l in r.stdout.splitlines() if l.startswith("FAIL")]
+        print(f"rooms: exit {r.returncode}" + ("" if not fails else ": " + "; ".join(fails)))
+        ok &= r.returncode == 0
+    else:
+        print("rooms: templar-rooms-test not built, skipped")
     # Audio stages (resamplers, limiter, music room, remaster cleanup and cache), with made-up signals.
     audio = exe.parent / ("templar-audio-test.exe" if exe.suffix == ".exe" else "templar-audio-test")
     if audio.exists():

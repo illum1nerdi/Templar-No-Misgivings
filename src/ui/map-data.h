@@ -47,11 +47,14 @@ struct MapBlip {
  * Fill grid (gridW x gridH cells, cell 0,0 at world gridX,gridY) with the
  * kinds of the items there: floors he can stand on at height pz, low
  * obstacles and walls in his way. avatar is skipped. Living people near his
- * height go into blips when it isn't null.
+ * height go into blips when it isn't null. doors, when not null, gets 1 for
+ * the wall cells that are doors, sliding walls or panels (walls that aren't
+ * plain building walls: their shapes have a family other than generic).
  */
 void rasterizeMap(const Ultima::Ultima8::CurrentMap *map, const Ultima::Ultima8::Item *avatar,
                   int32 pz, int32 height, int32 gridX, int32 gridY, int gridW, int gridH,
-                  Common::Array<uint8> &grid, Common::Array<MapBlip> *blips);
+                  Common::Array<uint8> &grid, Common::Array<MapBlip> *blips,
+                  Common::Array<uint8> *doors = nullptr);
 
 /**
  * The height the maps are drawn for: where his feet are, except while he is

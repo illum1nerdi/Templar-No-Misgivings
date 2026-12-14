@@ -24,6 +24,7 @@
 
 #include "ui/minimap-hud.h"
 #include "ui/map-data.h"
+#include "ui/map-rooms.h"
 #include "game/loadout.h"
 #include "ui/templar-ui.h"
 #include "platform/zoom.h"
@@ -288,9 +289,13 @@ int32 mapFloorZ(const Item *avatar) {
 // 0,0 at gridX,gridY) with what is there at his height.
 void rasterizeMap(const CurrentMap *map, const Item *avatar, int32 pz, int32 height,
                   int32 gridX, int32 gridY, int gridW, int gridH,
-                  Common::Array<uint8> &grid, Common::Array<MapBlip> *blips) {
+                  Common::Array<uint8> &grid, Common::Array<MapBlip> *blips, Common::Array<uint8> *doors) {
 	grid.resize(gridW * gridH);
 	memset(grid.data(), kNone, grid.size());
+	if (doors) {
+		doors->resize(gridW * gridH);
+		memset(doors->data(), 0, doors->size());
+	}
 	if (blips)
 		blips->clear();
 	const int chunk = map->getChunkSize();
@@ -354,11 +359,17 @@ void rasterizeMap(const CurrentMap *map, const Item *avatar, int32 pz, int32 hei
 				const int gy0 = MAX(0, (int)((l.y - yd - gridY + kCell / 2) / kCell));
 				const int gx1 = MIN(gridW - 1, (int)((l.x - gridX + kCell / 2) / kCell) - 1);
 				const int gy1 = MIN(gridH - 1, (int)((l.y - gridY + kCell / 2) / kCell) - 1);
+				// Doors, sliding walls and wall panels are walls with a shape
+				// family (plain building walls are generic).
+				const bool door = doors && kind == kWall && si->_family != ShapeInfo::SF_GENERIC;
 				for (int gy = gy0; gy <= gy1; gy++) {
 					uint8 *row = &grid[gy * gridW];
-					for (int gx = gx0; gx <= gx1; gx++)
+					for (int gx = gx0; gx <= gx1; gx++) {
 						if (row[gx] < kind)
 							row[gx] = kind;
+						if (door)
+							(*doors)[gy * gridW + gx] = 1;
+					}
 				}
 			}
 		}
@@ -517,6 +528,10 @@ void TemplarMinimapGump::rebuild(const MainActor *avatar) {
 		else
 			_blips.remove_at(i);
 	}
+	// Rooms he can never get into (scenery beyond the walls) and rooms
+	// flipped by hand stay off the map. After the rays, so walls taken away
+	// with a hidden room don't let them through.
+	roomsHide(map, avatar, pz, height, _gridX, _gridY, _gridN, _gridN, _grid, true);
 	_seen.resize(_grid.size());
 	for (int gy = 0; gy < _gridN; gy++)
 		for (int gx = 0; gx < _gridN; gx++)
@@ -676,6 +691,26 @@ void TemplarMinimapGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool 
 		}
 	}
 
+	// A room flipped with Ctrl+A a moment ago blinks: white when it comes
+	// back, red when it goes (debug builds).
+	{
+		bool hidden = false;
+		const bool on = (Kernel::get_instance()->getFrameNum() / 4) & 1;
+		for (int gy = 0; gy < _gridN && on; gy++) {
+			const int32 wy = _gridY + gy * kCell + kCell / 2;
+			for (int gx = 0; gx < _gridN; gx++) {
+				const int32 wx = _gridX + gx * kCell + kCell / 2;
+				if (!roomsFlash(mapNum, wx, wy, hidden))
+					continue;
+				const int32 dx = wx - _centerX, dy = wy - _centerY;
+				const int x = cxp + (int)floor((double)(dx - dy) / _scale + 0.5);
+				const int y = cyp + (int)floor((double)(dx + dy) / (2 * _scale) + 0.5);
+				if (inside(x, y))
+					blend(x, y, hidden ? Rgba{ 238, 56, 48, 200 } : Rgba{ 240, 255, 240, 200 });
+			}
+		}
+	}
+
 	// Blips: red for enemies, grey for everyone else.
 	const uint32 ms = g_system->getMillis();
 	for (const MapBlip &b : _blips) {
@@ -739,6 +774,8 @@ void minimapFrame() {
 	Ultima8Engine *engine = Ultima8Engine::get_instance();
 	if (!engine || GAME_IS_U8)
 		return;
+	if (CruStatusGump::get_instance())
+		roomsNoteAvatar(); // where he has stood: which rooms he can get into
 	Gump *desktop = engine->getDesktopGump();
 	if (!desktop)
 		return;
