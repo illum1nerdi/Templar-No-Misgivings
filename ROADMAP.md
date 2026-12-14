@@ -72,7 +72,7 @@ that landed them.
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
 | Crusader pathfinder step choice checked against the original (`1110:08e4`): skipped and last detour directions, both direction tables, blocked/turn flags and the shot check all match; no code change; docs/accuracy.md | #96 |
 | Stance icon above the HUD boxes (walk, run, tactical with the BA-40, crouch), built at runtime from the Silencer's own frames: white edge, grey fill, smoothed at screen resolution; Options > Gameplay > Stance icon (`stance_icon`); minimap top left by default | #89 |
-| Line of sight as in the DOS original: security cameras raise the alarm and drop the turret panels, guards spot the Silencer (ScummVM's check ran along the floor and always failed); the reticle skips targets with no clear shot, such as turrets still behind their panels; docs/accuracy.md | (this PR) |
+| Line of sight as in the DOS original: security cameras raise the alarm and drop the turret panels, guards spot the Silencer (ScummVM's check ran along the floor and always failed); the reticle skips targets with no clear shot, such as turrets still behind their panels; docs/accuracy.md | #111 |
 
 ## Phase 1: standalone port, parity with ScummVM
 
