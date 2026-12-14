@@ -1,10 +1,10 @@
 {
   "01-jump.png": "74787994f5baff37ef2b2f56975905dc",
-  "02-leap.png": "d8b69b31ee120ebd0ad4401c7b70d7ee",
+  "02-leap.png": "f89b5432f69af879de11df5f51b9a7f7",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
-    "tick 260: search none (out of reach)",
-    "tick 273: search auto 9280 shape 0x54f (nearest)",
-    "tick 286: search auto 9223 shape 0x30 (previous out of reach)"
+    "tick 264: search none (out of reach)",
+    "tick 277: search auto 9280 shape 0x54f (nearest)",
+    "tick 290: search auto 9223 shape 0x30 (previous out of reach)"
   ]
 }

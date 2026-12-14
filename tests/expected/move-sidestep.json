@@ -1,0 +1,9 @@
+{
+  "01-sidestep.state": "43ecf34221c685c3f738e0f813d510e1",
+  "02-backstep.state": "377e66dfa97e3e5054d888bbf8ce7c71",
+  "events": [
+    "tick 116: search auto 9263 shape 0x102 (nearest)",
+    "tick 169: search none (out of reach)",
+    "reticle on 9467 shape 0x152 at 62014 60894 8"
+  ]
+}

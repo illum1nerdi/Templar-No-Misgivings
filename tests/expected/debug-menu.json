@@ -1,17 +1,15 @@
 {
-  "01-stop-start.png": "cfb4e97cdbfb81f61c30f221e2f01810",
-  "02-speeds.png": "b7e25d984e212f8e435bfe83071e7109",
-  "03-analog.png": "0e9e078a8726d98f16e86d9c2af04808",
-  "04-analog-walk.png": "364480c28ec4d418cb15e63930303deb",
+  "01-stop-start.png": "44c6e700f7d47c4258454b637b3ea63d",
+  "02-speeds.png": "0a3d3f502c92e1de2784bc6306b7668f",
+  "03-turns-steps.png": "d2dac93a0a03d1da385154aca9d64cd3",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 169: search none (out of reach)",
     "debug menu opened",
-    "debug menu: move_stop_frames=4",
-    "debug menu: move_analog=1",
+    "debug menu: move_stop_frames=6",
     "debug menu closed",
     "debug menu opened",
     "debug menu closed",
-    "tick 249: search auto 10121 shape 0x32e (nearest)"
+    "tick 205: search auto 10121 shape 0x32e (nearest)"
   ]
 }

@@ -48,7 +48,7 @@ namespace {
 using namespace Ultima::Ultima8;
 
 const int kPageCount = 3;
-const char *const kPages[kPageCount] = { "STOP / START", "SPEEDS", "ANALOG" };
+const char *const kPages[kPageCount] = { "STOP / START", "SPEEDS", "TURNS / STEPS" };
 
 class DebugMenuScreen : public MenuScreen {
 public:
