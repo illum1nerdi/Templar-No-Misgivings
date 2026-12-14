@@ -1146,21 +1146,33 @@ bool CruAvatarMoverProcess::runPadTactical(const Templar::PadIntent &pad) {
 	if (padFaceAim(idleanim))
 		return true;
 	const Direction dir = Direction_FromCentidegrees(_avatarAngle);
-	// The stick's four directions, relative to where he faces (not the map):
-	// up forward, down back, left and right his own left and right.
+	// Which of his four directions the stick asks for: forward, back, left or
+	// right. "Relative movement" on: the stick's own four directions, taken
+	// relative to where he faces (up forward, left his left). Off (default):
+	// camera relative, the stick points on screen and he steps whichever of
+	// his four ways is nearest (facing right, up is his left).
+	bool sideways, negative; // negative = forward or left
+	if (Templar::padTacticalRelative()) {
+		sideways = ABS(pad.moveY) < ABS(pad.moveX);
+		negative = sideways ? pad.moveX < 0 : pad.moveY < 0;
+	} else {
+		const int32 rel = angleDiff(pad.moveAngle, facingCentidegrees());
+		sideways = ABS(rel) > 4500 && ABS(rel) < 13500;
+		negative = sideways ? rel < 0 : ABS(rel) <= 4500;
+	}
 	// Crouched, left and right roll; forward and back stand him up first (the
 	// game's kneeling advance and retreat don't move him).
-	if (ABS(pad.moveY) >= ABS(pad.moveX)) {
+	if (!sideways) {
 		if (kneeling) {
 			avatar->doAnim(Animation::kneelEndCru, dir);
 			avatar->clearActorFlag(Actor::ACT_KNEELING);
 		} else {
-			step(pad.moveY < 0 ? Animation::advance : Animation::retreat, dir);
+			step(negative ? Animation::advance : Animation::retreat, dir);
 		}
 	} else if (kneeling) {
-		avatar->doAnim(pad.moveX < 0 ? Animation::kneelCombatRollLeft : Animation::kneelCombatRollRight, dir);
+		avatar->doAnim(negative ? Animation::kneelCombatRollLeft : Animation::kneelCombatRollRight, dir);
 	} else {
-		avatar->doAnim(pad.moveX < 0 ? Animation::slideLeft : Animation::slideRight, dir);
+		avatar->doAnim(negative ? Animation::slideLeft : Animation::slideRight, dir);
 	}
 	return true;
 }

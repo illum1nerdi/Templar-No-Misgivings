@@ -1,0 +1,37 @@
+# Tactical mode's left stick, camera relative (the default): turned to face
+# screen right, up on the stick is his left (side step left), down his right,
+# right forward and left back. With "Relative movement" on, see
+# pad-tactical-relative.txt.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   pad axis lt 1.0              # LT draws the weapon
++200   expect combat on
++1     pad axis rx 1.0              # face screen right
++100   pad axis rx 0
++50    mark right
++1     pad axis ly -1.0             # screen up: his left
++10    expect anim 28
++1     pad axis ly 0
++100   expect same-dir right
++1     pad axis ly 1.0              # screen down: his right
++10    expect anim 29
++1     pad axis ly 0
++100   pad axis lx 1.0              # screen right: forward
++10    expect anim 8
++1     pad axis lx 0
++100   pad axis lx -1.0             # screen left: back
++10    expect anim 9
++1     pad axis lx 0
++100   expect same-dir right
++1     pad press ls                 # crouch
++200   expect kneeling on
++1     pad axis ly -1.0             # crouched, screen up: roll to his left
++10    expect anim 23
++10    pad axis ly 0
++300   expect kneeling on
++5     quit

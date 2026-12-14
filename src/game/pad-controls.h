@@ -130,6 +130,14 @@ bool padDpadMoves();
  */
 bool padTankMode();
 
+/**
+ * "Relative movement" option for tactical mode (LT held): on, the left
+ * stick's up/down/left/right mean his forward/back/left/right whatever way he
+ * faces. Off (default), the stick points on screen and he steps the nearest
+ * of his four ways.
+ */
+bool padTacticalRelative();
+
 /** How far the stick must be pushed to count (0..1), and to run. */
 double padStickDeadzone();
 double padRunAt();
