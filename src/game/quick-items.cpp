@@ -218,10 +218,7 @@ void TemplarQuickItemsGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bo
 			if (!it)
 				p.shapeHalfTint(sh, gf, ix, iy, UI::rgba(0, 0, 0, 150));
 		}
-		if (it && isStackable(shape) && it->getQuality() > 1) {
-			p.text(UI::kFontSmall, Common::String::format("%d", stackCount(shape, it->getQuality())),
-			       r.right - 2, r.bottom - UI::Painter::fontHeight(UI::kFontSmall) - 1, UI::kAlignRight);
-		}
+		// No stack counts here (Illuminerdi): the icons alone.
 		if (it && active && it->getShape() == active->getShape())
 			p.brackets(Common::Rect(r.left - 1, r.top - 1, r.right + 1, r.bottom + 1), UI::kColRedBright, 4);
 	}
