@@ -1,9 +1,9 @@
 {
-  "01-storage.png": "02055f0fc34c4bc2ccce6285c8af2397",
-  "02-weapon-stored.png": "ce1c112336caa98c376744d5a89d31d0",
-  "03-items-stored.png": "c746e8399cd04dc61c9624bf358b9239",
-  "04-carrying.png": "104d841b435d47443822560cd5012499",
-  "05-placed.png": "215468cf4634f84b8d206d5fd659ae89",
+  "01-storage.png": "ad4a9d5708d7ec2fe62e863d3e38c949",
+  "02-weapon-stored.png": "abe18daae3287115f96fb9b977a0163f",
+  "03-items-stored.png": "bb15352a2c6cae72a6ec726ec06eb47b",
+  "04-carrying.png": "46976f13627e29846a4bf9e2334415f7",
+  "05-placed.png": "16751d14662ec5e2bb207ce5b6cf6e85",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)"
   ]

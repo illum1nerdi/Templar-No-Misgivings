@@ -62,6 +62,7 @@ that landed them.
 | Starting inventory checked against the DOS original (same items); a newly picked-up item becomes the selected one, as in the original (a new game starts on the energy cube, not the datalink); input script `do inventory`; docs/accuracy.md | #88 |
 | Actors stepping off a ledge are thrown with their whole last step, as in the original (ScummVM used a quarter); docs/accuracy.md | #90 |
 | Pickup notice as wide as the original's: the item name plus 15 pixels in whole 28-pixel pieces, plus two (ScummVM always drew five); docs/accuracy.md | #92 |
+| Palette cycling pauses during fades and after "jump to all black", and resumes when the fade ends or the normal palette returns, as in the original; docs/accuracy.md | #93 |
 
 ## Phase 1: standalone port, parity with ScummVM
 
@@ -118,7 +119,9 @@ dumps between the original and a rebuild.
    - `I_playSFXCru` stands in for two different sound intrinsics that the source says are "not
      exactly the same".
    - `PaletteFaderProcess::I_jumpToAllBlack` / `I_jumpToNormalPalette` don't resume or stop the
-     palette cycler, and `I_playMovieCutsceneAlt` doesn't do the original's fade.
+     palette cycler, and `I_playMovieCutsceneAlt` doesn't do the original's fade (Palette cycler done, #93: the original
+     pauses it for fades and all-black and resumes it after, the other way round from the source
+     comments.)
    - Placement checks (`CurrentMap` "is valid position" for a shape) approximate the original's
      method of swapping in a test shape.
    - Item family 7 is not treated as a container, and items aren't popped into containers

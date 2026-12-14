@@ -1,10 +1,10 @@
 {
-  "01-controls.png": "40f8e566317a2e413376508e374f7149",
-  "02-keys.png": "3acab01454494c877ca4829432cc5f0a",
-  "03-waiting.png": "40b3ec3fa658bf1ff94657092cb33d6a",
-  "04-fire-on-v.png": "9774a03b53c99f6449f5c1f37c2481e3",
-  "05-jump-swap.png": "c0910a86379edcf063ebd603df6310e6",
-  "06-controls-after.png": "dd7a4f5aa6211bbabcc27182a34ca982",
+  "01-controls.png": "f16a3cdc4a0e8500917f250372edfdc1",
+  "02-keys.png": "603d2a1c00327571a2798cdef93a793e",
+  "03-waiting.png": "80c1e68b0cda19c5d0b41065b2805d8f",
+  "04-fire-on-v.png": "3686efe9f1a0bdfb615b80f28dfbd14d",
+  "05-jump-swap.png": "3a094285e5cce0a6e78022e38f270e4d",
+  "06-controls-after.png": "c650387941ea34d0095454ea6e27fbaa",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "ini [keyboard] ATTACK=v",

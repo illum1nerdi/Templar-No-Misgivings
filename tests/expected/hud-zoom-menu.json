@@ -1,7 +1,7 @@
 {
-  "01-hud-zoom-1x.png": "663e1ea1030669f824d4013097a135b6",
-  "02-hud-zoom-2.5x.png": "3ba3bcc67ed3bd21e58da69fac50fd70",
-  "03-game-hud-2.5x.png": "31b21322bc87ae42877370ab11aeb0f3",
+  "01-hud-zoom-1x.png": "d2aa3ad03c969be0f4d517fa82e3c7e6",
+  "02-hud-zoom-2.5x.png": "090be7af3d4c9ac8d86877c31b1cdd59",
+  "03-game-hud-2.5x.png": "21b8e051bb3a1a2e63643d32c430d799",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "rumble hit low 26882 high 41041 ms 188",

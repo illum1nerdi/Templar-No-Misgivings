@@ -1,7 +1,7 @@
 {
-  "01-stop-start.png": "a8e50ef1a887faee8491095ba6745edf",
-  "02-speeds.png": "e013f88766b30c8e8cbad21ace484dba",
-  "03-turns-steps.png": "048d0eae4c08ceef62e49c30670cfad8",
+  "01-stop-start.png": "42345e9dba8b3ef47eccdaee700ee42c",
+  "02-speeds.png": "9da0bb1049eebb5ec63ae3b475d2ed7a",
+  "03-turns-steps.png": "f07f1fb42fe35684d12dc4969f6534f6",
   "events": [
     "tick 116: search auto 9263 shape 0x102 (nearest)",
     "tick 169: search none (out of reach)",
