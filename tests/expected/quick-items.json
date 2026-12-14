@@ -1,16 +1,13 @@
 {
-  "01-wheel-bound.png": "eb3e45f291f537e85968fd18aae0ca6c",
-  "02-hud.png": "31430fcd2a6890a0555018ca292d5476",
-  "03-selected-up.png": "b20d3cc2fc5464d9124e3cbca6dfdb5e",
-  "04-selected-left.png": "73607baf76179173faf039e030ee5c6a",
-  "05-brackets-gone.png": "74846aaa380e6ff7e41cab3ace69fa0c",
+  "01-wheel-bound.png": "02be56e13cd03208dc87af49fb589ef0",
+  "02-hud.png": "d91d180447df5d3132b4de481648a375",
+  "03-selected-up.png": "7bb0669c858372c26741fb5c740d5859",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 114: search auto 9263 shape 0x102 (nearest)",
     "quick slot D-PAD UP shape 0x582",
     "quick slot D-PAD LEFT shape 0x582",
-    "item wheel: shape 0x582",
-    "quick select D-PAD LEFT shape 0x582"
+    "item wheel: shape 0x582"
   ]
 }

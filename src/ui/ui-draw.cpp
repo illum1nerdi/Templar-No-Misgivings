@@ -685,11 +685,35 @@ int glyphIndex(Glyph g) {
 	case kGlyphRB: return 5;
 	case kGlyphStart: return 6;
 	case kGlyphDpad: return 7;
+	case kGlyphLBRound: return 8;
+	case kGlyphRBRound: return 9;
 	default: return -1;
 	}
 }
 
 } // anonymous namespace
+
+void Painter::glyphPixel(int x, int y, int px, int py, uint32 col) {
+	if (_glyphScale == 1 && _glyphAlpha == 255) {
+		blendPixel(x + px, y + py, col);
+		return;
+	}
+	const uint32 a = TEX32_A(col) * _glyphAlpha / 255;
+	col = (col & ~TEX32_A_MASK) | (a << TEX32_A_SHIFT);
+	const int s = _glyphScale;
+	for (int dy = 0; dy < s; dy++)
+		for (int dx = 0; dx < s; dx++)
+			blendPixel(x + px * s + dx, y + py * s + dy, col);
+}
+
+int Painter::glyphScaled(Glyph g, int x, int y, int scale, int alpha, const Common::String &keyLabel) {
+	_glyphScale = MAX(1, scale);
+	_glyphAlpha = CLIP(alpha, 0, 255);
+	const int w = glyph(g, x, y, keyLabel);
+	_glyphScale = 1;
+	_glyphAlpha = 255;
+	return w * MAX(1, scale);
+}
 
 int Painter::glyphWidth(Glyph g, const Common::String &keyLabel) {
 	const int i = glyphIndex(g);
@@ -706,7 +730,7 @@ int Painter::glyph(Glyph g, int x, int y, const Common::String &keyLabel) {
 		for (int py = 0; py < im.h; py++)
 			for (int px = 0; px < im.w; px++)
 				if (uint32 c = im.px[py * im.w + px])
-					blendPixel(x + px, y + py, glyphCol(c));
+					glyphPixel(x, y, px, py, glyphCol(c));
 		return im.w;
 	}
 	// Key cap: both ends of the cap art with its middle column repeated.
@@ -717,16 +741,18 @@ int Painter::glyph(Glyph g, int x, int y, const Common::String &keyLabel) {
 		for (int px = 0; px < w; px++) {
 			const int sx = px < sl ? px : px >= w - sl ? cw - (w - px) : sl;
 			if (uint32 c = cap[py * cw + sx])
-				blendPixel(x + px, y + py, glyphCol(c));
+				glyphPixel(x, y, px, py, glyphCol(c));
 		}
 	if (!glyphFontHas(keyLabel)) {
 		// A key the glyph font lacks: the game's small font, centred.
+		// (Not scaled by glyphScaled: drawn once, in the middle of the cap.)
 		const int tw = textWidth(kFontSmall, keyLabel);
-		text(kFontSmall, keyLabel, x + (w - tw) / 2, y + (kGlyphH - fontHeight(kFontSmall)) / 2, kAlignLeft, rgba(0xFF, 0xFF, 0xFF, 0xE0));
+		text(kFontSmall, keyLabel, x + (w * _glyphScale - tw) / 2, y + (kGlyphH * _glyphScale - fontHeight(kFontSmall)) / 2,
+		     kAlignLeft, rgba(0xFF, 0xFF, 0xFF, 0xE0 * _glyphAlpha / 255));
 		return w;
 	}
-	int tx = x + (w - glyphTextWidth(keyLabel)) / 2;
-	const int ty = y + (PadGlyphs::kHeight - 7) / 2;
+	int tx = (w - glyphTextWidth(keyLabel)) / 2;
+	const int ty = (PadGlyphs::kHeight - 7) / 2;
 	for (int pass = 0; pass < 2; pass++) {
 		const uint32 col = glyphCol(pass ? PadGlyphs::kLabel : PadGlyphs::kShadow);
 		int cx = tx;
@@ -735,7 +761,7 @@ int Painter::glyph(Glyph g, int x, int y, const Common::String &keyLabel) {
 			for (int r = 0; r < 7; r++)
 				for (int b = 0; b < ch->w; b++)
 					if (ch->rows[r] & (1 << b))
-						blendPixel(cx + b, ty + r + (pass ? 0 : 1), col);
+						glyphPixel(x, y, cx + b, ty + r + (pass ? 0 : 1), col);
 			cx += ch->w + 1;
 		}
 	}

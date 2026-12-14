@@ -111,6 +111,21 @@ void paintTerminalPad(Ultima::Ultima8::RenderSurface *surf, int cx, int y, int s
  * with its name.
  */
 void paintInputGlyph(Ultima::Ultima8::RenderSurface *surf, int x, int y, int input);
+/**
+ * paintInputGlyph for a HUD box whose button has a hold job (action): a ring
+ * round the glyph fills while it is held. roundBumpers: LB/RB drawn as round
+ * buttons.
+ */
+void paintInputGlyphHold(Ultima::Ultima8::RenderSurface *surf, int x, int y, int input, int action, bool roundBumpers = false);
+/** search_icon in templar.ini (Options > Gameplay > SEARCH ICON), default on. */
+bool searchIconOn();
+/**
+ * The search prompt on the marked item: the Search / Use button's glyph,
+ * see-through, centred on cx,cy (the surface's current coordinates), with a
+ * ring that fills while the button is held. Only while the controller was
+ * used last and SEARCH ICON is on.
+ */
+void paintSearchIcon(Ultima::Ultima8::RenderSurface *surf, int cx, int cy);
 /** What the last keypad closed with (-1 cancelled, -2 none yet); for test scripts. */
 extern int g_lastKeypadResult;
 

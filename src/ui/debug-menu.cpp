@@ -28,6 +28,7 @@
 
 #include "game/combat-logic.h"
 #include "game/movement.h"
+#include "game/pad-controls.h"
 #include "game/templar-search.h"
 #include "ui/menu-gump.h"
 #include "ui/templar-ui.h"
@@ -75,6 +76,8 @@ int nearestChoice(const int *choices, int count, int cur) {
 	}
 	return at;
 }
+const int kSearchHoldChoices[] = { 150, 250, 350, 500, 650, 800, 1000, 1500 };
+const int kSearchHoldCount = sizeof(kSearchHoldChoices) / sizeof(kSearchHoldChoices[0]);
 const int kEdgeReturnChoices[] = { 0, 200, 400, 700, 1000, 1500 };
 const int kEdgeReturnCount = sizeof(kEdgeReturnChoices) / sizeof(kEdgeReturnChoices[0]);
 const int kEdgeMarginChoices[] = { -256, -128, -64, 0, 64, 128, 256, 512, 1024 };
@@ -83,7 +86,7 @@ const int kEdgeMarginCount = sizeof(kEdgeMarginChoices) / sizeof(kEdgeMarginChoi
 class DebugMenuScreen : public MenuScreen {
 public:
 	enum { kTabBase = 900, kMovement = 1, kReset = 2, kStopAtEdges = 3, kEdgeReturn = 4,
-	       kSmoothMotion = 5, kMotionWindow = 6, kMotionAll = 7, kTurnBlend = 8, kTurnMs = 9, kCrouchAim = 10, kEdgeMargin = 11, kQuickStyle = 12, kSettingBase = 100 };
+	       kSmoothMotion = 5, kMotionWindow = 6, kMotionAll = 7, kTurnBlend = 8, kTurnMs = 9, kCrouchAim = 10, kEdgeMargin = 11, kQuickStyle = 12, kSearchHold = 13, kSettingBase = 100 };
 
 	Backdrop backdrop() const override { return kBackdropWorld; }
 
@@ -212,6 +215,12 @@ public:
 				if (pct <= cur)
 					c.value = i;
 			}
+			Widget &sh = row(kSearchHold, Widget::kChoice, "SEARCH HOLD",
+				"How long the controller's Search / Use button (X) is held to search the marked item, while the ring "
+				"round its icon fills. A shorter press marks the next item in reach instead.");
+			for (int i = 0; i < kSearchHoldCount; i++)
+				sh.choices.push_back(Common::String::format("%d MS", kSearchHoldChoices[i]));
+			sh.value = nearestChoice(kSearchHoldChoices, kSearchHoldCount, (int)padSearchHoldMs());
 		}
 		if (_page == 0)
 			row(kReset, Widget::kButton, "RESET TO DEFAULTS", "Put every movement setting on every page back to its default.");
@@ -330,6 +339,12 @@ public:
 			const int v = CLIP(w.value * 25, 0, kCrouchAimBonusMax);
 			ConfMan.setInt("crouch_aim_bonus", v);
 			logEvent("debug menu: crouch_aim_bonus=%d", v);
+			return;
+		}
+		if (w.id == kSearchHold) {
+			const int v = kSearchHoldChoices[CLIP(w.value, 0, kSearchHoldCount - 1)];
+			ConfMan.setInt("search_hold_ms", v);
+			logEvent("debug menu: search_hold_ms=%d", v);
 			return;
 		}
 		if (w.id == kQuickStyle) {

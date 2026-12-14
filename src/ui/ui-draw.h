@@ -70,6 +70,7 @@ enum Align { kAlignLeft, kAlignCenter, kAlignRight };
 enum Glyph {
 	kGlyphA, kGlyphB, kGlyphX, kGlyphY,
 	kGlyphLB, kGlyphRB, kGlyphStart, kGlyphDpad,
+	kGlyphLBRound, kGlyphRBRound, // the bumpers as round buttons (HUD boxes)
 	kGlyphKey // keyboard key cap: label given separately
 };
 
@@ -140,6 +141,12 @@ public:
 	/** A controller button / key prompt; returns its width. */
 	int glyph(Glyph g, int x, int y, const Common::String &keyLabel = Common::String());
 	static int glyphWidth(Glyph g, const Common::String &keyLabel = Common::String());
+	/**
+	 * glyph() with each of its pixels drawn as a scale x scale block and its
+	 * alpha times alpha/255 (see-through prompts over the game). Returns the
+	 * width drawn.
+	 */
+	int glyphScaled(Glyph g, int x, int y, int scale, int alpha, const Common::String &keyLabel = Common::String());
 
 	/** A horizontal slider bar. */
 	void slider(const Common::Rect &r, int value, int min, int max, bool focused);
@@ -153,11 +160,13 @@ public:
 	void blendPixel(int x, int y, uint32 rgba);
 
 private:
+	void glyphPixel(int x, int y, int px, int py, uint32 col);
 	void paintMaskedGlyph(const Ultima::Ultima8::ShapeFrame *f, int left, int top, int lineTop, int lineH, uint32 tint);
 
 	RenderSurface *_surf;
 	int _w, _h;
 	uint32 _time;
+	int _glyphScale = 1, _glyphAlpha = 255; // glyphScaled
 };
 
 /**

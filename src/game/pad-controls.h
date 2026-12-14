@@ -153,6 +153,15 @@ void padSetWalkMode(bool on);
 
 /** How long a button with a hold job must be held, in kernel ticks (60 a second); 0 if none. */
 uint32 padHoldTicks(int action);
+/**
+ * How far a held button is towards its hold job, 0..1 (0 when not held,
+ * 1 once the hold has happened). Drawn as the ring round the search icon.
+ */
+float padHoldProgress(int action);
+/** search_hold_ms: how long Search / Use must be held to search, in ms (default 500). */
+uint32 padSearchHoldMs();
+/** The action whose hold opens the weapon wheel (its release picks the weapon). */
+int padWeaponWheelAction();
 
 /** Forget held inputs (a new game or a load). */
 void padReset();

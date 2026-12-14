@@ -179,7 +179,7 @@ public:
 		}
 		if (!_weapons && ev.type == Common::EVENT_JOYBUTTON_UP && quickSlotForInput(ev.joystick.button) >= 0)
 			return true;
-		const int b = padBinding(_weapons ? kPadUse : kPadUseItem);
+		const int b = padBinding(_weapons ? padWeaponWheelAction() : kPadUseItem);
 		if (ev.type == Common::EVENT_JOYBUTTON_UP && ev.joystick.button == b) {
 			choose();
 			return true;
@@ -191,7 +191,7 @@ public:
 	void prompts(Common::Array<Prompt> &out) const override {
 		out.push_back({kInAccept, "SELECT"});
 		// No cancel when B is the wheel's own button (letting go of it selects).
-		if (padBinding(_weapons ? kPadUse : kPadUseItem) != Common::JOYSTICK_BUTTON_B)
+		if (padBinding(_weapons ? padWeaponWheelAction() : kPadUseItem) != Common::JOYSTICK_BUTTON_B)
 			out.push_back({kInBack, "CANCEL"});
 	}
 

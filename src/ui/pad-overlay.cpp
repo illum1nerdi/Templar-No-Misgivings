@@ -24,6 +24,10 @@
 #include "game/pad-controls.h"
 
 #include "ultima/ultima8/gfx/render_surface.h"
+#include "ultima/ultima8/gumps/gump.h"
+#include "common/config-manager.h"
+
+#include <math.h>
 
 namespace Templar {
 
@@ -88,9 +92,11 @@ void drawPrompts(Painter &p, const PromptItem *items, int n, int cx, int y) {
 
 } // namespace
 
-void paintInputGlyph(Ultima::Ultima8::RenderSurface *surf, int x, int y, int input) {
-	AbsoluteOrigin o(surf);
-	Painter p(surf);
+static Glyph inputGlyph(int input, bool roundBumpers = false) {
+	if (roundBumpers && input == Common::JOYSTICK_BUTTON_LEFT_SHOULDER)
+		return kGlyphLBRound;
+	if (roundBumpers && input == Common::JOYSTICK_BUTTON_RIGHT_SHOULDER)
+		return kGlyphRBRound;
 	Glyph g = kGlyphKey;
 	switch (input) {
 	case Common::JOYSTICK_BUTTON_A: g = kGlyphA; break;
@@ -102,7 +108,81 @@ void paintInputGlyph(Ultima::Ultima8::RenderSurface *surf, int x, int y, int inp
 	case Common::JOYSTICK_BUTTON_START: g = kGlyphStart; break;
 	default: break;
 	}
+	return g;
+}
+
+void paintInputGlyph(Ultima::Ultima8::RenderSurface *surf, int x, int y, int input) {
+	AbsoluteOrigin o(surf);
+	Painter p(surf);
+	const Glyph g = inputGlyph(input);
 	p.glyph(g, o.x(x), o.y(y), g == kGlyphKey ? padInputName(input) : Common::String());
+}
+
+/**
+ * The hold ring round a glyph (x,y,gw,gh in absolute pixels, s its pixel
+ * scale): shown while the button is held, filling clockwise from the top
+ * until the hold job happens, with anti-aliased edges.
+ */
+static void paintHoldRing(Painter &p, int x, int y, int gw, int gh, int s, float progress) {
+	if (progress <= 0.0f)
+		return;
+	const double ccx = x + gw / 2.0, ccy = y + gh / 2.0;
+	const double r = MAX(gw, gh) / 2.0 + 1.5 * s; // middle of the ring
+	const double half = 1.0 * s;                  // half its thickness
+	const double sweep = progress * 2.0 * M_PI;
+	const int ext = (int)ceil(r + half + 1);
+	for (int py = (int)ccy - ext; py <= (int)ccy + ext; py++)
+		for (int px = (int)ccx - ext; px <= (int)ccx + ext; px++) {
+			const double dx = px + 0.5 - ccx, dy = py + 0.5 - ccy;
+			const double d = sqrt(dx * dx + dy * dy);
+			const double cover = CLIP(half + 0.5 - fabs(d - r), 0.0, 1.0);
+			if (cover <= 0)
+				continue;
+			double ang = atan2(dx, -dy); // clockwise from the top
+			if (ang < 0)
+				ang += 2.0 * M_PI;
+			const bool filled = progress >= 1.0f || ang <= sweep;
+			// Filled: bright white; the rest: a dark track so it reads on any floor.
+			const int a = (int)(cover * (filled ? 230 : 120));
+			p.blendPixel(px, py, filled ? rgba(255, 255, 255, a) : rgba(0, 0, 0, a));
+		}
+}
+
+void paintInputGlyphHold(Ultima::Ultima8::RenderSurface *surf, int x, int y, int input, int action, bool roundBumpers) {
+	AbsoluteOrigin o(surf);
+	Painter p(surf);
+	const Glyph g = inputGlyph(input, roundBumpers);
+	const Common::String label = g == kGlyphKey ? padInputName(input) : Common::String();
+	const int w = p.glyph(g, o.x(x), o.y(y), label);
+	// Only while the box's own hold is running (a wheel), not after it opened.
+	const float progress = padHoldProgress(action);
+	if (progress < 1.0f)
+		paintHoldRing(p, o.x(x), o.y(y), w, 13, 1, progress);
+}
+
+bool searchIconOn() {
+	return !ConfMan.hasKey("search_icon") || ConfMan.getBool("search_icon");
+}
+
+void paintSearchIcon(Ultima::Ultima8::RenderSurface *surf, int cx, int cy) {
+	if (!g_lastInputWasPad || !searchIconOn() || !padGameplayActive())
+		return;
+	const int input = padBinding(kPadUse);
+	if (input == kPadInputNone)
+		return;
+	AbsoluteOrigin o(surf);
+	Painter p(surf);
+	// The size of a HUD glyph: game pixels per HUD pixel, whole steps so the
+	// pixel art stays square and sharp.
+	const int s = MAX(1, (int)floor((double)Ultima::Ultima8::Gump::_templarHudNum / Ultima::Ultima8::Gump::_templarHudDen + 0.5));
+	const Glyph g = inputGlyph(input);
+	const Common::String label = g == kGlyphKey ? padInputName(input) : Common::String();
+	const int gw = Painter::glyphWidth(g, label) * s, gh = 13 * s;
+	const int x = o.x(cx) - gw / 2, y = o.y(cy) - gh / 2;
+	const int kAlpha = 170; // see-through: about two thirds
+	p.glyphScaled(g, x, y, s, kAlpha, label);
+
+	paintHoldRing(p, x, y, gw, gh, s, padHoldProgress(kPadUse));
 }
 
 void paintKeypadPad(Ultima::Ultima8::RenderSurface *surf, const Common::Rect &sel, int cx, int y) {
