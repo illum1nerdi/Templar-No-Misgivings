@@ -72,6 +72,7 @@ that landed them.
 | Palette cycling pauses during fades and after "jump to all black", and resumes when the fade ends or the normal palette returns, as in the original; docs/accuracy.md | #93 |
 | Script sounds as in the original: "play sound" no longer cuts off the item's other sounds, and the second variant restarts the same sound on the item (ScummVM stopped every sound of the item for both); docs/accuracy.md | #94 |
 | Sound volume by distance as in the original: full on screen, then four steps by distance to the Silencer, never silent (ScummVM faded to nothing over 350 pixels); stereo balance kept; `do sounds` script command, test sound-volume-steps | #128 |
+| Egg hatch area checked against the original (`1090:0718`): the lowest height (egg z − 48) now counts as in range; `do eggs` script command, test egg-hatch-range | #PR |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
 | Briefing backdrop as in the original: black while the grey fade runs at a mission start (no glimpse of the map), then flat dark grey (8,8,8) around the movie over the whole window at any size; tests briefing-backdrop-640/-1080p | #109 |
 | Enemy spawners in missions 2 and later (shape 0x24F, 199 of them) hatch their NPC once when they come into view, as in the original (`10a0:2b30` → `10d8:0247`): difficulty check, template from the spawner's data item, default activity started; saves keep the data (save version 7); `do map N x y z` script command; test spawner-hatch | #124 |
@@ -146,7 +147,10 @@ dumps between the original and a rebuild.
      spawner shape 0x24F holds one data item, and the original's enterFastArea hatches an NPC
      from it; ScummVM never spawned these 199 enemies in missions 2 and later.)
    - Egg reset, NPC info reset and the avatar-move checks in `Item::move` are marked as
-     differing from the original.
+     differing from the original. (Egg hatching checked, #PR: the same as the original's egg
+     process `1090:0718` except the lowest height, now included. The "NPC info reset" global is
+     `1478:085f`, cleared only while the developer cheat screen is open, so it never applies in
+     play.)
    - Actor hurl distance is reduced by a hack ("hurl people a bit less hard in crusader")
      until the real values are known. (Done: the original throws with the whole step, #90.)
    - Pathfinder flag handling in `CruPathfinderProcess` is marked "double-check in disasm".

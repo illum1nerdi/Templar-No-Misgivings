@@ -53,6 +53,8 @@
 #include "ultima/ultima8/world/current_map.h"
 #include "ultima/ultima8/world/camera_process.h"
 #include "ultima/ultima8/audio/audio_process.h"
+#include "ultima/ultima8/world/egg.h"
+#include "ultima/ultima8/world/egg_hatcher_process.h"
 #include "ultima/ultima8/world/position_info.h"
 #include "ultima/ultima8/world/world.h"
 #include "ultima/ultima8/world/actors/main_actor.h"
@@ -933,6 +935,35 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 			         (int)npc->getDir(), npc->getCurrentActivityNo(), npc->getDefaultActivity(0),
 			         npc->getDefaultActivity(1), npc->getDefaultActivity(2), fully ? "full" : mostly ? "most" : partly ? "part" : "off",
 			         sees ? 1 : 0);
+		}
+		return true;
+	}
+	else if (!strcmp(what, "eggs")) {
+		// Log each egg within range (world units) of the Silencer and whether
+		// he would be in its hatch area (EggHatcherProcess::inHatchRange,
+		// CRUSADER.EXE 1090:0718) standing on the egg at heights from 49
+		// below to 49 above it.
+		int range = atoi(arg);
+		const MainActor *av = getMainActor();
+		if (!av)
+			return false;
+		int32 axs, ays, azs;
+		av->getFootpadWorld(axs, ays, azs);
+		const Point3 a = av->getLocation();
+		for (uint32 id = 2; id < 0x10000; id++) {
+			const Egg *egg = dynamic_cast<const Egg *>(getObject(id));
+			if (!egg || egg->getParent())
+				continue;
+			const Point3 p = egg->getLocation();
+			if (ABS(p.x - a.x) > range || ABS(p.y - a.y) > range)
+				continue;
+			Common::String in;
+			for (int dz : { -49, -48, 48, 49 }) {
+				const Point3 at(p.x, p.y, p.z + dz);
+				in += Common::String::format(" %+d:%d", dz, EggHatcherProcess::inHatchRange(egg, at, axs, ays) ? 1 : 0);
+			}
+			logEvent("egg %u shape 0x%X at %d %d %d range %d %d in range by height%s", id, egg->getShape(), p.x, p.y, p.z,
+			         egg->getXRange(), egg->getYRange(), in.c_str());
 		}
 		return true;
 	}

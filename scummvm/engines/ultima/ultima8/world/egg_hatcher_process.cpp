@@ -81,8 +81,12 @@ void EggHatcherProcess::run() {
 		// unset it when you're out of range of any teleport eggs
 		TeleportEgg *tegg = dynamic_cast<TeleportEgg *>(egg);
 
+#ifdef TEMPLAR
+		if (inHatchRange(egg, pta, axs, ays)) {
+#else
 		if (x1 <= pta.x && pta.x - axs < x2 && y1 <= pta.y && pta.y - ays < y2 &&
 		        pte.z - z_range < pta.z && pta.z <= pte.z + z_range) {
+#endif
 			if (tegg && tegg->isTeleporter())
 				nearteleporter = true;
 
@@ -112,6 +116,25 @@ bool EggHatcherProcess::loadData(Common::ReadStream *rs, uint32 version) {
 
 	return true;
 }
+
+#ifdef TEMPLAR
+bool EggHatcherProcess::inHatchRange(const Egg *egg, const Point3 &pta, int32 axs, int32 ays) {
+	const int range_mul = GAME_IS_U8 ? 32 : 64;
+	const int z_range = 48;
+	const Point3 pte = egg->getLocation();
+	const int32 x1 = pte.x - range_mul * egg->getXRange();
+	const int32 x2 = pte.x + range_mul * egg->getXRange();
+	const int32 y1 = pte.y - range_mul * egg->getYRange();
+	const int32 y2 = pte.y + range_mul * egg->getYRange();
+	if (!(x1 <= pta.x && pta.x - axs < x2 && y1 <= pta.y && pta.y - ays < y2))
+		return false;
+	// CRUSADER.EXE 1090:0718 counts the lowest height (egg z - 0x30) as in
+	// range; ScummVM left it out.
+	if (GAME_IS_CRUSADER)
+		return pte.z - z_range <= pta.z && pta.z <= pte.z + z_range;
+	return pte.z - z_range < pta.z && pta.z <= pte.z + z_range;
+}
+#endif
 
 } // End of namespace Ultima8
 } // End of namespace Ultima

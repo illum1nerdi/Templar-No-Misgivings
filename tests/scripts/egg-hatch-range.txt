@@ -1,0 +1,13 @@
+# Egg hatch area as in the DOS original (CRUSADER.EXE 1090:0718): the
+# Silencer's footpad inside the egg's x/y range (64 world units per step)
+# and his height from 48 below the egg to 48 above it, both ends included
+# (ScummVM left out the lowest height).
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return             # NEW GAME on the main menu
+f1200  key press return             # Loose Cannon
++600   key press escape             # skip the briefing
++600   do eggs 1500
++5     quit
