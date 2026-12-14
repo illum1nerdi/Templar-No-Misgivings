@@ -167,6 +167,11 @@ public:
 	void useItemFromLoadout(Item *item) {
 		useInventoryItem(item);
 	}
+	//! Templar: spare pistol clips at the start of a new game for a difficulty
+	//! (1-4): 3, 3, 2, 1. The original gives 1 on every level.
+	static int newGameSpareClips(int difficulty);
+	//! Templar: is the running usecode process an event of this class (an egg)?
+	static bool startedByEgg(const char *eggClass);
 #endif
 
 	//! Check if we can absorb a hit with the shield. Returns the modified damage value.

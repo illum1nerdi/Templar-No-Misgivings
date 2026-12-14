@@ -1,5 +1,5 @@
 # The Silencer's starting inventory in mission 1 (Loose Cannon), checked against the DOS original
-# (docs/accuracy.md): pistol with a full clip, one spare clip, a blastpac, an energy cube and the datalink.
+# (docs/accuracy.md): pistol with a full clip, spare clips (2 on Loose Cannon, a deliberate difference), a blastpac, an energy cube and the datalink.
 f100   key press escape
 f200   key press escape
 f300   key press escape

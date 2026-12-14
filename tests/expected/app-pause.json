@@ -1,6 +1,6 @@
 {
   "01-background.png": "7a915d0896c1bd5713d86aea61d5e5ba",
-  "02-focus-lost.png": "58e930297895ae6defa76d57dd74e693",
+  "02-focus-lost.png": "4b9f32ff88912af20dfda13ac02e1561",
   "events": [
     "tick 4: movie grey fade 40 ticks",
     "movie starts after the grey fade (40 frames)",

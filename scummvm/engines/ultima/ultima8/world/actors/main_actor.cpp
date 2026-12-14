@@ -34,6 +34,10 @@
 #include "ultima/ultima8/ultima8.h"
 #include "ultima/ultima8/usecode/uc_list.h"
 #include "ultima/ultima8/usecode/uc_machine.h"
+#ifdef TEMPLAR
+#include "ultima/ultima8/usecode/uc_process.h"
+#include "ultima/ultima8/usecode/usecode.h"
+#endif
 #include "ultima/ultima8/world/actors/actor_anim_process.h"
 #include "ultima/ultima8/world/actors/avatar_death_process.h"
 #include "ultima/ultima8/world/actors/avatar_gravity_process.h"
@@ -943,11 +947,43 @@ uint32 MainActor::I_addItemCru(const uint8 *args,
 	if (!av || !item)
 		return 0;
 
-	if (av->addItemCru(item, showtoast != 0))
+#ifdef TEMPLAR
+	// Templar (deliberate difference, docs/accuracy.md): mission 1's start egg
+	// (MISS1EGG) gives one spare pistol clip (shape 0x33D) on every difficulty.
+	// A new game starts with 3 on the two easiest levels, 2 on Loose Cannon and
+	// 1 (as the original) on No Remorse.
+	const bool startClip = GAME_IS_REMORSE && item->getShape() == 0x33D &&
+	                       !av->getFirstItemWithShape(0x33D, true) && startedByEgg("MISS1EGG");
+#endif
+	if (av->addItemCru(item, showtoast != 0)) {
+#ifdef TEMPLAR
+		if (startClip) {
+			Item *clips = av->getFirstItemWithShape(0x33D, true);
+			if (clips)
+				clips->setQuality(newGameSpareClips(World::get_instance()->getGameDifficulty()));
+		}
+#endif
 		return 1;
+	}
 
 	return 0;
 }
+
+#ifdef TEMPLAR
+int MainActor::newGameSpareClips(int difficulty) {
+	if (difficulty >= 4)
+		return 1;
+	if (difficulty == 3)
+		return 2;
+	return 3;
+}
+
+bool MainActor::startedByEgg(const char *eggClass) {
+	UCProcess *up = dynamic_cast<UCProcess *>(Kernel::get_instance()->getRunningProcess());
+	const char *cls = up ? GameData::get_instance()->getMainUsecode()->get_class_name(up->getClassId()) : nullptr;
+	return cls && !strcmp(cls, eggClass);
+}
+#endif
 
 uint32 MainActor::I_getNumberOfCredits(const uint8 *args,
 									   unsigned int /*argsize*/) {

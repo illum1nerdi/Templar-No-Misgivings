@@ -1,7 +1,7 @@
 {
-  "01-outline-weapon.png": "f24f13128d35b47547fae77cf13d27f7",
-  "02-outline-ammo.png": "e359eb4fca37683406257b503d4cfecb",
-  "03-outline-panel.png": "c77b611c0e8cf6cde2a1a49cf9406fad",
+  "01-outline-weapon.png": "8820ca51a130d34b82ec9f8e28f28cf5",
+  "02-outline-ammo.png": "10099fba4620dc0bb3551d8fd1906ef5",
+  "03-outline-panel.png": "f55714929554db18d7f404e1ac2cbda0",
   "events": [
     "tick 4: movie grey fade 40 ticks",
     "movie starts after the grey fade (40 frames)",
