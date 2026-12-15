@@ -55,6 +55,7 @@ struct MoveTuning {
 	bool quickTurns = false;   // sharp turns while moving don't slow to a walk and turn on the spot
 	bool startTurn = true;     // setting off from a standstill turns to face the new way first
 	int startTurnSpeed = 100;  // that turn's speed, percent
+	int keyTurnSpeed = 100;    // turning on the spot with the keyboard's turn keys (tank controls), percent
 	int sidestepDistance = 100; // how far the side steps carry him, percent
 	int backstepDistance = 100; // the back step (retreat) with the weapon out, percent
 	int forwardStepSpeed = 100;    // the step forward (advance) with the weapon out, percent
@@ -83,6 +84,14 @@ int moveAnimDistance(int action);
  * when the mover runs again (the turn is over).
  */
 void moveSetStartTurn(bool on);
+/**
+ * The mover is turning him on the spot for the keyboard's turn keys (tank
+ * controls): the stand animations of that turn play at the keyboard turn
+ * speed, which is slower than the controller's turns. Cleared when the mover
+ * runs again.
+ */
+void moveSetKeyTurn(bool on);
+bool moveKeyTurn();
 /** Frames to leave out at the start of an animation of the controlled actor (size frames long). */
 int moveAnimStartSkip(int action, unsigned size);
 
