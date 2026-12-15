@@ -4,7 +4,8 @@
  * carries, for switching quickly instead of cycling. Every weapon cell is
  * the HUD's weapon box (108x28) with the same picture; equipment cells are
  * half as wide. On the rebel base the storage locker opens beside it as a
- * second grid, and items move between the two.
+ * second grid, and items move between the two. Keycards picked up in the
+ * mission follow the Silencer's equipment, one cell per colour.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -55,6 +56,7 @@ const int kGridW = kCellW * 2 + kGap; // 220
 const int kPanelW = kGridW + 24;
 const int kWeaponRows = 7;
 const int kStatLineH = 11; // a line of weapon stats under the name
+const uint16 kKeycardShape = 0x111;
 
 int cellId(int side, int sec, int slot) {
 	return 1 + side * 1000 + sec * 100 + slot;
@@ -63,13 +65,43 @@ int idSide(int id) { return (id - 1) / 1000; }
 int idSection(int id) { return ((id - 1) % 1000) / 100; }
 int idSlot(int id) { return (id - 1) % 100; }
 
-/** One cell's contents: a carried item or a locker entry. */
+/** One cell's contents: a carried item, a locker entry or keycards. */
 struct Entry {
 	Item *item = nullptr;
 	uint16 shape = 0;
-	uint16 quality = 0;
+	uint16 quality = 0;      // for keycards: how many of this colour
+	int keyFrame = -1;       // keycards: the cards' frame (colour)
 	bool valid() const { return shape != 0; }
+	bool keycard() const { return keyFrame >= 0; }
 };
+
+/** The keycard colours held, by frame, in the order first picked up. */
+struct KeyGroup {
+	uint16 frame;
+	uint16 count;
+};
+
+void keycardGroups(Common::Array<KeyGroup> &out) {
+	out.clear();
+	MainActor *av = getMainActor();
+	if (!av)
+		return;
+	const Common::Array<uint16> &cards = av->getKeycardList();
+	for (uint i = 0; i < cards.size(); i++) {
+		const uint16 frame = cards[i] & 0xff;
+		uint g = 0;
+		while (g < out.size() && out[g].frame != frame)
+			g++;
+		if (g == out.size())
+			out.push_back({frame, 0});
+		out[g].count++;
+	}
+}
+
+const char *keycardName(int frame) {
+	static const char *const kNames[] = { "RED KEYCARD", "BLUE KEYCARD", "GREEN KEYCARD", "YELLOW KEYCARD" };
+	return frame >= 0 && frame < 4 ? kNames[frame] : "KEYCARD";
+}
 
 class LoadoutScreen : public MenuScreen {
 public:
@@ -268,7 +300,7 @@ public:
 				if (canDropWeapon(e.item))
 					out.push_back({kInAction, "DROP"});
 			}
-			else if (!isAmmo(e.shape)) {
+			else if (!isAmmo(e.shape) && !e.keycard()) {
 				out.push_back({kInAccept, "SELECT"});
 				out.push_back({kInAction2, "USE"});
 			}
@@ -287,7 +319,13 @@ private:
 		       itemRows * kCellH + (itemRows - 1) * kGap + 8 + 5 + Painter::fontHeight(kFontItem) + 3 + (statsShown() ? 2 * kStatLineH : 0) + 11 + 6;
 	}
 
+	/** Cells in use, keycards included. */
 	int count(int side, int sec) const {
+		return carriedCount(side, sec) + (side == kPlayer && sec == kItems ? keyCells() : 0);
+	}
+
+	/** Things carried or stored, without the keycards. */
+	int carriedCount(int side, int sec) const {
 		if (side == kLocker)
 			return sec == kWeapons ? locker().weapons.size() : locker().items.size();
 		Common::Array<Item *> l;
@@ -298,14 +336,24 @@ private:
 		return l.size();
 	}
 
+	/** Keycards don't go in the locker: they show only away from the rebel base. */
+	int keyCells() const {
+		if (_storage)
+			return 0;
+		Common::Array<KeyGroup> g;
+		keycardGroups(g);
+		return g.size();
+	}
+
 	int capacity(int side, int sec) const {
 		if (sec == kWeapons)
 			return side == kPlayer ? (int)kCarriedWeaponSlots : (int)kLockerWeaponSlots;
-		return side == kPlayer ? MAX<int>(kCarriedItemSlots, count(side, sec)) : (int)kLockerItemSlots;
+		return side == kPlayer ? MAX<int>(kCarriedItemSlots, carriedCount(side, sec)) : (int)kLockerItemSlots;
 	}
 
 	int totalRows(int side) const {
-		return MAX(_rows[side], (capacity(side, kItems) + 3) / 4);
+		const int cells = MAX(capacity(side, kItems), count(side, kItems));
+		return MAX(_rows[side], (cells + 3) / 4);
 	}
 
 	int indexOf(int id) const {
@@ -327,6 +375,15 @@ private:
 				e.item = l[index];
 				e.shape = e.item->getShape();
 				e.quality = e.item->getQuality();
+			} else if (sec == kItems && !_storage) {
+				Common::Array<KeyGroup> g;
+				keycardGroups(g);
+				const int k = index - l.size();
+				if (k < (int)g.size()) {
+					e.shape = kKeycardShape;
+					e.keyFrame = g[k].frame;
+					e.quality = g[k].count;
+				}
 			}
 		} else {
 			const Common::Array<StoredItem> &l = sec == kWeapons ? locker().weapons : locker().items;
@@ -561,11 +618,16 @@ private:
 		int shown = -1;
 		if (sec == kWeapons)
 			shown = side == kPlayer ? weaponClips(e.item) : -1;
+		else if (e.keycard())
+			shown = e.quality > 1 ? e.quality : -1;
 		else if (isStackable(e.shape) && (e.quality > 1 || isAmmo(e.shape)))
 			shown = stackCount(e.shape, e.quality);
 
 		uint16 gs, gf;
 		if (itemIcon(e.shape, gs, gf)) {
+			// A keycard's picture follows its colour, as on the pickup notice.
+			if (e.keycard())
+				gf += e.keyFrame;
 			Shape *sh = GameData::get_instance()->getGumps()->getShape(gs);
 			Common::Point sz = Painter::shapeSize(sh, gf);
 			const int nudge = shown >= 0 ? (sec == kWeapons ? 6 : 5) : 0;
@@ -597,7 +659,7 @@ private:
 		static const char *const kLabels[] = { "WEAPONS", "EQUIPMENT" };
 		for (int sec = 0; sec < 2; sec++) {
 			p.text(kFontLabel, kLabels[sec], x, _labelY[side][sec]);
-			p.text(kFontSmall, Common::String::format("%d/%d", count(side, sec), capacity(side, sec)), right,
+			p.text(kFontSmall, Common::String::format("%d/%d", carriedCount(side, sec), capacity(side, sec)), right,
 			       _labelY[side][sec], kAlignRight, kColGrey);
 		}
 
@@ -629,8 +691,10 @@ private:
 				name = "EMPTY SLOT";
 				line = _carry ? "PLACE IT HERE" : "";
 			} else {
-				name = itemName(e.shape);
-				if (idSection(w->id) == kWeapons) {
+				name = e.keycard() ? Common::String(keycardName(e.keyFrame)) : itemName(e.shape);
+				if (e.keycard()) {
+					line = e.quality > 1 ? Common::String::format("CARRYING %d", e.quality) : Common::String("CARRIED");
+				} else if (idSection(w->id) == kWeapons) {
 					const int rounds = side == kPlayer ? weaponRounds(e.item) : -1;
 					if (side == kLocker)
 						line = "IN STORAGE";
