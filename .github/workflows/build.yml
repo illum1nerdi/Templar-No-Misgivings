@@ -69,6 +69,7 @@ jobs:
       - run: cmake --build build
       - run: ccache --show-stats
       - run: python tests/run_tests.py --smoke-only
+      - run: python tests/update/test_update.py build
       - run: python tests/packaging/test_windows_dlls.py
       - run: python tests/packaging/test_app_icon.py build/templar.exe
       # The artifact is the same self-contained folder a release ships: templar.exe, ultima8.dat
@@ -116,6 +117,7 @@ jobs:
       - run: cmake --build build
       - run: ccache --show-stats
       - run: python3 tests/run_tests.py --smoke-only
+      - run: python3 tests/update/test_update.py build
       - run: python3 tests/packaging/test_windows_dlls.py
       - run: python3 tests/packaging/test_bump_version.py
       - run: python3 tests/packaging/test_app_icon.py
@@ -144,6 +146,7 @@ jobs:
           -DCMAKE_DISABLE_FIND_PACKAGE_PNG=ON -DCMAKE_DISABLE_FIND_PACKAGE_Freetype=ON
       - run: cmake --build build
       - run: python3 tests/run_tests.py --smoke-only
+      - run: python3 tests/update/test_update.py build
       - run: python3 scripts/stage_release.py --system macos-universal --build build --out stage
       - run: stage/Templar.app/Contents/MacOS/templar --version
 

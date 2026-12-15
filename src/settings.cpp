@@ -155,6 +155,9 @@ static const SettingKey kSettings[] = {
 	{ "touch_opacity", "touch_opacity", "int", "Opacity of the on-screen touch controls in percent (20-100, default 100)." },
 	{ "pause_on_background", "pause_on_background", "bool", "Open the game menu (pausing the game) when the app goes to the background on a phone or tablet." },
 	{ "pause_on_focus_loss", "pause_on_focus_loss", "bool", "Open the game menu (pausing the game) when the game's window loses focus on a PC." },
+	{ "update_check", "update_check", "bool", "Look for a newer stable release on GitHub when the game starts and offer it in the menus\n"
+	                                       "# (never when RecompLauncher starts the game: it keeps the game up to date itself)." },
+	{ "update_skip_version", "update_skip_version", "text", "A version the update prompt was told to SKIP: it isn't offered again (a newer one is)." },
 	{ "cheats", "cheat", "bool", "Allow cheats (debug console commands and the cheat menu)." },
 	{ "screen_filter", "screen_filter", "text", "How pixels are drawn: clean (sharp), smooth (blended), scanlines, or crt (a 90s PC monitor\n"
 	                                              "# at 640x480: fine scanlines, an RGB grille and a little glow). Scanlines and crt want 2 or more screen pixels per game pixel." },

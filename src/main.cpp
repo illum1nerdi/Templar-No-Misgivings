@@ -23,6 +23,7 @@
 #include "platform/script-probe.h"
 #include "platform/touch-controls.h"
 #include "platform/android.h"
+#include "platform/updater.h"
 #include "platform/zoom.h"
 #include "game/frame-profile.h"
 #include "game/movement.h"
@@ -94,6 +95,10 @@ static void printUsage() {
 	"                         without a window. --game=auto: the Steam or GOG install\n"
 	"  --find-game            List Steam and GOG installs of the game on this computer\n"
 	"  --load-slot=N          Load save slot N at start\n\n"
+	"Updates (from the project's GitHub releases; stable releases only):\n"
+	"  --check-update         Say whether a newer release is out, then exit\n"
+	"  --update               Download the newer release into this copy's folder, then exit\n"
+	"                         (the game also offers it in its menus; update_check in templar.ini)\n\n"
 	"Display and sound:\n"
 	"  --fullscreen / --windowed\n"
 	"  --scale=N              Initial window size as a multiple of the game resolution\n"
@@ -150,6 +155,8 @@ struct CommandLine {
 	Common::String gameCopy;
 	bool help = false;
 	bool version = false;
+	bool checkUpdate = false;
+	bool update = false;
 };
 
 static bool parseCommandLine(int argc, char **argv, CommandLine &cl) {
@@ -159,6 +166,8 @@ static bool parseCommandLine(int argc, char **argv, CommandLine &cl) {
 		const char *a = argv[i];
 		if (!strcmp(a, "--help") || !strcmp(a, "-h") || !strcmp(a, "/?")) cl.help = true;
 		else if (!strcmp(a, "--version")) cl.version = true;
+		else if (!strcmp(a, "--check-update")) cl.checkUpdate = true;
+		else if (!strcmp(a, "--update")) cl.update = true;
 		else if (!strcmp(a, "--prepare")) cl.prepare = true;
 		else if (!strcmp(a, "--find-game")) cl.findGame = true;
 		else if (!strcmp(a, "--mute")) o.mute = true;
@@ -250,6 +259,8 @@ static void registerBaseDefaults() {
 	ConfMan.registerDefault("render_mode", "default");
 	ConfMan.registerDefault("stretch_mode", "default");
 	ConfMan.registerDefault("show_fps", false);
+	ConfMan.registerDefault("update_check", true);
+	ConfMan.registerDefault("update_skip_version", "");
 	ConfMan.registerDefault("vsync", true);
 
 	ConfMan.registerDefault("music_volume", 192);
@@ -316,6 +327,8 @@ static void reportFatal(const LaunchOptions &o, const Common::String &msg) {
 }
 
 static Common::String g_settingsDir;
+static int g_argc = 0;
+static char **g_argv = nullptr; // for the restart after an update
 
 // Called by the in-game options menu when it closes, so changes survive a crash.
 // Launch-only overrides (--mute) are kept out of the saved file.
@@ -444,6 +457,18 @@ static int runGame(CommandLine &cl) {
 	ConfMan.setPath("path", gameDir.getPath());
 	ConfMan.set("description", describeGame(desc));
 	ConfMan.set("language", Common::getLanguageCode(desc->desc.language));
+	// Restarted by an update: load the autosave it took (unless --load-slot says otherwise).
+	{
+		std::string updatedFrom;
+		const int resumeSlot = updaterTakeResume(o.dataDir.c_str(), &updatedFrom);
+		if (resumeSlot >= 0 && o.saveSlot < 0) {
+			o.saveSlot = resumeSlot;
+			// Straight back into the mission: no intro movies first.
+			ConfMan.setBool("skip_intro", true, Common::ConfigManager::kTransientDomain);
+		}
+		if (!updatedFrom.empty())
+			ConfMan.set("templar_updated_from", updatedFrom.c_str(), Common::ConfigManager::kTransientDomain);
+	}
 	if (o.saveSlot >= 0)
 		ConfMan.setInt("save_slot", o.saveSlot, Common::ConfigManager::kTransientDomain);
 	if (o.mute)
@@ -499,6 +524,24 @@ static int runGame(CommandLine &cl) {
 	g_touchControlsOn = touchControlsWanted();
 	system->initBackend();
 	setupKeymapper(*system);
+
+	// Newer releases on GitHub (src/platform/updater.h): checked on a thread of its own.
+	{
+		// Test runs never check, unless a test points the checker at its own server.
+		const bool testRun = (o.headless || o.virtualTime || !o.scriptPath.empty() || !o.recordPath.empty() ||
+		                      o.exitAfterFrames > 0 || o.exitAfterMs > 0) && !getenv("TEMPLAR_UPDATE_URL");
+		const std::string blocked = updaterBlockedReason(o.underLauncher, testRun);
+		UpdaterConfig uc;
+		uc.dataDir = o.dataDir.c_str();
+		uc.currentVersion = TEMPLAR_VERSION;
+		uc.enabled = blocked.empty() && ConfMan.getBool("update_check");
+		uc.skipVersion = ConfMan.get("update_skip_version").c_str();
+		uc.argc = g_argc;
+		uc.argv = g_argv;
+		if (!blocked.empty())
+			debug("Update check off: %s", blocked.c_str());
+		updaterStart(uc);
+	}
 
 	CrusaderMetaEngine metaEngine;
 	DetectedGame detected("ultima", target, describeGame(desc), desc->desc.language, desc->desc.platform);
@@ -584,6 +627,8 @@ int main(int argc, char **argv) {
 	CommandLine cl;
 	if (!parseCommandLine(argc, argv, cl))
 		return kExitUsage;
+	g_argc = argc;
+	g_argv = argv;
 	if (cl.help) {
 		printUsage();
 		return kExitOk;
@@ -592,6 +637,11 @@ int main(int argc, char **argv) {
 		printf("templar %s (ScummVM %s)\n", TEMPLAR_VERSION, SCUMMVM_UPSTREAM_COMMIT);
 		return kExitOk;
 	}
+
+	if (cl.checkUpdate)
+		return updaterCommandLineCheck(TEMPLAR_VERSION);
+	if (cl.update)
+		return updaterCommandLineUpdate(TEMPLAR_VERSION);
 
 	if (cl.findGame) {
 		std::vector<InstalledCopy> found = findInstalledCopies(cl.opts.gameId.c_str());
@@ -615,5 +665,11 @@ int main(int argc, char **argv) {
 	if (cl.prepare)
 		return runPrepare(cl.opts.dataDir, cl.haveGameCopy ? cl.gameCopy : Common::String(), cl.opts.gameId);
 
-	return runGame(cl);
+	const int code = runGame(cl);
+	// UPDATE in the menus: the engine is down, so put the new version's files
+	// in place and start it (it loads the autosave taken just before).
+	if (updaterRestartPending() && !updaterApplyAndRelaunch())
+		fprintf(stderr, "The update couldn't be finished; this version stays.\n");
+	updaterShutdown();
+	return code;
 }
