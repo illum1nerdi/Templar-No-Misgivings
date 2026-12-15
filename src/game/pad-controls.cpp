@@ -1106,6 +1106,29 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		FireType::_logSplash = false;
 		return true;
 	}
+	else if (!strcmp(what, "fireblocked")) {
+		// "fireblocked SHAPE TYPE": a new item of SHAPE 256 units east of the
+		// Silencer, and a shot of fire type TYPE fired by him with its muzzle
+		// inside that item (Item::fireWeapon's blocked case), logging the
+		// blocker and every item the blast hits.
+		unsigned shape = 0;
+		int type = 0;
+		if (sscanf(arg, "%i %d", (int *)&shape, &type) != 2)
+			return false;
+		Actor *av = getControlledActor();
+		const Point3 p = av->getLocation();
+		Item *item = ItemFactory::createItem(shape, 0, 0, 0, 0, 0, 0, true);
+		if (!item)
+			return false;
+		item->move(p.x + 256, p.y, p.z);
+		const uint32 guard = av->hasActorFlags(Actor::ACT_INVINCIBLE) ? Actor::ACT_INVINCIBLE : 0;
+		av->clearActorFlag(guard);
+		FireType::_logSplash = true;
+		av->fireWeapon(256 - 8, -8, 8, dir_east, type, false);
+		FireType::_logSplash = false;
+		av->setActorFlag(guard);
+		return true;
+	}
 	else if (!strcmp(what, "landing")) {
 		// "landing NPC ANIM HEIGHT": whether a fall of HEIGHT ending after
 		// action ANIM plays the landing for NPC (GravityProcess::

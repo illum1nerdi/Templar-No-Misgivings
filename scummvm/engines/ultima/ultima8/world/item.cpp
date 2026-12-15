@@ -1376,10 +1376,26 @@ uint16 Item::fireWeapon(int32 x, int32 y, int32 z, Direction dir, int firetype, 
 		Item *block = getItem(info.blocker->getObjId());
 		Point3 blockpt = block->getLocation();
 		Direction damagedir = Direction_GetWorldDir(blockpt.y - pt.y, blockpt.x - pt.x, dirmode_8dirs);
+#ifdef TEMPLAR
+		if (FireType::_logSplash)
+			Templar::logEvent("fire blocked by item %u shape 0x%X at the muzzle %d %d %d", block->getObjId(),
+			                  block->getShape(), pt.x, pt.y, pt.z);
+		const ObjId blockId = block->getObjId();
+#endif
 		block->receiveHit(getObjId(), damagedir, damage, firetype);
 		if (firetypedat->getRange() != 0) {
 			int splashdamage = firetypedat->getRandomDamage();
+#ifdef TEMPLAR
+			// CRUSADER.EXE 1128:11da: the blast is centred on the muzzle point
+			// (1120:039c), not on the blocking item's corner. The hit can
+			// destroy the blocker: pass it by what is left of it.
+			if (GAME_IS_REMORSE)
+				firetypedat->applySplashDamageAround(pt, splashdamage, 1, getItem(blockId), this);
+			else
+				firetypedat->applySplashDamageAround(blockpt, splashdamage, 1, block, this);
+#else
 			firetypedat->applySplashDamageAround(blockpt, splashdamage, 1, block, this);
+#endif
 		}
 		if (firetypedat->getNearSprite())
 			firetypedat->makeBulletSplashShapeAndPlaySound(pt.x, pt.y, pt.z);
