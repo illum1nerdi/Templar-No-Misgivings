@@ -1,0 +1,10 @@
+{
+  "01-wheel.png": "5dedb05d3634773d57de5a60640f92ac",
+  "02-loadout.png": "016e4a8a339612823302e791860d1aaf",
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "item wheel: shape 0x4d4"
+  ]
+}

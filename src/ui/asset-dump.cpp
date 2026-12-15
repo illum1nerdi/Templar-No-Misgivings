@@ -89,6 +89,30 @@ static void dumpSilencerFrames(const Common::Path &base, const Graphics::PixelFo
 	}
 }
 
+// Every frame of a few world shapes (keycard 0x111, card readers 0x31d/0x31e).
+static void dumpWorldShapes(const Common::Path &base, const Graphics::PixelFormat &fmt) {
+	Common::Path sub = base.join("world");
+	Common::FSNode(sub).createDirectory();
+	MainShapeArchive *shapes = GameData::get_instance()->getMainShapes();
+	static const uint32 kShapes[] = { 0x111, 0x31d, 0x31e };
+	for (uint32 s : kShapes) {
+		Shape *shape = shapes->getShape(s);
+		if (!shape)
+			continue;
+		for (uint32 f = 0; f < shape->frameCount(); f++) {
+			const ShapeFrame *frame = shape->getFrame(f);
+			if (!frame || frame->_width <= 0 || frame->_height <= 0)
+				continue;
+			RenderSurface surf(frame->_width, frame->_height, fmt);
+			surf.BeginPainting();
+			surf.fill32(TEX32_PACK_RGB(255, 0, 255), 0, 0, frame->_width, frame->_height);
+			surf.Paint(shape, f, frame->_xoff, frame->_yoff);
+			surf.EndPainting();
+			writeSurface(&surf, sub.join(Common::String::format("shape%04x_%02u_%dx%d.png", s, f, frame->_width, frame->_height)));
+		}
+	}
+}
+
 // Stance icons: the tactical and crouch icons with every weapon that has an
 // overlay, and the four plain ones, at 2/3 and full size (RGBA: white edge,
 // grey fill, black shadow, transparent).
@@ -168,6 +192,7 @@ void dumpGumpShapes(const Common::String &dir) {
 	};
 
 	dumpSilencerFrames(base, fmt);
+	dumpWorldShapes(base, fmt);
 	dumpStanceIcons(base);
 	int written = 0;
 	for (const auto &p : kPals) {

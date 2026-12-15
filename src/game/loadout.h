@@ -112,6 +112,15 @@ Common::String itemName(uint16 shape);
 /** Its picture in the HUD: gump shape and frame. False if there is none. */
 bool itemIcon(uint16 shape, uint16 &gumpShape, uint16 &gumpFrame);
 
+/**
+ * The letter that names a keycard's door ID in the current mission: the
+ * IDs of the keycards (0x111) and card readers (0x31d/0x31e) the map places,
+ * in order, are A, B, C... (14 at most in No Remorse). '?' for an ID the map
+ * doesn't place. Colour alone doesn't tell cards apart: each opens only the
+ * doors of its own ID, and the same ID can come in two colours.
+ */
+char keycardLetter(int id);
+
 void equipWeapon(Item *weapon);
 void selectInvItem(Item *item);
 /** Use an item from the loadout (a medikit, an energy cube...). */

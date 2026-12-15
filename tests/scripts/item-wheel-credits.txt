@@ -1,0 +1,17 @@
+# Credits stay out of the item wheel: they have no use in the world (no
+# usecode); only the rebel base's shops spend them. They still show in the
+# loadout's equipment.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++5     do give 0x4ed 1              # some credits
++595   pad down b                   # hold Use item (B): item wheel
++300   screenshot 01-wheel.png      # the same items as without credits
++5     pad up b
++60    pad press back               # loadout: the credits are there
++30    screenshot 02-loadout.png
++5     quit
