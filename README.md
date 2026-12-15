@@ -202,6 +202,12 @@ same can happen when the window loses focus. In `templar.ini` these are `pause_o
 `app background`, `app foreground`, `app focus-lost` and `app focus-gained`, which go through SDL
 like the real events.
 
+While the game is in the background nothing runs: the game loop waits, the timer thread stops and
+the sound is paused, so a phone or handheld can sleep. The game keeps the screen on while you play
+(a controller doesn't count as activity for the system's screen timeout), but after 5 minutes with
+no input at all it lets the system turn the screen off again, following the system's own timeout.
+`idle_screen_sleep` in `templar.ini` sets the minutes (0 keeps the screen on).
+
 ## Searching
 
 With **Auto search target** on (Options > Gameplay, on by default), the game always marks the

@@ -304,6 +304,19 @@ private:
 	void noteMouseActivity(const Common::Event &event, bool fromTouch);
 	int _mouseX, _mouseY;
 
+	// Screen sleep and the background (battery). The game keeps the screen
+	// on while it's being played, as a controller doesn't count as activity
+	// for the system's screen timeout. After idle_screen_sleep minutes with no
+	// input at all the system may turn the screen off again; on a phone that
+	// sends the app to the background, where SDL stops the game loop. While
+	// in the background the 10 ms timer thread does nothing and the audio
+	// device is paused, so nothing runs while the device sleeps.
+	uint32 _lastInputAt;
+	bool _screenSleepAllowed;
+	void noteUserInput(const Common::Event &event);
+	void updateScreenSleep();
+	void setInBackground(bool background);
+
 	// Audio
 	Audio::MixerImpl *_mixer;
 	SDL_AudioStream *_audioStream;

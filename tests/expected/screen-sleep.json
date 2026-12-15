@@ -1,0 +1,6 @@
+{
+  "events": [
+    "screen may sleep (no input for 1 min)",
+    "screen kept awake"
+  ]
+}
