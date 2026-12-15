@@ -1,0 +1,15 @@
+{
+  "01-reader.png": "cda509e77625a2ddeff26b407e6b78ff",
+  "02-card.png": "0d4eb30176189bd23c863d36836876a8",
+  "03-pickup.png": "732bbdfa3732c36e9b6d0b6abdb0fb2c",
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "tick 169: search auto 8529 shape 0x31d (previous out of reach)",
+    "tick 203: search nearer 11285 shape 0x111, waiting",
+    "tick 233: search auto 11285 shape 0x111 (nearer)",
+    "tick 256: search none (cleared)",
+    "tick 257: search auto 8529 shape 0x31d (nearest)"
+  ]
+}

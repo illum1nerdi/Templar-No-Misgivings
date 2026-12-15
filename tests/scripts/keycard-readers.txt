@@ -1,0 +1,20 @@
+# Lettered keycard readers: each wall reader shows the letter of the door ID
+# it opens (the triangle and its black window replaced by a bigger plate),
+# rebuilt at runtime from the reader's own art. The keycard pickup notice
+# shows the same plate with the card's letter.
+#! --set search_icon=false
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing movie
++600   do teleport 58078 52560 60   # beside a red reader in mission 1
++120   screenshot 01-reader.png
++5     do spawn 0x111 1 12 32 0 0   # a blue card for door ID 12
++60    screenshot 02-card.png
++30    pad down x
++200   pad up x                     # search: picks it up
++60    screenshot 03-pickup.png
++1     quit

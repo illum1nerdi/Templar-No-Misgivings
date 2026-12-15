@@ -21,6 +21,9 @@
 
 #include "ultima/ultima.h"
 #include "ultima/ultima8/gumps/game_map_gump.h"
+#ifdef TEMPLAR
+#include "game/keycard-art.h"
+#endif
 #include "ultima/ultima8/gumps/gump_notify_process.h"
 #include "ultima/ultima8/gumps/slider_gump.h"
 #include "ultima/ultima8/kernel/kernel.h"
@@ -512,6 +515,13 @@ void GameMapGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled)
 #ifdef TEMPLAR
 				if (const Actor *actor = dynamic_cast<const Actor *>(item)) {
 					const uint32 drawFrame = prepareActorDraw(_displayList, actor);
+					_displayList->AddItem(item->getLerped(), item->getShape(), drawFrame,
+						item->getFlags(), item->getExtFlags(), item->getObjId());
+					continue;
+				}
+				// Card readers show their door ID's letter (game/keycard-art.h).
+				const uint32 drawFrame = Templar::keycardDrawFrame(item);
+				if (drawFrame != item->getFrame()) {
 					_displayList->AddItem(item->getLerped(), item->getShape(), drawFrame,
 						item->getFlags(), item->getExtFlags(), item->getObjId());
 					continue;

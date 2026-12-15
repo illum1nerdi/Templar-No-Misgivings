@@ -27,6 +27,7 @@
 #include "ui/menu-gump.h"
 #include "ui/templar-ui.h"
 #include "game/loadout.h"
+#include "game/keycard-art.h"
 
 #include "common/config-manager.h"
 
@@ -574,7 +575,7 @@ private:
 		p.text(kFontLabel, "KEYCARDS", x + 10, y + 8);
 		for (uint i = 0; i < cards.size(); i++) {
 			const int cx = x + 10 + (i % 7) * entryW, cy = y + 8 + th + 6 + (i / 7) * (entryH + 4);
-			const uint16 frame = gf + (cards[i] & 0xff);
+			const uint16 frame = keycardGumpFrame(cards[i] & 0xff, cards[i] >> 8);
 			const Common::Point sz = Painter::shapeSize(sh, frame);
 			p.shape(sh, frame, cx + (entryW - sz.x) / 2, cy);
 			const char letter[2] = { keycardLetter(cards[i] >> 8), 0 };
@@ -647,7 +648,12 @@ private:
 				const Common::Point sz = Painter::shapeSize(sh, gf);
 				const int x0 = r.left + (r.width() - sz.x - (n - 1) * 5) / 2 - nudge;
 				for (int i = 0; i < n; i++)
-					p.shape(sh, gf + (cards[cards.size() - n + i] & 0xff), x0 + i * 5, r.top + (r.height() - sz.y) / 2);
+				{
+					const uint16 card = cards[cards.size() - n + i];
+					const uint16 f = keycardGumpFrame(card & 0xff, card >> 8);
+					const Common::Point fsz = Painter::shapeSize(sh, f);
+					p.shape(sh, f, x0 + i * 5, r.top + (r.height() - fsz.y) / 2);
+				}
 			} else {
 				Common::Point sz = Painter::shapeSize(sh, gf);
 				p.shape(sh, gf, r.left + (r.width() - sz.x) / 2 - nudge, r.top + (r.height() - sz.y) / 2);
