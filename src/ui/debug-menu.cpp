@@ -79,7 +79,7 @@ class DebugMenuScreen : public MenuScreen {
 public:
 	enum { kTabBase = 900, kMovement = 1, kReset = 2,
 	       kCrouchAim = 10, kQuickStyle = 12, kSearchHold = 13, kBombSpeed = 14,
-	       kReticleAcc = 17, kReticleMin = 18, kReticleMax = 19, kReticleMaxAt = 20, kSettingBase = 100 };
+	       kReticleAcc = 17, kReticleMin = 18, kReticleMax = 19, kReticleMaxAt = 20, kReticleOpacity = 21, kReticleShapeRow = 22, kSettingBase = 100 };
 
 	Backdrop backdrop() const override { return kBackdropWorld; }
 
@@ -162,7 +162,7 @@ public:
 			}
 			Widget &ra = row(kReticleAcc, Widget::kToggle, "ACCURACY RETICLE",
 				"ON: the targeting reticle grows when your next shot is unlikely to hit and shrinks when it is likely to "
-				"(range, weapon spread, crouching, target size), with no lock-on animation. OFF: the original reticle.");
+				"(range, weapon spread, crouching, target size), with no lock-on animation. OFF: the original lock-on.");
 			ra.value = ConfMan.getBool("reticle_accuracy");
 			Widget &rn = row(kReticleMin, Widget::kChoice, "SURE HIT SIZE",
 				"With the accuracy reticle: its size when a shot is sure to hit, in percent of the original reticle (its size once locked on).");
@@ -196,6 +196,20 @@ public:
 					rt.value = i;
 			}
 			rt.enabled = ra.value != 0;
+			Widget &rs = row(kReticleShapeRow, Widget::kToggle, "MODERN RETICLE SHAPE",
+				"ON: the reticle drawn in the Silencer's red, smooth at any size. OFF: the original reticle's picture "
+				"(sized from its lock-on frames, pieced together in quarters).");
+			rs.value = ConfMan.getBool("reticle_modern_shape");
+			Widget &ro = row(kReticleOpacity, Widget::kChoice, "RETICLE OPACITY",
+				"With the modern reticle shape: how solid it is drawn, from 100% (solid) down to 30%.");
+			const int ocur = ConfMan.getInt("reticle_opacity");
+			ro.value = 0;
+			for (int pct = 30, i = 0; pct <= 100; pct += 10, i++) {
+				ro.choices.push_back(Common::String::format("%d%%", pct));
+				if (pct <= ocur)
+					ro.value = i;
+			}
+			ro.enabled = rs.value != 0;
 		}
 		if (_page == 0)
 			row(kReset, Widget::kButton, "RESET TO DEFAULTS", "Put every movement setting on every page back to its default.");
@@ -305,6 +319,18 @@ public:
 			const int v = CLIP(kReticleMinPctLow + w.value * 10, kReticleMinPctLow, 100);
 			ConfMan.setInt("reticle_min_size", v);
 			logEvent("debug menu: reticle_min_size=%d", v);
+			return;
+		}
+		if (w.id == kReticleShapeRow) {
+			ConfMan.setBool("reticle_modern_shape", w.value != 0);
+			logEvent("debug menu: reticle_modern_shape=%d", w.value != 0);
+			rebuild(w.id);
+			return;
+		}
+		if (w.id == kReticleOpacity) {
+			const int v = CLIP(30 + w.value * 10, 30, 100);
+			ConfMan.setInt("reticle_opacity", v);
+			logEvent("debug menu: reticle_opacity=%d", v);
 			return;
 		}
 		if (w.id == kReticleMaxAt) {

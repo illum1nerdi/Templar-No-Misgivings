@@ -38,6 +38,7 @@
 #ifdef TEMPLAR
 #include "ultima/ultima8/world/target_reticle_process.h"
 #include "ui/reticle-hud.h"
+#include "game/combat-logic.h"
 static const uint32 kReticleShape = 0x59A;
 #endif
 // --
@@ -462,17 +463,61 @@ bool ItemSorter::PaintSortItem(RenderSurface *surf, SortItem *si, bool showFootp
 		si->_sxBot += si->_drawDx;
 		si->_syBot += si->_drawDy;
 
-		// Templar's accuracy reticle: instead of the reticle sprite (shape
-		// 0x59A), a reticle drawn from shapes at the size it asks for, centred
-		// where the original's locked-on frame (5) is (ui/reticle-hud.h).
-		const int reticlePct = si->_shapeNum == kReticleShape && si->_shape && si->_shape->frameCount() >= 6
-			? TargetReticleProcess::getDrawSizePct() : -1;
-		if (reticlePct > 0) {
-			const ShapeFrame *fr = si->_shape->getFrame(5);
-			if (fr)
+		// Templar's reticle (shape 0x59A). Two settings, apart:
+		//  - reticle_accuracy: its size follows the chance to hit (no lock-on);
+		//  - reticle_modern_shape: drawn from shapes (ui/reticle-hud.h) at any
+		//    size, centred where the original's locked-on frame (5) is; with
+		//    the size off it plays the lock-on as the original frames' sizes.
+		// With the shape off and the size on, the sprite: the nearest of the
+		// original's lock-on frames (the same reticle drawn smaller each
+		// frame), its four quarters moved out or in to make up the rest.
+		const bool isReticle = si->_shapeNum == kReticleShape && si->_shape && si->_shape->frameCount() >= 6 && GAME_IS_REMORSE;
+		const int reticlePct = isReticle ? TargetReticleProcess::getDrawSizePct() : -1;
+		bool drawnReticle = false;
+		int quarterShift = 0;
+		int qcx = 0, qcy = 0;
+		const Common::Rect32 oldClip = surf->getClippingRect();
+		const uint32 oldFrame = si->_frame;
+		if (isReticle) {
+			int widths[6];
+			for (int i = 0; i < 6; i++) {
+				const ShapeFrame *f = si->_shape->getFrame(i);
+				widths[i] = f ? f->_width : 0;
+			}
+			if (TargetReticleProcess::modernShape() && widths[5] > 0) {
+				const ShapeFrame *fr = si->_shape->getFrame(5);
+				const double pct = reticlePct > 0 ? TargetReticleProcess::getDrawSizeExact()
+					: 100.0 * widths[MIN<uint32>(si->_frame, 5)] / widths[5];
 				Templar::reticlePaint(surf, si->_sxBot - fr->_xoff + fr->_width / 2.0,
-				                      si->_syBot - fr->_yoff + fr->_height / 2.0, TargetReticleProcess::getDrawSizeExact());
-		} else {
+				                      si->_syBot - fr->_yoff + fr->_height / 2.0, pct);
+				drawnReticle = true;
+			} else if (reticlePct > 0) {
+				int frame = 5;
+				Templar::reticleFrameFor(reticlePct, widths, 6, frame, quarterShift);
+				si->_frame = frame;
+				const ShapeFrame *fr = si->_shape->getFrame(frame);
+				qcx = si->_sxBot - fr->_xoff + fr->_width / 2;
+				qcy = si->_syBot - fr->_yoff + fr->_height / 2;
+			}
+		}
+		const int32 baseSx = si->_sxBot, baseSy = si->_syBot;
+		for (int quarter = 0; !drawnReticle && quarter < (quarterShift ? 4 : 1); quarter++) {
+		if (quarterShift) {
+			const bool right = (quarter & 1) != 0, down = (quarter & 2) != 0;
+			const int dx = right ? quarterShift : -quarterShift;
+			const int dy = down ? quarterShift : -quarterShift;
+			const int big = 0x4000;
+			Common::Rect32 q(right ? qcx : qcx - big, down ? qcy : qcy - big,
+			                 right ? qcx + big : qcx, down ? qcy + big : qcy);
+			q.translate(dx, dy);
+			Common::Rect32 c = oldClip;
+			c.clip(q);
+			if (c.isEmpty())
+				continue;
+			surf->setClippingRect(c);
+			si->_sxBot = baseSx + dx;
+			si->_syBot = baseSy + dy;
+		}
 #endif
 		if (si->_extFlags & Item::EXT_HIGHLIGHT && si->_extFlags & Item::EXT_TRANSPARENT)
 			surf->PaintHighlightInvis(si->_shape, si->_frame, si->_sxBot, si->_syBot, si->_trans, (si->_flags & Item::FLG_FLIPPED) != 0, TRANSPARENT_COLOR);
@@ -488,6 +533,12 @@ bool ItemSorter::PaintSortItem(RenderSurface *surf, SortItem *si, bool showFootp
 		if (si->_fadeFrame >= 0 && si->_fadeAlpha > 0 && !(si->_extFlags & (Item::EXT_TRANSPARENT | Item::EXT_HIGHLIGHT)))
 			surf->PaintFaded(si->_shape, si->_fadeFrame, si->_sxBot, si->_syBot, (si->_flags & Item::FLG_FLIPPED) != 0, si->_fadeAlpha);
 		}
+		if (quarterShift) {
+			surf->setClippingRect(oldClip);
+			si->_sxBot = baseSx;
+			si->_syBot = baseSy;
+		}
+		si->_frame = oldFrame;
 #endif
 
 		// Draw wire frame footpads

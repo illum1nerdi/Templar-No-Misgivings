@@ -22,6 +22,7 @@
 #include "platform/zoom.h"
 
 #include "common/util.h"
+#include "common/config-manager.h"
 #include "graphics/managed_surface.h"
 #include "ultima/ultima8/gfx/render_surface.h"
 
@@ -58,6 +59,12 @@ void reticlePaint(RenderSurface *surf, double cx, double cy, double sizePct) {
 	img.px.assign((size_t)img.w * img.h, 0);
 	for (int y = 0; y < art.h; y++)
 		memcpy(&img.px[(size_t)(y + padY) * img.w + padX], &art.px[(size_t)y * art.w], art.w * 4);
+
+	// reticle_opacity: the whole reticle, rim included.
+	const int opacity = CLIP(ConfMan.getInt("reticle_opacity"), 10, 100);
+	if (opacity < 100)
+		for (uint32_t &c : img.px)
+			c = (((c >> 24) * opacity + 50) / 100) << 24 | (c & 0xFFFFFF);
 
 	if (onTop) {
 		displaySetHudImage(img.px.data(), img.w, img.h, img.w, x0, y0, kHudImageReticle);

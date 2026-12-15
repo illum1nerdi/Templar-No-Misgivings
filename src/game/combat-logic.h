@@ -126,6 +126,16 @@ const int kReticleMaxAtHigh = 90;
  */
 int reticleSizePct(double chance, int minPct, int maxPct, int maxAtPct);
 
+/**
+ * How to draw the reticle at sizePct percent of its final lock-on frame. The
+ * original's lock-on frames are the same reticle drawn smaller each frame
+ * (shape 0x59A frames 0-5: 72, 62, 54, 44, 34 and 24 pixels wide), so the
+ * frame nearest the size is used, and its four quarters are moved out (or
+ * in) by shift pixels each to make up the rest. widths[] holds the frames'
+ * widths, the last one being 100%.
+ */
+void reticleFrameFor(int sizePct, const int *widths, int count, int &frame, int &shift);
+
 } // namespace Templar
 
 #endif

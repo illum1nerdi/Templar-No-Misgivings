@@ -263,6 +263,10 @@ double TargetReticleProcess::hitChance(const Actor *shooter, const Item *target)
 	return Templar::shotHitChance(start, aim, rxy, rz, lo, hi);
 }
 
+bool TargetReticleProcess::modernShape() {
+	return GAME_IS_REMORSE && ConfMan.getBool("reticle_modern_shape");
+}
+
 int TargetReticleProcess::getDrawSizePct() {
 	if (!GAME_IS_REMORSE || !ConfMan.getBool("reticle_accuracy"))
 		return -1;

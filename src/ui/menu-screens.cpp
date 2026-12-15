@@ -1354,7 +1354,7 @@ public:
 		kFullscreen = 1, kResolution, kFiltering, kFrameSkip, kZoom, kWideActivation, kBfi, kBfiBoost, kRefreshRate, kAspect = 60,
 		kMusic = 10, kSfx, kSpeech, kMute, kAudioQuality, kMusicStereo, kMusicReverb,
 		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40, kInstantFalling = 45, kWeaponTweaks = 46,
-		kMinimap = 50, kMinimapSize, kMinimapOpacity, kMeterNumbers = 55, kStanceIcon = 56, kTacticalRelative = 57, kSearchIcon = 58, kSearchPress = 59, kMedikitCount = 47, kHudZoom = 80, kMinimapZoom,
+		kMinimap = 50, kMinimapSize, kMinimapOpacity, kMeterNumbers = 55, kStanceIcon = 56, kTacticalRelative = 57, kSearchIcon = 58, kSearchPress = 59, kModernReticle = 65, kReticleShape = 66, kMedikitCount = 47, kHudZoom = 80, kMinimapZoom,
 		kPrompts = 25, kPadButtons, kRumble, kDpadMove, kTank, kCameraSmoothing = 70, kAutosave = 75,
 		kMovement = 85, kTouchSize = 90, kTouchOpacity
 	};
@@ -1555,6 +1555,12 @@ public:
 			row(kStanceIcon, Widget::kToggle, "STANCE ICON",
 				"An outline of the Silencer above the bottom left box showing how he moves: walking, running, "
 				"weapon drawn (tactical) or crouched.").value = confBool("stance_icon", true);
+			row(kModernReticle, Widget::kToggle, "ACCURACY RETICLE",
+				"On: the targeting reticle grows when your next shot is unlikely to hit and shrinks when it is likely to "
+				"(range, weapon, crouching, target size), shown at once with no lock-on. Off: the original lock-on.").value = confBool("reticle_accuracy", true);
+			row(kReticleShape, Widget::kToggle, "MODERN RETICLE SHAPE",
+				"On: the reticle is drawn in the Silencer's red, smooth at any size. Off: the original reticle's "
+				"picture (with ACCURACY RETICLE on, the nearest of its sizes, pieced together for the rest).").value = confBool("reticle_modern_shape", true);
 			row(kTacticalRelative, Widget::kToggle, "RELATIVE MOVEMENT",
 				"Tactical mode (LT held): on, up on the stick steps forward and left steps to his left, whichever way "
 				"he faces. Off, he steps the way the stick points on screen.").value = confBool("tactical_relative", false);
@@ -1889,6 +1895,8 @@ public:
 		case kMeterNumbers: ConfMan.setBool("hud_meter_numbers", w.value != 0); break;
 		case kMedikitCount: ConfMan.setBool("hud_medikit_count", w.value != 0); break;
 		case kStanceIcon: ConfMan.setBool("stance_icon", w.value != 0); break;
+		case kModernReticle: ConfMan.setBool("reticle_accuracy", w.value != 0); break;
+		case kReticleShape: ConfMan.setBool("reticle_modern_shape", w.value != 0); break;
 		case kTacticalRelative: ConfMan.setBool("tactical_relative", w.value != 0); break;
 		case kSearchIcon: ConfMan.setBool("search_icon", w.value != 0); break;
 		case kSearchPress: ConfMan.set("search_press", w.value ? "tap" : "hold"); break;

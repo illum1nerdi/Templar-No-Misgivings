@@ -75,6 +75,8 @@ void registerEngineDefaults() {
 	ConfMan.registerDefault("reticle_min_size", 100);
 	ConfMan.registerDefault("reticle_max_size", 200);
 	ConfMan.registerDefault("reticle_max_at", 50);
+	ConfMan.registerDefault("reticle_opacity", 100);
+	ConfMan.registerDefault("reticle_modern_shape", true);
 	// Templar: rotating autosaves (src/game/autosave.h).
 	ConfMan.registerDefault("autosave_minutes", 5);
 	// Templar: search auto-target and highlight (src/game/templar-search.h).

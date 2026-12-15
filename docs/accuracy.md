@@ -115,8 +115,12 @@ target; `tests/scripts/reticle-aim.txt` checks them on mission 1's first room.
   the whole spread box tested against the target's box (each shotgun pellet is one shot; walls in
   between are not counted). It is drawn from shapes rather than the sprite (outer and inner ring,
   four ticks, in the Silencer's red, shaded and antialiased; `src/game/reticle-art.*`), so every
-  size is the same picture scaled; while nothing covers the game it is drawn at the screen's own
-  resolution (platform HUD image slot under the HUD's). Off = the original sprite and lock-on.
+  size is the same layout with the same line widths; while nothing covers the game it is drawn at
+  the screen's own resolution (platform HUD image slot under the HUD's). That look is its own
+  setting, MODERN RETICLE SHAPE (`reticle_modern_shape`, on): off, the sized reticle is the
+  original sprite instead, the nearest lock-on frame with its quarters moved by whole pixels
+  (they can show seams); with ACCURACY RETICLE off the modern shape plays the original lock-on
+  at each frame's size. Both off = the original sprite and lock-on.
 - Spare pistol clips at the start of a new game: mission 1's start egg (`MISS1EGG`) gives the
   Silencer one spare clip (shape 0x33D, quality 1) on every difficulty. Templar gives 3 on
   Mama's Boy and Weekend Warrior, 2 on Loose Cannon and 1 (as the original) on No Remorse. There

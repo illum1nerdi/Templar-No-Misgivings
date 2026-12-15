@@ -203,7 +203,22 @@ int main() {
 	expectInt("size under max-at", reticleSizePct(0.2, 80, 200, 50), 200);
 	expectInt("size 75% with max-at 50", reticleSizePct(0.75, 80, 200, 50), 140);
 	expectInt("size sure hit with max-at 50", reticleSizePct(1.0, 80, 200, 50), 80);
-	// The reticle drawn from shapes: the same picture at every size, so the
+	// The lock-on frames' widths (shape 0x59A, frames 0-5).
+	const int widths[6] = { 72, 62, 54, 44, 34, 24 };
+	struct { int pct, frame, shift; } fr[] = {
+		{ 100, 5, 0 }, { 80, 5, -3 }, { 50, 5, -6 }, { 140, 4, 0 }, { 150, 4, 1 },
+		{ 200, 3, 2 }, { 225, 2, 0 }, { 300, 0, 0 }, { 400, 0, 12 },
+	};
+	for (const auto &f : fr) {
+		int frame = -1, shift = -99;
+		reticleFrameFor(f.pct, widths, 6, frame, shift);
+		if (frame != f.frame || shift != f.shift) {
+			printf("FAIL reticle at %d%%: frame %d shift %d, want frame %d shift %d\n", f.pct, frame, shift, f.frame, f.shift);
+			g_fails++;
+		}
+	}
+
+	// The reticle drawn from shapes: the layout grows with the size, so the
 	// outer ring sits at 10 game px times size times scale, solid there and
 	// clear in the gap between the rings; mirror symmetric.
 	{
@@ -225,7 +240,7 @@ int main() {
 			snprintf(what, sizeof(what), "reticle %g%% x%g: clear between the rings", z.pct, z.scale);
 			expectTrue(what, alpha(7.25 * k * 0.7071, 7.25 * k * 0.7071) == 0);
 			snprintf(what, sizeof(what), "reticle %g%% x%g: inner ring solid", z.pct, z.scale);
-			expectTrue(what, alpha(0, -4.5 * k) >= 200);
+			expectTrue(what, alpha(0, -4.5 * k) >= 150);
 			snprintf(what, sizeof(what), "reticle %g%% x%g: clear centre", z.pct, z.scale);
 			expectTrue(what, k < 1.5 || alpha(0, 0) == 0);
 			snprintf(what, sizeof(what), "reticle %g%% x%g: fits its image", z.pct, z.scale);

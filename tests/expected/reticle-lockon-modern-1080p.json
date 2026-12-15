@@ -1,0 +1,11 @@
+{
+  "01-lock-start.png": "2c9095c126899c751156be811b5c82b8",
+  "02-lock-mid.png": "50f258f66cd110daf3c79a9864491634",
+  "03-locked.png": "d13d875acba07e0841b3ea376330c6f9",
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "reticle on 4 shape 0x2F6 at 61464 59776 48"
+  ]
+}

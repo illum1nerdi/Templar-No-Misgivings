@@ -4,9 +4,9 @@
  * sprite frames so it scales smoothly to any size: an outer ring, an inner
  * ring and four ticks across the outer ring (the original reticle's layout),
  * in the Silencer's red, shaded light at the top left and dark at the bottom
- * right, each stroke rounded like a tube, with a thin dark rim. Everything
- * is in proportion to the size, so a bigger reticle is the same reticle
- * scaled up. Antialiased from exact distances, no engine code, so
+ * right, each stroke rounded like a tube, with a thin dark rim. The layout
+ * grows with the size; the lines keep their width (Illuminerdi), so a bigger
+ * reticle is wider, not heavier. Antialiased from exact distances, no engine code, so
  * tests/combat can check it.
  *
  * This program is free software: you can redistribute it and/or modify

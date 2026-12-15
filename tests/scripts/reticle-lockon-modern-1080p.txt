@@ -1,0 +1,19 @@
+# MODERN RETICLE SHAPE on with ACCURACY RETICLE off: the original lock-on
+# (shape 0x59A frames 0-5, 20 ticks each, 72 down to 24 px wide) played by
+# the drawn reticle at each frame's size (300% down to 100%), then held.
+#! --resolution=1920x1080 --set reticle_accuracy=false
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++200   pad axis rx 0.7              # aim at the worker by the door (screen down-right)
++1     pad axis ry 0.7
++280   screenshot 01-lock-start.png   # early in the lock-on: big
++80    screenshot 02-lock-mid.png     # closing in
++100   screenshot 03-locked.png       # smaller still
++5     pad axis rx 0
++5     pad axis ry 0
++100   quit

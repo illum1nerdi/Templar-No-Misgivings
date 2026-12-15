@@ -28,6 +28,7 @@ namespace Templar {
 static const double kOuterR = 10.0;
 static const double kInnerR = 4.5;
 static const double kStroke = 1.6;
+static const double kInnerStroke = 1.2; // the inner ring a quarter thinner (Illuminerdi)
 static const double kTickIn = 7.0;   // ticks run from here...
 static const double kTickOut = 12.0; // ...to here
 static const double kTickW = 1.6;
@@ -59,7 +60,7 @@ static double rimWidth(double scale) {
 
 double reticleHalfExtent(double sizePct, double scale) {
 	const double s = sizePct / 100.0;
-	return (kTickOut + kTickW) * s + rimWidth(scale) / scale + 2.0 / scale;
+	return kTickOut * s + kTickW + rimWidth(scale) / scale + 2.0 / scale;
 }
 
 void drawReticle(ReticleImage &img, double sizePct, double scale, double fracX, double fracY) {
@@ -73,7 +74,11 @@ void drawReticle(ReticleImage &img, double sizePct, double scale, double fracX, 
 
 	const double ro = kOuterR * k, ri = kInnerR * k;
 	// Strokes scale with the reticle, but stay at least a pixel wide.
-	const double ws = fmax(kStroke * k, 1.2) / 2, wt = fmax(kTickW * k, 1.2) / 2;
+	// Lines keep their width at every size (Illuminerdi): only the layout
+	// grows, so a big reticle isn't a heavier one. They follow the screen's
+	// scale, but stay at least about a pixel wide.
+	const double ws = fmax(kStroke * scale, 1.2) / 2, wsi = fmax(kInnerStroke * scale, 1.0) / 2,
+	             wt = fmax(kTickW * scale, 1.2) / 2;
 	const double ti = kTickIn * k, to = kTickOut * k;
 	const double tm = (ti + to) / 2, th = (to - ti) / 2;
 	const double rim = rimWidth(scale);
@@ -86,10 +91,10 @@ void drawReticle(ReticleImage &img, double sizePct, double scale, double fracX, 
 			// Distance to each part, and how far into its stroke (0 = middle,
 			// 1 = edge) for the rounded look.
 			double f = fabs(d - ro) - ws, across = fabs(d - ro) / ws;
-			const double fi = fabs(d - ri) - ws;
+			const double fi = fabs(d - ri) - wsi;
 			if (fi < f) {
 				f = fi;
-				across = fabs(d - ri) / ws;
+				across = fabs(d - ri) / wsi;
 			}
 			const double ticks[4] = {
 				boxDist(dx, dy, 0, -tm, wt, th), boxDist(dx, dy, 0, tm, wt, th),
