@@ -2,9 +2,9 @@
   "01-icon-weapon.png": "c0bd4d93905d6931bdaaa9b11fe4053f",
   "02-tap-ammo.png": "7a73bbd2b4202aac63aa76677bb21269",
   "03-ring-part.png": "262f90cf9ca19ff7a368e52dc49ec2ac",
-  "04-searched.png": "7309ad1a8139462fe0a612a088497c69",
-  "05-let-go.png": "7b83c3756df78e03c9d89bc2505af834",
-  "06-only-panel.png": "afd31758fa94a26125056398482b55a4",
+  "04-searched.png": "d04ce0149e4b020c36c93bafcecde2e2",
+  "05-let-go.png": "3c454f5f2b5ee515ae8f43b99d25bef3",
+  "06-only-panel.png": "1b77ec5108f4391c66dd309013262f75",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
