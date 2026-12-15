@@ -8,8 +8,14 @@ Versions are 0.X while the game is a prerelease: each new version adds 1 to X (0
 0.9, 0.10, 0.11 and on, with no limit). The main menu shows it in its bottom left corner
 ("TEMPLAR: NO MISGIVINGS V0.X"), and `templar --version` prints it.
 
-1. Run `python3 scripts/bump_version.py` (it changes `project(TemplarNoMisgivings VERSION 0.X ...)`
-   in `CMakeLists.txt` to the next X and prints the new version), and merge that to `master`.
+Every pull request merged to `master` that fixes or updates anything adds 1 to X (Illuminerdi's
+rule), so the number on the title screen changes with every change. Before merging, after merging
+`master` into the branch, run `python3 scripts/bump_version.py --after origin/master`: it sets the
+version to one more than master's (it does nothing if the branch is already ahead). The `version`
+job in `build.yml` fails a pull request whose version isn't ahead of its base branch's. Repeatable
+runs (`--virtual-time`, the screenshot tests) show `V0.X`, so bumps don't change screenshot hashes.
+
+1. The version on `master` is already new (see above).
 2. Push a tag `v0.X` on that commit. The workflow refuses a tag that doesn't match the version.
 3. CI builds Windows (MSYS2 MinGW), Linux (Ubuntu 22.04, bundled SDL3) and Android (arm64, signed
    with the release key from the repository secrets `ANDROID_KEYSTORE_BASE64`,

@@ -97,6 +97,7 @@ that landed them.
 | Line of sight as in the DOS original: security cameras raise the alarm and drop the turret panels, guards spot the Silencer (ScummVM's check ran along the floor and always failed); the reticle skips targets with no clear shot, such as turrets still behind their panels; docs/accuracy.md | #111 |
 | Floor-hatch spewer bombs fly at 70% speed along the same arc (`bomb_speed`, debug menu AIM page) and never get the reticle; `do hurl`/`do find` script commands, test spewer-bombs | #144 |
 | Accuracy reticle: the targeting reticle's size follows the chance the next shot hits (the game's own spread rules against the target's box), drawn with the original's lock-on frames and no lock-on animation; `reticle_accuracy`, sizes and "largest at" chance on the debug menu AIM page; `do reticle`, test reticle-accuracy | #152 |
+| Version rule: every merged fix or update adds 1 to the 0.X on the title screen; `bump_version.py --after/--check`, CI job `version`; screenshot tests show V0.X | this PR |
 
 ## Phase 1: standalone port, parity with ScummVM
 
