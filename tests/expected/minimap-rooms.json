@@ -1,9 +1,9 @@
 {
   "01-panels-shut.png": "9080c6e9093448e78c88834a079095ee",
-  "02-panels-open.png": "a0f7d3d12c8444e1df580f405b14e8c0",
-  "03-hall-blinks.png": "0dd3766e6de2159a8f2652103a6d69dd",
-  "04-hall-hidden.png": "e57ce6572adb6cfe3b92be34a9e23ecb",
-  "05-map-screen.png": "b0cbe647972a65ab444b8f5e4623ccf1",
+  "02-panels-open.png": "72ed013c2df7c2978621b2302ecb0ba3",
+  "03-hall-blinks.png": "834d8db6c1f5779e7eb205e4d371bb60",
+  "04-hall-hidden.png": "83afb378d9a664a5255d08c430f7c9de",
+  "05-map-screen.png": "e5395f6d82672db1c6b3a8d22a7ab9af",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

@@ -1,7 +1,7 @@
 {
   "01-east.png": "429e5df1d95cae50d710a05e1a9b4dae",
   "02-west.png": "5d3f7e3464add344df37ad5585ef4b36",
-  "03-map-screen.png": "dfe96123225fad5e35618064c7b62bf5",
+  "03-map-screen.png": "479d53433ff8b8ff72860b8d21f7e58c",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)"

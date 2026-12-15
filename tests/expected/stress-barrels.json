@@ -1,6 +1,6 @@
 {
-  "01-chain.png": "4d8c3e9c2ce5be32794a03ad5705cde0",
-  "02-after.png": "6ced14a79ce5d1168f623513983d216d",
+  "01-chain.png": "1655fcb69303b122450650db0eb5a3bb",
+  "02-after.png": "8aac329066f4b46517c561704326ad8d",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
@@ -9,6 +9,7 @@
     "rumble explosion low 16096 high 8048 ms 423",
     "rumble explosion low 20047 high 10023 ms 443",
     "rumble explosion low 28222 high 14111 ms 479",
+    "rumble explosion low 37478 high 18739 ms 514",
     "rumble explosion low 37478 high 18739 ms 514"
   ]
 }
