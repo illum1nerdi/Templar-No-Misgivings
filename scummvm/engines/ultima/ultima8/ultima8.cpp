@@ -657,6 +657,7 @@ Common::Error Ultima8Engine::runGame() {
 		_inBetweenFrame = true;  // Will get set false if it's not an _inBetweenFrame
 
 #ifdef TEMPLAR
+		const uint32 loopStartMs = g_system->getMillis();
 		// Templar: black frame insertion (platform/bfi.h). The game keeps its
 		// own clock below; BFI only picks what each display refresh shows.
 		{
@@ -752,7 +753,12 @@ Common::Error Ultima8Engine::runGame() {
 
 		// Do a delay
 #ifdef TEMPLAR
-		if (!bfi) // presents wait for the display
+		// With vsync the present already waits for the display: sleeping 5 ms
+		// on top pushed slower frames (an Android handheld) past the next
+		// refresh, so frames came at uneven intervals and scrolling juddered.
+		// Only sleep when the present didn't wait (no vsync, or a hidden
+		// window), so the loop never spins.
+		if (!bfi && (!g_system->getFeatureState(OSystem::kFeatureVSync) || g_system->getMillis() - loopStartMs < 2))
 #endif
 		g_system->delayMillis(5);
 	}

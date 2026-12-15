@@ -92,6 +92,16 @@ android {
         }
         debug {
             jniDebuggable = true
+            // The engine draws in software: unoptimised (-O0) it took ~17 ms
+            // a frame on a Snapdragon 8 Gen 2, with spikes, so the game
+            // stuttered and the smooth camera couldn't look smooth. Debug
+            // APKs are what gets played on a handheld (with the bundled
+            // game), so build their native code optimised, with symbols.
+            externalNativeBuild {
+                cmake {
+                    arguments '-DCMAKE_BUILD_TYPE=RelWithDebInfo'
+                }
+            }
         }
     }
 

@@ -52,6 +52,12 @@ float androidRefreshHz();
  * choice back to the system. The switch happens a little later.
  */
 void androidRequestRefreshRate(float hz);
+/**
+ * Run the calling thread (the game's) on the CPU's fastest cores only: the
+ * engine draws in software and the scheduler left it on slow, down-clocked
+ * cores, so frames missed the display. Nothing elsewhere.
+ */
+void androidPinToFastCores();
 
 } // End of namespace Templar
 

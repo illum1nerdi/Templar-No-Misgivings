@@ -245,6 +245,10 @@ void OSystem_SDL3::createWindow() {
 		_zoomSetting = kZoomDefaultQuarters;
 	_aspect = confAspectRatio();
 
+#ifdef __ANDROID__
+	if (!_options.headless)
+		androidPinToFastCores(); // this is the game's thread
+#endif
 	_window = SDL_CreateWindow("Templar: No Misgivings", 640, 480, flags);
 	if (!_window)
 		error("Could not create window: %s", SDL_GetError());
@@ -471,6 +475,8 @@ bool OSystem_SDL3::getFeatureState(Feature f) {
 		return _screenFilter == kFilterSmooth;
 	case kFeatureCursorPalette:
 		return _cursorPaletteEnabled;
+	case kFeatureVSync:
+		return _vsync; // presents wait for the display
 	default:
 		return false;
 	}
