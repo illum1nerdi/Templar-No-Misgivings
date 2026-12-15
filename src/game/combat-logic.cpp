@@ -178,21 +178,4 @@ int reticleSizePct(double chance, int minPct, int maxPct, int maxAtPct) {
 	return (int)(v >= 0 ? v + 0.5 : v - 0.5);
 }
 
-void reticleFrameFor(int sizePct, const int *widths, int count, int &frame, int &shift) {
-	frame = count - 1;
-	shift = 0;
-	if (count <= 0)
-		return;
-	const int want = roundedScale(widths[count - 1], sizePct, 100);
-	int best = count - 1;
-	for (int i = 0; i < count; i++) {
-		const int d = want - widths[i], bd = want - widths[best];
-		if ((d < 0 ? -d : d) < (bd < 0 ? -bd : bd))
-			best = i;
-	}
-	frame = best;
-	// Each side moves by half the difference.
-	shift = roundedScale(want - widths[best], 1, 2);
-}
-
 } // namespace Templar

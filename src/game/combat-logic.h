@@ -111,8 +111,8 @@ int shotSpreadZ(int uncappedSpread);
 double shotHitChance(const int start[3], const int aim[3], int rxy, int rz, const int lo[3], const int hi[3]);
 
 /** Accuracy reticle settings: sizes in percent of the original reticle. */
-const int kReticleMinPctDefault = 100;  // a sure hit (100 = the final lock-on frame)
-const int kReticleMaxPctDefault = 200;  // a poor shot (300 = the first lock-on frame)
+const int kReticleMinPctDefault = 100;  // a sure hit (100 = the original once locked on)
+const int kReticleMaxPctDefault = 200;  // a poor shot
 const int kReticleMinPctLow = 50;
 const int kReticleMaxPctHigh = 300;
 
@@ -125,16 +125,6 @@ const int kReticleMaxAtHigh = 90;
  * maxPct at a chance of maxAtPct percent or less, in a straight line between.
  */
 int reticleSizePct(double chance, int minPct, int maxPct, int maxAtPct);
-
-/**
- * How to draw the reticle at sizePct percent of its final lock-on frame. The
- * original's lock-on frames are the same reticle drawn smaller each frame
- * (shape 0x59A frames 0-5: 72, 62, 54, 44, 34 and 24 pixels wide), so the
- * frame nearest the size is used, and its four quarters are moved out (or
- * in) by shift pixels each to make up the rest. widths[] holds the frames'
- * widths, the last one being 100%.
- */
-void reticleFrameFor(int sizePct, const int *widths, int count, int &frame, int &shift);
 
 } // namespace Templar
 

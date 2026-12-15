@@ -275,7 +275,7 @@ if(NOT ANDROID)
 	set_target_properties(templar-autosave-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 	target_include_directories(templar-autosave-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 	# Shot spread rules (tests/combat): dodge windows, crouched aim bonus, no engine.
-	add_executable(templar-combat-test tests/combat/combat-test.cpp src/game/combat-logic.cpp)
+	add_executable(templar-combat-test tests/combat/combat-test.cpp src/game/combat-logic.cpp src/game/reticle-art.cpp)
 	set_target_properties(templar-combat-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 	target_include_directories(templar-combat-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 endif()

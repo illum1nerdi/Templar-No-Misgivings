@@ -3,9 +3,11 @@
 # smaller when it is likely to, worked out from the game's own spread rules
 # (CRUSADER.EXE 1138:09c9: distance / fire type divisor, capped; Templar's
 # crouched aim bonus) against the target's box. No lock-on animation plays.
+# It is drawn from shapes (rings and ticks in the Silencer's red, shaded:
+# src/game/reticle-art.h), so it scales smoothly; at 640x480 at one screen
+# pixel per game pixel. reticle-accuracy-1080p checks it at 1080p.
 # "do reticle" logs the chance and size; "do reticle ID" the chance on an NPC.
-# On the worker by the door (80% to hit) it is drawn at 140%: the lock-on's
-# fifth frame (34 px wide) as it is. The guards further off
+# On the worker by the door (80% to hit) it is drawn at 140%. The guards further off
 # get less; crouched, the spread shrinks and the chance on guard 3 goes up
 # (guard 2 is far enough that his spread is still at the 0x50 cap).
 # reticle-aim checks the original reticle (reticle_accuracy=false).
