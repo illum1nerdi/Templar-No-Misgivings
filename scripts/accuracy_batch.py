@@ -17,6 +17,7 @@
       them, so their original is usually one of the anchor's callees.  DIR/index.md lists all.
   accuracy_batch.py record FILE
       Applies "FUNC<TAB>STATUS<TAB>ADDRESS<TAB>NOTE" lines (# comments allowed) to the tracker.
+      An empty ADDRESS keeps the recorded one; "-" clears it (a wrong demo-table address).
 
 Ghidra (GHIDRA_DIR), its project (GHIDRA_PROJECT=dir:name) and the symbol file come from
 scripts/accuracy_setup.sh.  Nothing this writes may be committed: decompiled code is derived
@@ -126,7 +127,11 @@ def prepare(args):
     rows = tracker.load()
     starts = load_syms(args.syms)
     todo = [r for r in rows.values() if r[2] == "todo" and (not args.area or re.search(args.area, r[0] + " " + r[1]))]
-    todo.sort(key=lambda r: (r[3] == "", r[0], r[1]))
+    # Rows a batch already looked at (a note other than the seeded "verify") come last, so the
+    # next batch takes fresh functions; their notes say what is left to compare.
+    def seen(r):
+        return bool(r[4]) and "verify" not in r[4]
+    todo.sort(key=lambda r: (seen(r), r[3] == "", r[0], r[1]))
     batch = todo[:args.n]
     os.makedirs(args.out, exist_ok=True)
 
@@ -219,7 +224,9 @@ def record(args):
             continue
         for k in hits:
             rows[k][2] = status
-            if addr:
+            if addr == "-":
+                rows[k][3] = ""
+            elif addr:
                 rows[k][3] = addr
             rows[k][4] = note.replace("\t", " ")
             changed += 1

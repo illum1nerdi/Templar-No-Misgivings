@@ -2403,6 +2403,14 @@ uint32 UCMachine::I_rndRange(const uint8 *args, unsigned int /*argsize*/) {
 	ARG_SINT16(hi);
 
 	// return random integer between lo (incl.) to hi (incl.)
+#ifdef TEMPLAR
+	// Templar: the original (12d8:0293) takes the range either way round,
+	// rand(|hi - lo| + 1) added to the smaller end; ScummVM returned lo.
+	if (GAME_IS_CRUSADER && hi < lo) {
+		Common::RandomSource &rs = Ultima8Engine::get_instance()->getRandomSource();
+		return rs.getRandomNumberRng(hi, lo);
+	}
+#endif
 	if (hi <= lo)
 		return lo;
 

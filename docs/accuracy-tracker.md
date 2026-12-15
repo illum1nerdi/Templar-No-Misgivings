@@ -69,7 +69,7 @@ anchor's callees, which are in the same file. The Ghidra helpers are in `scripts
 (`DecompileTo`, `Disassemble ADDR N`, `References ADDR`). Batch output is derived from the
 original program: keep it out of the repo.
 
-`record` applies a whole batch's results at once and refuses the file if any line names an
+`record` applies a whole batch's results at once (an empty address keeps the recorded one, `-` clears a wrong one; rows a batch noted but left `todo` go to the back of the next `prepare`) and refuses the file if any line names an
 unknown function or status.
 
 ## How a function is checked

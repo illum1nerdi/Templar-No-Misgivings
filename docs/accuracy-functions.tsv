@@ -97,8 +97,8 @@ audio/music_flex.cpp	MusicFlex::loadSongInfo	todo
 audio/music_flex.cpp	MusicFlex::uncache	todo		
 audio/music_flex.cpp	MusicFlex::~MusicFlex	todo		
 audio/music_process.cpp	MusicProcess::I_pauseMusic	todo		
-audio/music_process.cpp	MusicProcess::I_playMusic	todo	11f8:0143	address from the demo intrinsic table, verify
-audio/music_process.cpp	MusicProcess::I_stopMusic	todo	11f8:0223	address from the demo intrinsic table, verify
+audio/music_process.cpp	MusicProcess::I_playMusic	todo	11f8:0143	orig: track 0x10 rotates a letter a..c in a file name (1478:3bbb+3) each time; check Remorse track 16 handling
+audio/music_process.cpp	MusicProcess::I_stopMusic	checked	11f8:0223	stops when music is enabled and playing
 audio/music_process.cpp	MusicProcess::I_unpauseMusic	todo		
 audio/music_process.cpp	MusicProcess::MusicProcess	todo		
 audio/music_process.cpp	MusicProcess::~MusicProcess	todo		
@@ -221,8 +221,8 @@ games/cru_game.cpp	CruGame::startInitialUsecode	todo
 games/cru_game.cpp	CruGame::writeSaveInfo	todo		
 games/cru_game.cpp	CruGame::~CruGame	todo		
 games/game.cpp	Game::Game	todo		
-games/game.cpp	Game::I_playCredits	todo	13e8:003f	address from the demo intrinsic table, verify
-games/game.cpp	Game::I_playDemoScreen	todo	1020:049c	address from the demo intrinsic table, verify
+games/game.cpp	Game::I_playCredits	checked	13e8:003f	starts the credits process (vtable 0x62d5); UI only
+games/game.cpp	Game::I_playDemoScreen	todo		demo address 1020:049c is a different routine in v1.21 (1020:03f6 builds a save/inventory copy)
 games/game.cpp	Game::I_playEndgame	todo		
 games/game.cpp	Game::createGame	todo		
 games/game.cpp	Game::~Game	todo		
@@ -390,17 +390,17 @@ gfx/palette.cpp	Palette::transformRGB	todo
 gfx/palette.cpp	Palette::updateNativeMap	todo		
 gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeFromBlack	todo		
 gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeFromWhite	todo		
-gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeToBlack	todo	1440:06e6	address from the demo intrinsic table, verify
-gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeToGamePal	todo	1440:07cc	address from the demo intrinsic table, verify
-gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeToGivenColor	todo	1440:0ab2	address from the demo intrinsic table, verify
+gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeToBlack	fixed	1440:06e6	#176 (1440:04ea 0x28 steps)
+gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeToGamePal	fixed	1440:07cc	#176 (1440:06f4)
+gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeToGivenColor	todo	1440:0ab2	orig asserts 0..63 components and builds a fade process; compare
 gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeToGreyScale	todo		
 gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeToPaletteTransform	todo		
 gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeToWhite	todo		
-gfx/palette_fader_process.cpp	PaletteFaderProcess::I_jumpToAllBlack	todo	1440:07da	address from the demo intrinsic table, verify
+gfx/palette_fader_process.cpp	PaletteFaderProcess::I_jumpToAllBlack	fixed	1440:07da	#93
 gfx/palette_fader_process.cpp	PaletteFaderProcess::I_jumpToAllGivenColor	todo		
-gfx/palette_fader_process.cpp	PaletteFaderProcess::I_jumpToAllWhite	todo	1440:0853	address from the demo intrinsic table, verify
-gfx/palette_fader_process.cpp	PaletteFaderProcess::I_jumpToGreyScale	todo	1028:0605	address from the demo intrinsic table, verify
-gfx/palette_fader_process.cpp	PaletteFaderProcess::I_jumpToNormalPalette	todo	1440:0a7c	address from the demo intrinsic table, verify
+gfx/palette_fader_process.cpp	PaletteFaderProcess::I_jumpToAllWhite	fixed	1440:0853	pauses the cycler (test palette-jumps-rnd)
+gfx/palette_fader_process.cpp	PaletteFaderProcess::I_jumpToGreyScale	fixed	1028:0605	pauses the cycler (test palette-jumps-rnd)
+gfx/palette_fader_process.cpp	PaletteFaderProcess::I_jumpToNormalPalette	fixed	1440:0a7c	#93
 gfx/palette_fader_process.cpp	PaletteFaderProcess::I_lightningBolt	todo		
 gfx/palette_fader_process.cpp	PaletteFaderProcess::PaletteFaderProcess	todo		
 gfx/palette_fader_process.cpp	PaletteFaderProcess::loadData	todo		
@@ -533,7 +533,7 @@ gumps/book_gump.cpp	BookGump::onMouseDouble	todo
 gumps/book_gump.cpp	BookGump::saveData	todo		
 gumps/book_gump.cpp	BookGump::~BookGump	todo		
 gumps/computer_gump.cpp	ComputerGump::ComputerGump	todo		
-gumps/computer_gump.cpp	ComputerGump::I_readComputer	todo	1398:0005	address from the demo intrinsic table, verify
+gumps/computer_gump.cpp	ComputerGump::I_readComputer	checked	1398:0005	modal gump (1398:0034) shown and run (1320:1588) between 13e8:0e7d/0ef9 (pause); UI only
 gumps/computer_gump.cpp	ComputerGump::InitGump	todo		
 gumps/computer_gump.cpp	ComputerGump::OnKeyDown	todo		
 gumps/computer_gump.cpp	ComputerGump::Paint	todo		
@@ -645,8 +645,8 @@ gumps/cru_stat_gump.cpp	CruStatGump::saveData	todo
 gumps/cru_stat_gump.cpp	CruStatGump::setExtraWidth	todo		
 gumps/cru_stat_gump.cpp	CruStatGump::~CruStatGump	todo		
 gumps/cru_status_gump.cpp	CruStatusGump::CruStatusGump	todo		
-gumps/cru_status_gump.cpp	CruStatusGump::I_hideStatusGump	todo	11b0:0000	address from the demo intrinsic table, verify
-gumps/cru_status_gump.cpp	CruStatusGump::I_showStatusGump	todo	11b0:0006	address from the demo intrinsic table, verify
+gumps/cru_status_gump.cpp	CruStatusGump::I_hideStatusGump	checked	11b0:0000	11b0:098f; UI only
+gumps/cru_status_gump.cpp	CruStatusGump::I_showStatusGump	checked	11b0:0006	11b0:0932; UI only
 gumps/cru_status_gump.cpp	CruStatusGump::InitGump	todo		
 gumps/cru_status_gump.cpp	CruStatusGump::PaintThis	todo		
 gumps/cru_status_gump.cpp	CruStatusGump::createStatusItems	todo		
@@ -778,7 +778,7 @@ gumps/item_relative_gump.cpp	ItemRelativeGump::saveData	todo
 gumps/item_relative_gump.cpp	ItemRelativeGump::~ItemRelativeGump	todo		
 gumps/keypad_gump.cpp	KeypadGump::ChildNotify	todo		
 gumps/keypad_gump.cpp	KeypadGump::Close	todo		
-gumps/keypad_gump.cpp	KeypadGump::I_showKeypad	todo	13c0:00fe	address from the demo intrinsic table, verify
+gumps/keypad_gump.cpp	KeypadGump::I_showKeypad	checked	13c0:00fe	modal gump between pause calls; UI only
 gumps/keypad_gump.cpp	KeypadGump::InitGump	todo		
 gumps/keypad_gump.cpp	KeypadGump::KeypadGump	todo		
 gumps/keypad_gump.cpp	KeypadGump::OnKeyDown	todo		
@@ -852,10 +852,10 @@ gumps/modal_gump.cpp	ModalGump::saveData	todo
 gumps/modal_gump.cpp	ModalGump::~ModalGump	todo		
 gumps/movie_gump.cpp	MovieGump::ClearPlayerOffset	todo		
 gumps/movie_gump.cpp	MovieGump::Close	todo		
-gumps/movie_gump.cpp	MovieGump::I_playMovieCutscene	todo	10a0:3abb	address from the demo intrinsic table, verify
-gumps/movie_gump.cpp	MovieGump::I_playMovieCutsceneAlt	todo	10a0:3abb	address from the demo intrinsic table, verify
+gumps/movie_gump.cpp	MovieGump::I_playMovieCutscene	fixed	10a0:3abb	#95
+gumps/movie_gump.cpp	MovieGump::I_playMovieCutsceneAlt	checked	10a0:3a9f	#95 (1468:4060, no fade)
 gumps/movie_gump.cpp	MovieGump::I_playMovieCutsceneRegret	todo		
-gumps/movie_gump.cpp	MovieGump::I_playMovieOverlay	todo	10a0:3ad7	address from the demo intrinsic table, verify
+gumps/movie_gump.cpp	MovieGump::I_playMovieOverlay	todo	10a0:3ad7	clears 1478:68eb then 1468:4169(name, x, y); compare
 gumps/movie_gump.cpp	MovieGump::InitGump	todo		
 gumps/movie_gump.cpp	MovieGump::MovieGump	todo		
 gumps/movie_gump.cpp	MovieGump::OnKeyDown	todo		
@@ -986,7 +986,7 @@ gumps/weasel_dat.cpp	WeaselDat::WeaselDat	todo
 gumps/weasel_dat.cpp	WeaselDat::getNumOfType	todo		
 gumps/weasel_gump.cpp	WeaselGump::ChildNotify	todo		
 gumps/weasel_gump.cpp	WeaselGump::Close	todo		
-gumps/weasel_gump.cpp	WeaselGump::I_showWeaselGump	todo	13e0:0000	address from the demo intrinsic table, verify
+gumps/weasel_gump.cpp	WeaselGump::I_showWeaselGump	checked	13e0:0000	modal gump; UI only
 gumps/weasel_gump.cpp	WeaselGump::InitGump	todo		
 gumps/weasel_gump.cpp	WeaselGump::OnKeyDown	todo		
 gumps/weasel_gump.cpp	WeaselGump::OnTextInput	todo		
@@ -1067,8 +1067,8 @@ kernel/delay_process.cpp	DelayProcess::loadData	todo
 kernel/delay_process.cpp	DelayProcess::run	todo		
 kernel/delay_process.cpp	DelayProcess::saveData	todo		
 kernel/delay_process.cpp	DelayProcess::~DelayProcess	todo		
-kernel/kernel.cpp	Kernel::I_getNumProcesses	todo	11d0:0977	address from the demo intrinsic table, verify
-kernel/kernel.cpp	Kernel::I_resetRef	todo	11d0:0c63	address from the demo intrinsic table, verify
+kernel/kernel.cpp	Kernel::I_getNumProcesses	checked	11d0:0977	counts item+type (0xC = any), skipping terminated (flag 8)
+kernel/kernel.cpp	Kernel::I_resetRef	checked	11d0:0c63	= kill item+type (11d0:0d0e, 0x21)
 kernel/kernel.cpp	Kernel::Kernel	todo		
 kernel/kernel.cpp	Kernel::addProcess	todo		
 kernel/kernel.cpp	Kernel::addProcessExec	todo		
@@ -1233,19 +1233,19 @@ misc/debugger.cpp	Debugger::dumpCurrentMap	todo
 misc/debugger.cpp	Debugger::~Debugger	todo		
 ultima8.cpp	Ultima8Engine::I_avatarCanCheat	todo		
 ultima8.cpp	Ultima8Engine::I_closeItemGumps	todo		
-ultima8.cpp	Ultima8Engine::I_clrCruStasis	todo	13e8:0077	address from the demo intrinsic table, verify
-ultima8.cpp	Ultima8Engine::I_clrCrusaderTeleporting	todo	13e8:0e21	address from the demo intrinsic table, verify
-ultima8.cpp	Ultima8Engine::I_getAvatarInStasis	todo	10e8:3696	address from the demo intrinsic table, verify
-ultima8.cpp	Ultima8Engine::I_getCrusaderTeleporting	todo	13e8:0e27	address from the demo intrinsic table, verify
-ultima8.cpp	Ultima8Engine::I_getCurrentTimerTick	todo	1030:03b8	address from the demo intrinsic table, verify
+ultima8.cpp	Ultima8Engine::I_clrCruStasis	checked	13e8:0077	1478:604b = 0
+ultima8.cpp	Ultima8Engine::I_clrCrusaderTeleporting	checked	13e8:0e21	1478:6050 = 0
+ultima8.cpp	Ultima8Engine::I_getAvatarInStasis	todo		demo address 10e8:3696 is setAvatarInStasis
+ultima8.cpp	Ultima8Engine::I_getCrusaderTeleporting	checked	13e8:0e27	1478:6050
+ultima8.cpp	Ultima8Engine::I_getCurrentTimerTick	todo		demo address 1030:03b8 is a timer setter (x 27000)
 ultima8.cpp	Ultima8Engine::I_getTimeInGameHours	todo		
 ultima8.cpp	Ultima8Engine::I_getTimeInMinutes	todo		
 ultima8.cpp	Ultima8Engine::I_getTimeInSeconds	todo		
 ultima8.cpp	Ultima8Engine::I_makeAvatarACheater	todo		
-ultima8.cpp	Ultima8Engine::I_moveKeyDownRecently	todo	10a0:4340	address from the demo intrinsic table, verify
-ultima8.cpp	Ultima8Engine::I_setAvatarInStasis	todo	10e8:369e	address from the demo intrinsic table, verify
-ultima8.cpp	Ultima8Engine::I_setCruStasis	todo	13e8:0071	address from the demo intrinsic table, verify
-ultima8.cpp	Ultima8Engine::I_setCrusaderTeleporting	todo	13e8:0e2b	address from the demo intrinsic table, verify
+ultima8.cpp	Ultima8Engine::I_moveKeyDownRecently	checked	10a0:433a	returns 1478:31a2
+ultima8.cpp	Ultima8Engine::I_setAvatarInStasis	todo	10e8:3696	orig: sets 1478:7e24 and, when on, an avatar that is (10e8:1f2d) and not dead gets 10e8:32a0 (stop/stand?): ScummVM only sets the flag
+ultima8.cpp	Ultima8Engine::I_setCruStasis	checked	13e8:0071	1478:604b = 1
+ultima8.cpp	Ultima8Engine::I_setCrusaderTeleporting	checked	13e8:0e2b	1478:6050 = 1
 ultima8.cpp	Ultima8Engine::I_setTimeInGameHours	todo		
 ultima8.cpp	Ultima8Engine::Ultima8Engine	todo		
 ultima8.cpp	Ultima8Engine::addGump	todo		
@@ -1317,9 +1317,9 @@ usecode/uc_list.cpp	UCList::unionStringList	todo
 usecode/uc_machine.cpp	UCMachine::I_dummyProcess	todo		
 usecode/uc_machine.cpp	UCMachine::I_false	todo		
 usecode/uc_machine.cpp	UCMachine::I_getName	todo		
-usecode/uc_machine.cpp	UCMachine::I_numToStr	todo	1418:0073	address from the demo intrinsic table, verify
-usecode/uc_machine.cpp	UCMachine::I_rndRange	todo	12d8:0293	address from the demo intrinsic table, verify
-usecode/uc_machine.cpp	UCMachine::I_true	todo	1048:00c1	address from the demo intrinsic table, verify
+usecode/uc_machine.cpp	UCMachine::I_numToStr	checked	1418:0073	itoa + string
+usecode/uc_machine.cpp	UCMachine::I_rndRange	fixed	12d8:0293	either order: rand(|hi-lo|+1) + smaller end (test palette-jumps-rnd)
+usecode/uc_machine.cpp	UCMachine::I_true	todo		demo address 1048:00c1 is a config test, not "true"
 usecode/uc_machine.cpp	UCMachine::I_urandom	todo		
 usecode/uc_machine.cpp	UCMachine::UCMachine	todo		
 usecode/uc_machine.cpp	UCMachine::assignList	todo		
@@ -1376,9 +1376,9 @@ world/actors/actor.cpp	Actor::I_clrFeignDeath	todo
 world/actors/actor.cpp	Actor::I_clrImmortal	checked	10e8:2192	+0x13 bit1
 world/actors/actor.cpp	Actor::I_clrInCombat	fixed	10e8:31a1	via clearInCombat
 world/actors/actor.cpp	Actor::I_clrWithstandDeath	todo		
-world/actors/actor.cpp	Actor::I_createActor	todo	10e8:25b9	address from the demo intrinsic table, verify
-world/actors/actor.cpp	Actor::I_createActorCru	todo	10a0:3d3f	address from the demo intrinsic table, verify
-world/actors/actor.cpp	Actor::I_doAnim	todo	10e8:0245	address from the demo intrinsic table, verify
+world/actors/actor.cpp	Actor::I_createActor	todo	10e8:25b1	orig: create (10e8:2378), 10e8:2608, load NPC data + weapon (10e8:0152), then anim from shape via 1118:010a; compare
+world/actors/actor.cpp	Actor::I_createActorCru	checked	10a0:3d3f	spawner path checked in #124 (10d8:0247)
+world/actors/actor.cpp	Actor::I_doAnim	todo		demo address 10e8:0245 lands inside 10e8:0152 (NPC data load), not doAnim: find the real one
 world/actors/actor.cpp	Actor::I_getAirWalkEnabled	todo		
 world/actors/actor.cpp	Actor::I_getAlignment	todo		
 world/actors/actor.cpp	Actor::I_getCurrentActivityNo	checked	10e8:3305	+2
@@ -1388,7 +1388,7 @@ world/actors/actor.cpp	Actor::I_getDefaultActivity2	checked	10e8:2ca4	+0xa
 world/actors/actor.cpp	Actor::I_getDex	todo		
 world/actors/actor.cpp	Actor::I_getDir	checked	10e8:370c	+0xc
 world/actors/actor.cpp	Actor::I_getEnemyAlignment	todo		
-world/actors/actor.cpp	Actor::I_getEquip	todo	10e8:27c8	address from the demo intrinsic table, verify
+world/actors/actor.cpp	Actor::I_getEquip	checked	10e8:27c0	NPC record +0x1b + slot*2 (ScummVM's slot+1 is its own numbering)
 world/actors/actor.cpp	Actor::I_getHp	checked	10e8:32ec	+0
 world/actors/actor.cpp	Actor::I_getInt	todo		
 world/actors/actor.cpp	Actor::I_getLastActivityNo	checked	10e8:3e2d	+4
@@ -1422,7 +1422,7 @@ world/actors/actor.cpp	Actor::I_setDefaultActivity1	checked	10e8:2bff	+8
 world/actors/actor.cpp	Actor::I_setDefaultActivity2	checked	10e8:2c1c	+0xa
 world/actors/actor.cpp	Actor::I_setDex	todo		
 world/actors/actor.cpp	Actor::I_setEnemyAlignment	todo		
-world/actors/actor.cpp	Actor::I_setEquip	todo	10e8:27fb	address from the demo intrinsic table, verify
+world/actors/actor.cpp	Actor::I_setEquip	todo	10e8:27f3	orig: refuses an occupied slot; family 10 sets active weapon if none; family 0xb/0xd refresh HUD boxes 0-4; compare with Actor::setEquip
 world/actors/actor.cpp	Actor::I_setFeignDeath	todo		
 world/actors/actor.cpp	Actor::I_setHp	todo		
 world/actors/actor.cpp	Actor::I_setImmortal	checked	10e8:2177	+0x13 bit1 (zero damage); ScummVM also clears ACT_INVINCIBLE
@@ -1430,11 +1430,11 @@ world/actors/actor.cpp	Actor::I_setInCombat	todo
 world/actors/actor.cpp	Actor::I_setInt	todo		
 world/actors/actor.cpp	Actor::I_setMana	checked	10e8:3466	+0x57
 world/actors/actor.cpp	Actor::I_setStr	todo		
-world/actors/actor.cpp	Actor::I_setTarget	todo	10e8:1e71	address from the demo intrinsic table, verify
+world/actors/actor.cpp	Actor::I_setTarget	checked	10e8:1e7e	same in effect (enemy-ai notes); demo address 10e8:1dfe is not a function
 world/actors/actor.cpp	Actor::I_setUnkByte	checked	10e8:3e10	+0x63
 world/actors/actor.cpp	Actor::I_setWithstandDeath	todo		
-world/actors/actor.cpp	Actor::I_teleport	todo	10e8:29fa	address from the demo intrinsic table, verify
-world/actors/actor.cpp	Actor::I_turnToward	todo	10e8:326b	address from the demo intrinsic table, verify
+world/actors/actor.cpp	Actor::I_teleport	todo	10e8:29f2	orig: leave fast area if map changes, camera moveTo if avatar is followed (2bc6), re-enter if on current map; compare with Actor::teleport
+world/actors/actor.cpp	Actor::I_turnToward	todo	10e8:3263	orig = 1148:009c(npc, dir, dir16, 0) (the turn routine of #165); ScummVM's adjacent-direction skip may not exist there
 world/actors/actor.cpp	Actor::activeWeaponIsSmall	todo		
 world/actors/actor.cpp	Actor::addFireAnimOffsets	todo		
 world/actors/actor.cpp	Actor::animDirMode	todo		
@@ -1593,7 +1593,7 @@ world/actors/avatar_mover_process.cpp	AvatarMoverProcess::standUpIfNeeded	todo
 world/actors/avatar_mover_process.cpp	AvatarMoverProcess::turnToDirection	todo		
 world/actors/avatar_mover_process.cpp	AvatarMoverProcess::~AvatarMoverProcess	todo		
 world/actors/battery_charger_process.cpp	BatteryChargerProcess::BatteryChargerProcess	todo		
-world/actors/battery_charger_process.cpp	BatteryChargerProcess::I_create	todo	1128:20c5	address from the demo intrinsic table, verify
+world/actors/battery_charger_process.cpp	BatteryChargerProcess::I_create	checked	1128:20c5	creates the process (ctor 1128:1f1a), returns pid; process itself unchecked
 world/actors/battery_charger_process.cpp	BatteryChargerProcess::loadData	todo		
 world/actors/battery_charger_process.cpp	BatteryChargerProcess::run	todo		
 world/actors/battery_charger_process.cpp	BatteryChargerProcess::saveData	todo		
@@ -1652,7 +1652,7 @@ world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::tryAttack	check
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::turnAngleToward	todo		
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::~CruAvatarMoverProcess	todo		
 world/actors/cru_healer_process.cpp	CruHealerProcess::CruHealerProcess	todo		
-world/actors/cru_healer_process.cpp	CruHealerProcess::I_create	todo	1128:20e5	address from the demo intrinsic table, verify
+world/actors/cru_healer_process.cpp	CruHealerProcess::I_create	checked	1128:20e5	creates the process (ctor 1128:1d70), returns pid; process itself unchecked
 world/actors/cru_healer_process.cpp	CruHealerProcess::loadData	todo		
 world/actors/cru_healer_process.cpp	CruHealerProcess::run	todo		
 world/actors/cru_healer_process.cpp	CruHealerProcess::saveData	todo		
@@ -1688,17 +1688,17 @@ world/actors/main_actor.cpp	MainActor::CanAddItem	todo
 world/actors/main_actor.cpp	MainActor::I_accumulateDexterity	todo		
 world/actors/main_actor.cpp	MainActor::I_accumulateIntelligence	todo		
 world/actors/main_actor.cpp	MainActor::I_accumulateStrength	todo		
-world/actors/main_actor.cpp	MainActor::I_addItemCru	todo	13e8:0330	address from the demo intrinsic table, verify
+world/actors/main_actor.cpp	MainActor::I_addItemCru	checked	13e8:0330	see #88 (selection) and the spare-clip deviation (#100)
 world/actors/main_actor.cpp	MainActor::I_clrAvatarInCombat	todo		
-world/actors/main_actor.cpp	MainActor::I_clrKeycards	todo	10e8:3d4b	address from the demo intrinsic table, verify
-world/actors/main_actor.cpp	MainActor::I_getMaxEnergy	todo	10e8:348b	address from the demo intrinsic table, verify
-world/actors/main_actor.cpp	MainActor::I_getNumberOfCredits	todo	10e8:3833	address from the demo intrinsic table, verify
-world/actors/main_actor.cpp	MainActor::I_hasKeycard	todo	10e8:3ce8	address from the demo intrinsic table, verify
+world/actors/main_actor.cpp	MainActor::I_clrKeycards	todo	10e8:3d43	orig also calls 10e8:3d23(0) and 10e8:3d06(0) (other avatar flags?) before clearing 1478:7e2f
+world/actors/main_actor.cpp	MainActor::I_getMaxEnergy	checked	10e8:3483	battery type 0/2500/5000/10000
+world/actors/main_actor.cpp	MainActor::I_getNumberOfCredits	todo		demo address 10e8:382b calls 10e8:3d6c on the avatar: not the credits query
+world/actors/main_actor.cpp	MainActor::I_hasKeycard	checked	10e8:3ce0	bit test on 1478:7e2f
 world/actors/main_actor.cpp	MainActor::I_isAvatarInCombat	todo		
 world/actors/main_actor.cpp	MainActor::I_removeItemCru	todo		
 world/actors/main_actor.cpp	MainActor::I_setAvatarInCombat	todo		
 world/actors/main_actor.cpp	MainActor::I_switchMap	todo		
-world/actors/main_actor.cpp	MainActor::I_teleportToEgg	todo	1090:04ce	address from the demo intrinsic table, verify
+world/actors/main_actor.cpp	MainActor::I_teleportToEgg	checked	1090:04ce	creates the teleport process 1090:011f(map, id, stasis)
 world/actors/main_actor.cpp	MainActor::MainActor	todo		
 world/actors/main_actor.cpp	MainActor::accumulateDex	todo		
 world/actors/main_actor.cpp	MainActor::accumulateInt	todo		
@@ -1823,12 +1823,12 @@ world/bobo_boomer_process.cpp	BoboBoomerProcess::saveData	todo
 world/camera_process.cpp	CameraProcess::CameraProcess	todo		
 world/camera_process.cpp	CameraProcess::GetCameraLocation	todo		
 world/camera_process.cpp	CameraProcess::GetLerped	todo		
-world/camera_process.cpp	CameraProcess::I_getCameraX	todo	1180:1cc5	address from the demo intrinsic table, verify
-world/camera_process.cpp	CameraProcess::I_getCameraY	todo	1180:1ccd	address from the demo intrinsic table, verify
-world/camera_process.cpp	CameraProcess::I_getCameraZ	todo	1180:1cd5	address from the demo intrinsic table, verify
-world/camera_process.cpp	CameraProcess::I_moveTo	todo	1180:0cba	address from the demo intrinsic table, verify
+world/camera_process.cpp	CameraProcess::I_getCameraX	checked	1180:1cc5	returns the camera point stored by moveTo (1478:8354)
+world/camera_process.cpp	CameraProcess::I_getCameraY	checked	1180:1ccd	1478:8356
+world/camera_process.cpp	CameraProcess::I_getCameraZ	checked	1180:1cd5	1478:8358
+world/camera_process.cpp	CameraProcess::I_moveTo	todo	1180:0cba	big: stores point, caches in chunks (10a8:13dd), scroll limits; see cache-in item #102
 world/camera_process.cpp	CameraProcess::I_scrollTo	todo		
-world/camera_process.cpp	CameraProcess::I_setCenterOn	todo	1180:1aa5	address from the demo intrinsic table, verify
+world/camera_process.cpp	CameraProcess::I_setCenterOn	todo	1180:1aa5	orig only stores the followed item (1478:2bc6); ScummVM's new CameraProcess(item) also jumps the camera at once: check visible effect
 world/camera_process.cpp	CameraProcess::I_startQuake	todo		
 world/camera_process.cpp	CameraProcess::I_stopQuake	todo		
 world/camera_process.cpp	CameraProcess::ResetCameraProcess	todo		
@@ -1843,7 +1843,7 @@ world/camera_process.cpp	CameraProcess::terminate	todo
 world/camera_process.cpp	CameraProcess::~CameraProcess	todo		
 world/container.cpp	Container::CanAddItem	todo		
 world/container.cpp	Container::Container	todo		
-world/container.cpp	Container::I_destroyContents	todo	10a0:14af	address from the demo intrinsic table, verify
+world/container.cpp	Container::I_destroyContents	todo	10a0:14af	orig: only families 6 and 7, then 1088:05cb; check which ScummVM classes those families map to
 world/container.cpp	Container::I_removeContents	todo		
 world/container.cpp	Container::addItem	todo		
 world/container.cpp	Container::assignObjId	todo		
@@ -1875,8 +1875,8 @@ world/crosshair_process.cpp	CrosshairProcess::run	todo
 world/crosshair_process.cpp	CrosshairProcess::saveData	todo		
 world/crosshair_process.cpp	CrosshairProcess::~CrosshairProcess	todo		
 world/current_map.cpp	CurrentMap::CurrentMap	todo		
-world/current_map.cpp	CurrentMap::I_canExistAt	todo	1148:0b67	address from the demo intrinsic table, verify
-world/current_map.cpp	CurrentMap::I_canExistAtPoint	todo	10a0:4071	address from the demo intrinsic table, verify
+world/current_map.cpp	CurrentMap::I_canExistAt	fixed	1148:0b67	#133 (canExistAtCru)
+world/current_map.cpp	CurrentMap::I_canExistAtPoint	fixed	10a0:406b	#138 (shape >= 0x800 fails)
 world/current_map.cpp	CurrentMap::addItem	todo		
 world/current_map.cpp	CurrentMap::addItemToEnd	todo		
 world/current_map.cpp	CurrentMap::addTargetItem	todo		
@@ -1924,11 +1924,11 @@ world/destroy_item_process.cpp	DestroyItemProcess::loadData	todo
 world/destroy_item_process.cpp	DestroyItemProcess::run	todo		
 world/destroy_item_process.cpp	DestroyItemProcess::saveData	todo		
 world/egg.cpp	Egg::Egg	todo		
-world/egg.cpp	Egg::I_getEggId	todo	1090:05c5	address from the demo intrinsic table, verify
-world/egg.cpp	Egg::I_getEggXRange	todo	1090:051d	address from the demo intrinsic table, verify
+world/egg.cpp	Egg::I_getEggId	checked	1090:05c5	map number array 7e0d
+world/egg.cpp	Egg::I_getEggXRange	checked	1090:051d	high nibble of 7e09
 world/egg.cpp	Egg::I_getEggYRange	todo		
 world/egg.cpp	Egg::I_setEggId	todo		
-world/egg.cpp	Egg::I_setEggXRange	todo	1090:055b	address from the demo intrinsic table, verify
+world/egg.cpp	Egg::I_setEggXRange	checked	1090:055b	high nibble of 7e09
 world/egg.cpp	Egg::I_setEggYRange	todo		
 world/egg.cpp	Egg::dumpInfo	todo		
 world/egg.cpp	Egg::hatch	todo		
@@ -1974,33 +1974,33 @@ world/gravity_process.cpp	GravityProcess::run	todo
 world/gravity_process.cpp	GravityProcess::saveData	todo		
 world/gravity_process.cpp	GravityProcess::setGravity	todo		
 world/gravity_process.cpp	GravityProcess::terminate	todo		
-world/item.cpp	Item::I_andStatus	todo	10a0:258b	address from the demo intrinsic table, verify
+world/item.cpp	Item::I_andStatus	checked	10a0:258b	flags &= mask
 world/item.cpp	Item::I_ascend	todo		
 world/item.cpp	Item::I_ask	todo		
-world/item.cpp	Item::I_avatarStoleSomething	todo	10a0:2fda	address from the demo intrinsic table, verify
+world/item.cpp	Item::I_avatarStoleSomething	checked	10a0:2fda	dead NPC returns 0; event 0x13 (mask 0x80000)
 world/item.cpp	Item::I_bark	todo		
 world/item.cpp	Item::I_canReach	todo		
-world/item.cpp	Item::I_cast	todo	10a0:2f3e	address from the demo intrinsic table, verify
+world/item.cpp	Item::I_cast	checked	10a0:2f3e	event 0x11 (mask 0x20000)
 world/item.cpp	Item::I_closeGump	todo		
-world/item.cpp	Item::I_create	todo	10a0:11e7	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_destroy	todo	10a0:1365	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_enterFastArea	todo	10a0:2b30	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_equip	todo	10a0:2a35	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_explode	todo	1148:0859	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_fall	todo	1038:1334	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_fireDistance	todo	1128:1755	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_fireWeapon	todo	1128:11da	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_getCX	todo	10a0:029a	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_getCY	todo	10a0:02de	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_getCZ	todo	10a0:0322	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_getClosestDirectionInRange	todo	10d0:0000	address from the demo intrinsic table, verify
+world/item.cpp	Item::I_create	todo	10a0:11e7	orig: shape > 0x7ff fails; sets shape/frame, flags from typeinfo; compare with ItemFactory::createItem + ethereal void
+world/item.cpp	Item::I_destroy	todo	10a0:1365	orig: no main-actor refusal; stops item sounds; NPC cleanup 10e8:213d; shapes 0x432,0x5a0,0x1fd,0x1fe,0x8f,0x59f,0x2b3,0x2ca make items within 0x608 fall (1038:1334); compare
+world/item.cpp	Item::I_enterFastArea	fixed	10a0:2b30	#188
+world/item.cpp	Item::I_equip	checked	10a0:2a35	event 0xA (mask 0x400)
+world/item.cpp	Item::I_explode	checked	1148:0859	= 1148:0891(item, type, destroy, 1) (#182)
+world/item.cpp	Item::I_fall	todo	1038:1334	orig: only if typeinfo bit0 clear and byte 7 (weight?) nonzero, then 1038:12a6 with 0x20000; compare with Item::fall
+world/item.cpp	Item::I_fireDistance	todo	1128:1755	shot-frame tables (0xd/8/0x2b/0x2a by kneel/avatar); compare loop
+world/item.cpp	Item::I_fireWeapon	fixed	1128:11da	#184
+world/item.cpp	Item::I_getCX	checked	10a0:029a	x - xdim*16 (halved: x/2 - xdim*8); the original ignores FLG_FLIPPED (Crusader items aren't flipped)
+world/item.cpp	Item::I_getCY	checked	10a0:02de	same with ydim
+world/item.cpp	Item::I_getCZ	checked	10a0:0322	z + zdim*4
+world/item.cpp	Item::I_getClosestDirectionInRange	todo	10d0:0000	orig branches on 8 vs 16 dirs; compare math
 world/item.cpp	Item::I_getContainer	todo		
 world/item.cpp	Item::I_getDirFromCoords	todo		
-world/item.cpp	Item::I_getDirFromItem	todo	10a0:1a3f	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_getDirFromTo16	todo	10d0:01c7	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_getDirToCoords	todo	10a0:19e9	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_getDirToItem	todo	10a0:1a74	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_getEtherealTop	todo	10a8:26a8	address from the demo intrinsic table, verify
+world/item.cpp	Item::I_getDirFromItem	todo	10a0:1a3f	orig = 10a0:1a1d on item2's halved x,y; compare direction mode
+world/item.cpp	Item::I_getDirFromTo16	todo	10d0:01c7	axis cases match (16 for same point); fixed-point atan path unverified
+world/item.cpp	Item::I_getDirToCoords	todo	10a0:19e9	orig = Direction_CruDirTo 10d0:0120 on halved points; ScummVM uses GetWorldDir 8 dirs: compare
+world/item.cpp	Item::I_getDirToItem	todo	10a0:1a74	= 10a0:19e9 to item2; same question as getDirToCoords
+world/item.cpp	Item::I_getEtherealTop	todo		demo address lands in 10a8:2680 (pops the ethereal top, clears flag 0x800): find the peek routine
 world/item.cpp	Item::I_getFamily	todo	10a0:0fc4	address from the demo intrinsic table, verify
 world/item.cpp	Item::I_getFamilyOfType	todo	10f8:054d	address from the demo intrinsic table, verify
 world/item.cpp	Item::I_getFootpadData	todo	10a0:1aa9	address from the demo intrinsic table, verify

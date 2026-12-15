@@ -1,0 +1,24 @@
+{
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "alert on",
+    "rumble hit low 26882 high 41041 ms 188",
+    "rumble hit low 26882 high 41041 ms 188",
+    "rumble hit low 24319 high 38911 ms 180",
+    "rumble hit low 23086 high 37846 ms 176",
+    "rumble hit low 24319 high 38911 ms 180",
+    "rumble hit low 26882 high 41041 ms 188",
+    "palette white: cycler paused",
+    "palette normal: cycler running",
+    "rumble hit low 23086 high 37846 ms 176",
+    "palette grey: cycler paused",
+    "palette normal: cycler running",
+    "palette black: cycler paused",
+    "palette normal: cycler running",
+    "rnd 2 5 x200: min 2 max 5",
+    "rnd 5 2 x200: min 2 max 5",
+    "rnd 3 3 x20: min 3 max 3"
+  ]
+}
