@@ -1354,7 +1354,7 @@ public:
 		kFullscreen = 1, kResolution, kFiltering, kFrameSkip, kZoom, kWideActivation, kBfi, kBfiBoost, kRefreshRate, kAspect = 60,
 		kMusic = 10, kSfx, kSpeech, kMute, kAudioQuality, kMusicStereo, kMusicReverb,
 		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40, kInstantFalling = 45, kWeaponTweaks = 46,
-		kMinimap = 50, kMinimapSize, kMinimapOpacity, kMeterNumbers = 55, kStanceIcon = 56, kTacticalRelative = 57, kSearchIcon = 58, kSearchPress = 59, kHudZoom = 80, kMinimapZoom,
+		kMinimap = 50, kMinimapSize, kMinimapOpacity, kMeterNumbers = 55, kStanceIcon = 56, kTacticalRelative = 57, kSearchIcon = 58, kSearchPress = 59, kMedikitCount = 47, kHudZoom = 80, kMinimapZoom,
 		kPrompts = 25, kPadButtons, kRumble, kDpadMove, kTank, kCameraSmoothing = 70, kAutosave = 75,
 		kMovement = 85, kTouchSize = 90, kTouchOpacity
 	};
@@ -1522,6 +1522,8 @@ public:
 			row(kCheats, Widget::kToggle, "CHEATS", "Allow the cheat keys and debug console commands.").value = confBool("cheat", false);
 			row(kMeterNumbers, Widget::kToggle, "METER NUMBERS",
 				"Show health and energy as numbers on the meters at the bottom, which are drawn wider to fit them. Off brings back the original meters.").value = confBool("hud_meter_numbers", true);
+			row(kMedikitCount, Widget::kToggle, "MEDIKIT COUNT",
+				"Show how many medikits you carry on the heart beside the health meter.").value = confBool("hud_medikit_count", true);
 			{
 				const MinimapSettings mm = minimapSettings();
 				Widget &m = row(kMinimap, Widget::kChoice, "MINIMAP",
@@ -1885,6 +1887,7 @@ public:
 			engine->applyGameSettings();
 			break;
 		case kMeterNumbers: ConfMan.setBool("hud_meter_numbers", w.value != 0); break;
+		case kMedikitCount: ConfMan.setBool("hud_medikit_count", w.value != 0); break;
 		case kStanceIcon: ConfMan.setBool("stance_icon", w.value != 0); break;
 		case kTacticalRelative: ConfMan.setBool("tactical_relative", w.value != 0); break;
 		case kSearchIcon: ConfMan.setBool("search_icon", w.value != 0); break;

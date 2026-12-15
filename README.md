@@ -134,6 +134,9 @@ The health and energy meters at the bottom show their numbers, current/max (hit 
 extra width repeats the border's own pixels, nothing is stretched. Options > Gameplay > Meter
 numbers (`hud_meter_numbers` in `templar.ini`) turns them off and brings back the original layout.
 
+The heart beside the health meter shows how many medikits the Silencer carries. Options >
+Gameplay > Medikit count (`hud_medikit_count`) turns it off.
+
 ## Camera
 
 **Camera follows Silencer** (Options > Gameplay, on by default) keeps the view on the Silencer instead

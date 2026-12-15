@@ -4,8 +4,8 @@
   "03-tactical.png": "a7efd1dc489f0f5a2db6551e1235613b",
   "04-crouch.png": "d40e5ef0b7e551638523d435b1a2ffe9",
   "05-crouch-no-lt.png": "fcbb90b62d91ffe587205494871404a4",
-  "06-option.png": "4b2c519b45dde086e07d878c2f37b495",
-  "07-off.png": "2f2c7d1855c4b549845512afe93f9692",
+  "06-option.png": "ec0fdb1b6aea5fad05366af4029742f0",
+  "07-off.png": "c91e51162d2782bef5d82a083149e77e",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

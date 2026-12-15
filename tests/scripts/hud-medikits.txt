@@ -1,0 +1,42 @@
+# The number of medikits carried, drawn on the heart of the health box
+# (hud_medikit_count, on by default): 0 at the start, then 3 are given. The Silencer is hurt (80 hit points) and uses a medikit
+# (Y), so the count drops from 3 to 2; then Options > Gameplay > MEDIKIT COUNT turns it off.
+#! --set hud_medikit_count=true
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return              # NEW GAME on the main menu
+f1200  key press return              # Loose Cannon
++600   key press escape              # skip the briefing
++600   screenshot 01-none.png
++5     do give 0x351 3                # three medikits
++30    screenshot 02-count.png
++5     do hp 80
++30    pad press y                   # use a medikit
++120   screenshot 03-used.png
++5     pad press start                # game menu
++30    pad press down
++5     pad press down
++5     pad press down
++5     pad press down
++5     pad press down
++5     pad press a                   # options
++30    pad press rb
++5     pad press rb                  # gameplay page
++30    pad press down                # camera smoothing
++5     pad press down                # wake the whole view
++5     pad press down                # instant falling
++5     pad press down                # auto search target
++5     pad press down                # search highlight
++5     pad press down                # outline colour
++5     pad press down                # frame limiter
++5     pad press down                # cheats
++5     pad press down                # meter numbers
++5     pad press down                # medikit count
++20    screenshot 04-option.png
++5     pad press right               # off
++5     pad press b                   # back to the game menu
++10    pad press b                   # back to the game
++60    screenshot 05-off.png
++1     quit

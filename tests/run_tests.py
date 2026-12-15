@@ -27,6 +27,8 @@ default; DEFAULT_SETS still turns it off so a script's run never depends on the
 default. The camera-edge-* scripts turn it on to keep the dormant code tested.
 Likewise the search highlight (outline by default) runs as the game's triangles
 unless a script sets search_highlight itself, so older screenshots stay valid.
+The same goes for the medikit count on the HUD heart (hud_medikit_count): off
+unless a script turns it on.
 
 Besides screenshots, the game prints "Event:" lines for changes the tests
 follow (for now, the search target: see src/game/templar-search.h). They are
@@ -50,7 +52,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "tests" / "scripts"
 EXPECTED = ROOT / "tests" / "expected"
 # Settings every script runs with; a script's own "#! --set" comes later and wins.
-DEFAULT_SETS = ["--set", "camera_keep_in_level=false", "--set", "search_highlight=triangles"]
+DEFAULT_SETS = ["--set", "camera_keep_in_level=false", "--set", "search_highlight=triangles",
+                "--set", "hud_medikit_count=false"]
 
 
 def find_exe(arg):
