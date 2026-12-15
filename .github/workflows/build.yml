@@ -58,6 +58,7 @@ jobs:
       - run: ccache --show-stats
       - run: python tests/run_tests.py --smoke-only
       - run: python tests/packaging/test_windows_dlls.py
+      - run: python tests/packaging/test_app_icon.py build/templar.exe
       # The artifact is the same self-contained folder a release ships: templar.exe, ultima8.dat
       # and every DLL it needs that isn't part of Windows (stage_release.py fails otherwise).
       - run: python scripts/stage_release.py --system windows-x64 --build build --out stage
@@ -105,6 +106,7 @@ jobs:
       - run: python3 tests/run_tests.py --smoke-only
       - run: python3 tests/packaging/test_windows_dlls.py
       - run: python3 tests/packaging/test_bump_version.py
+      - run: python3 tests/packaging/test_app_icon.py
       - run: python3 scripts/stage_release.py --system linux-x64 --build build --out stage
       - name: The staged program finds its libraries
         run: |
