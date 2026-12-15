@@ -62,6 +62,14 @@ public:
 
 	void getShapeId(uint16 &flexId, uint32 &shapenum) const;
 
+#ifdef TEMPLAR
+	//! Templar: add a frame built at runtime (the shape owns it). Returns its number.
+	uint32 addFrame(ShapeFrame *frame) {
+		_frames.push_back(frame);
+		return _frames.size() - 1;
+	}
+#endif
+
 	// This will detect the format of a shape
 	static const ConvertShapeFormat *DetectShapeFormat(const uint8 *data, uint32 size);
 	static const ConvertShapeFormat *DetectShapeFormat(Common::SeekableReadStream &ds, uint32 size);

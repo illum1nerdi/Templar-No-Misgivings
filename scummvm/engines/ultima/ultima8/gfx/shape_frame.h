@@ -37,6 +37,10 @@ class ShapeFrame {
 public:
 
 	ShapeFrame(const RawShapeFrame *rawframe);
+#ifdef TEMPLAR
+	//! Templar: a frame from 8-bit palette pixels (w * h, keycolor = transparent).
+	ShapeFrame(const uint8 *pixels, int w, int h, int xoff, int yoff, uint8 keycolor);
+#endif
 	~ShapeFrame();
 
 	int16 &_width;
