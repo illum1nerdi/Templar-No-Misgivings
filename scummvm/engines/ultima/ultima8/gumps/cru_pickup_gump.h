@@ -65,6 +65,9 @@ public:
 	void saveData(Common::WriteStream *ws) override;
 
 private:
+#ifdef TEMPLAR
+	void layout();
+#endif
 	uint32 _startFrame;
 	uint32 _itemShapeNo;
 	uint16 _gumpShapeNo;

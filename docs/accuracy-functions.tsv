@@ -632,6 +632,7 @@ gumps/cru_pickup_gump.cpp	CruPickupGump::CruPickupGump	todo
 gumps/cru_pickup_gump.cpp	CruPickupGump::InitGump	checked		see docs/accuracy.md
 gumps/cru_pickup_gump.cpp	CruPickupGump::PaintThis	todo		
 gumps/cru_pickup_gump.cpp	CruPickupGump::addCountText	todo		
+gumps/cru_pickup_gump.cpp	CruPickupGump::layout	deviation	1188:010f	Templar: picture+name centred as a group, 10 px gap (shrinks to 4, box grows by pieces); DOS draws picture centred at 33, count at 53,20, name at 66,10
 gumps/cru_pickup_gump.cpp	CruPickupGump::loadData	todo		
 gumps/cru_pickup_gump.cpp	CruPickupGump::saveData	todo		
 gumps/cru_pickup_gump.cpp	CruPickupGump::updateForNewItem	todo		

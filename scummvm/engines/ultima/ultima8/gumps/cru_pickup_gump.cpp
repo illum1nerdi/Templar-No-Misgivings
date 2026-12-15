@@ -48,6 +48,15 @@ static const int ITEM_AREA_WIDTH = 60;
 
 // A high "random" index so we can always find this..
 static const int COUNT_TEXT_INDEX = 0x100;
+#ifdef TEMPLAR
+static const int NAME_TEXT_INDEX = 0x101;
+static const int ITEM_PICTURE_INDEX = 0x102;
+// Templar: the picture and the name are centred as one group, this far
+// apart if the box has room (Illuminerdi, 2026-12-15), down to MIN_GAP.
+static const int PICTURE_NAME_GAP = 10;
+static const int MIN_GAP = 4;
+static const int MIN_PADDING = 4;
+#endif
 
 DEFINE_RUNTIME_CLASSTYPE_CODE(CruPickupGump)
 CruPickupGump::CruPickupGump() : Gump(), _startFrame(0), _itemShapeNo(0), _q(0),
@@ -142,6 +151,9 @@ void CruPickupGump::InitGump(Gump *newparent, bool take_focus) {
 	// Paint the item name text
 	TextWidget *text = new TextWidget(ITEM_AREA_WIDTH, bgframe->_height / 2 - 5, _itemName, true, ITEM_TEXT_FONT);
 	text->InitGump(this, false);
+#ifdef TEMPLAR
+	text->SetIndex(NAME_TEXT_INDEX);
+#endif
 
 	// Paint the count if needed
 	addCountText();
@@ -153,7 +165,62 @@ void CruPickupGump::InitGump(Gump *newparent, bool take_focus) {
 	itemgump->InitGump(this, false);
 	itemgump->UpdateDimsFromShape();
 	itemgump->Move(ITEM_AREA_WIDTH / 2 - itemframe->_width / 2, _dims.height() / 2 - itemframe->_height / 2);
+#ifdef TEMPLAR
+	itemgump->SetIndex(ITEM_PICTURE_INDEX);
+	layout();
+#endif
 }
+
+#ifdef TEMPLAR
+/**
+ * Templar: centre the picture (with its count, if any) and the name as one
+ * group, with equal space left and right. The original (1188:010f) drew the
+ * picture centred at 33 and the name at 66, whatever their widths, which
+ * left a wide gap after narrow pictures such as keycards. The gap is
+ * PICTURE_NAME_GAP, smaller if the box is too narrow; if even MIN_GAP
+ * doesn't fit, the box grows by whole background pieces.
+ */
+void CruPickupGump::layout() {
+	Gump *picture = FindGump(&FindByIndex<ITEM_PICTURE_INDEX>);
+	Gump *name = FindGump(&FindByIndex<NAME_TEXT_INDEX>);
+	Gump *count = FindGump(&FindByIndex<COUNT_TEXT_INDEX>);
+	if (!picture || !name)
+		return;
+	const Common::Rect32 pd = picture->getDims();
+	const int pw = pd.width();
+	int32 nw = 0, nh = 0;
+	if (Font *font = FontManager::get_instance()->getGameFont(ITEM_TEXT_FONT, true))
+		font->getStringSize(_itemName, nw, nh);
+	int cw = 0;
+	if (count) {
+		int32 ch = 0, w = 0;
+		if (Font *font = FontManager::get_instance()->getGameFont(COUNT_TEXT_FONT, true))
+			font->getStringSize(Common::String::format("%d", _q), w, ch);
+		cw = w + 1;
+	}
+	const int content = pw + cw + nw;
+	int width = _dims.width();
+	int gap = CLIP(width - 2 * MIN_PADDING - content, MIN_GAP, PICTURE_NAME_GAP);
+	if (content + gap + 2 * MIN_PADDING > width) {
+		// Grow by whole pieces: the background is tiled, never stretched.
+		const int piece = 28;
+		const int pieces = (content + gap + 2 * MIN_PADDING + piece - 1) / piece;
+		for (int i = width / piece; i < pieces; i++) {
+			Gump *bg = new TranslucentGump(i * piece, 0, piece, _dims.height());
+			bg->SetShape(FrameID(GameData::GUMPS, PICKUP_GUMP_SHAPE, 0), false);
+			bg->InitGump(this, false);
+		}
+		width = pieces * piece;
+		_dims.setWidth(width);
+		gap = CLIP(width - 2 * MIN_PADDING - content, MIN_GAP, PICTURE_NAME_GAP);
+	}
+	const int left = (width - (content + gap)) / 2;
+	picture->Move(left, _dims.height() / 2 - pd.height() / 2);
+	if (count)
+		count->Move(left + pw + 1, _dims.height() / 2 + 3);
+	name->Move(left + pw + cw + gap, _dims.height() / 2 - 5);
+}
+#endif
 
 void CruPickupGump::updateForNewItem(const Item *item) {
 	assert(item);
@@ -183,6 +250,9 @@ void CruPickupGump::addCountText() {
 	TextWidget *count = new TextWidget(ITEM_AREA_WIDTH / 2 + 22, _dims.height() / 2 + 3, qstr, true, COUNT_TEXT_FONT);
 	count->InitGump(this, false);
 	count->SetIndex(COUNT_TEXT_INDEX);
+#ifdef TEMPLAR
+	layout();
+#endif
 }
 
 
