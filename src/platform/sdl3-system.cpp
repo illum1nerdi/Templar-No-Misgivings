@@ -25,6 +25,7 @@
 #include "platform/aspect.h"
 #include "platform/screen-filter.h"
 #include "platform/bfi.h"
+#include "platform/frame-queue.h"
 #include "platform/android.h"
 #include "platform/touch-controls.h"
 #include "ui/templar-ui.h"
@@ -933,9 +934,13 @@ void OSystem_SDL3::refreshBfi() {
 	                    SDL_GetTicks() >= _bfiRetryAt;
 	if (canRun != _bfiActive || plan.refreshesPerStrobe != _bfiPlan.refreshesPerStrobe) {
 		_bfiPacer.reset(plan);
-		if (canRun != _bfiActive)
+		if (canRun != _bfiActive) {
 			debug(1, "Black frame insertion %s (%.2f Hz, %d refreshes per 60 Hz strobe)", canRun ? "on" : "off",
 			      plan.refreshHz, plan.refreshesPerStrobe);
+			// With BFI one more frame may wait for the display (frame-queue.h).
+			if (_renderer && _window && setBfiFrameQueue(_renderer, _window, canRun))
+				debug(1, "Frames queued for the display: %d", canRun ? 2 : 1);
+		}
 	}
 	_bfiPlan = plan;
 	_bfiActive = canRun;
