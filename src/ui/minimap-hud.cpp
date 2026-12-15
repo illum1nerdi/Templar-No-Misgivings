@@ -22,11 +22,13 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+// First: it uses the standard library, which ScummVM's headers fence off.
+#include "game/map-rooms-logic.h"
+
 #include "ui/minimap-hud.h"
 #include "game/quick-items.h"
 #include "ui/map-data.h"
 #include "ui/map-rooms.h"
-#include "game/map-rooms-logic.h"
 #include "game/loadout.h"
 #include "ui/templar-ui.h"
 #include "platform/zoom.h"
