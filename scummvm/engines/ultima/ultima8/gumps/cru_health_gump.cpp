@@ -73,7 +73,14 @@ void CruHealthGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scale
 	const int barw = 67;
 #endif
 	// max width = 67 (wider with the meter numbers)
+#ifdef TEMPLAR
+	// Templar: the original (11b0:0192) fills x 34 to 34 + hp * 66 / max
+	// inclusive, and only while hp is nonzero: one pixel more than ScummVM's
+	// hp * 67 / max below full health.
+	int width = max_hp ? (current_hp ? (current_hp * (barw - 1)) / max_hp + 1 : 0) : barw;
+#else
 	int width = max_hp ? ((current_hp * barw) / max_hp) : barw;
+#endif
 
 	const Palette *gamepal = PaletteManager::get_instance()->getPalette(PaletteManager::Pal_Game);
 	if (!gamepal)

@@ -1,0 +1,10 @@
+{
+  "01-half.png": "7b111c0df6c21898314318e4ef0fa6cf",
+  "02-one.png": "7f9d9f3752f9125d1c1a7feaeff84f2a",
+  "03-empty.png": "ceeff4ca5eb9638927d2a6e2d6bd7444",
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)"
+  ]
+}
