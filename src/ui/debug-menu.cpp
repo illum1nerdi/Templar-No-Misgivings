@@ -60,10 +60,6 @@ const char *const kPages[kPageCount] = { "STOP/GO", "SPEEDS", "TURNS", "AIM", "D
 const int kCombatPage = 3;
 const int kDrawingPage = 4;
 const int kCameraPage = 5;
-const int kWindowChoices[] = { 0, 67, 100, 133, 167, 200, 267 };
-const int kWindowCount = sizeof(kWindowChoices) / sizeof(kWindowChoices[0]);
-const int kTurnMsChoices[] = { 60, 90, 120, 160, 200, 250, 330 };
-const int kTurnMsCount = sizeof(kTurnMsChoices) / sizeof(kTurnMsChoices[0]);
 
 // The choice nearest to the current value.
 int nearestChoice(const int *choices, int count, int cur) {
@@ -88,7 +84,7 @@ const int kEdgeBoxCount = sizeof(kEdgeBoxChoices) / sizeof(kEdgeBoxChoices[0]);
 class DebugMenuScreen : public MenuScreen {
 public:
 	enum { kTabBase = 900, kMovement = 1, kReset = 2, kStopAtEdges = 3, kEdgeReturn = 4,
-	       kSmoothMotion = 5, kMotionWindow = 6, kMotionAll = 7, kTurnBlend = 8, kTurnMs = 9, kCrouchAim = 10, kEdgeMargin = 11, kQuickStyle = 12, kSearchHold = 13, kBombSpeed = 14,
+	       kCrouchAim = 10, kEdgeMargin = 11, kQuickStyle = 12, kSearchHold = 13, kBombSpeed = 14,
 	       kEdgeBox = 15, kEdgeBoxShow = 16, kReticleAcc = 17, kReticleMin = 18, kReticleMax = 19, kReticleMaxAt = 20, kSettingBase = 100 };
 
 	Backdrop backdrop() const override { return kBackdropWorld; }
@@ -189,35 +185,6 @@ public:
 			bs.enabled = e.value != 0;
 		}
 		if (_page == kDrawingPage) {
-			const bool motion = ConfMan.getBool("actor_motion_smoothing");
-			Widget &m = row(kSmoothMotion, Widget::kToggle, "SMOOTH MOTION",
-				"ON: the Silencer is drawn moving at an even speed instead of in the game's uneven 30 Hz steps. "
-				"Drawing only: where he really is, and everything the game does, is unchanged.");
-			m.value = motion;
-			Widget &w = row(kMotionWindow, Widget::kChoice, "AVERAGING",
-				"How long a stretch of his path is averaged to even out his stride. Longer is steadier, but he is "
-				"drawn further behind where he really is. 0 MS only glides each 30 Hz step.");
-			for (int c = 0; c < kWindowCount; c++)
-				w.choices.push_back(Common::String::format("%d MS", kWindowChoices[c]));
-			w.value = nearestChoice(kWindowChoices, kWindowCount, ConfMan.getInt("actor_motion_window_ms"));
-			w.enabled = motion;
-			Widget &t = row(kTurnBlend, Widget::kChoice, "TURNS WHILE MOVING",
-				"SNAP: the new facing at once (the original). FACINGS: he swings through the facings in between. "
-				"CROSSFADE: the old facing fades out over the new one.");
-			t.choices.push_back("SNAP");
-			t.choices.push_back("FACINGS");
-			t.choices.push_back("CROSSFADE");
-			t.value = CLIP(ConfMan.getInt("turn_blend"), 0, 2);
-			Widget &tm = row(kTurnMs, Widget::kChoice, "TURN TIME",
-				"How long a half turn (180 degrees) takes to draw with FACINGS or CROSSFADE. Smaller turns take their share.");
-			for (int c = 0; c < kTurnMsCount; c++)
-				tm.choices.push_back(Common::String::format("%d MS", kTurnMsChoices[c]));
-			tm.value = nearestChoice(kTurnMsChoices, kTurnMsCount, ConfMan.getInt("turn_blend_ms"));
-			tm.enabled = t.value != 0;
-			Widget &al = row(kMotionAll, Widget::kToggle, "ALL ACTORS",
-				"ON: smooth motion and turns for every actor on screen, not only the Silencer.");
-			al.value = ConfMan.getBool("actor_motion_all");
-			al.enabled = motion || t.value != 0;
 			Widget &q = row(kQuickStyle, Widget::kChoice, "D-PAD ITEMS",
 				"How the D-pad quick items under the minimap stand off the scene: BORDER (1 px of black round each "
 				"icon, the default) or SHADOW (a soft drop shadow).");
@@ -398,21 +365,6 @@ public:
 			logEvent("debug menu: camera_edge_box_show=%d", w.value != 0);
 			return;
 		}
-		if (w.id == kSmoothMotion || w.id == kMotionAll) {
-			const char *key = w.id == kSmoothMotion ? "actor_motion_smoothing" : "actor_motion_all";
-			ConfMan.setBool(key, w.value != 0);
-			logEvent("debug menu: %s=%d", key, w.value != 0);
-			rebuild(w.id);
-			return;
-		}
-		if (w.id == kMotionWindow || w.id == kTurnMs) {
-			const bool win = w.id == kMotionWindow;
-			const int v = win ? kWindowChoices[CLIP(w.value, 0, kWindowCount - 1)] : kTurnMsChoices[CLIP(w.value, 0, kTurnMsCount - 1)];
-			const char *key = win ? "actor_motion_window_ms" : "turn_blend_ms";
-			ConfMan.setInt(key, v);
-			logEvent("debug menu: %s=%d", key, v);
-			return;
-		}
 		if (w.id == kCrouchAim) {
 			const int v = CLIP(w.value * 25, 0, kCrouchAimBonusMax);
 			ConfMan.setInt("crouch_aim_bonus", v);
@@ -458,12 +410,6 @@ public:
 		if (w.id == kQuickStyle) {
 			ConfMan.set("quick_items_style", w.value ? "shadow" : "border");
 			logEvent("debug menu: quick_items_style=%s", w.value ? "shadow" : "border");
-			return;
-		}
-		if (w.id == kTurnBlend) {
-			ConfMan.setInt("turn_blend", CLIP(w.value, 0, 2));
-			logEvent("debug menu: turn_blend=%d", CLIP(w.value, 0, 2));
-			rebuild(w.id);
 			return;
 		}
 		if (w.id < kSettingBase)

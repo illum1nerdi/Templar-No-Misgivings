@@ -62,7 +62,7 @@ void registerEngineDefaults() {
 	ConfMan.registerDefault("actor_motion_smoothing", false);
 	ConfMan.registerDefault("actor_motion_all", false);
 	ConfMan.registerDefault("actor_motion_window_ms", 133);
-	ConfMan.registerDefault("turn_blend", 1);
+	ConfMan.registerDefault("turn_blend", 0);
 	ConfMan.registerDefault("turn_blend_ms", 120);
 	// Templar: steadier aim while crouched, percent (src/game/combat-logic.h).
 	ConfMan.registerDefault("crouch_aim_bonus", 50);
