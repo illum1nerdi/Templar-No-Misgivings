@@ -1088,6 +1088,22 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		logEvent("roofed items from %d %d %d awake %d asleep %d (black roof pieces %d)", a.x, a.y, a.z, awake, asleep, roofs);
 		return true;
 	}
+	else if (!strcmp(what, "splash")) {
+		// "splash TYPE DAMAGE DIV DX DY": blast damage of fire type TYPE
+		// around the Silencer's position plus DX DY (FireType::
+		// applySplashDamageAround, range divisor DIV), logging each item hit.
+		int type = 0, damage = 0, div = 1, dx = 0, dy = 0;
+		if (sscanf(arg, "%d %d %d %d %d", &type, &damage, &div, &dx, &dy) != 5 || div < 1)
+			return false;
+		const FireType *ft = GameData::get_instance()->getFireType(type);
+		if (!ft)
+			return false;
+		const Point3 p = getControlledActor()->getLocation();
+		FireType::_logSplash = true;
+		ft->applySplashDamageAround(Point3(p.x + dx, p.y + dy, p.z), damage, div, nullptr, nullptr);
+		FireType::_logSplash = false;
+		return true;
+	}
 	else if (!strcmp(what, "shootitem")) {
 		// "shootitem SHAPE DAMAGE TYPE": a shot hits a new item of SHAPE 256
 		// units east of the Silencer (Item::receiveShotCru), logging the

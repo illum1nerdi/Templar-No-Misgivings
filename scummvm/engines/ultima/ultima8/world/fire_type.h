@@ -88,6 +88,10 @@ public:
 
 	uint16 getRandomDamage() const;
 
+#ifdef TEMPLAR
+	//! Log each item a blast damages (script do splash)
+	static bool _logSplash;
+#endif
 	void applySplashDamageAround(const Point3 &pt, int damage, int rangediv,
 								 const Item *exclude, const Item *src) const;
 
