@@ -17,97 +17,97 @@ audio/audio_mixer.cpp	AudioMixer::setVolume	na		mixer glue
 audio/audio_mixer.cpp	AudioMixer::stopSample	na		mixer glue
 audio/audio_mixer.cpp	AudioMixer::~AudioMixer	na		mixer glue
 audio/audio_process.cpp	AudioProcess::AudioProcess	na		port setup
-audio/audio_process.cpp	AudioProcess::I_isSFXPlaying	todo		
+audio/audio_process.cpp	AudioProcess::I_isSFXPlaying	na		No Regret intrinsic only
 audio/audio_process.cpp	AudioProcess::I_isSFXPlayingForObject	checked	10a0:39eb	1450:0633: sfx 1..0x200, item and sfx match, channel still on that sample
-audio/audio_process.cpp	AudioProcess::I_playAmbientSFX	todo		
+audio/audio_process.cpp	AudioProcess::I_playAmbientSFX	u8		Ultima 8 intrinsic
 audio/audio_process.cpp	AudioProcess::I_playAmbientSFXCru	fixed	10a0:3953	1450:02c5: no loop end in ASFX header (+0xc) plays once; skip if any item plays it; 4 loop slots. Loop region (+8..+0xc) not ported (whole sample loops)
 audio/audio_process.cpp	AudioProcess::I_playSFX	checked	12d8:0476	12e8:0136(sfx, full volume 0x40, centre, once)
 audio/audio_process.cpp	AudioProcess::I_playSFXCru	fixed	10a0:3934	starts without stopping the item's others (#94)
 audio/audio_process.cpp	AudioProcess::I_playSFXCruRestart	fixed	10a0:3991	(#94)
-audio/audio_process.cpp	AudioProcess::I_setVolumeForObjectSFX	todo		
-audio/audio_process.cpp	AudioProcess::I_setVolumeSFX	todo		
+audio/audio_process.cpp	AudioProcess::I_setVolumeForObjectSFX	na		No Regret intrinsic only
+audio/audio_process.cpp	AudioProcess::I_setVolumeSFX	u8		Ultima 8 intrinsic
 audio/audio_process.cpp	AudioProcess::I_stopAllSFX	checked	12d8:054a	12e8:032e stops all 12 channels
-audio/audio_process.cpp	AudioProcess::I_stopSFX	todo		
+audio/audio_process.cpp	AudioProcess::I_stopSFX	u8		Ultima 8 intrinsic
 audio/audio_process.cpp	AudioProcess::I_stopSFXCru	checked	10a0:39b0	Intrinsic03B 1450:0486 stops the FIRST slot with item+sfx (ScummVM all; same in practice). Intrinsic076 10a0:39cf -> 1450:0551 all of the item
 audio/audio_process.cpp	AudioProcess::calculateSoundVolume	fixed	1450:0000	distance steps (#128)
-audio/audio_process.cpp	AudioProcess::continueSpeech	todo		
-audio/audio_process.cpp	AudioProcess::getSpeechLength	todo		
-audio/audio_process.cpp	AudioProcess::isSFXPlaying	todo		
-audio/audio_process.cpp	AudioProcess::isSFXPlayingForObject	todo		
-audio/audio_process.cpp	AudioProcess::isSpeechPlaying	todo		
-audio/audio_process.cpp	AudioProcess::loadData	todo		
-audio/audio_process.cpp	AudioProcess::pauseAllSamples	todo		
+audio/audio_process.cpp	AudioProcess::continueSpeech	u8		U8 speech; No Remorse voices are SFX
+audio/audio_process.cpp	AudioProcess::getSpeechLength	u8		U8 speech; No Remorse voices are SFX
+audio/audio_process.cpp	AudioProcess::isSFXPlaying	na		helper for the No Regret intrinsic
+audio/audio_process.cpp	AudioProcess::isSFXPlayingForObject	checked	1450:06c0	whether a slot plays that sound for the item (#192)
+audio/audio_process.cpp	AudioProcess::isSpeechPlaying	u8		U8 speech; No Remorse voices are SFX
+audio/audio_process.cpp	AudioProcess::loadData	na		our save format
+audio/audio_process.cpp	AudioProcess::pauseAllSamples	na		port: menu pause
 audio/audio_process.cpp	AudioProcess::playAmbientSFXCru	fixed	1450:02c5	Templar helper for Intrinsic02A
-audio/audio_process.cpp	AudioProcess::playSFX	todo		
-audio/audio_process.cpp	AudioProcess::playSample	todo		
-audio/audio_process.cpp	AudioProcess::playSpeech	todo		
-audio/audio_process.cpp	AudioProcess::run	todo		
-audio/audio_process.cpp	AudioProcess::saveData	todo		
-audio/audio_process.cpp	AudioProcess::setVolumeForObjectSFX	todo		
-audio/audio_process.cpp	AudioProcess::setVolumeSFX	todo		
-audio/audio_process.cpp	AudioProcess::stopAllExceptSpeech	todo		
-audio/audio_process.cpp	AudioProcess::stopSFX	todo		
-audio/audio_process.cpp	AudioProcess::stopSpeech	todo		
-audio/audio_process.cpp	AudioProcess::unpauseAllSamples	todo		
-audio/audio_process.cpp	AudioProcess::~AudioProcess	todo		
-audio/audio_sample.cpp	AudioSample::AudioSample	todo		
-audio/audio_sample.cpp	AudioSample::~AudioSample	todo		
-audio/cru_music_process.cpp	CruMusicProcess::CruMusicProcess	todo		
-audio/cru_music_process.cpp	CruMusicProcess::isPlaying	todo		
-audio/cru_music_process.cpp	CruMusicProcess::loadData	todo		
-audio/cru_music_process.cpp	CruMusicProcess::pauseMusic	todo		
-audio/cru_music_process.cpp	CruMusicProcess::playCombatMusic	todo		
-audio/cru_music_process.cpp	CruMusicProcess::playMusic	todo		
-audio/cru_music_process.cpp	CruMusicProcess::playMusic_internal	todo		
-audio/cru_music_process.cpp	CruMusicProcess::queueMusic	todo		
-audio/cru_music_process.cpp	CruMusicProcess::restoreMusic	todo		
-audio/cru_music_process.cpp	CruMusicProcess::restoreTrackState	todo		
-audio/cru_music_process.cpp	CruMusicProcess::run	todo		
-audio/cru_music_process.cpp	CruMusicProcess::saveData	todo		
-audio/cru_music_process.cpp	CruMusicProcess::saveTrackState	todo		
-audio/cru_music_process.cpp	CruMusicProcess::unpauseMusic	todo		
-audio/cru_music_process.cpp	CruMusicProcess::unqueueMusic	todo		
-audio/cru_music_process.cpp	CruMusicProcess::~CruMusicProcess	todo		
-audio/midi_player.cpp	MidiPlayer::MidiPlayer	todo		
-audio/midi_player.cpp	MidiPlayer::hasBranchIndex	todo		
-audio/midi_player.cpp	MidiPlayer::isFading	todo		
-audio/midi_player.cpp	MidiPlayer::isPlaying	todo		
-audio/midi_player.cpp	MidiPlayer::load	todo		
-audio/midi_player.cpp	MidiPlayer::loadTransitionData	todo		
-audio/midi_player.cpp	MidiPlayer::onTimer	todo		
-audio/midi_player.cpp	MidiPlayer::pause	todo		
-audio/midi_player.cpp	MidiPlayer::play	todo		
-audio/midi_player.cpp	MidiPlayer::playTransition	todo		
-audio/midi_player.cpp	MidiPlayer::setLooping	todo		
-audio/midi_player.cpp	MidiPlayer::startFadeOut	todo		
-audio/midi_player.cpp	MidiPlayer::stop	todo		
-audio/midi_player.cpp	MidiPlayer::syncSoundSettings	todo		
-audio/midi_player.cpp	MidiPlayer::timerCallback	todo		
-audio/midi_player.cpp	MidiPlayer::xmidiCallback	todo		
-audio/midi_player.cpp	MidiPlayer::~MidiPlayer	todo		
-audio/music_flex.cpp	MusicFlex::MusicFlex	todo		
-audio/music_flex.cpp	MusicFlex::SongInfo::SongInfo	todo		
-audio/music_flex.cpp	MusicFlex::SongInfo::~SongInfo	todo		
-audio/music_flex.cpp	MusicFlex::cache	todo		
-audio/music_flex.cpp	MusicFlex::getAdlibTimbres	todo		
-audio/music_flex.cpp	MusicFlex::getSongInfo	todo		
-audio/music_flex.cpp	MusicFlex::getXMidi	todo		
-audio/music_flex.cpp	MusicFlex::isCached	todo		
-audio/music_flex.cpp	MusicFlex::loadSongInfo	todo		
-audio/music_flex.cpp	MusicFlex::uncache	todo		
-audio/music_flex.cpp	MusicFlex::~MusicFlex	todo		
-audio/music_process.cpp	MusicProcess::I_pauseMusic	todo		
+audio/audio_process.cpp	AudioProcess::playSFX	checked	1450:021e	free slot + play, stops nothing (#94)
+audio/audio_process.cpp	AudioProcess::playSample	na		mixer glue
+audio/audio_process.cpp	AudioProcess::playSpeech	u8		U8 speech; No Remorse voices are SFX
+audio/audio_process.cpp	AudioProcess::run	fixed	1450:0813	looping-slot volume by distance (#128)
+audio/audio_process.cpp	AudioProcess::saveData	na		our save format
+audio/audio_process.cpp	AudioProcess::setVolumeForObjectSFX	na		No Regret only
+audio/audio_process.cpp	AudioProcess::setVolumeSFX	na		No Regret/U8 only
+audio/audio_process.cpp	AudioProcess::stopAllExceptSpeech	na		port
+audio/audio_process.cpp	AudioProcess::stopSFX	checked	1450:050b	stop by item/sound (#192)
+audio/audio_process.cpp	AudioProcess::stopSpeech	u8		U8 speech; No Remorse voices are SFX
+audio/audio_process.cpp	AudioProcess::unpauseAllSamples	na		port: menu pause
+audio/audio_process.cpp	AudioProcess::~AudioProcess	na		
+audio/audio_sample.cpp	AudioSample::AudioSample	na		sample container
+audio/audio_sample.cpp	AudioSample::~AudioSample	na		
+audio/cru_music_process.cpp	CruMusicProcess::CruMusicProcess	na		port setup (orig ctor 11f8:0000)
+audio/cru_music_process.cpp	CruMusicProcess::isPlaying	na		port
+audio/cru_music_process.cpp	CruMusicProcess::loadData	na		our save format
+audio/cru_music_process.cpp	CruMusicProcess::pauseMusic	na		No Regret only
+audio/cru_music_process.cpp	CruMusicProcess::playCombatMusic	na		empty (U8 only)
+audio/cru_music_process.cpp	CruMusicProcess::playMusic	checked	11f8:0143	Remorse path = playMusic_internal
+audio/cru_music_process.cpp	CruMusicProcess::playMusic_internal	fixed	11f8:0143	track 16 steps m16b, m16c, m16a (ScummVM a, b, c, then credits); test music-track16. Original restarts even the same track; usecode never asks for 17/18 (original numbers 17+ are cred/menu/buyme)
+audio/cru_music_process.cpp	CruMusicProcess::queueMusic	na		port
+audio/cru_music_process.cpp	CruMusicProcess::restoreMusic	na		port
+audio/cru_music_process.cpp	CruMusicProcess::restoreTrackState	na		port: menu music
+audio/cru_music_process.cpp	CruMusicProcess::run	na		restarts a finished module (modules loop)
+audio/cru_music_process.cpp	CruMusicProcess::saveData	na		our save format
+audio/cru_music_process.cpp	CruMusicProcess::saveTrackState	na		port: menu music
+audio/cru_music_process.cpp	CruMusicProcess::unpauseMusic	na		No Regret only
+audio/cru_music_process.cpp	CruMusicProcess::unqueueMusic	na		port
+audio/cru_music_process.cpp	CruMusicProcess::~CruMusicProcess	na		
+audio/midi_player.cpp	MidiPlayer::MidiPlayer	u8		MIDI music (U8)
+audio/midi_player.cpp	MidiPlayer::hasBranchIndex	u8		MIDI music (U8)
+audio/midi_player.cpp	MidiPlayer::isFading	u8		MIDI music (U8)
+audio/midi_player.cpp	MidiPlayer::isPlaying	u8		MIDI music (U8)
+audio/midi_player.cpp	MidiPlayer::load	u8		MIDI music (U8)
+audio/midi_player.cpp	MidiPlayer::loadTransitionData	u8		MIDI music (U8)
+audio/midi_player.cpp	MidiPlayer::onTimer	u8		MIDI music (U8)
+audio/midi_player.cpp	MidiPlayer::pause	u8		MIDI music (U8)
+audio/midi_player.cpp	MidiPlayer::play	u8		MIDI music (U8)
+audio/midi_player.cpp	MidiPlayer::playTransition	u8		MIDI music (U8)
+audio/midi_player.cpp	MidiPlayer::setLooping	u8		MIDI music (U8)
+audio/midi_player.cpp	MidiPlayer::startFadeOut	u8		MIDI music (U8)
+audio/midi_player.cpp	MidiPlayer::stop	u8		MIDI music (U8)
+audio/midi_player.cpp	MidiPlayer::syncSoundSettings	u8		MIDI music (U8)
+audio/midi_player.cpp	MidiPlayer::timerCallback	u8		MIDI music (U8)
+audio/midi_player.cpp	MidiPlayer::xmidiCallback	u8		MIDI music (U8)
+audio/midi_player.cpp	MidiPlayer::~MidiPlayer	u8		MIDI music (U8)
+audio/music_flex.cpp	MusicFlex::MusicFlex	u8		U8 music flex
+audio/music_flex.cpp	MusicFlex::SongInfo::SongInfo	u8		U8 music flex
+audio/music_flex.cpp	MusicFlex::SongInfo::~SongInfo	u8		U8 music flex
+audio/music_flex.cpp	MusicFlex::cache	u8		U8 music flex
+audio/music_flex.cpp	MusicFlex::getAdlibTimbres	u8		U8 music flex
+audio/music_flex.cpp	MusicFlex::getSongInfo	u8		U8 music flex
+audio/music_flex.cpp	MusicFlex::getXMidi	u8		U8 music flex
+audio/music_flex.cpp	MusicFlex::isCached	u8		U8 music flex
+audio/music_flex.cpp	MusicFlex::loadSongInfo	u8		U8 music flex
+audio/music_flex.cpp	MusicFlex::uncache	u8		U8 music flex
+audio/music_flex.cpp	MusicFlex::~MusicFlex	u8		U8 music flex
+audio/music_process.cpp	MusicProcess::I_pauseMusic	na		No Regret only
 audio/music_process.cpp	MusicProcess::I_playMusic	todo	11f8:0143	orig: track 0x10 rotates a letter a..c in a file name (1478:3bbb+3) each time; check Remorse track 16 handling
 audio/music_process.cpp	MusicProcess::I_stopMusic	checked	11f8:0223	stops when music is enabled and playing
-audio/music_process.cpp	MusicProcess::I_unpauseMusic	todo		
-audio/music_process.cpp	MusicProcess::MusicProcess	todo		
-audio/music_process.cpp	MusicProcess::~MusicProcess	todo		
-audio/raw_audio_sample.cpp	RawAudioSample::RawAudioSample	todo		
-audio/raw_audio_sample.cpp	RawAudioSample::makeStream	todo		
-audio/raw_audio_sample.cpp	RawAudioSample::~RawAudioSample	todo		
-audio/sonarc_audio_sample.cpp	SonarcAudioSample::GenerateOneTable	todo		
-audio/sonarc_audio_sample.cpp	SonarcAudioSample::SonarcAudioSample	todo		
-audio/sonarc_audio_sample.cpp	SonarcAudioSample::audio_decode	todo		
+audio/music_process.cpp	MusicProcess::I_unpauseMusic	na		No Regret only
+audio/music_process.cpp	MusicProcess::MusicProcess	na		
+audio/music_process.cpp	MusicProcess::~MusicProcess	na		
+audio/raw_audio_sample.cpp	RawAudioSample::RawAudioSample	na		ASFX decode
+audio/raw_audio_sample.cpp	RawAudioSample::makeStream	todo		loops the whole sample; the original loops the ASFX header's region (+8..+0xc): open item
+audio/raw_audio_sample.cpp	RawAudioSample::~RawAudioSample	na		
+audio/sonarc_audio_sample.cpp	SonarcAudioSample::GenerateOneTable	u8		Sonarc speech (U8)
+audio/sonarc_audio_sample.cpp	SonarcAudioSample::SonarcAudioSample	u8		Sonarc speech (U8)
+audio/sonarc_audio_sample.cpp	SonarcAudioSample::audio_decode	u8		Sonarc speech (U8)
 audio/sonarc_audio_sample.cpp	SonarcAudioSample::decode_EC	todo		
 audio/sonarc_audio_sample.cpp	SonarcAudioSample::decode_LPC	todo		
 audio/sonarc_audio_sample.cpp	SonarcAudioSample::decompressFrame	todo		

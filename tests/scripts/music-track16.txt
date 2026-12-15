@@ -1,0 +1,18 @@
+# Mission music track 16 against the original (CRUSADER.EXE 11f8:0143): each
+# play steps the last letter of "m16a" first, so it goes m16b, m16c, m16a and
+# round again (tracks 17, 18, 16). ScummVM went m16a, m16b, m16c and then the
+# credits music (track 19) every fourth time.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++2400  do music 16
++1     do music 16
++1     do music 16
++1     do music 16
++1     do music 16
++1     do music 3
++5     quit
