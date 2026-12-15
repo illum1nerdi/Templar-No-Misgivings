@@ -99,9 +99,10 @@ that landed them.
 | Floor-hatch spewer bombs fly at 70% speed along the same arc (`bomb_speed`, debug menu AIM page) and never get the reticle; `do hurl`/`do find` script commands, test spewer-bombs | #144 |
 | Accuracy reticle: the targeting reticle's size follows the chance the next shot hits (the game's own spread rules against the target's box), drawn with the original's lock-on frames and no lock-on animation; `reticle_accuracy`, sizes and "largest at" chance on the debug menu AIM page; `do reticle`, test reticle-accuracy | #152 |
 | Version rule: every merged fix or update adds 1 to the 0.X on the title screen; `bump_version.py --after/--check`, CI job `version`; screenshot tests show V0.X | #169 |
-| Keyboard turning on the spot (arrow keys, tank controls) has its own Modern speed, 150% by default (debug menu TURNS: KEYBOARD TURN SPEED); the controller keeps its faster turns | this PR |
+| Keyboard turning on the spot (arrow keys, tank controls) has its own Modern speed, 150% by default (debug menu TURNS: KEYBOARD TURN SPEED); the controller keeps its faster turns | #171 |
 | Mouse pointer in play: the game's red arrow shows on mouse movement or a click and hides 5 seconds after the mouse was last used, or at once on controller input (never for touch); `expect pointer`, test mouse-pointer | #172 |
-| Mission 1 fade-in matches DOS: no extra fade from white at a new game, the briefing puts back the black palette it found, and fades to the game palette or to black step every colour one level of 63 per tick (pale first, colour last); test mission1-fade-in | this PR |
+| Weapon out, the keyboard turns at the fast rate by default and Shift slows it for fine aiming (debug menu TURNS: SHIFT SLOWS WEAPON-OUT TURNS, on); the original is the other way round | #173 |
+| Mission 1 fade-in matches DOS: no extra fade from white at a new game, the briefing puts back the black palette it found, and fades to the game palette or to black step every colour one level of 63 per tick (pale first, colour last); test mission1-fade-in | #176 |
 
 ## Phase 1: standalone port, parity with ScummVM
 

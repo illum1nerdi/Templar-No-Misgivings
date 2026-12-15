@@ -138,8 +138,15 @@ void CruAvatarMoverProcess::run() {
 		}
 		if (!hasMovementFlags(MOVE_FORWARD | MOVE_JUMP | MOVE_STEP)) {
 			// See comment on _avatarAngle in header about these constants
+			bool fastTurn = hasMovementFlags(MOVE_RUN);
+#ifdef TEMPLAR
+			// Modern: the keyboard turns fast with the weapon out, Shift
+			// slows it for fine aiming (Illuminerdi).
+			if (Templar::moveTuning().modern && Templar::moveTuning().shiftSlowsAim && keyboardTurning())
+				fastTurn = !fastTurn;
+#endif
 			if (hasMovementFlags(MOVE_TURN_LEFT)) {
-				if (hasMovementFlags(MOVE_RUN))
+				if (fastTurn)
 					_avatarAngle -= 375;
 				else
 					_avatarAngle -= 150;
@@ -148,7 +155,7 @@ void CruAvatarMoverProcess::run() {
 					_avatarAngle += 36000;
 			}
 			if (hasMovementFlags(MOVE_TURN_RIGHT)) {
-				if (hasMovementFlags(MOVE_RUN))
+				if (fastTurn)
 					_avatarAngle += 375;
 				else
 					_avatarAngle += 150;
@@ -389,15 +396,11 @@ void CruAvatarMoverProcess::handleCombatMode() {
 	if (x != 0 || y != 0) {
 		Direction nextdir = (_avatarAngle >= 0 ? Direction_FromCentidegrees(_avatarAngle) : avatar->getDir());
 
-#ifdef TEMPLAR
-		// The keyboard's turn keys turn at their own speed (game/movement.h).
-		Templar::moveSetKeyTurn(keyboardTurning());
-#endif
+		// (With the weapon out the turn keys move _avatarAngle at a set rate
+		// above, so the turn animations play at the setting-off speed and
+		// don't hold that rate back.)
 		if (checkTurn(nextdir, true))
 			return;
-#ifdef TEMPLAR
-		Templar::moveSetKeyTurn(false);
-#endif
 
 		Animation::Sequence nextanim = Animation::combatStand;
 		if ((lastanim == Animation::run || lastanim == Animation::combatRunSmallWeapon) && !hasMovementFlags(MOVE_RUN)) {

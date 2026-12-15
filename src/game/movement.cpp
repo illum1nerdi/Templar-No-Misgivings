@@ -98,8 +98,11 @@ static const MoveSetting kSettings[] = {
 	  "How fast he turns on the spot without moving off, with the controller (0.1 s per eighth of a turn at 100%). INSTANT faces the new way at once. The keyboard's turn keys use KEYBOARD TURN SPEED instead.",
 	  kMoveChoice, 200, CHOICES(kTurnSpeed), "%", 2 },
 	{ "move_key_turn_speed", "KEYBOARD TURN SPEED",
-	  "How fast he turns on the spot with the keyboard's turn keys (the arrow keys' tank controls), walking or running, weapon out or not (0.1 s per eighth of a turn at 100%). Slower than the controller's turns, which aim with a stick.",
+	  "How fast he turns on the spot with the keyboard's turn keys (the arrow keys' tank controls), weapon holstered, walking or running (0.1 s per eighth of a turn at 100%). Slower than the controller's turns, which aim with a stick.",
 	  kMoveChoice, 150, CHOICES(kKeyTurnSpeed), "%", 2 },
+	{ "move_shift_slow_aim", "SHIFT SLOWS WEAPON-OUT TURNS",
+	  "On: with the weapon out, the keyboard's turn keys turn at the fast rate (3.75 degrees a tick) and holding Shift slows them to the fine rate (1.5). Off: the original, slow unless Shift is held.",
+	  kMoveToggle, 1, nullptr, 0, "", 2 },
 	{ "move_quick_turns", "QUICK TURNS WHILE MOVING",
 	  "On: a sharp turn while walking or running goes straight into the new direction. Off: he first slows to a walking step the old way, then turns on the spot (the original).",
 	  kMoveToggle, 1, nullptr, 0, "", 2 },
@@ -220,6 +223,7 @@ const MoveTuning &moveTuning() {
 	t.startTurn = value("move_start_turn") != 0;
 	t.startTurnSpeed = value("move_start_turn_speed");
 	t.keyTurnSpeed = value("move_key_turn_speed");
+	t.shiftSlowsAim = value("move_shift_slow_aim") != 0;
 	t.sidestepDistance = value("move_sidestep_distance");
 	t.backstepDistance = value("move_backstep_distance");
 	// Free analog movement: mothballed, the analog fields keep their defaults (off).
