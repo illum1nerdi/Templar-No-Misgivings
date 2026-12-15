@@ -1,0 +1,12 @@
+{
+  "01-alcove-corner.png": "b2fb8816df3795b07ff7437257172fed",
+  "02-map-screen.png": "b7bb229566c7886393314ea4c6b5fc69",
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "room at 59722 61954 0: reachable, shown",
+    "room at 59680 60800 0: unreachable, hidden",
+    "room at 59390 61374 0: reachable, shown",
+    "alert on"
+  ]
+}

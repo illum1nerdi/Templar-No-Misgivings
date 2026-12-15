@@ -103,6 +103,7 @@ that landed them.
 | Mouse pointer in play: the game's red arrow shows on mouse movement or a click and hides 5 seconds after the mouse was last used, or at once on controller input (never for touch); `expect pointer`, test mouse-pointer | #172 |
 | Weapon out, the keyboard turns at the fast rate by default and Shift slows it for fine aiming (debug menu TURNS: SHIFT SLOWS WEAPON-OUT TURNS, on); the original is the other way round | #173 |
 | Mission 1 fade-in matches DOS: no extra fade from white at a new game, the briefing puts back the black palette it found, and fades to the game palette or to black step every colour one level of 63 per tick (pale first, colour last); test mission1-fade-in | #176 |
+| Minimap wall corners: wall ends closer than the Silencer is wide (96) are joined, so corners are drawn and the fog of war and the room search no longer see or walk through them; the room search keeps below the top of his floor (no way round over roofs or the floor above) and no longer counts the edge of the area as reachable, so scenery outside the buildings stays hidden; test minimap-corners | #175 |
 
 ## Phase 1: standalone port, parity with ScummVM
 
