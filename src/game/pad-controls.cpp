@@ -1169,6 +1169,39 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		Item::_logExplode = false;
 		return true;
 	}
+	else if (!strcmp(what, "fastnpc")) {
+		// "fastnpc NPC [ACTIVITY]": NPC (after starting ACTIVITY, if given)
+		// leaves the fast area and enters it again (Item::leaveFastArea /
+		// enterFastArea, CRUSADER.EXE 10a0:2dad / 2b30), logging its
+		// activity, combat state and activity process before and after.
+		unsigned npc = 0;
+		int activity = -1;
+		if (sscanf(arg, "%u %d", &npc, &activity) < 1)
+			return false;
+		Actor *a = getActor(static_cast<ObjId>(npc));
+		if (!a)
+			return false;
+		if (activity >= 0)
+			a->setActivity(activity);
+		auto report = [&](const char *when) {
+			static const uint16 types[] = {0x255, 0x257, 0x25e, 0x25f, AttackProcess::ATTACK_PROC_TYPE};
+			Kernel *k = Kernel::get_instance();
+			char procs[64] = "";
+			for (uint16 t : types)
+				if (k->findProcess(a->getObjId(), t))
+					snprintf(procs + strlen(procs), sizeof(procs) - strlen(procs), " 0x%X", t);
+			logEvent("fastnpc %u %s: activity %u last %u combat %d ready %d procs%s", npc, when,
+			         a->getCurrentActivityNo(), a->getLastActivityNo(), a->isInCombat() ? 1 : 0,
+			         a->hasActorFlags(Actor::ACT_WEAPONREADY) ? 1 : 0, procs[0] ? procs : " none");
+		};
+		report("before");
+		Item::_logFastArea = true;
+		a->leaveFastArea();
+		a->enterFastArea();
+		Item::_logFastArea = false;
+		report("after");
+		return true;
+	}
 	else if (!strcmp(what, "shootat")) {
 		// "shootat SHAPE TYPE": a new item of SHAPE 160 units east of the
 		// Silencer (none for 0) and a shot of fire type TYPE from him toward
