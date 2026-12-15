@@ -12,5 +12,5 @@ f1100  key press down                 # LOAD GAME
 +30    key press return               # yes
 +400   key press escape               # close the computer message the save holds
 +60    key press l                    # loadout
-+30    screenshot loaded.png          # yellow, red, green, blue (pickup order)
++30    screenshot loaded.png          # the keyring: 4 cards, newest three fanned
 +1     quit

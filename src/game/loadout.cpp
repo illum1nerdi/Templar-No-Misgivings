@@ -30,6 +30,8 @@
 #include "ultima/ultima8/world/item_factory.h"
 #include "ultima/ultima8/world/weapon_info.h"
 #include "ultima/ultima8/world/world.h"
+#include "ultima/ultima8/world/current_map.h"
+#include "ultima/ultima8/filesys/raw_archive.h"
 #include "ultima/ultima8/world/fire_type.h"
 
 namespace Templar {
@@ -227,6 +229,40 @@ bool itemIcon(uint16 shape, uint16 &gumpShape, uint16 &gumpFrame) {
 	gumpShape = wi->_displayGumpShape;
 	gumpFrame = wi->_displayGumpFrame;
 	return true;
+}
+
+char keycardLetter(int id) {
+	using namespace Ultima::Ultima8;
+	static int cachedMap = -1;
+	static Common::Array<uint8> ids;
+	World *world = World::get_instance();
+	GameData *gd = GameData::get_instance();
+	if (!world || !world->getCurrentMap() || !gd || !gd->getFixed())
+		return '?';
+	const int map = world->getCurrentMap()->getNum();
+	if (map != cachedMap) {
+		cachedMap = map;
+		ids.clear();
+		// The map's own item file (16-byte records: shape at 5, quality at 10).
+		Common::SeekableReadStream *rs = gd->getFixed()->get_datasource(map);
+		if (rs) {
+			uint8 rec[16];
+			bool seen[256] = {};
+			while (rs->read(rec, 16) == 16) {
+				const uint16 shape = rec[5] | (rec[6] << 8);
+				if (shape == 0x111 || shape == 0x31d || shape == 0x31e)
+					seen[rec[10]] = true;
+			}
+			delete rs;
+			for (int i = 0; i < 256; i++)
+				if (seen[i])
+					ids.push_back(i);
+		}
+	}
+	for (uint i = 0; i < ids.size() && i < 26; i++)
+		if (ids[i] == id)
+			return 'A' + i;
+	return '?';
 }
 
 void equipWeapon(Item *weapon) {

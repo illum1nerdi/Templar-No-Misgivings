@@ -1,7 +1,7 @@
-# Keycards on the loadout screen: after the equipment, one cell per card in
-# the order picked up (each opens the doors of its own ID, whatever its
-# colour). They don't count against the equipment slots. A card whose door bit
-# the Silencer already holds opens the same doors, so it adds nothing.
+# Keycards on the loadout screen: one KEYRING cell after the equipment (not
+# counted against the slots). On it, a card beside the panel lists every
+# keycard in pickup order with the letter of the door ID it opens in this
+# mission. A card whose ID the Silencer already holds adds nothing.
 f100   pad press b
 f200   pad press b
 f300   pad press b
@@ -14,8 +14,8 @@ f1200  pad press a                  # Loose Cannon
 +5     pad press b
 +5     do keycard 2 12              # frame (colour), door bit
 +1     do keycard 0 6
-+1     do keycard 3 8
-+1     do keycard 1 7
++1     do keycard 3 20
++1     do keycard 1 1
 +1     do keycard 0 3               # a second red card
 +1     do keycard 1 12              # bit 12 again: no new card
 +30    pad press back
@@ -24,7 +24,9 @@ f1200  pad press a                  # Loose Cannon
 +5     pad press right
 +5     pad press right
 +5     pad press down               # the keycard row
-+5     pad press right              # green, red, yellow, blue, red
++5     pad press left
++5     pad press left
++5     pad press left               # the keyring
 +30    screenshot 02-keycards.png
 +5     pad press a                  # nothing to select: stays open
 +30    screenshot 03-still-open.png

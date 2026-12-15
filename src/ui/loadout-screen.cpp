@@ -5,8 +5,8 @@
  * the HUD's weapon box (108x28) with the same picture; equipment cells are
  * half as wide. On the rebel base the storage locker opens beside it as a
  * second grid, and items move between the two. Keycards picked up in the
- * mission follow the Silencer's equipment, one cell per card: each opens
- * the doors of its own ID, whatever its colour.
+ * mission share one KEYRING cell after the equipment; on it, a card lists
+ * every keycard with the letter of the doors it opens.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -71,7 +71,7 @@ struct Entry {
 	Item *item = nullptr;
 	uint16 shape = 0;
 	uint16 quality = 0;
-	int keyFrame = -1;       // keycards: the card's frame (colour)
+	int keyFrame = -1;       // the keyring: its front card's frame (colour)
 	bool valid() const { return shape != 0; }
 	bool keycard() const { return keyFrame >= 0; }
 };
@@ -83,10 +83,6 @@ const Common::Array<uint16> &keycards() {
 	return av ? av->getKeycardList() : kNone;
 }
 
-const char *keycardName(int frame) {
-	static const char *const kNames[] = { "RED KEYCARD", "BLUE KEYCARD", "GREEN KEYCARD", "YELLOW KEYCARD" };
-	return frame >= 0 && frame < 4 ? kNames[frame] : "KEYCARD";
-}
 
 class LoadoutScreen : public MenuScreen {
 public:
@@ -166,6 +162,9 @@ public:
 			if (_storage && p.width() > 700)
 				paintInHand(p);
 		}
+		const Widget *w = const_cast<LoadoutScreen *>(this)->focused();
+		if (w && !_carry && const_cast<LoadoutScreen *>(this)->entryAt(w->id).keycard())
+			paintKeyring(p, w->rect);
 	}
 
 	bool input(MenuInput in) override {
@@ -325,7 +324,7 @@ private:
 	int keyCells() const {
 		if (_storage)
 			return 0;
-		return keycards().size();
+		return keycards().empty() ? 0 : 1; // the keyring
 	}
 
 	int capacity(int side, int sec) const {
@@ -360,11 +359,11 @@ private:
 				e.quality = e.item->getQuality();
 			} else if (sec == kItems && !_storage) {
 				const Common::Array<uint16> &cards = keycards();
-				const int k = index - l.size();
-				if (k < (int)cards.size()) {
+				if (index == (int)l.size() && !cards.empty()) {
+					// The keyring: the newest card in front, the count of cards.
 					e.shape = kKeycardShape;
-					e.keyFrame = cards[k] & 0xff;
-					e.quality = cards[k] >> 8; // the door ID it opens
+					e.keyFrame = cards.back() & 0xff;
+					e.quality = cards.size();
 				}
 			}
 		} else {
@@ -551,6 +550,38 @@ private:
 		}
 	}
 
+	/**
+	 * Beside the keyring: every keycard held, in pickup order, each with the
+	 * letter of the doors (card readers) it opens in this mission.
+	 */
+	void paintKeyring(Painter &p, const Common::Rect &cell) {
+		const Common::Array<uint16> &cards = keycards();
+		uint16 gs, gf;
+		if (cards.empty() || !itemIcon(kKeycardShape, gs, gf))
+			return;
+		Shape *sh = GameData::get_instance()->getGumps()->getShape(gs);
+		const int entryW = 24, entryH = 21 + 4 + Painter::fontHeight(kFontItem);
+		const int cols = MIN<int>(7, cards.size()), rows = (cards.size() + 6) / 7;
+		const int th = Painter::fontHeight(kFontLabel);
+		const int w = MAX<int>(cols * entryW + 20, Painter::textWidth(kFontLabel, "KEYCARDS") + 20);
+		const int h = 8 + th + 6 + rows * entryH + (rows - 1) * 4 + 8;
+		int x = _panel[kPlayer].right + 8, y = cell.top + cell.height() / 2 - h / 2;
+		if (x + w > p.width() - 4)
+			x = p.width() - 4 - w;
+		y = CLIP(y, 4, p.height() - 24 - h);
+		const Common::Rect r(x, y, x + w, y + h);
+		p.panel(r, true);
+		p.text(kFontLabel, "KEYCARDS", x + 10, y + 8);
+		for (uint i = 0; i < cards.size(); i++) {
+			const int cx = x + 10 + (i % 7) * entryW, cy = y + 8 + th + 6 + (i / 7) * (entryH + 4);
+			const uint16 frame = gf + (cards[i] & 0xff);
+			const Common::Point sz = Painter::shapeSize(sh, frame);
+			p.shape(sh, frame, cx + (entryW - sz.x) / 2, cy);
+			const char letter[2] = { keycardLetter(cards[i] >> 8), 0 };
+			p.text(kFontItem, letter, cx + entryW / 2, cy + 21 + 4, kAlignCenter, kColGreenBright);
+		}
+	}
+
 	/** Widescreen: a card between the grids naming what is in hand. */
 	void paintInHand(Painter &p) {
 		const int cw = 300, ch = 92;
@@ -601,19 +632,26 @@ private:
 		if (sec == kWeapons)
 			shown = side == kPlayer ? weaponClips(e.item) : -1;
 		else if (e.keycard())
-			shown = -1;
+			shown = e.quality;
 		else if (isStackable(e.shape) && (e.quality > 1 || isAmmo(e.shape)))
 			shown = stackCount(e.shape, e.quality);
 
 		uint16 gs, gf;
 		if (itemIcon(e.shape, gs, gf)) {
-			// A keycard's picture follows its colour, as on the pickup notice.
-			if (e.keycard())
-				gf += e.keyFrame;
 			Shape *sh = GameData::get_instance()->getGumps()->getShape(gs);
-			Common::Point sz = Painter::shapeSize(sh, gf);
 			const int nudge = shown >= 0 ? (sec == kWeapons ? 6 : 5) : 0;
-			p.shape(sh, gf, r.left + (r.width() - sz.x) / 2 - nudge, r.top + (r.height() - sz.y) / 2);
+			if (e.keycard()) {
+				// The keyring: up to three cards fanned, the newest in front.
+				const Common::Array<uint16> &cards = keycards();
+				const int n = MIN<int>(3, cards.size());
+				const Common::Point sz = Painter::shapeSize(sh, gf);
+				const int x0 = r.left + (r.width() - sz.x - (n - 1) * 5) / 2 - nudge;
+				for (int i = 0; i < n; i++)
+					p.shape(sh, gf + (cards[cards.size() - n + i] & 0xff), x0 + i * 5, r.top + (r.height() - sz.y) / 2);
+			} else {
+				Common::Point sz = Painter::shapeSize(sh, gf);
+				p.shape(sh, gf, r.left + (r.width() - sz.x) / 2 - nudge, r.top + (r.height() - sz.y) / 2);
+			}
 		}
 		if (shown >= 0)
 			p.text(kFontYellow, Common::String::format("%d", shown), r.right - 3,
@@ -673,9 +711,9 @@ private:
 				name = "EMPTY SLOT";
 				line = _carry ? "PLACE IT HERE" : "";
 			} else {
-				name = e.keycard() ? Common::String(keycardName(e.keyFrame)) : itemName(e.shape);
+				name = e.keycard() ? Common::String("KEYRING") : itemName(e.shape);
 				if (e.keycard()) {
-					line = "EACH CARD OPENS ITS OWN DOORS";
+					line = Common::String::format("%d KEYCARD%s", e.quality, e.quality == 1 ? "" : "S");
 				} else if (idSection(w->id) == kWeapons) {
 					const int rounds = side == kPlayer ? weaponRounds(e.item) : -1;
 					if (side == kLocker)
