@@ -47,6 +47,12 @@ public:
 
 	bool loadData(Common::ReadStream *rs, uint32 version);
 	void saveData(Common::WriteStream *ws) override;
+
+#ifdef TEMPLAR
+private:
+	//! The number of medikits carried, drawn on the heart (hud_medikit_count).
+	void paintMedikitCount(RenderSurface *surf, int count);
+#endif
 };
 
 } // End of namespace Ultima8

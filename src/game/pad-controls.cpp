@@ -1350,6 +1350,32 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		av->setMana(av->getMaxMana());
 		return true;
 	}
+	else if (!strcmp(what, "give")) {
+		// "give SHAPE COUNT": that many of an item picked up straight into
+		// the Silencer's inventory, one at a time as the game adds pickups.
+		unsigned shape = 0, count = 0;
+		if (sscanf(arg, "%i %u", (int *)&shape, &count) != 2)
+			return false;
+		MainActor *av = getMainActor();
+		if (!av)
+			return false;
+		for (unsigned i = 0; i < count; i++) {
+			Item *item = ItemFactory::createItem(shape, 0, 1, 0, 0, 0, 0, true);
+			if (!item)
+				return false;
+			if (!av->addItemCru(item, false))
+				item->destroy();
+		}
+		return true;
+	}
+	else if (!strcmp(what, "hp")) {
+		// "hp N": set the Silencer's hit points (the shield can't take it).
+		Actor *a = getControlledActor();
+		if (!a)
+			return false;
+		a->setHP(atoi(arg));
+		return true;
+	}
 	else if (!strcmp(what, "spawn")) {
 		// Any item by shape, frame and quality at an offset from the Silencer.
 		unsigned shape = 0, frame = 0, quality = 0;

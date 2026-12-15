@@ -28,6 +28,12 @@
 #include "ultima/ultima8/world/get_object.h"
 
 #ifdef TEMPLAR
+#include "common/config-manager.h"
+#include "ultima/ultima8/gfx/fonts/font.h"
+#include "ultima/ultima8/gfx/fonts/font_manager.h"
+#include "ultima/ultima8/gfx/fonts/rendered_text.h"
+#include "ultima/ultima8/gfx/texture.h"
+#include "game/loadout.h"
 #include "game/pad-controls.h"
 #include "ui/templar-ui.h"
 #endif
@@ -78,6 +84,9 @@ void CruHealthGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scale
 #ifdef TEMPLAR
 	if (_extraWidth > 0)
 		paintMeterNumbers(surf, current_hp, max_hp);
+	// The medikits he carries, on the heart (hud_medikit_count, Illuminerdi).
+	if (a && ConfMan.getBool("hud_medikit_count"))
+		paintMedikitCount(surf, Templar::medikitCount());
 	// With a controller in use, the button that uses a medikit, at the same
 	// spot as the item box's Use item button. Read each frame, so it follows
 	// remapping.
@@ -88,6 +97,34 @@ void CruHealthGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scale
 	}
 #endif
 }
+
+#ifdef TEMPLAR
+// The middle of the heart in the box's left part, in gump pixels (frame 2 of
+// the box shape; the heart is 13x11 at x 11-23, y 4-14, so this sits the
+// digits on its fuller top half).
+static const int HEART_CX = 17, HEART_CY = 13;
+
+void CruHealthGump::paintMedikitCount(RenderSurface *surf, int count) {
+	Font *font = FontManager::get_instance()->getGameFont(15, true);
+	if (!font)
+		return;
+	const Common::String s = Common::String::format("%d", MAX(count, 0));
+	int32 w, h;
+	font->getStringSize(s, w, h);
+	unsigned int remaining;
+	RenderedText *text = font->renderText(s, remaining);
+	const int x = HEART_CX - w / 2;
+	const int y = HEART_CY - h / 2;
+	// A 1 px black outline all round, so the digits read on the red heart.
+	const uint32 black = TEX32_PACK_RGBA(0, 0, 0, 0xff);
+	for (int dy = -1; dy <= 1; dy++)
+		for (int dx = -1; dx <= 1; dx++)
+			if (dx || dy)
+				text->drawBlended(surf, x + dx, y + dy, black);
+	text->drawBlended(surf, x, y, TEX32_PACK_RGBA(0xff, 0xff, 0xff, 0xff));
+	delete text;
+}
+#endif
 
 void CruHealthGump::saveData(Common::WriteStream *ws) {
 	CruStatGump::saveData(ws);

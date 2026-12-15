@@ -42,6 +42,7 @@ static const uint32 kLockerVersion = 1;
 // The rebel base (CruAvatarMoverProcess uses the same number).
 static const int kRebelBaseMap = 40;
 static const uint16 kCreditsShape = 0x4ed;
+static const uint16 kMedikitShape = 0x351; // MainActor::useMedikit
 
 static Locker g_locker;
 
@@ -130,6 +131,19 @@ void carriedItems(Common::Array<Item *> &out) {
 	if (credits)
 		out.push_back(credits);
 	av->getItemsWithShapeFamily(out, ShapeInfo::SF_CRUAMMO, true);
+}
+
+int medikitCount() {
+	MainActor *av = getMainActor();
+	if (!av)
+		return 0;
+	Common::Array<Item *> items;
+	av->getItemsWithShapeFamily(items, ShapeInfo::SF_CRUINVITEM, true);
+	int n = 0;
+	for (const Item *it : items)
+		if (it->getShape() == kMedikitShape)
+			n += it->getQuality();
+	return n;
 }
 
 int carryLimit(uint16 shape) {

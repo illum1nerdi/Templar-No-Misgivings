@@ -81,6 +81,8 @@ void carriedWeapons(Common::Array<Item *> &out);
 /** Everything else he carries that the item box can show: items, bombs, credits, ammo. */
 void carriedItems(Common::Array<Item *> &out);
 
+/** Medikits he carries (all stacks); 0 without a Silencer. */
+int medikitCount();
 /** How many of a shape he can carry in one stack (the original limits). */
 int carryLimit(uint16 shape);
 /** The count shown for a stack (clips, items); 0 for a weapon or a one-off. */
