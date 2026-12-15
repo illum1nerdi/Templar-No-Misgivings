@@ -131,7 +131,7 @@ that landed them.
 | Lettered card readers: each wall reader (CARD_NS/CARD_EW) shows the letter of the door ID it opens on a plate 3 px bigger each way, slanted with the wall, in place of the coloured triangle; the keycard pickup notice and keyring cards carry the same letter. Frames rebuilt at runtime from the player's own reader/keycard art and added to the shapes; drawn in place of the item's frame (usecode still sees the original); `keycard_letters` (on); src/game/keycard-art.h, test keycard-readers | #193 |
 | Keycard pickup notice: the original card picture, named with its letter ("KEYCARD F", the label's own font); each keycard gets its own notice instead of a count. Off with `keycard_letters` | #194 |
 | Pickup notice layout: picture and name centred together with equal space each side, 10 px apart (closer if the box is narrow; the box grows by whole pieces if even 4 px won't fit), instead of the fixed 60 px picture slot; deviation from the original (docs/accuracy.md) | #198 |
-| Battery: after `idle_screen_sleep` minutes (5) with no input the game lets the system turn the screen off (it keeps it on while played, as controllers don't reset the system timeout); in the background the timer thread does nothing and the audio device is paused; test screen-sleep | — |
+| Battery: after `idle_screen_sleep` minutes (5) with no input the game lets the system turn the screen off (it keeps it on while played, as controllers don't reset the system timeout); in the background the timer thread does nothing and the audio device is paused; test screen-sleep | #205 |
 
 ## Phase 1: standalone port, parity with ScummVM
 
