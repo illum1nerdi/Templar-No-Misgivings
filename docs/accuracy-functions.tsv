@@ -108,22 +108,22 @@ audio/raw_audio_sample.cpp	RawAudioSample::~RawAudioSample	na
 audio/sonarc_audio_sample.cpp	SonarcAudioSample::GenerateOneTable	u8		Sonarc speech (U8)
 audio/sonarc_audio_sample.cpp	SonarcAudioSample::SonarcAudioSample	u8		Sonarc speech (U8)
 audio/sonarc_audio_sample.cpp	SonarcAudioSample::audio_decode	u8		Sonarc speech (U8)
-audio/sonarc_audio_sample.cpp	SonarcAudioSample::decode_EC	todo		
-audio/sonarc_audio_sample.cpp	SonarcAudioSample::decode_LPC	todo		
-audio/sonarc_audio_sample.cpp	SonarcAudioSample::decompressFrame	todo		
-audio/sonarc_audio_sample.cpp	SonarcAudioSample::makeStream	todo		
-audio/sonarc_audio_sample.cpp	SonarcAudioSample::~SonarcAudioSample	todo		
-audio/sound_flex.cpp	SoundFlex::SoundFlex	todo		
-audio/sound_flex.cpp	SoundFlex::cache	todo		
+audio/sonarc_audio_sample.cpp	SonarcAudioSample::decode_EC	u8		Sonarc speech (U8)
+audio/sonarc_audio_sample.cpp	SonarcAudioSample::decode_LPC	u8		Sonarc speech (U8)
+audio/sonarc_audio_sample.cpp	SonarcAudioSample::decompressFrame	u8		Sonarc speech (U8)
+audio/sonarc_audio_sample.cpp	SonarcAudioSample::makeStream	u8		Sonarc speech (U8)
+audio/sonarc_audio_sample.cpp	SonarcAudioSample::~SonarcAudioSample	u8		Sonarc speech (U8)
+audio/sound_flex.cpp	SoundFlex::SoundFlex	na		flex file access
+audio/sound_flex.cpp	SoundFlex::cache	na		flex file access
 audio/sound_flex.cpp	SoundFlex::cruSampleLoops	fixed	1450:02c5	Templar helper: ASFX +0xc loop end
-audio/sound_flex.cpp	SoundFlex::getSample	todo		
-audio/sound_flex.cpp	SoundFlex::isCached	todo		
-audio/sound_flex.cpp	SoundFlex::uncache	todo		
-audio/sound_flex.cpp	SoundFlex::~SoundFlex	todo		
-audio/speech_flex.cpp	SpeechFlex::SpeechFlex	todo		
-audio/speech_flex.cpp	SpeechFlex::getIndexForPhrase	todo		
-audio/speech_flex.cpp	SpeechFlex::getSpeechLength	todo		
-audio/speech_flex.cpp	SpeechFlex::~SpeechFlex	todo		
+audio/sound_flex.cpp	SoundFlex::getSample	na		flex access (samples by number; ASFX header read in cruSampleLoops, #192)
+audio/sound_flex.cpp	SoundFlex::isCached	na		flex file access
+audio/sound_flex.cpp	SoundFlex::uncache	na		flex file access
+audio/sound_flex.cpp	SoundFlex::~SoundFlex	na		flex file access
+audio/speech_flex.cpp	SpeechFlex::SpeechFlex	u8		U8 speech
+audio/speech_flex.cpp	SpeechFlex::getIndexForPhrase	u8		U8 speech
+audio/speech_flex.cpp	SpeechFlex::getSpeechLength	u8		U8 speech
+audio/speech_flex.cpp	SpeechFlex::~SpeechFlex	u8		U8 speech
 audio/u8_music_process.cpp	U8MusicProcess::U8MusicProcess	u8		
 audio/u8_music_process.cpp	U8MusicProcess::fadeMusic	u8		
 audio/u8_music_process.cpp	U8MusicProcess::getTrackState	u8		
@@ -163,43 +163,43 @@ convert/convert_shape.cpp	ConvertShapeFrame::Free	na
 convert/convert_shape.cpp	ConvertShapeFrame::GetPixels	na		
 convert/convert_shape.cpp	ConvertShapeFrame::Read	na		
 convert/convert_shape.cpp	ConvertShapeFrame::ReadCmpFrame	na		
-filesys/archive.cpp	Archive::Archive	todo		
-filesys/archive.cpp	Archive::addSource	todo		
-filesys/archive.cpp	Archive::cache	todo		
-filesys/archive.cpp	Archive::findArchiveFile	todo		
-filesys/archive.cpp	Archive::getRawObject	todo		
-filesys/archive.cpp	Archive::getRawSize	todo		
-filesys/archive.cpp	Archive::uncache	todo		
-filesys/archive.cpp	Archive::~Archive	todo		
-filesys/flex_file.cpp	FlexFile::FlexFile	todo		
-filesys/flex_file.cpp	FlexFile::getDataSource	todo		
-filesys/flex_file.cpp	FlexFile::getObject	todo		
-filesys/flex_file.cpp	FlexFile::getSize	todo		
-filesys/flex_file.cpp	FlexFile::isFlexFile	todo		
-filesys/flex_file.cpp	FlexFile::readMetadata	todo		
-filesys/flex_file.cpp	FlexFile::~FlexFile	todo		
-filesys/raw_archive.cpp	RawArchive::cache	todo		
-filesys/raw_archive.cpp	RawArchive::get_datasource	todo		
-filesys/raw_archive.cpp	RawArchive::get_object	todo		
-filesys/raw_archive.cpp	RawArchive::get_object_nodel	todo		
-filesys/raw_archive.cpp	RawArchive::get_size	todo		
-filesys/raw_archive.cpp	RawArchive::isCached	todo		
-filesys/raw_archive.cpp	RawArchive::uncache	todo		
-filesys/raw_archive.cpp	RawArchive::~RawArchive	todo		
-filesys/savegame.cpp	FileEntryArchive::FileEntryArchive	todo		
-filesys/savegame.cpp	FileEntryArchive::createReadStreamForMember	todo		
-filesys/savegame.cpp	FileEntryArchive::getMember	todo		
-filesys/savegame.cpp	FileEntryArchive::hasFile	todo		
-filesys/savegame.cpp	FileEntryArchive::listMembers	todo		
-filesys/savegame.cpp	FileEntryArchive::~FileEntryArchive	todo		
-filesys/savegame.cpp	SavegameReader::SavegameReader	todo		
-filesys/savegame.cpp	SavegameReader::getDataSource	todo		
-filesys/savegame.cpp	SavegameReader::isValid	todo		
-filesys/savegame.cpp	SavegameReader::~SavegameReader	todo		
-filesys/savegame.cpp	SavegameWriter::SavegameWriter	todo		
-filesys/savegame.cpp	SavegameWriter::finish	todo		
-filesys/savegame.cpp	SavegameWriter::writeFile	todo		
-filesys/savegame.cpp	SavegameWriter::~SavegameWriter	todo		
+filesys/archive.cpp	Archive::Archive	na		file access
+filesys/archive.cpp	Archive::addSource	na		file access
+filesys/archive.cpp	Archive::cache	na		file access
+filesys/archive.cpp	Archive::findArchiveFile	na		file access
+filesys/archive.cpp	Archive::getRawObject	na		file access
+filesys/archive.cpp	Archive::getRawSize	na		file access
+filesys/archive.cpp	Archive::uncache	na		file access
+filesys/archive.cpp	Archive::~Archive	na		file access
+filesys/flex_file.cpp	FlexFile::FlexFile	na		file access
+filesys/flex_file.cpp	FlexFile::getDataSource	na		file access
+filesys/flex_file.cpp	FlexFile::getObject	na		file access
+filesys/flex_file.cpp	FlexFile::getSize	na		file access
+filesys/flex_file.cpp	FlexFile::isFlexFile	na		file access
+filesys/flex_file.cpp	FlexFile::readMetadata	na		file access
+filesys/flex_file.cpp	FlexFile::~FlexFile	na		file access
+filesys/raw_archive.cpp	RawArchive::cache	na		file access
+filesys/raw_archive.cpp	RawArchive::get_datasource	na		file access
+filesys/raw_archive.cpp	RawArchive::get_object	na		file access
+filesys/raw_archive.cpp	RawArchive::get_object_nodel	na		file access
+filesys/raw_archive.cpp	RawArchive::get_size	na		file access
+filesys/raw_archive.cpp	RawArchive::isCached	na		file access
+filesys/raw_archive.cpp	RawArchive::uncache	na		file access
+filesys/raw_archive.cpp	RawArchive::~RawArchive	na		file access
+filesys/savegame.cpp	FileEntryArchive::FileEntryArchive	na		file access
+filesys/savegame.cpp	FileEntryArchive::createReadStreamForMember	na		file access
+filesys/savegame.cpp	FileEntryArchive::getMember	na		file access
+filesys/savegame.cpp	FileEntryArchive::hasFile	na		file access
+filesys/savegame.cpp	FileEntryArchive::listMembers	na		file access
+filesys/savegame.cpp	FileEntryArchive::~FileEntryArchive	na		file access
+filesys/savegame.cpp	SavegameReader::SavegameReader	na		our save format
+filesys/savegame.cpp	SavegameReader::getDataSource	na		our save format
+filesys/savegame.cpp	SavegameReader::isValid	na		our save format
+filesys/savegame.cpp	SavegameReader::~SavegameReader	na		our save format
+filesys/savegame.cpp	SavegameWriter::SavegameWriter	na		our save format
+filesys/savegame.cpp	SavegameWriter::finish	na		our save format
+filesys/savegame.cpp	SavegameWriter::writeFile	na		our save format
+filesys/savegame.cpp	SavegameWriter::~SavegameWriter	na		our save format
 filesys/u8_save_file.cpp	U8SaveFile::U8SaveFile	u8		
 filesys/u8_save_file.cpp	U8SaveFile::createReadStreamForMember	u8		
 filesys/u8_save_file.cpp	U8SaveFile::getMember	u8		
@@ -208,71 +208,71 @@ filesys/u8_save_file.cpp	U8SaveFile::isU8SaveFile	u8
 filesys/u8_save_file.cpp	U8SaveFile::listMembers	u8		
 filesys/u8_save_file.cpp	U8SaveFile::readMetadata	u8		
 filesys/u8_save_file.cpp	U8SaveFile::~U8SaveFile	u8		
-games/cru_game.cpp	CruGame::CruGame	todo		
-games/cru_game.cpp	CruGame::loadFiles	todo		
-games/cru_game.cpp	CruGame::playCredits	todo		
-games/cru_game.cpp	CruGame::playCreditsNoMenu	todo		
-games/cru_game.cpp	CruGame::playDemoScreen	todo		
-games/cru_game.cpp	CruGame::playEndgameMovie	todo		
-games/cru_game.cpp	CruGame::playIntroMovie	todo		
-games/cru_game.cpp	CruGame::playIntroMovie2	todo		
-games/cru_game.cpp	CruGame::startGame	todo		
-games/cru_game.cpp	CruGame::startInitialUsecode	todo		
-games/cru_game.cpp	CruGame::writeSaveInfo	todo		
-games/cru_game.cpp	CruGame::~CruGame	todo		
-games/game.cpp	Game::Game	todo		
+games/cru_game.cpp	CruGame::CruGame	na		port setup
+games/cru_game.cpp	CruGame::loadFiles	na		data loading
+games/cru_game.cpp	CruGame::playCredits	checked	13e8:003f	credits process (see Game::I_playCredits)
+games/cru_game.cpp	CruGame::playCreditsNoMenu	na		port menu
+games/cru_game.cpp	CruGame::playDemoScreen	na		demo only
+games/cru_game.cpp	CruGame::playEndgameMovie	todo		find the original's end sequence
+games/cru_game.cpp	CruGame::playIntroMovie	checked		T01 intro (audio.md); port shows its own missing-file dialog
+games/cru_game.cpp	CruGame::playIntroMovie2	todo		second intro movie: compare with the original's boot sequence
+games/cru_game.cpp	CruGame::startGame	todo	1020:0000	new game: Silencer set up in 10e8:3854 (str/hp/int/mana here: 75, NPC data hp, 5000, 2500); difficulty 1478:0852 -> 7e2d; first items via 13e8:0330 (#88). Needs its own slice
+games/cru_game.cpp	CruGame::startInitialUsecode	todo	1020:0000	StartCrusaderProcess vs the rest of 1020:0000 (intro movies 0x4ae/0x4b2, difficulty gump 13c8:0000, palette jumps): compare
+games/cru_game.cpp	CruGame::writeSaveInfo	na		our save format
+games/cru_game.cpp	CruGame::~CruGame	na		
+games/game.cpp	Game::Game	na		
 games/game.cpp	Game::I_playCredits	checked	13e8:003f	starts the credits process (vtable 0x62d5); UI only
 games/game.cpp	Game::I_playDemoScreen	todo		demo address 1020:049c is a different routine in v1.21 (1020:03f6 builds a save/inventory copy)
-games/game.cpp	Game::I_playEndgame	todo		
-games/game.cpp	Game::createGame	todo		
-games/game.cpp	Game::~Game	todo		
-games/game_data.cpp	GameData::GameData	todo		
-games/game_data.cpp	GameData::getCombatDat	todo		
-games/game_data.cpp	GameData::getFireType	todo		
-games/game_data.cpp	GameData::getFrame	todo		
-games/game_data.cpp	GameData::getGlob	todo		
-games/game_data.cpp	GameData::getNPCData	todo		
-games/game_data.cpp	GameData::getNPCDataForShape	todo		
-games/game_data.cpp	GameData::getShape	todo		
-games/game_data.cpp	GameData::getShapeFlex	todo		
-games/game_data.cpp	GameData::getSpeechFlex	todo		
-games/game_data.cpp	GameData::getWeaselDat	todo		
-games/game_data.cpp	GameData::loadRemorseData	todo		
-games/game_data.cpp	GameData::loadTranslation	todo		
-games/game_data.cpp	GameData::loadU8Data	todo		
-games/game_data.cpp	GameData::setupFontOverrides	todo		
-games/game_data.cpp	GameData::setupJPOverrides	todo		
-games/game_data.cpp	GameData::setupTTFOverrides	todo		
-games/game_data.cpp	GameData::translate	todo		
-games/game_data.cpp	GameData::~GameData	todo		
-games/game_info.cpp	GameInfo::GameInfo	todo		
-games/game_info.cpp	GameInfo::getGameTitle	todo		
-games/game_info.cpp	GameInfo::getLanguage	todo		
-games/game_info.cpp	GameInfo::getLanguageFileLetter	todo		
-games/game_info.cpp	GameInfo::getLanguageUsecodeLetter	todo		
-games/game_info.cpp	GameInfo::getPrintDetails	todo		
-games/game_info.cpp	GameInfo::getPrintableMD5	todo		
-games/game_info.cpp	GameInfo::getPrintableVersion	todo		
-games/game_info.cpp	GameInfo::load	todo		
-games/game_info.cpp	GameInfo::match	todo		
-games/game_info.cpp	GameInfo::save	todo		
-games/start_crusader_process.cpp	StartCrusaderProcess::StartCrusaderProcess	todo		
-games/start_crusader_process.cpp	StartCrusaderProcess::loadData	todo		
-games/start_crusader_process.cpp	StartCrusaderProcess::run	todo		
-games/start_crusader_process.cpp	StartCrusaderProcess::saveData	todo		
-games/start_u8_process.cpp	StartU8Process::StartU8Process	todo		
-games/start_u8_process.cpp	StartU8Process::loadData	todo		
-games/start_u8_process.cpp	StartU8Process::run	todo		
-games/start_u8_process.cpp	StartU8Process::saveData	todo		
-games/treasure_loader.cpp	TreasureLoader::TreasureLoader	todo		
-games/treasure_loader.cpp	TreasureLoader::internalParse	todo		
-games/treasure_loader.cpp	TreasureLoader::loadDefaults	todo		
-games/treasure_loader.cpp	TreasureLoader::parse	todo		
-games/treasure_loader.cpp	TreasureLoader::parseDouble	todo		
-games/treasure_loader.cpp	TreasureLoader::parseInt	todo		
-games/treasure_loader.cpp	TreasureLoader::parseUInt32Vector	todo		
-games/treasure_loader.cpp	TreasureLoader::parseUIntRange	todo		
-games/treasure_loader.cpp	TreasureLoader::~TreasureLoader	todo		
+games/game.cpp	Game::I_playEndgame	todo		find the intrinsic in v1.21
+games/game.cpp	Game::createGame	na		port
+games/game.cpp	Game::~Game	na		
+games/game_data.cpp	GameData::GameData	na		data access/loading
+games/game_data.cpp	GameData::getCombatDat	na		data access/loading
+games/game_data.cpp	GameData::getFireType	na		data access/loading
+games/game_data.cpp	GameData::getFrame	na		data access/loading
+games/game_data.cpp	GameData::getGlob	na		data access/loading
+games/game_data.cpp	GameData::getNPCData	na		data access/loading
+games/game_data.cpp	GameData::getNPCDataForShape	na		data access/loading
+games/game_data.cpp	GameData::getShape	na		data access/loading
+games/game_data.cpp	GameData::getShapeFlex	na		data access/loading
+games/game_data.cpp	GameData::getSpeechFlex	na		data access/loading
+games/game_data.cpp	GameData::getWeaselDat	na		data access/loading
+games/game_data.cpp	GameData::loadRemorseData	na		data access/loading
+games/game_data.cpp	GameData::loadTranslation	na		data loading / port fonts
+games/game_data.cpp	GameData::loadU8Data	u8		
+games/game_data.cpp	GameData::setupFontOverrides	na		data loading / port fonts
+games/game_data.cpp	GameData::setupJPOverrides	na		data loading / port fonts
+games/game_data.cpp	GameData::setupTTFOverrides	na		data loading / port fonts
+games/game_data.cpp	GameData::translate	na		data loading / port fonts
+games/game_data.cpp	GameData::~GameData	na		data loading / port fonts
+games/game_info.cpp	GameInfo::GameInfo	na		port game detection
+games/game_info.cpp	GameInfo::getGameTitle	na		port game detection
+games/game_info.cpp	GameInfo::getLanguage	na		port game detection
+games/game_info.cpp	GameInfo::getLanguageFileLetter	na		port game detection
+games/game_info.cpp	GameInfo::getLanguageUsecodeLetter	na		port game detection
+games/game_info.cpp	GameInfo::getPrintDetails	na		port game detection
+games/game_info.cpp	GameInfo::getPrintableMD5	na		port game detection
+games/game_info.cpp	GameInfo::getPrintableVersion	na		port game detection
+games/game_info.cpp	GameInfo::load	na		port game detection
+games/game_info.cpp	GameInfo::match	na		port game detection
+games/game_info.cpp	GameInfo::save	na		port game detection
+games/start_crusader_process.cpp	StartCrusaderProcess::StartCrusaderProcess	na		port
+games/start_crusader_process.cpp	StartCrusaderProcess::loadData	na		our save format
+games/start_crusader_process.cpp	StartCrusaderProcess::run	todo	1020:0000	game start order (intro movies, difficulty gump, palette, first items): compare with 1020:0000 together with CruGame::startGame
+games/start_crusader_process.cpp	StartCrusaderProcess::saveData	na		our save format
+games/start_u8_process.cpp	StartU8Process::StartU8Process	u8		
+games/start_u8_process.cpp	StartU8Process::loadData	u8		
+games/start_u8_process.cpp	StartU8Process::run	u8		
+games/start_u8_process.cpp	StartU8Process::saveData	u8		
+games/treasure_loader.cpp	TreasureLoader::TreasureLoader	u8		U8 treasure
+games/treasure_loader.cpp	TreasureLoader::internalParse	u8		U8 treasure
+games/treasure_loader.cpp	TreasureLoader::loadDefaults	u8		U8 treasure
+games/treasure_loader.cpp	TreasureLoader::parse	u8		U8 treasure
+games/treasure_loader.cpp	TreasureLoader::parseDouble	u8		U8 treasure
+games/treasure_loader.cpp	TreasureLoader::parseInt	u8		U8 treasure
+games/treasure_loader.cpp	TreasureLoader::parseUInt32Vector	u8		U8 treasure
+games/treasure_loader.cpp	TreasureLoader::parseUIntRange	u8		U8 treasure
+games/treasure_loader.cpp	TreasureLoader::~TreasureLoader	u8		U8 treasure
 games/u8_game.cpp	U8Game::U8Game	u8		
 games/u8_game.cpp	U8Game::getCreditText	u8		
 games/u8_game.cpp	U8Game::loadFiles	u8		
@@ -284,51 +284,51 @@ games/u8_game.cpp	U8Game::startGame	u8
 games/u8_game.cpp	U8Game::startInitialUsecode	u8		
 games/u8_game.cpp	U8Game::writeSaveInfo	u8		
 games/u8_game.cpp	U8Game::~U8Game	u8		
-gfx/anim_dat.cpp	AnimDat::AnimDat	todo		
-gfx/anim_dat.cpp	AnimDat::getActionNumberForSequence	todo		
-gfx/anim_dat.cpp	AnimDat::getAnim	todo		
-gfx/anim_dat.cpp	AnimDat::load	todo		
-gfx/anim_dat.cpp	AnimDat::~AnimDat	todo		
-gfx/avi_player.cpp	AVIPlayer::AVIPlayer	todo		
-gfx/avi_player.cpp	AVIPlayer::getFrameNo	todo		
-gfx/avi_player.cpp	AVIPlayer::paint	todo		
-gfx/avi_player.cpp	AVIPlayer::run	todo		
-gfx/avi_player.cpp	AVIPlayer::setOffset	todo		
-gfx/avi_player.cpp	AVIPlayer::start	todo		
-gfx/avi_player.cpp	AVIPlayer::stop	todo		
-gfx/avi_player.cpp	AVIPlayer::~AVIPlayer	todo		
-gfx/cycle_process.cpp	CycleProcess::CycleProcess	todo		
-gfx/cycle_process.cpp	CycleProcess::get_instance	todo		
-gfx/cycle_process.cpp	CycleProcess::loadData	todo		
-gfx/cycle_process.cpp	CycleProcess::run	todo		
-gfx/cycle_process.cpp	CycleProcess::saveData	todo		
-gfx/cycle_process.cpp	CycleProcess::~CycleProcess	todo		
-gfx/fade_to_modal_process.cpp	FadeToModalProcess::FadeToModalProcess	todo		
-gfx/fade_to_modal_process.cpp	FadeToModalProcess::onWakeUp	todo		
-gfx/fade_to_modal_process.cpp	FadeToModalProcess::run	todo		
-gfx/fade_to_modal_process.cpp	FadeToModalProcess::~FadeToModalProcess	todo		
-gfx/fonts/font.cpp	Font::Font	todo		
-gfx/fonts/font.cpp	Font::SJISTraits::canBreakAfter	todo		
-gfx/fonts/font.cpp	Font::Traits::canBreakAfter	todo		
-gfx/fonts/font.cpp	Font::getTextSize	todo		
-gfx/fonts/font.cpp	Font::~Font	todo		
-gfx/fonts/font_manager.cpp	FontManager::FontManager	todo		
-gfx/fonts/font_manager.cpp	FontManager::addJPOverride	todo		
-gfx/fonts/font_manager.cpp	FontManager::addTTFOverride	todo		
-gfx/fonts/font_manager.cpp	FontManager::getGameFont	todo		
-gfx/fonts/font_manager.cpp	FontManager::getTTF_Font	todo		
-gfx/fonts/font_manager.cpp	FontManager::getTTFont	todo		
-gfx/fonts/font_manager.cpp	FontManager::loadTTFont	todo		
-gfx/fonts/font_manager.cpp	FontManager::resetGameFonts	todo		
-gfx/fonts/font_manager.cpp	FontManager::setOverride	todo		
-gfx/fonts/font_manager.cpp	FontManager::~FontManager	todo		
-gfx/fonts/font_shape_archive.cpp	FontShapeArchive::cache	todo		
-gfx/fonts/font_shape_archive.cpp	FontShapeArchive::getFont	todo		
-gfx/fonts/font_shape_archive.cpp	FontShapeArchive::setHVLeads	todo		
-gfx/fonts/jp_font.cpp	JPFont::JPFont	todo		
-gfx/fonts/jp_font.cpp	JPFont::getBaseline	todo		
-gfx/fonts/jp_font.cpp	JPFont::getBaselineSkip	todo		
-gfx/fonts/jp_font.cpp	JPFont::getHeight	todo		
+gfx/anim_dat.cpp	AnimDat::AnimDat	na		ANIM.DAT access
+gfx/anim_dat.cpp	AnimDat::getActionNumberForSequence	na		ANIM.DAT access
+gfx/anim_dat.cpp	AnimDat::getAnim	na		ANIM.DAT access
+gfx/anim_dat.cpp	AnimDat::load	na		ANIM.DAT access
+gfx/anim_dat.cpp	AnimDat::~AnimDat	na		ANIM.DAT access
+gfx/avi_player.cpp	AVIPlayer::AVIPlayer	na		movie playback glue
+gfx/avi_player.cpp	AVIPlayer::getFrameNo	na		movie playback glue
+gfx/avi_player.cpp	AVIPlayer::paint	na		movie playback glue
+gfx/avi_player.cpp	AVIPlayer::run	na		movie playback glue
+gfx/avi_player.cpp	AVIPlayer::setOffset	na		movie playback glue
+gfx/avi_player.cpp	AVIPlayer::start	na		movie playback glue
+gfx/avi_player.cpp	AVIPlayer::stop	na		movie playback glue
+gfx/avi_player.cpp	AVIPlayer::~AVIPlayer	na		movie playback glue
+gfx/cycle_process.cpp	CycleProcess::CycleProcess	checked	1438:001c	created with flags 2, paused/disabled bytes clear
+gfx/cycle_process.cpp	CycleProcess::get_instance	na		
+gfx/cycle_process.cpp	CycleProcess::loadData	na		our save format
+gfx/cycle_process.cpp	CycleProcess::run	checked	1438:011b	rotates colours 1-7, cycles 8-14 (table 1478:682c), randomises only the last (rand 0..9); skips while +0x40/+0x41 set or the game is paused (11d0:3412)
+gfx/cycle_process.cpp	CycleProcess::saveData	na		our save format
+gfx/cycle_process.cpp	CycleProcess::~CycleProcess	na		
+gfx/fade_to_modal_process.cpp	FadeToModalProcess::FadeToModalProcess	na		port UI
+gfx/fade_to_modal_process.cpp	FadeToModalProcess::onWakeUp	na		port UI
+gfx/fade_to_modal_process.cpp	FadeToModalProcess::run	na		port UI
+gfx/fade_to_modal_process.cpp	FadeToModalProcess::~FadeToModalProcess	na		port UI
+gfx/fonts/font.cpp	Font::Font	na		text layout
+gfx/fonts/font.cpp	Font::SJISTraits::canBreakAfter	na		text layout
+gfx/fonts/font.cpp	Font::Traits::canBreakAfter	na		text layout
+gfx/fonts/font.cpp	Font::getTextSize	na		text layout
+gfx/fonts/font.cpp	Font::~Font	na		text layout
+gfx/fonts/font_manager.cpp	FontManager::FontManager	na		fonts
+gfx/fonts/font_manager.cpp	FontManager::addJPOverride	na		fonts
+gfx/fonts/font_manager.cpp	FontManager::addTTFOverride	na		fonts
+gfx/fonts/font_manager.cpp	FontManager::getGameFont	na		fonts
+gfx/fonts/font_manager.cpp	FontManager::getTTF_Font	na		fonts
+gfx/fonts/font_manager.cpp	FontManager::getTTFont	na		fonts
+gfx/fonts/font_manager.cpp	FontManager::loadTTFont	na		fonts
+gfx/fonts/font_manager.cpp	FontManager::resetGameFonts	na		fonts
+gfx/fonts/font_manager.cpp	FontManager::setOverride	na		fonts
+gfx/fonts/font_manager.cpp	FontManager::~FontManager	na		fonts
+gfx/fonts/font_shape_archive.cpp	FontShapeArchive::cache	na		fonts
+gfx/fonts/font_shape_archive.cpp	FontShapeArchive::getFont	na		fonts
+gfx/fonts/font_shape_archive.cpp	FontShapeArchive::setHVLeads	na		fonts
+gfx/fonts/jp_font.cpp	JPFont::JPFont	na		Japanese font (U8 JP)
+gfx/fonts/jp_font.cpp	JPFont::getBaseline	na		Japanese font (U8 JP)
+gfx/fonts/jp_font.cpp	JPFont::getBaselineSkip	na		Japanese font (U8 JP)
+gfx/fonts/jp_font.cpp	JPFont::getHeight	na		Japanese font (U8 JP)
 gfx/fonts/jp_font.cpp	JPFont::getStringSize	todo		
 gfx/fonts/jp_font.cpp	JPFont::getTextSize	todo		
 gfx/fonts/jp_font.cpp	JPFont::getWidth	todo		
