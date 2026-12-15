@@ -1927,6 +1927,14 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		a->setHP(atoi(arg));
 		return true;
 	}
+	else if (!strcmp(what, "energy")) {
+		// "energy N": set the Silencer's energy (mana).
+		Actor *a = getControlledActor();
+		if (!a)
+			return false;
+		a->setMana(atoi(arg));
+		return true;
+	}
 	else if (!strcmp(what, "spawn")) {
 		// Any item by shape, frame and quality at an offset from the Silencer.
 		unsigned shape = 0, frame = 0, quality = 0;

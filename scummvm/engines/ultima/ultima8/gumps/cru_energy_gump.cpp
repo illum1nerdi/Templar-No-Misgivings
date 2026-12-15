@@ -78,7 +78,9 @@ void CruEnergyGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scale
 		if (capacity > 0)
 			scale = capacity;
 	}
-	int width = MIN((energy * barw) / scale, barw);
+	// The original (11b0:0192) fills x 34 to 34 + energy * 66 / 10000
+	// inclusive, and only while energy is nonzero.
+	int width = energy > 0 ? MIN((energy * (barw - 1)) / scale + 1, barw) : 0;
 #else
 	const int barw = 67;
 	int width = (energy * barw) / max_energy;

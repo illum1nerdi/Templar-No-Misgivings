@@ -575,7 +575,7 @@ gumps/credits_gump.cpp	CreditsGump::run	u8		U8 gump
 gumps/credits_gump.cpp	CreditsGump::~CreditsGump	u8		U8 gump
 gumps/cru_ammo_gump.cpp	CruAmmoGump::CruAmmoGump	na		HUD drawing (Templar HUD work, hud.md)
 gumps/cru_ammo_gump.cpp	CruAmmoGump::InitGump	na		HUD drawing (Templar HUD work, hud.md)
-gumps/cru_ammo_gump.cpp	CruAmmoGump::PaintThis	na		HUD drawing (Templar HUD work, hud.md)
+gumps/cru_ammo_gump.cpp	CruAmmoGump::PaintThis	todo	11b0:0192	box 1: ammo counts (clips via 10a0:0dbb); compare
 gumps/cru_ammo_gump.cpp	CruAmmoGump::loadData	na		our save format
 gumps/cru_ammo_gump.cpp	CruAmmoGump::saveData	na		our save format
 gumps/cru_ammo_gump.cpp	CruAmmoGump::~CruAmmoGump	na		HUD drawing (Templar HUD work, hud.md)
@@ -587,90 +587,90 @@ gumps/cru_credits_gump.cpp	CruCreditsGump::PaintThis	na		credits screen (credits
 gumps/cru_credits_gump.cpp	CruCreditsGump::run	na		credits screen (credits.md)
 gumps/cru_credits_gump.cpp	CruCreditsGump::~CruCreditsGump	na		credits screen (credits.md)
 gumps/cru_demo_gump.cpp	CruDemoGump::Close	na		demo build only
-gumps/cru_demo_gump.cpp	CruDemoGump::CruDemoGump	todo		
-gumps/cru_demo_gump.cpp	CruDemoGump::InitGump	todo		
-gumps/cru_demo_gump.cpp	CruDemoGump::OnKeyDown	todo		
-gumps/cru_demo_gump.cpp	CruDemoGump::PaintThis	todo		
-gumps/cru_demo_gump.cpp	CruDemoGump::~CruDemoGump	todo		
-gumps/cru_energy_gump.cpp	CruEnergyGump::CruEnergyGump	todo		
-gumps/cru_energy_gump.cpp	CruEnergyGump::InitGump	todo		
-gumps/cru_energy_gump.cpp	CruEnergyGump::PaintThis	todo		
-gumps/cru_energy_gump.cpp	CruEnergyGump::loadData	todo		
-gumps/cru_energy_gump.cpp	CruEnergyGump::saveData	todo		
-gumps/cru_energy_gump.cpp	CruEnergyGump::~CruEnergyGump	todo		
-gumps/cru_health_gump.cpp	CruHealthGump::CruHealthGump	todo		
-gumps/cru_health_gump.cpp	CruHealthGump::InitGump	todo		
-gumps/cru_health_gump.cpp	CruHealthGump::PaintThis	todo		
-gumps/cru_health_gump.cpp	CruHealthGump::loadData	todo		
-gumps/cru_health_gump.cpp	CruHealthGump::paintMedikitCount	todo		
-gumps/cru_health_gump.cpp	CruHealthGump::saveData	todo		
-gumps/cru_health_gump.cpp	CruHealthGump::~CruHealthGump	todo		
-gumps/cru_inventory_gump.cpp	CruInventoryGump::CruInventoryGump	todo		
-gumps/cru_inventory_gump.cpp	CruInventoryGump::InitGump	todo		
-gumps/cru_inventory_gump.cpp	CruInventoryGump::PaintThis	todo		
-gumps/cru_inventory_gump.cpp	CruInventoryGump::loadData	todo		
-gumps/cru_inventory_gump.cpp	CruInventoryGump::resetText	todo		
-gumps/cru_inventory_gump.cpp	CruInventoryGump::saveData	todo		
-gumps/cru_inventory_gump.cpp	CruInventoryGump::~CruInventoryGump	todo		
-gumps/cru_menu_gump.cpp	CruMenuGump::ChildNotify	todo		
-gumps/cru_menu_gump.cpp	CruMenuGump::Close	todo		
-gumps/cru_menu_gump.cpp	CruMenuGump::CruMenuGump	todo		
-gumps/cru_menu_gump.cpp	CruMenuGump::InitGump	todo		
-gumps/cru_menu_gump.cpp	CruMenuGump::OnKeyDown	todo		
-gumps/cru_menu_gump.cpp	CruMenuGump::OnTextInput	todo		
-gumps/cru_menu_gump.cpp	CruMenuGump::PaintThis	todo		
-gumps/cru_menu_gump.cpp	CruMenuGump::selectEntry	todo		
-gumps/cru_menu_gump.cpp	CruMenuGump::~CruMenuGump	todo		
-gumps/cru_pickup_area_gump.cpp	CruPickupAreaGump::CruPickupAreaGump	todo		
-gumps/cru_pickup_area_gump.cpp	CruPickupAreaGump::InitGump	todo		
-gumps/cru_pickup_area_gump.cpp	CruPickupAreaGump::addPickup	todo		
-gumps/cru_pickup_area_gump.cpp	CruPickupAreaGump::get_instance	todo		
-gumps/cru_pickup_area_gump.cpp	CruPickupAreaGump::loadData	todo		
-gumps/cru_pickup_area_gump.cpp	CruPickupAreaGump::saveData	todo		
-gumps/cru_pickup_area_gump.cpp	CruPickupAreaGump::~CruPickupAreaGump	todo		
-gumps/cru_pickup_gump.cpp	CruPickupGump::CruPickupGump	todo		
+gumps/cru_demo_gump.cpp	CruDemoGump::CruDemoGump	na		demo build only
+gumps/cru_demo_gump.cpp	CruDemoGump::InitGump	na		demo build only
+gumps/cru_demo_gump.cpp	CruDemoGump::OnKeyDown	na		demo build only
+gumps/cru_demo_gump.cpp	CruDemoGump::PaintThis	na		demo build only
+gumps/cru_demo_gump.cpp	CruDemoGump::~CruDemoGump	na		demo build only
+gumps/cru_energy_gump.cpp	CruEnergyGump::CruEnergyGump	na		HUD/desktop gump glue
+gumps/cru_energy_gump.cpp	CruEnergyGump::InitGump	na		HUD/desktop gump glue
+gumps/cru_energy_gump.cpp	CruEnergyGump::PaintThis	fixed	11b0:0192	box 4: fill x34..34+energy*66/10000 inclusive, colour 0xf5, only energy>0 (test hud-bars)
+gumps/cru_energy_gump.cpp	CruEnergyGump::loadData	na		our save format
+gumps/cru_energy_gump.cpp	CruEnergyGump::saveData	na		our save format
+gumps/cru_energy_gump.cpp	CruEnergyGump::~CruEnergyGump	na		HUD/desktop gump glue
+gumps/cru_health_gump.cpp	CruHealthGump::CruHealthGump	na		HUD/desktop gump glue
+gumps/cru_health_gump.cpp	CruHealthGump::InitGump	na		HUD/desktop gump glue
+gumps/cru_health_gump.cpp	CruHealthGump::PaintThis	fixed	11b0:0192	box 3: fill x34..34+hp*66/max (dtable max hp, 1478:2361+i*0x8e+2) inclusive, y7..20, colour 0x41, only hp>0 (test hud-bars)
+gumps/cru_health_gump.cpp	CruHealthGump::loadData	na		our save format
+gumps/cru_health_gump.cpp	CruHealthGump::paintMedikitCount	na		HUD/desktop gump glue
+gumps/cru_health_gump.cpp	CruHealthGump::saveData	na		our save format
+gumps/cru_health_gump.cpp	CruHealthGump::~CruHealthGump	na		HUD/desktop gump glue
+gumps/cru_inventory_gump.cpp	CruInventoryGump::CruInventoryGump	na		HUD/desktop gump glue
+gumps/cru_inventory_gump.cpp	CruInventoryGump::InitGump	na		HUD/desktop gump glue
+gumps/cru_inventory_gump.cpp	CruInventoryGump::PaintThis	todo	11b0:0192	box 2: item shape centred, keycard 0x4ed special frame, count when >1; compare
+gumps/cru_inventory_gump.cpp	CruInventoryGump::loadData	na		our save format
+gumps/cru_inventory_gump.cpp	CruInventoryGump::resetText	na		HUD/desktop gump glue
+gumps/cru_inventory_gump.cpp	CruInventoryGump::saveData	na		our save format
+gumps/cru_inventory_gump.cpp	CruInventoryGump::~CruInventoryGump	na		HUD/desktop gump glue
+gumps/cru_menu_gump.cpp	CruMenuGump::ChildNotify	na		Templar menus (rewritten for controllers)
+gumps/cru_menu_gump.cpp	CruMenuGump::Close	na		Templar menus (rewritten for controllers)
+gumps/cru_menu_gump.cpp	CruMenuGump::CruMenuGump	na		Templar menus (rewritten for controllers)
+gumps/cru_menu_gump.cpp	CruMenuGump::InitGump	na		Templar menus (rewritten for controllers)
+gumps/cru_menu_gump.cpp	CruMenuGump::OnKeyDown	na		Templar menus (rewritten for controllers)
+gumps/cru_menu_gump.cpp	CruMenuGump::OnTextInput	na		Templar menus (rewritten for controllers)
+gumps/cru_menu_gump.cpp	CruMenuGump::PaintThis	na		Templar menus (rewritten for controllers)
+gumps/cru_menu_gump.cpp	CruMenuGump::selectEntry	na		Templar menus (rewritten for controllers)
+gumps/cru_menu_gump.cpp	CruMenuGump::~CruMenuGump	na		Templar menus (rewritten for controllers)
+gumps/cru_pickup_area_gump.cpp	CruPickupAreaGump::CruPickupAreaGump	na		HUD/desktop gump glue
+gumps/cru_pickup_area_gump.cpp	CruPickupAreaGump::InitGump	na		HUD/desktop gump glue
+gumps/cru_pickup_area_gump.cpp	CruPickupAreaGump::addPickup	todo		compare with the original pickup notice list
+gumps/cru_pickup_area_gump.cpp	CruPickupAreaGump::get_instance	na		HUD/desktop gump glue
+gumps/cru_pickup_area_gump.cpp	CruPickupAreaGump::loadData	na		our save format
+gumps/cru_pickup_area_gump.cpp	CruPickupAreaGump::saveData	na		our save format
+gumps/cru_pickup_area_gump.cpp	CruPickupAreaGump::~CruPickupAreaGump	na		HUD/desktop gump glue
+gumps/cru_pickup_gump.cpp	CruPickupGump::CruPickupGump	na		HUD/desktop gump glue
 gumps/cru_pickup_gump.cpp	CruPickupGump::InitGump	checked		see docs/accuracy.md
-gumps/cru_pickup_gump.cpp	CruPickupGump::PaintThis	todo		
-gumps/cru_pickup_gump.cpp	CruPickupGump::addCountText	todo		
+gumps/cru_pickup_gump.cpp	CruPickupGump::PaintThis	deviation	1188:010f	notice layout centred (PR #198, Illuminerdi)
+gumps/cru_pickup_gump.cpp	CruPickupGump::addCountText	na		HUD/desktop gump glue
 gumps/cru_pickup_gump.cpp	CruPickupGump::layout	deviation	1188:010f	Templar: picture+name centred as a group, 10 px gap (shrinks to 4, box grows by pieces); DOS draws picture centred at 33, count at 53,20, name at 66,10
-gumps/cru_pickup_gump.cpp	CruPickupGump::loadData	todo		
-gumps/cru_pickup_gump.cpp	CruPickupGump::saveData	todo		
-gumps/cru_pickup_gump.cpp	CruPickupGump::updateForNewItem	todo		
-gumps/cru_stat_gump.cpp	CruStatGump::CruStatGump	todo		
-gumps/cru_stat_gump.cpp	CruStatGump::InitGump	todo		
-gumps/cru_stat_gump.cpp	CruStatGump::PaintThis	todo		
-gumps/cru_stat_gump.cpp	CruStatGump::loadData	todo		
-gumps/cru_stat_gump.cpp	CruStatGump::paintMeterNumbers	todo		
-gumps/cru_stat_gump.cpp	CruStatGump::saveData	todo		
-gumps/cru_stat_gump.cpp	CruStatGump::setExtraWidth	todo		
-gumps/cru_stat_gump.cpp	CruStatGump::~CruStatGump	todo		
-gumps/cru_status_gump.cpp	CruStatusGump::CruStatusGump	todo		
+gumps/cru_pickup_gump.cpp	CruPickupGump::loadData	na		our save format
+gumps/cru_pickup_gump.cpp	CruPickupGump::saveData	na		our save format
+gumps/cru_pickup_gump.cpp	CruPickupGump::updateForNewItem	na		HUD/desktop gump glue
+gumps/cru_stat_gump.cpp	CruStatGump::CruStatGump	na		HUD box layout (Templar HUD, hud.md); boxes drawn by 11b0:0192
+gumps/cru_stat_gump.cpp	CruStatGump::InitGump	na		HUD box layout (Templar HUD, hud.md); boxes drawn by 11b0:0192
+gumps/cru_stat_gump.cpp	CruStatGump::PaintThis	na		HUD box layout (Templar HUD, hud.md); boxes drawn by 11b0:0192
+gumps/cru_stat_gump.cpp	CruStatGump::loadData	na		HUD box layout (Templar HUD, hud.md); boxes drawn by 11b0:0192
+gumps/cru_stat_gump.cpp	CruStatGump::paintMeterNumbers	na		HUD box layout (Templar HUD, hud.md); boxes drawn by 11b0:0192
+gumps/cru_stat_gump.cpp	CruStatGump::saveData	na		HUD box layout (Templar HUD, hud.md); boxes drawn by 11b0:0192
+gumps/cru_stat_gump.cpp	CruStatGump::setExtraWidth	na		HUD box layout (Templar HUD, hud.md); boxes drawn by 11b0:0192
+gumps/cru_stat_gump.cpp	CruStatGump::~CruStatGump	na		HUD box layout (Templar HUD, hud.md); boxes drawn by 11b0:0192
+gumps/cru_status_gump.cpp	CruStatusGump::CruStatusGump	na		HUD box layout (Templar HUD, hud.md); boxes drawn by 11b0:0192
 gumps/cru_status_gump.cpp	CruStatusGump::I_hideStatusGump	checked	11b0:0000	11b0:098f; UI only
 gumps/cru_status_gump.cpp	CruStatusGump::I_showStatusGump	checked	11b0:0006	11b0:0932; UI only
-gumps/cru_status_gump.cpp	CruStatusGump::InitGump	todo		
-gumps/cru_status_gump.cpp	CruStatusGump::PaintThis	todo		
-gumps/cru_status_gump.cpp	CruStatusGump::createStatusItems	todo		
-gumps/cru_status_gump.cpp	CruStatusGump::loadData	todo		
-gumps/cru_status_gump.cpp	CruStatusGump::saveData	todo		
-gumps/cru_status_gump.cpp	CruStatusGump::templarAnchor	todo		
-gumps/cru_status_gump.cpp	CruStatusGump::~CruStatusGump	todo		
-gumps/cru_weapon_gump.cpp	CruWeaponGump::CruWeaponGump	todo		
-gumps/cru_weapon_gump.cpp	CruWeaponGump::InitGump	todo		
-gumps/cru_weapon_gump.cpp	CruWeaponGump::PaintThis	todo		
-gumps/cru_weapon_gump.cpp	CruWeaponGump::loadData	todo		
-gumps/cru_weapon_gump.cpp	CruWeaponGump::saveData	todo		
-gumps/cru_weapon_gump.cpp	CruWeaponGump::~CruWeaponGump	todo		
-gumps/desktop_gump.cpp	DesktopGump::DesktopGump	todo		
-gumps/desktop_gump.cpp	DesktopGump::PaintChildren	todo		
-gumps/desktop_gump.cpp	DesktopGump::PaintThis	todo		
-gumps/desktop_gump.cpp	DesktopGump::RenderSurfaceChanged	todo		
-gumps/desktop_gump.cpp	DesktopGump::loadData	todo		
-gumps/desktop_gump.cpp	DesktopGump::saveData	todo		
-gumps/desktop_gump.cpp	DesktopGump::~DesktopGump	todo		
-gumps/difficulty_gump.cpp	DifficultyGump::Close	todo		
-gumps/difficulty_gump.cpp	DifficultyGump::DifficultyGump	todo		
-gumps/difficulty_gump.cpp	DifficultyGump::InitGump	todo		
-gumps/difficulty_gump.cpp	DifficultyGump::OnFocus	todo		
+gumps/cru_status_gump.cpp	CruStatusGump::InitGump	na		HUD box layout (Templar HUD, hud.md); boxes drawn by 11b0:0192
+gumps/cru_status_gump.cpp	CruStatusGump::PaintThis	na		HUD box layout (Templar HUD, hud.md); boxes drawn by 11b0:0192
+gumps/cru_status_gump.cpp	CruStatusGump::createStatusItems	na		HUD box layout (Templar HUD, hud.md); boxes drawn by 11b0:0192
+gumps/cru_status_gump.cpp	CruStatusGump::loadData	na		HUD box layout (Templar HUD, hud.md); boxes drawn by 11b0:0192
+gumps/cru_status_gump.cpp	CruStatusGump::saveData	na		HUD box layout (Templar HUD, hud.md); boxes drawn by 11b0:0192
+gumps/cru_status_gump.cpp	CruStatusGump::templarAnchor	na		HUD box layout (Templar HUD, hud.md); boxes drawn by 11b0:0192
+gumps/cru_status_gump.cpp	CruStatusGump::~CruStatusGump	na		HUD box layout (Templar HUD, hud.md); boxes drawn by 11b0:0192
+gumps/cru_weapon_gump.cpp	CruWeaponGump::CruWeaponGump	na		HUD/desktop gump glue
+gumps/cru_weapon_gump.cpp	CruWeaponGump::InitGump	na		HUD/desktop gump glue
+gumps/cru_weapon_gump.cpp	CruWeaponGump::PaintThis	todo	11b0:0192	box 0: weapon shape (1118:030e) frame 3 at the box centre; compare
+gumps/cru_weapon_gump.cpp	CruWeaponGump::loadData	na		our save format
+gumps/cru_weapon_gump.cpp	CruWeaponGump::saveData	na		our save format
+gumps/cru_weapon_gump.cpp	CruWeaponGump::~CruWeaponGump	na		HUD/desktop gump glue
+gumps/desktop_gump.cpp	DesktopGump::DesktopGump	na		HUD/desktop gump glue
+gumps/desktop_gump.cpp	DesktopGump::PaintChildren	na		HUD/desktop gump glue
+gumps/desktop_gump.cpp	DesktopGump::PaintThis	na		HUD/desktop gump glue
+gumps/desktop_gump.cpp	DesktopGump::RenderSurfaceChanged	na		HUD/desktop gump glue
+gumps/desktop_gump.cpp	DesktopGump::loadData	na		our save format
+gumps/desktop_gump.cpp	DesktopGump::saveData	na		our save format
+gumps/desktop_gump.cpp	DesktopGump::~DesktopGump	na		HUD/desktop gump glue
+gumps/difficulty_gump.cpp	DifficultyGump::Close	na		Templar menus (rewritten for controllers)
+gumps/difficulty_gump.cpp	DifficultyGump::DifficultyGump	na		Templar menus (rewritten for controllers)
+gumps/difficulty_gump.cpp	DifficultyGump::InitGump	na		Templar menus (rewritten for controllers)
+gumps/difficulty_gump.cpp	DifficultyGump::OnFocus	na		Templar menus (rewritten for controllers)
 gumps/difficulty_gump.cpp	DifficultyGump::OnKeyDown	todo		
 gumps/difficulty_gump.cpp	DifficultyGump::PaintThis	todo		
 gumps/difficulty_gump.cpp	DifficultyGump::onMouseClick	todo		
