@@ -356,9 +356,7 @@ uint32 g_flashUntil = 0;
 bool g_flashHidden = false;
 
 int32 avatarHeight(const Item *avatar) {
-	int32 xd, yd, zd;
-	avatar->getFootpadWorld(xd, yd, zd);
-	return MAX<int32>(zd, 24);
+	return mapAvatarHeight(avatar);
 }
 
 } // namespace

@@ -83,6 +83,11 @@ void rasterizeMap(const Ultima::Ultima8::CurrentMap *map, const Ultima::Ultima8:
  * passes through; it changes only if he lands on a different floor.
  */
 int32 mapFloorZ(const Ultima::Ultima8::Item *avatar);
+/**
+ * How tall the maps take him to be: his standing height, so crouching (which
+ * lowers his footpad) doesn't change which railings and walls they draw.
+ */
+int32 mapAvatarHeight(const Ultima::Ultima8::Item *avatar);
 /** The height the minimap was last drawn for (input script `do minimap`). */
 int32 minimapDrawnZ();
 
