@@ -2,12 +2,11 @@
  *
  * The debug menu (debug builds only: TEMPLAR_DEBUG_MENU). Opened over the
  * game with L3 + R3 together on a controller, or Ctrl+Alt+D on the keyboard. For
- * now it holds the movement tuning (game/movement.h), the camera's "stop
- * at level edges" switch and margin (game/edge-camera.h) and the smooth motion and turn
- * drawing (game/actor-smoothing.h), the crouched aim bonus and the
+ * now it holds the movement tuning (game/movement.h), the D-pad items style,
+ * the crouched aim bonus and the
  * spewer bomb speed and the accuracy reticle (game/combat-logic.h): every number and switch takes
  * effect at once, so the feel can be tried while playing, and is saved to
- * templar.ini ([movement], and the camera_ settings in [settings]) when the
+ * templar.ini ([movement], and the other settings in [settings]) when the
  * menu closes.
  *
  * This program is free software: you can redistribute it and/or modify
@@ -53,13 +52,14 @@ namespace {
 
 using namespace Ultima::Ultima8;
 
-const int kPageCount = 6;
-// AIM sits before DRAWING and CAMERA so those stay one and two pages back
-// from the first (the test scripts reach them that way).
-const char *const kPages[kPageCount] = { "STOP/GO", "SPEEDS", "TURNS", "AIM", "DRAWING", "CAMERA" };
+const int kPageCount = 5;
+// AIM sits before DRAWING so that stays one page back from the first (the
+// test scripts reach it that way). The CAMERA page (keep the camera in the
+// level, game/edge-camera.h) is mothballed (Ben, 2026-12-15): the code stays,
+// off, reachable only through templar.ini.
+const char *const kPages[kPageCount] = { "STOP/GO", "SPEEDS", "TURNS", "AIM", "DRAWING" };
 const int kCombatPage = 3;
 const int kDrawingPage = 4;
-const int kCameraPage = 5;
 
 // The choice nearest to the current value.
 int nearestChoice(const int *choices, int count, int cur) {
@@ -74,18 +74,12 @@ int nearestChoice(const int *choices, int count, int cur) {
 }
 const int kSearchHoldChoices[] = { 150, 250, 350, 500, 650, 800, 1000, 1500 };
 const int kSearchHoldCount = sizeof(kSearchHoldChoices) / sizeof(kSearchHoldChoices[0]);
-const int kEdgeReturnChoices[] = { 0, 200, 400, 700, 1000, 1500 };
-const int kEdgeReturnCount = sizeof(kEdgeReturnChoices) / sizeof(kEdgeReturnChoices[0]);
-const int kEdgeMarginChoices[] = { -256, -128, -64, 0, 64, 128, 256, 512, 1024 };
-const int kEdgeMarginCount = sizeof(kEdgeMarginChoices) / sizeof(kEdgeMarginChoices[0]);
-const int kEdgeBoxChoices[] = { 20, 30, 40, 50, 60, 70, 80, 90 };
-const int kEdgeBoxCount = sizeof(kEdgeBoxChoices) / sizeof(kEdgeBoxChoices[0]);
 
 class DebugMenuScreen : public MenuScreen {
 public:
-	enum { kTabBase = 900, kMovement = 1, kReset = 2, kStopAtEdges = 3, kEdgeReturn = 4,
-	       kCrouchAim = 10, kEdgeMargin = 11, kQuickStyle = 12, kSearchHold = 13, kBombSpeed = 14,
-	       kEdgeBox = 15, kEdgeBoxShow = 16, kReticleAcc = 17, kReticleMin = 18, kReticleMax = 19, kReticleMaxAt = 20, kSettingBase = 100 };
+	enum { kTabBase = 900, kMovement = 1, kReset = 2,
+	       kCrouchAim = 10, kQuickStyle = 12, kSearchHold = 13, kBombSpeed = 14,
+	       kReticleAcc = 17, kReticleMin = 18, kReticleMax = 19, kReticleMaxAt = 20, kSettingBase = 100 };
 
 	Backdrop backdrop() const override { return kBackdropWorld; }
 
@@ -130,59 +124,6 @@ public:
 				}
 			}
 			w.enabled = modern;
-		}
-		if (_page == kCameraPage) {
-			Widget &e = row(kStopAtEdges, Widget::kToggle, "STOP AT LEVEL EDGES",
-				"ON: the camera stops scrolling where it would show more of what's behind the walls round the Silencer "
-				"(scenery, border props, the space past the level's edge), and slides along walls. He is always kept "
-				"on screen. OFF: the camera follows him anywhere.");
-			e.value = ConfMan.getBool("camera_keep_in_level");
-			Widget &r = row(kEdgeReturn, Widget::kChoice, "EDGE RETURN",
-				"With STOP AT LEVEL EDGES: once the edge stops holding the camera back, it eases back onto the "
-				"Silencer over about this long instead of snapping. INSTANT jumps straight back.");
-			const int cur = ConfMan.getInt("camera_edge_return_ms");
-			r.value = 0;
-			int best = INT_MAX;
-			for (int c = 0; c < kEdgeReturnCount; c++) {
-				r.choices.push_back(kEdgeReturnChoices[c] ? Common::String::format("%d MS", kEdgeReturnChoices[c]) : Common::String("INSTANT"));
-				if (ABS(kEdgeReturnChoices[c] - cur) < best) {
-					best = ABS(kEdgeReturnChoices[c] - cur);
-					r.value = c;
-				}
-			}
-			r.enabled = e.value != 0;
-			Widget &m = row(kEdgeMargin, Widget::kChoice, "EDGE MARGIN",
-				"With STOP AT LEVEL EDGES: how far past what he can see (the floor and walls round him) the camera may "
-				"still look, in world units. Below 0 stops it sooner.");
-			const int curM = ConfMan.getInt("camera_edge_margin");
-			m.value = 0;
-			best = INT_MAX;
-			for (int c = 0; c < kEdgeMarginCount; c++) {
-				m.choices.push_back(Common::String::format("%d", kEdgeMarginChoices[c]));
-				if (ABS(kEdgeMarginChoices[c] - curM) < best) {
-					best = ABS(kEdgeMarginChoices[c] - curM);
-					m.value = c;
-				}
-			}
-			m.enabled = e.value != 0;
-			Widget &b = row(kEdgeBox, Widget::kChoice, "TRACKING BOX",
-				"With STOP AT LEVEL EDGES: the box in the middle of the screen the Silencer is kept in, as a share of "
-				"the screen's width and height. If he leaves it the camera follows him, edges or not.");
-			const int curB = ConfMan.getInt("camera_edge_box");
-			b.value = 0;
-			best = INT_MAX;
-			for (int c = 0; c < kEdgeBoxCount; c++) {
-				b.choices.push_back(Common::String::format("%d%%", kEdgeBoxChoices[c]));
-				if (ABS(kEdgeBoxChoices[c] - curB) < best) {
-					best = ABS(kEdgeBoxChoices[c] - curB);
-					b.value = c;
-				}
-			}
-			b.enabled = e.value != 0;
-			Widget &bs = row(kEdgeBoxShow, Widget::kToggle, "SHOW TRACKING BOX",
-				"Draw the tracking box on screen while playing.");
-			bs.value = ConfMan.getBool("camera_edge_box_show");
-			bs.enabled = e.value != 0;
 		}
 		if (_page == kDrawingPage) {
 			Widget &q = row(kQuickStyle, Widget::kChoice, "D-PAD ITEMS",
@@ -277,7 +218,7 @@ public:
 
 	void paint(Painter &p) override {
 		p.text(kFontTitle, "DEBUG", _titleX, 16, kAlignLeft);
-		p.text(kFontSmall, "MOVEMENT, CAMERA AND AIM TUNING: CHANGES APPLY AT ONCE", _titleX + 2, 16 + Painter::fontHeight(kFontTitle) + 2, kAlignLeft, kColGrey);
+		p.text(kFontSmall, "MOVEMENT AND AIM TUNING: CHANGES APPLY AT ONCE", _titleX + 2, 16 + Painter::fontHeight(kFontTitle) + 2, kAlignLeft, kColGrey);
 		p.panel(_panel);
 		for (uint i = 0; i < _widgets.size(); i++) {
 			const Widget &w = _widgets[i];
@@ -334,35 +275,6 @@ public:
 			moveTuningChanged();
 			logEvent("debug menu: movement %s", w.value ? "modern" : "classic");
 			rebuild(w.id); // the other rows are only live in Modern
-			return;
-		}
-		if (w.id == kStopAtEdges) {
-			ConfMan.setBool("camera_keep_in_level", w.value != 0);
-			logEvent("debug menu: camera_keep_in_level=%d", w.value != 0);
-			rebuild(w.id); // the other edge rows are only live with it on
-			return;
-		}
-		if (w.id == kEdgeReturn) {
-			const int v = kEdgeReturnChoices[CLIP(w.value, 0, kEdgeReturnCount - 1)];
-			ConfMan.setInt("camera_edge_return_ms", v);
-			logEvent("debug menu: camera_edge_return_ms=%d", v);
-			return;
-		}
-		if (w.id == kEdgeMargin) {
-			const int v = kEdgeMarginChoices[CLIP(w.value, 0, kEdgeMarginCount - 1)];
-			ConfMan.setInt("camera_edge_margin", v);
-			logEvent("debug menu: camera_edge_margin=%d", v);
-			return;
-		}
-		if (w.id == kEdgeBox) {
-			const int v = kEdgeBoxChoices[CLIP(w.value, 0, kEdgeBoxCount - 1)];
-			ConfMan.setInt("camera_edge_box", v);
-			logEvent("debug menu: camera_edge_box=%d", v);
-			return;
-		}
-		if (w.id == kEdgeBoxShow) {
-			ConfMan.setBool("camera_edge_box_show", w.value != 0);
-			logEvent("debug menu: camera_edge_box_show=%d", w.value != 0);
 			return;
 		}
 		if (w.id == kCrouchAim) {

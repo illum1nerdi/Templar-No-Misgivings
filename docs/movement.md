@@ -72,10 +72,6 @@ and are saved when the menu closes. Pages:
   LARGEST AT, the hit chance at or under which it is largest (0-90%, default 50%). 100% is the
   original reticle once locked on. `reticle_accuracy`, `reticle_min_size`, `reticle_max_size`,
   `reticle_max_at` in `[settings]`; see `docs/accuracy.md`.
-- **CAMERA**: stop at level edges (on by default), how far past what the Silencer can see the camera
-  may look (EDGE MARGIN), and how softly it returns to him after an edge (`camera_keep_in_level`,
-  `camera_edge_margin`, `camera_edge_return_ms` in `[settings]`; see the README's Camera section).
-
 The debug menu is in every build except releases (`TEMPLAR_DEBUG_MENU` in CMakeLists.txt;
 release.yml sets `TEMPLAR_RELEASE_BUILD`). Drop weapon keeps the original's Ctrl+D everywhere.
 

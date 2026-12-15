@@ -123,9 +123,8 @@ static const SettingKey kSettings[] = {
 	{ "camera_with_silencer", "camera_on_player", "bool", "The camera follows the Silencer instead of snapping between areas." },
 	{ "camera_smoothing_ms", "camera_smoothing_ms", "int", "How softly the camera follows the Silencer, in ms (0-1000; about how far behind him it runs).\n"
 	                                                    "# It scrolls evenly at the display's rate instead of jumping with his steps. 0 = locked to him." },
-	{ "camera_keep_in_level", "camera_keep_in_level", "bool", "Keep the camera in the level (also in the debug menu): it stops scrolling where it would show\n"
-	                                                    "# more of what's behind the walls round the Silencer (scenery, border props, the space past the level's\n"
-	                                                    "# edge). On by default." },
+	{ "camera_keep_in_level", "camera_keep_in_level", "bool", "Mothballed experiment, off: keep the camera in the level (it stops scrolling where it\n"
+	                                                    "# would show more of what's behind the walls round the Silencer). The camera_edge_ settings tune it." },
 	{ "camera_edge_margin", "camera_edge_margin", "int", "Debug, with camera_keep_in_level: how far past what he can see (the floor and walls round him)\n"
 	                                                  "# the camera may still look, in world units. Below 0 stops it sooner. Default 0." },
 	{ "camera_edge_box", "camera_edge_box", "int", "Debug, with camera_keep_in_level: the tracking box, in percent of the view's width and height. If the\n"
