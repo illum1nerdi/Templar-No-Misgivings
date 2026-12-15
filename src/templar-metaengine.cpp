@@ -41,6 +41,7 @@ void registerEngineDefaults() {
 	ConfMan.registerDefault("frameLimit", true);
 	ConfMan.registerDefault("full_battery_start", true);
 	ConfMan.registerDefault("pause_on_background", true);
+	ConfMan.registerDefault("idle_screen_sleep", 5);
 	ConfMan.registerDefault("pause_on_focus_loss", false);
 	ConfMan.registerDefault("cheat", false);
 	ConfMan.registerDefault("usehighres", false);
