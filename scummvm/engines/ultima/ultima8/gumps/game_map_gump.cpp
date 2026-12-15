@@ -239,10 +239,12 @@ bool frameAnchor(const Item *item, uint32 frameNum, double &ax, double &ay) {
 // Read the settings and the clocks once per paint.
 void beginActorDraw() {
 	ActorDrawSettings &a = g_ads;
-	a.motion = ConfMan.getBool("actor_motion_smoothing");
+	// Smooth motion and turn blending are mothballed (Illuminerdi, 2026-12-15):
+	// always off, the code kept dormant. Re-enable by reading the ini keys again.
+	a.motion = false; // was ConfMan.getBool("actor_motion_smoothing")
 	a.all = ConfMan.getBool("actor_motion_all");
 	a.windowMs = CLIP(ConfMan.getInt("actor_motion_window_ms"), 0, 400);
-	a.turn = (Templar::TurnBlendMode)CLIP(ConfMan.getInt("turn_blend"), 0, 2);
+	a.turn = Templar::kTurnSnap; // was ConfMan.getInt("turn_blend")
 	a.turnMs = CLIP(ConfMan.getInt("turn_blend_ms"), 0, 1000);
 
 	// The logic clock (kernel ticks), and the time being shown on it: the
