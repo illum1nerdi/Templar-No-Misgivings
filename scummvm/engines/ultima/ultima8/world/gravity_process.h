@@ -28,6 +28,8 @@
 namespace Ultima {
 namespace Ultima8 {
 
+class UCList;
+
 class Item;
 class Actor;
 
@@ -35,6 +37,17 @@ class GravityProcess : public Process {
 public:
 #ifdef TEMPLAR
 	static const uint32 kCruTicksPerRun = 5; // see the constructor
+#endif
+#ifdef TEMPLAR
+	//! Throw down every body (an NPC's container left on death) that
+	//! nothing holds up: what an older save left in the air.
+	static void dropFloatingBodies();
+private:
+	static const uint32 kKeycardShape = 0x111;
+	static void rescueKeycards(Item *falling);
+	static void itemsOnTop(Item *item, UCList &list);
+	static void dropItemsOnTop(UCList &list);
+public:
 #endif
 	GravityProcess();
 	GravityProcess(Item *item, int gravity);

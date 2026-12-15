@@ -1964,11 +1964,15 @@ world/gravity_process.cpp	GravityProcess::GravityProcess	todo
 world/gravity_process.cpp	GravityProcess::actorFallStoppedCru	checked		see docs/accuracy.md
 world/gravity_process.cpp	GravityProcess::actorFallStoppedU8	u8		
 world/gravity_process.cpp	GravityProcess::cruLandsWithAnim	todo		
+world/gravity_process.cpp	GravityProcess::dropFloatingBodies	na	-	Templar addition (PR #207): bodies/items fall when support goes; keycard failsafe
+world/gravity_process.cpp	GravityProcess::dropItemsOnTop	na	-	Templar addition (PR #207): bodies/items fall when support goes; keycard failsafe
 world/gravity_process.cpp	GravityProcess::dumpInfo	todo		
 world/gravity_process.cpp	GravityProcess::fallStopped	todo		
 world/gravity_process.cpp	GravityProcess::init	todo		
+world/gravity_process.cpp	GravityProcess::itemsOnTop	na	-	Templar addition (PR #207): bodies/items fall when support goes; keycard failsafe
 world/gravity_process.cpp	GravityProcess::loadData	todo		
 world/gravity_process.cpp	GravityProcess::move	todo		
+world/gravity_process.cpp	GravityProcess::rescueKeycards	na	-	Templar addition (PR #207): bodies/items fall when support goes; keycard failsafe
 world/gravity_process.cpp	GravityProcess::restOnEdge	todo		
 world/gravity_process.cpp	GravityProcess::run	todo		
 world/gravity_process.cpp	GravityProcess::saveData	todo		

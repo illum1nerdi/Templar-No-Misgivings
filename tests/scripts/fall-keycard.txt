@@ -1,0 +1,19 @@
+# Keycard failsafe: a body that falls (here off the green chest near mission
+# 1's start, thrown out from under it) hands its keycards to the Silencer at
+# once, as if he had searched it, so a card can't end up out of reach in a pit
+# or a chemical pool. A loose card that falls is handed over the same way.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return             # NEW GAME on the main menu
+f1200  key press return             # Loose Cannon
++600   key press escape             # skip the briefing
++900   do teleport 60780 59742 0    # east of the chest
++60    do spawn 0x339 2 0 -78 64 24  # a body on the chest's top
++1     do spawnin 0x111 1 5         # carrying a blue keycard for door 5
++1     do spawn 0x111 2 7 -60 -60 24 # and a green card for door 7 beside it
++5     do landing on
++30    do hurl 0x550 0 160 0 2      # the chest is thrown out from under them
++200   do inventory
++5     quit

@@ -406,6 +406,8 @@ static bool stick(int ax, int ay, int32 &angle, double &mag) {
 	return true;
 }
 
+static ObjId g_lastSpawned = 0; // input script "spawn", for "item last"
+
 static CruAvatarMoverProcess *cruMover() {
 	Ultima8Engine *engine = Ultima8Engine::get_instance();
 	return engine ? dynamic_cast<CruAvatarMoverProcess *>(engine->getAvatarMoverProcess()) : nullptr;
@@ -1714,6 +1716,72 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		}
 		return true;
 	}
+	else if (!strcmp(what, "spawnin")) {
+		// "spawnin SHAPE FRAME QUALITY": an item put inside the container the
+		// last "spawn" made (a keycard in a body).
+		unsigned shape = 0, frame = 0, quality = 0;
+		if (sscanf(arg, "%i %u %u", (int *)&shape, &frame, &quality) != 3)
+			return false;
+		Container *c = dynamic_cast<Container *>(getObject(g_lastSpawned));
+		Item *item = c ? ItemFactory::createItem(shape, frame, quality, 0, 0, 0, 0, true) : nullptr;
+		if (!item)
+			return false;
+		item->moveToContainer(c);
+		return true;
+	}
+	else if (!strcmp(what, "item")) {
+		// Log one item by id: where it is and whether it is falling.
+		// "item last": the item the last "spawn" made.
+		const ObjId want = !strcmp(arg, "last") ? g_lastSpawned : (ObjId)atoi(arg);
+		const Item *it = dynamic_cast<const Item *>(getObject(want));
+		if (!it) {
+			logEvent("item %s: gone", arg);
+			return true;
+		}
+		const Point3 p = it->getLocation();
+		logEvent("item %u shape 0x%X at %d %d %d gravity %u", it->getObjId(), it->getShape(), p.x, p.y, p.z, it->getGravityPID());
+		return true;
+	}
+	else if (!strcmp(what, "actors")) {
+		// Log the actors (NPCs, alive or dead) within the given range: where
+		// they are, whether something holds them up, and their gravity.
+		int range = atoi(arg);
+		const Actor *av = getControlledActor();
+		const Point3 a = av->getLocation();
+		CurrentMap *cm = World::get_instance()->getCurrentMap();
+		logEvent("actors from %d %d %d", a.x, a.y, a.z);
+		for (uint32 id = 2; id < 0x10000; id++) {
+			const Item *it = dynamic_cast<const Item *>(getObject(id));
+			if (!it || it == av || it->getParent())
+				continue;
+			const Actor *ac = dynamic_cast<const Actor *>(it);
+			if (!ac) {
+				// Bodies left by dead NPCs are items (containers), not actors.
+				const Point3 q = it->getLocation();
+				if (dynamic_cast<const Container *>(it) && ABS(q.x - a.x) <= range && ABS(q.y - a.y) <= range) {
+					Box box = it->getWorldBox();
+					Box empty;
+					PositionInfo info = cm->getPositionInfo(box, empty, it->getShapeInfo()->_flags, id);
+					const ShapeInfo *csi = it->getShapeInfo();
+					logEvent("container %u shape 0x%X frame %u at %d %d %d gravity %u %s family %u solid %d fixed %d footpad %d %d %d",
+					         id, it->getShape(), it->getFrame(), q.x, q.y, q.z, it->getGravityPID(),
+					         info.supported ? "supported" : "unsupported", csi->_family, csi->is_solid(), csi->is_fixed(),
+					         csi->_x, csi->_y, csi->_z);
+				}
+				continue;
+			}
+			const Point3 p = ac->getLocation();
+			if (ABS(p.x - a.x) > range || ABS(p.y - a.y) > range)
+				continue;
+			Box box = ac->getWorldBox();
+			Box empty;
+			PositionInfo info = cm->getPositionInfo(box, empty, ac->getShapeInfo()->_flags, id);
+			logEvent("actor %u shape 0x%X at %d %d %d %s anim %u gravity %u %s", id, ac->getShape(), p.x, p.y, p.z,
+			         ac->isDead() ? "dead" : "alive", (unsigned)ac->getLastAnim(), ac->getGravityPID(),
+			         info.supported ? "supported" : "unsupported");
+		}
+		return true;
+	}
 	else if (!strcmp(what, "room") || !strcmp(what, "roomstate")) {
 		// "room X Y Z" flips the room with floor at world X Y Z between shown
 		// and hidden on the maps, as Ctrl+A does over it; "roomstate X Y Z"
@@ -1870,6 +1938,7 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		if (!item)
 			return false;
 		item->move(p.x + dx, p.y + dy, p.z + dz);
+		g_lastSpawned = item->getObjId();
 		return true;
 	}
 	if (!gump)

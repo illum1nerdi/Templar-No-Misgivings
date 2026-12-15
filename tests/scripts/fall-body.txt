@@ -1,0 +1,19 @@
+# What rests on a falling or thrown item falls with it: an ammo clip on top
+# of the green chest near mission 1's start drops to the floor when the chest
+# is thrown out from under it. Before, it stayed in the air, like the bodies
+# left on floor panels that fell away.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return             # NEW GAME on the main menu
+f1200  key press return             # Loose Cannon
++600   key press escape             # skip the briefing
++900   do teleport 60780 59742 0    # east of the chest
++60    do spawn 0x33D 0 1 -100 -20 24 # an ammo clip on the chest's top
++5     do landing on
++60    do item last                 # resting on the chest (z 24)
++1     do hurl 0x550 0 64 0 2       # the chest is thrown out from under it
++500   do find 0x550
++1     do item last                 # the clip fell to the floor (z 0)
++5     quit

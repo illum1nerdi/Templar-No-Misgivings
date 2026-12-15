@@ -34,6 +34,7 @@
 #include "game/frame-profile.h"
 #include "platform/bfi.h"
 #include "ultima/ultima8/world/world.h"
+#include "ultima/ultima8/world/gravity_process.h"
 #include "ultima/ultima8/gumps/modal_gump.h"
 #endif
 
@@ -1848,6 +1849,13 @@ Common::Error Ultima8Engine::loadGameStream(Common::SeekableReadStream *stream) 
 	}
 
 	debug(1, "Done");
+
+#ifdef TEMPLAR
+	// Bodies left in the air by floor panels that fell before bodies could
+	// fall with them (saves from before that fix) drop now.
+	if (GAME_IS_REMORSE)
+		GravityProcess::dropFloatingBodies();
+#endif
 
 	delete sg;
 	return Common::kNoError;
