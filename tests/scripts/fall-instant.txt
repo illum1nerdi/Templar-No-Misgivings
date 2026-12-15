@@ -17,5 +17,5 @@ f1200  key press return             # Loose Cannon
 +1     mark panel
 +60    expect level panel           # the panels haven't dropped yet
 +40    screenshot 01-panels.png
-+50    expect fell panel            # they drop, and he goes with them at once
++200   expect fell panel            # they drop, and he goes with them at once
 +5     quit

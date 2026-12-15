@@ -1,7 +1,7 @@
 {
   "01-weapon.png": "c0bd4d93905d6931bdaaa9b11fe4053f",
-  "02-picked-up.png": "f40ff7fff7a8f57b985a14289e42362b",
-  "03-next.png": "f455763f9f7f66f4482fb6d340c488c9",
+  "02-picked-up.png": "8283b5c1b62fa0c16312b80d5af18bfb",
+  "03-next.png": "0245f63194e355f93cbd049a947254dc",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
