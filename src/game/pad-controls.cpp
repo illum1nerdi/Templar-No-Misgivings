@@ -1169,6 +1169,25 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		Item::_logExplode = false;
 		return true;
 	}
+	else if (!strcmp(what, "ambient")) {
+		// "ambient SFX [NPC]": the ambient sound intrinsic (No Remorse
+		// Intrinsic02A, CRUSADER.EXE 1450:02c5) plays SFX on NPC (default the
+		// Silencer), logging whether it loops, plays once or is skipped.
+		// "ambient on" logs the game's own calls from then on.
+		if (!strcmp(arg, "on")) {
+			AudioProcess::_logAmbient = true;
+			return true;
+		}
+		int sfx = 0;
+		unsigned npc = 1;
+		if (sscanf(arg, "%d %u", &sfx, &npc) < 1)
+			return false;
+		AudioProcess *ap = AudioProcess::get_instance();
+		if (!ap || !getObject(static_cast<ObjId>(npc)))
+			return false;
+		logEvent("ambient sfx %d on item %u: %s", sfx, npc, ap->playAmbientSFXCru(sfx, static_cast<ObjId>(npc)));
+		return true;
+	}
 	else if (!strcmp(what, "fastnpc")) {
 		// "fastnpc NPC [ACTIVITY]": NPC (after starting ACTIVITY, if given)
 		// leaves the fast area and enters it again (Item::leaveFastArea /

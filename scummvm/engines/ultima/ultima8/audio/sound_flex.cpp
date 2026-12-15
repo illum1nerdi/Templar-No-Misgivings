@@ -108,8 +108,29 @@ SoundFlex::~SoundFlex() {
 		delete [] _remastered;
 		delete [] _noRemaster;
 	}
+	delete [] _loops;
 #endif
 }
+
+#ifdef TEMPLAR
+bool SoundFlex::cruSampleLoops(uint32 index) {
+	if (index >= _count)
+		return false;
+	if (!_loops) {
+		_loops = new int8[_count];
+		memset(_loops, -1, _count);
+	}
+	if (_loops[index] < 0) {
+		uint32 size = 0;
+		uint8 *buf = getRawObject(index, &size);
+		_loops[index] = 0;
+		if (buf && size >= 32 && strncmp(reinterpret_cast<const char *>(buf), "ASFX", 4) == 0)
+			_loops[index] = READ_LE_UINT32(buf + 0xc) != 0 ? 1 : 0;
+		delete [] buf;
+	}
+	return _loops[index] == 1;
+}
+#endif
 
 AudioSample *SoundFlex::getSample(uint32 index) {
 	if (index >= _count)
