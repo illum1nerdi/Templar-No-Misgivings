@@ -1,6 +1,6 @@
 {
   "01-on-chest.png": "b15fb363ede4054254e97616fb055896",
-  "02-edge.png": "95d71b081c45f8c3872f7018589fd7fd",
+  "02-edge.png": "e9e192650f296586401abb1d7ccde3bf",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
@@ -12,6 +12,8 @@
     "tick 404: search auto 9280 shape 0x54f (nearest)",
     "alert on",
     "rumble hit low 23086 high 37846 ms 176",
+    "rumble hit low 26882 high 41041 ms 188",
+    "rumble hit low 26882 high 41041 ms 188",
     "where 61724 59742 0 dir 4 anim 2 gravity 0 supported land 0xCC procs",
     "tick 495: search auto 9203 shape 0x550 (previous out of reach)",
     "tick 528: search none (out of reach)",

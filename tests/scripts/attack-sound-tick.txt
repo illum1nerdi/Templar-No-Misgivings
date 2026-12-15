@@ -1,0 +1,14 @@
+# NPC attack sounds as in the DOS original. CRUSADER.EXE 1108:14f6 picks the
+# same sound tables as ScummVM (1478:1f69.., by shape), but after starting one
+# (10a0:3934) it ends the NPC's tick: the weapon is readied or fired on a later
+# tick. ScummVM went on and readied the weapon in the same tick.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return             # NEW GAME on the main menu
+f1200  key press return             # Loose Cannon
++600   key press escape             # skip the briefing
++1     do attacksounds on
++2400  do guards 4000
++5     quit

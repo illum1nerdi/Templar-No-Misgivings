@@ -121,7 +121,16 @@ private:
 
 	/** Check if it's time to make a sound and if so start one - for most NPCs
 	 * that's on startup, but some make regular sounds (see readyForNextSound) */
+#ifdef TEMPLAR
+	//! Returns true when it started a sound (the original then ends the tick)
+	bool checkRandomAttackSound(int now, uint32 shapeno);
+public:
+	//! Log attack sounds and what the NPC does next (script do attacksounds)
+	static bool _logSounds;
+private:
+#else
 	void checkRandomAttackSound(int now, uint32 shapeno);
+#endif
 
 	/** Check if it's time to make a new sound, Regret version. */
 	void checkRandomAttackSoundRegret(const Actor *actor);

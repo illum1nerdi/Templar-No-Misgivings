@@ -1,14 +1,17 @@
 {
   "01-menu-crt.png": "a99a3354673e897248f8a69f8bcbdfd6",
-  "02-game-crt.png": "7f381dc311b09e7e806bea6e48c74668",
+  "02-game-crt.png": "738d6861ab08ba2fd7c211c9e88e3831",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 114: search auto 9263 shape 0x102 (nearest)",
     "alert on",
+    "rumble hit low 26882 high 41041 ms 188",
+    "rumble hit low 26882 high 41041 ms 188",
+    "rumble hit low 24319 high 38911 ms 180",
     "rumble hit low 23086 high 37846 ms 176",
-    "rumble hit low 28211 high 42106 ms 192",
-    "rumble hit low 23086 high 37846 ms 176",
+    "rumble hit low 24319 high 38911 ms 180",
+    "rumble hit low 26882 high 41041 ms 188",
     "rumble hit low 23086 high 37846 ms 176"
   ]
 }
