@@ -1,6 +1,6 @@
 {
   "01-minimap.png": "18b972b45f8fb719994bd6aab0282e53",
-  "02-options.png": "d638665a78007453569f3079745091d2",
+  "02-options.png": "565541841fc29de73493379208a52eb7",
   "03-bottom-left.png": "117bcf5eca10e47cdca0006c04a0afad",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
