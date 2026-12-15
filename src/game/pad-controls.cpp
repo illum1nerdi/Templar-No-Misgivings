@@ -52,6 +52,7 @@
 #include "ultima/ultima8/world/actors/actor.h"
 #include "ultima/ultima8/kernel/kernel.h"
 #include "ultima/ultima8/world/sprite_process.h"
+#include "ultima/ultima8/world/actors/attack_process.h"
 #include "ultima/ultima8/world/fire_type.h"
 #include "ultima/ultima8/world/current_map.h"
 #include "ultima/ultima8/world/camera_process.h"
@@ -1082,6 +1083,11 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 			         map->isChunkInOriginalArea(p.x / cs, p.y / cs) ? 1 : 0);
 		}
 		logEvent("roofed items from %d %d %d awake %d asleep %d (black roof pieces %d)", a.x, a.y, a.z, awake, asleep, roofs);
+		return true;
+	}
+	else if (!strcmp(what, "attacksounds")) {
+		// Log NPC attack sounds (AttackProcess::checkRandomAttackSound): on|off
+		AttackProcess::_logSounds = !strcmp(arg, "on");
 		return true;
 	}
 	else if (!strcmp(what, "shieldhit")) {

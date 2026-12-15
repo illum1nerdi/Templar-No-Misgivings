@@ -1,6 +1,6 @@
 {
   "01-catwalk.png": "1c3a8f0dcf2f33cddf35add0295ed54e",
-  "02-fallen.png": "d2f8d7e1172dedf7a8ceccc9ab7650e5",
+  "02-fallen.png": "f5830ea6e5bbe7bb273045a8b7049b3e",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
@@ -8,8 +8,9 @@
     "tick 169: search none (out of reach)",
     "barrels shape 0x343",
     "rumble explosion low 47821 high 23910 ms 548",
-    "rumble hit low 30965 high 44236 ms 200",
-    "rumble hit low 26882 high 41041 ms 188",
-    "rumble hit low 23086 high 37846 ms 176"
+    "rumble hit low 24319 high 38911 ms 180",
+    "rumble hit low 23086 high 37846 ms 176",
+    "rumble hit low 24319 high 38911 ms 180",
+    "rumble hit low 26882 high 41041 ms 188"
   ]
 }

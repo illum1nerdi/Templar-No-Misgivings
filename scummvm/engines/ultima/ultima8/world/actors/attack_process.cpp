@@ -21,6 +21,9 @@
 
 
 #include "ultima/ultima8/world/actors/attack_process.h"
+#ifdef TEMPLAR
+#include "game/templar-search.h"
+#endif
 #include "ultima/ultima8/ultima8.h"
 #include "ultima/ultima8/audio/audio_process.h"
 #include "ultima/ultima8/games/game_data.h"
@@ -818,7 +821,14 @@ void AttackProcess::genericAttack() {
 				return;
 			}
 
+#ifdef TEMPLAR
+			// CRUSADER.EXE 1108:14f6 returns right after starting an attack
+			// sound (10a0:3934): the weapon is readied or fired next tick.
+			if (checkRandomAttackSound(ticknow, a->getShape()))
+				return;
+#else
 			checkRandomAttackSound(ticknow, a->getShape());
+#endif
 
 			if (!a->hasActorFlags(Actor::ACT_WEAPONREADY)) {
 				_timer4 = ticknow;
@@ -995,11 +1005,21 @@ int16 AttackProcess::getRandomAttackSoundRegret(const Actor *actor) {
 	return sndno;
 }
 
+#ifdef TEMPLAR
+bool AttackProcess::_logSounds = false;
+
+bool AttackProcess::checkRandomAttackSound(int now, uint32 shapeno) {
+	if (GAME_IS_REGRET) {
+		checkRandomAttackSoundRegret(getActor(_itemNum));
+		return false;
+	}
+#else
 void AttackProcess::checkRandomAttackSound(int now, uint32 shapeno) {
 	if (GAME_IS_REGRET) {
 		checkRandomAttackSoundRegret(getActor(_itemNum));
 		return;
 	}
+#endif
 
 	Common::RandomSource &rs = Ultima8Engine::get_instance()->getRandomSource();
 	AudioProcess *audio = AudioProcess::get_instance();
@@ -1041,7 +1061,15 @@ void AttackProcess::checkRandomAttackSound(int now, uint32 shapeno) {
 	if (attacksound != -1) {
 		_soundNo = attacksound;
 		audio->playSFX(attacksound, 0x80, _itemNum, 1);
+#ifdef TEMPLAR
+		if (_logSounds)
+			Templar::logEvent("tick %d: npc %u attack sound 0x%X, rest of the tick skipped", now, (unsigned)getItemNum(), attacksound);
+		return true;
+#endif
 	}
+#ifdef TEMPLAR
+	return false;
+#endif
 }
 
 bool AttackProcess::readyForNextSound(uint32 now) {
