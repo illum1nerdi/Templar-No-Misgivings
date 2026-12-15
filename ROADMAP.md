@@ -95,6 +95,7 @@ that landed them.
 | Fire type 5 shots bounce off "roof"-flagged items up to 5 times as in the original (`1138:151d`): x or y travel flipped by the face hit, re-aimed flat; ScummVM dropped the shot | #181 |
 | Item explosions as in the original (`1148:0891`): an item explodes only once, the sprite sits at its centre, and it is destroyed after the blast damage | #182 |
 | Landing after a fall as in the original (`1038:04bc`): only the Silencer, once per fall, and the "running" exclusion is running (ScummVM skipped the landing after walking instead) | #183 |
+| Gravity at the original rate: a gravity process runs every 5th tick of the 60 Hz clock (12 times a second, measured in DOS), not every tick, so falls, ledge jumps and thrown items no longer move 5 times too fast; spewer bombs back to 100% | #187 |
 | Shots blocked at the muzzle blast from the muzzle point as in the original (`1128:11da`), not from the blocking item's corner | #184 |
 | Shots end as in the original (`1138:1098`): only between their last and new point (ScummVM flew on to whatever lay ahead), the big-item splash clamp at the right scale, NPC hit directions by the original's rule | #185 |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |

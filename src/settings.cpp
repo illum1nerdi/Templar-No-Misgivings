@@ -136,7 +136,7 @@ static const SettingKey kSettings[] = {
 	                                              "# (0-200, default 50). His shot spread is divided by 1 + this/100, so 50 leaves two thirds of it.\n"
 	                                              "# 0 = the original, where crouching doesn't change his aim." },
 	{ "bomb_speed", "bomb_speed", "int", "Templar tweak (also in the debug menu): how fast the bombs thrown by the floor-hatch spewer fly,\n"
-	                                  "# in percent (30-100, default 70) along the same arc, so they land in the same place. 100 = the plain speed." },
+	                                  "# in percent (30-100, default 100) along the same arc, so they land in the same place. 100 = the original speed." },
 	{ "reticle_accuracy", "reticle_accuracy", "bool", "Templar tweak (also in the debug menu): the targeting reticle grows when the Silencer's next shot is\n"
 	                                              "# unlikely to hit the target and shrinks when it is likely to (range, weapon spread, crouching, target size).\n"
 	                                              "# Shown at once, with no lock-on animation. false = the original reticle and its lock-on." },

@@ -152,7 +152,7 @@ public:
 			sh.value = nearestChoice(kSearchHoldChoices, kSearchHoldCount, (int)padSearchHoldMs());
 			Widget &b = row(kBombSpeed, Widget::kChoice, "SPEWER BOMBS",
 				"How fast the bombs thrown by the floor-hatch spewer fly, along the same arc (they land in the same place). "
-				"100% is the plain speed, which looks two to three times faster than the DOS game.");
+				"100% is the original speed.");
 			const int bcur = ConfMan.getInt("bomb_speed");
 			b.value = 0;
 			for (int pct = kBombSpeedMin, i = 0; pct <= 100; pct += 10, i++) {

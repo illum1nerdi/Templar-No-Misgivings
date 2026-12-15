@@ -1,5 +1,5 @@
 {
-  "01-panels.png": "f76cf454b64f16c8ee46a3db8b5a29b1",
+  "01-panels.png": "439d89e6725d70ef59ff33d3d70e9b24",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
@@ -11,6 +11,7 @@
     "rumble hit low 23086 high 37846 ms 176",
     "rumble hit low 23086 high 37846 ms 176",
     "rumble hit low 24319 high 38911 ms 180",
+    "rumble hit low 26882 high 41041 ms 188",
     "rumble hit low 26882 high 41041 ms 188"
   ]
 }

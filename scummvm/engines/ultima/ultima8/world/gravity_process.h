@@ -33,6 +33,9 @@ class Actor;
 
 class GravityProcess : public Process {
 public:
+#ifdef TEMPLAR
+	static const uint32 kCruTicksPerRun = 5; // see the constructor
+#endif
 	GravityProcess();
 	GravityProcess(Item *item, int gravity);
 

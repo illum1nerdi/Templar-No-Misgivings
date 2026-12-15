@@ -1,5 +1,5 @@
 {
-  "01-hole.png": "20fffa5893d6bfe52df1abba1bcbb1ce",
+  "01-hole.png": "681ac54fb90f99ac51904214f0d72b20",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
@@ -15,6 +15,8 @@
     "rumble hit low 28211 high 42106 ms 192",
     "rumble hit low 30965 high 44236 ms 200",
     "rumble hit low 28211 high 42106 ms 192",
-    "rumble hit low 30965 high 44236 ms 200"
+    "rumble hit low 30965 high 44236 ms 200",
+    "rumble hit low 29572 high 43171 ms 196",
+    "rumble hit low 25584 high 39976 ms 184"
   ]
 }
