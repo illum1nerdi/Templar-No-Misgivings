@@ -1091,9 +1091,11 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		// (Actor::receiveHitCru); logs what the NPC does and its hit points.
 		// Optional SHAPE: hit it as if it had that shape (robots 0x338,
 		// 0x385, 0x383 and 0x4E6 can be stunned), then put its shape back.
+		// Optional REL: the hit comes from REL sixteenths off the way the
+		// NPC faces (the direction receiveHit gets); otherwise dir_current.
 		unsigned npc = 0, shape = 0;
-		int damage = 0, type = 0;
-		const int nargs = sscanf(arg, "%u %d %d %i", &npc, &damage, &type, (int *)&shape);
+		int damage = 0, type = 0, rel = 0;
+		const int nargs = sscanf(arg, "%u %d %d %i %d", &npc, &damage, &type, (int *)&shape, &rel);
 		if (nargs < 3)
 			return false;
 		Actor *a = getActor(npc);
@@ -1108,12 +1110,14 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 			a->setMana(0);
 		a->clearActorFlag(guard);
 		const uint32 oldShape = a->getShape();
-		if (nargs == 4)
+		if (nargs >= 4 && shape)
 			a->setShape(shape);
+		const Direction from = nargs == 5 ? static_cast<Direction>((static_cast<int>(a->getDir()) + rel) & 0xf) : dir_current;
 		Actor::_logHits = true;
-		a->receiveHit(1, dir_current, damage, static_cast<uint16>(type));
+		a->receiveHit(1, from, damage, static_cast<uint16>(type));
 		Actor::_logHits = false;
-		a->setShape(oldShape);
+		if (nargs >= 4 && shape)
+			a->setShape(oldShape);
 		a->setActorFlag(guard);
 		AttackProcess *attack = dynamic_cast<AttackProcess *>(Kernel::get_instance()->findProcess(npc, AttackProcess::ATTACK_PROC_TYPE));
 		logEvent("hit npc %u hp %d attack process %d anim %d", npc, a->getHP(), attack ? 1 : 0,

@@ -1,0 +1,12 @@
+{
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "death npc 2 facing 8 hit from 8 falls forwards",
+    "hit npc 2 hp 0 attack process 1 anim 1",
+    "death npc 3 facing 12 hit from 4 falls backwards",
+    "hit npc 3 hp 0 attack process 1 anim 1",
+    "death npc 4 facing 6 hit from 10 falls forwards",
+    "hit npc 4 hp 0 attack process 1 anim 1"
+  ]
+}

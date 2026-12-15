@@ -33,6 +33,7 @@ static const int kStopFrames[] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
 static const int kStartSkip[] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 };
 static const int kTurnSpeed[] = { 0, 100, 125, 150, 200, 250, 300, 400 };
 static const int kStartTurnSpeed[] = { 100, 125, 150, 175, 200, 250, 300, 400 };
+static const int kKeyTurnSpeed[] = { 50, 75, 100, 125, 150, 175, 200, 250, 300, 400 };
 static const int kDistance[] = { 100, 110, 125, 150, 175, 200, 250, 300 };
 
 #define CHOICES(a) a, (int)ARRAYSIZE(a)
@@ -91,11 +92,14 @@ static const MoveSetting kSettings[] = {
 	  "On: setting off from a standstill in a new direction, he first turns to face it, as in the original. Off: he sets off at once.",
 	  kMoveToggle, 1, nullptr, 0, "", 2 },
 	{ "move_start_turn_speed", "SETTING-OFF TURN SPEED",
-	  "How fast that turn plays (0.1 s per eighth of a turn at 100%, the original).",
+	  "How fast that turn plays (0.1 s per eighth of a turn at 100%, the original). The keyboard's turn keys use KEYBOARD TURN SPEED instead.",
 	  kMoveChoice, 300, CHOICES(kStartTurnSpeed), "%", 2 },
 	{ "move_turn_speed", "TURN-ON-THE-SPOT SPEED",
-	  "How fast he turns on the spot without moving off (0.1 s per eighth of a turn at 100%). INSTANT faces the new way at once.",
+	  "How fast he turns on the spot without moving off, with the controller (0.1 s per eighth of a turn at 100%). INSTANT faces the new way at once. The keyboard's turn keys use KEYBOARD TURN SPEED instead.",
 	  kMoveChoice, 200, CHOICES(kTurnSpeed), "%", 2 },
+	{ "move_key_turn_speed", "KEYBOARD TURN SPEED",
+	  "How fast he turns on the spot with the keyboard's turn keys (the arrow keys' tank controls), walking or running, weapon out or not (0.1 s per eighth of a turn at 100%). Slower than the controller's turns, which aim with a stick.",
+	  kMoveChoice, 150, CHOICES(kKeyTurnSpeed), "%", 2 },
 	{ "move_quick_turns", "QUICK TURNS WHILE MOVING",
 	  "On: a sharp turn while walking or running goes straight into the new direction. Off: he first slows to a walking step the old way, then turns on the spot (the original).",
 	  kMoveToggle, 1, nullptr, 0, "", 2 },
@@ -215,6 +219,7 @@ const MoveTuning &moveTuning() {
 	t.quickTurns = value("move_quick_turns") != 0;
 	t.startTurn = value("move_start_turn") != 0;
 	t.startTurnSpeed = value("move_start_turn_speed");
+	t.keyTurnSpeed = value("move_key_turn_speed");
 	t.sidestepDistance = value("move_sidestep_distance");
 	t.backstepDistance = value("move_backstep_distance");
 	// Free analog movement: mothballed, the analog fields keep their defaults (off).
@@ -225,6 +230,16 @@ static bool g_startTurn = false;
 
 void moveSetStartTurn(bool on) {
 	g_startTurn = on;
+}
+
+static bool g_keyTurn = false;
+
+void moveSetKeyTurn(bool on) {
+	g_keyTurn = on;
+}
+
+bool moveKeyTurn() {
+	return g_keyTurn;
 }
 
 int moveAnimDistance(int action) {
@@ -279,6 +294,8 @@ int moveAnimSpeed(int action) {
 	case Anim::stand:
 	case Anim::combatStand:
 		// Turning on the spot is a chain of these, one per eighth of a turn.
+		if (g_keyTurn)
+			return t.keyTurnSpeed;
 		if (g_startTurn)
 			return t.startTurnSpeed;
 		return t.turnSpeed > 0 ? t.turnSpeed : 100;
