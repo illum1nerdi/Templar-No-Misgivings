@@ -103,6 +103,9 @@ protected:
 	/// The fade began before the new map's first frame was shown, so the
 	/// screen behind it is still black in the original.
 	bool _blackBehindFade = false;
+	// The game palette's transform before the grey fade, put back when the
+	// movie closes (the original saves the DAC, 1468:3abc, and restores it).
+	int16 _savedMatrix[12] = {0x800, 0, 0, 0, 0, 0x800, 0, 0, 0, 0, 0x800, 0};
 #endif
 
 };

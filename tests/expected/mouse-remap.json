@@ -1,7 +1,7 @@
 {
-  "01-keys.png": "11522e6d2865ba17e54c5ebf5eb16967",
-  "02-mouse.png": "b7f4ffa3dc1ca10a692dcb193a347cf9",
-  "03-middle-fire.png": "2ac68b2f6c2a972ed3f9a6d587e4662a",
+  "01-keys.png": "4e900de6630445585549f1c21825f3d5",
+  "02-mouse.png": "35aab1bc256d253886e0817db5978d67",
+  "03-middle-fire.png": "fa0210fa4d2c38df572a4fb01a405648",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

@@ -1,6 +1,6 @@
 {
-  "01-catwalk.png": "1e25270d166d645ef4e34440dbd9363e",
-  "02-fallen.png": "200608b9e0f6929f08f78f0473f4c4f5",
+  "01-catwalk.png": "c4a40e8c3656ce764fb451589b96a15d",
+  "02-fallen.png": "44ef6c563c6281471d237d8cb141117b",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

@@ -72,6 +72,9 @@ void PaletteManager::resetTransforms() {
 		pal->_transform = Transform_None;
 		for (int j = 0; j < 12; j++)
 			pal->_matrix[j] = matrix[j];
+#ifdef TEMPLAR
+		pal->_stepFadeLimit = -1;
+#endif
 		pal->updateNativeMap(_format);
 	}
 }
@@ -162,9 +165,26 @@ void PaletteManager::transformPalette(PalIndex index, const int16 matrix[12]) {
 	if (pal) {
 		for (int i = 0; i < 12; i++)
 			pal->_matrix[i] = matrix[i];
+#ifdef TEMPLAR
+		pal->_stepFadeLimit = -1;
+#endif
 		pal->updateNativeMap(_format);
 	}
 }
+
+#ifdef TEMPLAR
+void PaletteManager::stepFadePalette(PalIndex index, const int16 from[12], const int16 to[12], int32 limit) {
+	Palette *pal = getPalette(index);
+	if (!pal)
+		return;
+	for (int i = 0; i < 12; i++) {
+		pal->_stepFromMatrix[i] = from[i];
+		pal->_matrix[i] = to[i];
+	}
+	pal->_stepFadeLimit = limit;
+	pal->updateNativeMap(_format);
+}
+#endif
 
 void PaletteManager::untransformPalette(PalIndex index) {
 	Palette *pal = getPalette(index);
