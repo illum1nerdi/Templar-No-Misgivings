@@ -1,7 +1,8 @@
 # Lettered keycard readers: each wall reader shows the letter of the door ID
 # it opens (the triangle and its black window replaced by a bigger plate),
 # rebuilt at runtime from the reader's own art. The keycard pickup notice
-# shows the same plate with the card's letter.
+# keeps the original card picture and adds the letter to its name
+# ("KEYCARD F"); a second keycard gets its own notice, not a count.
 #! --set search_icon=false
 f100   pad press b
 f200   pad press b
@@ -17,4 +18,8 @@ f1200  pad press a                  # Loose Cannon
 +30    pad down x
 +200   pad up x                     # search: picks it up
 +60    screenshot 03-pickup.png
++5     do spawn 0x111 0 6 32 0 0    # a red card for door ID 6
++30    pad down x
++200   pad up x
++60    screenshot 04-second.png
 +1     quit
