@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.16)
 
 # Version 0.X while in prerelease: scripts/bump_version.py adds 1 to X for each new version
 # (docs/RELEASES.md). It is shown in the main menu's corner and by --version.
-project(TemplarNoMisgivings VERSION 0.26 LANGUAGES C CXX)
+project(TemplarNoMisgivings VERSION 0.29 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -198,7 +198,7 @@ target_include_directories(templar PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src
 	$<$<COMPILE_LANGUAGE:RC>:${CMAKE_CURRENT_SOURCE_DIR}/packaging/windows>)
 target_link_libraries(templar PRIVATE ultima8_engine scummvm_framework templar_options)
 if(WIN32)
-	target_link_libraries(templar PRIVATE shlwapi winmm)
+	target_link_libraries(templar PRIVATE shlwapi winmm winhttp)
 	if(MINGW)
 		target_link_options(templar PRIVATE -static-libgcc -static-libstdc++)
 	endif()
@@ -223,6 +223,10 @@ add_custom_command(
 add_custom_target(ultima8_dat ALL DEPENDS ${CMAKE_BINARY_DIR}/ultima8.dat)
 add_dependencies(templar ultima8_dat)
 
+if(UNIX)
+	# The update checker loads the system's libcurl when it needs it (src/platform/http.cpp).
+	target_link_libraries(templar PRIVATE ${CMAKE_DL_LIBS})
+endif()
 if(UNIX AND NOT APPLE)
 	# Release builds ship their shared libraries in lib/ beside the program.
 	set_target_properties(templar PROPERTIES BUILD_RPATH "$ORIGIN/lib" INSTALL_RPATH "$ORIGIN/lib")
@@ -278,6 +282,15 @@ if(NOT ANDROID)
 	add_executable(templar-combat-test tests/combat/combat-test.cpp src/game/combat-logic.cpp src/game/reticle-art.cpp)
 	set_target_properties(templar-combat-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 	target_include_directories(templar-combat-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+	# Update checker (tests/update): versions, release JSON, SHA-256, zips, the file swap,
+	# downloads from a local server; tests/update/test_update.py drives it.
+	add_executable(templar-update-test tests/update/update-test.cpp src/platform/update-logic.cpp src/platform/http.cpp)
+	set_target_properties(templar-update-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
+	target_include_directories(templar-update-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+	target_link_libraries(templar-update-test PRIVATE ZLIB::ZLIB ${CMAKE_DL_LIBS})
+	if(WIN32)
+		target_link_libraries(templar-update-test PRIVATE winhttp)
+	endif()
 	# Bullet tracer streaks (tests/tracers): head, tail and draining, no engine.
 	add_executable(templar-tracers-test tests/tracers/tracers-test.cpp src/game/bullet-tracers.cpp)
 	set_target_properties(templar-tracers-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})

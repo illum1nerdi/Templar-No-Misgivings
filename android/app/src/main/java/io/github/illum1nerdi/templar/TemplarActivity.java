@@ -21,9 +21,13 @@
 
 package io.github.illum1nerdi.templar;
 
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageInstaller;
+import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.graphics.Insets;
 import android.net.Uri;
@@ -43,9 +47,12 @@ import org.libsdl.app.SDLActivity;
 import org.libsdl.app.SDLSurface;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.Locale;
 
@@ -68,6 +75,14 @@ public class TemplarActivity extends SDLActivity {
     protected void onCreate(Bundle savedInstanceState) {
         sActivity = this;
         super.onCreate(savedInstanceState);
+        // Opened after an update: the "tap to play" notice isn't needed any more.
+        try {
+            NotificationManager nm = getSystemService(NotificationManager.class);
+            if (nm != null)
+                nm.cancel(UpdateReceiver.NOTIFICATION_ID);
+        } catch (Exception e) {
+            Log.w(TAG, "Notification: " + e);
+        }
         // Started from RecompLauncher: it passes RECOMPLAUNCHER=1 as an extra,
         // which the game reads as an environment variable, as on PC.
         Intent intent = getIntent();
@@ -421,4 +436,167 @@ public class TemplarActivity extends SDLActivity {
             return "Copying from the folder failed (" + e.getMessage() + "). Check that there is enough free space.";
         }
     }
+
+    // -----------------------------------------------------------------------
+    // Updates (src/platform/android.cpp, updater.cpp): downloads with
+    // HttpURLConnection on a thread of their own, the APK through Android's
+    // package installer. UpdateReceiver gets the installer's answer and
+    // reopens the game after the update.
+    // -----------------------------------------------------------------------
+
+    private static final int ASK_NOTIFICATIONS = 0x7E03;
+    private static volatile int sHttpState = 1; // 0 running, 1 done, 2 failed
+    private static volatile long sHttpDone, sHttpTotal;
+    private static volatile int sHttpStatus;
+    private static volatile boolean sHttpCancel;
+    private static volatile String sHttpError = "";
+    private static volatile String sInstallError = "";
+
+    /** Starts downloading url into path; follow it with httpState(). */
+    public static void httpStart(final String url, final String accept, final String userAgent, final String path) {
+        sHttpState = 0;
+        sHttpDone = 0;
+        sHttpTotal = 0;
+        sHttpStatus = 0;
+        sHttpCancel = false;
+        sHttpError = "";
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    download(url, accept, userAgent, path);
+                    sHttpState = 1;
+                } catch (Exception e) {
+                    Log.w(TAG, "Download " + url + ": " + e);
+                    String m = e.getMessage();
+                    sHttpError = m != null && !m.isEmpty() ? m : e.toString();
+                    sHttpState = 2;
+                }
+            }
+        }, "templar-download").start();
+    }
+
+    private static void download(String url, String accept, String userAgent, String path) throws Exception {
+        URL u = new URL(url);
+        final boolean secure = "https".equals(u.getProtocol());
+        byte[] buf = new byte[1 << 16];
+        for (int redirects = 0; redirects < 10; redirects++) {
+            HttpURLConnection c = (HttpURLConnection) u.openConnection();
+            try {
+                c.setInstanceFollowRedirects(false);
+                c.setConnectTimeout(15000);
+                c.setReadTimeout(30000);
+                c.setRequestProperty("User-Agent", userAgent);
+                if (accept != null && !accept.isEmpty())
+                    c.setRequestProperty("Accept", accept);
+                int code = c.getResponseCode();
+                sHttpStatus = code;
+                if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
+                    String loc = c.getHeaderField("Location");
+                    if (loc == null)
+                        throw new Exception("A redirect without an address.");
+                    u = new URL(u, loc);
+                    if (secure && !"https".equals(u.getProtocol()))
+                        throw new Exception("Refused a redirect away from HTTPS.");
+                    continue;
+                }
+                if (code < 200 || code >= 300) {
+                    // Keep the body: GitHub explains refusals (rate limits) in it.
+                    InputStream es = c.getErrorStream();
+                    if (es != null) {
+                        try (InputStream in = es; OutputStream out = new FileOutputStream(path)) {
+                            int n;
+                            while ((n = in.read(buf)) > 0)
+                                out.write(buf, 0, n);
+                        }
+                    }
+                    throw new Exception("The server answered " + code + ".");
+                }
+                sHttpTotal = c.getContentLengthLong();
+                try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(path)) {
+                    int n;
+                    while ((n = in.read(buf)) > 0) {
+                        if (sHttpCancel)
+                            throw new Exception("Cancelled.");
+                        out.write(buf, 0, n);
+                        sHttpDone += n;
+                    }
+                }
+                return;
+            } finally {
+                c.disconnect();
+            }
+        }
+        throw new Exception("Too many redirects.");
+    }
+
+    public static int httpState() { return sHttpState; }
+    public static long httpDone() { return sHttpDone; }
+    public static long httpTotal() { return sHttpTotal; }
+    public static int httpStatus() { return sHttpStatus; }
+    public static String httpError() { return sHttpError; }
+    public static void httpCancel() { sHttpCancel = true; }
+
+    /**
+     * The player chose to update. Android 13 and later only show the "tap to
+     * play" notice after an update (Android won't let the game reopen itself
+     * there) with the player's permission: ask for it now, before the
+     * download, rather than over the installer's own question.
+     */
+    public static void prepareUpdate() {
+        final TemplarActivity a = sActivity;
+        if (a == null || Build.VERSION.SDK_INT < 33)
+            return;
+        a.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    if (a.checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED)
+                        a.requestPermissions(new String[] { "android.permission.POST_NOTIFICATIONS" }, ASK_NOTIFICATIONS);
+                } catch (Exception e) {
+                    Log.w(TAG, "Notification permission: " + e);
+                }
+            }
+        });
+    }
+
+    /** Hands the APK to the package installer. Returns "" once it is under way. */
+    public static String installApk(String path) {
+        sInstallError = "";
+        TemplarActivity a = sActivity;
+        if (a == null)
+            return "The app isn't ready.";
+        try {
+            PackageInstaller installer = a.getPackageManager().getPackageInstaller();
+            PackageInstaller.SessionParams params =
+                new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+            params.setAppPackageName(a.getPackageName());
+            if (Build.VERSION.SDK_INT >= 31)
+                params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
+            File apk = new File(path);
+            params.setSize(apk.length());
+            int id = installer.createSession(params);
+            try (PackageInstaller.Session session = installer.openSession(id)) {
+                byte[] buf = new byte[1 << 16];
+                try (InputStream in = new FileInputStream(apk);
+                     OutputStream out = session.openWrite("templar.apk", 0, apk.length())) {
+                    int n;
+                    while ((n = in.read(buf)) > 0)
+                        out.write(buf, 0, n);
+                    session.fsync(out);
+                }
+                Intent i = new Intent(a, UpdateReceiver.class).setAction(UpdateReceiver.ACTION_INSTALL_STATUS);
+                int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
+                PendingIntent status = PendingIntent.getBroadcast(a, id, i, flags);
+                session.commit(status.getIntentSender());
+            }
+            return "";
+        } catch (Exception e) {
+            Log.e(TAG, "installApk: " + e);
+            return "Android's installer refused the update (" + e.getMessage() + ").";
+        }
+    }
+
+    public static String installError() { return sInstallError; }
+    static void setInstallError(String error) { sInstallError = error; }
 }

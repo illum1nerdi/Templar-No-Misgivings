@@ -1,0 +1,19 @@
+# Changing an NPC's activity (CRUSADER.EXE 10e8:2cfa) and the clrInCombat
+# intrinsic (10e8:31a1). The original never looks at the weapon-ready flag when
+# changing activity (ScummVM refused), turns 0x70-0x72 into the default activity
+# first (so "last" is the real previous activity), and clrInCombat makes an NPC
+# with its weapon ready put it away (action 0xB). Mission 1: guard npc 2.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++2400  do npcact 2 ready            # weapon out
++1     do npcact 2 3                # still changes: pace (3)
++60    do npcact 2 112              # default activity 0 (0x70): last is 3
++60    do npcact 2 5                # attack
++60    do npcact 2 ready
++1     do npcact 2 clear            # weapon away (anim 11), attack process ended
++5     quit

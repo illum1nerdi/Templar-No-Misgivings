@@ -33,6 +33,10 @@ The files are named the way RecompLauncher looks for them (see `docs/RECOMPLAUNC
 | `Templar-No-Misgivings-v<version>-macos-universal.zip` | `Templar.app` (arm64 and x86_64 in one program, `ultima8.dat` in `Contents/Resources`, ad-hoc signed, macOS 11 or later), `recomplauncher.json`; SDL3 is built in |
 | `Templar-No-Misgivings-v<version>-android-arm64.apk` | the signed APK |
 
+The game's update checker (`docs/updates.md`) offers players the newest release that isn't a
+pre-release or a draft, and finds its file by these names: publish test builds as pre-releases, and
+keep the names.
+
 ## Dry runs
 
 Run the workflow by hand (Actions > Release > Run workflow), or change the workflow or the

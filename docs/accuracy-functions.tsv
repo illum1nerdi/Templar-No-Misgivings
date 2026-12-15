@@ -1369,69 +1369,69 @@ usecode/usecode_flex.cpp	UsecodeFlex::get_class_event_count	todo
 usecode/usecode_flex.cpp	UsecodeFlex::get_class_name	todo		
 usecode/usecode_flex.cpp	UsecodeFlex::get_class_size	todo		
 world/actors/actor.cpp	Actor::Actor	todo		
-world/actors/actor.cpp	Actor::I_addHp	todo	10e8:3748	address from the demo intrinsic table, verify
+world/actors/actor.cpp	Actor::I_addHp	checked	10e8:3740	cur==max returns 0, else min(max,cur+hp), HUD refresh
 world/actors/actor.cpp	Actor::I_areEnemiesNear	todo		
 world/actors/actor.cpp	Actor::I_clrDead	todo		
 world/actors/actor.cpp	Actor::I_clrFeignDeath	todo		
-world/actors/actor.cpp	Actor::I_clrImmortal	todo	10e8:2185	address from the demo intrinsic table, verify
-world/actors/actor.cpp	Actor::I_clrInCombat	todo	10e8:31a9	address from the demo intrinsic table, verify
+world/actors/actor.cpp	Actor::I_clrImmortal	checked	10e8:2192	+0x13 bit1
+world/actors/actor.cpp	Actor::I_clrInCombat	fixed	10e8:31a1	via clearInCombat
 world/actors/actor.cpp	Actor::I_clrWithstandDeath	todo		
 world/actors/actor.cpp	Actor::I_createActor	todo	10e8:25b9	address from the demo intrinsic table, verify
 world/actors/actor.cpp	Actor::I_createActorCru	todo	10a0:3d3f	address from the demo intrinsic table, verify
 world/actors/actor.cpp	Actor::I_doAnim	todo	10e8:0245	address from the demo intrinsic table, verify
 world/actors/actor.cpp	Actor::I_getAirWalkEnabled	todo		
 world/actors/actor.cpp	Actor::I_getAlignment	todo		
-world/actors/actor.cpp	Actor::I_getCurrentActivityNo	todo	10e8:330d	address from the demo intrinsic table, verify
-world/actors/actor.cpp	Actor::I_getDefaultActivity0	todo	10e8:2c78	address from the demo intrinsic table, verify
-world/actors/actor.cpp	Actor::I_getDefaultActivity1	todo	10e8:2c92	address from the demo intrinsic table, verify
-world/actors/actor.cpp	Actor::I_getDefaultActivity2	todo	10e8:2cac	address from the demo intrinsic table, verify
+world/actors/actor.cpp	Actor::I_getCurrentActivityNo	checked	10e8:3305	+2
+world/actors/actor.cpp	Actor::I_getDefaultActivity0	checked	10e8:2c70	+6
+world/actors/actor.cpp	Actor::I_getDefaultActivity1	checked	10e8:2c8a	+8
+world/actors/actor.cpp	Actor::I_getDefaultActivity2	checked	10e8:2ca4	+0xa
 world/actors/actor.cpp	Actor::I_getDex	todo		
-world/actors/actor.cpp	Actor::I_getDir	todo	10e8:3714	address from the demo intrinsic table, verify
+world/actors/actor.cpp	Actor::I_getDir	checked	10e8:370c	+0xc
 world/actors/actor.cpp	Actor::I_getEnemyAlignment	todo		
 world/actors/actor.cpp	Actor::I_getEquip	todo	10e8:27c8	address from the demo intrinsic table, verify
-world/actors/actor.cpp	Actor::I_getHp	todo	10e8:32f4	address from the demo intrinsic table, verify
+world/actors/actor.cpp	Actor::I_getHp	checked	10e8:32ec	+0
 world/actors/actor.cpp	Actor::I_getInt	todo		
-world/actors/actor.cpp	Actor::I_getLastActivityNo	todo	10e8:3e35	address from the demo intrinsic table, verify
-world/actors/actor.cpp	Actor::I_getLastAnimSet	todo	10e8:372e	address from the demo intrinsic table, verify
-world/actors/actor.cpp	Actor::I_getMana	todo	10e8:3454	address from the demo intrinsic table, verify
-world/actors/actor.cpp	Actor::I_getMap	todo	10e8:2b90	address from the demo intrinsic table, verify
+world/actors/actor.cpp	Actor::I_getLastActivityNo	checked	10e8:3e2d	+4
+world/actors/actor.cpp	Actor::I_getLastAnimSet	checked	10e8:3726	+0xd
+world/actors/actor.cpp	Actor::I_getMana	checked	10e8:344c	+0x57
+world/actors/actor.cpp	Actor::I_getMap	checked	10e8:2b88	map array 7e0d
 world/actors/actor.cpp	Actor::I_getMaxHp	todo		
 world/actors/actor.cpp	Actor::I_getStr	todo		
 world/actors/actor.cpp	Actor::I_getTarget	todo		
-world/actors/actor.cpp	Actor::I_getUnkByte	todo	10e8:3dfc	address from the demo intrinsic table, verify
-world/actors/actor.cpp	Actor::I_isBusy	todo	10e8:010c	address from the demo intrinsic table, verify
-world/actors/actor.cpp	Actor::I_isDead	todo	10e8:1fe0	address from the demo intrinsic table, verify
+world/actors/actor.cpp	Actor::I_getUnkByte	checked	10e8:3df4	+0x63
+world/actors/actor.cpp	Actor::I_isBusy	checked	10e8:0119	has process 0xF0
+world/actors/actor.cpp	Actor::I_isDead	checked	10e8:1fed	not 1..255 or +0x13 bit0
 world/actors/actor.cpp	Actor::I_isEnemy	todo		
-world/actors/actor.cpp	Actor::I_isFalling	todo	10e8:1f01	address from the demo intrinsic table, verify
+world/actors/actor.cpp	Actor::I_isFalling	checked	10e8:1f0e	+0x59 bit1
 world/actors/actor.cpp	Actor::I_isFeignDeath	todo		
 world/actors/actor.cpp	Actor::I_isImmortal	todo		
-world/actors/actor.cpp	Actor::I_isInCombat	todo	10e8:1f20	address from the demo intrinsic table, verify
-world/actors/actor.cpp	Actor::I_isKneeling	todo	10e8:21fb	address from the demo intrinsic table, verify
-world/actors/actor.cpp	Actor::I_isNPC	todo	10a0:2486	address from the demo intrinsic table, verify
+world/actors/actor.cpp	Actor::I_isInCombat	checked	10e8:1f2d	+0x59 bit3
+world/actors/actor.cpp	Actor::I_isKneeling	checked	10e8:2208	+0x13 bit2
+world/actors/actor.cpp	Actor::I_isNPC	checked	10a0:2486	id 1..255
 world/actors/actor.cpp	Actor::I_isWithstandDeath	todo		
 world/actors/actor.cpp	Actor::I_pathfindToItem	todo		
 world/actors/actor.cpp	Actor::I_pathfindToPoint	todo		
 world/actors/actor.cpp	Actor::I_schedule	todo		
-world/actors/actor.cpp	Actor::I_setActivity	todo	10e8:2d02	address from the demo intrinsic table, verify
+world/actors/actor.cpp	Actor::I_setActivity	fixed	10e8:2cfa	via setActivityCru
 world/actors/actor.cpp	Actor::I_setAirWalkEnabled	todo		
 world/actors/actor.cpp	Actor::I_setAlignment	todo		
-world/actors/actor.cpp	Actor::I_setCombatTactic	todo	10e8:3594	address from the demo intrinsic table, verify
-world/actors/actor.cpp	Actor::I_setDead	todo	10e8:2010	address from the demo intrinsic table, verify
-world/actors/actor.cpp	Actor::I_setDefaultActivity0	todo	10e8:2bea	address from the demo intrinsic table, verify
-world/actors/actor.cpp	Actor::I_setDefaultActivity1	todo	10e8:2c07	address from the demo intrinsic table, verify
-world/actors/actor.cpp	Actor::I_setDefaultActivity2	todo	10e8:2c24	address from the demo intrinsic table, verify
+world/actors/actor.cpp	Actor::I_setCombatTactic	checked	10e8:358c	+0x5c
+world/actors/actor.cpp	Actor::I_setDead	checked	10e8:201d	broken flag 0x8000 + target list removal (10a0:25d0), +0x13 bit0
+world/actors/actor.cpp	Actor::I_setDefaultActivity0	checked	10e8:2be2	+6
+world/actors/actor.cpp	Actor::I_setDefaultActivity1	checked	10e8:2bff	+8
+world/actors/actor.cpp	Actor::I_setDefaultActivity2	checked	10e8:2c1c	+0xa
 world/actors/actor.cpp	Actor::I_setDex	todo		
 world/actors/actor.cpp	Actor::I_setEnemyAlignment	todo		
 world/actors/actor.cpp	Actor::I_setEquip	todo	10e8:27fb	address from the demo intrinsic table, verify
 world/actors/actor.cpp	Actor::I_setFeignDeath	todo		
 world/actors/actor.cpp	Actor::I_setHp	todo		
-world/actors/actor.cpp	Actor::I_setImmortal	todo	10e8:216a	address from the demo intrinsic table, verify
+world/actors/actor.cpp	Actor::I_setImmortal	checked	10e8:2177	+0x13 bit1 (zero damage); ScummVM also clears ACT_INVINCIBLE
 world/actors/actor.cpp	Actor::I_setInCombat	todo		
 world/actors/actor.cpp	Actor::I_setInt	todo		
-world/actors/actor.cpp	Actor::I_setMana	todo	10e8:346e	address from the demo intrinsic table, verify
+world/actors/actor.cpp	Actor::I_setMana	checked	10e8:3466	+0x57
 world/actors/actor.cpp	Actor::I_setStr	todo		
 world/actors/actor.cpp	Actor::I_setTarget	todo	10e8:1e71	address from the demo intrinsic table, verify
-world/actors/actor.cpp	Actor::I_setUnkByte	todo	10e8:3e18	address from the demo intrinsic table, verify
+world/actors/actor.cpp	Actor::I_setUnkByte	checked	10e8:3e10	+0x63
 world/actors/actor.cpp	Actor::I_setWithstandDeath	todo		
 world/actors/actor.cpp	Actor::I_teleport	todo	10e8:29fa	address from the demo intrinsic table, verify
 world/actors/actor.cpp	Actor::I_turnToward	todo	10e8:326b	address from the demo intrinsic table, verify
@@ -1443,7 +1443,7 @@ world/actors/actor.cpp	Actor::assignObjId	todo
 world/actors/actor.cpp	Actor::calculateAttackDamage	todo		
 world/actors/actor.cpp	Actor::canSeeControlledActor	fixed	1100:00c2	(#120)
 world/actors/actor.cpp	Actor::canSeeControlledActorScummVM	todo		
-world/actors/actor.cpp	Actor::clearInCombat	todo		
+world/actors/actor.cpp	Actor::clearInCombat	fixed	10e8:31a1	Remorse: weapon away (action 0xB) if not controlled, fast, ready; no early return
 world/actors/actor.cpp	Actor::collideMove	todo		
 world/actors/actor.cpp	Actor::createActor	todo		
 world/actors/actor.cpp	Actor::createActorCru	checked		see docs/accuracy.md
@@ -1483,7 +1483,7 @@ world/actors/actor.cpp	Actor::removeItem	todo
 world/actors/actor.cpp	Actor::saveData	todo		
 world/actors/actor.cpp	Actor::schedule	todo		
 world/actors/actor.cpp	Actor::setActivity	todo		
-world/actors/actor.cpp	Actor::setActivityCru	fixed	10e8:2cfa	surrender refusal (#120); the original does not check weapon-ready (ScummVM does): open
+world/actors/actor.cpp	Actor::setActivityCru	fixed	10e8:2cfa	no weapon-ready check (ScummVM refused), 0x70-0x72 mapped first, surrender always restarts; surrender refusal (#120)
 world/actors/actor.cpp	Actor::setActivityU8	u8		
 world/actors/actor.cpp	Actor::setDefaultActivity	todo		
 world/actors/actor.cpp	Actor::setEquip	todo		

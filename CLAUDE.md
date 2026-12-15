@@ -13,4 +13,6 @@
   was checked against the original (`docs/accuracy-tracker.md`). After adding, renaming or removing
   an engine function run `python3 scripts/accuracy_tracker.py update` (CI's `version` job checks it);
   after checking or fixing one, `python3 scripts/accuracy_tracker.py set FUNC STATUS ADDRESS NOTE`.
+  For batches: `scripts/accuracy_setup.sh` (prebuilt DOSBox-X, Ghidra project, build), then
+  `scripts/accuracy_batch.py prepare N` / `record FILE`.
 - `ROADMAP.md` is the plan: add a row to its Done table when an item lands.
