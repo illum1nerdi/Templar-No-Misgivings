@@ -621,6 +621,11 @@ uint32 World::I_setControlledNPCNum(const uint8 *args,
 
 uint32 World::I_resetVargasShield(const uint8 * /*args*/,
 	unsigned int /*argsize*/) {
+#ifdef TEMPLAR
+	// Templar: the original (1128:0000) resets it only while it isn't used up.
+	if (GAME_IS_REMORSE && get_instance()->getVargasShield() == 0)
+		return 0;
+#endif
 	get_instance()->setVargasShield(500);
 	return 0;
 }

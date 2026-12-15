@@ -1,22 +1,22 @@
 area	function	status	original	notes
-audio/audio_channel.cpp	AudioChannel::AudioChannel	todo		
-audio/audio_channel.cpp	AudioChannel::isPlaying	todo		
-audio/audio_channel.cpp	AudioChannel::playSample	todo		
-audio/audio_channel.cpp	AudioChannel::setPaused	todo		
-audio/audio_channel.cpp	AudioChannel::stop	todo		
-audio/audio_channel.cpp	AudioChannel::~AudioChannel	todo		
-audio/audio_mixer.cpp	AudioMixer::AudioMixer	todo		
-audio/audio_mixer.cpp	AudioMixer::closeMidiOutput	todo		
-audio/audio_mixer.cpp	AudioMixer::createProcesses	todo		
-audio/audio_mixer.cpp	AudioMixer::isPlaying	todo		
-audio/audio_mixer.cpp	AudioMixer::openMidiOutput	todo		
-audio/audio_mixer.cpp	AudioMixer::playSample	todo		
-audio/audio_mixer.cpp	AudioMixer::reset	todo		
-audio/audio_mixer.cpp	AudioMixer::setPaused	todo		
-audio/audio_mixer.cpp	AudioMixer::setVolume	todo		
-audio/audio_mixer.cpp	AudioMixer::stopSample	todo		
-audio/audio_mixer.cpp	AudioMixer::~AudioMixer	todo		
-audio/audio_process.cpp	AudioProcess::AudioProcess	todo		
+audio/audio_channel.cpp	AudioChannel::AudioChannel	na		ScummVM mixer glue
+audio/audio_channel.cpp	AudioChannel::isPlaying	na		mixer glue (Templar: no device = nothing playing, as the original without a sound card)
+audio/audio_channel.cpp	AudioChannel::playSample	na		mixer glue
+audio/audio_channel.cpp	AudioChannel::setPaused	na		mixer glue
+audio/audio_channel.cpp	AudioChannel::stop	na		mixer glue
+audio/audio_channel.cpp	AudioChannel::~AudioChannel	na		mixer glue
+audio/audio_mixer.cpp	AudioMixer::AudioMixer	na		mixer glue
+audio/audio_mixer.cpp	AudioMixer::closeMidiOutput	na		MIDI (U8)
+audio/audio_mixer.cpp	AudioMixer::createProcesses	na		port setup
+audio/audio_mixer.cpp	AudioMixer::isPlaying	na		mixer glue
+audio/audio_mixer.cpp	AudioMixer::openMidiOutput	na		MIDI (U8)
+audio/audio_mixer.cpp	AudioMixer::playSample	todo		channel choice by priority; original has its own slot tables (1450:019a, 4 looping slots): compare
+audio/audio_mixer.cpp	AudioMixer::reset	na		mixer glue
+audio/audio_mixer.cpp	AudioMixer::setPaused	na		mixer glue
+audio/audio_mixer.cpp	AudioMixer::setVolume	na		mixer glue
+audio/audio_mixer.cpp	AudioMixer::stopSample	na		mixer glue
+audio/audio_mixer.cpp	AudioMixer::~AudioMixer	na		mixer glue
+audio/audio_process.cpp	AudioProcess::AudioProcess	na		port setup
 audio/audio_process.cpp	AudioProcess::I_isSFXPlaying	todo		
 audio/audio_process.cpp	AudioProcess::I_isSFXPlayingForObject	checked	10a0:39eb	1450:0633: sfx 1..0x200, item and sfx match, channel still on that sample
 audio/audio_process.cpp	AudioProcess::I_playAmbientSFX	todo		
@@ -2001,78 +2001,78 @@ world/item.cpp	Item::I_getDirFromTo16	todo	10d0:01c7	axis cases match (16 for sa
 world/item.cpp	Item::I_getDirToCoords	todo	10a0:19e9	orig = Direction_CruDirTo 10d0:0120 on halved points; ScummVM uses GetWorldDir 8 dirs: compare
 world/item.cpp	Item::I_getDirToItem	todo	10a0:1a74	= 10a0:19e9 to item2; same question as getDirToCoords
 world/item.cpp	Item::I_getEtherealTop	todo		demo address lands in 10a8:2680 (pops the ethereal top, clears flag 0x800): find the peek routine
-world/item.cpp	Item::I_getFamily	todo	10a0:0fc4	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_getFamilyOfType	todo	10f8:054d	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_getFootpadData	todo	10a0:1aa9	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_getFrame	todo	10a0:07b4	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_getMapArray	todo	10a0:0c78	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_getNpcNum	todo	10a0:0c40	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_getPoint	todo	10a0:2436	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_getQ	todo	10a0:0c94	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_getQHi	todo	10a0:383e	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_getQLo	todo	10a0:3889	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_getQuality	todo	10a0:0caa	address from the demo intrinsic table, verify
+world/item.cpp	Item::I_getFamily	checked	10a0:0fc4	typeinfo byte 1 >> 4 & 0x1f
+world/item.cpp	Item::I_getFamilyOfType	checked	10f8:054d	same for a shape
+world/item.cpp	Item::I_getFootpadData	checked	10a0:1aa9	x/y swapped when flag 0x20 (FLIPPED), z
+world/item.cpp	Item::I_getFrame	checked	10a0:07b4	NPCs keep the frame's high byte in record +0xf; same value
+world/item.cpp	Item::I_getMapArray	checked	10a0:0c78	array 7e0d
+world/item.cpp	Item::I_getNpcNum	checked	10a0:0c40	array 7e09
+world/item.cpp	Item::I_getPoint	checked	10a0:2436	x, y (halved), z of the item itself (no container walk; usecode passes world items)
+world/item.cpp	Item::I_getQ	checked	10a0:0c94	array 7e05
+world/item.cpp	Item::I_getQHi	checked	10a0:383e	
+world/item.cpp	Item::I_getQLo	checked	10a0:3889	
+world/item.cpp	Item::I_getQuality	checked	10a0:0caa	family 1 only
 world/item.cpp	Item::I_getQuantity	todo		
 world/item.cpp	Item::I_getRange	todo		
-world/item.cpp	Item::I_getRangeIfVisible	todo	1128:1c01	address from the demo intrinsic table, verify
+world/item.cpp	Item::I_getRangeIfVisible	todo	1128:1c01	orig builds a sweep from item to other with z adjust by height class; ScummVM's own TODO says approximate: compare
 world/item.cpp	Item::I_getRootContainer	todo		
-world/item.cpp	Item::I_getShape	todo	10a0:068f	address from the demo intrinsic table, verify
+world/item.cpp	Item::I_getShape	checked	10a0:068f	
 world/item.cpp	Item::I_getSliderInput	todo		
-world/item.cpp	Item::I_getStatus	todo	10a0:1038	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_getSurfaceWeight	todo	10a0:0602	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_getTypeFlag	todo	10a0:0fef	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_getUnkEggType	todo	10a0:0d31	address from the demo intrinsic table, verify
+world/item.cpp	Item::I_getStatus	checked	10a0:1038	
+world/item.cpp	Item::I_getSurfaceWeight	todo	10a0:0602	orig sums 10a0:04ae over search 10c0:0f73 range 0x608; check search kind and weight routine
+world/item.cpp	Item::I_getTypeFlag	checked	10a0:0fef	bit in typeinfo bytes
+world/item.cpp	Item::I_getUnkEggType	checked	10a0:0d31	family 4: quality & 0xff
 world/item.cpp	Item::I_getWeight	todo		
 world/item.cpp	Item::I_getWeightIncludingContents	todo		
-world/item.cpp	Item::I_getX	todo	10a0:013e	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_getY	todo	10a0:0176	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_getZ	todo	10a0:0266	address from the demo intrinsic table, verify
+world/item.cpp	Item::I_getX	checked	10a0:013e	walks containers (flag 8) to the outermost
+world/item.cpp	Item::I_getY	checked	10a0:0176	
+world/item.cpp	Item::I_getZ	checked	10a0:0266	
 world/item.cpp	Item::I_gotHit	todo		
 world/item.cpp	Item::I_grab	todo		
 world/item.cpp	Item::I_guardianBark	todo		
-world/item.cpp	Item::I_hurl	todo	1038:12a6	address from the demo intrinsic table, verify
+world/item.cpp	Item::I_hurl	todo	1038:12a6	orig: existing gravity process (type 0x203) only gets the speeds added (gravity unchanged); new one made with grav + 200 and slept 0x14. ScummVM raises an existing process's gravity if stronger
 world/item.cpp	Item::I_igniteChaos	todo		
-world/item.cpp	Item::I_inFastArea	todo	10a0:3af5	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_isCentreOn	todo	10a0:4377	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_isCompletelyOn	todo	10a0:1f5f	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_isCrusTypeNPC	todo	10a0:4348	address from the demo intrinsic table, verify
+world/item.cpp	Item::I_inFastArea	checked	10a0:3af5	flag 0x2000
+world/item.cpp	Item::I_isCentreOn	checked	10a0:4371	centre inside other's footpad, z on top
+world/item.cpp	Item::I_isCompletelyOn	checked	10a0:1f5f	neither contained; footpad inside, z on top
+world/item.cpp	Item::I_isCrusTypeNPC	checked	10a0:4342	0x7fe always; else typeinfo flag 0x20 of byte 6
 world/item.cpp	Item::I_isExplosive	todo		
-world/item.cpp	Item::I_isInNpc	todo	10a0:24b5	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_isOn	todo	10a0:1eea	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_isPartlyOnScreen	todo	10a0:40ce	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_legalCreateAtCoords	todo	10a0:10db	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_legalCreateAtPoint	todo	10a0:104e	address from the demo intrinsic table, verify
+world/item.cpp	Item::I_isInNpc	checked	10a0:24b5	walks containers, NPC parent -> 1
+world/item.cpp	Item::I_isOn	checked	10a0:1eea	overlap (10a0:1e00) and z = other's top
+world/item.cpp	Item::I_isPartlyOnScreen	fixed	10a0:40c8	#120 (corners)
+world/item.cpp	Item::I_legalCreateAtCoords	todo	10a0:10db	shape > 0x7ff fails, placement via 10e0:00d9 like canExistAtPoint (#138): compare with getPositionInfo use
+world/item.cpp	Item::I_legalCreateAtPoint	todo	10a0:104e	same as legalCreateAtCoords
 world/item.cpp	Item::I_legalCreateInCont	todo		
 world/item.cpp	Item::I_legalMoveToContainer	todo		
-world/item.cpp	Item::I_legalMoveToPoint	todo	10a0:174d	address from the demo intrinsic table, verify
+world/item.cpp	Item::I_legalMoveToPoint	todo	10a0:174d	sweep + partial move: compare
 world/item.cpp	Item::I_look	todo		
-world/item.cpp	Item::I_move	todo	10a0:1531	address from the demo intrinsic table, verify
+world/item.cpp	Item::I_move	todo	10a0:1531	z > 0xfa asserts; moves, then 10a0:2f71; extra code when the moved item is the controlled NPC's target (27ff/2811): compare
 world/item.cpp	Item::I_openGump	todo		
-world/item.cpp	Item::I_orStatus	todo	10a0:2572	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_overlaps	todo	10a0:1cc5	address from the demo intrinsic table, verify
+world/item.cpp	Item::I_orStatus	checked	10a0:2572	
+world/item.cpp	Item::I_overlaps	checked	10a0:1cc5	neither contained; strict footpad overlap
 world/item.cpp	Item::I_overlapsXY	todo		
-world/item.cpp	Item::I_pop	todo	10a0:1338	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_popToContainer	todo	10a0:1328	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_popToCoords	todo	10a0:1311	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_popToEnd	todo	10a0:1342	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_push	todo	10a0:1352	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_receiveHit	todo	1128:0247	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_setBroken	todo	10a0:25d0	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_setFrame	todo	10a0:0810	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_setMapArray	todo	10a0:0c5c	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_setNpcNum	todo	10a0:0c24	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_setQ	todo	10a0:0f5f	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_setQAndCombine	todo	10a0:0dd1	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_setQHi	todo	10a0:385a	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_setQLo	todo	10a0:38a2	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_setQuality	todo	10a0:0cee	address from the demo intrinsic table, verify
+world/item.cpp	Item::I_pop	todo	10a0:1338	check against 10a8 ethereal routines
+world/item.cpp	Item::I_popToContainer	todo	10a0:1328	10a8:23.. ethereal pop: compare
+world/item.cpp	Item::I_popToCoords	todo	10a0:1311	orig = 10a8:1df5(x,y,z) only; ScummVM's DEATHFL z-1 hack for shape 1408 is not in the original
+world/item.cpp	Item::I_popToEnd	todo	10a0:1342	decompile empty in batch: look again
+world/item.cpp	Item::I_push	checked	10a0:1352	to ethereal void (10a8:1ced)
+world/item.cpp	Item::I_receiveHit	checked	1128:0247	= hit handler 1128:026b with no hit point (#168)
+world/item.cpp	Item::I_setBroken	checked	10a0:25d0	unless 10a0:264c: remove target (1120:00fe), set 0x8000
+world/item.cpp	Item::I_setFrame	checked	10a0:0810	NPC high byte in record +0xf; repaint (touch) otherwise render only
+world/item.cpp	Item::I_setMapArray	checked	10a0:0c5c	
+world/item.cpp	Item::I_setNpcNum	checked	10a0:0c24	
+world/item.cpp	Item::I_setQ	checked	10a0:0f5f	
+world/item.cpp	Item::I_setQAndCombine	checked	10a0:0dd1	set then combine event (10a0:2ad2)
+world/item.cpp	Item::I_setQHi	checked	10a0:385a	
+world/item.cpp	Item::I_setQLo	checked	10a0:38a2	
+world/item.cpp	Item::I_setQuality	fixed	10a0:0cee	family 1 only (ScummVM: any but 0); test setquality-vargas
 world/item.cpp	Item::I_setQuantity	todo		
-world/item.cpp	Item::I_setShape	todo	10a0:06a5	address from the demo intrinsic table, verify
+world/item.cpp	Item::I_setShape	checked	10a0:06a5	target list add/remove when the solid bit changes (1120:0098/00fe); ScummVM setShape handles targets
 world/item.cpp	Item::I_setUnkEggType	todo		
-world/item.cpp	Item::I_shoot	todo	10a0:38d1	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_touch	todo	10a0:2514	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_unequip	todo	10a0:2a68	address from the demo intrinsic table, verify
-world/item.cpp	Item::I_use	todo	10a0:2667	address from the demo intrinsic table, verify
+world/item.cpp	Item::I_shoot	todo	10a0:38d1	orig launches via 1040:00a6/0290 (missile); compare with MissileTracker
+world/item.cpp	Item::I_touch	checked	10a0:2514	repaint only (1198); nothing to do in our renderer
+world/item.cpp	Item::I_unequip	checked	10a0:2a68	event 0xB (mask 0x800)
+world/item.cpp	Item::I_use	todo	10a0:2667	orig: dead NPC -> 0; NPC for which 10e8:1f2d is true and not the avatar -> 0; else use event 1. ScummVM has no NPC checks: find what 1f2d is
 world/item.cpp	Item::Item	todo		
 world/item.cpp	Item::animateItem	todo		
 world/item.cpp	Item::ascend	todo		
@@ -2256,7 +2256,7 @@ world/split_item_process.cpp	SplitItemProcess::SplitItemProcess	todo
 world/split_item_process.cpp	SplitItemProcess::loadData	todo		
 world/split_item_process.cpp	SplitItemProcess::run	todo		
 world/split_item_process.cpp	SplitItemProcess::saveData	todo		
-world/sprite_process.cpp	SpriteProcess::I_createSprite	todo	1138:00de	address from the demo intrinsic table, verify
+world/sprite_process.cpp	SpriteProcess::I_createSprite	todo	1138:00de	orig: when 1478:27fe is set, shapes 0x31c-0x327 go another way (1138:0007; gore/blood option?)
 world/sprite_process.cpp	SpriteProcess::SpriteProcess	todo		
 world/sprite_process.cpp	SpriteProcess::init	todo		
 world/sprite_process.cpp	SpriteProcess::loadData	todo		
@@ -2299,13 +2299,13 @@ world/teleport_egg.cpp	TeleportEgg::hatch	todo
 world/teleport_egg.cpp	TeleportEgg::loadData	todo		
 world/teleport_egg.cpp	TeleportEgg::saveData	todo		
 world/teleport_egg.cpp	TeleportEgg::~TeleportEgg	todo		
-world/world.cpp	World::I_clrAlertActive	todo	10d8:0121	address from the demo intrinsic table, verify
-world/world.cpp	World::I_gameDifficulty	todo	10e8:38d5	address from the demo intrinsic table, verify
-world/world.cpp	World::I_getAlertActive	todo	10d8:0243	address from the demo intrinsic table, verify
-world/world.cpp	World::I_getControlledNPCNum	todo	1130:0010	address from the demo intrinsic table, verify
-world/world.cpp	World::I_resetVargasShield	todo	1128:0000	address from the demo intrinsic table, verify
-world/world.cpp	World::I_setAlertActive	todo	10d8:0000	address from the demo intrinsic table, verify
-world/world.cpp	World::I_setControlledNPCNum	todo	1130:0000	address from the demo intrinsic table, verify
+world/world.cpp	World::I_clrAlertActive	checked	10d8:0121	alarm items frames as setAlertActiveRemorse
+world/world.cpp	World::I_gameDifficulty	todo		demo address 10e8:38d5 is another routine
+world/world.cpp	World::I_getAlertActive	checked	10d8:0243	1478:12c8
+world/world.cpp	World::I_getControlledNPCNum	checked	1130:0010	1478:27c8
+world/world.cpp	World::I_resetVargasShield	fixed	1128:0000	only while not used up (nonzero); test setquality-vargas
+world/world.cpp	World::I_setAlertActive	checked	10d8:0000	shape 0x477 frame +2 below 2, others 0 -> 1
+world/world.cpp	World::I_setControlledNPCNum	todo	1130:0000	orig = 1130:2c09: compare with World::setControlledNPCNum
 world/world.cpp	World::World	todo		
 world/world.cpp	World::clear	todo		
 world/world.cpp	World::initMaps	todo		
