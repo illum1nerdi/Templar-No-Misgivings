@@ -146,7 +146,8 @@ void AvatarMoverProcess::turnToDirection(Direction direction) {
 	Actor *avatar = getControlledActor();
 #ifdef TEMPLAR
 	// Templar: Modern movement can face the new way at once (game/movement.h).
-	if (GAME_IS_CRUSADER && Templar::moveTuning().modern && Templar::moveTuning().turnSpeed == 0) {
+	if (GAME_IS_CRUSADER && Templar::moveTuning().modern && Templar::moveTuning().turnSpeed == 0 &&
+		!Templar::moveKeyTurn()) {
 		avatar->setDir(direction);
 		return;
 	}

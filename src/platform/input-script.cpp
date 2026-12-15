@@ -487,6 +487,8 @@ void InputScript::runCheck(const Command &c, uint32 frame) {
 		ok = now.openDialog >= 0 && now.openDialog < 4 && w[1] == names[now.openDialog];
 	} else if (check == "anim" && w.size() >= 2) {
 		ok = now.anim == (int)atol(w[1].c_str());
+	} else if (check == "dir" && w.size() >= 2) {
+		ok = now.dir == (int)atol(w[1].c_str());
 	} else if (check == "z" && w.size() >= 2) {
 		ok = now.z == (int32)atol(w[1].c_str());
 	} else if (check == "keypad" && w.size() >= 2) {
