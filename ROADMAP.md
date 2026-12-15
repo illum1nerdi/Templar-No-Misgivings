@@ -95,7 +95,7 @@ that landed them.
 | Fire type 5 shots bounce off "roof"-flagged items up to 5 times as in the original (`1138:151d`): x or y travel flipped by the face hit, re-aimed flat; ScummVM dropped the shot | #181 |
 | Item explosions as in the original (`1148:0891`): an item explodes only once, the sprite sits at its centre, and it is destroyed after the blast damage | #182 |
 | Landing after a fall as in the original (`1038:04bc`): only the Silencer, once per fall, and the "running" exclusion is running (ScummVM skipped the landing after walking instead) | #183 |
-| Shots blocked at the muzzle blast from the muzzle point as in the original (`1128:11da`), not from the blocking item's corner | #PR |
+| Shots blocked at the muzzle blast from the muzzle point as in the original (`1128:11da`), not from the blocking item's corner | #184 |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
 | Briefing backdrop as in the original: black while the grey fade runs at a mission start (no glimpse of the map), then flat dark grey (8,8,8) around the movie over the whole window at any size; tests briefing-backdrop-640/-1080p | #109 |
 | Enemy spawners in missions 2 and later (shape 0x24F, 199 of them) hatch their NPC once when they come into view, as in the original (`10a0:2b30` → `10d8:0247`): difficulty check, template from the spawner's data item, default activity started; saves keep the data (save version 7); `do map N x y z` script command; test spawner-hatch | #124 |
