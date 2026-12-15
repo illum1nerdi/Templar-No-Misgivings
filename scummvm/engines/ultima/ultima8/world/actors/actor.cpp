@@ -2023,24 +2023,7 @@ void Actor::clearInCombat() {
 // neither side is more than twice the other. Coordinates are the original's
 // (world / 2).
 static Direction cruDirTo(int32 fromx, int32 fromy, int32 tox, int32 toy) {
-	const int32 dx = fromx - tox;
-	const int32 dy = fromy - toy;
-	const int32 ax = ABS(dx);
-	const int32 ay = ABS(dy);
-	if (dx == 0 && dy == 0)
-		return dir_current;
-	if (ay < ax / 2 || ax * 2 < ay) {
-		if (ax * 2 > ay)
-			return dx >= 0 ? dir_west : dir_east;
-		return dy >= 0 ? dir_north : dir_south;
-	}
-	if (dx > 0 && dy > 0)
-		return dir_northwest;
-	if (dx < 0 && dy < 0)
-		return dir_southeast;
-	if (dx > 0 && dy < 0)
-		return dir_southwest;
-	return dir_northeast;
+	return Direction_CruDirTo(fromx, fromy, tox, toy);
 }
 
 // CRUSADER.EXE 1100:00c2 (the guards', pacers' and look-around sight

@@ -36,6 +36,7 @@
 #ifdef TEMPLAR
 #include "common/config-manager.h"
 #include "game/combat-logic.h"
+#include "game/templar-search.h"
 #endif
 
 namespace Ultima {
@@ -49,6 +50,9 @@ SuperSpriteProcess::SuperSpriteProcess() : Process(),
 	_target(0), _counter(1), _item0x77(0), _spriteNo(0),
 	_startedAsFiretype9(false), _xstep(0), _ystep(0), _zstep(0),
 	_expired(false) {
+#ifdef TEMPLAR
+	_bounces = 0;
+#endif
 }
 
 SuperSpriteProcess::SuperSpriteProcess(int shape, int frame, int sx, int sy, int sz,
@@ -60,6 +64,9 @@ SuperSpriteProcess::SuperSpriteProcess(int shape, int frame, int sx, int sy, int
 		_target(target), _counter(1), _item0x77(0), _spriteNo(0),
 		_startedAsFiretype9(firetype == 9), _xstep(0), _ystep(0), _zstep(0),
 		_expired(false) {
+#ifdef TEMPLAR
+	_bounces = 0;
+#endif
 
 	const FireType *firetypedat = GameData::get_instance()->getFireType(firetype);
 	assert(firetypedat);
@@ -289,6 +296,12 @@ void SuperSpriteProcess::run() {
 				Item *item = getItem(_item0x77);
 				assert(item);
 				const ShapeInfo *info = item->getShapeInfo();
+#ifdef TEMPLAR
+				if (info->is_roof() && _fireType == 5 && _bounces < 5) {
+					bounceOff(item, firetypedat);
+					return;
+				}
+#else
 				if (info->is_roof() && _fireType == 5) {
 					makeBulletSplash(_pt3);
 					// Finish disasm lines 347~381 here.
@@ -296,6 +309,7 @@ void SuperSpriteProcess::run() {
 					terminate();
 					return;
 				}
+#endif
 			}
 		}
 	}
@@ -310,6 +324,58 @@ void SuperSpriteProcess::run() {
 	}
 	hitAndFinish();
 }
+
+#ifdef TEMPLAR
+bool SuperSpriteProcess::_logBounce = false;
+
+// CRUSADER.EXE 1138:151d, the fire type 5 case: a shot of fire type 5 that
+// runs into an item whose type info has the "roof" flag (bit 0x400) bounces
+// off it, at most 5 times. The original puts the splash sprite at the new
+// point (1148:02df, no splash damage), then flips the shot's x travel if it
+// is outside the item's x span (it hit an east or west face) and its y
+// travel otherwise, and aims again from where it is (1138:09c9 without
+// spread): the whole travel of the shot so far, flipped, at the same height,
+// so the bounce flies flat. The sprite turns to the new direction
+// (10d0:0120, frame direction + 1).
+void SuperSpriteProcess::bounceOff(const Item *item, const FireType *firetypedat) {
+	firetypedat->makeBulletSplashShapeAndPlaySound(_pt3.x, _pt3.y, _pt3.z);
+
+	int32 dx = _destpt.x - _startpt.x;
+	int32 dy = _destpt.y - _startpt.y;
+	// The original compares in its halved units (x / 2), the item's x being
+	// its far corner and its footpad reaching 16 halved units per step back.
+	const int32 ix = item->getLocation().x / 2;
+	int32 fx, fy, fz;
+	item->getFootpadData(fx, fy, fz);
+	const int32 sx = _nowpt.x / 2;
+	const bool xface = sx < ix - fx * 16 + 1 || sx > ix;
+	if (xface)
+		dx = -dx;
+	else
+		dy = -dy;
+	_bounces++;
+
+	_startpt = _nowpt;
+	_destpt.set(_nowpt.x + dx, _nowpt.y + dy, _nowpt.z);
+	const float travel = _destpt.maxDistXYZ(_nowpt);
+	float rounds = travel / (firetypedat->getCellsPerRound() * 32.0f);
+	if (rounds < 1)
+		rounds = 1;
+	_xstep = dx / rounds;
+	_ystep = dy / rounds;
+	_zstep = 0;
+	_counter = 1;
+
+	const Direction dir = Direction_CruDirTo(_nowpt.x / 2, _nowpt.y / 2, _destpt.x / 2, _destpt.y / 2);
+	Item *sprite = getItem(_itemNum ? static_cast<ObjId>(_itemNum) : static_cast<ObjId>(_spriteNo));
+	if (sprite && dir != dir_current)
+		sprite->setFrame(static_cast<uint32>(dir) + 1);
+
+	if (_logBounce)
+		Templar::logEvent("shot bounce type %u off item %u shape 0x%X flip %s count %d dir %d", _fireType,
+		                  item->getObjId(), item->getShape(), xface ? "x" : "y", _bounces, static_cast<int>(dir));
+}
+#endif
 
 void SuperSpriteProcess::makeBulletSplash(const Point3 &pt) {
 	const FireType *firetypedat = GameData::get_instance()->getFireType(_fireType);
@@ -517,6 +583,9 @@ void SuperSpriteProcess::saveData(Common::WriteStream *ws) {
 	ws->writeFloatLE(_zstep);
 	ws->writeByte(_startedAsFiretype9);
 	ws->writeByte(_expired);
+#ifdef TEMPLAR
+	ws->writeUint16LE(static_cast<uint16>(_bounces));
+#endif
 }
 
 bool SuperSpriteProcess::loadData(Common::ReadStream *rs, uint32 version) {
@@ -543,6 +612,9 @@ bool SuperSpriteProcess::loadData(Common::ReadStream *rs, uint32 version) {
 	_zstep = rs->readFloatLE();
 	_startedAsFiretype9 = (rs->readByte() != 0);
 	_expired = (rs->readByte() != 0);
+#ifdef TEMPLAR
+	_bounces = version >= 8 ? static_cast<int16>(rs->readUint16LE()) : 0;
+#endif
 
 	return true;
 }

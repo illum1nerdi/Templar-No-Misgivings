@@ -29,6 +29,9 @@
 namespace Ultima {
 namespace Ultima8 {
 
+class Item;
+class FireType;
+
 //! Creates a damaging sprite like a rocket or something, for Crusader
 class SuperSpriteProcess : public Process {
 private:
@@ -56,8 +59,16 @@ private:
 
 	bool _startedAsFiretype9;
 	bool _expired;
+#ifdef TEMPLAR
+	int16 _bounces; //!< fire type 5 bounces off "roof" items so far (+0xb1)
+
+	void bounceOff(const Item *item, const FireType *firetypedat);
+#endif
 
 public:
+#ifdef TEMPLAR
+	static bool _logBounce; //!< log bounces (input script "do bounce")
+#endif
 	// p_dynamic_class stuff
 	ENABLE_RUNTIME_CLASSTYPE()
 

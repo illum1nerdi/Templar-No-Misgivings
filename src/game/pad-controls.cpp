@@ -55,6 +55,7 @@
 #include "ultima/ultima8/kernel/kernel.h"
 #include "ultima/ultima8/world/actors/actor_anim_process.h"
 #include "ultima/ultima8/world/sprite_process.h"
+#include "ultima/ultima8/world/super_sprite_process.h"
 #include "ultima/ultima8/world/actors/attack_process.h"
 #include "ultima/ultima8/world/fire_type.h"
 #include "ultima/ultima8/world/current_map.h"
@@ -1102,6 +1103,45 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		FireType::_logSplash = true;
 		ft->applySplashDamageAround(Point3(p.x + dx, p.y + dy, p.z), damage, div, nullptr, nullptr);
 		FireType::_logSplash = false;
+		return true;
+	}
+	else if (!strcmp(what, "bounce")) {
+		// "bounce SHAPE": a new item of SHAPE 160 units east of the Silencer
+		// and a fire type 5 shot from him toward it (SuperSpriteProcess), so
+		// a "roof" shape bounces it back; bounces are logged from then on.
+		// "bounce SHAPE n" does it north of him instead. "bounce 0" lists the
+		// first solid shapes with the roof flag.
+		unsigned shape = 0;
+		char way[8] = "e";
+		if (sscanf(arg, "%i %7s", (int *)&shape, way) < 1)
+			return false;
+		const bool north = way[0] == 'n';
+		MainShapeArchive *msf = GameData::get_instance()->getMainShapes();
+		if (shape == 0) {
+			int found = 0;
+			for (uint32 s = 1; s < msf->getCount() && found < 6; s++) {
+				const ShapeInfo *si = msf->getShapeInfo(s);
+				if (!si || !si->is_roof() || !si->is_solid() || si->_x < 2 || si->_y < 2 || si->_z < 2)
+					continue;
+				found++;
+				logEvent("bounce shape 0x%X footpad %d %d %d fixed %d", s, si->_x, si->_y, si->_z, si->is_fixed() ? 1 : 0);
+			}
+			return true;
+		}
+		const Point3 p = getControlledActor()->getLocation();
+		Item *item = ItemFactory::createItem(shape, 0, 0, 0, 0, 0, 0, true);
+		if (!item)
+			return false;
+		// East (x grows) by default, "n" for north (y shrinks).
+		const int ex = north ? 0 : 1, ny = north ? -1 : 0;
+		item->move(p.x + 160 * ex, p.y + 160 * ny, p.z);
+		SuperSpriteProcess::_logBounce = true;
+		Process *ssp = new SuperSpriteProcess(0x1d9, static_cast<int>(north ? dir_north : dir_east) + 1,
+		                                      p.x + 32 * ex, p.y + 32 * ny, p.z + 16,
+		                                      p.x + 1024 * ex, p.y + 1024 * ny, p.z + 16, 5, 1,
+		                                      static_cast<uint16>(getControlledActor()->getObjId()), 0, false);
+		Kernel::get_instance()->addProcess(ssp);
+		logEvent("bounce test item %u shape 0x%X at %d %d %d", item->getObjId(), shape, p.x + 160 * ex, p.y + 160 * ny, p.z);
 		return true;
 	}
 	else if (!strcmp(what, "shootitem")) {
