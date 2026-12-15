@@ -41,6 +41,9 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <atomic>
+#include <thread>
+#include <utility>
 #include <vector>
 
 namespace Templar {
@@ -69,7 +72,7 @@ const int kWallPad = 2;
 
 const uint32 kVisitVersion = 1;
 Common::HashMap<uint32, uint32> g_visited;
-bool g_walkStale = true; // find where he can walk again (a load, a new game)
+uint32 g_walkGen = 1; // bumped to find where he can walk again (a load, a new game)
 
 bool visitKey(uint32 map, int32 x, int32 y, uint32 &key) {
 	if (x < 0 || y < 0 || x >= 65536 || y >= 65536 || map >= 1024)
@@ -256,41 +259,70 @@ void buildWalkGrid(const CurrentMap *map, const Item *avatar, int32 x, int32 y, 
 		addScenery(gp.si, Point3(gp.x, gp.y, gp.z), gp.xd, gp.yd, gp.zd);
 }
 
-/** Find the rooms of the area x, y (w x h cells) at height pz. */
-void findRooms(const CurrentMap *map, const Item *avatar, int32 pz, int32 height, int32 x, int32 y, int w, int h,
-               RoomArea &a) {
+/** Where he can walk over an area, and which of it he can get to (see findRooms). */
+struct WalkCache {
+	WalkGrid walk;
+	std::vector<uint8_t> reached;
+	uint32 map = 0, tick = 0, gen = 0;
+	int32 x = -1, y = -1;
+	int w = 0, h = 0;
+	bool valid = false;
+};
+
+/**
+ * Finding the rooms of an area comes in two halves: what is read from the
+ * game (gatherRooms, on the game's thread) and the working out (solveRooms),
+ * which reads nothing but this and its WalkCache, so the minimap can do it on
+ * another thread instead of holding up a frame.
+ */
+struct RoomJob {
+	RoomArea area; // map, pz, x, y; the rooms come out here
+	int w = 0, h = 0;
+	int32 height = 0;
+	std::vector<uint8_t> cells;     // RoomCell per cell
+	bool walkBuilt = false;         // the WalkCache's grid is new: find where he can get to
+	std::vector<WalkSeed> seeds;    // where he has been, people and things, the area's edge
+	Common::Array<RoomMark> marks;  // the built-in marks, then the user's
+	uint builtinMarks = 0;
+};
+
+/** The game-reading half of finding the rooms of the area x, y (w x h cells) at height pz. */
+void gatherRooms(const CurrentMap *map, const Item *avatar, int32 pz, int32 height, int32 x, int32 y, int w, int h,
+                 WalkCache &wc, RoomJob &job) {
+	RoomArea &a = job.area;
 	a.map = map->getNum();
 	a.pz = pz;
 	a.x = x;
 	a.y = y;
+	job.w = w;
+	job.h = h;
+	job.height = height;
 	// The rooms at his height, as the maps draw them.
 	Common::Array<uint8> grid, doors;
 	rasterizeMap(map, avatar, pz, height, x, y, w, h, grid, nullptr, &doors);
-	std::vector<uint8_t> cells(grid.size());
+	job.cells.resize(grid.size());
 	for (uint i = 0; i < grid.size(); i++)
-		cells[i] = doors[i] ? kRoomDoor : grid[i] == kFloor ? kRoomFloor : kRoomBlock;
-	labelRooms(cells.data(), w, h, a.rooms);
+		job.cells[i] = doors[i] ? kRoomDoor : grid[i] == kFloor ? kRoomFloor : kRoomBlock;
 
 	// Where he can walk, climb, drop or jump to, at any height, from where he
 	// has stood and from the people and things about. That doesn't depend on
 	// his height, so it is kept a while for the same area.
-	static WalkGrid walk;
-	static std::vector<uint8_t> reached;
-	static uint32 walkMap = 0, walkTick = 0;
-	static int32 walkX = -1, walkY = -1;
-	static int walkW = 0, walkH = 0;
 	const uint32 tick = Kernel::get_instance()->getFrameNum();
-	if (walkX != x || walkY != y || walkW != w || walkH != h || walkMap != a.map || tick - walkTick >= kWalkRefreshTicks ||
-	    g_walkStale) {
-		g_walkStale = false;
-		walkX = x;
-		walkY = y;
-		walkW = w;
-		walkH = h;
-		walkMap = a.map;
-		walkTick = tick;
-		std::vector<WalkSeed> seeds;
-		buildWalkGrid(map, avatar, x, y, w, h, walk, seeds);
+	job.walkBuilt = false;
+	if (!wc.valid || wc.x != x || wc.y != y || wc.w != w || wc.h != h || wc.map != a.map ||
+	    tick - wc.tick >= kWalkRefreshTicks || wc.gen != g_walkGen) {
+		wc.valid = true;
+		wc.x = x;
+		wc.y = y;
+		wc.w = w;
+		wc.h = h;
+		wc.map = a.map;
+		wc.tick = tick;
+		wc.gen = g_walkGen;
+		job.walkBuilt = true;
+		std::vector<WalkSeed> &seeds = job.seeds;
+		seeds.clear();
+		buildWalkGrid(map, avatar, x, y, w, h, wc.walk, seeds);
 		for (const auto &v : g_visited) {
 			if ((v._key >> 22) != a.map)
 				continue;
@@ -304,6 +336,7 @@ void findRooms(const CurrentMap *map, const Item *avatar, int32 pz, int32 height
 		}
 		// And the edge of the area: what he can walk to from there may lead on
 		// to somewhere he can get to outside it.
+		const WalkGrid &walk = wc.walk;
 		for (int i = 0; i < w * h; i++) {
 			const int cx = i % w, cy = i / w;
 			if (cx != 0 && cy != 0 && cx != w - 1 && cy != h - 1)
@@ -311,26 +344,57 @@ void findRooms(const CurrentMap *map, const Item *avatar, int32 pz, int32 height
 			for (int k = 0; k < walk.surfaces[i]; k++)
 				seeds.push_back({ i, walk.surface[(size_t)i * WalkGrid::kSurfaces + k] });
 		}
+	}
+
+	job.marks.clear();
+	for (const BuiltinRoomMark &m : kBuiltinRoomMarks) {
+		RoomMark rm = { m.map, m.x, m.y, m.z, m.hidden };
+		job.marks.push_back(rm);
+	}
+	job.builtinMarks = job.marks.size();
+	loadMarks();
+	for (const RoomMark &m : g_marks)
+		job.marks.push_back(m);
+}
+
+/** The working out: which rooms there are, which he can get to, and what the maps show. */
+void solveRooms(RoomJob &job, WalkCache &wc) {
+	RoomArea &a = job.area;
+	const int w = job.w, h = job.h;
+	labelRooms(job.cells.data(), w, h, a.rooms);
+	if (job.walkBuilt) {
 		WalkRules rules;
-		rules.height = height;
-		walkReach(walk, seeds, rules, reached);
+		rules.height = job.height;
+		walkReach(wc.walk, job.seeds, rules, wc.reached);
 	}
 
 	// A room is reachable if he can get onto its floor anywhere (or through
 	// one of its doors).
 	std::vector<int> roomSeeds;
 	for (int i = 0; i < w * h; i++)
-		if (a.rooms.room[i] >= 0 && reachedBetween(walk, reached, i, pz - height, pz + height / 3))
+		if (a.rooms.room[i] >= 0 && reachedBetween(wc.walk, wc.reached, i, a.pz - job.height, a.pz + job.height / 3))
 			roomSeeds.push_back(i);
 	markReachable(a.rooms, roomSeeds, false);
 
-	for (const BuiltinRoomMark &m : kBuiltinRoomMarks)
-		applyMark(a, m.map, m.x, m.y, m.z, m.hidden, height);
-	a.base = a.rooms.visible;
-	loadMarks();
-	for (const RoomMark &m : g_marks)
-		applyMark(a, m.map, m.x, m.y, m.z, m.hidden, height);
+	for (uint i = 0; i < job.marks.size(); i++) {
+		if (i == job.builtinMarks)
+			a.base = a.rooms.visible;
+		const RoomMark &m = job.marks[i];
+		applyMark(a, m.map, m.x, m.y, m.z, m.hidden, job.height);
+	}
+	if (job.builtinMarks == job.marks.size())
+		a.base = a.rooms.visible;
 	roomShowMask(a.rooms, kWallPad, a.show);
+}
+
+/** Find the rooms of the area x, y (w x h cells) at height pz, all at once. */
+void findRooms(const CurrentMap *map, const Item *avatar, int32 pz, int32 height, int32 x, int32 y, int w, int h,
+               RoomArea &a) {
+	static WalkCache walk; // the minimap's own is kept by its worker
+	RoomJob job;
+	gatherRooms(map, avatar, pz, height, x, y, w, h, walk, job);
+	solveRooms(job, walk);
+	a = std::move(job.area);
 }
 
 /** The area to find rooms over for a grid: the grid and a margin, lined up. */
@@ -348,6 +412,55 @@ RoomArea g_cache;
 bool g_cacheValid = false;
 uint32 g_cacheTick = 0, g_cacheVersion = 0;
 int32 g_cacheW = 0, g_cacheH = 0;
+uint32 g_roomsGen = 0; // bumped when the rooms found so far no longer hold (a load, a new game)
+
+// The minimap finds its rooms again on this thread, so the frame that would
+// have done it (up to 10 ms or more, with where he can walk) isn't late: a
+// late frame shows as a hitch, and with black frame insertion as a flash.
+// Until it is done the minimap keeps using the last ones.
+struct RoomWorker {
+	std::thread thread;
+	std::atomic<bool> done{ false };
+	bool busy = false;
+	RoomJob job;
+	WalkCache walk;
+	uint32 gen = 0, version = 0, tick = 0;
+	~RoomWorker() {
+		if (thread.joinable())
+			thread.join();
+	}
+};
+RoomWorker g_worker;
+
+/** Take the worker's rooms when it is done (wait: until then). */
+void workerCollect(bool wait) {
+	if (!g_worker.busy || (!wait && !g_worker.done.load(std::memory_order_acquire)))
+		return;
+	g_worker.thread.join();
+	g_worker.busy = false;
+	if (g_worker.gen != g_roomsGen)
+		return; // a load or a new game since it started
+	g_cache = std::move(g_worker.job.area);
+	g_cacheValid = true;
+	g_cacheTick = g_worker.tick;
+	g_cacheVersion = g_worker.version;
+	g_cacheW = g_worker.job.w;
+	g_cacheH = g_worker.job.h;
+}
+
+void workerStart(const CurrentMap *map, const Item *avatar, int32 pz, int32 height, int32 x, int32 y, int w, int h) {
+	g_worker.job = RoomJob();
+	gatherRooms(map, avatar, pz, height, x, y, w, h, g_worker.walk, g_worker.job);
+	g_worker.gen = g_roomsGen;
+	g_worker.version = g_marksVersion;
+	g_worker.tick = Kernel::get_instance()->getFrameNum();
+	g_worker.done.store(false, std::memory_order_relaxed);
+	g_worker.busy = true;
+	g_worker.thread = std::thread([] {
+		solveRooms(g_worker.job, g_worker.walk);
+		g_worker.done.store(true, std::memory_order_release);
+	});
+}
 
 // The room flipped last, blinking on the minimap.
 Common::HashMap<uint32, bool> g_flashCells;
@@ -365,7 +478,8 @@ const char *const kRoomsSaveMember = "TPLROOMS";
 
 void roomsReset() {
 	g_visited.clear();
-	g_walkStale = true;
+	g_walkGen++;
+	g_roomsGen++;
 	g_cacheValid = false;
 }
 
@@ -435,20 +549,30 @@ void roomsHide(const CurrentMap *map, const Item *avatar, int32 pz, int32 height
 	const uint32 tick = Kernel::get_instance()->getFrameNum();
 	if (cached) {
 		a = &g_cache;
-		// The old area still does if it has the grid with half the margin round it.
-		const int32 half = kRoomMargin / 2;
-		const bool covers = g_cacheValid && g_cache.map == map->getNum() && g_cache.pz == pz &&
-		                    g_cacheVersion == g_marksVersion && tick - g_cacheTick < kRoomRefreshTicks &&
-		                    gridX - half >= MAX<int32>(0, g_cache.x) && gridY - half >= MAX<int32>(0, g_cache.y) &&
-		                    gridX + gridW * kCell + half <= g_cache.x + g_cacheW * kCell &&
-		                    gridY + gridH * kCell + half <= g_cache.y + g_cacheH * kCell;
-		if (!covers) {
-			findRooms(map, avatar, pz, height, ax, ay, aw, ah, g_cache);
-			g_cacheValid = true;
-			g_cacheTick = tick;
-			g_cacheVersion = g_marksVersion;
-			g_cacheW = aw;
-			g_cacheH = ah;
+		workerCollect(false);
+		// The rooms found hold the grid with this much round it (world units;
+		// none is needed past the map's edge at 0), for this map and marks.
+		auto holds = [&](int32 margin) {
+			return g_cacheValid && g_cache.map == map->getNum() && g_cacheVersion == g_marksVersion &&
+			       MAX<int32>(0, gridX - margin) >= g_cache.x && MAX<int32>(0, gridY - margin) >= g_cache.y &&
+			       gridX + gridW * kCell + margin <= g_cache.x + g_cacheW * kCell &&
+			       gridY + gridH * kCell + margin <= g_cache.y + g_cacheH * kCell;
+		};
+		// The old ones still do if they hold the grid with half the margin round
+		// it, at his height, and aren't too old. Otherwise new ones are found,
+		// and the old ones are used meanwhile if they still hold the grid (even
+		// at another height: a step up or down, just for a frame or two).
+		const bool current = holds(kRoomMargin / 2) && g_cache.pz == pz && tick - g_cacheTick < kRoomRefreshTicks;
+		if (!current) {
+			if (!holds(0))
+				workerCollect(true);
+			if (!holds(0)) {
+				// Nothing to show meanwhile (a new map or marks): find them now.
+				workerStart(map, avatar, pz, height, ax, ay, aw, ah);
+				workerCollect(true);
+			} else if (!g_worker.busy) {
+				workerStart(map, avatar, pz, height, ax, ay, aw, ah);
+			}
 		}
 		aw = g_cacheW;
 		ah = g_cacheH;
