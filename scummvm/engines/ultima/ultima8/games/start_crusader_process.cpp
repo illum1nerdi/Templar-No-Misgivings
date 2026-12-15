@@ -153,8 +153,16 @@ void StartCrusaderProcess::run() {
 		avatar->setActorFlag(Actor::ACT_WEAPONREADY);
 	}
 
+#ifdef TEMPLAR
+	// Templar: the original's new-game start (1020:0000) makes the palette all
+	// black (1440:07da) and starts no fade of its own; the mission's script
+	// fades in from black once the briefing ends. ScummVM's 60-tick fade from
+	// white here ran alongside that fade, so the two took turns drawing.
+	PaletteFaderProcess::I_jumpToAllBlack(nullptr, 0);
+#else
 	Process *fader = new PaletteFaderProcess(TEX32_PACK_RGBA(0xFF, 0xFF, 0xFF, 0x00), true, 0x7FFF, 60, false);
 	Kernel::get_instance()->addProcess(fader);
+#endif
 
 	Ultima8Engine::get_instance()->setAvatarInStasis(false);
 

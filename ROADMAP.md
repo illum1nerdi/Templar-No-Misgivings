@@ -102,6 +102,7 @@ that landed them.
 | Keyboard turning on the spot (arrow keys, tank controls) has its own Modern speed, 150% by default (debug menu TURNS: KEYBOARD TURN SPEED); the controller keeps its faster turns | #171 |
 | Mouse pointer in play: the game's red arrow shows on mouse movement or a click and hides 5 seconds after the mouse was last used, or at once on controller input (never for touch); `expect pointer`, test mouse-pointer | #172 |
 | Weapon out, the keyboard turns at the fast rate by default and Shift slows it for fine aiming (debug menu TURNS: SHIFT SLOWS WEAPON-OUT TURNS, on); the original is the other way round | #173 |
+| Mission 1 fade-in matches DOS: no extra fade from white at a new game, the briefing puts back the black palette it found, and fades to the game palette or to black step every colour one level of 63 per tick (pale first, colour last); test mission1-fade-in | #176 |
 
 ## Phase 1: standalone port, parity with ScummVM
 

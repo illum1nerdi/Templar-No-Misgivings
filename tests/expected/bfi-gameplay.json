@@ -1,9 +1,9 @@
 {
-  "01-menu.png": "5478e141c8e078a89ec4a750fd4644f1",
-  "02-wheel.png": "ff44c433623e3046076919cd7442442f",
-  "03-map.png": "24317ef10d448edb09aa0849418111a2",
-  "04-pause-menu.png": "3e0acb84d9a80db27b25a6ac569227e0",
-  "05-game.png": "0616ca12eb6f8e91db47381cf5f2ba0e",
+  "01-menu.png": "6d04ba917a5423364eeca496eb2eae88",
+  "02-wheel.png": "784966d985950aabc8795c46cbd96b65",
+  "03-map.png": "b0735d95a413511507bb6177ce540e1c",
+  "04-pause-menu.png": "b8f59bb2d8d9307583055ef63208312d",
+  "05-game.png": "e734a1877a0552a89aa8cb76b8bb358f",
   "events": [
     "bfi paused: menu or movie",
     "bfi back on: gameplay",

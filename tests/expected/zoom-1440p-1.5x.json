@@ -1,7 +1,7 @@
 {
-  "game-menu.png": "fc6140ec8a5714d55349ae1a9cdd0a9d",
-  "mission1.png": "18bee2532ea376620c5c15defe3ab2a9",
-  "options-zoom.png": "c191bbde60b92970551498628bdb72de",
+  "game-menu.png": "e583c8b79f5d7b8b27a20866daa9f1bf",
+  "mission1.png": "730d55dbe93954a0aaf729c2fa8b1871",
+  "options-zoom.png": "eff9b1880745d8040b89b8329cf4151c",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
