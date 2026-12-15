@@ -403,6 +403,10 @@ public:
 	//! explode with explosion type (0,1,2), whether to destroy the item,
 	//! and whether to cause splash damage.
 	void explode(int explosion_type, bool destroy_item, bool cause_damage = true);
+#ifdef TEMPLAR
+	//! No Remorse explosion as CRUSADER.EXE 1148:0891 (see item.cpp)
+	void explodeCru(int explosion_type, bool destroy_item, bool cause_damage);
+#endif
 
 	//! get the damage type this object does when hitting something
 	virtual uint16 getDamageType() const;
@@ -694,6 +698,7 @@ public:
 	bool hasUsecodeEvent(uint32 event) const;
 	//! Log what receiveHitCru does with an item (script do hititem)
 	static bool _logItemHits;
+	static bool _logExplode; //!< log explosions (input script "do explodeitem")
 	//! No Remorse 10a0:275f: gotHit event and damage info for a hit;
 	//! returns whether the class has a gotHit event.
 	bool gotHitCru(int damage, uint16 type);

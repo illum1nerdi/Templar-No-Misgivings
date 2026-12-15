@@ -2421,7 +2421,89 @@ void Item::hurl(int xs, int ys, int zs, int grav) {
 }
 
 
+#ifdef TEMPLAR
+bool Item::_logExplode = false;
+
+// CRUSADER.EXE 1148:0891, the explosion. An item explodes once: flag 0x40
+// (ScummVM's FLG_IN_NPC_LIST, a U8 meaning; nothing in Crusader uses it)
+// marks it, a second call does nothing. It is also marked broken (0x8000,
+// 10a0:25d0) and "destroyed" (0x100, which DamageInfo already treats as
+// destroyed in Crusader), so later hits don't damage it again. The sprite
+// goes at the item's centre (10a0:029a, 02de, 0322). The sound starts
+// before the blast damage (1120:039c, excluding the item itself, no
+// source), and the item is destroyed only after it, if it still exists.
+void Item::explodeCru(int explosion_type, bool destroy_item, bool cause_damage) {
+	Common::RandomSource &rs = Ultima8Engine::get_instance()->getRandomSource();
+	if (hasFlags(FLG_IN_NPC_LIST)) {
+		if (_logExplode)
+			Templar::logEvent("explode item %u shape 0x%X again: ignored", _objId, getShape());
+		return;
+	}
+	Templar::statsExplosion();
+	const Point3 c = getCentre();
+	Templar::padRumbleExplosion(c.x, c.y, c.z);
+
+	setFlag(FLG_IN_NPC_LIST | FLG_GUMP_OPEN | FLG_BROKEN);
+	AudioProcess *audioproc = AudioProcess::get_instance();
+	if (audioproc)
+		audioproc->stopSFX(-1, _objId);
+
+	int damage_divisor = explosion_type + 1;
+	if (damage_divisor == 1)
+		damage_divisor = 3;
+	else if (damage_divisor == 3)
+		damage_divisor = 1;
+
+	static const int expshapes[] = {0x31C, 0x31F, 0x326, 0x320, 0x321, 0x324, 0x323, 0x325};
+	int spriteno;
+	switch (explosion_type) {
+	case 0:
+		spriteno = expshapes[rs.getRandomNumber(1)];
+		break;
+	case 1:
+		spriteno = expshapes[2 + rs.getRandomNumber(2)];
+		break;
+	case 2:
+	default:
+		spriteno = expshapes[5 + rs.getRandomNumber(2)];
+		break;
+	}
+	Kernel::get_instance()->addProcess(new SpriteProcess(spriteno, 0, 39, 1, 1, c.x, c.y, c.z));
+	if (_logExplode)
+		Templar::logEvent("explode item %u shape 0x%X type %d sprite 0x%X at %d %d %d (item at %d %d %d)", _objId,
+		                  getShape(), explosion_type, spriteno, c.x, c.y, c.z, _x, _y, _z);
+
+	const ObjId self = _objId;
+	const Point3 pt = getLocation();
+	const int sfx = rs.getRandomBit() ? 28 : 108;
+	if (audioproc)
+		audioproc->playSFX(sfx, 0x60, 0, 0);
+
+	if (cause_damage) {
+		const FireType *firetypedat = GameData::get_instance()->getFireType(4);
+		if (firetypedat) {
+			const int damage = firetypedat->getRandomDamage() / damage_divisor;
+			firetypedat->applySplashDamageAround(pt, damage, damage_divisor, this, nullptr);
+		}
+	}
+
+	// The blast can set off other items, and one of those can destroy this.
+	Item *item = getItem(self);
+	if (_logExplode)
+		Templar::logEvent("explode item %u after the blast: %s", self,
+		                  !item ? "gone" : destroy_item ? "destroyed" : "kept");
+	if (destroy_item && item)
+		item->destroy(); // removes it now, deletes it soon
+}
+#endif
+
 void Item::explode(int explosion_type, bool destroy_item, bool cause_damage) {
+#ifdef TEMPLAR
+	if (GAME_IS_REMORSE) {
+		explodeCru(explosion_type, destroy_item, cause_damage);
+		return;
+	}
+#endif
 	Common::RandomSource &rs = Ultima8Engine::get_instance()->getRandomSource();
 	Process *p;
 	int damage_divisor = 1;

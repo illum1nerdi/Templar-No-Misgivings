@@ -1,0 +1,14 @@
+# An item explodes once, as in the DOS original (CRUSADER.EXE 1148:0891):
+# flag 0x40 marks it and a second explosion does nothing; the sprite goes at
+# the item's centre; the item is destroyed after the blast damage. ScummVM
+# exploded again on every call and put the sprite at the item's far corner.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return             # NEW GAME on the main menu
+f1200  key press return             # Loose Cannon
++600   key press escape             # skip the briefing
++60    do explodeitem 0x343 0 0     # barrel, kept: the second call is ignored
++60    do explodeitem 0x343 2 1     # barrel, destroyed after the blast
++60    quit
