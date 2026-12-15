@@ -98,6 +98,7 @@ that landed them.
 | Floor-hatch spewer bombs fly at 70% speed along the same arc (`bomb_speed`, debug menu AIM page) and never get the reticle; `do hurl`/`do find` script commands, test spewer-bombs | #144 |
 | Accuracy reticle: the targeting reticle's size follows the chance the next shot hits (the game's own spread rules against the target's box), drawn with the original's lock-on frames and no lock-on animation; `reticle_accuracy`, sizes and "largest at" chance on the debug menu AIM page; `do reticle`, test reticle-accuracy | #152 |
 | Version rule: every merged fix or update adds 1 to the 0.X on the title screen; `bump_version.py --after/--check`, CI job `version`; screenshot tests show V0.X | #169 |
+| Minimap wall corners: wall ends closer than the Silencer is wide (96) are joined, so corners are drawn and the fog of war and the room search no longer see or walk through them; the room search keeps below the top of his floor (no way round over roofs or the floor above) and no longer counts the edge of the area as reachable, so scenery outside the buildings stays hidden; test minimap-corners | #TBD |
 
 ## Phase 1: standalone port, parity with ScummVM
 

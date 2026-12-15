@@ -26,6 +26,7 @@
 #include "game/quick-items.h"
 #include "ui/map-data.h"
 #include "ui/map-rooms.h"
+#include "game/map-rooms-logic.h"
 #include "game/loadout.h"
 #include "ui/templar-ui.h"
 #include "platform/zoom.h"
@@ -379,6 +380,25 @@ void rasterizeMap(const CurrentMap *map, const Item *avatar, int32 pz, int32 hei
 	const int cx1 = MIN(MAP_NUM_CHUNKS - 1, (int)((gridX + gridW * kCell) / chunk) + 1);
 	const int cy1 = MIN(MAP_NUM_CHUNKS - 1, (int)((gridY + gridH * kCell) / chunk) + 1);
 
+	// Mark the cells of [x0, x1) x [y0, y1) (a cell counts when at least half
+	// of it is covered) as kind, and as a door.
+	auto mark = [&](int32 x0, int32 y0, int32 x1, int32 y1, uint8 kind, bool door) {
+		const int gx0 = MAX(0, (int)((x0 - gridX + kCell / 2) / kCell));
+		const int gy0 = MAX(0, (int)((y0 - gridY + kCell / 2) / kCell));
+		const int gx1 = MIN(gridW - 1, (int)((x1 - gridX + kCell / 2) / kCell) - 1);
+		const int gy1 = MIN(gridH - 1, (int)((y1 - gridY + kCell / 2) / kCell) - 1);
+		for (int gy = gy0; gy <= gy1; gy++) {
+			uint8 *row = &grid[gy * gridW];
+			for (int gx = gx0; gx <= gx1; gx++) {
+				if (row[gx] < kind)
+					row[gx] = kind;
+				if (door)
+					(*doors)[gy * gridW + gx] = 1;
+			}
+		}
+	};
+	std::vector<WallBox> walls; // the plain walls (not doors), to join their ends
+
 	// A floor or wall piece: its footpad [x - xd, x) x [y - yd, y), z0 up to z0 + zd.
 	auto addScenery = [&](const ShapeInfo *si, const Point3 &l, int32 xd, int32 yd, int32 zd) {
 		if (!si->is_solid() && !si->is_land())
@@ -398,24 +418,12 @@ void rasterizeMap(const CurrentMap *map, const Item *avatar, int32 pz, int32 hei
 		} else {
 			return;
 		}
-		// Its footpad: [x - xd, x) x [y - yd, y)
-		// (a cell counts when at least half of it is covered).
-		const int gx0 = MAX(0, (int)((l.x - xd - gridX + kCell / 2) / kCell));
-		const int gy0 = MAX(0, (int)((l.y - yd - gridY + kCell / 2) / kCell));
-		const int gx1 = MIN(gridW - 1, (int)((l.x - gridX + kCell / 2) / kCell) - 1);
-		const int gy1 = MIN(gridH - 1, (int)((l.y - gridY + kCell / 2) / kCell) - 1);
 		// Doors, sliding walls and wall panels are walls with a shape
 		// family (plain building walls are generic).
-		const bool door = doors && kind == kWall && si->_family != ShapeInfo::SF_GENERIC;
-		for (int gy = gy0; gy <= gy1; gy++) {
-			uint8 *row = &grid[gy * gridW];
-			for (int gx = gx0; gx <= gx1; gx++) {
-				if (row[gx] < kind)
-					row[gx] = kind;
-				if (door)
-					(*doors)[gy * gridW + gx] = 1;
-			}
-		}
+		const bool door = kind == kWall && si->_family != ShapeInfo::SF_GENERIC;
+		if (kind == kWall && !door)
+			walls.push_back({ l.x - xd, l.y - yd, l.x, l.y, z0, z1 });
+		mark(l.x - xd, l.y - yd, l.x, l.y, kind, door && doors);
 	};
 
 	for (int cy = cy0; cy <= cy1; cy++) {
@@ -460,6 +468,12 @@ void rasterizeMap(const CurrentMap *map, const Item *avatar, int32 pz, int32 hei
 	unexpandedGlobPieces(map, cx0, cy0, cx1, cy1, pieces);
 	for (const GlobPiece &gp : pieces)
 		addScenery(gp.si, Point3(gp.x, gp.y, gp.z), gp.xd, gp.yd, gp.zd);
+	// Close the corners and joins the walls leave open (too narrow for him):
+	// the map draws them as walls, and the fog of war doesn't see through.
+	std::vector<WallBox> joins;
+	joinWallEnds(walls, kWallJoinGap, 32, joins);
+	for (const WallBox &b : joins)
+		mark(b.x0, b.y0, b.x1, b.y1, kWall, false);
 }
 
 bool fogBounds(uint32 map, int32 &x0, int32 &y0, int32 &x1, int32 &y1) {

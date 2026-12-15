@@ -74,6 +74,26 @@ int roomNear(const RoomMap &m, int x, int y, int radius);
 void roomShowMask(const RoomMap &m, int pad, std::vector<uint8_t> &out);
 
 // ---------------------------------------------------------------------------
+// Wall joins
+// ---------------------------------------------------------------------------
+
+/** A wall's box in world units: [x0, x1) x [y0, y1), z0 up to z1. */
+struct WallBox {
+	int32_t x0, y0, x1, y1, z0, z1;
+};
+
+/**
+ * Pieces that join walls whose ends stop short of each other: the corners of
+ * rooms and the joins between wall sections are often left open by a few
+ * units (the wall's picture covers them), and the gap is far too narrow for
+ * him, but the maps and the search for where he can walk would go through
+ * it. Two walls closer than maxGap (but not touching), standing side by side
+ * at least minZ high, get the end of each that points at the other carried
+ * on across the gap: that closes it, and makes a corner of an L.
+ */
+void joinWallEnds(const std::vector<WallBox> &walls, int32_t maxGap, int32_t minZ, std::vector<WallBox> &out);
+
+// ---------------------------------------------------------------------------
 // Walking between heights
 // ---------------------------------------------------------------------------
 
@@ -106,6 +126,10 @@ struct WalkRules {
 	int jumpUp = 8;    // ...no higher than this above where he took off,
 	int jumpDown = 64; // ...and no lower than this below
 	int lift = 256;    // straight up through open air (lifts, ladders): at most this far
+	// Only surfaces from zMin to zMax: the maps find where he can get to
+	// without going above his own floor, so a way round over roofs, wall
+	// tops or the floor above doesn't count (Illuminerdi, 2026-12-15).
+	int zMin = -32768, zMax = 32767;
 };
 
 /** A place he can be: a cell and the height of his feet. */
