@@ -126,6 +126,14 @@ bool searchIconOn();
  * used last and SEARCH ICON is on.
  */
 void paintSearchIcon(Ultima::Ultima8::RenderSurface *surf, int cx, int cy);
+/** bullet_tracers in templar.ini (Options > Gameplay > BULLET TRACERS), default on. */
+bool bulletTracersOn();
+/**
+ * The Silencer's bullet tracers (game/bullet-tracers.h) over the game map:
+ * camera cx,cy,cz is the world point drawn at the surface's 0,0, tick the
+ * logic time being shown (fractional kernel ticks).
+ */
+void paintBulletTracers(Ultima::Ultima8::RenderSurface *surf, int32 cx, int32 cy, int32 cz, double tick);
 /** What the last keypad closed with (-1 cancelled, -2 none yet); for test scripts. */
 extern int g_lastKeypadResult;
 

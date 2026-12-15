@@ -36,6 +36,11 @@ namespace Templar {
 /** The grid's cell size in world units. */
 static const int kCell = 32;
 
+// Wall ends closer than this (world units) are joined on the maps and in the
+// search for where he can walk (joinWallEnds): the Silencer's footpad is 96
+// by 96, so he never fits through a narrower gap.
+static const int32 kWallJoinGap = 96;
+
 /** What a cell holds at his height; higher values win. */
 enum CellKind : uint8 { kNone = 0, kFloor = 1, kWall = 3 };
 

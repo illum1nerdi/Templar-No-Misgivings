@@ -4,7 +4,9 @@
  * carries, for switching quickly instead of cycling. Every weapon cell is
  * the HUD's weapon box (108x28) with the same picture; equipment cells are
  * half as wide. On the rebel base the storage locker opens beside it as a
- * second grid, and items move between the two.
+ * second grid, and items move between the two. Keycards picked up in the
+ * mission share one KEYRING cell after the equipment; on it, a card lists
+ * every keycard with the letter of the doors it opens.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -25,6 +27,7 @@
 #include "ui/menu-gump.h"
 #include "ui/templar-ui.h"
 #include "game/loadout.h"
+#include "game/keycard-art.h"
 
 #include "common/config-manager.h"
 
@@ -55,6 +58,7 @@ const int kGridW = kCellW * 2 + kGap; // 220
 const int kPanelW = kGridW + 24;
 const int kWeaponRows = 7;
 const int kStatLineH = 11; // a line of weapon stats under the name
+const uint16 kKeycardShape = 0x111;
 
 int cellId(int side, int sec, int slot) {
 	return 1 + side * 1000 + sec * 100 + slot;
@@ -63,13 +67,23 @@ int idSide(int id) { return (id - 1) / 1000; }
 int idSection(int id) { return ((id - 1) % 1000) / 100; }
 int idSlot(int id) { return (id - 1) % 100; }
 
-/** One cell's contents: a carried item or a locker entry. */
+/** One cell's contents: a carried item, a locker entry or keycards. */
 struct Entry {
 	Item *item = nullptr;
 	uint16 shape = 0;
 	uint16 quality = 0;
+	int keyFrame = -1;       // the keyring: its front card's frame (colour)
 	bool valid() const { return shape != 0; }
+	bool keycard() const { return keyFrame >= 0; }
 };
+
+/** The keycards held, (bit << 8) | frame, in the order picked up. */
+const Common::Array<uint16> &keycards() {
+	static const Common::Array<uint16> kNone;
+	MainActor *av = getMainActor();
+	return av ? av->getKeycardList() : kNone;
+}
+
 
 class LoadoutScreen : public MenuScreen {
 public:
@@ -149,6 +163,9 @@ public:
 			if (_storage && p.width() > 700)
 				paintInHand(p);
 		}
+		const Widget *w = const_cast<LoadoutScreen *>(this)->focused();
+		if (w && !_carry && const_cast<LoadoutScreen *>(this)->entryAt(w->id).keycard())
+			paintKeyring(p, w->rect);
 	}
 
 	bool input(MenuInput in) override {
@@ -268,7 +285,7 @@ public:
 				if (canDropWeapon(e.item))
 					out.push_back({kInAction, "DROP"});
 			}
-			else if (!isAmmo(e.shape)) {
+			else if (!isAmmo(e.shape) && !e.keycard()) {
 				out.push_back({kInAccept, "SELECT"});
 				out.push_back({kInAction2, "USE"});
 			}
@@ -287,7 +304,13 @@ private:
 		       itemRows * kCellH + (itemRows - 1) * kGap + 8 + 5 + Painter::fontHeight(kFontItem) + 3 + (statsShown() ? 2 * kStatLineH : 0) + 11 + 6;
 	}
 
+	/** Cells in use, keycards included. */
 	int count(int side, int sec) const {
+		return carriedCount(side, sec) + (side == kPlayer && sec == kItems ? keyCells() : 0);
+	}
+
+	/** Things carried or stored, without the keycards. */
+	int carriedCount(int side, int sec) const {
 		if (side == kLocker)
 			return sec == kWeapons ? locker().weapons.size() : locker().items.size();
 		Common::Array<Item *> l;
@@ -298,14 +321,22 @@ private:
 		return l.size();
 	}
 
+	/** Keycards don't go in the locker: they show only away from the rebel base. */
+	int keyCells() const {
+		if (_storage)
+			return 0;
+		return keycards().empty() ? 0 : 1; // the keyring
+	}
+
 	int capacity(int side, int sec) const {
 		if (sec == kWeapons)
 			return side == kPlayer ? (int)kCarriedWeaponSlots : (int)kLockerWeaponSlots;
-		return side == kPlayer ? MAX<int>(kCarriedItemSlots, count(side, sec)) : (int)kLockerItemSlots;
+		return side == kPlayer ? MAX<int>(kCarriedItemSlots, carriedCount(side, sec)) : (int)kLockerItemSlots;
 	}
 
 	int totalRows(int side) const {
-		return MAX(_rows[side], (capacity(side, kItems) + 3) / 4);
+		const int cells = MAX(capacity(side, kItems), count(side, kItems));
+		return MAX(_rows[side], (cells + 3) / 4);
 	}
 
 	int indexOf(int id) const {
@@ -327,6 +358,14 @@ private:
 				e.item = l[index];
 				e.shape = e.item->getShape();
 				e.quality = e.item->getQuality();
+			} else if (sec == kItems && !_storage) {
+				const Common::Array<uint16> &cards = keycards();
+				if (index == (int)l.size() && !cards.empty()) {
+					// The keyring: the newest card in front, the count of cards.
+					e.shape = kKeycardShape;
+					e.keyFrame = cards.back() & 0xff;
+					e.quality = cards.size();
+				}
 			}
 		} else {
 			const Common::Array<StoredItem> &l = sec == kWeapons ? locker().weapons : locker().items;
@@ -512,6 +551,38 @@ private:
 		}
 	}
 
+	/**
+	 * Beside the keyring: every keycard held, in pickup order, each with the
+	 * letter of the doors (card readers) it opens in this mission.
+	 */
+	void paintKeyring(Painter &p, const Common::Rect &cell) {
+		const Common::Array<uint16> &cards = keycards();
+		uint16 gs, gf;
+		if (cards.empty() || !itemIcon(kKeycardShape, gs, gf))
+			return;
+		Shape *sh = GameData::get_instance()->getGumps()->getShape(gs);
+		const int entryW = 24, entryH = 21 + 4 + Painter::fontHeight(kFontItem);
+		const int cols = MIN<int>(7, cards.size()), rows = (cards.size() + 6) / 7;
+		const int th = Painter::fontHeight(kFontLabel);
+		const int w = MAX<int>(cols * entryW + 20, Painter::textWidth(kFontLabel, "KEYCARDS") + 20);
+		const int h = 8 + th + 6 + rows * entryH + (rows - 1) * 4 + 8;
+		int x = _panel[kPlayer].right + 8, y = cell.top + cell.height() / 2 - h / 2;
+		if (x + w > p.width() - 4)
+			x = p.width() - 4 - w;
+		y = CLIP(y, 4, p.height() - 24 - h);
+		const Common::Rect r(x, y, x + w, y + h);
+		p.panel(r, true);
+		p.text(kFontLabel, "KEYCARDS", x + 10, y + 8);
+		for (uint i = 0; i < cards.size(); i++) {
+			const int cx = x + 10 + (i % 7) * entryW, cy = y + 8 + th + 6 + (i / 7) * (entryH + 4);
+			const uint16 frame = keycardGumpFrame(cards[i] & 0xff, cards[i] >> 8);
+			const Common::Point sz = Painter::shapeSize(sh, frame);
+			p.shape(sh, frame, cx + (entryW - sz.x) / 2, cy);
+			const char letter[2] = { keycardLetter(cards[i] >> 8), 0 };
+			p.text(kFontItem, letter, cx + entryW / 2, cy + 21 + 4, kAlignCenter, kColGreenBright);
+		}
+	}
+
 	/** Widescreen: a card between the grids naming what is in hand. */
 	void paintInHand(Painter &p) {
 		const int cw = 300, ch = 92;
@@ -561,15 +632,32 @@ private:
 		int shown = -1;
 		if (sec == kWeapons)
 			shown = side == kPlayer ? weaponClips(e.item) : -1;
+		else if (e.keycard())
+			shown = e.quality;
 		else if (isStackable(e.shape) && (e.quality > 1 || isAmmo(e.shape)))
 			shown = stackCount(e.shape, e.quality);
 
 		uint16 gs, gf;
 		if (itemIcon(e.shape, gs, gf)) {
 			Shape *sh = GameData::get_instance()->getGumps()->getShape(gs);
-			Common::Point sz = Painter::shapeSize(sh, gf);
 			const int nudge = shown >= 0 ? (sec == kWeapons ? 6 : 5) : 0;
-			p.shape(sh, gf, r.left + (r.width() - sz.x) / 2 - nudge, r.top + (r.height() - sz.y) / 2);
+			if (e.keycard()) {
+				// The keyring: up to three cards fanned, the newest in front.
+				const Common::Array<uint16> &cards = keycards();
+				const int n = MIN<int>(3, cards.size());
+				const Common::Point sz = Painter::shapeSize(sh, gf);
+				const int x0 = r.left + (r.width() - sz.x - (n - 1) * 5) / 2 - nudge;
+				for (int i = 0; i < n; i++)
+				{
+					const uint16 card = cards[cards.size() - n + i];
+					const uint16 f = keycardGumpFrame(card & 0xff, card >> 8);
+					const Common::Point fsz = Painter::shapeSize(sh, f);
+					p.shape(sh, f, x0 + i * 5, r.top + (r.height() - fsz.y) / 2);
+				}
+			} else {
+				Common::Point sz = Painter::shapeSize(sh, gf);
+				p.shape(sh, gf, r.left + (r.width() - sz.x) / 2 - nudge, r.top + (r.height() - sz.y) / 2);
+			}
 		}
 		if (shown >= 0)
 			p.text(kFontYellow, Common::String::format("%d", shown), r.right - 3,
@@ -597,7 +685,7 @@ private:
 		static const char *const kLabels[] = { "WEAPONS", "EQUIPMENT" };
 		for (int sec = 0; sec < 2; sec++) {
 			p.text(kFontLabel, kLabels[sec], x, _labelY[side][sec]);
-			p.text(kFontSmall, Common::String::format("%d/%d", count(side, sec), capacity(side, sec)), right,
+			p.text(kFontSmall, Common::String::format("%d/%d", carriedCount(side, sec), capacity(side, sec)), right,
 			       _labelY[side][sec], kAlignRight, kColGrey);
 		}
 
@@ -629,8 +717,10 @@ private:
 				name = "EMPTY SLOT";
 				line = _carry ? "PLACE IT HERE" : "";
 			} else {
-				name = itemName(e.shape);
-				if (idSection(w->id) == kWeapons) {
+				name = e.keycard() ? Common::String("KEYRING") : itemName(e.shape);
+				if (e.keycard()) {
+					line = Common::String::format("%d KEYCARD%s", e.quality, e.quality == 1 ? "" : "S");
+				} else if (idSection(w->id) == kWeapons) {
 					const int rounds = side == kPlayer ? weaponRounds(e.item) : -1;
 					if (side == kLocker)
 						line = "IN STORAGE";

@@ -1,17 +1,16 @@
 {
-  "01-no-reticle.png": "99ce661f73cb8eaa6b1e9294b06e3074",
-  "02-flying.png": "3e156ef1440bac50cab434d124858a3a",
-  "03-landed.png": "2a6884423829fe9f032fc6d2232c7d5e",
+  "01-no-reticle.png": "429c836346066b7e00f218c7f4f677fd",
+  "02-flying.png": "5ff3bd874d24af2748271799790f031e",
+  "03-landed.png": "f0d8a36b7b0fdce72059cdac8c7db992",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
-    "hurl 11204 shape 0x29E 0 25 32 g8 as 0 18 22 g4",
+    "hurl 11204 shape 0x29E 0 25 32 g8 as 0 25 32 g8",
     "find 0x29E: 11204 at +304 +0 0 flying",
-    "find 0x29E: 11204 at +304 +18 22 flying",
-    "find 0x29E: 11204 at +304 +90 70 flying",
-    "find 0x29E: 11204 at +304 +126 70 flying",
-    "find 0x29E: 11204 at +304 +162 54 flying",
-    "find 0x29E: 11204 at +304 +198 22 flying",
-    "rumble explosion low 34377 high 17188 ms 503"
+    "find 0x29E: 11204 at +304 +0 0 flying",
+    "find 0x29E: 11204 at +304 +25 32 flying",
+    "find 0x29E: 11204 at +304 +25 32 flying",
+    "find 0x29E: 11204 at +304 +50 56 flying",
+    "find 0x29E: 11204 at +304 +50 56 flying"
   ]
 }

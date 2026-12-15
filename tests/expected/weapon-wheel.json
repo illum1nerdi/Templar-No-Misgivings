@@ -1,9 +1,9 @@
 {
-  "00-rb-ring.png": "b199f18460f1e1ad792b2ce72deb1667",
-  "01-wheel.png": "ba6b12d3bce025cd3073ca822188cd0c",
-  "02-wheel-down.png": "2d087ebc5fabfe062077f7e716195839",
-  "03-selected.png": "f8514a2ff2f6dafda775388cdf7253e2",
-  "04-lt-rb-no-wheel.png": "2c6112358f1d297fea6048fc10cf8be1",
+  "00-rb-ring.png": "7a63dc835d8c3eee95b5e53cf7d0d68a",
+  "01-wheel.png": "bbe1eb466868203a3ae5d918343af3ed",
+  "02-wheel-down.png": "d0ce3c727b3baffcf3ac3d097271a097",
+  "03-selected.png": "13b9ab59d48974238ccc404b32f21d5e",
+  "04-lt-rb-no-wheel.png": "8bb7ef755cb0cd9ca2f5f45da8dc2295",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

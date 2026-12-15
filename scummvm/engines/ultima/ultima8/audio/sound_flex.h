@@ -47,6 +47,11 @@ public:
 
 	//! Get an audiosample
 	AudioSample *getSample(uint32 index);
+#ifdef TEMPLAR
+	//! Crusader: whether the sample's ASFX header has a loop end (+0xc,
+	//! read by CRUSADER.EXE 1450:02c5 before looping an ambient sound).
+	bool cruSampleLoops(uint32 index);
+#endif
 
 	void cache(uint32 index) override;
 	void uncache(uint32 index) override;
@@ -59,6 +64,7 @@ private:
 	// Templar: remastered versions, made when first asked for in that mode.
 	AudioSample **_remastered = nullptr;
 	bool *_noRemaster = nullptr;
+	int8 *_loops = nullptr; // per sample: -1 unknown, 0 no loop, 1 loops
 #endif
 };
 

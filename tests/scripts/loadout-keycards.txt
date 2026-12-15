@@ -1,0 +1,33 @@
+# Keycards on the loadout screen: one KEYRING cell after the equipment (not
+# counted against the slots). On it, a card beside the panel lists every
+# keycard in pickup order with the letter of the door ID it opens in this
+# mission. A card whose ID the Silencer already holds adds nothing.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing movie
++1200  pad press back               # inventory (Back / Select)
++30    screenshot 01-none.png       # no keycards yet
++5     pad press b
++5     do keycard 2 12              # frame (colour), door bit
++1     do keycard 0 6
++1     do keycard 3 20
++1     do keycard 1 1
++1     do keycard 0 3               # a second red card
++1     do keycard 1 12              # bit 12 again: no new card
++30    pad press back
++5     pad press down
++5     pad press right
++5     pad press right
++5     pad press right
++5     pad press down               # the keycard row
++5     pad press left
++5     pad press left
++5     pad press left               # the keyring
++30    screenshot 02-keycards.png
++5     pad press a                  # nothing to select: stays open
++30    screenshot 03-still-open.png
++1     quit

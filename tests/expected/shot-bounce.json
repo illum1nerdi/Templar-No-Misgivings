@@ -1,0 +1,20 @@
+{
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "bounce shape 0x2E footpad 8 2 2 fixed 1",
+    "bounce shape 0x2F footpad 2 2 8 fixed 1",
+    "bounce shape 0x3C footpad 4 4 4 fixed 1",
+    "bounce shape 0x3D footpad 2 12 2 fixed 1",
+    "bounce shape 0x3E footpad 2 8 2 fixed 1",
+    "bounce shape 0x3F footpad 12 2 2 fixed 1",
+    "bounce test item 10685 shape 0x2F at 60816 59312 16",
+    "shot bounce type 5 off item 10685 shape 0x2F flip x count 1 dir 12",
+    "shot type 5 hits item 9117 shape 0xBA dir 12 at 60446 59312 33",
+    "shot type 5 ends at 60446 59312 33",
+    "bounce test item 10689 shape 0x2F at 60656 59152 16",
+    "shot bounce type 5 off item 10689 shape 0x2F flip y count 1 dir 8",
+    "shot type 5 hits item 9276 shape 0x8B dir 6 at 60656 59390 33",
+    "shot type 5 ends at 60656 59390 33"
+  ]
+}

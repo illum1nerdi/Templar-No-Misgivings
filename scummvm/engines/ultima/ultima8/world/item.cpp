@@ -59,6 +59,8 @@
 #include "ultima/ultima8/audio/audio_process.h"
 #include "ultima/ultima8/world/actors/main_actor.h"
 #include "ultima/ultima8/world/actors/attack_process.h"
+#include "ultima/ultima8/world/actors/actor_anim_process.h"
+#include "ultima/ultima8/world/actors/pathfinder_process.h"
 #include "ultima/ultima8/world/missile_tracker.h"
 #include "ultima/ultima8/world/crosshair_process.h"
 #include "ultima/ultima8/world/actors/anim_action.h"
@@ -1376,10 +1378,26 @@ uint16 Item::fireWeapon(int32 x, int32 y, int32 z, Direction dir, int firetype, 
 		Item *block = getItem(info.blocker->getObjId());
 		Point3 blockpt = block->getLocation();
 		Direction damagedir = Direction_GetWorldDir(blockpt.y - pt.y, blockpt.x - pt.x, dirmode_8dirs);
+#ifdef TEMPLAR
+		if (FireType::_logSplash)
+			Templar::logEvent("fire blocked by item %u shape 0x%X at the muzzle %d %d %d", block->getObjId(),
+			                  block->getShape(), pt.x, pt.y, pt.z);
+		const ObjId blockId = block->getObjId();
+#endif
 		block->receiveHit(getObjId(), damagedir, damage, firetype);
 		if (firetypedat->getRange() != 0) {
 			int splashdamage = firetypedat->getRandomDamage();
+#ifdef TEMPLAR
+			// CRUSADER.EXE 1128:11da: the blast is centred on the muzzle point
+			// (1120:039c), not on the blocking item's corner. The hit can
+			// destroy the blocker: pass it by what is left of it.
+			if (GAME_IS_REMORSE)
+				firetypedat->applySplashDamageAround(pt, splashdamage, 1, getItem(blockId), this);
+			else
+				firetypedat->applySplashDamageAround(blockpt, splashdamage, 1, block, this);
+#else
 			firetypedat->applySplashDamageAround(blockpt, splashdamage, 1, block, this);
+#endif
 		}
 		if (firetypedat->getNearSprite())
 			firetypedat->makeBulletSplashShapeAndPlaySound(pt.x, pt.y, pt.z);
@@ -1731,6 +1749,22 @@ uint32 Item::callUsecodeEvent(uint32 event, const uint8 *args, int argsize) {
 	                   args, argsize);
 }
 
+#ifdef TEMPLAR
+bool Item::hasUsecodeEvent(uint32 event) const {
+	// The class callUsecodeEvent would use (Crusader: NPCs 2048 + id,
+	// unknown eggs 0x900 + quality).
+	uint32 class_id = _shape;
+	if (_objId < 256 && (_extendedFlags & EXT_PERMANENT_NPC))
+		class_id = _objId + (GAME_IS_U8 ? 1024 : 2048);
+	if (getFamily() == ShapeInfo::SF_UNKEGG)
+		class_id = _quality + (GAME_IS_U8 ? 0x47F : 0x900);
+	Usecode *u = GameData::get_instance()->getMainUsecode();
+	return u && u->get_class_event(class_id, event) != 0;
+}
+
+bool Item::_logItemHits = false;
+#endif
+
 uint32 Item::callUsecodeEvent_look() {                          // event 0
 	return callUsecodeEvent(0); // CONSTANT
 }
@@ -2053,6 +2087,29 @@ uint32 Item::enterFastArea() {
 		if (actor && actor->isDead() && !call_even_if_dead) {
 			// dead actor, don't call the usecode
 		} else {
+#ifdef TEMPLAR
+			if (actor && GAME_IS_REMORSE && _objId != kMainActorId) {
+				// CRUSADER.EXE 10a0:2b30 (with a map loaded, 1478:1056 != 0)
+				// resets every NPC (the Silencer too; not here, as in ScummVM,
+				// so a map change or load keeps his stance): last and current
+				// activity 0, stand frame (1130:32af, if the shape has a
+				// stand anim), weapon not ready, not in combat, then starts
+				// the activity it had again (10e8:2cfa). The fast area flag
+				// is already set, so the activity's process starts.
+				// ScummVM restarted the *last* activity and set the flag only
+				// afterwards, so NPCs coming back into view had no process.
+				uint16 activity = actor->getCurrentActivityNo();
+				actor->recordActivityNo(0);
+				actor->clearLastActivityNo();
+				actor->setToStartOfAnim(Animation::stand);
+				actor->clearActorFlag(Actor::ACT_WEAPONREADY);
+				actor->clearInCombat();
+				_flags |= FLG_FASTAREA;
+				if (_logFastArea)
+					Templar::logEvent("fast area: npc %u enters, restarts activity %u", _objId, activity);
+				actor->setActivity(activity);
+			} else
+#endif
 			if (actor && _objId != kMainActorId) {
 				if (GAME_IS_CRUSADER) {
 					uint16 lastactivity = actor->getLastActivityNo();
@@ -2085,6 +2142,12 @@ uint32 Item::enterFastArea() {
 			// Crusader: No Remorse.  See note about it below.
 			//
 			// if (actor || si->_flags & ShapeInfo::SI_NOISY)
+#ifdef TEMPLAR
+			// CRUSADER.EXE 10a0:2b30 calls the event only for NPCs and
+			// noisy shapes, as the note says. That also ends the REB_COUP
+			// hang below the original's way: the intrinsic returns at once.
+			if (!GAME_IS_REMORSE || actor || si->is_noisy())
+#endif
 			retval = callUsecodeEvent_enterFastArea();
 		}
 	}
@@ -2130,6 +2193,29 @@ void Item::leaveFastArea() {
 	}
 
 	// Call usecode
+#ifdef TEMPLAR
+	if (GAME_IS_REMORSE) {
+		// CRUSADER.EXE 10a0:2dad: the event goes to living NPCs and noisy
+		// shapes only (ScummVM: every item not marked fast-only).
+		// Before that it ends the item's processes (11d0:0d0e, every
+		// type): here the NPC activity processes setActivity also ends,
+		// so entering again can restart the activity.
+		const Actor *actor = dynamic_cast<const Actor *>(this);
+		if (actor && _objId != kMainActorId) {
+			static const uint16 activityProcs[] = {
+				ActorAnimProcess::ACTOR_ANIM_PROC_TYPE, PathfinderProcess::PATHFINDER_PROC_TYPE,
+				0x255, 0x257, AttackProcess::ATTACK_PROC_TYPE, 0x25e, 0x25f
+			};
+			for (uint16 t : activityProcs)
+				Kernel::get_instance()->killProcesses(_objId, t, true);
+		}
+		bool call = (_flags & FLG_FASTAREA) && (actor ? !actor->isDead() : getShapeInfo()->is_noisy());
+		if (_logFastArea && call)
+			Templar::logEvent("fast area: item %u shape 0x%X leaves, event called", _objId, _shape);
+		if (call)
+			callUsecodeEvent_leaveFastArea();
+	} else
+#endif
 	if ((!(_flags & FLG_FAST_ONLY) || getShapeInfo()->is_noisy()) &&
 	        (_flags & FLG_FASTAREA))
 		callUsecodeEvent_leaveFastArea();
@@ -2405,7 +2491,90 @@ void Item::hurl(int xs, int ys, int zs, int grav) {
 }
 
 
+#ifdef TEMPLAR
+bool Item::_logExplode = false;
+bool Item::_logFastArea = false;
+
+// CRUSADER.EXE 1148:0891, the explosion. An item explodes once: flag 0x40
+// (ScummVM's FLG_IN_NPC_LIST, a U8 meaning; nothing in Crusader uses it)
+// marks it, a second call does nothing. It is also marked broken (0x8000,
+// 10a0:25d0) and "destroyed" (0x100, which DamageInfo already treats as
+// destroyed in Crusader), so later hits don't damage it again. The sprite
+// goes at the item's centre (10a0:029a, 02de, 0322). The sound starts
+// before the blast damage (1120:039c, excluding the item itself, no
+// source), and the item is destroyed only after it, if it still exists.
+void Item::explodeCru(int explosion_type, bool destroy_item, bool cause_damage) {
+	Common::RandomSource &rs = Ultima8Engine::get_instance()->getRandomSource();
+	if (hasFlags(FLG_IN_NPC_LIST)) {
+		if (_logExplode)
+			Templar::logEvent("explode item %u shape 0x%X again: ignored", _objId, getShape());
+		return;
+	}
+	Templar::statsExplosion();
+	const Point3 c = getCentre();
+	Templar::padRumbleExplosion(c.x, c.y, c.z);
+
+	setFlag(FLG_IN_NPC_LIST | FLG_GUMP_OPEN | FLG_BROKEN);
+	AudioProcess *audioproc = AudioProcess::get_instance();
+	if (audioproc)
+		audioproc->stopSFX(-1, _objId);
+
+	int damage_divisor = explosion_type + 1;
+	if (damage_divisor == 1)
+		damage_divisor = 3;
+	else if (damage_divisor == 3)
+		damage_divisor = 1;
+
+	static const int expshapes[] = {0x31C, 0x31F, 0x326, 0x320, 0x321, 0x324, 0x323, 0x325};
+	int spriteno;
+	switch (explosion_type) {
+	case 0:
+		spriteno = expshapes[rs.getRandomNumber(1)];
+		break;
+	case 1:
+		spriteno = expshapes[2 + rs.getRandomNumber(2)];
+		break;
+	case 2:
+	default:
+		spriteno = expshapes[5 + rs.getRandomNumber(2)];
+		break;
+	}
+	Kernel::get_instance()->addProcess(new SpriteProcess(spriteno, 0, 39, 1, 1, c.x, c.y, c.z));
+	if (_logExplode)
+		Templar::logEvent("explode item %u shape 0x%X type %d sprite 0x%X at %d %d %d (item at %d %d %d)", _objId,
+		                  getShape(), explosion_type, spriteno, c.x, c.y, c.z, _x, _y, _z);
+
+	const ObjId self = _objId;
+	const Point3 pt = getLocation();
+	const int sfx = rs.getRandomBit() ? 28 : 108;
+	if (audioproc)
+		audioproc->playSFX(sfx, 0x60, 0, 0);
+
+	if (cause_damage) {
+		const FireType *firetypedat = GameData::get_instance()->getFireType(4);
+		if (firetypedat) {
+			const int damage = firetypedat->getRandomDamage() / damage_divisor;
+			firetypedat->applySplashDamageAround(pt, damage, damage_divisor, this, nullptr);
+		}
+	}
+
+	// The blast can set off other items, and one of those can destroy this.
+	Item *item = getItem(self);
+	if (_logExplode)
+		Templar::logEvent("explode item %u after the blast: %s", self,
+		                  !item ? "gone" : destroy_item ? "destroyed" : "kept");
+	if (destroy_item && item)
+		item->destroy(); // removes it now, deletes it soon
+}
+#endif
+
 void Item::explode(int explosion_type, bool destroy_item, bool cause_damage) {
+#ifdef TEMPLAR
+	if (GAME_IS_REMORSE) {
+		explodeCru(explosion_type, destroy_item, cause_damage);
+		return;
+	}
+#endif
 	Common::RandomSource &rs = Ultima8Engine::get_instance()->getRandomSource();
 	Process *p;
 	int damage_divisor = 1;
@@ -2550,6 +2719,66 @@ void Item::receiveHitU8(uint16 other, Direction dir, int damage, uint16 type) {
 }
 
 
+#ifdef TEMPLAR
+bool Item::gotHitCru(int damage, uint16 type) {
+	// CRUSADER.EXE 10a0:275f (No Remorse). An item whose damage info takes
+	// damage and lacks flag 0x10 only takes the damage. Otherwise, a hit
+	// that won't destroy a damage-taking item only takes the damage; else
+	// the gotHit event (6) runs if the class has one, and the damage is
+	// applied after it if the item still exists; with no such event
+	// nothing happens. ScummVM ran gotHit on every hit.
+	// Returns whether the class has a gotHit event.
+	const ShapeInfo *shapeInfo = getShapeInfo();
+	const DamageInfo *damageInfo = shapeInfo ? shapeInfo->_damageInfo : nullptr;
+	const bool takesDamage = damageInfo && damageInfo->takesDamage();
+	const bool usecodeFirst = !takesDamage || damageInfo->usecodeOnDestroy();
+	const bool hasGotHit = hasUsecodeEvent(6);
+	const ObjId self = _objId;
+	const uint32 shape = _shape;
+	const char *what;
+	if (!usecodeFirst || (takesDamage && !damageInfo->wouldDestroyItem(this, damage))) {
+		what = "damage";
+		if (damageInfo->applyToItem(this, damage))
+			Kernel::get_instance()->killProcesses(self, Kernel::PROC_TYPE_ALL, true);
+	} else if (hasGotHit) {
+		what = "usecode";
+		callUsecodeEvent_gotHit(0x4000, (type << 8) | (damage & 0xff));
+		Item *still = getItem(self);
+		if (still && takesDamage && damageInfo->applyToItem(still, damage))
+			Kernel::get_instance()->killProcesses(self, Kernel::PROC_TYPE_ALL, true);
+	} else {
+		what = "nothing";
+	}
+	if (_logItemHits)
+		Templar::logEvent("item hit %u shape 0x%X damage %d type %d: %s", self, shape, damage, type, what);
+	return hasGotHit;
+}
+
+void Item::receiveShotCru(Direction dir, int damage, uint16 type) {
+	// CRUSADER.EXE 1138:135e: a shot hitting an item that isn't an NPC
+	// gives it the sprite's damage unscaled (10a0:275f); then, if its class
+	// has no gotHit event and it isn't fixed, the hit handler 1128:026b
+	// runs with no damage (counted as 1 after scaling) and a random
+	// direction from (rand() << 3) / 32768, that is 0-7, so the hurl only
+	// ever goes from north round to south-south-east.
+	const ObjId self = _objId;
+	if (!GAME_IS_REMORSE) {
+		receiveHit(0, dir, damage, type);
+		return;
+	}
+	const bool hasGotHit = gotHitCru(damage, type);
+	Item *item = getItem(self);
+	if (!item || hasGotHit)
+		return;
+	const ShapeInfo *si = item->getShapeInfo();
+	if (!si || si->is_fixed())
+		return;
+	Common::RandomSource &rs = Ultima8Engine::get_instance()->getRandomSource();
+	item->receiveHitCru(0, static_cast<Direction>(rs.getRandomNumber(7)), 0, type);
+}
+
+#endif
+
 void Item::receiveHitCru(uint16 other, Direction dir, int damage, uint16 type) {
 	damage = scaleReceivedDamageCru(damage, type);
 	const ShapeInfo *shapeInfo = getShapeInfo();
@@ -2565,6 +2794,18 @@ void Item::receiveHitCru(uint16 other, Direction dir, int damage, uint16 type) {
 	// TODO: Only calling for destruction seems to break a lot of things, so
 	// need to look more carefully at the disasm.
 	//
+#ifdef TEMPLAR
+	const ObjId self = _objId;
+	if (GAME_IS_REMORSE) {
+		gotHitCru(damage, type);
+	} else {
+		callUsecodeEvent_gotHit(0x4000, (type << 8) | (damage & 0xff));
+		if (damageInfo && damageInfo->applyToItem(this, damage))
+			Kernel::get_instance()->killProcesses(self, Kernel::PROC_TYPE_ALL, true);
+	}
+	if (!getItem(self))
+		return;
+#else
 	bool callUsecode = true;// damageInfo && damageInfo->wouldDestroyItem(this, damage);
 
 	if (callUsecode)
@@ -2576,7 +2817,30 @@ void Item::receiveHitCru(uint16 other, Direction dir, int damage, uint16 type) {
 			Kernel::get_instance()->killProcesses(_objId, Kernel::PROC_TYPE_ALL, true);
 		}
 	}
+#endif
 
+#ifdef TEMPLAR
+	if (GAME_IS_REMORSE) {
+		// 1128:1036: types 3 and 4 hurl any item with weight (no fixed check)
+		// in the hit's direction, rand(10..25) (12d8:0293 is inclusive) times
+		// the tables at 1478:266e/268e, which are ScummVM's factors. The
+		// original's speeds are in its halved units, hence the 2. ScummVM
+		// pushed the other way, a little less hard, and in its own units.
+		if (shapeInfo->_weight == 0 || (type != 3 && type != 4) || (int)dir < 0 || (int)dir >= 16)
+			return;
+		static const int hurlX[] = {  0, +1, +2, +2, +2, +2, +2, +1, 0, -1, -2, -2, -2, -2, -2, -1 };
+		static const int hurlY[] = { -2, -2, -2, -1,  0, +1, +2, +2, +2, +2, +2, +1, 0, -1, -2, -2 };
+		Common::RandomSource &rs = Ultima8Engine::get_instance()->getRandomSource();
+		const int yr = rs.getRandomNumberRng(10, 25);
+		const int xr = rs.getRandomNumberRng(10, 25);
+		const int xs = 2 * xr * hurlX[(int)dir];
+		const int ys = 2 * yr * hurlY[(int)dir];
+		if (_logItemHits)
+			Templar::logEvent("item hurl %u shape 0x%X dir %d speed %d %d", _objId, _shape, (int)dir, xs, ys);
+		hurl(xs, ys, 0, 2);
+		return;
+	}
+#endif
 	// Fixed items or 0 weight items can't move.
 	// Only damage types 3 and 4 move items in Crusader.
 	if (shapeInfo->is_fixed() || shapeInfo->_weight == 0 || (type != 3 && type != 4)) {

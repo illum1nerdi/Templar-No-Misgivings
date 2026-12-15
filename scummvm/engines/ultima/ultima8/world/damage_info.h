@@ -55,6 +55,15 @@ public:
 	bool takesDamage() const {
 		return _flags & 1;
 	}
+#ifdef TEMPLAR
+	//! Flag 0x10: the gotHit usecode runs (before the damage) when a hit
+	//! would destroy the item (CRUSADER.EXE 10b8:01dc).
+	bool usecodeOnDestroy() const {
+		return (_flags >> 4) & 1;
+	}
+	//! CRUSADER.EXE 10b8:025d: whether this hit would destroy the item.
+	bool wouldDestroyItem(const Item *item, uint16 points) const;
+#endif
 
 	uint8 damagePoints() const {
 		return _damagePoints;

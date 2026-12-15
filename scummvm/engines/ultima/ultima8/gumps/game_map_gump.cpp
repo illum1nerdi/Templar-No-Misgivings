@@ -21,6 +21,9 @@
 
 #include "ultima/ultima.h"
 #include "ultima/ultima8/gumps/game_map_gump.h"
+#ifdef TEMPLAR
+#include "game/keycard-art.h"
+#endif
 #include "ultima/ultima8/gumps/gump_notify_process.h"
 #include "ultima/ultima8/gumps/slider_gump.h"
 #include "ultima/ultima8/kernel/kernel.h"
@@ -516,6 +519,13 @@ void GameMapGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled)
 						item->getFlags(), item->getExtFlags(), item->getObjId());
 					continue;
 				}
+				// Card readers show their door ID's letter (game/keycard-art.h).
+				const uint32 drawFrame = Templar::keycardDrawFrame(item);
+				if (drawFrame != item->getFrame()) {
+					_displayList->AddItem(item->getLerped(), item->getShape(), drawFrame,
+						item->getFlags(), item->getExtFlags(), item->getObjId());
+					continue;
+				}
 #endif
 				_displayList->AddItem(item);
 			}
@@ -552,6 +562,9 @@ void GameMapGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled)
 #endif
 	_displayList->PaintDisplayList(surf, _highlightItems, _showFootpads, gridlines);
 #ifdef TEMPLAR
+	// Templar: the Silencer's bullet tracers (src/game/bullet-tracers.h), over
+	// the world at the logic time being shown (so they glide between frames).
+	Templar::paintBulletTracers(surf, loc.x, loc.y, loc.z, g_ads.nowMs * Kernel::TICKS_PER_SECOND / 1000.0);
 	// Templar: camera_edge_box_show (mothballed with the edge camera): the box the Silencer
 	// is kept in with "Keep camera in the level" on (0,0 is the view centre).
 	if (ConfMan.getBool("camera_keep_in_level") && ConfMan.getBool("camera_edge_box_show")) {

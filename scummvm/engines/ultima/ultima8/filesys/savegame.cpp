@@ -30,7 +30,9 @@ namespace Ultima8 {
 #define PKZIP_IDENT MKTAG('P', 'K', 3, 4)
 #ifdef TEMPLAR
 // Templar 7: Crusader spawners (MonsterEgg) save their data item.
-#define SAVEGAME_VERSION 7
+// Templar 8: shots save their bounce count (SuperSpriteProcess).
+// Templar 9: MainActor saves its keycards' colours (frames).
+#define SAVEGAME_VERSION 9
 #else
 #define SAVEGAME_VERSION 6
 #endif

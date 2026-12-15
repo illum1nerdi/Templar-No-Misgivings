@@ -158,7 +158,22 @@ public:
 
 	void clrKeycards() {
 		_keycards = 0;
+#ifdef TEMPLAR
+		_keycardList.clear();
+#endif
 	}
+
+#ifdef TEMPLAR
+	//! Templar: add a keycard and remember its frame (the card's colour) for
+	//! the loadout screen. The original only keeps the bit.
+	void addKeycard(int bitno, uint16 frame);
+
+	//! Templar: the keycards held, in the order they were picked up, as
+	//! (bit << 8) | frame.
+	const Common::Array<uint16> &getKeycardList() const {
+		return _keycardList;
+	}
+#endif
 
 	uint16 getActiveInvItem() const {
 		return _activeInvItem;
@@ -231,6 +246,9 @@ protected:
 	int _accumInt;
 
 	uint32 _keycards;
+#ifdef TEMPLAR
+	Common::Array<uint16> _keycardList;
+#endif
 	CruBatteryType _cruBatteryType;
 	uint16 _activeInvItem;
 

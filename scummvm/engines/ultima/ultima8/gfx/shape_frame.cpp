@@ -47,6 +47,15 @@ ShapeFrame::ShapeFrame(const RawShapeFrame *rawframe) :
 }
 
 #ifdef TEMPLAR
+ShapeFrame::ShapeFrame(const uint8 *pixels, int w, int h, int xoff, int yoff, uint8 keycolor) :
+		_width(_surface.w), _height(_surface.h), _xoff(xoff), _yoff(yoff), _keycolor(keycolor) {
+	_surface.create(w, h, Graphics::PixelFormat::createFormatCLUT8());
+	uint8 *dst = reinterpret_cast<uint8 *>(_surface.getPixels());
+	for (int y = 0; y < h; y++)
+		memcpy(dst + y * _surface.pitch, pixels + y * w, w);
+	buildSpans();
+}
+
 void ShapeFrame::buildSpans() {
 	_rowStart.resize(_surface.h + 1);
 	const uint8 *pixels = reinterpret_cast<const uint8 *>(_surface.getPixels());

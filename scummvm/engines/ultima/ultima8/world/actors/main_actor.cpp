@@ -221,7 +221,11 @@ int16 MainActor::addItemCru(Item *item, bool showtoast) {
 	case ShapeInfo::SF_CRUBOMB:		// 0xc
 	case ShapeInfo::SF_CRUINVITEM:	// 0xd
 		if (shapeno == 0x111) {
+#ifdef TEMPLAR
+			addKeycard(item->getQuality() & 0xff, item->getFrame());
+#else
 			addKeycard(item->getQuality() & 0xff);
+#endif
 			if (showtoast) {
 				pickupArea->addPickup(item, false);
 			}
@@ -738,6 +742,16 @@ void MainActor::addKeycard(int bitno) {
 	_keycards |= (1 << bitno);
 }
 
+#ifdef TEMPLAR
+void MainActor::addKeycard(int bitno, uint16 frame) {
+	if (bitno > 31 || bitno < 0)
+		return;
+	if (!hasKeycard(bitno))
+		_keycardList.push_back(static_cast<uint16>((bitno << 8) | (frame & 0xff)));
+	addKeycard(bitno);
+}
+#endif
+
 static uint16 getIdOfNextItemInList(const Common::Array<Item *> &items, uint16 current) {
 	const int n = items.size();
 	if (n == 0)
@@ -826,6 +840,12 @@ void MainActor::saveData(Common::WriteStream *ws) {
 		ws->writeUint16LE(_activeInvItem);
 		ws->writeUint16LE(_shieldType);
 		ws->writeUint16LE(_shieldSpriteProc);
+#ifdef TEMPLAR
+		// Templar save version 9: the keycards' colours, in pickup order.
+		ws->writeByte(static_cast<uint8>(_keycardList.size()));
+		for (uint i = 0; i < _keycardList.size(); i++)
+			ws->writeUint16LE(_keycardList[i]);
+#endif
 	}
 
 	uint8 namelength = static_cast<uint8>(_name.size());
@@ -849,6 +869,22 @@ bool MainActor::loadData(Common::ReadStream *rs, uint32 version) {
 		_activeInvItem = rs->readUint16LE();
 		_shieldType = rs->readUint16LE();
 		_shieldSpriteProc = rs->readUint16LE();
+#ifdef TEMPLAR
+		_keycardList.clear();
+		if (version >= 9) {
+			const uint n = rs->readByte();
+			for (uint i = 0; i < n; i++)
+				_keycardList.push_back(rs->readUint16LE());
+		}
+		// Older saves only have the bits: show those cards in the first colour.
+		for (int bit = 0; bit < 32; bit++) {
+			bool listed = false;
+			for (uint i = 0; i < _keycardList.size(); i++)
+				listed |= (_keycardList[i] >> 8) == bit;
+			if (hasKeycard(bit) && !listed)
+				_keycardList.push_back(static_cast<uint16>(bit << 8));
+		}
+#endif
 	}
 
 	uint8 namelength = rs->readByte();

@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.16)
 
 # Version 0.X while in prerelease: scripts/bump_version.py adds 1 to X for each new version
 # (docs/RELEASES.md). It is shown in the main menu's corner and by --version.
-project(TemplarNoMisgivings VERSION 0.5 LANGUAGES C CXX)
+project(TemplarNoMisgivings VERSION 0.24 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -278,6 +278,10 @@ if(NOT ANDROID)
 	add_executable(templar-combat-test tests/combat/combat-test.cpp src/game/combat-logic.cpp src/game/reticle-art.cpp)
 	set_target_properties(templar-combat-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 	target_include_directories(templar-combat-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+	# Bullet tracer streaks (tests/tracers): head, tail and draining, no engine.
+	add_executable(templar-tracers-test tests/tracers/tracers-test.cpp src/game/bullet-tracers.cpp)
+	set_target_properties(templar-tracers-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
+	target_include_directories(templar-tracers-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 endif()
 
 enable_testing()

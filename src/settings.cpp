@@ -136,7 +136,7 @@ static const SettingKey kSettings[] = {
 	                                              "# (0-200, default 50). His shot spread is divided by 1 + this/100, so 50 leaves two thirds of it.\n"
 	                                              "# 0 = the original, where crouching doesn't change his aim." },
 	{ "bomb_speed", "bomb_speed", "int", "Templar tweak (also in the debug menu): how fast the bombs thrown by the floor-hatch spewer fly,\n"
-	                                  "# in percent (30-100, default 70) along the same arc, so they land in the same place. 100 = the plain speed." },
+	                                  "# in percent (30-100, default 100) along the same arc, so they land in the same place. 100 = the original speed." },
 	{ "reticle_accuracy", "reticle_accuracy", "bool", "Options > Gameplay > ACCURACY RETICLE (also in the debug menu): the targeting reticle grows when the Silencer's next shot is\n"
 	                                              "# unlikely to hit the target and shrinks when it is likely to (range, weapon spread, crouching, target size).\n"
 	                                              "# Shown at once, with no lock-on animation. false = the original reticle and its lock-on." },
@@ -186,6 +186,7 @@ static const SettingKey kSettings[] = {
 	                                                 "# as the original does." },
 	{ "weapon_tweaks", "weapon_tweaks", "bool", "Weapon tweaks and fixes: the SG-A1 shotgun fired crouched waits as long as its pump takes standing\n"
 	                                             "# (the original skips the pump crouched and fires about twice as fast). Off: every weapon as the original." },
+	{ "bullet_tracers", "bullet_tracers", "bool", "A glowing streak along each bullet the Silencer fires (drawing only). Off: as the original, only the splash where it lands." },
 	{ "search_auto_target", "search_auto_target", "bool", "Always mark the nearest item you can search or use. The search button steps through the rest in reach." },
 	{ "search_highlight", "search_highlight", "text", "How the search marks an item: outline (traced around the item, the default) or triangles (the game's own marker)." },
 	{ "search_outline_color", "search_outline_color", "text", "Colour of the outline highlight: red (Crusader red), yellow, cyan, white, green or magenta." },

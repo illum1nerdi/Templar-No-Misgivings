@@ -28,6 +28,10 @@
 #include "ultima/ultima8/world/get_object.h"
 #include "ultima/ultima8/world/world.h"
 #include "ultima/ultima8/world/actors/actor.h"
+#include "ultima/ultima8/misc/direction_util.h"
+#ifdef TEMPLAR
+#include "game/templar-search.h"
+#endif
 #include "ultima/ultima8/usecode/uc_list.h"
 #include "ultima/ultima8/kernel/kernel.h"
 #include "ultima/ultima8/audio/audio_process.h"
@@ -218,6 +222,10 @@ void FireType::makeBulletSplashShapeAndPlaySound(int32 x, int32 y, int32 z) cons
 	}
 }
 
+#ifdef TEMPLAR
+bool FireType::_logSplash = false;
+#endif
+
 void FireType::applySplashDamageAround(const Point3 &pt, int damage, int rangediv, const Item *exclude, const Item *src) const {
 	assert(rangediv > 0);
 	if (!getRange())
@@ -232,8 +240,24 @@ void FireType::applySplashDamageAround(const Point3 &pt, int damage, int rangedi
 	//
 	UCList uclist(2);
 	LOOPSCRIPT(script, LS_TOKEN_TRUE); // we want all items
+#ifdef TEMPLAR
+	// 1148:0957: the original divides the range itself (integer) and the
+	// blast covers range * 16 halved units (1120:039c).
+	const int32 searchRange = GAME_IS_REMORSE ? (getRange() / rangediv) * 32 : getRange() * 32 / rangediv;
+	if (GAME_IS_REMORSE && damage > 0xfa)
+		damage = 0xfa; // 1120:039c clips before the falloff
+	currentmap->areaSearch(&uclist, script, sizeof(script), nullptr,
+						   searchRange, false, pt.x, pt.y);
+#else
 	currentmap->areaSearch(&uclist, script, sizeof(script), nullptr,
 						   getRange() * 32 / rangediv, false, pt.x, pt.y);
+#endif
+#ifdef TEMPLAR
+	// By id: an item set off by this blast can destroy the exploding one
+	// before the loop ends.
+	const ObjId excludeId = exclude ? exclude->getObjId() : 0;
+	const ObjId srcId = src ? src->getObjId() : 0;
+#endif
 	for (unsigned int i = 0; i < uclist.getSize(); ++i) {
 		Item *splashitem = getItem(uclist.getuint16(i));
 		if (!splashitem) {
@@ -245,26 +269,71 @@ void FireType::applySplashDamageAround(const Point3 &pt, int damage, int rangedi
 		// Other items don't get splash damage from their own fire.. but the
 		// player does.  Life is not fair..
 		//
+#ifdef TEMPLAR
+		if ((excludeId && splashitem->getObjId() == excludeId) ||
+			(srcId && splashitem->getObjId() == srcId && splashitem != getControlledActor()) ||
+			splashitem->getShape() == BULLET_SPLASH_SHAPE)
+			continue;
+#else
 		if (splashitem == exclude || (splashitem == src && src != getControlledActor()) ||
 			splashitem->getShape() == BULLET_SPLASH_SHAPE)
 			continue;
+#endif
 		int splashitemdamage = damage;
 		if (_typeNo == 3 || _typeNo == 4 || _typeNo == 10) {
 			Point3 pt2 = splashitem->getLocation();
+#ifdef TEMPLAR
+			if (GAME_IS_REMORSE) {
+				// 1120:039c: Chebyshev distance in halved x, y and plain z,
+				// / 0x30. ScummVM counted z at half weight.
+				const int32 hd = MAX(MAX(abs((pt.x >> 1) - (pt2.x >> 1)), abs((pt.y >> 1) - (pt2.y >> 1))), abs(pt.z - pt2.z));
+				const int32 div = hd / 0x30;
+				if (div)
+					splashitemdamage /= div;
+			} else {
+				int splashrange = pt.maxDistXYZ(pt2);
+				splashrange = (splashrange / 32) / 3;
+				if (splashrange)
+					splashitemdamage /= splashrange;
+			}
+#else
 			int splashrange = pt.maxDistXYZ(pt2);
 			splashrange = (splashrange / 32) / 3;
 			if (splashrange)
 				splashitemdamage /= splashrange;
+#endif
 		}
 		if (!splashitemdamage)
 			continue;
+#ifdef TEMPLAR
+		if (_logSplash)
+			Templar::logEvent("splash type %d item %u shape 0x%X damage %d", _typeNo, splashitem->getObjId(),
+			                  splashitem->getShape(), splashitemdamage);
+#endif
 
 		Direction splashdir;
+#ifdef TEMPLAR
+		const Item *srcNow = srcId ? getItem(srcId) : nullptr;
+		if (srcNow && !GAME_IS_REMORSE)
+			splashdir = srcNow->getDirToItemCentre(pt);
+		else
+			splashdir = dir_north;
+#else
 		if (src)
 			splashdir = src->getDirToItemCentre(pt);
 		else
 			splashdir = dir_north;
+#endif
 #ifdef TEMPLAR
+		if (GAME_IS_REMORSE) {
+			// 1120:039c: each item gets the direction from the blast centre
+			// to itself (10d0:01c7, 16 directions), so things fly away from
+			// it. ScummVM gave every item the source's direction to the
+			// centre.
+			const Point3 ip = splashitem->getLocation();
+			splashdir = (ip.x == pt.x && ip.y == pt.y) ? dir_current :
+				Direction_GetWorldDir(ip.y - pt.y, ip.x - pt.x, dirmode_16dirs);
+		}
 		// CRUSADER.EXE 1120:039c hands the splash centre to the hit (1128:026b).
 		MainActor *hitAvatar = dynamic_cast<MainActor *>(splashitem);
 		if (hitAvatar)

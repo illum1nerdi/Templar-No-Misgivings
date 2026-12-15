@@ -137,6 +137,11 @@ public:
 	void saveData(Common::WriteStream *ws) override;
 
 #ifdef TEMPLAR
+	//! No Remorse Intrinsic02A (CRUSADER.EXE 10a0:3953 -> 1450:02c5);
+	//! returns what it did, for the log.
+	const char *playAmbientSFXCru(int sfxNum, ObjId objId);
+	static bool _logAmbient; //!< log ambient sound starts (script do ambient)
+
 	//! Volume (0-255) and balance a sound on this item would get now (tests).
 	bool soundVolumeFor(ObjId objId, int16 &volume, int8 &balance) const {
 		return calculateSoundVolume(objId, volume, balance);

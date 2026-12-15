@@ -1,5 +1,5 @@
 {
-  "01-panels.png": "da915327cb474002da97e7a9586c6efc",
+  "01-panels.png": "f381d4fb8f6347537cca43978f4101a9",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
@@ -7,10 +7,11 @@
     "tick 169: search none (out of reach)",
     "barrels shape 0x343",
     "rumble explosion low 47821 high 23910 ms 548",
-    "rumble hit low 24319 high 38911 ms 180",
-    "rumble hit low 23086 high 37846 ms 176",
-    "rumble hit low 23086 high 37846 ms 176",
-    "rumble hit low 24319 high 38911 ms 180",
+    "rumble hit low 28211 high 42106 ms 192",
+    "rumble hit low 30965 high 44236 ms 200",
+    "rumble hit low 28211 high 42106 ms 192",
+    "rumble hit low 29572 high 43171 ms 196",
+    "rumble hit low 25584 high 39976 ms 184",
     "rumble hit low 26882 high 41041 ms 188"
   ]
 }

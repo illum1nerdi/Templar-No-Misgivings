@@ -1353,7 +1353,7 @@ public:
 		kTabBase = 900,
 		kFullscreen = 1, kResolution, kFiltering, kFrameSkip, kZoom, kWideActivation, kBfi, kBfiBoost, kRefreshRate, kAspect = 60,
 		kMusic = 10, kSfx, kSpeech, kMute, kAudioQuality, kMusicStereo, kMusicReverb,
-		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40, kInstantFalling = 45, kWeaponTweaks = 46,
+		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40, kInstantFalling = 45, kWeaponTweaks = 46, kBulletTracers = 48,
 		kMinimap = 50, kMinimapSize, kMinimapOpacity, kMeterNumbers = 55, kStanceIcon = 56, kTacticalRelative = 57, kSearchIcon = 58, kSearchPress = 59, kModernReticle = 65, kReticleShape = 66, kMedikitCount = 47, kHudZoom = 80, kMinimapZoom,
 		kPrompts = 25, kPadButtons, kRumble, kDpadMove, kTank, kCameraSmoothing = 70, kAutosave = 75,
 		kMovement = 85, kTouchSize = 90, kTouchOpacity
@@ -1579,6 +1579,9 @@ public:
 				"On: the SG-A1 shotgun fires crouched at the same pace as standing, as if he still pumped it. "
 				"Off: as in the original, which skips the pump crouched and fires about twice as fast.").value =
 				confBool("weapon_tweaks", true);
+			row(kBulletTracers, Widget::kToggle, "BULLET TRACERS",
+				"A glowing streak follows each bullet the Silencer fires, so you can see where your shots go. "
+				"Off: as in the original, which shows only where they land.").value = confBool("bullet_tracers", true);
 			break;
 		case 3: {
 			Widget &pr = row(kPrompts, Widget::kChoice, "BUTTON PROMPTS",
@@ -1904,6 +1907,7 @@ public:
 			ConfMan.setBool("weapon_tweaks", w.value != 0);
 			logEvent("weapon tweaks %s", w.value ? "on" : "off");
 			break;
+		case kBulletTracers: ConfMan.setBool("bullet_tracers", w.value != 0); break;
 		case kMinimap:
 			ConfMan.setBool("minimap", w.value != 0);
 			if (w.value > 0)

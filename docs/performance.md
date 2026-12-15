@@ -21,7 +21,7 @@ they have shown so far.
 - Input script `do teleport <x> <y> <z>` moves the Silencer on the current map, camera
   with him (world coordinates, twice the ones stored in `FIXED.DAT`), and
   `do spawn <shape> <frame> <quality> <dx> <dy> <dz>` places any item next to him;
-  `do give <shape> <count>` picks that many straight into his inventory, and `do hp <n>` sets his hit points.
+  `do give <shape> <count>` picks that many straight into his inventory, `do keycard <frame> <bit>` a keycard of that colour and door bit, and `do hp <n>` sets his hit points.
 - `tests/stress/barrels.txt`: 20 x 20 barrels at the start of mission 1, for profiling.
   `tests/scripts/stress-barrels.txt` is a small 6 x 6 version in the normal test run.
 

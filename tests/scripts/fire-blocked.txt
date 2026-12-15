@@ -1,0 +1,12 @@
+# A shot whose muzzle is already inside something: the blast is centred on
+# the muzzle point, as in the DOS original (CRUSADER.EXE 1128:11da ->
+# 1120:039c), not on the blocking item's corner as in ScummVM.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return             # NEW GAME on the main menu
+f1200  key press return             # Loose Cannon
++600   key press escape             # skip the briefing
++60    do fireblocked 0x2F 4        # pillar, fire type 4 (blast range 10)
++60    quit

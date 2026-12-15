@@ -403,6 +403,10 @@ public:
 	//! explode with explosion type (0,1,2), whether to destroy the item,
 	//! and whether to cause splash damage.
 	void explode(int explosion_type, bool destroy_item, bool cause_damage = true);
+#ifdef TEMPLAR
+	//! No Remorse explosion as CRUSADER.EXE 1148:0891 (see item.cpp)
+	void explodeCru(int explosion_type, bool destroy_item, bool cause_damage);
+#endif
 
 	//! get the damage type this object does when hitting something
 	virtual uint16 getDamageType() const;
@@ -688,6 +692,21 @@ private:
 
 	//! Call a Usecode Event. Use the separate functions instead!
 	uint32 callUsecodeEvent(uint32 event, const uint8 *args = 0, int argsize = 0);
+#ifdef TEMPLAR
+public:
+	//! Whether the item's usecode class has this event
+	bool hasUsecodeEvent(uint32 event) const;
+	//! Log what receiveHitCru does with an item (script do hititem)
+	static bool _logItemHits;
+	static bool _logExplode; //!< log explosions (input script "do explodeitem")
+	static bool _logFastArea; //!< log NPC resets and leave events (input script "do fastnpc")
+	//! No Remorse 10a0:275f: gotHit event and damage info for a hit;
+	//! returns whether the class has a gotHit event.
+	bool gotHitCru(int damage, uint16 type);
+	//! No Remorse 1138:135e: a shot hits this (non-NPC) item.
+	void receiveShotCru(Direction dir, int damage, uint16 type);
+private:
+#endif
 
 	//! The gametick setupLerp was last called on
 	int32 _lastSetup;

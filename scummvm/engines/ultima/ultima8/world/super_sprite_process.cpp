@@ -36,6 +36,8 @@
 #ifdef TEMPLAR
 #include "common/config-manager.h"
 #include "game/combat-logic.h"
+#include "game/bullet-tracers.h"
+#include "game/templar-search.h"
 #endif
 
 namespace Ultima {
@@ -49,6 +51,9 @@ SuperSpriteProcess::SuperSpriteProcess() : Process(),
 	_target(0), _counter(1), _item0x77(0), _spriteNo(0),
 	_startedAsFiretype9(false), _xstep(0), _ystep(0), _zstep(0),
 	_expired(false) {
+#ifdef TEMPLAR
+	_bounces = 0;
+#endif
 }
 
 SuperSpriteProcess::SuperSpriteProcess(int shape, int frame, int sx, int sy, int sz,
@@ -60,6 +65,9 @@ SuperSpriteProcess::SuperSpriteProcess(int shape, int frame, int sx, int sy, int
 		_target(target), _counter(1), _item0x77(0), _spriteNo(0),
 		_startedAsFiretype9(firetype == 9), _xstep(0), _ystep(0), _zstep(0),
 		_expired(false) {
+#ifdef TEMPLAR
+	_bounces = 0;
+#endif
 
 	const FireType *firetypedat = GameData::get_instance()->getFireType(firetype);
 	assert(firetypedat);
@@ -187,6 +195,21 @@ void SuperSpriteProcess::run() {
 
 	_nowpt = _nextpt;
 
+#ifdef TEMPLAR
+	// Templar: a tracer streak for the Silencer's bullets (drawing only,
+	// src/game/bullet-tracers.h), from the muzzle along the shot's step.
+	if (_counter == 1 && !_startedAsFiretype9 && Templar::isTracerFireType(_fireType)) {
+		const Item *src = getItem(_source);
+		if (src && src == getControlledActor()) {
+			Templar::TracerPoint from, step;
+			from.x = _startpt.x; from.y = _startpt.y; from.z = _startpt.z;
+			step.x = _xstep; step.y = _ystep; step.z = _zstep;
+			Templar::bulletTracers().start(_pid, from, step, Kernel::get_instance()->getTickNum(),
+			                               _fireType == 2 || _fireType == 0xd);
+		}
+	}
+#endif
+
 	Point3 newpt(_startpt);
 	if (!_startedAsFiretype9) {
 		newpt.x += _counter * _xstep;
@@ -279,6 +302,11 @@ void SuperSpriteProcess::run() {
 				return;
 			}
 			if (areaSearch()) {
+#ifdef TEMPLAR
+				Templar::TracerPoint clear;
+				clear.x = _pt3.x; clear.y = _pt3.y; clear.z = _pt3.z;
+				Templar::bulletTracers().clearTo(_pid, clear);
+#endif
 				advanceFrame();
 				Process *delay = new DelayProcess(_fireType == 9 ? 3 : 2);
 				ProcId delayid = Kernel::get_instance()->addProcess(delay);
@@ -289,6 +317,12 @@ void SuperSpriteProcess::run() {
 				Item *item = getItem(_item0x77);
 				assert(item);
 				const ShapeInfo *info = item->getShapeInfo();
+#ifdef TEMPLAR
+				if (info->is_roof() && _fireType == 5 && _bounces < 5) {
+					bounceOff(item, firetypedat);
+					return;
+				}
+#else
 				if (info->is_roof() && _fireType == 5) {
 					makeBulletSplash(_pt3);
 					// Finish disasm lines 347~381 here.
@@ -296,6 +330,7 @@ void SuperSpriteProcess::run() {
 					terminate();
 					return;
 				}
+#endif
 			}
 		}
 	}
@@ -310,6 +345,58 @@ void SuperSpriteProcess::run() {
 	}
 	hitAndFinish();
 }
+
+#ifdef TEMPLAR
+bool SuperSpriteProcess::_logBounce = false;
+
+// CRUSADER.EXE 1138:151d, the fire type 5 case: a shot of fire type 5 that
+// runs into an item whose type info has the "roof" flag (bit 0x400) bounces
+// off it, at most 5 times. The original puts the splash sprite at the new
+// point (1148:02df, no splash damage), then flips the shot's x travel if it
+// is outside the item's x span (it hit an east or west face) and its y
+// travel otherwise, and aims again from where it is (1138:09c9 without
+// spread): the whole travel of the shot so far, flipped, at the same height,
+// so the bounce flies flat. The sprite turns to the new direction
+// (10d0:0120, frame direction + 1).
+void SuperSpriteProcess::bounceOff(const Item *item, const FireType *firetypedat) {
+	firetypedat->makeBulletSplashShapeAndPlaySound(_pt3.x, _pt3.y, _pt3.z);
+
+	int32 dx = _destpt.x - _startpt.x;
+	int32 dy = _destpt.y - _startpt.y;
+	// The original compares in its halved units (x / 2), the item's x being
+	// its far corner and its footpad reaching 16 halved units per step back.
+	const int32 ix = item->getLocation().x / 2;
+	int32 fx, fy, fz;
+	item->getFootpadData(fx, fy, fz);
+	const int32 sx = _nowpt.x / 2;
+	const bool xface = sx < ix - fx * 16 + 1 || sx > ix;
+	if (xface)
+		dx = -dx;
+	else
+		dy = -dy;
+	_bounces++;
+
+	_startpt = _nowpt;
+	_destpt.set(_nowpt.x + dx, _nowpt.y + dy, _nowpt.z);
+	const float travel = _destpt.maxDistXYZ(_nowpt);
+	float rounds = travel / (firetypedat->getCellsPerRound() * 32.0f);
+	if (rounds < 1)
+		rounds = 1;
+	_xstep = dx / rounds;
+	_ystep = dy / rounds;
+	_zstep = 0;
+	_counter = 1;
+
+	const Direction dir = Direction_CruDirTo(_nowpt.x / 2, _nowpt.y / 2, _destpt.x / 2, _destpt.y / 2);
+	Item *sprite = getItem(_itemNum ? static_cast<ObjId>(_itemNum) : static_cast<ObjId>(_spriteNo));
+	if (sprite && dir != dir_current)
+		sprite->setFrame(static_cast<uint32>(dir) + 1);
+
+	if (_logBounce)
+		Templar::logEvent("shot bounce type %u off item %u shape 0x%X flip %s count %d dir %d", _fireType,
+		                  item->getObjId(), item->getShape(), xface ? "x" : "y", _bounces, static_cast<int>(dir));
+}
+#endif
 
 void SuperSpriteProcess::makeBulletSplash(const Point3 &pt) {
 	const FireType *firetypedat = GameData::get_instance()->getFireType(_fireType);
@@ -344,6 +431,22 @@ void SuperSpriteProcess::hitAndFinish() {
 	bool collision = !(xstep || ystep || zstep);
 	Common::List<CurrentMap::SweepItem> hits;
 
+#ifdef TEMPLAR
+	// CRUSADER.EXE 1138:1098 sweeps only from the shot's last point to its
+	// new one and, if nothing is in the way, ends there. ScummVM went on
+	// along the same line until it hit something or left the map, so a shot
+	// that ran out of time (a missile past its 125 ticks) still struck
+	// whatever lay ahead, however far away, and a miss ended at the old point.
+	if (GAME_IS_REMORSE) {
+		if (!collision) {
+			CurrentMap *map = World::get_instance()->getCurrentMap();
+			collision = map->sweepTest(start, end, dims, ShapeInfo::SI_SOLID, _source, true, &hits);
+			if (!collision)
+				pt = _pt3;
+		}
+		collision = true; // done: skip the loop below
+	}
+#endif
 	while (!collision) {
 		CurrentMap *map = World::get_instance()->getCurrentMap();
 		collision = map->sweepTest(start, end, dims, ShapeInfo::SI_SOLID,
@@ -374,8 +477,16 @@ void SuperSpriteProcess::hitAndFinish() {
 		Point3 pti = item->getLocation();
 
 		if (ifx > 2 && ify > 2 && ifz > 2) {
+#ifdef TEMPLAR
+			// 1138:145e: 16 per footpad step in the original's halved units,
+			// so 32 in ours.
+			const int32 unit = GAME_IS_REMORSE ? 32 : 16;
+			int32 ixsize = (ifx - 2) * unit;
+			int32 iysize = (ify - 2) * unit;
+#else
 			int32 ixsize = (ifx - 2) * 16;
 			int32 iysize = (ify - 2) * 16;
+#endif
 			if (pt.x < pti.x - ixsize)
 				pt.x = pti.x - ixsize;
 			if (pt.y < pti.y - iysize)
@@ -389,23 +500,49 @@ void SuperSpriteProcess::hitAndFinish() {
 		// which needs checking
 		Direction dir = Direction_GetWorldDir(pti.y - _nowpt.y, pti.x - _nowpt.x, dirmode_8dirs);
 #ifdef TEMPLAR
+		// 1138:1098: an NPC gets the direction from the shot to it by the
+		// original's 8-step rule (10d0:0120, halved units).
+		if (GAME_IS_REMORSE && dynamic_cast<Actor *>(item)) {
+			const Direction cd = Direction_CruDirTo(_nowpt.x / 2, _nowpt.y / 2, pti.x / 2, pti.y / 2);
+			if (cd != dir_current)
+				dir = cd;
+		}
+		if (_logBounce)
+			Templar::logEvent("shot type %u hits item %u shape 0x%X dir %d at %d %d %d", _fireType, item->getObjId(),
+			                  item->getShape(), static_cast<int>(dir), pt.x, pt.y, pt.z);
 		// CRUSADER.EXE 1138:1098 hands the shot's point to the hit (1128:026b),
 		// where shields 1 and 2 put their zap sprite.
 		MainActor *hitAvatar = dynamic_cast<MainActor *>(item);
 		if (hitAvatar)
 			hitAvatar->setHitPoint(pt);
-		item->receiveHit(_itemNum, dir, _damage, _fireType);
+		// 1138:135e: items that aren't NPCs take the shot their own way.
+		if (GAME_IS_REMORSE && !dynamic_cast<Actor *>(item))
+			item->receiveShotCru(dir, _damage, _fireType);
+		else
+			item->receiveHit(_itemNum, dir, _damage, _fireType);
 		if (hitAvatar)
 			hitAvatar->clearHitPoint();
 #else
 		item->receiveHit(_itemNum, dir, _damage, _fireType);
 #endif
 	}
+#ifdef TEMPLAR
+	{
+		Templar::TracerPoint hit;
+		hit.x = pt.x; hit.y = pt.y; hit.z = pt.z;
+		Templar::bulletTracers().end(_pid, hit);
+	}
+	if (_logBounce)
+		Templar::logEvent("shot type %u ends at %d %d %d", _fireType, pt.x, pt.y, pt.z);
+#endif
 	makeBulletSplash(pt);
 	destroyItemOrTerminate();
 }
 
 void SuperSpriteProcess::terminate() {
+#ifdef TEMPLAR
+	Templar::bulletTracers().endAtClear(_pid);
+#endif
 	if (_spriteNo) {
 		Item *sprite = getItem(_spriteNo);
 		if (sprite)
@@ -513,6 +650,9 @@ void SuperSpriteProcess::saveData(Common::WriteStream *ws) {
 	ws->writeFloatLE(_zstep);
 	ws->writeByte(_startedAsFiretype9);
 	ws->writeByte(_expired);
+#ifdef TEMPLAR
+	ws->writeUint16LE(static_cast<uint16>(_bounces));
+#endif
 }
 
 bool SuperSpriteProcess::loadData(Common::ReadStream *rs, uint32 version) {
@@ -539,6 +679,9 @@ bool SuperSpriteProcess::loadData(Common::ReadStream *rs, uint32 version) {
 	_zstep = rs->readFloatLE();
 	_startedAsFiretype9 = (rs->readByte() != 0);
 	_expired = (rs->readByte() != 0);
+#ifdef TEMPLAR
+	_bounces = version >= 8 ? static_cast<int16>(rs->readUint16LE()) : 0;
+#endif
 
 	return true;
 }

@@ -67,9 +67,10 @@ void registerEngineDefaults() {
 	// Templar: steadier aim while crouched, percent (src/game/combat-logic.h).
 	ConfMan.registerDefault("crouch_aim_bonus", 50);
 	// Templar: the floor-hatch spewer's bombs fly at this percent of their speed.
-	ConfMan.registerDefault("bomb_speed", 70);
+	ConfMan.registerDefault("bomb_speed", 100);
 	// Templar: "Weapon Tweaks and Fixes" (src/game/weapon-tweaks.h).
 	ConfMan.registerDefault("weapon_tweaks", true);
+	ConfMan.registerDefault("bullet_tracers", true);
 	// Templar: the reticle grows and shrinks with the chance to hit (game/combat-logic.h).
 	ConfMan.registerDefault("reticle_accuracy", true);
 	ConfMan.registerDefault("reticle_min_size", 100);

@@ -44,6 +44,8 @@
 #include "ultima/ultima8/games/game_data.h"
 #include "ultima/ultima8/gfx/main_shape_archive.h"
 #include "ultima/ultima8/gfx/shape_info.h"
+#include "ultima/ultima8/world/damage_info.h"
+#include "ultima/ultima8/usecode/usecode.h"
 #include "ultima/ultima8/gumps/modal_gump.h"
 #include "ultima/ultima8/metaengine.h"
 #include "ultima/ultima8/ultima8.h"
@@ -53,6 +55,8 @@
 #include "ultima/ultima8/kernel/kernel.h"
 #include "ultima/ultima8/world/actors/actor_anim_process.h"
 #include "ultima/ultima8/world/sprite_process.h"
+#include "ultima/ultima8/world/gravity_process.h"
+#include "ultima/ultima8/world/super_sprite_process.h"
 #include "ultima/ultima8/world/actors/attack_process.h"
 #include "ultima/ultima8/world/fire_type.h"
 #include "ultima/ultima8/world/current_map.h"
@@ -1086,6 +1090,266 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		logEvent("roofed items from %d %d %d awake %d asleep %d (black roof pieces %d)", a.x, a.y, a.z, awake, asleep, roofs);
 		return true;
 	}
+	else if (!strcmp(what, "splash")) {
+		// "splash TYPE DAMAGE DIV DX DY": blast damage of fire type TYPE
+		// around the Silencer's position plus DX DY (FireType::
+		// applySplashDamageAround, range divisor DIV), logging each item hit.
+		int type = 0, damage = 0, div = 1, dx = 0, dy = 0;
+		if (sscanf(arg, "%d %d %d %d %d", &type, &damage, &div, &dx, &dy) != 5 || div < 1)
+			return false;
+		const FireType *ft = GameData::get_instance()->getFireType(type);
+		if (!ft)
+			return false;
+		const Point3 p = getControlledActor()->getLocation();
+		FireType::_logSplash = true;
+		ft->applySplashDamageAround(Point3(p.x + dx, p.y + dy, p.z), damage, div, nullptr, nullptr);
+		FireType::_logSplash = false;
+		return true;
+	}
+	else if (!strcmp(what, "fireblocked")) {
+		// "fireblocked SHAPE TYPE": a new item of SHAPE 256 units east of the
+		// Silencer, and a shot of fire type TYPE fired by him with its muzzle
+		// inside that item (Item::fireWeapon's blocked case), logging the
+		// blocker and every item the blast hits.
+		unsigned shape = 0;
+		int type = 0;
+		if (sscanf(arg, "%i %d", (int *)&shape, &type) != 2)
+			return false;
+		Actor *av = getControlledActor();
+		const Point3 p = av->getLocation();
+		Item *item = ItemFactory::createItem(shape, 0, 0, 0, 0, 0, 0, true);
+		if (!item)
+			return false;
+		item->move(p.x + 256, p.y, p.z);
+		const uint32 guard = av->hasActorFlags(Actor::ACT_INVINCIBLE) ? Actor::ACT_INVINCIBLE : 0;
+		av->clearActorFlag(guard);
+		FireType::_logSplash = true;
+		av->fireWeapon(256 - 8, -8, 8, dir_east, type, false);
+		FireType::_logSplash = false;
+		av->setActorFlag(guard);
+		return true;
+	}
+	else if (!strcmp(what, "landing")) {
+		// "landing NPC ANIM HEIGHT": whether a fall of HEIGHT ending after
+		// action ANIM plays the landing for NPC (GravityProcess::
+		// cruLandsWithAnim, CRUSADER.EXE 1038:04bc). "landing on" logs every
+		// real landing from then on.
+		if (!strcmp(arg, "on")) {
+			GravityProcess::_logLanding = true;
+			return true;
+		}
+		unsigned npc = 0;
+		int anim = 0, height = 0;
+		if (sscanf(arg, "%u %i %d", &npc, &anim, &height) != 3)
+			return false;
+		const bool lands = GravityProcess::cruLandsWithAnim(static_cast<ObjId>(npc),
+		                                                    static_cast<Animation::Sequence>(anim), height);
+		logEvent("landing npc %u anim 0x%X height %d: %s", npc, anim, height, lands ? "land" : "none");
+		return true;
+	}
+	else if (!strcmp(what, "explodeitem")) {
+		// "explodeitem SHAPE TYPE DESTROY": a new item of SHAPE 256 units east
+		// of the Silencer explodes twice (Item::explode, explosion TYPE, with
+		// damage; DESTROY 0 keeps it), logging the sprite's place and whether
+		// the second call does anything.
+		unsigned shape = 0;
+		int type = 0, destroy = 1;
+		if (sscanf(arg, "%i %d %d", (int *)&shape, &type, &destroy) != 3)
+			return false;
+		const Point3 p = getControlledActor()->getLocation();
+		Item *item = ItemFactory::createItem(shape, 0, 0, 0, 0, 0, 0, true);
+		if (!item)
+			return false;
+		item->move(p.x + 256, p.y, p.z);
+		const ObjId id = item->getObjId();
+		Item::_logExplode = true;
+		item->explode(type, destroy != 0);
+		if (Item *again = getItem(id))
+			again->explode(type, destroy != 0);
+		Item::_logExplode = false;
+		return true;
+	}
+	else if (!strcmp(what, "ambient")) {
+		// "ambient SFX [NPC]": the ambient sound intrinsic (No Remorse
+		// Intrinsic02A, CRUSADER.EXE 1450:02c5) plays SFX on NPC (default the
+		// Silencer), logging whether it loops, plays once or is skipped.
+		// "ambient on" logs the game's own calls from then on.
+		if (!strcmp(arg, "on")) {
+			AudioProcess::_logAmbient = true;
+			return true;
+		}
+		int sfx = 0;
+		unsigned npc = 1;
+		if (sscanf(arg, "%d %u", &sfx, &npc) < 1)
+			return false;
+		AudioProcess *ap = AudioProcess::get_instance();
+		if (!ap || !getObject(static_cast<ObjId>(npc)))
+			return false;
+		logEvent("ambient sfx %d on item %u: %s", sfx, npc, ap->playAmbientSFXCru(sfx, static_cast<ObjId>(npc)));
+		return true;
+	}
+	else if (!strcmp(what, "fastnpc")) {
+		// "fastnpc NPC [ACTIVITY]": NPC (after starting ACTIVITY, if given)
+		// leaves the fast area and enters it again (Item::leaveFastArea /
+		// enterFastArea, CRUSADER.EXE 10a0:2dad / 2b30), logging its
+		// activity, combat state and activity process before and after.
+		unsigned npc = 0;
+		int activity = -1;
+		if (sscanf(arg, "%u %d", &npc, &activity) < 1)
+			return false;
+		Actor *a = getActor(static_cast<ObjId>(npc));
+		if (!a)
+			return false;
+		if (activity >= 0)
+			a->setActivity(activity);
+		auto report = [&](const char *when) {
+			static const uint16 types[] = {0x255, 0x257, 0x25e, 0x25f, AttackProcess::ATTACK_PROC_TYPE};
+			Kernel *k = Kernel::get_instance();
+			char procs[64] = "";
+			for (uint16 t : types)
+				if (k->findProcess(a->getObjId(), t))
+					snprintf(procs + strlen(procs), sizeof(procs) - strlen(procs), " 0x%X", t);
+			logEvent("fastnpc %u %s: activity %u last %u combat %d ready %d procs%s", npc, when,
+			         a->getCurrentActivityNo(), a->getLastActivityNo(), a->isInCombat() ? 1 : 0,
+			         a->hasActorFlags(Actor::ACT_WEAPONREADY) ? 1 : 0, procs[0] ? procs : " none");
+		};
+		report("before");
+		Item::_logFastArea = true;
+		a->leaveFastArea();
+		a->enterFastArea();
+		Item::_logFastArea = false;
+		report("after");
+		return true;
+	}
+	else if (!strcmp(what, "shootat")) {
+		// "shootat SHAPE TYPE": a new item of SHAPE 160 units east of the
+		// Silencer (none for 0) and a shot of fire type TYPE from him toward
+		// a point 1024 east (SuperSpriteProcess), logging where it ends and
+		// what it hits.
+		unsigned shape = 0;
+		int type = 0;
+		if (sscanf(arg, "%i %d", (int *)&shape, &type) != 2)
+			return false;
+		const Point3 p = getControlledActor()->getLocation();
+		if (shape) {
+			Item *item = ItemFactory::createItem(shape, 0, 0, 0, 0, 0, 0, true);
+			if (!item)
+				return false;
+			item->move(p.x + 160, p.y, p.z);
+			logEvent("shootat item %u shape 0x%X at %d %d %d", item->getObjId(), shape, p.x + 160, p.y, p.z);
+		}
+		SuperSpriteProcess::_logBounce = true;
+		Process *ssp = new SuperSpriteProcess(0x1d9, 0, p.x + 32, p.y, p.z + 16, p.x + 1024, p.y, p.z + 16,
+		                                      static_cast<uint16>(type), 1,
+		                                      static_cast<uint16>(getControlledActor()->getObjId()), 0, false);
+		Kernel::get_instance()->addProcess(ssp);
+		return true;
+	}
+	else if (!strcmp(what, "bounce")) {
+		// "bounce SHAPE": a new item of SHAPE 160 units east of the Silencer
+		// and a fire type 5 shot from him toward it (SuperSpriteProcess), so
+		// a "roof" shape bounces it back; bounces are logged from then on.
+		// "bounce SHAPE n" does it north of him instead. "bounce 0" lists the
+		// first solid shapes with the roof flag.
+		unsigned shape = 0;
+		char way[8] = "e";
+		if (sscanf(arg, "%i %7s", (int *)&shape, way) < 1)
+			return false;
+		const bool north = way[0] == 'n';
+		MainShapeArchive *msf = GameData::get_instance()->getMainShapes();
+		if (shape == 0) {
+			int found = 0;
+			for (uint32 s = 1; s < msf->getCount() && found < 6; s++) {
+				const ShapeInfo *si = msf->getShapeInfo(s);
+				if (!si || !si->is_roof() || !si->is_solid() || si->_x < 2 || si->_y < 2 || si->_z < 2)
+					continue;
+				found++;
+				logEvent("bounce shape 0x%X footpad %d %d %d fixed %d", s, si->_x, si->_y, si->_z, si->is_fixed() ? 1 : 0);
+			}
+			return true;
+		}
+		const Point3 p = getControlledActor()->getLocation();
+		Item *item = ItemFactory::createItem(shape, 0, 0, 0, 0, 0, 0, true);
+		if (!item)
+			return false;
+		// East (x grows) by default, "n" for north (y shrinks).
+		const int ex = north ? 0 : 1, ny = north ? -1 : 0;
+		item->move(p.x + 160 * ex, p.y + 160 * ny, p.z);
+		SuperSpriteProcess::_logBounce = true;
+		Process *ssp = new SuperSpriteProcess(0x1d9, static_cast<int>(north ? dir_north : dir_east) + 1,
+		                                      p.x + 32 * ex, p.y + 32 * ny, p.z + 16,
+		                                      p.x + 1024 * ex, p.y + 1024 * ny, p.z + 16, 5, 1,
+		                                      static_cast<uint16>(getControlledActor()->getObjId()), 0, false);
+		Kernel::get_instance()->addProcess(ssp);
+		logEvent("bounce test item %u shape 0x%X at %d %d %d", item->getObjId(), shape, p.x + 160 * ex, p.y + 160 * ny, p.z);
+		return true;
+	}
+	else if (!strcmp(what, "shootitem")) {
+		// "shootitem SHAPE DAMAGE TYPE": a shot hits a new item of SHAPE 256
+		// units east of the Silencer (Item::receiveShotCru), logging the
+		// gotHit/damage choice and any hurl.
+		unsigned shape = 0;
+		int damage = 0, type = 0;
+		if (sscanf(arg, "%i %d %d", (int *)&shape, &damage, &type) != 3)
+			return false;
+		const Point3 p = getControlledActor()->getLocation();
+		Item *item = ItemFactory::createItem(shape, 0, 0, 0, 0, 0, 0, true);
+		if (!item)
+			return false;
+		item->move(p.x + 256, p.y, p.z);
+		Item::_logItemHits = true;
+		item->receiveShotCru(dir_east, damage, static_cast<uint16>(type));
+		Item::_logItemHits = false;
+		return true;
+	}
+	else if (!strcmp(what, "hititem")) {
+		// "hititem SHAPE DAMAGE TYPE": a new item of SHAPE 256 units east of
+		// the Silencer takes a hit (Item::receiveHitCru); logs whether its
+		// damage info takes damage, has flag 0x10, its class has gotHit,
+		// and what the hit did. "hititem 0" lists the first shapes of each
+		// kind instead.
+		unsigned shape = 0;
+		int damage = 0, type = 0;
+		const int nargs = sscanf(arg, "%i %d %d", (int *)&shape, &damage, &type);
+		MainShapeArchive *msf = GameData::get_instance()->getMainShapes();
+		if (nargs == 1 && shape == 0) {
+			int found[4] = {0, 0, 0, 0};
+			for (uint32 s = 1; s < msf->getCount(); s++) {
+				const ShapeInfo *si = msf->getShapeInfo(s);
+				if (!si || si->_family == ShapeInfo::SF_UNKEGG)
+					continue;
+				const DamageInfo *di = si->_damageInfo;
+				const bool takes = di && di->takesDamage();
+				Usecode *uc = GameData::get_instance()->getMainUsecode();
+				const bool movable = !si->is_fixed() && si->_weight != 0 && !(uc && uc->get_class_event(s, 6));
+				const int kind = movable ? 3 : !takes ? 0 : di->usecodeOnDestroy() ? 1 : 2;
+				if (found[kind] >= 3)
+					continue;
+				found[kind]++;
+				logEvent("hititem shape 0x%X takes %d flag10 %d points %d movable without gotHit %d", s, takes ? 1 : 0,
+				         takes && di->usecodeOnDestroy() ? 1 : 0, takes ? di->damagePoints() : 0, movable ? 1 : 0);
+			}
+			return true;
+		}
+		if (nargs != 3)
+			return false;
+		const Point3 p = getControlledActor()->getLocation();
+		Item *item = ItemFactory::createItem(shape, 0, 0, 0, 0, 0, 0, true);
+		if (!item)
+			return false;
+		item->move(p.x + 256, p.y, p.z);
+		const ShapeInfo *si = item->getShapeInfo();
+		const DamageInfo *di = si ? si->_damageInfo : nullptr;
+		const ObjId id = item->getObjId();
+		logEvent("hititem 0x%X takes %d flag10 %d gotHit %d points %d", shape, di && di->takesDamage() ? 1 : 0,
+		         di && di->usecodeOnDestroy() ? 1 : 0, item->hasUsecodeEvent(6) ? 1 : 0, item->getDamagePoints());
+		Item::_logItemHits = true;
+		item->receiveHit(1, dir_east, damage, static_cast<uint16>(type));
+		Item::_logItemHits = false;
+		Item *after = getItem(id);
+		logEvent("hititem 0x%X after: %s points %d", shape, after ? "exists" : "gone", after ? after->getDamagePoints() : 0);
+		return true;
+	}
 	else if (!strcmp(what, "hitnpc")) {
 		// The Silencer hits NPC N for DAMAGE of damage type TYPE
 		// (Actor::receiveHitCru); logs what the NPC does and its hit points.
@@ -1428,6 +1692,22 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 			if (!av->addItemCru(item, false))
 				item->destroy();
 		}
+		return true;
+	}
+	else if (!strcmp(what, "keycard")) {
+		// "keycard FRAME BIT": a keycard (shape 0x111) of that colour and
+		// door bit picked up straight into the Silencer's inventory.
+		unsigned frame = 0, bit = 0;
+		if (sscanf(arg, "%u %u", &frame, &bit) != 2)
+			return false;
+		MainActor *av = getMainActor();
+		if (!av)
+			return false;
+		Item *item = ItemFactory::createItem(0x111, frame, bit, 0, 0, 0, 0, true);
+		if (!item)
+			return false;
+		if (!av->addItemCru(item, false))
+			item->destroy();
 		return true;
 	}
 	else if (!strcmp(what, "hp")) {

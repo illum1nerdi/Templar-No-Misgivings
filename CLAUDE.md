@@ -9,4 +9,8 @@
   from the player's own files.
 - Never stretch graphics: pixels are always square, widescreen is a wider view of the world.
 - Never use the owner's real name in commits, code, docs or PR text: call him "Illuminerdi".
+- **Accuracy tracker**: `docs/accuracy-functions.tsv` lists every engine function and whether it
+  was checked against the original (`docs/accuracy-tracker.md`). After adding, renaming or removing
+  an engine function run `python3 scripts/accuracy_tracker.py update` (CI's `version` job checks it);
+  after checking or fixing one, `python3 scripts/accuracy_tracker.py set FUNC STATUS ADDRESS NOTE`.
 - `ROADMAP.md` is the plan: add a row to its Done table when an item lands.

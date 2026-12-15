@@ -72,6 +72,11 @@ public:
 
 	//! reset the transformation matrix of a palette
 	void untransformPalette(PalIndex index);
+#ifdef TEMPLAR
+	/// The original's step fade: every colour component moves from its value
+	/// under \p from toward its value under \p to by at most \p limit (0-255).
+	void stepFadePalette(PalIndex index, const int16 from[12], const int16 to[12], int32 limit);
+#endif
 
 	//! Get the current TransformMatrix for the given index
 	bool getTransformMatrix(int16 matrix[12], PalIndex index);

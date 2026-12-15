@@ -61,12 +61,14 @@ and are saved when the menu closes. Pages:
 - **SPEEDS**: walk and run animation speed (faster also moves faster); draw / holster, kneel /
   stand, roll, side / back step and forward step speeds.
 - **TURNS**: turn before setting off (on) and its speed (300%); turn-on-the-spot speed
-  (200%, or instant); keyboard turn speed (150%: the arrow keys' tank turns on the spot, walking
-  or running, weapon out or not, slower than the controller's stick turns); quick turns while moving; side step distance (150%), forward step and back step
+  (200%, or instant); keyboard turn speed (150%: the arrow keys' tank turns on the spot with the
+  weapon holstered, slower than the controller's stick turns); Shift slows weapon-out turns (on:
+  with the weapon out the turn keys turn at the original's fast Shift rate, 3.75 degrees a tick,
+  and Shift slows them to the fine 1.5; the original is the other way round); quick turns while moving; side step distance (150%), forward step and back step
   distance (100%), in `AnimationTracker::step`.
 - **AIM**: crouched aim, how much steadier the Silencer's aim is while kneeling (0-200% in 25%
   steps, default +50%; 0% is the original). `crouch_aim_bonus` in `[settings]`; see `docs/accuracy.md`.
-  SPEWER BOMBS: how fast the floor-hatch spewer's bombs fly (30-100% in 10% steps, default 70%), along
+  SPEWER BOMBS: how fast the floor-hatch spewer's bombs fly (30-100% in 10% steps, default 100%, the original speed), along
   the same arc so they land in the same place. `bomb_speed` in `[settings]`.
   ACCURACY RETICLE (on; also Options > Gameplay): the reticle's size follows the chance the next shot hits, with no lock-on
   animation; SURE HIT SIZE (50-100%, default 100%), POOR SHOT SIZE (100-300%, default 200%) and
@@ -89,6 +91,6 @@ release.yml sets `TEMPLAR_RELEASE_BUILD`). Drop weapon keeps the original's Ctrl
 - Input scripts: `move-modern-stop` / `move-classic-stop` (the same run: Modern is ready again
   while Classic is still in the stop-and-draw), `move-modern-turn` (a sharp turn goes straight
   off), `move-start-turn` / `move-start-turn-off`, `move-key-turn` (the keyboard's turn on the
-  spot at its own 150%), `move-blocked-stop`, `move-sidestep` (state
+  spot at its own 150%), `move-key-aim-turn` (Shift slows weapon-out turns), `move-blocked-stop`, `move-sidestep` (state
   dumps of where the steps leave him), `debug-menu` (opening it both ways, changing values). They use the `expect anim <n>`, `expect dir <n>`, `expect busy on|off` and
   `expect open debug` checks.

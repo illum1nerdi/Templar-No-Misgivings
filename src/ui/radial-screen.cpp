@@ -48,9 +48,8 @@ namespace {
 void carriedItems(MainActor *av, Common::Array<Item *> &out) {
 	av->getItemsWithShapeFamily(out, ShapeInfo::SF_CRUINVITEM, true);
 	av->getItemsWithShapeFamily(out, ShapeInfo::SF_CRUBOMB, true);
-	Item *credits = av->getFirstItemWithShape(0x4ed, true);
-	if (credits)
-		out.push_back(credits);
+	// No credits (0x4ed): they have no usecode, so using them does nothing;
+	// only the rebel base's shops spend them.
 }
 
 class RadialScreen : public MenuScreen {
