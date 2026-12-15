@@ -99,6 +99,7 @@ that landed them.
 | Floor-hatch spewer bombs fly at 70% speed along the same arc (`bomb_speed`, debug menu AIM page) and never get the reticle; `do hurl`/`do find` script commands, test spewer-bombs | #144 |
 | Accuracy reticle: the targeting reticle's size follows the chance the next shot hits (the game's own spread rules against the target's box), drawn with the original's lock-on frames and no lock-on animation; `reticle_accuracy`, sizes and "largest at" chance on the debug menu AIM page; `do reticle`, test reticle-accuracy | #152 |
 | Version rule: every merged fix or update adds 1 to the 0.X on the title screen; `bump_version.py --after/--check`, CI job `version`; screenshot tests show V0.X | #169 |
+| Keyboard turning on the spot (arrow keys, tank controls) has its own Modern speed, 150% by default (debug menu TURNS: KEYBOARD TURN SPEED); the controller keeps its faster turns | this PR |
 | Bullet tracers: a glowing streak (white-hot core, orange glow) along each bullet the Silencer fires (BA-40/41, RP-22/32, SG-A1 pellets), moving at the shot's own speed and draining into the hit; drawing only, shots unchanged; Options > Gameplay **BULLET TRACERS** (`bullet_tracers`, on); src/game/bullet-tracers.h, tests tracers + bullet-tracers | #PR |
 
 ## Phase 1: standalone port, parity with ScummVM
