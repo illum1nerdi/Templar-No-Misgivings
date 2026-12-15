@@ -100,6 +100,7 @@ that landed them.
 | Accuracy reticle: the targeting reticle's size follows the chance the next shot hits (the game's own spread rules against the target's box), drawn with the original's lock-on frames and no lock-on animation; `reticle_accuracy`, sizes and "largest at" chance on the debug menu AIM page; `do reticle`, test reticle-accuracy | #152 |
 | Version rule: every merged fix or update adds 1 to the 0.X on the title screen; `bump_version.py --after/--check`, CI job `version`; screenshot tests show V0.X | #169 |
 | Keyboard turning on the spot (arrow keys, tank controls) has its own Modern speed, 150% by default (debug menu TURNS: KEYBOARD TURN SPEED); the controller keeps its faster turns | this PR |
+| Mouse pointer in play: the game's red arrow shows on mouse movement or a click and hides 5 seconds after the mouse was last used, or at once on controller input (never for touch); `expect pointer`, test mouse-pointer | #172 |
 
 ## Phase 1: standalone port, parity with ScummVM
 
