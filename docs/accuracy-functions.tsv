@@ -329,183 +329,183 @@ gfx/fonts/jp_font.cpp	JPFont::JPFont	na		Japanese font (U8 JP)
 gfx/fonts/jp_font.cpp	JPFont::getBaseline	na		Japanese font (U8 JP)
 gfx/fonts/jp_font.cpp	JPFont::getBaselineSkip	na		Japanese font (U8 JP)
 gfx/fonts/jp_font.cpp	JPFont::getHeight	na		Japanese font (U8 JP)
-gfx/fonts/jp_font.cpp	JPFont::getStringSize	todo		
-gfx/fonts/jp_font.cpp	JPFont::getTextSize	todo		
-gfx/fonts/jp_font.cpp	JPFont::getWidth	todo		
-gfx/fonts/jp_font.cpp	JPFont::renderText	todo		
-gfx/fonts/jp_font.cpp	JPFont::~JPFont	todo		
-gfx/fonts/jp_rendered_text.cpp	JPRenderedText::JPRenderedText	todo		
-gfx/fonts/jp_rendered_text.cpp	JPRenderedText::draw	todo		
-gfx/fonts/jp_rendered_text.cpp	JPRenderedText::drawBlended	todo		
-gfx/fonts/jp_rendered_text.cpp	JPRenderedText::~JPRenderedText	todo		
-gfx/fonts/rendered_text.cpp	RenderedText::RenderedText	todo		
-gfx/fonts/rendered_text.cpp	RenderedText::~RenderedText	todo		
-gfx/fonts/shape_font.cpp	ShapeFont::ShapeFont	todo		
-gfx/fonts/shape_font.cpp	ShapeFont::charToFrameNum	todo		
-gfx/fonts/shape_font.cpp	ShapeFont::getBaseline	todo		
-gfx/fonts/shape_font.cpp	ShapeFont::getBaselineSkip	todo		
-gfx/fonts/shape_font.cpp	ShapeFont::getHeight	todo		
-gfx/fonts/shape_font.cpp	ShapeFont::getStringSize	todo		
-gfx/fonts/shape_font.cpp	ShapeFont::getWidth	todo		
-gfx/fonts/shape_font.cpp	ShapeFont::renderText	todo		
-gfx/fonts/shape_font.cpp	ShapeFont::~ShapeFont	todo		
-gfx/fonts/shape_rendered_text.cpp	ShapeRenderedText::ShapeRenderedText	todo		
-gfx/fonts/shape_rendered_text.cpp	ShapeRenderedText::draw	todo		
-gfx/fonts/shape_rendered_text.cpp	ShapeRenderedText::drawBlended	todo		
-gfx/fonts/shape_rendered_text.cpp	ShapeRenderedText::~ShapeRenderedText	todo		
-gfx/fonts/tt_font.cpp	TTFont::TTFont	todo		
-gfx/fonts/tt_font.cpp	TTFont::addTextBorder	todo		
-gfx/fonts/tt_font.cpp	TTFont::getBaseline	todo		
-gfx/fonts/tt_font.cpp	TTFont::getBaselineSkip	todo		
-gfx/fonts/tt_font.cpp	TTFont::getHeight	todo		
-gfx/fonts/tt_font.cpp	TTFont::getStringSize	todo		
-gfx/fonts/tt_font.cpp	TTFont::getTextSize	todo		
-gfx/fonts/tt_font.cpp	TTFont::renderText	todo		
-gfx/fonts/tt_font.cpp	TTFont::~TTFont	todo		
-gfx/fonts/ttf_rendered_text.cpp	TTFRenderedText::TTFRenderedText	todo		
-gfx/fonts/ttf_rendered_text.cpp	TTFRenderedText::draw	todo		
-gfx/fonts/ttf_rendered_text.cpp	TTFRenderedText::drawBlended	todo		
-gfx/fonts/ttf_rendered_text.cpp	TTFRenderedText::~TTFRenderedText	todo		
-gfx/frame_id.cpp	FrameID::load	todo		
-gfx/frame_id.cpp	FrameID::save	todo		
-gfx/gump_shape_archive.cpp	GumpShapeArchive::getGumpItemArea	todo		
-gfx/gump_shape_archive.cpp	GumpShapeArchive::loadGumpage	todo		
-gfx/gump_shape_archive.cpp	GumpShapeArchive::~GumpShapeArchive	todo		
-gfx/inverter_process.cpp	InverterProcess::I_invertScreen	todo		
-gfx/inverter_process.cpp	InverterProcess::InverterProcess	todo		
-gfx/inverter_process.cpp	InverterProcess::invertScreen	todo		
-gfx/inverter_process.cpp	InverterProcess::loadData	todo		
-gfx/inverter_process.cpp	InverterProcess::run	todo		
-gfx/inverter_process.cpp	InverterProcess::saveData	todo		
-gfx/inverter_process.cpp	InverterProcess::~InverterProcess	todo		
-gfx/main_shape_archive.cpp	MainShapeArchive::getAnim	todo		
-gfx/main_shape_archive.cpp	MainShapeArchive::getShapeInfo	todo		
-gfx/main_shape_archive.cpp	MainShapeArchive::loadAnimDat	todo		
-gfx/main_shape_archive.cpp	MainShapeArchive::loadDamageDat	todo		
-gfx/main_shape_archive.cpp	MainShapeArchive::loadTypeFlags	todo		
-gfx/main_shape_archive.cpp	MainShapeArchive::~MainShapeArchive	todo		
-gfx/palette.cpp	Palette::load	todo		
-gfx/palette.cpp	Palette::stepFadeDistance	todo		
-gfx/palette.cpp	Palette::transformRGB	todo		
-gfx/palette.cpp	Palette::updateNativeMap	todo		
-gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeFromBlack	todo		
-gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeFromWhite	todo		
+gfx/fonts/jp_font.cpp	JPFont::getStringSize	u8		Japanese U8 font
+gfx/fonts/jp_font.cpp	JPFont::getTextSize	u8		Japanese U8 font
+gfx/fonts/jp_font.cpp	JPFont::getWidth	u8		Japanese U8 font
+gfx/fonts/jp_font.cpp	JPFont::renderText	u8		Japanese U8 font
+gfx/fonts/jp_font.cpp	JPFont::~JPFont	u8		Japanese U8 font
+gfx/fonts/jp_rendered_text.cpp	JPRenderedText::JPRenderedText	u8		Japanese U8 font
+gfx/fonts/jp_rendered_text.cpp	JPRenderedText::draw	u8		Japanese U8 font
+gfx/fonts/jp_rendered_text.cpp	JPRenderedText::drawBlended	u8		Japanese U8 font
+gfx/fonts/jp_rendered_text.cpp	JPRenderedText::~JPRenderedText	u8		Japanese U8 font
+gfx/fonts/rendered_text.cpp	RenderedText::RenderedText	na		text layout
+gfx/fonts/rendered_text.cpp	RenderedText::~RenderedText	na		text layout
+gfx/fonts/shape_font.cpp	ShapeFont::ShapeFont	na		text layout
+gfx/fonts/shape_font.cpp	ShapeFont::charToFrameNum	na		text layout
+gfx/fonts/shape_font.cpp	ShapeFont::getBaseline	na		text layout
+gfx/fonts/shape_font.cpp	ShapeFont::getBaselineSkip	na		text layout
+gfx/fonts/shape_font.cpp	ShapeFont::getHeight	na		text layout
+gfx/fonts/shape_font.cpp	ShapeFont::getStringSize	na		text layout
+gfx/fonts/shape_font.cpp	ShapeFont::getWidth	na		text layout
+gfx/fonts/shape_font.cpp	ShapeFont::renderText	na		text layout
+gfx/fonts/shape_font.cpp	ShapeFont::~ShapeFont	na		text layout
+gfx/fonts/shape_rendered_text.cpp	ShapeRenderedText::ShapeRenderedText	na		text layout
+gfx/fonts/shape_rendered_text.cpp	ShapeRenderedText::draw	na		text layout
+gfx/fonts/shape_rendered_text.cpp	ShapeRenderedText::drawBlended	na		text layout
+gfx/fonts/shape_rendered_text.cpp	ShapeRenderedText::~ShapeRenderedText	na		text layout
+gfx/fonts/tt_font.cpp	TTFont::TTFont	na		TrueType override fonts (port only)
+gfx/fonts/tt_font.cpp	TTFont::addTextBorder	na		TrueType override fonts (port only)
+gfx/fonts/tt_font.cpp	TTFont::getBaseline	na		TrueType override fonts (port only)
+gfx/fonts/tt_font.cpp	TTFont::getBaselineSkip	na		TrueType override fonts (port only)
+gfx/fonts/tt_font.cpp	TTFont::getHeight	na		TrueType override fonts (port only)
+gfx/fonts/tt_font.cpp	TTFont::getStringSize	na		TrueType override fonts (port only)
+gfx/fonts/tt_font.cpp	TTFont::getTextSize	na		TrueType override fonts (port only)
+gfx/fonts/tt_font.cpp	TTFont::renderText	na		TrueType override fonts (port only)
+gfx/fonts/tt_font.cpp	TTFont::~TTFont	na		TrueType override fonts (port only)
+gfx/fonts/ttf_rendered_text.cpp	TTFRenderedText::TTFRenderedText	na		TrueType override fonts (port only)
+gfx/fonts/ttf_rendered_text.cpp	TTFRenderedText::draw	na		TrueType override fonts (port only)
+gfx/fonts/ttf_rendered_text.cpp	TTFRenderedText::drawBlended	na		TrueType override fonts (port only)
+gfx/fonts/ttf_rendered_text.cpp	TTFRenderedText::~TTFRenderedText	na		TrueType override fonts (port only)
+gfx/frame_id.cpp	FrameID::load	na		our save format
+gfx/frame_id.cpp	FrameID::save	na		our save format
+gfx/gump_shape_archive.cpp	GumpShapeArchive::getGumpItemArea	na		gump shape data access
+gfx/gump_shape_archive.cpp	GumpShapeArchive::loadGumpage	na		gump shape data access
+gfx/gump_shape_archive.cpp	GumpShapeArchive::~GumpShapeArchive	na		gump shape data access
+gfx/inverter_process.cpp	InverterProcess::I_invertScreen	u8		U8 intrinsic only
+gfx/inverter_process.cpp	InverterProcess::InverterProcess	u8		U8 intrinsic only
+gfx/inverter_process.cpp	InverterProcess::invertScreen	u8		U8 intrinsic only
+gfx/inverter_process.cpp	InverterProcess::loadData	u8		U8 intrinsic only
+gfx/inverter_process.cpp	InverterProcess::run	u8		U8 intrinsic only
+gfx/inverter_process.cpp	InverterProcess::saveData	u8		U8 intrinsic only
+gfx/inverter_process.cpp	InverterProcess::~InverterProcess	u8		U8 intrinsic only
+gfx/main_shape_archive.cpp	MainShapeArchive::getAnim	na		shape data access
+gfx/main_shape_archive.cpp	MainShapeArchive::getShapeInfo	na		shape data access
+gfx/main_shape_archive.cpp	MainShapeArchive::loadAnimDat	na		shape data access
+gfx/main_shape_archive.cpp	MainShapeArchive::loadDamageDat	na		shape data access
+gfx/main_shape_archive.cpp	MainShapeArchive::loadTypeFlags	na		shape data access
+gfx/main_shape_archive.cpp	MainShapeArchive::~MainShapeArchive	na		shape data access
+gfx/palette.cpp	Palette::load	na		palette storage and output (port side)
+gfx/palette.cpp	Palette::stepFadeDistance	fixed	1440:03a0	#176 step fade helper
+gfx/palette.cpp	Palette::transformRGB	na		palette storage and output (port side)
+gfx/palette.cpp	Palette::updateNativeMap	na		palette storage and output (port side)
+gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeFromBlack	na		French table only (07B = 1440:07cc, which the English tables call I_fadeToGamePal)
+gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeFromWhite	u8		U8 intrinsic only
 gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeToBlack	fixed	1440:06e6	#176 (1440:04ea 0x28 steps)
 gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeToGamePal	fixed	1440:07cc	#176 (1440:06f4)
 gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeToGivenColor	todo	1440:0ab2	orig asserts 0..63 components and builds a fade process; compare
-gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeToGreyScale	todo		
-gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeToPaletteTransform	todo		
-gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeToWhite	todo		
+gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeToGreyScale	u8		U8 intrinsic only
+gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeToPaletteTransform	u8		U8 intrinsic only
+gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeToWhite	u8		U8 intrinsic only
 gfx/palette_fader_process.cpp	PaletteFaderProcess::I_jumpToAllBlack	fixed	1440:07da	#93
-gfx/palette_fader_process.cpp	PaletteFaderProcess::I_jumpToAllGivenColor	todo		
+gfx/palette_fader_process.cpp	PaletteFaderProcess::I_jumpToAllGivenColor	na		No Regret intrinsic only
 gfx/palette_fader_process.cpp	PaletteFaderProcess::I_jumpToAllWhite	fixed	1440:0853	pauses the cycler (test palette-jumps-rnd)
 gfx/palette_fader_process.cpp	PaletteFaderProcess::I_jumpToGreyScale	fixed	1028:0605	pauses the cycler (test palette-jumps-rnd)
 gfx/palette_fader_process.cpp	PaletteFaderProcess::I_jumpToNormalPalette	fixed	1440:0a7c	#93
-gfx/palette_fader_process.cpp	PaletteFaderProcess::I_lightningBolt	todo		
-gfx/palette_fader_process.cpp	PaletteFaderProcess::PaletteFaderProcess	todo		
-gfx/palette_fader_process.cpp	PaletteFaderProcess::loadData	todo		
-gfx/palette_fader_process.cpp	PaletteFaderProcess::makeGreyFade	todo		
+gfx/palette_fader_process.cpp	PaletteFaderProcess::I_lightningBolt	u8		U8 intrinsic only
+gfx/palette_fader_process.cpp	PaletteFaderProcess::PaletteFaderProcess	fixed	1440:0000	pauses the cycler (#93); step fade setup #176
+gfx/palette_fader_process.cpp	PaletteFaderProcess::loadData	na		our save format
+gfx/palette_fader_process.cpp	PaletteFaderProcess::makeGreyFade	fixed	1468:3abc	cutscene grey fade 0x28 ticks (#95)
 gfx/palette_fader_process.cpp	PaletteFaderProcess::makeStepFade	fixed	1440:03a0	(#176)
-gfx/palette_fader_process.cpp	PaletteFaderProcess::run	todo		
-gfx/palette_fader_process.cpp	PaletteFaderProcess::saveData	todo		
-gfx/palette_fader_process.cpp	PaletteFaderProcess::terminate	todo		
-gfx/palette_fader_process.cpp	PaletteFaderProcess::~PaletteFaderProcess	todo		
-gfx/palette_manager.cpp	PaletteManager::PaletteManager	todo		
-gfx/palette_manager.cpp	PaletteManager::PixelFormatChanged	todo		
-gfx/palette_manager.cpp	PaletteManager::duplicate	todo		
-gfx/palette_manager.cpp	PaletteManager::getPalette	todo		
-gfx/palette_manager.cpp	PaletteManager::getTransformMatrix	todo		
-gfx/palette_manager.cpp	PaletteManager::load	todo		
-gfx/palette_manager.cpp	PaletteManager::loadTransforms	todo		
-gfx/palette_manager.cpp	PaletteManager::reset	todo		
-gfx/palette_manager.cpp	PaletteManager::resetTransforms	todo		
-gfx/palette_manager.cpp	PaletteManager::saveTransforms	todo		
-gfx/palette_manager.cpp	PaletteManager::stepFadePalette	todo		
-gfx/palette_manager.cpp	PaletteManager::transformPalette	todo		
-gfx/palette_manager.cpp	PaletteManager::untransformPalette	todo		
-gfx/palette_manager.cpp	PaletteManager::updatedPalette	todo		
-gfx/palette_manager.cpp	PaletteManager::~PaletteManager	todo		
-gfx/raw_shape_frame.cpp	RawShapeFrame::RawShapeFrame	todo		
-gfx/raw_shape_frame.cpp	RawShapeFrame::getConvertShapeFrame	todo		
-gfx/raw_shape_frame.cpp	RawShapeFrame::loadGenericFormat	todo		
-gfx/raw_shape_frame.cpp	RawShapeFrame::loadPentagramFormat	todo		
-gfx/raw_shape_frame.cpp	RawShapeFrame::loadU8CMPFormat	todo		
-gfx/raw_shape_frame.cpp	RawShapeFrame::loadU8Format	todo		
-gfx/raw_shape_frame.cpp	RawShapeFrame::~RawShapeFrame	todo		
-gfx/render_surface.cpp	RenderSurface::BeginPainting	todo		
-gfx/render_surface.cpp	RenderSurface::Blit	todo		
-gfx/render_surface.cpp	RenderSurface::CrossKeyBlitMap	todo		
-gfx/render_surface.cpp	RenderSurface::EndPainting	todo		
-gfx/render_surface.cpp	RenderSurface::FadedBlit	todo		
-gfx/render_surface.cpp	RenderSurface::GetOrigin	todo		
-gfx/render_surface.cpp	RenderSurface::IsFlipped	todo		
-gfx/render_surface.cpp	RenderSurface::MaskedBlit	todo		
-gfx/render_surface.cpp	RenderSurface::Paint	todo		
-gfx/render_surface.cpp	RenderSurface::PaintFaded	todo		
-gfx/render_surface.cpp	RenderSurface::PaintHighlight	todo		
-gfx/render_surface.cpp	RenderSurface::PaintHighlightInvis	todo		
-gfx/render_surface.cpp	RenderSurface::PaintInvisible	todo		
-gfx/render_surface.cpp	RenderSurface::PaintOutline	todo		
-gfx/render_surface.cpp	RenderSurface::PaintTranslucent	todo		
-gfx/render_surface.cpp	RenderSurface::RenderSurface	todo		
-gfx/render_surface.cpp	RenderSurface::SetFlipped	todo		
-gfx/render_surface.cpp	RenderSurface::SetOrigin	todo		
-gfx/render_surface.cpp	RenderSurface::SetPixelsPointer	todo		
-gfx/render_surface.cpp	RenderSurface::drawLine	todo		
-gfx/render_surface.cpp	RenderSurface::drawLine32	todo		
-gfx/render_surface.cpp	RenderSurface::fill32	todo		
-gfx/render_surface.cpp	RenderSurface::fillBlended	todo		
-gfx/render_surface.cpp	RenderSurface::fillRect	todo		
-gfx/render_surface.cpp	RenderSurface::frameRect	todo		
-gfx/render_surface.cpp	RenderSurface::frameRect32	todo		
-gfx/render_surface.cpp	RenderSurface::getClippingRect	todo		
-gfx/render_surface.cpp	RenderSurface::getSurfaceDims	todo		
-gfx/render_surface.cpp	RenderSurface::setClippingRect	todo		
-gfx/render_surface.cpp	RenderSurface::~RenderSurface	todo		
-gfx/shape.cpp	Shape::DetectShapeFormat	todo		
-gfx/shape.cpp	Shape::Shape	todo		
-gfx/shape.cpp	Shape::getFrame	todo		
-gfx/shape.cpp	Shape::getShapeId	todo		
-gfx/shape.cpp	Shape::getTotalDimensions	todo		
-gfx/shape.cpp	Shape::loadFrames	todo		
-gfx/shape.cpp	Shape::loadGenericFormat	todo		
-gfx/shape.cpp	Shape::loadPentagramFormat	todo		
-gfx/shape.cpp	Shape::loadU8Format	todo		
-gfx/shape.cpp	Shape::~Shape	todo		
-gfx/shape_archive.cpp	ShapeArchive::cache	todo		
-gfx/shape_archive.cpp	ShapeArchive::getShape	todo		
-gfx/shape_archive.cpp	ShapeArchive::isCached	todo		
-gfx/shape_archive.cpp	ShapeArchive::uncache	todo		
-gfx/shape_archive.cpp	ShapeArchive::~ShapeArchive	todo		
-gfx/shape_frame.cpp	ShapeFrame::ShapeFrame	todo		
-gfx/shape_frame.cpp	ShapeFrame::buildSpans	todo		
-gfx/shape_frame.cpp	ShapeFrame::getPixel	todo		
-gfx/shape_frame.cpp	ShapeFrame::hasPoint	todo		
-gfx/shape_frame.cpp	ShapeFrame::load	todo		
-gfx/shape_frame.cpp	ShapeFrame::~ShapeFrame	todo		
-gfx/shape_info.cpp	ShapeInfo::getTypeFlag	todo		
-gfx/shape_info.cpp	ShapeInfo::getTypeFlagCrusader	todo		
+gfx/palette_fader_process.cpp	PaletteFaderProcess::run	fixed	1440:03a0	#176 step fade for Crusader; linear path only for U8/unused fades
+gfx/palette_fader_process.cpp	PaletteFaderProcess::saveData	na		our save format
+gfx/palette_fader_process.cpp	PaletteFaderProcess::terminate	fixed	1440:0f2f	fade end resumes the cycler (#93)
+gfx/palette_fader_process.cpp	PaletteFaderProcess::~PaletteFaderProcess	na		
+gfx/palette_manager.cpp	PaletteManager::PaletteManager	na		palette storage and output (port side)
+gfx/palette_manager.cpp	PaletteManager::PixelFormatChanged	na		palette storage and output (port side)
+gfx/palette_manager.cpp	PaletteManager::duplicate	na		palette storage and output (port side)
+gfx/palette_manager.cpp	PaletteManager::getPalette	na		palette storage and output (port side)
+gfx/palette_manager.cpp	PaletteManager::getTransformMatrix	na		palette storage and output (port side)
+gfx/palette_manager.cpp	PaletteManager::load	na		palette storage and output (port side)
+gfx/palette_manager.cpp	PaletteManager::loadTransforms	na		palette storage and output (port side)
+gfx/palette_manager.cpp	PaletteManager::reset	na		palette storage and output (port side)
+gfx/palette_manager.cpp	PaletteManager::resetTransforms	na		palette storage and output (port side)
+gfx/palette_manager.cpp	PaletteManager::saveTransforms	na		palette storage and output (port side)
+gfx/palette_manager.cpp	PaletteManager::stepFadePalette	fixed	1440:03a0	#176 one DAC step per tick toward the target
+gfx/palette_manager.cpp	PaletteManager::transformPalette	na		palette storage and output (port side)
+gfx/palette_manager.cpp	PaletteManager::untransformPalette	na		palette storage and output (port side)
+gfx/palette_manager.cpp	PaletteManager::updatedPalette	na		palette storage and output (port side)
+gfx/palette_manager.cpp	PaletteManager::~PaletteManager	na		palette storage and output (port side)
+gfx/raw_shape_frame.cpp	RawShapeFrame::RawShapeFrame	na		shape data access
+gfx/raw_shape_frame.cpp	RawShapeFrame::getConvertShapeFrame	na		shape data access
+gfx/raw_shape_frame.cpp	RawShapeFrame::loadGenericFormat	na		shape data access
+gfx/raw_shape_frame.cpp	RawShapeFrame::loadPentagramFormat	na		shape data access
+gfx/raw_shape_frame.cpp	RawShapeFrame::loadU8CMPFormat	u8		U8 shape format
+gfx/raw_shape_frame.cpp	RawShapeFrame::loadU8Format	u8		U8 shape format
+gfx/raw_shape_frame.cpp	RawShapeFrame::~RawShapeFrame	na		shape data access
+gfx/render_surface.cpp	RenderSurface::BeginPainting	na		port rendering
+gfx/render_surface.cpp	RenderSurface::Blit	na		port rendering
+gfx/render_surface.cpp	RenderSurface::CrossKeyBlitMap	na		port rendering
+gfx/render_surface.cpp	RenderSurface::EndPainting	na		port rendering
+gfx/render_surface.cpp	RenderSurface::FadedBlit	na		port rendering
+gfx/render_surface.cpp	RenderSurface::GetOrigin	na		port rendering
+gfx/render_surface.cpp	RenderSurface::IsFlipped	na		port rendering
+gfx/render_surface.cpp	RenderSurface::MaskedBlit	na		port rendering
+gfx/render_surface.cpp	RenderSurface::Paint	na		port rendering
+gfx/render_surface.cpp	RenderSurface::PaintFaded	na		port rendering
+gfx/render_surface.cpp	RenderSurface::PaintHighlight	na		port rendering
+gfx/render_surface.cpp	RenderSurface::PaintHighlightInvis	na		port rendering
+gfx/render_surface.cpp	RenderSurface::PaintInvisible	na		port rendering
+gfx/render_surface.cpp	RenderSurface::PaintOutline	na		port rendering
+gfx/render_surface.cpp	RenderSurface::PaintTranslucent	na		port rendering
+gfx/render_surface.cpp	RenderSurface::RenderSurface	na		port rendering
+gfx/render_surface.cpp	RenderSurface::SetFlipped	na		port rendering
+gfx/render_surface.cpp	RenderSurface::SetOrigin	na		port rendering
+gfx/render_surface.cpp	RenderSurface::SetPixelsPointer	na		port rendering
+gfx/render_surface.cpp	RenderSurface::drawLine	na		port rendering
+gfx/render_surface.cpp	RenderSurface::drawLine32	na		port rendering
+gfx/render_surface.cpp	RenderSurface::fill32	na		port rendering
+gfx/render_surface.cpp	RenderSurface::fillBlended	na		port rendering
+gfx/render_surface.cpp	RenderSurface::fillRect	na		port rendering
+gfx/render_surface.cpp	RenderSurface::frameRect	na		port rendering
+gfx/render_surface.cpp	RenderSurface::frameRect32	na		port rendering
+gfx/render_surface.cpp	RenderSurface::getClippingRect	na		port rendering
+gfx/render_surface.cpp	RenderSurface::getSurfaceDims	na		port rendering
+gfx/render_surface.cpp	RenderSurface::setClippingRect	na		port rendering
+gfx/render_surface.cpp	RenderSurface::~RenderSurface	na		port rendering
+gfx/shape.cpp	Shape::DetectShapeFormat	na		shape data access
+gfx/shape.cpp	Shape::Shape	na		shape data access
+gfx/shape.cpp	Shape::getFrame	na		shape data access
+gfx/shape.cpp	Shape::getShapeId	na		shape data access
+gfx/shape.cpp	Shape::getTotalDimensions	na		shape data access
+gfx/shape.cpp	Shape::loadFrames	na		shape data access
+gfx/shape.cpp	Shape::loadGenericFormat	na		shape data access
+gfx/shape.cpp	Shape::loadPentagramFormat	na		shape data access
+gfx/shape.cpp	Shape::loadU8Format	u8		U8 shape format
+gfx/shape.cpp	Shape::~Shape	na		shape data access
+gfx/shape_archive.cpp	ShapeArchive::cache	na		shape data access
+gfx/shape_archive.cpp	ShapeArchive::getShape	na		shape data access
+gfx/shape_archive.cpp	ShapeArchive::isCached	na		shape data access
+gfx/shape_archive.cpp	ShapeArchive::uncache	na		shape data access
+gfx/shape_archive.cpp	ShapeArchive::~ShapeArchive	na		shape data access
+gfx/shape_frame.cpp	ShapeFrame::ShapeFrame	na		shape data access
+gfx/shape_frame.cpp	ShapeFrame::buildSpans	na		shape data access
+gfx/shape_frame.cpp	ShapeFrame::getPixel	na		shape data access
+gfx/shape_frame.cpp	ShapeFrame::hasPoint	na		shape data access
+gfx/shape_frame.cpp	ShapeFrame::load	na		shape data access
+gfx/shape_frame.cpp	ShapeFrame::~ShapeFrame	na		shape data access
+gfx/shape_info.cpp	ShapeInfo::getTypeFlag	fixed	10a0:0fef	Crusader reads bit N of the raw 9-byte record (test typeflags)
+gfx/shape_info.cpp	ShapeInfo::getTypeFlagCrusader	fixed	10a0:0fef	raw record bit; ScummVM had y/z one bit late, 17-20/36-47 unknown, 48-55 wrong
 gfx/shape_info.cpp	ShapeInfo::getTypeFlagU8	u8		
-gfx/skf_player.cpp	SKFPlayer::SKFPlayer	todo		
-gfx/skf_player.cpp	SKFPlayer::paint	todo		
-gfx/skf_player.cpp	SKFPlayer::parseEventList	todo		
-gfx/skf_player.cpp	SKFPlayer::run	todo		
-gfx/skf_player.cpp	SKFPlayer::start	todo		
-gfx/skf_player.cpp	SKFPlayer::stop	todo		
-gfx/skf_player.cpp	SKFPlayer::~SKFPlayer	todo		
-gfx/type_flags.cpp	TypeFlags::TypeFlags	todo		
-gfx/type_flags.cpp	TypeFlags::getShapeInfo	todo		
-gfx/type_flags.cpp	TypeFlags::load	todo		
-gfx/type_flags.cpp	TypeFlags::loadArmourInfo	todo		
-gfx/type_flags.cpp	TypeFlags::loadDamageDat	todo		
-gfx/type_flags.cpp	TypeFlags::loadMonsterInfo	todo		
-gfx/type_flags.cpp	TypeFlags::loadWeaponInfo	todo		
-gfx/type_flags.cpp	TypeFlags::~TypeFlags	todo		
-gfx/wpn_ovlay_dat.cpp	WpnOvlayDat::WpnOvlayDat	todo		
-gfx/wpn_ovlay_dat.cpp	WpnOvlayDat::getOverlayFrame	todo		
-gfx/wpn_ovlay_dat.cpp	WpnOvlayDat::load	todo		
-gfx/wpn_ovlay_dat.cpp	WpnOvlayDat::~WpnOvlayDat	todo		
-gumps/ask_gump.cpp	AskGump::AskGump	todo		
+gfx/skf_player.cpp	SKFPlayer::SKFPlayer	u8		U8 SKF movies
+gfx/skf_player.cpp	SKFPlayer::paint	u8		U8 SKF movies
+gfx/skf_player.cpp	SKFPlayer::parseEventList	u8		U8 SKF movies
+gfx/skf_player.cpp	SKFPlayer::run	u8		U8 SKF movies
+gfx/skf_player.cpp	SKFPlayer::start	u8		U8 SKF movies
+gfx/skf_player.cpp	SKFPlayer::stop	u8		U8 SKF movies
+gfx/skf_player.cpp	SKFPlayer::~SKFPlayer	u8		U8 SKF movies
+gfx/type_flags.cpp	TypeFlags::TypeFlags	na		shape data access
+gfx/type_flags.cpp	TypeFlags::getShapeInfo	na		shape data access
+gfx/type_flags.cpp	TypeFlags::load	fixed		keeps the raw record for get-type-flag; field decoding unchanged
+gfx/type_flags.cpp	TypeFlags::loadArmourInfo	na		port config tables
+gfx/type_flags.cpp	TypeFlags::loadDamageDat	na		shape data access
+gfx/type_flags.cpp	TypeFlags::loadMonsterInfo	na		port config tables
+gfx/type_flags.cpp	TypeFlags::loadWeaponInfo	na		port config tables
+gfx/type_flags.cpp	TypeFlags::~TypeFlags	na		shape data access
+gfx/wpn_ovlay_dat.cpp	WpnOvlayDat::WpnOvlayDat	na		shape data access
+gfx/wpn_ovlay_dat.cpp	WpnOvlayDat::getOverlayFrame	na		shape data access
+gfx/wpn_ovlay_dat.cpp	WpnOvlayDat::load	na		shape data access
+gfx/wpn_ovlay_dat.cpp	WpnOvlayDat::~WpnOvlayDat	na		shape data access
+gumps/ask_gump.cpp	AskGump::AskGump	u8		U8 conversation gump
 gumps/ask_gump.cpp	AskGump::ChildNotify	todo		
 gumps/ask_gump.cpp	AskGump::InitGump	todo		
 gumps/ask_gump.cpp	AskGump::loadData	todo		

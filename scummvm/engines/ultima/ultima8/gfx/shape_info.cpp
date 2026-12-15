@@ -72,6 +72,16 @@ bool ShapeInfo::getTypeFlagU8(int typeFlag) const {
 }
 
 bool ShapeInfo::getTypeFlagCrusader(int typeFlag) const {
+#ifdef TEMPLAR
+	// Templar: the original (10a0:0fef) returns bit (typeFlag & 7) of byte
+	// typeFlag >> 3 of the shape's 9-byte record. ScummVM's field mapping
+	// below has y and z one bit late, treats bits 17-20 (equip type) and
+	// 36-47 (anim type/data/speed) as unknown and reads the wrong bits for
+	// 48-55 (byte 6 flags).
+	if (typeFlag < 0 || typeFlag >= 72)
+		return false;
+	return (_cruRaw[typeFlag >> 3] >> (typeFlag & 7)) & 1;
+#endif
 	if (typeFlag <= 11) {       // _flags        Byte 0, 1:0-3   Bits  0-11
 		return (_flags >> typeFlag) & 1;
 	} else if (typeFlag <= 16) { // _family       Byte 1:4-7,2:0  Bits 12-16
