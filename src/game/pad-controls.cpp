@@ -44,6 +44,7 @@
 #include "ultima/ultima8/games/game_data.h"
 #include "ultima/ultima8/gfx/main_shape_archive.h"
 #include "ultima/ultima8/gfx/shape_info.h"
+#include "ultima/ultima8/world/damage_info.h"
 #include "ultima/ultima8/gumps/modal_gump.h"
 #include "ultima/ultima8/metaengine.h"
 #include "ultima/ultima8/ultima8.h"
@@ -1084,6 +1085,52 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 			         map->isChunkInOriginalArea(p.x / cs, p.y / cs) ? 1 : 0);
 		}
 		logEvent("roofed items from %d %d %d awake %d asleep %d (black roof pieces %d)", a.x, a.y, a.z, awake, asleep, roofs);
+		return true;
+	}
+	else if (!strcmp(what, "hititem")) {
+		// "hititem SHAPE DAMAGE TYPE": a new item of SHAPE 256 units east of
+		// the Silencer takes a hit (Item::receiveHitCru); logs whether its
+		// damage info takes damage, has flag 0x10, its class has gotHit,
+		// and what the hit did. "hititem 0" lists the first shapes of each
+		// kind instead.
+		unsigned shape = 0;
+		int damage = 0, type = 0;
+		const int nargs = sscanf(arg, "%i %d %d", (int *)&shape, &damage, &type);
+		MainShapeArchive *msf = GameData::get_instance()->getMainShapes();
+		if (nargs == 1 && shape == 0) {
+			int found[4] = {0, 0, 0, 0};
+			for (uint32 s = 1; s < msf->getCount(); s++) {
+				const ShapeInfo *si = msf->getShapeInfo(s);
+				if (!si || si->_family == ShapeInfo::SF_UNKEGG)
+					continue;
+				const DamageInfo *di = si->_damageInfo;
+				const bool takes = di && di->takesDamage();
+				const int kind = !takes ? 0 : di->usecodeOnDestroy() ? 1 : 2;
+				if (found[kind] >= 3)
+					continue;
+				found[kind]++;
+				logEvent("hititem shape 0x%X takes %d flag10 %d points %d", s, takes ? 1 : 0,
+				         takes && di->usecodeOnDestroy() ? 1 : 0, takes ? di->damagePoints() : 0);
+			}
+			return true;
+		}
+		if (nargs != 3)
+			return false;
+		const Point3 p = getControlledActor()->getLocation();
+		Item *item = ItemFactory::createItem(shape, 0, 0, 0, 0, 0, 0, true);
+		if (!item)
+			return false;
+		item->move(p.x + 256, p.y, p.z);
+		const ShapeInfo *si = item->getShapeInfo();
+		const DamageInfo *di = si ? si->_damageInfo : nullptr;
+		const ObjId id = item->getObjId();
+		logEvent("hititem 0x%X takes %d flag10 %d gotHit %d points %d", shape, di && di->takesDamage() ? 1 : 0,
+		         di && di->usecodeOnDestroy() ? 1 : 0, item->hasUsecodeEvent(6) ? 1 : 0, item->getDamagePoints());
+		Item::_logItemHits = true;
+		item->receiveHit(1, dir_east, damage, static_cast<uint16>(type));
+		Item::_logItemHits = false;
+		Item *after = getItem(id);
+		logEvent("hititem 0x%X after: %s points %d", shape, after ? "exists" : "gone", after ? after->getDamagePoints() : 0);
 		return true;
 	}
 	else if (!strcmp(what, "hitnpc")) {

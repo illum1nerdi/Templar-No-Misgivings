@@ -1731,6 +1731,22 @@ uint32 Item::callUsecodeEvent(uint32 event, const uint8 *args, int argsize) {
 	                   args, argsize);
 }
 
+#ifdef TEMPLAR
+bool Item::hasUsecodeEvent(uint32 event) const {
+	// The class callUsecodeEvent would use (Crusader: NPCs 2048 + id,
+	// unknown eggs 0x900 + quality).
+	uint32 class_id = _shape;
+	if (_objId < 256 && (_extendedFlags & EXT_PERMANENT_NPC))
+		class_id = _objId + (GAME_IS_U8 ? 1024 : 2048);
+	if (getFamily() == ShapeInfo::SF_UNKEGG)
+		class_id = _quality + (GAME_IS_U8 ? 0x47F : 0x900);
+	Usecode *u = GameData::get_instance()->getMainUsecode();
+	return u && u->get_class_event(class_id, event) != 0;
+}
+
+bool Item::_logItemHits = false;
+#endif
+
 uint32 Item::callUsecodeEvent_look() {                          // event 0
 	return callUsecodeEvent(0); // CONSTANT
 }
@@ -2565,6 +2581,42 @@ void Item::receiveHitCru(uint16 other, Direction dir, int damage, uint16 type) {
 	// TODO: Only calling for destruction seems to break a lot of things, so
 	// need to look more carefully at the disasm.
 	//
+#ifdef TEMPLAR
+	// CRUSADER.EXE 10a0:275f (No Remorse). An item whose damage info takes
+	// damage and lacks flag 0x10 only takes the damage. Otherwise, a hit
+	// that won't destroy a damage-taking item only takes the damage; else
+	// the gotHit event (6) runs if the class has one, and the damage is
+	// applied after it if the item still exists; with no such event
+	// nothing happens. ScummVM ran gotHit on every hit.
+	const bool takesDamage = damageInfo && damageInfo->takesDamage();
+	const bool usecodeFirst = !takesDamage || damageInfo->usecodeOnDestroy();
+	ObjId self = _objId;
+	const char *what;
+	if (!GAME_IS_REMORSE) {
+		what = "usecode";
+		callUsecodeEvent_gotHit(0x4000, (type << 8) | (damage & 0xff));
+		if (damageInfo && damageInfo->applyToItem(this, damage))
+			Kernel::get_instance()->killProcesses(self, Kernel::PROC_TYPE_ALL, true);
+	} else if (!usecodeFirst || (takesDamage && !damageInfo->wouldDestroyItem(this, damage))) {
+		what = "damage";
+		if (damageInfo->applyToItem(this, damage))
+			Kernel::get_instance()->killProcesses(self, Kernel::PROC_TYPE_ALL, true);
+	} else if (hasUsecodeEvent(6)) {
+		what = "usecode";
+		callUsecodeEvent_gotHit(0x4000, (type << 8) | (damage & 0xff));
+		Item *still = getItem(self);
+		if (still && takesDamage && damageInfo->applyToItem(still, damage))
+			Kernel::get_instance()->killProcesses(self, Kernel::PROC_TYPE_ALL, true);
+		if (!still)
+			return;
+	} else {
+		what = "nothing";
+	}
+	if (_logItemHits)
+		Templar::logEvent("item hit %u shape 0x%X damage %d type %d: %s", self, _shape, damage, type, what);
+	if (!getItem(self))
+		return;
+#else
 	bool callUsecode = true;// damageInfo && damageInfo->wouldDestroyItem(this, damage);
 
 	if (callUsecode)
@@ -2576,6 +2628,7 @@ void Item::receiveHitCru(uint16 other, Direction dir, int damage, uint16 type) {
 			Kernel::get_instance()->killProcesses(_objId, Kernel::PROC_TYPE_ALL, true);
 		}
 	}
+#endif
 
 	// Fixed items or 0 weight items can't move.
 	// Only damage types 3 and 4 move items in Crusader.
