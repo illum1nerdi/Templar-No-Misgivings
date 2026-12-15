@@ -63,6 +63,12 @@ public:
 #ifdef TEMPLAR
 	/// A fade from the current palette to Crusader's greyscale (not added to the kernel).
 	static PaletteFaderProcess *makeGreyFade(int frames);
+	/// The original's fade (1440:0000 with step 1, run 1440:03a0): each colour
+	/// component moves one step of 63 per tick from its value under \p from
+	/// toward its value under \p to, and the fade ends when all have arrived
+	/// (not added to the kernel).
+	static PaletteFaderProcess *makeStepFade(const int16 from[12], const int16 to[12], int priority);
+	bool isStepFade() const { return _maxCounter < 0; }
 #endif
 	INTRINSIC(I_fadeToGivenColor);
 	INTRINSIC(I_fadeToGamePal);

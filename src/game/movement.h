@@ -55,6 +55,7 @@ struct MoveTuning {
 	bool quickTurns = false;   // sharp turns while moving don't slow to a walk and turn on the spot
 	bool startTurn = true;     // setting off from a standstill turns to face the new way first
 	int startTurnSpeed = 100;  // that turn's speed, percent
+	bool shiftSlowsAim = false; // weapon out: the keyboard turns fast, Shift (run) slows it (reversed from the original)
 	int keyTurnSpeed = 100;    // turning on the spot with the keyboard's turn keys (tank controls), percent
 	int sidestepDistance = 100; // how far the side steps carry him, percent
 	int backstepDistance = 100; // the back step (retreat) with the weapon out, percent

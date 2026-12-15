@@ -1,0 +1,20 @@
+# Shot items as in the DOS original (CRUSADER.EXE 10a0:275f): an item whose
+# damage info takes damage without flag 0x10 only takes the damage; with the
+# flag (or with no damage info) a hit that won't destroy it only takes the
+# damage, a destroying hit runs the class's gotHit event first if it has one
+# (then the damage if the item is still there), and with no gotHit event
+# nothing happens. ScummVM ran gotHit on every hit.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return             # NEW GAME on the main menu
+f1200  key press return             # Loose Cannon
++600   key press escape             # skip the briefing
++60    do hititem 0x39 5 1          # takes damage, no flag 0x10: damage only
++30    do hititem 0x5E 5 1          # flag 0x10, not destroyed: damage only
++30    do hititem 0x5E 250 1        # flag 0x10, destroyed: gotHit if any
++30    do hititem 0x3C1 250 1
++30    do hititem 0x343 250 1       # barrel
++30    do hititem 0x2 250 1         # no damage info
++60    quit

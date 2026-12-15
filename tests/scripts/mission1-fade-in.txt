@@ -1,0 +1,18 @@
+# Mission 1 fades in from black after the briefing, as the DOS original does
+# (docs/accuracy.md): the new game makes the palette all black, the briefing
+# puts that back when it ends, and the mission's script fades to the game
+# palette with every colour component climbing one step of 63 per tick until it
+# reaches its own value, so the picture comes up pale and gains its colours
+# last. Before, a second fade from white ran alongside and the two took turns.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return             # NEW GAME on the main menu
+f1200  key press return             # Loose Cannon
++600   key press escape             # skip the briefing
++2     screenshot 01-black.png
++16    screenshot 02-pale.png
++40    screenshot 03-colour-coming.png
++160   screenshot 04-done.png
++1     quit

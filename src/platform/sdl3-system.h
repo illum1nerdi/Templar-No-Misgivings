@@ -48,6 +48,9 @@ class InputScript;
 
 class OSystem_SDL3 final : public BaseBackend, public Common::EventSource, public PaletteManager {
 public:
+	// Whether the mouse pointer is drawn now (the game wants one and the mouse
+	// was used in the last 5 seconds).
+	bool cursorShown();
 	explicit OSystem_SDL3(const LaunchOptions &options);
 	~OSystem_SDL3() override;
 
@@ -290,6 +293,14 @@ private:
 	bool _cursorPaletteEnabled;
 	bool _cursorVisible;
 	bool _cursorDirty;
+	// The pointer shows only while the mouse is in use: it appears on mouse
+	// movement or a click and hides kMouseIdleHideMs after the last one, or at
+	// once on controller input. Touch never shows it.
+	static const uint32 kMouseIdleHideMs = 5000;
+	bool _mouseActive;
+	uint32 _mouseActiveAt;
+	bool _lastEventFromTouch;
+	void noteMouseActivity(const Common::Event &event, bool fromTouch);
 	int _mouseX, _mouseY;
 
 	// Audio

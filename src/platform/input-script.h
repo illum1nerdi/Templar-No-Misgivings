@@ -28,6 +28,7 @@
  *                                anim <n> (the animation playing, an Animation::Sequence number),
  *                                z <n> (the Silencer's height),
  *                                open keypad|terminal|debug|none (the dialog on screen),
+ *                                pointer shown|hidden (the mouse pointer is drawn),
  *                                keypad <value> (what the last keypad closed with; -1 = cancelled)
  *   open keypad <code>           show the game's keypad (as a door would) expecting <code>
  *   open terminal <text>         show a computer terminal with <text> ('^' starts a new screen)

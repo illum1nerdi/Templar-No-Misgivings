@@ -227,8 +227,16 @@ int Mouse::getMouseFrame() {
 
 	switch (cursor) {
 	case MOUSE_NORMAL: {
+#ifdef TEMPLAR
+		// Templar: in play the pointer is the red arrow the menus use (frame
+		// 36), so a mouse can point at things (e.g. Ctrl+A room marks). The
+		// backend hides it 5 seconds after the mouse was last used.
+		if (GAME_IS_CRUSADER)
+			return 36;
+#else
 		if (GAME_IS_CRUSADER)
 			return -1;
+#endif
 
 		bool combat = false;
 		bool combatRun = false;

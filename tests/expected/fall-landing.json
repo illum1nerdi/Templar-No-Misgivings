@@ -1,0 +1,16 @@
+{
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "landing npc 1 anim 0x0 height 40: land",
+    "landing npc 1 anim 0x1 height 40: land",
+    "landing npc 1 anim 0x3 height 40: none",
+    "landing npc 1 anim 0x3A height 40: none",
+    "landing npc 1 anim 0x38 height 40: none",
+    "landing npc 1 anim 0x0 height 24: land",
+    "landing npc 1 anim 0x0 height 23: none",
+    "landing npc 2 anim 0x0 height 40: none",
+    "landing npc 1 anim 0x2 height 84: land",
+    "tick 66: search auto 9263 shape 0x102 (nearest)"
+  ]
+}

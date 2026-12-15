@@ -115,6 +115,23 @@ PaletteFaderProcess::~PaletteFaderProcess(void) {
 void PaletteFaderProcess::run() {
 	int16   matrix[12];
 
+#ifdef TEMPLAR
+	if (isStepFade()) {
+		// _counter counts the steps taken. A step is 1 of 63 DAC levels.
+		_counter++;
+		PaletteManager *pm = PaletteManager::get_instance();
+		const int32 limit = (_counter * 255) / 63;
+		const Palette *pal = pm->getPalette(PaletteManager::Pal_Game);
+		if (_counter >= 63 || (pal && pal->stepFadeDistance(_oldMatrix, _newMatrix) <= limit)) {
+			pm->transformPalette(PaletteManager::Pal_Game, _newMatrix);
+			terminate();
+		} else {
+			pm->stepFadePalette(PaletteManager::Pal_Game, _oldMatrix, _newMatrix, limit);
+		}
+		return;
+	}
+#endif
+
 	for (int i = 0; i < 12; i++) {
 		int32 o = _oldMatrix[i] * _counter;
 		int32 n = _newMatrix[i] * (_maxCounter - _counter);
@@ -175,12 +192,23 @@ uint32 PaletteFaderProcess::I_fadeToPaletteTransform(const uint8 *args,
 	return Kernel::get_instance()->addProcess(_fader);
 }
 
+#ifdef TEMPLAR
+static uint32 startStepFade(const int16 to[12], unsigned int argsize, const uint8 *args);
+#endif
+
 uint32 PaletteFaderProcess::I_fadeToBlack(const uint8 *args,
 		unsigned int argsize) {
 	if (_fader && _fader->_priority > 0x7FFF)
 		return 0;
 	else if (_fader && !_fader->is_terminated())
 		_fader->terminate();
+
+#ifdef TEMPLAR
+	if (GAME_IS_CRUSADER) {
+		static const int16 black[12] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+		return startStepFade(black, argsize, args);
+	}
+#endif
 
 	int nsteps = (GAME_IS_U8 ? 30 : 40);
 	if (argsize > 0) {
@@ -277,6 +305,29 @@ PaletteFaderProcess *PaletteFaderProcess::makeGreyFade(int frames) {
 	return new PaletteFaderProcess(pal->_matrix, GreyFadeMatrix, 0x7FFF, frames);
 }
 
+PaletteFaderProcess *PaletteFaderProcess::makeStepFade(const int16 from[12], const int16 to[12], int priority) {
+	PaletteFaderProcess *fader = new PaletteFaderProcess(from, to, priority, 1);
+	fader->_counter = 0;
+	fader->_maxCounter = -1;
+	return fader;
+}
+
+// The original's fade to the game palette or to black (intrinsics 07B, 09C,
+// 09D: 1440:07cc, 1440:06f4, 1440:0bc6; 078, 09E: 1440:06e6, 1440:04ea). The
+// number passed in only matters when it is 0: then the palette is set at once
+// (1440:0000). Otherwise it is a step fade from the palette on screen.
+static uint32 startStepFade(const int16 to[12], unsigned int argsize, const uint8 *args) {
+	PaletteManager *pm = PaletteManager::get_instance();
+	if (argsize >= 2 && (args[0] | (args[1] << 8)) == 0) {
+		pm->transformPalette(PaletteManager::Pal_Game, to);
+		return 0;
+	}
+	int16 from[12];
+	pm->getTransformMatrix(from, PaletteManager::Pal_Game);
+	PaletteFaderProcess::_fader = PaletteFaderProcess::makeStepFade(from, to, 0x7FFF);
+	return Kernel::get_instance()->addProcess(PaletteFaderProcess::_fader);
+}
+
 #endif
 uint32 PaletteFaderProcess::I_fadeToGreyScale(const uint8 * /*args*/,
 unsigned int /*argsize*/) {
@@ -313,6 +364,11 @@ uint32 PaletteFaderProcess::I_fadeToGamePal(const uint8 *args,
 		return 0;
 	else if (_fader && !_fader->is_terminated())
 		_fader->terminate();
+
+#ifdef TEMPLAR
+	if (GAME_IS_CRUSADER)
+		return startStepFade(NoFadeMatrix, argsize, args);
+#endif
 
 	int nsteps = (GAME_IS_U8 ? 30 : 20);
 	if (argsize > 0) {

@@ -1,0 +1,14 @@
+# Where a shot ends, as in the DOS original (CRUSADER.EXE 1138:1098): only
+# between its last point and its new one, so a missile that runs out of time
+# ends where it is instead of striking whatever lies ahead (ScummVM kept going
+# along the line); a big item hit moves the splash in by 32 per footpad step
+# past 2 (ScummVM 16); NPCs get the original's 8-step direction.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return             # NEW GAME on the main menu
+f1200  key press return             # Loose Cannon
++600   key press escape             # skip the briefing
++60    do shootat 0x3C 1            # 4x4x4 block at x: the splash moves in to x - 64
++120   quit

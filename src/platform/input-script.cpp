@@ -210,7 +210,7 @@ bool InputScript::parseLine(const Common::String &lineIn, int lineNo, uint32 &la
 		return true;
 	}
 	if ((cmd == "open" && w.size() >= 4 && (w[2] == "keypad" || w[2] == "terminal")) ||
-	    (cmd == "do" && w.size() >= 4 && (w[2] == "hurt" || w[2] == "explode" || w[2] == "barrels" || w[2] == "spawn" || w[2] == "teleport" || w[2] == "map" || w[2] == "targets" || w[2] == "sight" || w[2] == "guards" || w[2] == "sounds" || w[2] == "eggs" || w[2] == "canexist" || w[2] == "shieldhit" || w[2] == "attacksounds" || w[2] == "attackturn" || w[2] == "hitnpc" || w[2] == "shieldmove" || w[2] == "roofs" || w[2] == "items" || w[2] == "hurl" || w[2] == "find" || w[2] == "room" || w[2] == "roomstate" || w[2] == "stance" || w[2] == "weapon" || w[2] == "give" || w[2] == "hp")) ||
+	    (cmd == "do" && w.size() >= 4 && (w[2] == "hurt" || w[2] == "explode" || w[2] == "barrels" || w[2] == "spawn" || w[2] == "teleport" || w[2] == "map" || w[2] == "targets" || w[2] == "sight" || w[2] == "guards" || w[2] == "sounds" || w[2] == "eggs" || w[2] == "canexist" || w[2] == "shieldhit" || w[2] == "attacksounds" || w[2] == "attackturn" || w[2] == "hitnpc" || w[2] == "hititem" || w[2] == "shootitem" || w[2] == "splash" || w[2] == "bounce" || w[2] == "explodeitem" || w[2] == "landing" || w[2] == "fireblocked" || w[2] == "shootat" || w[2] == "shieldmove" || w[2] == "roofs" || w[2] == "items" || w[2] == "hurl" || w[2] == "find" || w[2] == "room" || w[2] == "roomstate" || w[2] == "stance" || w[2] == "weapon" || w[2] == "give" || w[2] == "hp")) ||
 	    (cmd == "do" && w.size() >= 3 && (w[2] == "fastarea" || w[2] == "where" || w[2] == "roof" || w[2] == "minimap" || w[2] == "inventory" || w[2] == "reticle"))) {
 		c.kind = kOpen;
 		c.arg = w[2];
@@ -462,9 +462,9 @@ void InputScript::runCheck(const Command &c, uint32 frame) {
 		g_scriptFailures++;
 		return;
 	}
-	const Common::String state = Common::String::format("at %d,%d,%d dir %d anim %d%s%s%s rounds %u dialog %d keypad %d",
+	const Common::String state = Common::String::format("at %d,%d,%d dir %d anim %d%s%s%s rounds %u dialog %d keypad %d clock %u",
 		now.x, now.y, now.z, now.dir, now.anim, now.combat ? " combat" : "", now.kneeling ? " kneeling" : "", now.busy ? " busy" : "", now.roundsFired,
-		now.openDialog, now.keypadResult);
+		now.openDialog, now.keypadResult, _system.getMillis());
 
 	if (c.kind == kMark) {
 		for (uint i = 0; i < _markNames.size(); i++) {
@@ -482,7 +482,9 @@ void InputScript::runCheck(const Command &c, uint32 frame) {
 
 	const Common::String &check = w[0];
 	bool ok = false, known = true;
-	if (check == "open" && w.size() >= 2) {
+	if (check == "pointer" && w.size() >= 2) {
+		ok = _system.cursorShown() == (w[1] == "shown");
+	} else if (check == "open" && w.size() >= 2) {
 		static const char *const names[] = { "none", "keypad", "terminal", "debug" };
 		ok = now.openDialog >= 0 && now.openDialog < 4 && w[1] == names[now.openDialog];
 	} else if (check == "anim" && w.size() >= 2) {

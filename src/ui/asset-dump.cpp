@@ -199,6 +199,24 @@ void dumpGumpShapes(const Common::String &dir) {
 		}
 	}
 
+	// The mouse pointers (static/mouse.shp), in the palette the game uses for them.
+	if (Shape *mouse = const_cast<Shape *>(GameData::get_instance()->getMouse())) {
+		Common::Path sub = base.join("mouse");
+		Common::FSNode(sub).createDirectory();
+		for (uint32 f = 0; f < mouse->frameCount(); f++) {
+			const ShapeFrame *frame = mouse->getFrame(f);
+			if (!frame || frame->_width <= 0 || frame->_height <= 0)
+				continue;
+			RenderSurface surf(frame->_width, frame->_height, fmt);
+			surf.BeginPainting();
+			surf.fill32(TEX32_PACK_RGB(255, 0, 255), 0, 0, frame->_width, frame->_height);
+			surf.Paint(mouse, f, frame->_xoff, frame->_yoff);
+			surf.EndPainting();
+			if (writeSurface(&surf, sub.join(Common::String::format("mouse_%02u_%dx%d.png", f, frame->_width, frame->_height))))
+				written++;
+		}
+	}
+
 	// Every glyph of every game font, in rows of 32 (frame n is character n
 	// for most fonts). Fonts are shapes; some have empty frames.
 	FontShapeArchive *fontArchive = GameData::get_instance()->getFonts();

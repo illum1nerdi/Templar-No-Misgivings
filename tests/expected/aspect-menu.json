@@ -1,8 +1,8 @@
 {
-  "01-display.png": "771689bc979629d73b94e0bce9739029",
-  "02-menu-16x10.png": "a2fc1b0d28968d927c4e24b9b88d6d8e",
-  "03-game-16x10.png": "58e29cc84ec7e28daf01b9ac60c0df51",
-  "04-game-display.png": "1f3de680e5ee9e811727c14c04c63cf8",
+  "01-display.png": "6b44032e51e51dc5bf45140f22961cd3",
+  "02-menu-16x10.png": "2d4e338ba50cc5912c217217d801f1fe",
+  "03-game-16x10.png": "d0d3b969921ba8a41fa9beb442f7241b",
+  "04-game-display.png": "0f0053509a41070a90b0766c8802faf1",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
