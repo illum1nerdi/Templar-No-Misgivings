@@ -28,6 +28,7 @@
 #include "ultima/ultima8/world/get_object.h"
 #include "ultima/ultima8/world/world.h"
 #include "ultima/ultima8/world/actors/actor.h"
+#include "ultima/ultima8/misc/direction_util.h"
 #include "ultima/ultima8/usecode/uc_list.h"
 #include "ultima/ultima8/kernel/kernel.h"
 #include "ultima/ultima8/audio/audio_process.h"
@@ -265,6 +266,15 @@ void FireType::applySplashDamageAround(const Point3 &pt, int damage, int rangedi
 		else
 			splashdir = dir_north;
 #ifdef TEMPLAR
+		if (GAME_IS_REMORSE) {
+			// 1120:039c: each item gets the direction from the blast centre
+			// to itself (10d0:01c7, 16 directions), so things fly away from
+			// it. ScummVM gave every item the source's direction to the
+			// centre.
+			const Point3 ip = splashitem->getLocation();
+			splashdir = (ip.x == pt.x && ip.y == pt.y) ? dir_current :
+				Direction_GetWorldDir(ip.y - pt.y, ip.x - pt.x, dirmode_16dirs);
+		}
 		// CRUSADER.EXE 1120:039c hands the splash centre to the hit (1128:026b).
 		MainActor *hitAvatar = dynamic_cast<MainActor *>(splashitem);
 		if (hitAvatar)

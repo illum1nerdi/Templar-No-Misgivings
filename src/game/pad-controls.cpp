@@ -45,6 +45,7 @@
 #include "ultima/ultima8/gfx/main_shape_archive.h"
 #include "ultima/ultima8/gfx/shape_info.h"
 #include "ultima/ultima8/world/damage_info.h"
+#include "ultima/ultima8/usecode/usecode.h"
 #include "ultima/ultima8/gumps/modal_gump.h"
 #include "ultima/ultima8/metaengine.h"
 #include "ultima/ultima8/ultima8.h"
@@ -1087,6 +1088,24 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		logEvent("roofed items from %d %d %d awake %d asleep %d (black roof pieces %d)", a.x, a.y, a.z, awake, asleep, roofs);
 		return true;
 	}
+	else if (!strcmp(what, "shootitem")) {
+		// "shootitem SHAPE DAMAGE TYPE": a shot hits a new item of SHAPE 256
+		// units east of the Silencer (Item::receiveShotCru), logging the
+		// gotHit/damage choice and any hurl.
+		unsigned shape = 0;
+		int damage = 0, type = 0;
+		if (sscanf(arg, "%i %d %d", (int *)&shape, &damage, &type) != 3)
+			return false;
+		const Point3 p = getControlledActor()->getLocation();
+		Item *item = ItemFactory::createItem(shape, 0, 0, 0, 0, 0, 0, true);
+		if (!item)
+			return false;
+		item->move(p.x + 256, p.y, p.z);
+		Item::_logItemHits = true;
+		item->receiveShotCru(dir_east, damage, static_cast<uint16>(type));
+		Item::_logItemHits = false;
+		return true;
+	}
 	else if (!strcmp(what, "hititem")) {
 		// "hititem SHAPE DAMAGE TYPE": a new item of SHAPE 256 units east of
 		// the Silencer takes a hit (Item::receiveHitCru); logs whether its
@@ -1105,12 +1124,14 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 					continue;
 				const DamageInfo *di = si->_damageInfo;
 				const bool takes = di && di->takesDamage();
-				const int kind = !takes ? 0 : di->usecodeOnDestroy() ? 1 : 2;
+				Usecode *uc = GameData::get_instance()->getMainUsecode();
+				const bool movable = !si->is_fixed() && si->_weight != 0 && !(uc && uc->get_class_event(s, 6));
+				const int kind = movable ? 3 : !takes ? 0 : di->usecodeOnDestroy() ? 1 : 2;
 				if (found[kind] >= 3)
 					continue;
 				found[kind]++;
-				logEvent("hititem shape 0x%X takes %d flag10 %d points %d", s, takes ? 1 : 0,
-				         takes && di->usecodeOnDestroy() ? 1 : 0, takes ? di->damagePoints() : 0);
+				logEvent("hititem shape 0x%X takes %d flag10 %d points %d movable without gotHit %d", s, takes ? 1 : 0,
+				         takes && di->usecodeOnDestroy() ? 1 : 0, takes ? di->damagePoints() : 0, movable ? 1 : 0);
 			}
 			return true;
 		}

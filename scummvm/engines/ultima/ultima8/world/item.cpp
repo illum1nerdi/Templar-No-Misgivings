@@ -2566,6 +2566,66 @@ void Item::receiveHitU8(uint16 other, Direction dir, int damage, uint16 type) {
 }
 
 
+#ifdef TEMPLAR
+bool Item::gotHitCru(int damage, uint16 type) {
+	// CRUSADER.EXE 10a0:275f (No Remorse). An item whose damage info takes
+	// damage and lacks flag 0x10 only takes the damage. Otherwise, a hit
+	// that won't destroy a damage-taking item only takes the damage; else
+	// the gotHit event (6) runs if the class has one, and the damage is
+	// applied after it if the item still exists; with no such event
+	// nothing happens. ScummVM ran gotHit on every hit.
+	// Returns whether the class has a gotHit event.
+	const ShapeInfo *shapeInfo = getShapeInfo();
+	const DamageInfo *damageInfo = shapeInfo ? shapeInfo->_damageInfo : nullptr;
+	const bool takesDamage = damageInfo && damageInfo->takesDamage();
+	const bool usecodeFirst = !takesDamage || damageInfo->usecodeOnDestroy();
+	const bool hasGotHit = hasUsecodeEvent(6);
+	const ObjId self = _objId;
+	const uint32 shape = _shape;
+	const char *what;
+	if (!usecodeFirst || (takesDamage && !damageInfo->wouldDestroyItem(this, damage))) {
+		what = "damage";
+		if (damageInfo->applyToItem(this, damage))
+			Kernel::get_instance()->killProcesses(self, Kernel::PROC_TYPE_ALL, true);
+	} else if (hasGotHit) {
+		what = "usecode";
+		callUsecodeEvent_gotHit(0x4000, (type << 8) | (damage & 0xff));
+		Item *still = getItem(self);
+		if (still && takesDamage && damageInfo->applyToItem(still, damage))
+			Kernel::get_instance()->killProcesses(self, Kernel::PROC_TYPE_ALL, true);
+	} else {
+		what = "nothing";
+	}
+	if (_logItemHits)
+		Templar::logEvent("item hit %u shape 0x%X damage %d type %d: %s", self, shape, damage, type, what);
+	return hasGotHit;
+}
+
+void Item::receiveShotCru(Direction dir, int damage, uint16 type) {
+	// CRUSADER.EXE 1138:135e: a shot hitting an item that isn't an NPC
+	// gives it the sprite's damage unscaled (10a0:275f); then, if its class
+	// has no gotHit event and it isn't fixed, the hit handler 1128:026b
+	// runs with no damage (counted as 1 after scaling) and a random
+	// direction from (rand() << 3) / 32768, that is 0-7, so the hurl only
+	// ever goes from north round to south-south-east.
+	const ObjId self = _objId;
+	if (!GAME_IS_REMORSE) {
+		receiveHit(0, dir, damage, type);
+		return;
+	}
+	const bool hasGotHit = gotHitCru(damage, type);
+	Item *item = getItem(self);
+	if (!item || hasGotHit)
+		return;
+	const ShapeInfo *si = item->getShapeInfo();
+	if (!si || si->is_fixed())
+		return;
+	Common::RandomSource &rs = Ultima8Engine::get_instance()->getRandomSource();
+	item->receiveHitCru(0, static_cast<Direction>(rs.getRandomNumber(7)), 0, type);
+}
+
+#endif
+
 void Item::receiveHitCru(uint16 other, Direction dir, int damage, uint16 type) {
 	damage = scaleReceivedDamageCru(damage, type);
 	const ShapeInfo *shapeInfo = getShapeInfo();
@@ -2582,38 +2642,14 @@ void Item::receiveHitCru(uint16 other, Direction dir, int damage, uint16 type) {
 	// need to look more carefully at the disasm.
 	//
 #ifdef TEMPLAR
-	// CRUSADER.EXE 10a0:275f (No Remorse). An item whose damage info takes
-	// damage and lacks flag 0x10 only takes the damage. Otherwise, a hit
-	// that won't destroy a damage-taking item only takes the damage; else
-	// the gotHit event (6) runs if the class has one, and the damage is
-	// applied after it if the item still exists; with no such event
-	// nothing happens. ScummVM ran gotHit on every hit.
-	const bool takesDamage = damageInfo && damageInfo->takesDamage();
-	const bool usecodeFirst = !takesDamage || damageInfo->usecodeOnDestroy();
-	ObjId self = _objId;
-	const char *what;
-	if (!GAME_IS_REMORSE) {
-		what = "usecode";
+	const ObjId self = _objId;
+	if (GAME_IS_REMORSE) {
+		gotHitCru(damage, type);
+	} else {
 		callUsecodeEvent_gotHit(0x4000, (type << 8) | (damage & 0xff));
 		if (damageInfo && damageInfo->applyToItem(this, damage))
 			Kernel::get_instance()->killProcesses(self, Kernel::PROC_TYPE_ALL, true);
-	} else if (!usecodeFirst || (takesDamage && !damageInfo->wouldDestroyItem(this, damage))) {
-		what = "damage";
-		if (damageInfo->applyToItem(this, damage))
-			Kernel::get_instance()->killProcesses(self, Kernel::PROC_TYPE_ALL, true);
-	} else if (hasUsecodeEvent(6)) {
-		what = "usecode";
-		callUsecodeEvent_gotHit(0x4000, (type << 8) | (damage & 0xff));
-		Item *still = getItem(self);
-		if (still && takesDamage && damageInfo->applyToItem(still, damage))
-			Kernel::get_instance()->killProcesses(self, Kernel::PROC_TYPE_ALL, true);
-		if (!still)
-			return;
-	} else {
-		what = "nothing";
 	}
-	if (_logItemHits)
-		Templar::logEvent("item hit %u shape 0x%X damage %d type %d: %s", self, _shape, damage, type, what);
 	if (!getItem(self))
 		return;
 #else
@@ -2630,6 +2666,28 @@ void Item::receiveHitCru(uint16 other, Direction dir, int damage, uint16 type) {
 	}
 #endif
 
+#ifdef TEMPLAR
+	if (GAME_IS_REMORSE) {
+		// 1128:1036: types 3 and 4 hurl any item with weight (no fixed check)
+		// in the hit's direction, rand(10..25) (12d8:0293 is inclusive) times
+		// the tables at 1478:266e/268e, which are ScummVM's factors. The
+		// original's speeds are in its halved units, hence the 2. ScummVM
+		// pushed the other way, a little less hard, and in its own units.
+		if (shapeInfo->_weight == 0 || (type != 3 && type != 4) || (int)dir < 0 || (int)dir >= 16)
+			return;
+		static const int hurlX[] = {  0, +1, +2, +2, +2, +2, +2, +1, 0, -1, -2, -2, -2, -2, -2, -1 };
+		static const int hurlY[] = { -2, -2, -2, -1,  0, +1, +2, +2, +2, +2, +2, +1, 0, -1, -2, -2 };
+		Common::RandomSource &rs = Ultima8Engine::get_instance()->getRandomSource();
+		const int yr = rs.getRandomNumberRng(10, 25);
+		const int xr = rs.getRandomNumberRng(10, 25);
+		const int xs = 2 * xr * hurlX[(int)dir];
+		const int ys = 2 * yr * hurlY[(int)dir];
+		if (_logItemHits)
+			Templar::logEvent("item hurl %u shape 0x%X dir %d speed %d %d", _objId, _shape, (int)dir, xs, ys);
+		hurl(xs, ys, 0, 2);
+		return;
+	}
+#endif
 	// Fixed items or 0 weight items can't move.
 	// Only damage types 3 and 4 move items in Crusader.
 	if (shapeInfo->is_fixed() || shapeInfo->_weight == 0 || (type != 3 && type != 4)) {

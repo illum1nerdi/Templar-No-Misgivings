@@ -394,7 +394,11 @@ void SuperSpriteProcess::hitAndFinish() {
 		MainActor *hitAvatar = dynamic_cast<MainActor *>(item);
 		if (hitAvatar)
 			hitAvatar->setHitPoint(pt);
-		item->receiveHit(_itemNum, dir, _damage, _fireType);
+		// 1138:135e: items that aren't NPCs take the shot their own way.
+		if (GAME_IS_REMORSE && !dynamic_cast<Actor *>(item))
+			item->receiveShotCru(dir, _damage, _fireType);
+		else
+			item->receiveHit(_itemNum, dir, _damage, _fireType);
 		if (hitAvatar)
 			hitAvatar->clearHitPoint();
 #else
