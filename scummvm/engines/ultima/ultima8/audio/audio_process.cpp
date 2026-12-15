@@ -35,6 +35,10 @@
 #include "ultima/ultima8/gfx/shape_frame.h"
 #endif
 #include "ultima/ultima8/ultima8.h"
+#ifdef TEMPLAR
+#include "game/templar-search.h"
+#include "ultima/ultima8/audio/sound_flex.h"
+#endif
 
 namespace Ultima {
 namespace Ultima8 {
@@ -602,6 +606,34 @@ uint32 AudioProcess::I_playSFXCruRestart(const uint8 *args, unsigned int argsize
 #endif
 
 
+#ifdef TEMPLAR
+bool AudioProcess::_logAmbient = false;
+
+// CRUSADER.EXE 1450:02c5. A sample whose ASFX header has no loop end (+0xc,
+// most of them) is started once, as Intrinsic015 does. A looping one starts
+// only if no item is playing that sound already (1450:06c0 looks at every
+// item, not just this one) and one of the 4 looping slots is free; it loops
+// with the volume by distance. ScummVM looped every sample and only skipped a
+// copy on the same item. (The original loops the region the header gives;
+// ScummVM's sample loops whole: not changed here.)
+const char *AudioProcess::playAmbientSFXCru(int sfxNum, ObjId objId) {
+	SoundFlex *soundflx = GameData::get_instance()->getSoundFlex();
+	if (!soundflx || sfxNum < 1 || sfxNum > 0x200)
+		return "ignored";
+	if (!soundflx->cruSampleLoops(sfxNum)) {
+		playSFX(sfxNum, 0x10, objId, 0, false, PITCH_SHIFT_NONE, 0x80, false);
+		return "no loop in the sample: played once";
+	}
+	AudioMixer *mixer = AudioMixer::get_instance();
+	for (const auto &si : _sampleInfo) {
+		if (si._sfxNum == sfxNum && si._objId != 0 && mixer && mixer->isPlaying(si._channel))
+			return "already playing on an item: skipped";
+	}
+	playSFX(sfxNum, 0x10, objId, -1, false, PITCH_SHIFT_NONE, 0xff, true);
+	return "looping";
+}
+#endif
+
 uint32 AudioProcess::I_playAmbientSFXCru(const uint8 *args, unsigned int argsize) {
 	// Similar to I_playAmbientSFX, but the params are different.
 	ARG_ITEM_FROM_PTR(item)
@@ -611,6 +643,14 @@ uint32 AudioProcess::I_playAmbientSFXCru(const uint8 *args, unsigned int argsize
 		warning("I_playAmbientSFXCru: Couldn't get item %d", id_item);
 	} else {
 		AudioProcess *ap = AudioProcess::get_instance();
+#ifdef TEMPLAR
+		if (ap && GAME_IS_REMORSE) {
+			const char *what = ap->playAmbientSFXCru(sfxNum, item->getObjId());
+			if (_logAmbient)
+				Templar::logEvent("ambient sfx %d on item %u: %s", sfxNum, item->getObjId(), what);
+			return 0;
+		}
+#endif
 		if (ap)
 			ap->playSFX(sfxNum, 0x10, item->getObjId(), -1, true, PITCH_SHIFT_NONE, 0xff, true);
 		else
