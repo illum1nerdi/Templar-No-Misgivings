@@ -410,6 +410,22 @@ void SuperSpriteProcess::hitAndFinish() {
 	bool collision = !(xstep || ystep || zstep);
 	Common::List<CurrentMap::SweepItem> hits;
 
+#ifdef TEMPLAR
+	// CRUSADER.EXE 1138:1098 sweeps only from the shot's last point to its
+	// new one and, if nothing is in the way, ends there. ScummVM went on
+	// along the same line until it hit something or left the map, so a shot
+	// that ran out of time (a missile past its 125 ticks) still struck
+	// whatever lay ahead, however far away, and a miss ended at the old point.
+	if (GAME_IS_REMORSE) {
+		if (!collision) {
+			CurrentMap *map = World::get_instance()->getCurrentMap();
+			collision = map->sweepTest(start, end, dims, ShapeInfo::SI_SOLID, _source, true, &hits);
+			if (!collision)
+				pt = _pt3;
+		}
+		collision = true; // done: skip the loop below
+	}
+#endif
 	while (!collision) {
 		CurrentMap *map = World::get_instance()->getCurrentMap();
 		collision = map->sweepTest(start, end, dims, ShapeInfo::SI_SOLID,
@@ -440,8 +456,16 @@ void SuperSpriteProcess::hitAndFinish() {
 		Point3 pti = item->getLocation();
 
 		if (ifx > 2 && ify > 2 && ifz > 2) {
+#ifdef TEMPLAR
+			// 1138:145e: 16 per footpad step in the original's halved units,
+			// so 32 in ours.
+			const int32 unit = GAME_IS_REMORSE ? 32 : 16;
+			int32 ixsize = (ifx - 2) * unit;
+			int32 iysize = (ify - 2) * unit;
+#else
 			int32 ixsize = (ifx - 2) * 16;
 			int32 iysize = (ify - 2) * 16;
+#endif
 			if (pt.x < pti.x - ixsize)
 				pt.x = pti.x - ixsize;
 			if (pt.y < pti.y - iysize)
@@ -455,6 +479,16 @@ void SuperSpriteProcess::hitAndFinish() {
 		// which needs checking
 		Direction dir = Direction_GetWorldDir(pti.y - _nowpt.y, pti.x - _nowpt.x, dirmode_8dirs);
 #ifdef TEMPLAR
+		// 1138:1098: an NPC gets the direction from the shot to it by the
+		// original's 8-step rule (10d0:0120, halved units).
+		if (GAME_IS_REMORSE && dynamic_cast<Actor *>(item)) {
+			const Direction cd = Direction_CruDirTo(_nowpt.x / 2, _nowpt.y / 2, pti.x / 2, pti.y / 2);
+			if (cd != dir_current)
+				dir = cd;
+		}
+		if (_logBounce)
+			Templar::logEvent("shot type %u hits item %u shape 0x%X dir %d at %d %d %d", _fireType, item->getObjId(),
+			                  item->getShape(), static_cast<int>(dir), pt.x, pt.y, pt.z);
 		// CRUSADER.EXE 1138:1098 hands the shot's point to the hit (1128:026b),
 		// where shields 1 and 2 put their zap sprite.
 		MainActor *hitAvatar = dynamic_cast<MainActor *>(item);
@@ -471,6 +505,10 @@ void SuperSpriteProcess::hitAndFinish() {
 		item->receiveHit(_itemNum, dir, _damage, _fireType);
 #endif
 	}
+#ifdef TEMPLAR
+	if (_logBounce)
+		Templar::logEvent("shot type %u ends at %d %d %d", _fireType, pt.x, pt.y, pt.z);
+#endif
 	makeBulletSplash(pt);
 	destroyItemOrTerminate();
 }

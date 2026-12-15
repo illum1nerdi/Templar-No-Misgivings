@@ -1169,6 +1169,30 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		Item::_logExplode = false;
 		return true;
 	}
+	else if (!strcmp(what, "shootat")) {
+		// "shootat SHAPE TYPE": a new item of SHAPE 160 units east of the
+		// Silencer (none for 0) and a shot of fire type TYPE from him toward
+		// a point 1024 east (SuperSpriteProcess), logging where it ends and
+		// what it hits.
+		unsigned shape = 0;
+		int type = 0;
+		if (sscanf(arg, "%i %d", (int *)&shape, &type) != 2)
+			return false;
+		const Point3 p = getControlledActor()->getLocation();
+		if (shape) {
+			Item *item = ItemFactory::createItem(shape, 0, 0, 0, 0, 0, 0, true);
+			if (!item)
+				return false;
+			item->move(p.x + 160, p.y, p.z);
+			logEvent("shootat item %u shape 0x%X at %d %d %d", item->getObjId(), shape, p.x + 160, p.y, p.z);
+		}
+		SuperSpriteProcess::_logBounce = true;
+		Process *ssp = new SuperSpriteProcess(0x1d9, 0, p.x + 32, p.y, p.z + 16, p.x + 1024, p.y, p.z + 16,
+		                                      static_cast<uint16>(type), 1,
+		                                      static_cast<uint16>(getControlledActor()->getObjId()), 0, false);
+		Kernel::get_instance()->addProcess(ssp);
+		return true;
+	}
 	else if (!strcmp(what, "bounce")) {
 		// "bounce SHAPE": a new item of SHAPE 160 units east of the Silencer
 		// and a fire type 5 shot from him toward it (SuperSpriteProcess), so
