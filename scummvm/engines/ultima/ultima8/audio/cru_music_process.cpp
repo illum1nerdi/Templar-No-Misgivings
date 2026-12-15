@@ -207,9 +207,17 @@ void CruMusicProcess::playMusic_internal(int track) {
 	}
 
 	if (GAME_IS_REMORSE && track == 16) {
+#ifdef TEMPLAR
+		// Templar: the original (11f8:0143) steps the last letter of "m16a"
+		// before each play, d wrapping to a: m16b, m16c, m16a, ... ScummVM
+		// went a, b, c and then the credits track (offset 3).
+		_m16offset = (_m16offset + 1) % 3;
+		track += _m16offset;
+#else
 		// Loop through m16a / m16b / m16c
 		track += _m16offset;
 		_m16offset = (_m16offset + 1) % 4;
+#endif
 	}
 
 	Audio::Mixer *mixer = Ultima8Engine::get_instance()->_mixer;

@@ -62,6 +62,11 @@ private:
 	const char *const *_trackNames;
 
 public:
+#ifdef TEMPLAR
+	int currentTrack() const {
+		return _currentTrack;
+	}
+#endif
 	CruMusicProcess();
 	~CruMusicProcess() override;
 

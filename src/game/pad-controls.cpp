@@ -74,6 +74,7 @@
 #include "ultima/ultima8/gfx/palette_fader_process.h"
 #include "ultima/ultima8/gfx/cycle_process.h"
 #include "ultima/ultima8/usecode/uc_machine.h"
+#include "ultima/ultima8/audio/cru_music_process.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -1257,6 +1258,18 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		w->setVargasShield(n);
 		World::I_resetVargasShield(nullptr, 0);
 		logEvent("vargas shield %u -> %u", n, w->getVargasShield());
+		return true;
+	}
+	else if (!strcmp(what, "music")) {
+		// "music N": the play-music intrinsic (CRUSADER.EXE 11f8:0143), logging
+		// the track that plays (track 16 steps through m16b, m16c, m16a).
+		unsigned n = 0;
+		if (sscanf(arg, "%u", &n) != 1)
+			return false;
+		uint8 args[2] = {static_cast<uint8>(n), 0};
+		MusicProcess::I_playMusic(args, 2);
+		CruMusicProcess *mp = dynamic_cast<CruMusicProcess *>(MusicProcess::get_instance());
+		logEvent("music %u: track %d", n, mp ? mp->currentTrack() : -1);
 		return true;
 	}
 	else if (!strcmp(what, "npcact")) {
