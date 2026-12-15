@@ -44,6 +44,34 @@ python3 scripts/accuracy_tracker.py set Item::explode fixed 1148:0891 "once per 
 
 `update` keeps every status, address and note written by hand.
 
+## Batches (fast path)
+
+```
+eval "$(scripts/accuracy_setup.sh | grep ^export)"   # ~1 min fresh, seconds when set up
+python3 scripts/accuracy_batch.py prepare 80          # next 80 todo, decompiled in one Ghidra run
+python3 scripts/accuracy_batch.py prepare 40 --area 'world/actors/'   # or one area
+python3 scripts/accuracy_batch.py record results.tsv  # FUNC<TAB>STATUS<TAB>ADDRESS<TAB>NOTE lines
+```
+
+`scripts/accuracy_setup.sh` is idempotent: it pulls dbxxtender, downloads its **prebuilt**
+DOSBox-X (`get_dosbox.py --variant plus`, about 10 s instead of a 12-minute build), installs
+Ghidra if missing (about 30 s), unpacks the analysed `CRUSADER.EXE` Ghidra project and symbol
+exports from the private project files (never the repo), installs build packages and builds
+Templar. It prints the environment variables the other scripts read.
+
+`prepare` maps each tracker address to the start of the original routine (nearest symbol at or
+below it), decompiles all of them plus their direct callees in **one** headless Ghidra run
+(60 functions and 120 callees take about 20 s; one call per function took 8 s each), and
+writes `/tmp/accuracy-batch/<Class__method>.txt` with ScummVM's definition above the
+original's C, and `index.md`. A function without an address gets up to three "anchors":
+functions with an address whose ScummVM code calls it; its original is usually among the
+anchor's callees, which are in the same file. The Ghidra helpers are in `scripts/ghidra/`
+(`DecompileTo`, `Disassemble ADDR N`, `References ADDR`). Batch output is derived from the
+original program: keep it out of the repo.
+
+`record` applies a whole batch's results at once and refuses the file if any line names an
+unknown function or status.
+
 ## How a function is checked
 
 1. Find the original routine: the intrinsic table's address (the demo table's addresses are
