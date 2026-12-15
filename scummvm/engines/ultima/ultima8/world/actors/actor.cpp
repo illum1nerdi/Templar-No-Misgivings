@@ -1671,7 +1671,15 @@ ProcId Actor::dieCru(uint16 damageType, uint16 damagePts, Direction srcDir) {
 			dirtest[0] = _direction;
 			for (int i = 1; i < 9; i = i + 1) {
 				char testdir = (i % 2) ? 1 : -1;
+#ifdef TEMPLAR
+				// 1128:0cc7: sixteenths, so the NPC falls forwards only when
+				// hit from up to 4 sixteenths either side of where it faces
+				// (random at -4). ScummVM stepped in eighths, which covered
+				// every direction, so NPCs nearly always fell forwards.
+				dirtest[i] = static_cast<Direction>((static_cast<int>(_direction) + ((i + 1) / 2) * testdir) & 0xf);
+#else
 				dirtest[i] = Direction_TurnByDelta(_direction, ((i + 1) / 2) * testdir, dirmode_8dirs);
+#endif
 			}
 			for (int i = 0; i < 9; i++) {
 				if (dirtest[i] == srcDir) {
@@ -1715,8 +1723,21 @@ ProcId Actor::dieCru(uint16 damageType, uint16 damagePts, Direction srcDir) {
 					sfxno = MALE_DEATH_SFX[rs.getRandomNumber(2)];
 				}
 			}
+#ifdef TEMPLAR
+			// 1128:0e4d: only if the NPC isn't already making that sound.
+			AudioProcess *audio = AudioProcess::get_instance();
+			if (audio && !audio->isSFXPlayingForObject(sfxno, _objId))
+				audio->playSFX(sfxno, 0x10, _objId, 0, true);
+#else
 			AudioProcess::get_instance()->playSFX(sfxno, 0x10, _objId, 0, true);
+#endif
 		}
+#ifdef TEMPLAR
+		if (_logHits)
+			Templar::logEvent("death npc %u facing %d hit from %d falls %s%s", _objId, static_cast<int>(_direction),
+			                  static_cast<int>(srcDir), fall_backwards ? "backwards" : "forwards",
+			                  fall_random_dir ? " (random)" : "");
+#endif
 	}
 
 	return lastanim;
