@@ -88,6 +88,7 @@ that landed them.
 | NPC attack sounds as in the original (`1108:14f6`): same tables, but starting one ends the NPC's tick; set target (`10e8:1e7e`) checked, same | #160 |
 | NPC idle random turn as in the original (`1148:009c`): any of 16 directions, a lowered weapon stays down while turning; weapon ready/lower toggles checked, same | #165 |
 | NPC hit reactions as in the original (`1128:026b`): scream on the hit NPC, robot stun one time in 3 via attack timer 3, Silencer stun ends his animations, pathfinding stop range and line of fire | #168 |
+| Which way killed NPCs fall, as in the original (`1128:0cc7`): forwards only when hit from the front half (sixteenths, not eighths); death branch otherwise checked, same | #170 |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
 | Briefing backdrop as in the original: black while the grey fade runs at a mission start (no glimpse of the map), then flat dark grey (8,8,8) around the movie over the whole window at any size; tests briefing-backdrop-640/-1080p | #109 |
 | Enemy spawners in missions 2 and later (shape 0x24F, 199 of them) hatch their NPC once when they come into view, as in the original (`10a0:2b30` → `10d8:0247`): difficulty check, template from the spawner's data item, default activity started; saves keep the data (save version 7); `do map N x y z` script command; test spawner-hatch | #124 |
@@ -98,6 +99,8 @@ that landed them.
 | Floor-hatch spewer bombs fly at 70% speed along the same arc (`bomb_speed`, debug menu AIM page) and never get the reticle; `do hurl`/`do find` script commands, test spewer-bombs | #144 |
 | Accuracy reticle: the targeting reticle's size follows the chance the next shot hits (the game's own spread rules against the target's box), drawn with the original's lock-on frames and no lock-on animation; `reticle_accuracy`, sizes and "largest at" chance on the debug menu AIM page; `do reticle`, test reticle-accuracy | #152 |
 | Version rule: every merged fix or update adds 1 to the 0.X on the title screen; `bump_version.py --after/--check`, CI job `version`; screenshot tests show V0.X | #169 |
+| Keyboard turning on the spot (arrow keys, tank controls) has its own Modern speed, 150% by default (debug menu TURNS: KEYBOARD TURN SPEED); the controller keeps its faster turns | this PR |
+| Mouse pointer in play: the game's red arrow shows on mouse movement or a click and hides 5 seconds after the mouse was last used, or at once on controller input (never for touch); `expect pointer`, test mouse-pointer | #172 |
 | Minimap wall corners: wall ends closer than the Silencer is wide (96) are joined, so corners are drawn and the fog of war and the room search no longer see or walk through them; the room search keeps below the top of his floor (no way round over roofs or the floor above) and no longer counts the edge of the area as reachable, so scenery outside the buildings stays hidden; test minimap-corners | #TBD |
 
 ## Phase 1: standalone port, parity with ScummVM

@@ -89,6 +89,7 @@ OSystem_SDL3::OSystem_SDL3(const LaunchOptions &options)
 	  _outW(640), _outH(480), _safe{0, 0, 640, 480}, _wantW(640), _wantH(480), _resizePending(false),
 	  _cursorFormat(Graphics::PixelFormat::createFormatCLUT8()), _cursorHasMask(false), _cursorKeyColor(0),
 	  _cursorHotX(0), _cursorHotY(0), _cursorPaletteEnabled(false), _cursorVisible(false), _cursorDirty(true),
+	  _mouseActive(false), _mouseActiveAt(0), _lastEventFromTouch(false),
 	  _mouseX(0), _mouseY(0), _mixer(nullptr), _audioStream(nullptr), _startTicks(0), _virtualMillis(0),
 	  _timerID(0), _logFile(nullptr), _frameCount(0), _script(nullptr), _touch(nullptr) {
 	memset(_palette, 0, sizeof(_palette));
@@ -645,7 +646,7 @@ void OSystem_SDL3::drawScene(float scale, float ox, float oy) {
 		SDL_RenderTexture(_renderer, _overlayTexture, nullptr, &o);
 	}
 
-	if (_cursorVisible && _cursorSrc.getPixels()) {
+	if (cursorShown() && _cursorSrc.getPixels()) {
 		if (_cursorDirty)
 			rebuildCursorTexture();
 		if (_cursorTexture) {
@@ -1239,6 +1240,43 @@ void OSystem_SDL3::copyRectToOverlay(const void *buf, int pitch, int x, int y, i
 // Mouse cursor
 // ---------------------------------------------------------------------------
 
+void OSystem_SDL3::noteMouseActivity(const Common::Event &event, bool fromTouch) {
+	switch (event.type) {
+	case Common::EVENT_MOUSEMOVE:
+	case Common::EVENT_LBUTTONDOWN:
+	case Common::EVENT_RBUTTONDOWN:
+	case Common::EVENT_MBUTTONDOWN:
+	case Common::EVENT_WHEELUP:
+	case Common::EVENT_WHEELDOWN:
+		if (fromTouch) {
+			_mouseActive = false;
+		} else {
+			_mouseActive = true;
+			_mouseActiveAt = getMillis();
+		}
+		break;
+	case Common::EVENT_JOYBUTTON_DOWN:
+		_mouseActive = false;
+		break;
+	case Common::EVENT_JOYAXIS_MOTION:
+		if (ABS<int>(event.joystick.position) > Common::JOYAXIS_MAX / 2)
+			_mouseActive = false;
+		break;
+	default:
+		break;
+	}
+}
+
+bool OSystem_SDL3::cursorShown() {
+	if (!_cursorVisible || !_mouseActive)
+		return false;
+	if (getMillis() - _mouseActiveAt >= kMouseIdleHideMs) {
+		_mouseActive = false;
+		return false;
+	}
+	return true;
+}
+
 bool OSystem_SDL3::showMouse(bool visible) {
 	bool last = _cursorVisible;
 	_cursorVisible = visible;
@@ -1592,6 +1630,7 @@ bool OSystem_SDL3::pollEvent(Common::Event &event) {
 	if (!_pendingEvents.empty()) {
 		event = _pendingEvents.pop();
 		noteInputDevice(event);
+		noteMouseActivity(event, false);
 		if (event.type == Common::EVENT_MOUSEMOVE || (event.type >= Common::EVENT_LBUTTONDOWN && event.type <= Common::EVENT_MBUTTONUP)) {
 			_mouseX = event.mouse.x;
 			_mouseY = event.mouse.y;
@@ -1603,6 +1642,10 @@ bool OSystem_SDL3::pollEvent(Common::Event &event) {
 	while (SDL_PollEvent(&ev)) {
 		if (_touch && _touch->handleEvent(ev))
 			continue;
+		_lastEventFromTouch = (ev.type == SDL_EVENT_MOUSE_MOTION && ev.motion.which == SDL_TOUCH_MOUSEID) ||
+		                      ((ev.type == SDL_EVENT_MOUSE_BUTTON_DOWN || ev.type == SDL_EVENT_MOUSE_BUTTON_UP) &&
+		                       ev.button.which == SDL_TOUCH_MOUSEID) ||
+		                      (ev.type == SDL_EVENT_MOUSE_WHEEL && ev.wheel.which == SDL_TOUCH_MOUSEID);
 		if (translateEvent(ev, event)) {
 			// While replaying a script, real input is ignored (except quitting).
 			if (_script && _script->isPlaying() && event.type != Common::EVENT_QUIT)
@@ -1610,6 +1653,7 @@ bool OSystem_SDL3::pollEvent(Common::Event &event) {
 			if (_script)
 				_script->record(_frameCount, event);
 			noteInputDevice(event);
+			noteMouseActivity(event, _lastEventFromTouch);
 			return true;
 		}
 	}
