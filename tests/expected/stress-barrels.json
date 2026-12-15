@@ -1,5 +1,5 @@
 {
-  "01-chain.png": "6d0dc3168b7369a53254749c00197080",
+  "01-chain.png": "4d8c3e9c2ce5be32794a03ad5705cde0",
   "02-after.png": "6ced14a79ce5d1168f623513983d216d",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
@@ -9,7 +9,6 @@
     "rumble explosion low 16096 high 8048 ms 423",
     "rumble explosion low 20047 high 10023 ms 443",
     "rumble explosion low 28222 high 14111 ms 479",
-    "rumble explosion low 37478 high 18739 ms 514",
     "rumble explosion low 37478 high 18739 ms 514"
   ]
 }

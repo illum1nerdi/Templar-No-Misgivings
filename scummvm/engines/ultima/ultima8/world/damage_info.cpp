@@ -38,6 +38,17 @@ DamageInfo::DamageInfo(uint8 data[6]) {
 	_damagePoints = data[5];
 }
 
+#ifdef TEMPLAR
+bool DamageInfo::wouldDestroyItem(const Item *item, uint16 points) const {
+	if (!item || !takesDamage() || item->hasFlags(Item::FLG_GUMP_OPEN))
+		return false;
+	const uint8 itemPts = item->getDamagePoints();
+	if (itemPts != 0 && (points == 0 || points < itemPts))
+		return false;
+	return true;
+}
+#endif
+
 bool DamageInfo::applyToItem(Item *item, uint16 points) const {
 	if (!item)
 		return false;

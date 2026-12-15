@@ -688,6 +688,14 @@ private:
 
 	//! Call a Usecode Event. Use the separate functions instead!
 	uint32 callUsecodeEvent(uint32 event, const uint8 *args = 0, int argsize = 0);
+#ifdef TEMPLAR
+public:
+	//! Whether the item's usecode class has this event
+	bool hasUsecodeEvent(uint32 event) const;
+	//! Log what receiveHitCru does with an item (script do hititem)
+	static bool _logItemHits;
+private:
+#endif
 
 	//! The gametick setupLerp was last called on
 	int32 _lastSetup;
