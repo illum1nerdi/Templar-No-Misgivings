@@ -214,6 +214,81 @@ void roomShowMask(const RoomMap &m, int pad, std::vector<uint8_t> &out) {
 }
 
 // ---------------------------------------------------------------------------
+// Wall joins
+// ---------------------------------------------------------------------------
+
+namespace {
+
+int32_t lo(const WallBox &b, int axis) { return axis ? b.y0 : b.x0; }
+int32_t hi(const WallBox &b, int axis) { return axis ? b.y1 : b.x1; }
+
+/** Carry the end of x that points at y on along x's length, across the gap and over y. */
+void extendTowards(const WallBox &x, const WallBox &y, int32_t maxGap, int32_t z0, int32_t z1,
+                   std::vector<WallBox> &out) {
+	for (int axis = 0; axis < 2; axis++) {
+		const int32_t len = hi(x, axis) - lo(x, axis), across = hi(x, 1 - axis) - lo(x, 1 - axis);
+		if (len < across)
+			continue; // not along its length
+		// Only where it runs into y: y is level with it across its length,
+		// or (a corner whose ends both stop short) runs across that way.
+		const int other = 1 - axis;
+		const bool level = lo(y, other) <= hi(x, other) && hi(y, other) >= lo(x, other);
+		const bool crossing = hi(y, other) - lo(y, other) > hi(y, axis) - lo(y, axis);
+		if (!level && !crossing)
+			continue;
+		const int32_t over = std::min(hi(y, axis) - lo(y, axis), maxGap); // how far over y it goes
+		WallBox b = x;
+		b.z0 = z0;
+		b.z1 = z1;
+		int32_t a0, a1;
+		if (lo(y, axis) >= hi(x, axis)) { // y is past its high end
+			a0 = hi(x, axis);
+			a1 = lo(y, axis) + over;
+		} else if (hi(y, axis) <= lo(x, axis)) { // past its low end
+			a0 = hi(y, axis) - over;
+			a1 = lo(x, axis);
+		} else {
+			continue; // beside it
+		}
+		if (axis) {
+			b.y0 = a0;
+			b.y1 = a1;
+		} else {
+			b.x0 = a0;
+			b.x1 = a1;
+		}
+		out.push_back(b);
+	}
+}
+
+} // namespace
+
+void joinWallEnds(const std::vector<WallBox> &walls, int32_t maxGap, int32_t minZ, std::vector<WallBox> &out) {
+	out.clear();
+	std::vector<int> order(walls.size());
+	for (size_t i = 0; i < walls.size(); i++)
+		order[i] = (int)i;
+	std::sort(order.begin(), order.end(), [&](int a, int b) { return walls[a].x0 < walls[b].x0; });
+	for (size_t oi = 0; oi < order.size(); oi++) {
+		const WallBox &a = walls[order[oi]];
+		for (size_t oj = oi + 1; oj < order.size(); oj++) {
+			const WallBox &b = walls[order[oj]];
+			if (b.x0 >= a.x1 + maxGap)
+				break; // sorted by x0: the rest are further off
+			const int32_t gx = std::max<int32_t>(0, std::max(a.x0, b.x0) - std::min(a.x1, b.x1));
+			const int32_t gy = std::max<int32_t>(0, std::max(a.y0, b.y0) - std::min(a.y1, b.y1));
+			if ((gx == 0 && gy == 0) || (int64_t)gx * gx + (int64_t)gy * gy >= (int64_t)maxGap * maxGap)
+				continue; // touching or overlapping already, or too far apart
+			const int32_t z0 = std::max(a.z0, b.z0), z1 = std::min(a.z1, b.z1);
+			if (z1 - z0 < minZ)
+				continue;
+			extendTowards(a, b, maxGap, z0, z1, out);
+			extendTowards(b, a, maxGap, z0, z1, out);
+		}
+	}
+}
+
+// ---------------------------------------------------------------------------
 // Walking between heights
 // ---------------------------------------------------------------------------
 
@@ -302,8 +377,9 @@ void walkReach(const WalkGrid &g, const std::vector<WalkSeed> &seeds, const Walk
 			continue;
 		int best = -1, bestD = rules.stepUp + 1;
 		for (int k = 0; k < g.surfaces[sd.cell]; k++) {
-			const int d = std::abs(g.surface[(size_t)sd.cell * S + k] - sd.z);
-			if (d < bestD) {
+			const int sz = g.surface[(size_t)sd.cell * S + k];
+			const int d = std::abs(sz - sd.z);
+			if (d < bestD && sz >= rules.zMin && sz <= rules.zMax) {
 				bestD = d;
 				best = k;
 			}
@@ -325,7 +401,7 @@ void walkReach(const WalkGrid &g, const std::vector<WalkSeed> &seeds, const Walk
 		for (int k = 0; k < g.surfaces[cell]; k++) {
 			const int uz = g.surface[(size_t)cell * S + k];
 			const int un = cell * S + k;
-			if (reached[un] || uz <= z || uz > z + rules.lift || !g.clear(cell, z, uz, rules.height))
+			if (reached[un] || uz <= z || uz > z + rules.lift || uz > rules.zMax || !g.clear(cell, z, uz, rules.height))
 				continue;
 			reached[un] = 1;
 			queue.push_back(un);
@@ -339,7 +415,8 @@ void walkReach(const WalkGrid &g, const std::vector<WalkSeed> &seeds, const Walk
 			for (int k = 0; k < g.surfaces[n]; k++) {
 				const int nz = g.surface[(size_t)n * S + k];
 				const int nn = n * S + k;
-				if (reached[nn] || nz > z + rules.stepUp || nz < z - rules.maxDrop || !g.clear(n, nz, z, rules.height))
+				if (reached[nn] || nz > z + rules.stepUp || nz < z - rules.maxDrop || nz < rules.zMin || nz > rules.zMax ||
+				    !g.clear(n, nz, z, rules.height))
 					continue;
 				reached[nn] = 1;
 				queue.push_back(nn);
@@ -363,7 +440,8 @@ void walkReach(const WalkGrid &g, const std::vector<WalkSeed> &seeds, const Walk
 				for (int k = 0; k < g.surfaces[t]; k++) {
 					const int tz = g.surface[(size_t)t * S + k];
 					const int tn = t * S + k;
-					if (reached[tn] || tz > z + rules.jumpUp || tz < z - rules.jumpDown || !g.clear(t, tz, z, rules.height))
+					if (reached[tn] || tz > z + rules.jumpUp || tz < z - rules.jumpDown || tz < rules.zMin || tz > rules.zMax ||
+					    !g.clear(t, tz, z, rules.height))
 						continue;
 					reached[tn] = 1;
 					queue.push_back(tn);

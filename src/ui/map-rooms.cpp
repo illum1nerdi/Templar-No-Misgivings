@@ -185,15 +185,18 @@ void buildWalkGrid(const CurrentMap *map, const Item *avatar, int32 x, int32 y, 
                    std::vector<WalkSeed> &seeds) {
 	g.reset(w, h);
 	const int chunk = map->getChunkSize();
+	std::vector<WallBox> walls; // plain walls, to join their ends
 	// Floors and walls: footpad [x - xd, x) x [y - yd, y), z0 up to z0 + zd.
 	auto addScenery = [&](const ShapeInfo *si, const Point3 &l, int32 xd, int32 yd, int32 zd) {
 		if (xd <= 0 || yd <= 0 || (!si->is_solid() && !si->is_land()))
 			return;
 		const int32 thin = MIN(xd, yd), longest = MAX(xd, yd);
-		if (si->is_solid() && si->is_fixed() && si->_family != ShapeInfo::SF_GENERIC && zd >= 64 &&
-		    (thin <= 64 || longest >= 4 * thin))
+		const bool wallShaped = si->is_solid() && si->is_fixed() && zd >= 64 && (thin <= 64 || longest >= 4 * thin);
+		if (wallShaped && si->_family != ShapeInfo::SF_GENERIC)
 			return; // a door, sliding wall or panel
 		const int32 z0 = l.z, z1 = l.z + zd;
+		if (wallShaped)
+			walls.push_back({ l.x - xd, l.y - yd, l.x, l.y, z0, z1 });
 		int gx0, gx1, gy0, gy1;
 		// The top of a wall isn't somewhere to walk, even when its shape says
 		// land (many walls do): walking along them would join rooms the
@@ -257,6 +260,18 @@ void buildWalkGrid(const CurrentMap *map, const Item *avatar, int32 x, int32 y, 
 	unexpandedGlobPieces(map, cx0, cy0, cx1, cy1, pieces);
 	for (const GlobPiece &gp : pieces)
 		addScenery(gp.si, Point3(gp.x, gp.y, gp.z), gp.xd, gp.yd, gp.zd);
+	// Corners and joins the walls leave open are too narrow for him (and
+	// the maps draw them shut).
+	std::vector<WallBox> joins;
+	joinWallEnds(walls, kWallJoinGap, 32, joins);
+	for (const WallBox &b : joins) {
+		int gx0, gx1, gy0, gy1;
+		coveredCells(b.x0, b.x1, x, w, kCell / 4, gx0, gx1);
+		coveredCells(b.y0, b.y1, y, h, kCell / 4, gy0, gy1);
+		for (int gy = gy0; gy <= gy1; gy++)
+			for (int gx = gx0; gx <= gx1; gx++)
+				g.addBlock(gy * w + gx, b.z0, b.z1);
+	}
 }
 
 /** Where he can walk over an area, and which of it he can get to (see findRooms). */
@@ -264,7 +279,7 @@ struct WalkCache {
 	WalkGrid walk;
 	std::vector<uint8_t> reached;
 	uint32 map = 0, tick = 0, gen = 0;
-	int32 x = -1, y = -1;
+	int32 x = -1, y = -1, z = 0;
 	int w = 0, h = 0;
 	bool valid = false;
 };
@@ -304,14 +319,15 @@ void gatherRooms(const CurrentMap *map, const Item *avatar, int32 pz, int32 heig
 	for (uint i = 0; i < grid.size(); i++)
 		job.cells[i] = doors[i] ? kRoomDoor : grid[i] == kFloor ? kRoomFloor : kRoomBlock;
 
-	// Where he can walk, climb, drop or jump to, at any height, from where he
-	// has stood and from the people and things about. That doesn't depend on
-	// his height, so it is kept a while for the same area.
+	// Where he can walk, climb, drop or jump to on his floor, from where he
+	// has stood and from the people and things about. It is kept a while for
+	// the same area and height.
 	const uint32 tick = Kernel::get_instance()->getFrameNum();
 	job.walkBuilt = false;
-	if (!wc.valid || wc.x != x || wc.y != y || wc.w != w || wc.h != h || wc.map != a.map ||
+	if (!wc.valid || wc.x != x || wc.y != y || wc.w != w || wc.h != h || wc.map != a.map || wc.z != pz ||
 	    tick - wc.tick >= kWalkRefreshTicks || wc.gen != g_walkGen) {
 		wc.valid = true;
+		wc.z = pz;
 		wc.x = x;
 		wc.y = y;
 		wc.w = w;
@@ -334,16 +350,10 @@ void gatherRooms(const CurrentMap *map, const Item *avatar, int32 pz, int32 heig
 				if ((v._value >> b) & 1)
 					seeds.push_back({ (cy / kCell) * w + cx / kCell, b * 8 + 4 });
 		}
-		// And the edge of the area: what he can walk to from there may lead on
-		// to somewhere he can get to outside it.
-		const WalkGrid &walk = wc.walk;
-		for (int i = 0; i < w * h; i++) {
-			const int cx = i % w, cy = i / w;
-			if (cx != 0 && cy != 0 && cx != w - 1 && cy != h - 1)
-				continue;
-			for (int k = 0; k < walk.surfaces[i]; k++)
-				seeds.push_back({ i, walk.surface[(size_t)i * WalkGrid::kSurfaces + k] });
-		}
+		// Not the edge of the area: the scenery outside the buildings runs on
+		// to it, and he can't get there (Illuminerdi, 2026-12-15). The area
+		// reaches 4096 units past what the map draws, so a way round further
+		// out than that is all this misses.
 	}
 
 	job.marks.clear();
@@ -365,6 +375,11 @@ void solveRooms(RoomJob &job, WalkCache &wc) {
 	if (job.walkBuilt) {
 		WalkRules rules;
 		rules.height = job.height;
+		// Nothing higher than his floor (steps and ramps up to as high again
+		// as he is tall): a way round over roofs, wall tops or the floor above
+		// doesn't count (Illuminerdi, 2026-12-15). Down and back up again
+		// does: the catwalks over mission 1's pool are reached by lift.
+		rules.zMax = a.pz + job.height;
 		walkReach(wc.walk, job.seeds, rules, wc.reached);
 	}
 

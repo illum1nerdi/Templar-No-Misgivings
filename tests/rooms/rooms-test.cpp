@@ -23,6 +23,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -243,7 +244,84 @@ static void testWalking() {
 	}
 }
 
+// The cells a set of wall boxes and their joins cover (a cell counts when
+// half of it is covered), as rows of '#' and '.', cells of 32 units from 0,0.
+static std::vector<std::string> wallCells(const std::vector<WallBox> &walls, int w, int h, int32_t maxGap) {
+	std::vector<WallBox> all = walls, joins;
+	joinWallEnds(walls, maxGap, 32, joins);
+	all.insert(all.end(), joins.begin(), joins.end());
+	std::vector<std::string> rows(h, std::string(w, '.'));
+	for (const WallBox &b : all)
+		for (int y = 0; y < h; y++)
+			for (int x = 0; x < w; x++) {
+				const int32_t ox = std::min(b.x1, x * 32 + 32) - std::max(b.x0, x * 32);
+				const int32_t oy = std::min(b.y1, y * 32 + 32) - std::max(b.y0, y * 32);
+				if (ox >= 16 && oy >= 16)
+					rows[y][x] = '#';
+			}
+	return rows;
+}
+
+static void testWallJoins() {
+	{
+		// The corner of an alcove in mission 1: a wall along x stops 32 short
+		// of a wall along y (a picture covers the gap in the game).
+		const std::vector<WallBox> walls = { { 0, 0, 96, 32, 0, 96 }, { 128, 32, 160, 160, 0, 96 } };
+		const std::vector<std::string> got = wallCells(walls, 6, 6, 96);
+		check(got[0] == "#####.", "joins: the corner of an L is closed and drawn");
+		check(got[1] == "....#." && got[4] == "....#.", "joins: nothing else is added");
+	}
+	{
+		// Two sections of one wall with a 64-unit slot between them.
+		const std::vector<WallBox> walls = { { 0, 0, 64, 32, 0, 96 }, { 128, 0, 192, 32, 0, 96 } };
+		check(wallCells(walls, 6, 2, 96)[0] == "######", "joins: a slot narrower than him is closed");
+		check(wallCells(walls, 6, 2, 64)[0] == "##..##", "joins: but not one as wide as the gap allowed");
+	}
+	{
+		// A doorway as wide as he is stays open.
+		const std::vector<WallBox> walls = { { 0, 0, 64, 32, 0, 96 }, { 160, 0, 224, 32, 0, 96 } };
+		check(wallCells(walls, 7, 1, 96)[0] == "##...##", "joins: a doorway he fits through stays open");
+	}
+	{
+		// A wall ending short of the side of another (a T): only its end is carried on.
+		const std::vector<WallBox> walls = { { 0, 64, 96, 96, 0, 96 }, { 128, 0, 160, 192, 0, 96 } };
+		const std::vector<std::string> got = wallCells(walls, 6, 6, 96);
+		check(got[2] == "#####." && got[0] == "....#." && got[5] == "....#.", "joins: a T is closed");
+	}
+	{
+		// Walls at different heights (a low wall under a high one) aren't joined.
+		const std::vector<WallBox> walls = { { 0, 0, 96, 32, 0, 96 }, { 128, 0, 224, 32, 200, 296 } };
+		check(wallCells(walls, 7, 1, 96)[0] == "###.###", "joins: not walls at other heights");
+	}
+}
+
+static void testFloorBand() {
+	// A way round over a platform higher up (as over the roof of a turret
+	// alcove in mission 1) doesn't count when the walk keeps below the top
+	// of his floor.
+	WalkGrid g;
+	g.reset(5, 1);
+	g.addSurface(0, 0);
+	g.addSurface(1, 0);
+	g.addSurface(1, 104); // a platform with open air under it: a "lift" up
+	g.addSurface(2, 104);
+	g.addSurface(3, 104);
+	g.addSurface(3, 0);
+	g.addSurface(4, 0);
+	g.addBlock(2, 0, 104); // the wall under the platform
+	std::vector<uint8_t> reached;
+	walkReach(g, { { 0, 0 } }, WalkRules(), reached);
+	check(reachedBetween(g, reached, 4, 0, 0), "floor band: with no band he gets over the platform");
+	WalkRules rules;
+	rules.zMax = 80; // his floor at 0, steps up to 80
+	walkReach(g, { { 0, 0 } }, rules, reached);
+	check(!reachedBetween(g, reached, 4, 0, 0), "floor band: kept below the platform he doesn't");
+	check(reachedBetween(g, reached, 1, 0, 0), "floor band: but still walks his own floor");
+}
+
 int main() {
+	testWallJoins();
+	testFloorBand();
 	testWallsSplitRooms();
 	testDoorJoins();
 	testDoorChains();

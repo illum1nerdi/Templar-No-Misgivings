@@ -1,0 +1,25 @@
+# Wall corners and joins on the minimap (Illuminerdi, 2026-12-15). In the
+# first hall of mission 1 an alcove's two walls stop 32 units short of each
+# other at its corner (the walls' pictures cover the gap). The fog of war's
+# rays and the search for where he can walk used to slip through it, so the
+# scenery beyond (tanks and pipes outside the building) showed on the map.
+# Wall ends closer than he is wide (96) are now joined: the corner is drawn
+# and the scenery stays hidden, as does anything reached only over roofs or
+# a floor above his.
+#! --resolution=1920x1080 --zoom=1
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++300   do teleport 59722 61954 0 0  # facing the alcove (as in a save of Illuminerdi's)
++60    do roomstate 59722 61954 0   # the hall he stands in
++1     do roomstate 59680 60800 0   # past the alcove's corner: no way in
++1     do roomstate 59390 61374 0   # in the alcove
++5     screenshot 01-alcove-corner.png
++5     pad down back                # hold Select: the map screen
++600   pad up back
++30    screenshot 02-map-screen.png
++5     quit
