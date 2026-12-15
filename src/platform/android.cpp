@@ -29,6 +29,7 @@ bool androidImportGame(const Common::String &, const Common::String &) { return 
 void androidRefreshRates(Common::Array<float> &rates) { rates.clear(); }
 float androidRefreshHz() { return 0.0f; }
 void androidRequestRefreshRate(float) {}
+void androidPinToFastCores() {}
 } // End of namespace Templar
 
 #else
@@ -36,6 +37,8 @@ void androidRequestRefreshRate(float) {}
 #include "prepare.h"
 
 #include <SDL3/SDL.h>
+#include <sched.h>
+#include <stdio.h>
 #include <jni.h>
 #include <unistd.h>
 
@@ -603,6 +606,48 @@ void androidRequestRefreshRate(float hz) {
 		return;
 	j.env->CallStaticVoidMethod(j.cls, m, (jfloat)hz);
 	j.clearException();
+}
+
+// ---------------------------------------------------------------------------
+// Frame pacing: the game thread on the fastest cores
+// ---------------------------------------------------------------------------
+//
+// The engine draws in software on one thread. Left to the scheduler, that
+// thread ran on the mid cores held at about 60% clock, and now and then on
+// an efficiency core, so a frame's drawing took anything from 8 to 40 ms and
+// about one frame in twelve missed the display (scrolling stuttered, the
+// smooth camera looked jerky). Phones and handhelds have one or a few cores
+// that are much faster: run the game thread there.
+
+void androidPinToFastCores() {
+	long best = 0;
+	cpu_set_t fast;
+	CPU_ZERO(&fast);
+	int count = 0;
+	for (int cpu = 0; cpu < CPU_SETSIZE && cpu < 64; cpu++) {
+		char path[96];
+		snprintf(path, sizeof(path), "/sys/devices/system/cpu/cpu%d/cpufreq/cpuinfo_max_freq", cpu);
+		FILE *f = fopen(path, "r");
+		if (!f)
+			break;
+		long khz = 0;
+		if (fscanf(f, "%ld", &khz) != 1)
+			khz = 0;
+		fclose(f);
+		if (khz > best) {
+			best = khz;
+			CPU_ZERO(&fast);
+			count = 0;
+		}
+		if (khz == best && khz > 0) {
+			CPU_SET(cpu, &fast);
+			count++;
+		}
+	}
+	if (count == 0)
+		return;
+	const bool ok = sched_setaffinity(0, sizeof(fast), &fast) == 0;
+	SDL_Log("Templar: game thread %s %d fastest core(s) (%ld MHz)", ok ? "pinned to" : "could not be pinned to", count, best / 1000);
 }
 
 } // End of namespace Templar
