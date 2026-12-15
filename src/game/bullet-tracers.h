@@ -53,6 +53,9 @@ public:
 	static constexpr double kTailTicks = 2.0;   // how far the tail trails the head, in time
 	static constexpr double kMaxTail = 320.0;   // and at most this far, in world units
 	static constexpr double kLifeTicks = 240.0; // forget a shot that never ended after this
+	// A shotgun blast (SG-A1: 8 pellets, AC-88: 5) shows streaks for this many
+	// of its pellets only (Illuminerdi: 3-5 get the message across).
+	static const int kMaxPelletsPerBlast = 4;
 
 	struct Segment {
 		TracerPoint tail, head;
@@ -60,7 +63,11 @@ public:
 		bool pellet;   // a shotgun pellet: drawn thinner
 	};
 
-	/** A new shot: its id (the process), muzzle point, step per round and the tick it set off. */
+	/**
+	 * A new shot: its id (the process), muzzle point, step per round and the
+	 * tick it set off. Pellets of one blast set off on the same tick; past
+	 * kMaxPelletsPerBlast of them get no streak.
+	 */
 	void start(uint32_t id, const TracerPoint &from, const TracerPoint &step, double tick, bool pellet);
 	/** The shot has flown clear up to this point. */
 	void clearTo(uint32_t id, const TracerPoint &to);

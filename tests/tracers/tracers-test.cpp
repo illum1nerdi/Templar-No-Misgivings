@@ -122,6 +122,19 @@ int main() {
 		expect(t.count() == BulletTracers::kMax, "a shot that doesn't move is not tracked");
 	}
 
+	// A shotgun blast: streaks for kMaxPelletsPerBlast pellets only; the next blast gets its own.
+	{
+		BulletTracers t;
+		for (int i = 0; i < 8; i++)
+			t.start(200 + i, pt(0, 0, 0), pt(384, i * 10, 0), 50, true);
+		expect(t.count() == BulletTracers::kMaxPelletsPerBlast, "an 8-pellet blast shows 4 streaks");
+		t.start(300, pt(0, 0, 0), pt(384, 0, 0), 50, false);
+		expect(t.count() == BulletTracers::kMaxPelletsPerBlast + 1, "a bullet on the same tick still gets its streak");
+		for (int i = 0; i < 5; i++)
+			t.start(400 + i, pt(0, 0, 0), pt(384, i * 10, 0), 80, true);
+		expect(t.count() == 2 * BulletTracers::kMaxPelletsPerBlast + 1, "the next blast gets its own 4");
+	}
+
 	if (g_fails)
 		return 1;
 	printf("tracers: all checks passed\n");

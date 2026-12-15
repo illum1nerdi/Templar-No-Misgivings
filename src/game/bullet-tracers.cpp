@@ -62,6 +62,14 @@ void BulletTracers::start(uint32_t id, const TracerPoint &from, const TracerPoin
 	const double len = dist(zero, step);
 	if (len < 1.0)
 		return;
+	if (pellet) {
+		int blast = 0;
+		for (int i = 0; i < _count; i++)
+			if (_shots[i].pellet && _shots[i].t0 == tick && _shots[i].id != id)
+				blast++;
+		if (blast >= kMaxPelletsPerBlast)
+			return;
+	}
 	Shot *s = find(id);
 	if (s) {
 		s->ended = true; // a restart under the same id: the old one is done
