@@ -37,7 +37,10 @@ libraries, and uploads the files as the `release-dry-run` artifact. Nothing is p
 `scripts/stage_release.py` gathers a build into the folder that gets packed (program, data file
 and the shared libraries a player's PC may lack; on Linux also the AppImage's AppRun, desktop
 file and icon; on macOS the `Templar.app` bundle with `packaging/macos/Info.plist`). The icon is
-drawn for this project, the same shapes as the Android one.
+drawn for this project, the same shapes as the Android one. On Windows the same icon is built into
+templar.exe (`packaging/windows/templar.rc`): `scripts/app_icon.py` turns `packaging/linux/templar.svg`
+into `packaging/windows/templar.ico`, and `tests/packaging/test_app_icon.py` checks the file is current
+and that the built exe carries it.
 
 The Mac build leaves out libpng and FreeType (Homebrew's are one architecture only); the game uses
 neither, and screenshots it takes are BMP files there. The app is signed ad hoc, not notarized: the
