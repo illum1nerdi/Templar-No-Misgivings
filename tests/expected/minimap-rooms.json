@@ -2,7 +2,7 @@
   "01-panels-shut.png": "c8a72f126ae239cd2c7c052297d61cd1",
   "02-panels-open.png": "375800e32bd4ec54c506e189689a521b",
   "03-hall-blinks.png": "a772696ed5d87c6a34ca57be9cb7abf6",
-  "04-hall-hidden.png": "bc2714a6ec5caf400e315fee87d5a2db",
+  "04-hall-hidden.png": "af4f92d569a55f63c78be3c54e460ce0",
   "05-map-screen.png": "22fca50787c023dd9a3c08e51a46daae",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
