@@ -798,6 +798,21 @@ uint16 Actor::setActivityU8(int activity) {
 }
 
 uint16 Actor::setActivityCru(int activity) {
+#ifdef TEMPLAR
+	// CRUSADER.EXE 10e8:2cfa does not look at the weapon-ready flag (ScummVM
+	// refused any change while the weapon was out), and turns 0x70-0x72 into
+	// the default activity before anything else, so the last activity
+	// recorded is the real previous one (ScummVM recorded 0x70 first).
+	if (GAME_IS_REMORSE) {
+		if (isDead() || World::get_instance()->getControlledNPCNum() == _objId || activity == 0)
+			return 0;
+		if (activity >= 0x70 && activity <= 0x72) {
+			activity = getDefaultActivity(activity - 0x70);
+			if (activity == 0)
+				return 0;
+		}
+	} else
+#endif
 	if (isDead() || World::get_instance()->getControlledNPCNum() == _objId
 		|| hasActorFlags(ACT_WEAPONREADY) || activity == 0)
 		return 0;
@@ -858,7 +873,12 @@ uint16 Actor::setActivityCru(int activity) {
 	    // Does nothing in game..
 	    break;
 	case 7:
+#ifdef TEMPLAR
+		// 10e8:2cfa starts the surrender process whatever came before.
+		if (GAME_IS_REMORSE || _lastActivityNo != 7)
+#else
 		if (_lastActivityNo != 7)
+#endif
 			return kernel->addProcess(new SurrenderProcess(this));
 	    break;
 	case 8:
@@ -2003,6 +2023,21 @@ void Actor::setInCombatCru(int activity) {
 }
 
 void Actor::clearInCombat() {
+#ifdef TEMPLAR
+	// CRUSADER.EXE 10e8:31a1 (intrinsic and setActivity): clears the flag,
+	// and an NPC other than the controlled one, in the fast area with its
+	// weapon ready, puts the weapon away (action 0xB) before its attack
+	// process is ended. No early return when the flag was already clear.
+	if (GAME_IS_REMORSE) {
+		clearActorFlag(ACT_INCOMBAT);
+		if (World::get_instance()->getControlledNPCNum() != _objId && hasFlags(FLG_FASTAREA)
+				&& hasActorFlags(ACT_WEAPONREADY))
+			doAnim(Animation::unreadySmallWeapon, dir_current);
+		if (Process *p = getAttackProcess())
+			p->terminate();
+		return;
+	}
+#endif
 	if ((_actorFlags & ACT_INCOMBAT) == 0) return;
 
 	Process *p;

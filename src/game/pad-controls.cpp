@@ -1188,6 +1188,37 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		logEvent("ambient sfx %d on item %u: %s", sfx, npc, ap->playAmbientSFXCru(sfx, static_cast<ObjId>(npc)));
 		return true;
 	}
+	else if (!strcmp(what, "npcact")) {
+		// "npcact NPC ACTIVITY": setActivity (CRUSADER.EXE 10e8:2cfa);
+		// "npcact NPC ready": the weapon-ready flag on; "npcact NPC clear":
+		// the clrInCombat intrinsic (10e8:31a1). Logs the NPC's activity,
+		// combat and weapon state, animation and processes afterwards.
+		unsigned npc = 0;
+		char word[16] = "";
+		if (sscanf(arg, "%u %15s", &npc, word) != 2)
+			return false;
+		Actor *a = getActor(static_cast<ObjId>(npc));
+		if (!a)
+			return false;
+		if (!strcmp(word, "clear"))
+			a->clearInCombat();
+		else if (!strcmp(word, "ready"))
+			a->setActorFlag(Actor::ACT_WEAPONREADY);
+		else
+			a->setActivity(atoi(word));
+		static const uint16 types[] = {0xF0, 0x255, 0x257, 0x25e, 0x25f, AttackProcess::ATTACK_PROC_TYPE};
+		Kernel *k = Kernel::get_instance();
+		char procs[64] = "";
+		for (uint16 t : types)
+			if (k->findProcess(a->getObjId(), t))
+				snprintf(procs + strlen(procs), sizeof(procs) - strlen(procs), " 0x%X", t);
+		const ActorAnimProcess *anim = dynamic_cast<const ActorAnimProcess *>(k->findProcess(a->getObjId(), 0xF0));
+		logEvent("npcact %u %s: activity %u last %u combat %d ready %d anim %d procs%s", npc, word,
+		         a->getCurrentActivityNo(), a->getLastActivityNo(), a->isInCombat() ? 1 : 0,
+		         a->hasActorFlags(Actor::ACT_WEAPONREADY) ? 1 : 0, anim ? static_cast<int>(anim->getAction()) : -1,
+		         procs[0] ? procs : " none");
+		return true;
+	}
 	else if (!strcmp(what, "fastnpc")) {
 		// "fastnpc NPC [ACTIVITY]": NPC (after starting ACTIVITY, if given)
 		// leaves the fast area and enters it again (Item::leaveFastArea /

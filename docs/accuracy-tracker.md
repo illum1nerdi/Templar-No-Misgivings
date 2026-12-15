@@ -46,7 +46,9 @@ python3 scripts/accuracy_tracker.py set Item::explode fixed 1148:0891 "once per 
 
 ## How a function is checked
 
-1. Find the original routine: the intrinsic table's address, a caller already mapped in
+1. Find the original routine: the intrinsic table's address (the demo table's addresses are
+   shifted from v1.21 by a few bytes per region, e.g. -8 or +13 in segment `10e8`: take the
+   nearest function start in Ghidra and check it does what the intrinsic says), a caller already mapped in
    `accuracy.md` or project notes, a string or a constant (headless Ghidra, see `accuracy.md`).
 2. Decompile it and compare branch by branch with ScummVM's code: constants, units (the
    original keeps x and y halved), timing (60 ticks a second), random ranges.
