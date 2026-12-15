@@ -1,0 +1,24 @@
+# NPCs taking hits as in the DOS original (CRUSADER.EXE 1128:026b):
+# - the hit NPC screams itself (ScummVM played the scream on the attacker);
+# - damage types 7 and 15 stun the Silencer: his animations end, then
+#   animation 0x37 (ScummVM killed his pathfinder instead);
+# - robots 0x4E6, 0x338, 0x385 and 0x383 hit by types 7 or 15 get attack
+#   timer 3 (8-17 s of the attack process's idle branch) one time in 3;
+#   ScummVM paused their attack process, two times in 3.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return             # NEW GAME on the main menu
+f1200  key press return             # Loose Cannon
++600   key press escape             # skip the briefing
++60    do hitnpc 2 3 1
++1     do hitnpc 2 3 1
++30    do hitnpc 2 1 7 0x338
++1     do hitnpc 2 1 7 0x338
++1     do hitnpc 2 1 7 0x338
++1     do hitnpc 2 1 7 0x338
++1     do hitnpc 2 1 7 0x338
++1     do hitnpc 2 1 7 0x338
++30    do hitnpc 1 50 7
++5     quit

@@ -51,6 +51,7 @@
 #include "ultima/ultima8/world/get_object.h"
 #include "ultima/ultima8/world/actors/actor.h"
 #include "ultima/ultima8/kernel/kernel.h"
+#include "ultima/ultima8/world/actors/actor_anim_process.h"
 #include "ultima/ultima8/world/sprite_process.h"
 #include "ultima/ultima8/world/actors/attack_process.h"
 #include "ultima/ultima8/world/fire_type.h"
@@ -1083,6 +1084,40 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 			         map->isChunkInOriginalArea(p.x / cs, p.y / cs) ? 1 : 0);
 		}
 		logEvent("roofed items from %d %d %d awake %d asleep %d (black roof pieces %d)", a.x, a.y, a.z, awake, asleep, roofs);
+		return true;
+	}
+	else if (!strcmp(what, "hitnpc")) {
+		// The Silencer hits NPC N for DAMAGE of damage type TYPE
+		// (Actor::receiveHitCru); logs what the NPC does and its hit points.
+		// Optional SHAPE: hit it as if it had that shape (robots 0x338,
+		// 0x385, 0x383 and 0x4E6 can be stunned), then put its shape back.
+		unsigned npc = 0, shape = 0;
+		int damage = 0, type = 0;
+		const int nargs = sscanf(arg, "%u %d %d %i", &npc, &damage, &type, (int *)&shape);
+		if (nargs < 3)
+			return false;
+		Actor *a = getActor(npc);
+		if (!a)
+			return false;
+		// The Silencer's shield would take the hit from his energy: empty
+		// it. He can also be invincible at this point: lift that for the hit.
+		const uint32 guard = a->hasActorFlags(Actor::ACT_IMMORTAL | Actor::ACT_INVINCIBLE) ?
+			(a->hasActorFlags(Actor::ACT_IMMORTAL) ? Actor::ACT_IMMORTAL : 0) |
+			(a->hasActorFlags(Actor::ACT_INVINCIBLE) ? Actor::ACT_INVINCIBLE : 0) : 0;
+		if (npc == 1)
+			a->setMana(0);
+		a->clearActorFlag(guard);
+		const uint32 oldShape = a->getShape();
+		if (nargs == 4)
+			a->setShape(shape);
+		Actor::_logHits = true;
+		a->receiveHit(1, dir_current, damage, static_cast<uint16>(type));
+		Actor::_logHits = false;
+		a->setShape(oldShape);
+		a->setActorFlag(guard);
+		AttackProcess *attack = dynamic_cast<AttackProcess *>(Kernel::get_instance()->findProcess(npc, AttackProcess::ATTACK_PROC_TYPE));
+		logEvent("hit npc %u hp %d attack process %d anim %d", npc, a->getHP(), attack ? 1 : 0,
+		         Kernel::get_instance()->findProcess(npc, ActorAnimProcess::ACTOR_ANIM_PROC_TYPE) ? 1 : 0);
 		return true;
 	}
 	else if (!strcmp(what, "attackturn")) {

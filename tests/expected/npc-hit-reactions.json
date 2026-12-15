@@ -1,0 +1,21 @@
+{
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "hit npc 2 scream 0x8F",
+    "hit npc 2 hp 32 attack process 1 anim 1",
+    "hit npc 2 scream 0x8F",
+    "hit npc 2 hp 29 attack process 1 anim 1",
+    "hit npc 2 hp 28 attack process 1 anim 1",
+    "hit npc 2 hp 27 attack process 1 anim 1",
+    "hit npc 2 hp 26 attack process 1 anim 1",
+    "hit npc 2 hp 25 attack process 1 anim 1",
+    "hit npc 2 hp 24 attack process 1 anim 1",
+    "hit npc 2 stunned: attack timer 3",
+    "hit npc 2 hp 23 attack process 1 anim 1",
+    "rumble hit low 65535 high 65535 ms 280",
+    "hit npc 1 scream 0x8F",
+    "hit npc 1 stun animation",
+    "hit npc 1 hp 100 attack process 0 anim 1"
+  ]
+}

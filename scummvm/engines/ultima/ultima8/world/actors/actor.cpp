@@ -69,6 +69,7 @@
 #include "game/combat-logic.h"
 #include "game/pad-rumble.h"
 #include "game/templar-stats.h"
+#include "game/templar-search.h"
 #endif
 
 namespace Ultima {
@@ -969,6 +970,10 @@ void Actor::receiveHit(uint16 other, Direction dir, int damage, uint16 damage_ty
 	}
 }
 
+#ifdef TEMPLAR
+bool Actor::_logHits = false;
+#endif
+
 void Actor::receiveHitCru(uint16 other, Direction dir, int damage, uint16 damage_type) {
 	//
 	// This is a big stack of constants and hard-coded things.
@@ -1048,6 +1053,20 @@ void Actor::receiveHitCru(uint16 other, Direction dir, int damage, uint16 damage
 			kernel->findProcess(_objId, PathfinderProcess::PATHFINDER_PROC_TYPE) != nullptr) {
 			Point3 pt1 = getLocation();
 			Point3 pt2 = attacker->getLocation();
+#ifdef TEMPLAR
+			// 1128:0546..0652: within 0x280 (halved x, y; z as is) of the
+			// attacker, partly on screen, and only if he could shoot back
+			// from here (1128:1755 toward the attacker, 16 directions).
+			const int32 hd = MAX(MAX(abs((pt1.x >> 1) - (pt2.x >> 1)), abs((pt1.y >> 1) - (pt2.y >> 1))), abs(pt1.z - pt2.z));
+			if (hd <= 0x280 && isPartlyOnScreen()) {
+				const Direction todir = Direction_GetWorldDir(pt2.y - pt1.y, pt2.x - pt1.x, dirmode_16dirs);
+				const bool canfire = fireDistance(attacker, todir, 0, 0, 0) != 0;
+				if (_logHits)
+					Templar::logEvent("hit npc %u pathfinding: attacker in range, can fire %d", _objId, canfire ? 1 : 0);
+				if (canfire)
+					kernel->killProcesses(_objId, PathfinderProcess::PATHFINDER_PROC_TYPE, true);
+			}
+#else
 			int32 maxdiff = MAX(MAX(abs(pt1.x - pt2.x), abs(pt1.y - pt2.y)), abs(pt1.z - pt2.z));
 			if (maxdiff < 641 && isOnScreen()) {
 				// TODO: implement the equivalent of this function.  For now, we always
@@ -1058,6 +1077,7 @@ void Actor::receiveHitCru(uint16 other, Direction dir, int damage, uint16 damage
 					kernel->killProcesses(_objId, PathfinderProcess::PATHFINDER_PROC_TYPE, true);
 				// }
 			}
+#endif
 		}
 	} else {
 		damage = receiveShieldHit(damage, damage_type);
@@ -1083,11 +1103,42 @@ void Actor::receiveHitCru(uint16 other, Direction dir, int damage, uint16 damage
 			} else {
 				sfxno = 0x8f; // male scream
 			}
+#ifdef TEMPLAR
+			// 1128:0ed4: the hit NPC screams (10a0:39eb / 10a0:3934 on itself);
+			// ScummVM played it on the attacker.
+			if (audio && !audio->isSFXPlayingForObject(sfxno, _objId)) {
+				audio->playSFX(sfxno, 0x10, _objId, 1, false);
+				if (_logHits)
+					Templar::logEvent("hit npc %u scream 0x%X", _objId, sfxno);
+			}
+#else
 			if (audio && !audio->isSFXPlayingForObject(sfxno, other)) {
 				audio->playSFX(sfxno, 0x10, other, 1, false);
 			}
+#endif
 		}
 		if (damage_type == 0xf || damage_type == 7) {
+#ifdef TEMPLAR
+			if (_objId == 1) {
+				// 1128:0f26: ends his animations (type 0xF0), then the stun
+				// animation 0x37. ScummVM killed his pathfinder instead.
+				kernel->killProcesses(_objId, ActorAnimProcess::ACTOR_ANIM_PROC_TYPE, true);
+				doAnim(static_cast<Animation::Sequence>(0x37), dir_current);
+				if (_logHits)
+					Templar::logEvent("hit npc %u stun animation", _objId);
+			} else if (shape == 0x4e6 || shape == 0x338 || shape == 0x385 || shape == 899) {
+				// 1128:0f86: one time in 3 the attack process (0x259) gets
+				// timer 3 (1108:1485: 8-17 s of its idle branch). ScummVM
+				// paused the attack process instead, two times in 3.
+				Common::RandomSource &rs = Ultima8Engine::get_instance()->getRandomSource();
+				AttackProcess *attack = dynamic_cast<AttackProcess *>(kernel->findProcess(_objId, AttackProcess::ATTACK_PROC_TYPE));
+				if (rs.getRandomNumber(2) == 0 && attack) {
+					attack->setTimer3();
+					if (_logHits)
+						Templar::logEvent("hit npc %u stunned: attack timer 3", _objId);
+				}
+			}
+#else
 			if (shape == 1) {
 				kernel->killProcesses(_objId, PathfinderProcess::PATHFINDER_PROC_TYPE, true);
 				doAnim(static_cast<Animation::Sequence>(0x37), dir_current);
@@ -1105,6 +1156,7 @@ void Actor::receiveHitCru(uint16 other, Direction dir, int damage, uint16 damage
 					}
 				}
 			}
+#endif
 		}
 	}
 }

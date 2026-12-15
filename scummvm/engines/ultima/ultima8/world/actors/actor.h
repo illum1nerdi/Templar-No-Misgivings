@@ -225,6 +225,9 @@ public:
 	}
 
 #ifdef TEMPLAR
+	//! Log what receiveHitCru does (script do hitnpc)
+	static bool _logHits;
+
 	//! CRUSADER.EXE 10e8:2cbe: record a new activity number without
 	//! starting or stopping any process.
 	void recordActivityNo(uint16 activity) {
