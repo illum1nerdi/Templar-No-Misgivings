@@ -121,6 +121,7 @@ that landed them.
 | Keycards on the loadout screen: after the equipment, one cell per colour (in the order first picked up, with a count), not counted against the slots; the engine remembers each card's colour (save version 9); `do keycard FRAME BIT` | #186 |
 | Keyring: keycards share one loadout cell; highlighting it lists every card with the letter of the door ID it opens in this mission (IDs of the map's keycards and card readers, A, B, C...; colour alone doesn't tell cards apart). Credits out of the item wheel (no usecode: only the rebel base's shops spend them). `--dump-gumps` also writes the keycard and card reader shapes; tests loadout-keycards, item-wheel-credits | #190 |
 | Lettered card readers: each wall reader (CARD_NS/CARD_EW) shows the letter of the door ID it opens on a plate 3 px bigger each way, slanted with the wall, in place of the coloured triangle; the keycard pickup notice and keyring cards carry the same letter. Frames rebuilt at runtime from the player's own reader/keycard art and added to the shapes; drawn in place of the item's frame (usecode still sees the original); `keycard_letters` (on); src/game/keycard-art.h, test keycard-readers | #193 |
+| Keycard pickup notice: the original card picture, named with its letter ("KEYCARD F", the label's own font); each keycard gets its own notice instead of a count. Off with `keycard_letters` | #194 |
 
 ## Phase 1: standalone port, parity with ScummVM
 
