@@ -87,6 +87,7 @@ void registerEngineDefaults() {
 	ConfMan.registerDefault("search_press", "hold");
 	// Templar's helmet HUD minimap (src/ui/minimap-hud.h).
 	ConfMan.registerDefault("hud_meter_numbers", true);
+	ConfMan.registerDefault("hud_medikit_count", true);
 	ConfMan.registerDefault("minimap", true);
 	ConfMan.registerDefault("minimap_corner", "top_left");
 	ConfMan.registerDefault("stance_icon", true);

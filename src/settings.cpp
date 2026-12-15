@@ -196,6 +196,7 @@ static const SettingKey kSettings[] = {
 	{ "pad_dpad_move", "pad_dpad_move", "bool", "The D-pad moves the Silencer and the left stick presses the D-pad's actions (medikit, items) instead." },
 	{ "pad_rumble", "pad_rumble", "int", "Controller rumble when the Silencer is hit or something explodes nearby, 0-100 (percent; 0 = off)." },
 	{ "hud_meter_numbers", "hud_meter_numbers", "bool", "Show health and energy as current/max numbers on the HUD meters (drawn wider to fit). Off keeps the original meters." },
+	{ "hud_medikit_count", "hud_medikit_count", "bool", "Show the number of medikits carried on the HUD heart." },
 	{ "tactical_relative", "tactical_relative", "bool", "Tactical mode (LT held) stick: true = up/down/left/right relative to the Silencer's facing; false (default) = camera relative, he steps the way the stick points on screen." },
 	{ "stance_icon", "stance_icon", "bool", "Show the stance icon (walk, run, tactical, crouch) above the bottom left HUD box." },
 	{ "stance_icon_border", "stance_icon_border", "int", "Stance icon grey edge outside the figure: 1 (default) or 2 pixels." },
