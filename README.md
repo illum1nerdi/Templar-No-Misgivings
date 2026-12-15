@@ -139,7 +139,8 @@ Gameplay > Medikit count (`hud_medikit_count`) turns it off.
 
 Card readers on the walls show the letter of the keycard that opens them (A, B, C... per
 mission; the colour alone doesn't tell two cards apart), on a bigger plate in place of the coloured
-triangle. The keycard pickup notice and the loadout keyring show the same letters. The art is
+triangle. The loadout keyring shows the same letters on its cards, and the pickup notice names the
+card with its letter ("KEYCARD F"). The art is
 rebuilt at runtime from the game's own reader and keycard pictures; `keycard_letters=false` in
 `templar.ini` brings back the original art.
 

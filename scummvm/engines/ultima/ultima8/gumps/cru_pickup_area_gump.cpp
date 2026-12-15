@@ -63,7 +63,12 @@ void CruPickupAreaGump::addPickup(const Item *item, bool showCount) {
 		CruPickupGump *pug = dynamic_cast<CruPickupGump *>(i);
 		if (!pug)
 			continue;
+#ifdef TEMPLAR
+		// Templar: each keycard keeps its own notice (its own letter).
+		if (pug->getShapeNo() == shapeno && shapeno != 0x111) {
+#else
 		if (pug->getShapeNo() == shapeno) {
+#endif
 			// Already a notification for this object, update it
 			pug->updateForNewItem(item);
 			return;
