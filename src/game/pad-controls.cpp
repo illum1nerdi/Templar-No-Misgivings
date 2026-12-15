@@ -1248,6 +1248,32 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		item->destroy();
 		return true;
 	}
+	else if (!strcmp(what, "typeflags")) {
+		// "typeflags SHAPE": asks the get-type-flag intrinsic (CRUSADER.EXE
+		// 10a0:0fef) for flags 0-71 of a new item of SHAPE and logs them as
+		// bits, one group of 8 per byte of the shape's record.
+		unsigned shape = 0;
+		if (sscanf(arg, "%i", &shape) != 1)
+			return false;
+		Item *item = ItemFactory::createItem(shape, 0, 0, 0, 0, 0, 0, true);
+		if (!item)
+			return false;
+		const uint32 ptr = UCMachine::objectToPtr(item->getObjId());
+		char bits[72 + 9 + 1];
+		int pos = 0;
+		for (unsigned f = 0; f < 72; f++) {
+			if (f && !(f & 7))
+				bits[pos++] = ' ';
+			uint8 args[6] = {static_cast<uint8>(ptr), static_cast<uint8>(ptr >> 8),
+			                 static_cast<uint8>(ptr >> 16), static_cast<uint8>(ptr >> 24),
+			                 static_cast<uint8>(f), 0};
+			bits[pos++] = Item::I_getTypeFlag(args, 6) ? '1' : '0';
+		}
+		bits[pos] = 0;
+		logEvent("typeflags shape 0x%X: %s", shape, bits);
+		item->destroy();
+		return true;
+	}
 	else if (!strcmp(what, "vargas")) {
 		// "vargas N": sets Vargas's shield to N, calls the reset intrinsic
 		// (CRUSADER.EXE 1128:0000) and logs the result.

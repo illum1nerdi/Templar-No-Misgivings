@@ -152,6 +152,9 @@ void TypeFlags::load(Common::SeekableReadStream *rs) {
 
 			si._weight = data[7];
 			si._volume = data[8];
+#ifdef TEMPLAR
+			memcpy(si._cruRaw, data, sizeof(si._cruRaw));
+#endif
 		} else {
 			error("unknown game type in type flags");
 		}

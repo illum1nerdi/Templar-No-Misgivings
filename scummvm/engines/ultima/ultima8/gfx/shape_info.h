@@ -102,6 +102,12 @@ public:
 	MonsterInfo *_monsterInfo;
 	DamageInfo *_damageInfo;
 
+#ifdef TEMPLAR
+	// Templar: Crusader's 9-byte TYPEFLAG.DAT record as loaded. The original's
+	// I_getTypeFlag (10a0:0fef) reads bit N of it directly.
+	uint8 _cruRaw[9];
+#endif
+
 	inline bool is_fixed() const {
 		return (_flags & SI_FIXED) != 0;
 	}
@@ -170,7 +176,11 @@ public:
 		_family(0), _equipType(0), _animType(0), _animData(0),
 		_animSpeed(0), _weight(0), _volume(0),
 		_weaponInfo(nullptr), _armourInfo(nullptr),
-		_monsterInfo(nullptr), _damageInfo(nullptr) { }
+		_monsterInfo(nullptr), _damageInfo(nullptr) {
+#ifdef TEMPLAR
+		memset(_cruRaw, 0, sizeof(_cruRaw));
+#endif
+	}
 
 	~ShapeInfo() {
 		delete _weaponInfo;
