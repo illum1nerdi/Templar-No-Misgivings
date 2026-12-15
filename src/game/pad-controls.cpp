@@ -1085,6 +1085,29 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		logEvent("roofed items from %d %d %d awake %d asleep %d (black roof pieces %d)", a.x, a.y, a.z, awake, asleep, roofs);
 		return true;
 	}
+	else if (!strcmp(what, "attackturn")) {
+		// Put NPC N in combat with its weapon ready or down, then make the
+		// attack process's idle random turn toward DIR (0-15) and log the
+		// stand animation and the directions it steps through.
+		unsigned npc = 0;
+		int dir = 0;
+		char state[16] = {0};
+		if (sscanf(arg, "%u %d %15s", &npc, &dir, state) != 3 || dir < 0 || dir > 15)
+			return false;
+		Actor *a = getActor(npc);
+		if (!a)
+			return false;
+		a->setActorFlag(Actor::ACT_INCOMBAT);
+		if (!strcmp(state, "ready"))
+			a->setActorFlag(Actor::ACT_WEAPONREADY);
+		else
+			a->clearActorFlag(Actor::ACT_WEAPONREADY);
+		AttackProcess::_logTurns = true;
+		AttackProcess::randomTurnCru(a, static_cast<Direction>(dir));
+		AttackProcess::_logTurns = false;
+		logEvent("attack turn npc %u weapon %s", npc, a->hasActorFlags(Actor::ACT_WEAPONREADY) ? "ready" : "down");
+		return true;
+	}
 	else if (!strcmp(what, "attacksounds")) {
 		// Log NPC attack sounds (AttackProcess::checkRandomAttackSound): on|off
 		AttackProcess::_logSounds = !strcmp(arg, "on");
