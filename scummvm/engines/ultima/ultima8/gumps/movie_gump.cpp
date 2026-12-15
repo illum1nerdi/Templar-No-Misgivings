@@ -143,6 +143,7 @@ void MovieGump::InitGump(Gump *newparent, bool take_focus) {
 
 #ifdef TEMPLAR
 	if (_greyFadeFrames > 0) {
+		PaletteManager::get_instance()->getTransformMatrix(_savedMatrix, PaletteManager::Pal_Game);
 		PaletteFaderProcess *fader = PaletteFaderProcess::makeGreyFade(_greyFadeFrames);
 		_greyFadePid = Kernel::get_instance()->addProcess(fader);
 		fader->setRunPaused();
@@ -175,11 +176,13 @@ void MovieGump::Close(bool no_del) {
 
 #ifdef TEMPLAR
 	if (_greyFadeFrames > 0) {
-		// The original puts the saved game palette straight back (1468:3c23).
+		// The original puts the palette it saved before the grey fade straight
+		// back (1468:3c23). At the start of a mission that is all black, and
+		// the mission's script then fades in from it.
 		Process *fader = Kernel::get_instance()->getProcess(_greyFadePid);
 		if (fader && !fader->is_terminated())
 			fader->terminate();
-		PaletteManager::get_instance()->untransformPalette(PaletteManager::Pal_Game);
+		PaletteManager::get_instance()->transformPalette(PaletteManager::Pal_Game, _savedMatrix);
 	}
 #endif
 

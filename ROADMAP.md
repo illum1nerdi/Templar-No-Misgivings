@@ -98,6 +98,7 @@ that landed them.
 | Floor-hatch spewer bombs fly at 70% speed along the same arc (`bomb_speed`, debug menu AIM page) and never get the reticle; `do hurl`/`do find` script commands, test spewer-bombs | #144 |
 | Accuracy reticle: the targeting reticle's size follows the chance the next shot hits (the game's own spread rules against the target's box), drawn with the original's lock-on frames and no lock-on animation; `reticle_accuracy`, sizes and "largest at" chance on the debug menu AIM page; `do reticle`, test reticle-accuracy | #152 |
 | Version rule: every merged fix or update adds 1 to the 0.X on the title screen; `bump_version.py --after/--check`, CI job `version`; screenshot tests show V0.X | #169 |
+| Mission 1 fade-in matches DOS: no extra fade from white at a new game, the briefing puts back the black palette it found, and fades to the game palette or to black step every colour one level of 63 per tick (pale first, colour last); test mission1-fade-in | this PR |
 
 ## Phase 1: standalone port, parity with ScummVM
 

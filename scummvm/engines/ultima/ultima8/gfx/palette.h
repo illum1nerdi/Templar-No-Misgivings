@@ -67,6 +67,20 @@ public:
 	// A = A;
 	int16 _matrix[12];
 
+#ifdef TEMPLAR
+	// Templar: the original's fades (run 1440:03a0) move every DAC component
+	// one step (of 63) per tick toward its target and stop it there, so dark
+	// colours arrive first. While _stepFadeLimit >= 0, each colour is its
+	// colour under _stepFromMatrix moved toward its colour under _matrix by at
+	// most _stepFadeLimit (0-255 units). transformPalette turns this off.
+	int16 _stepFromMatrix[12] = {0x800, 0, 0, 0, 0, 0x800, 0, 0, 0, 0, 0x800, 0};
+	int32 _stepFadeLimit = -1;
+
+	/// The largest difference (0-255) of any colour component between the
+	/// palette under \p from and under \p to: how far a step fade has to go.
+	int32 stepFadeDistance(const int16 from[12], const int16 to[12]) const;
+#endif
+
 	// The current palette transform
 	PalTransforms _transform;
 };
