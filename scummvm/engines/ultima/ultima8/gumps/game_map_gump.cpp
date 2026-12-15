@@ -550,7 +550,7 @@ void GameMapGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled)
 #endif
 	_displayList->PaintDisplayList(surf, _highlightItems, _showFootpads, gridlines);
 #ifdef TEMPLAR
-	// Templar: debug menu > CAMERA > SHOW TRACKING BOX: the box the Silencer
+	// Templar: camera_edge_box_show (mothballed with the edge camera): the box the Silencer
 	// is kept in with "Keep camera in the level" on (0,0 is the view centre).
 	if (ConfMan.getBool("camera_keep_in_level") && ConfMan.getBool("camera_edge_box_show")) {
 		const int pct = g_edgeCamera.boxPercent();

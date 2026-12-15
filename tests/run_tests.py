@@ -22,10 +22,9 @@ own game process but with the same data folder, so a script can load a save that
 an earlier run of the game made (as after restarting the game). Its screenshots
 go to build/test-output/<script>/setup/ and aren't checked.
 
-The camera's "keep in the level" (camera_keep_in_level, on by default) moves the
-camera, and with it the area where enemies wake, in nearly every script: scripts
-run with it off (DEFAULT_SETS) unless their own "#! --set" turns it on, so they
-keep testing what they were written for. The camera-edge-* scripts test it.
+The camera's "keep in the level" (camera_keep_in_level) is mothballed and off by
+default; DEFAULT_SETS still turns it off so a script's run never depends on the
+default. The camera-edge-* scripts turn it on to keep the dormant code tested.
 Likewise the search highlight (outline by default) runs as the game's triangles
 unless a script sets search_highlight itself, so older screenshots stay valid.
 

@@ -1,9 +1,9 @@
 {
-  "01-drawing-off.png": "f11596f18636d189a8b62c7e69a207ad",
-  "02-drawing-on.png": "e9328b9119292ea55efd73ab0852c459",
-  "03-running.png": "a94641e750b9ef75466a5cba7e2466fe",
-  "04-turning.png": "cb31200a61c1fab2c956c446f6d2ec50",
-  "05-settled.png": "188e1b82f2e44a441cbe6c4b63e2caf3",
+  "01-drawing-off.png": "2f71f8ba7fc9acbf7a6512fffa337879",
+  "02-drawing-on.png": "7849f08760a2e862f919ede9dd6e2c95",
+  "03-running.png": "944cfe34551950c7c14ead20675fc5bc",
+  "04-turning.png": "aba273fa4d41a8bb50077a5f7eb6d471",
+  "05-settled.png": "4e61200795290dfda45fcef1be18a7c2",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
@@ -13,7 +13,7 @@
     "debug menu: actor_motion_smoothing=1",
     "debug menu: turn_blend=1",
     "debug menu closed",
-    "tick 295: search auto 9223 shape 0x30 (nearest)",
-    "tick 308: search none (out of reach)"
+    "tick 297: search auto 9223 shape 0x30 (nearest)",
+    "tick 306: search none (out of reach)"
   ]
 }

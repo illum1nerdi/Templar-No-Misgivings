@@ -1,19 +1,15 @@
 {
-  "01-debug-camera.png": "17396ba463e67b07a5da1595cbd86bb6",
-  "02-running.png": "f3f483bc2d07de44f4261cef67c16ab5",
-  "03-at-edge.png": "4f29dfc2813b745a787f46b370164d0e",
-  "04-past-edge.png": "cd4548356d3ebf1c275fdcef193e3a9e",
-  "05-turning-back.png": "ce97edaa5d96b5b7b19e0fc1911502ed",
-  "06-easing-back.png": "2b9110240143804c87449dc2968851cc",
-  "07-back-on-him.png": "6f4fad8a4a4a85599f39b4c7b70e487b",
+  "02-running.png": "bc7ac95e12d056bdf4e26bd05dc73a40",
+  "03-at-edge.png": "8356263b29e517749efb31bbe0390d16",
+  "04-past-edge.png": "255a6d2f096fed11a9af03eba74f4485",
+  "05-turning-back.png": "8a36a2745c3eb5a3f0fd6675106784a7",
+  "06-easing-back.png": "03d72fe786c4b385f5b9a77a9c86f7f4",
+  "07-back-on-him.png": "9a484a780c940579e94c0380db625e77",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 114: search auto 9263 shape 0x102 (nearest)",
-    "debug menu opened",
-    "debug menu: camera_keep_in_level=1",
-    "debug menu closed",
-    "tick 179: search auto 9279 shape 0x477 (previous out of reach)",
-    "tick 234: search none (out of reach)"
+    "tick 169: search auto 9279 shape 0x477 (previous out of reach)",
+    "tick 224: search none (out of reach)"
   ]
 }

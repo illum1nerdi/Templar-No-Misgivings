@@ -54,7 +54,7 @@ void registerEngineDefaults() {
 	// Templar: smooth scrolling for the follow camera (src/game/smooth-camera.h).
 	ConfMan.registerDefault("camera_smoothing_ms", 200);
 	// Templar: keep the camera in the level, the part he can get to (src/game/edge-camera.h).
-	ConfMan.registerDefault("camera_keep_in_level", true);
+	ConfMan.registerDefault("camera_keep_in_level", false); // mothballed (Ben, 2026-12-15)
 	ConfMan.registerDefault("camera_edge_margin", 0);
 	ConfMan.registerDefault("camera_edge_return_ms", 400);
 	ConfMan.registerDefault("camera_edge_box", 50);

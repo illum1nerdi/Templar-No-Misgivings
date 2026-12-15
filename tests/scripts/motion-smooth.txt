@@ -14,8 +14,7 @@ f1200  pad press a                  # Loose Cannon
 +900   do teleport 61328 60808 0    # a long corridor
 +60    key press d ctrl alt         # the debug menu
 +30    expect open debug
-+5     pad press lb                 # CAMERA
-+5     pad press lb                 # DRAWING
++10    pad press lb                 # DRAWING (the last page)
 +30    screenshot 01-drawing-off.png
 +5     pad press right              # SMOOTH MOTION on
 +10    pad press down               # AVERAGING

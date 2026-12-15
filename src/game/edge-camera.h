@@ -1,7 +1,9 @@
 /* Templar: No Misgivings
  *
- * "Keep camera in the level" (camera_keep_in_level, on by default; debug
- * menu > CAMERA > STOP AT LEVEL EDGES): the view camera stops scrolling where
+ * MOTHBALLED (Ben, 2026-12-15: rooms built on the level's edge kept trapping
+ * it): off by default and out of the debug menu; camera_keep_in_level in
+ * templar.ini still turns it on, and tests/camera plus the camera-edge-*
+ * scripts keep it working. "Keep camera in the level": the view camera stops scrolling where
  * going on would show more of what isn't part of the level the Silencer is
  * in: the scenery rooms and border props behind walls, and the empty space
  * past the level's edge.
