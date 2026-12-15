@@ -127,6 +127,10 @@ private:
 public:
 	//! Log attack sounds and what the NPC does next (script do attacksounds)
 	static bool _logSounds;
+	//! Log the idle random turn (script do attackturn)
+	static bool _logTurns;
+	//! The idle random turn toward a direction (original 1148:009c)
+	static ProcId randomTurnCru(Actor *a, Direction dir);
 private:
 #else
 	void checkRandomAttackSound(int now, uint32 shapeno);

@@ -698,7 +698,13 @@ void AttackProcess::genericAttack() {
 					}
 
 					if (rs.getRandomNumber(2) == 0) {
+#ifdef TEMPLAR
+						// 1108:17a5: any of 16 directions, turned by 1148:009c
+						// with the weapon kept as it is.
+						randomTurnCru(a, static_cast<Direction>(rs.getRandomNumber(15)));
+#else
 						a->turnTowardDir(Direction_TurnByDelta(curdir, rs.getRandomNumber(7), dirmode_8dirs));
+#endif
 						return;
 					}
 
@@ -1007,6 +1013,53 @@ int16 AttackProcess::getRandomAttackSoundRegret(const Actor *actor) {
 
 #ifdef TEMPLAR
 bool AttackProcess::_logSounds = false;
+bool AttackProcess::_logTurns = false;
+
+ProcId AttackProcess::randomTurnCru(Actor *a, Direction dir) {
+	// 1148:009c(npc, dir, 1, weapon not ready), called from the attack
+	// process's idle branch (1108:17a5). The stand animation keeps the
+	// weapon as it is: combat stand only while it is ready, so a guard that
+	// just lowered its weapon turns with it lowered. ScummVM's turnTowardDir
+	// used combat stand, which readies the weapon again.
+	Animation::Sequence anim;
+	if (a->isKneeling())
+		anim = Animation::kneel;
+	else if (a->isInCombat() && a->hasActorFlags(Actor::ACT_WEAPONREADY))
+		anim = Animation::combatStand;
+	else if (a->hasActorFlags(Actor::ACT_SURRENDERED))
+		anim = Animation::surrenderStand;
+	else
+		anim = Animation::stand;
+
+	int cur = static_cast<int>(a->getDir());
+	int target = static_cast<int>(dir);
+	const bool dirs16 = a->animDirMode(anim) == dirmode_16dirs;
+	if (!dirs16) {
+		// 8-direction animations: odd directions round up.
+		if (cur & 1)
+			cur = (cur + 1) & 0xf;
+		if (target & 1)
+			target = (target + 1) & 0xf;
+	}
+	if (_logTurns)
+		Templar::logEvent("attack turn npc %u from %d to %d anim %d", a->getObjId(), cur, target, static_cast<int>(anim));
+	if (cur == target)
+		return 0;
+
+	const int back = target < cur ? cur - target : cur + 16 - target;
+	const int fwd = 16 - back;
+	const bool clockwise = back > fwd;
+	const int steps = (back <= fwd ? back : fwd) + 1;
+	ProcId pid = 0;
+	// The original animates from the current direction (i = 0) on.
+	for (int i = 0; i < steps; i += dirs16 ? 1 : 2) {
+		const int d = (clockwise ? cur + i : cur - i) & 0xf;
+		pid = a->doAnim(anim, static_cast<Direction>(d));
+		if (_logTurns)
+			Templar::logEvent("attack turn step dir %d", d);
+	}
+	return pid;
+}
 
 bool AttackProcess::checkRandomAttackSound(int now, uint32 shapeno) {
 	if (GAME_IS_REGRET) {
