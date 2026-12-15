@@ -20,6 +20,11 @@
  */
 
 #include "ultima/ultima8/world/gravity_process.h"
+#include "ultima/ultima8/world/actors/main_actor.h"
+#include "ultima/ultima8/kernel/object_manager.h"
+#include "ultima/ultima8/world/container.h"
+#include "ultima/ultima8/usecode/uc_list.h"
+#include "ultima/ultima8/world/loop_script.h"
 #ifdef TEMPLAR
 #include "game/falling.h"
 #include "game/templar-search.h"
@@ -135,8 +140,19 @@ void GravityProcess::run() {
 
 	ObjId hititemid;
 	uint8 dirs;
+#ifdef TEMPLAR
+	// What rests on top of a falling or thrown item (a body on a floor
+	// panel) falls too, once the item has moved from under it.
+	UCList onTop(2);
+	if (GAME_IS_REMORSE && (tx != pt.x || ty != pt.y || tz < pt.z))
+		itemsOnTop(item, onTop);
+#endif
 	int32 dist = item->collideMove(tx, ty, tz, false, false, &hititemid, &dirs);
 
+#ifdef TEMPLAR
+	if (onTop.getSize() && item->getLocation() != pt)
+		dropItemsOnTop(onTop);
+#endif
 	if (dist == 0x4000 && !hititemid) {
 		// didn't hit anything.
 		_zSpeed -= _gravity;
@@ -212,6 +228,16 @@ void GravityProcess::run() {
 				else if (pt.y - 16 < target._y - target._yd)
 					_ySpeed = -16;
 			}
+#ifdef TEMPLAR
+			// Only the fall was blocked: slide on along the edge in this same
+			// run (the original's collision reports each axis on its own).
+			// Waiting for the next run as well halved the slide, so he hung
+			// on a ledge for a third of a second before dropping.
+			if (GAME_IS_REMORSE && (_xSpeed || _ySpeed)) {
+				const Point3 at = item->getLocation();
+				item->collideMove(at.x + _xSpeed, at.y + _ySpeed, at.z, false, false);
+			}
+#endif
 		} else if (_zSpeed < -2 && !actor) {
 #ifdef BOUNCE_DIAG
 			debugC(kDebugObject, "item %u bounce [%u]: hit %u",
@@ -409,6 +435,92 @@ void GravityProcess::actorFallStoppedU8(Actor *actor, int height) {
 	}
 }
 
+#ifdef TEMPLAR
+void GravityProcess::itemsOnTop(Item *item, UCList &list) {
+	LOOPSCRIPT(script, LS_TOKEN_TRUE);
+	World::get_instance()->getCurrentMap()->surfaceSearch(&list, script, sizeof(script), item, true, false, false);
+}
+
+// Keycards are the only keys in No Remorse. A body (or a card) that falls
+// may end up out of reach (in a pit, or the chemical pools that destroy what
+// falls in), and with it the only card for a door: the Silencer gets the
+// cards at once instead, as if he had searched the body.
+void GravityProcess::rescueKeycards(Item *falling) {
+	MainActor *av = getMainActor();
+	if (!av || !falling)
+		return;
+	Common::Array<Item *> cards;
+	if (falling->getShape() == kKeycardShape) {
+		cards.push_back(falling);
+	} else if (Container *c = dynamic_cast<Container *>(falling)) {
+		while (Item *card = c->getFirstItemWithShape(kKeycardShape, true)) {
+			// Taking a card destroys it (the keyring keeps its bit).
+			Templar::logEvent("keycard %u (frame %u, door %u) on falling item %u: given to the Silencer",
+			                  card->getObjId(), card->getFrame(), card->getQuality() & 0xff, falling->getObjId());
+			if (!av->addItemCru(card, true))
+				break;
+		}
+	}
+	for (Item *card : cards) {
+		Templar::logEvent("keycard %u (frame %u, door %u) falling: given to the Silencer", card->getObjId(),
+		                  card->getFrame(), card->getQuality() & 0xff);
+		av->addItemCru(card, true);
+	}
+}
+
+void GravityProcess::dropFloatingBodies() {
+	CurrentMap *cm = World::get_instance()->getCurrentMap();
+	ObjectManager *om = ObjectManager::get_instance();
+	for (uint32 id = 256; id < 0x10000; id++) {
+		Container *body = dynamic_cast<Container *>(om->getObject(id));
+		if (!body || dynamic_cast<Actor *>(body) || body->getParent() || body->getGravityPID())
+			continue;
+		const ShapeInfo *si = body->getShapeInfo();
+		// Bodies are the containers you walk through; crates and chests are solid.
+		if (!si || si->is_solid())
+			continue;
+		Box box = body->getWorldBox();
+		Box empty;
+		PositionInfo info = cm->getPositionInfo(box, empty, si->_flags, id);
+		if (!info.supported) {
+			const Point3 p = body->getLocation();
+			Templar::logEvent("body %u shape 0x%X at %d %d %d: nothing holds it up, it falls", id, body->getShape(),
+			                  p.x, p.y, p.z);
+			body->hurl(0, 0, 0, 2);
+		}
+	}
+}
+
+void GravityProcess::dropItemsOnTop(UCList &list) {
+	const ObjId avatar = World::get_instance()->getControlledNPCNum();
+	for (uint32 i = 0; i < list.getSize(); i++) {
+		Item *above = getItem(list.getuint16(i));
+		// The Silencer checks his own footing (CruAvatarMoverProcess), and
+		// live NPCs keep their own feet. Solid things (crates, walls) stay as
+		// the original has them.
+		if (!above || above->getObjId() == avatar || above->getGravityPID() || above->getParent() ||
+			dynamic_cast<Actor *>(above))
+			continue;
+		const ShapeInfo *si = above->getShapeInfo();
+		if (!si || si->is_solid())
+			continue;
+		Box box = above->getWorldBox();
+		Box empty;
+		PositionInfo info = World::get_instance()->getCurrentMap()->getPositionInfo(box, empty, si->_flags, above->getObjId());
+		if (_logLanding)
+			Templar::logEvent("item %u shape 0x%X on a moving item: %s", above->getObjId(), above->getShape(),
+			                  info.supported ? "still held up" : "falls");
+		// No Remorse's loose items (bodies, clips) have "fixed" shapes and no
+		// weight, so Item::fall() would leave them in the air: throw directly.
+		if (!info.supported) {
+			rescueKeycards(above);
+			if (getItem(above->getObjId()))
+				above->hurl(0, 0, 0, 2);
+		}
+	}
+}
+
+#endif
 #ifdef TEMPLAR
 bool GravityProcess::_logLanding = false;
 
