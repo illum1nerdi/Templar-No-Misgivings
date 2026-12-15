@@ -1,0 +1,15 @@
+{
+  "01-standing.png": "4bd40cd2f39000cdc88223abb2bac091",
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "reticle on 4 shape 0x2F6 at 61464 59776 48",
+    "reticle on 4 hit 80% size 140% drawn 140%",
+    "hit chance on 2: 64% (size 172%)",
+    "hit chance on 3: 67% (size 165%)",
+    "reticle on 4 shape 0x2F6 at 61464 59776 48",
+    "hit chance on 2: 64% (size 172%)",
+    "hit chance on 3: 83% (size 133%)"
+  ]
+}

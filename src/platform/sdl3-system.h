@@ -30,6 +30,7 @@
 #include "platform/screen-filter.h"
 #include "platform/bfi.h"
 #include "platform/zoom-math.h"
+#include "platform/zoom.h"
 
 struct SDL_Window;
 struct SDL_Renderer;
@@ -226,7 +227,7 @@ private:
 		bool dirty = false;
 		SDL_Texture *texture = nullptr;
 	};
-	HudImage _hudImages[2];
+	HudImage _hudImages[Templar::kHudImageSlots];
 	uint32 _screenCopiedFrame = 0;
 	// Shown while the game picture it was drawn with is still the one on screen.
 	bool hudImageShown(const HudImage &h) const { return h.image.getPixels() && h.frame != 0xFFFFFFFF && h.frame >= _screenCopiedFrame; }

@@ -111,8 +111,8 @@ int shotSpreadZ(int uncappedSpread);
 double shotHitChance(const int start[3], const int aim[3], int rxy, int rz, const int lo[3], const int hi[3]);
 
 /** Accuracy reticle settings: sizes in percent of the original reticle. */
-const int kReticleMinPctDefault = 100;  // a sure hit (100 = the final lock-on frame)
-const int kReticleMaxPctDefault = 200;  // a poor shot (300 = the first lock-on frame)
+const int kReticleMinPctDefault = 100;  // a sure hit (100 = the original once locked on)
+const int kReticleMaxPctDefault = 200;  // a poor shot
 const int kReticleMinPctLow = 50;
 const int kReticleMaxPctHigh = 300;
 

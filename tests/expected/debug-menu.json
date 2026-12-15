@@ -2,8 +2,8 @@
   "01-stop-start.png": "16563e15b362407f9d5517a5f88302a0",
   "02-speeds.png": "96eb2f611cc9805f75953121cf762fc9",
   "03-turns-steps.png": "fdcbbca51eed18ed9d1516c7b77175a6",
-  "04-aim.png": "b7504aed2c9f0b44fb56357874bbbd72",
-  "05-search-hold.png": "a5b1f0030822281c428bf9c30c9761e0",
+  "04-aim.png": "07c003c07163bcdbfb50ac34586bebbe",
+  "05-search-hold.png": "2e246480bfcbd209a3c9f234dd752ff4",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

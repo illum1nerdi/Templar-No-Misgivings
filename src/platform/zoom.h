@@ -80,9 +80,10 @@ bool displayFullscreen();
  * draws that should keep it.
  * pixels are ARGB8888 (alpha 0 = transparent), w * h, rows of pitch pixels.
  * Used for HUD parts smoothed at screen resolution: one image per slot
- * (kHudImageStance, kHudImageMinimap), drawn in slot order.
+ * (kHudImageReticle, kHudImageStance, kHudImageMinimap), drawn in slot
+ * order, so the targeting reticle goes under the HUD's own parts.
  */
-enum { kHudImageStance = 0, kHudImageMinimap = 1, kHudImageSlots = 2 };
+enum { kHudImageReticle = 0, kHudImageStance = 1, kHudImageMinimap = 2, kHudImageSlots = 3 };
 void displaySetHudImage(const uint32 *pixels, int w, int h, int pitch, int gameX, int gameY, int slot = kHudImageStance);
 /** Output pixels per game pixel (the zoom in use). */
 float displayZoom();

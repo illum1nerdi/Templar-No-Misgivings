@@ -1,0 +1,27 @@
+# The accuracy reticle with MODERN RETICLE SHAPE off (reticle_modern_shape=false):
+# the original sprite sized from its lock-on frames (shape 0x59A frames 0-5,
+# the same reticle 72 to 24 px wide), the nearest one, its four quarters
+# moved out or in by whole pixels for the rest. The same moves as
+# reticle-accuracy; on the worker (140%) it is frame 4, 34 px, as it is.
+#! --set reticle_modern_shape=false
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++200   pad axis rx 0.7              # aim at the worker by the door (screen down-right)
++1     pad axis ry 0.7
++400   do reticle
++1     screenshot 01-standing.png
++1     do reticle 2
++1     do reticle 3
++5     pad axis lt 1.0              # LT: tactical
++5     pad press ls                 # L3 with LT: crouch
++250   do reticle 2
++1     do reticle 3
++5     pad axis lt 0
++5     pad axis rx 0
++5     pad axis ry 0
++100   quit
