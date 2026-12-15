@@ -1,0 +1,21 @@
+# Mouse pointer in play (Illuminerdi): the red arrow shows when the mouse
+# moves or clicks, hides 5 seconds after it was last used, and hides at once
+# on controller input. Before any mouse use there is none.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++300   expect pointer hidden        # mouse not used yet (in play from ~9.5 s)
+t10000 mouse move 400 200
+t10200 expect pointer shown
+t11000 mouse move 420 220           # moving again restarts the 5 seconds
+t15800 expect pointer shown         # 4.8 s after the last move
+t16200 expect pointer hidden        # 5.2 s after it
+t17000 mouse move 300 260
+t17100 expect pointer shown
++1     pad press a                  # controller: hidden at once
++2     expect pointer hidden
++1     quit

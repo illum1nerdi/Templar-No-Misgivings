@@ -61,7 +61,8 @@ and are saved when the menu closes. Pages:
 - **SPEEDS**: walk and run animation speed (faster also moves faster); draw / holster, kneel /
   stand, roll, side / back step and forward step speeds.
 - **TURNS**: turn before setting off (on) and its speed (300%); turn-on-the-spot speed
-  (or instant); quick turns while moving; side step distance (150%), forward step and back step
+  (200%, or instant); keyboard turn speed (150%: the arrow keys' tank turns on the spot, walking
+  or running, weapon out or not, slower than the controller's stick turns); quick turns while moving; side step distance (150%), forward step and back step
   distance (100%), in `AnimationTracker::step`.
 - **AIM**: crouched aim, how much steadier the Silencer's aim is while kneeling (0-200% in 25%
   steps, default +50%; 0% is the original). `crouch_aim_bonus` in `[settings]`; see `docs/accuracy.md`.
@@ -87,6 +88,7 @@ release.yml sets `TEMPLAR_RELEASE_BUILD`). Drop weapon keeps the original's Ctrl
 - `src/ui/debug-menu.cpp`: the debug menu.
 - Input scripts: `move-modern-stop` / `move-classic-stop` (the same run: Modern is ready again
   while Classic is still in the stop-and-draw), `move-modern-turn` (a sharp turn goes straight
-  off), `move-start-turn` / `move-start-turn-off`, `move-blocked-stop`, `move-sidestep` (state
-  dumps of where the steps leave him), `debug-menu` (opening it both ways, changing values). They use the `expect anim <n>`, `expect busy on|off` and
+  off), `move-start-turn` / `move-start-turn-off`, `move-key-turn` (the keyboard's turn on the
+  spot at its own 150%), `move-blocked-stop`, `move-sidestep` (state
+  dumps of where the steps leave him), `debug-menu` (opening it both ways, changing values). They use the `expect anim <n>`, `expect dir <n>`, `expect busy on|off` and
   `expect open debug` checks.

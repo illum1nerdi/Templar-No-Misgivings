@@ -116,6 +116,7 @@ void CruAvatarMoverProcess::run() {
 #ifdef TEMPLAR
 	// A turn to set off (checkTurn) is over once the mover runs again.
 	Templar::moveSetStartTurn(false);
+	Templar::moveSetKeyTurn(false);
 	checkFooting();
 
 	// The rest of a burst goes whether fire is still held or not (CRUSADER.EXE 1130:01a5).
@@ -388,8 +389,15 @@ void CruAvatarMoverProcess::handleCombatMode() {
 	if (x != 0 || y != 0) {
 		Direction nextdir = (_avatarAngle >= 0 ? Direction_FromCentidegrees(_avatarAngle) : avatar->getDir());
 
+#ifdef TEMPLAR
+		// The keyboard's turn keys turn at their own speed (game/movement.h).
+		Templar::moveSetKeyTurn(keyboardTurning());
+#endif
 		if (checkTurn(nextdir, true))
 			return;
+#ifdef TEMPLAR
+		Templar::moveSetKeyTurn(false);
+#endif
 
 		Animation::Sequence nextanim = Animation::combatStand;
 		if ((lastanim == Animation::run || lastanim == Animation::combatRunSmallWeapon) && !hasMovementFlags(MOVE_RUN)) {
@@ -575,8 +583,15 @@ void CruAvatarMoverProcess::handleNormalMode() {
 		return;
 	}
 
+#ifdef TEMPLAR
+	// The keyboard's turn keys turn at their own speed (game/movement.h).
+	Templar::moveSetKeyTurn(keyboardTurning());
+#endif
 	if (checkTurn(direction, moving))
 		return;
+#ifdef TEMPLAR
+	Templar::moveSetKeyTurn(false);
+#endif
 
 	// doing another animation?
 	if (avatar->isBusy())
@@ -1059,6 +1074,15 @@ void CruAvatarMoverProcess::padJump(bool longJump) {
 static bool isRunAnim(Animation::Sequence a) {
 	return a == Animation::run || a == Animation::startRun || a == Animation::combatRunSmallWeapon ||
 		a == Animation::combatRunLargeWeapon || a == Animation::startRunSmallWeapon;
+}
+
+bool CruAvatarMoverProcess::keyboardTurning() const {
+	// Turn keys held (or a turn still pending from a tap) that the
+	// controller's tank mode didn't set.
+	const uint32 turn = MOVE_TURN_LEFT | MOVE_TURN_RIGHT;
+	if (_padTankFlags & turn)
+		return false;
+	return hasMovementFlags(turn | MOVE_PENDING_TURN_LEFT | MOVE_PENDING_TURN_RIGHT);
 }
 
 bool CruAvatarMoverProcess::padRunning() const {
