@@ -30,6 +30,8 @@ jobs:
       - run: git fetch --no-tags --depth=1 origin "${{ github.base_ref }}"
       - name: The version is ahead of the base branch's
         run: python3 scripts/bump_version.py --check FETCH_HEAD
+      - name: Every engine function is in the accuracy tracker
+        run: python3 scripts/accuracy_tracker.py check
 
   windows:
     runs-on: windows-latest
