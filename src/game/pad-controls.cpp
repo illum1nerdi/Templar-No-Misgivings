@@ -55,6 +55,7 @@
 #include "ultima/ultima8/kernel/kernel.h"
 #include "ultima/ultima8/world/actors/actor_anim_process.h"
 #include "ultima/ultima8/world/sprite_process.h"
+#include "ultima/ultima8/world/gravity_process.h"
 #include "ultima/ultima8/world/super_sprite_process.h"
 #include "ultima/ultima8/world/actors/attack_process.h"
 #include "ultima/ultima8/world/fire_type.h"
@@ -1103,6 +1104,24 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		FireType::_logSplash = true;
 		ft->applySplashDamageAround(Point3(p.x + dx, p.y + dy, p.z), damage, div, nullptr, nullptr);
 		FireType::_logSplash = false;
+		return true;
+	}
+	else if (!strcmp(what, "landing")) {
+		// "landing NPC ANIM HEIGHT": whether a fall of HEIGHT ending after
+		// action ANIM plays the landing for NPC (GravityProcess::
+		// cruLandsWithAnim, CRUSADER.EXE 1038:04bc). "landing on" logs every
+		// real landing from then on.
+		if (!strcmp(arg, "on")) {
+			GravityProcess::_logLanding = true;
+			return true;
+		}
+		unsigned npc = 0;
+		int anim = 0, height = 0;
+		if (sscanf(arg, "%u %i %d", &npc, &anim, &height) != 3)
+			return false;
+		const bool lands = GravityProcess::cruLandsWithAnim(static_cast<ObjId>(npc),
+		                                                    static_cast<Animation::Sequence>(anim), height);
+		logEvent("landing npc %u anim 0x%X height %d: %s", npc, anim, height, lands ? "land" : "none");
 		return true;
 	}
 	else if (!strcmp(what, "explodeitem")) {
