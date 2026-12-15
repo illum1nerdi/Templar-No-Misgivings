@@ -2215,8 +2215,13 @@ public:
 	}
 
 	// Name and version (0.X: CMakeLists.txt, scripts/bump_version.py) in the bottom left corner,
-	// drawn on the button hint bar.
-	const char *cornerTag() const override { return "TEMPLAR: NO MISGIVINGS V" TEMPLAR_VERSION; }
+	// drawn on the button hint bar. Every merged fix or update bumps the version, so repeatable
+	// runs (--virtual-time: the screenshot tests) show "V0.X" and their hashes don't change with it.
+	const char *cornerTag() const override {
+		if (ConfMan.hasKey("fixed_version_tag") && ConfMan.getBool("fixed_version_tag"))
+			return "TEMPLAR: NO MISGIVINGS V0.X";
+		return "TEMPLAR: NO MISGIVINGS V" TEMPLAR_VERSION;
+	}
 
 	void paint(Painter &p) override {
 		p.panel(_panel);

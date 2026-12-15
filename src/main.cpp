@@ -451,6 +451,9 @@ static int runGame(CommandLine &cl) {
 	// Repeatable runs (tests): a fixed random seed too, not the time of day.
 	if (o.virtualTime && !ConfMan.hasKey("random_seed"))
 		ConfMan.setInt("random_seed", 12345, Common::ConfigManager::kTransientDomain);
+	// ...and the same version tag on the main menu whatever the version (screenshot hashes).
+	if (o.virtualTime)
+		ConfMan.setBool("fixed_version_tag", true, Common::ConfigManager::kTransientDomain);
 
 	loadSettings(o.dataDir);
 	g_settingsDir = o.dataDir;

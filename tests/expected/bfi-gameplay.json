@@ -2,7 +2,7 @@
   "01-menu.png": "5478e141c8e078a89ec4a750fd4644f1",
   "02-wheel.png": "ff44c433623e3046076919cd7442442f",
   "03-map.png": "24317ef10d448edb09aa0849418111a2",
-  "04-pause-menu.png": "0f4363ef6b3271c380e190846a54bf30",
+  "04-pause-menu.png": "3e0acb84d9a80db27b25a6ac569227e0",
   "05-game.png": "0616ca12eb6f8e91db47381cf5f2ba0e",
   "events": [
     "bfi paused: menu or movie",
