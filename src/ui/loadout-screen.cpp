@@ -5,7 +5,8 @@
  * the HUD's weapon box (108x28) with the same picture; equipment cells are
  * half as wide. On the rebel base the storage locker opens beside it as a
  * second grid, and items move between the two. Keycards picked up in the
- * mission follow the Silencer's equipment, one cell per colour.
+ * mission follow the Silencer's equipment, one cell per card: each opens
+ * the doors of its own ID, whatever its colour.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -69,33 +70,17 @@ int idSlot(int id) { return (id - 1) % 100; }
 struct Entry {
 	Item *item = nullptr;
 	uint16 shape = 0;
-	uint16 quality = 0;      // for keycards: how many of this colour
-	int keyFrame = -1;       // keycards: the cards' frame (colour)
+	uint16 quality = 0;
+	int keyFrame = -1;       // keycards: the card's frame (colour)
 	bool valid() const { return shape != 0; }
 	bool keycard() const { return keyFrame >= 0; }
 };
 
-/** The keycard colours held, by frame, in the order first picked up. */
-struct KeyGroup {
-	uint16 frame;
-	uint16 count;
-};
-
-void keycardGroups(Common::Array<KeyGroup> &out) {
-	out.clear();
+/** The keycards held, (bit << 8) | frame, in the order picked up. */
+const Common::Array<uint16> &keycards() {
+	static const Common::Array<uint16> kNone;
 	MainActor *av = getMainActor();
-	if (!av)
-		return;
-	const Common::Array<uint16> &cards = av->getKeycardList();
-	for (uint i = 0; i < cards.size(); i++) {
-		const uint16 frame = cards[i] & 0xff;
-		uint g = 0;
-		while (g < out.size() && out[g].frame != frame)
-			g++;
-		if (g == out.size())
-			out.push_back({frame, 0});
-		out[g].count++;
-	}
+	return av ? av->getKeycardList() : kNone;
 }
 
 const char *keycardName(int frame) {
@@ -340,9 +325,7 @@ private:
 	int keyCells() const {
 		if (_storage)
 			return 0;
-		Common::Array<KeyGroup> g;
-		keycardGroups(g);
-		return g.size();
+		return keycards().size();
 	}
 
 	int capacity(int side, int sec) const {
@@ -376,13 +359,12 @@ private:
 				e.shape = e.item->getShape();
 				e.quality = e.item->getQuality();
 			} else if (sec == kItems && !_storage) {
-				Common::Array<KeyGroup> g;
-				keycardGroups(g);
+				const Common::Array<uint16> &cards = keycards();
 				const int k = index - l.size();
-				if (k < (int)g.size()) {
+				if (k < (int)cards.size()) {
 					e.shape = kKeycardShape;
-					e.keyFrame = g[k].frame;
-					e.quality = g[k].count;
+					e.keyFrame = cards[k] & 0xff;
+					e.quality = cards[k] >> 8; // the door ID it opens
 				}
 			}
 		} else {
@@ -619,7 +601,7 @@ private:
 		if (sec == kWeapons)
 			shown = side == kPlayer ? weaponClips(e.item) : -1;
 		else if (e.keycard())
-			shown = e.quality > 1 ? e.quality : -1;
+			shown = -1;
 		else if (isStackable(e.shape) && (e.quality > 1 || isAmmo(e.shape)))
 			shown = stackCount(e.shape, e.quality);
 
@@ -693,7 +675,7 @@ private:
 			} else {
 				name = e.keycard() ? Common::String(keycardName(e.keyFrame)) : itemName(e.shape);
 				if (e.keycard()) {
-					line = e.quality > 1 ? Common::String::format("CARRYING %d", e.quality) : Common::String("CARRIED");
+					line = "EACH CARD OPENS ITS OWN DOORS";
 				} else if (idSection(w->id) == kWeapons) {
 					const int rounds = side == kPlayer ? weaponRounds(e.item) : -1;
 					if (side == kLocker)
