@@ -21,6 +21,16 @@ concurrency:
 # variable CI_ALL_PLATFORMS is "true" (Settings > Secrets and variables > Actions >
 # Variables), and in release.yml on tags.
 jobs:
+  # Every merged fix or update adds 1 to the 0.X version shown on the title screen (Illuminerdi).
+  version:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: git fetch --no-tags --depth=1 origin "${{ github.base_ref }}"
+      - name: The version is ahead of the base branch's
+        run: python3 scripts/bump_version.py --check FETCH_HEAD
+
   windows:
     runs-on: windows-latest
     defaults:
