@@ -137,6 +137,12 @@ numbers (`hud_meter_numbers` in `templar.ini`) turns them off and brings back th
 The heart beside the health meter shows how many medikits the Silencer carries. Options >
 Gameplay > Medikit count (`hud_medikit_count`) turns it off.
 
+Card readers on the walls show the letter of the keycard that opens them (A, B, C... per
+mission; the colour alone doesn't tell two cards apart), on a bigger plate in place of the coloured
+triangle. The keycard pickup notice and the loadout keyring show the same letters. The art is
+rebuilt at runtime from the game's own reader and keycard pictures; `keycard_letters=false` in
+`templar.ini` brings back the original art.
+
 ## Camera
 
 **Camera follows Silencer** (Options > Gameplay, on by default) keeps the view on the Silencer instead

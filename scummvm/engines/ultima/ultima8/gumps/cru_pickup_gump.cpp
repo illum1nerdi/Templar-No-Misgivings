@@ -20,6 +20,9 @@
  */
 
 #include "ultima/ultima8/gumps/cru_pickup_gump.h"
+#ifdef TEMPLAR
+#include "game/keycard-art.h"
+#endif
 
 #include "ultima/ultima8/gumps/translucent_gump.h"
 #include "ultima/ultima8/kernel/kernel.h"
@@ -64,7 +67,12 @@ CruPickupGump::CruPickupGump(const Item *item, int y, bool showCount) : Gump(0, 
 		_gumpFrameNo = weaponInfo->_displayGumpFrame;
 		// Special case for keycard - display depends on the card type
 		if (_itemShapeNo == 0x111)
+#ifdef TEMPLAR
+			// With its door ID's letter (game/keycard-art.h).
+			_gumpFrameNo = Templar::keycardGumpFrame(item->getFrame(), item->getQuality() & 0xff);
+#else
 			_gumpFrameNo += item->getFrame();
+#endif
 	} else {
 		_itemShapeNo = 0;
 		_q = 0;
