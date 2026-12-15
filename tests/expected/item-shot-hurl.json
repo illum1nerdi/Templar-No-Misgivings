@@ -1,0 +1,15 @@
+{
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "item hit 10685 shape 0x12C damage 5 type 3: nothing",
+    "item hit 10685 shape 0x12C damage 1 type 3: nothing",
+    "item hurl 10685 shape 0x12C dir 0 speed 0 -100",
+    "item hit 10686 shape 0x12C damage 5 type 4: nothing",
+    "item hit 10686 shape 0x12C damage 1 type 4: nothing",
+    "item hurl 10686 shape 0x12C dir 3 speed 60 -26",
+    "item hit 10687 shape 0x12C damage 5 type 1: nothing",
+    "item hit 10687 shape 0x12C damage 1 type 1: nothing",
+    "item hit 10688 shape 0x39 damage 5 type 3: damage"
+  ]
+}

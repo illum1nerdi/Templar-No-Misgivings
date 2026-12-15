@@ -1,0 +1,19 @@
+# Shots and blasts knocking items about as in the DOS original. A shot on an
+# item (CRUSADER.EXE 1138:135e) applies its damage unscaled; if the item's
+# class has no gotHit event and it isn't fixed, the hit handler runs again
+# with no damage and a random direction 0-7. Types 3 and 4 hurl items with
+# weight (1128:1036) by rand(10..25) x the direction tables, in the
+# original's halved units (doubled here). Blasts (1120:039c) give each item
+# the direction from the centre to itself, so items fly away from it.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return             # NEW GAME on the main menu
+f1200  key press return             # Loose Cannon
++600   key press escape             # skip the briefing
++60    do shootitem 0x12C 5 3         # movable, no gotHit: second hit + hurl
++30    do shootitem 0x12C 5 4
++30    do shootitem 0x12C 5 1         # type 1: second hit, no hurl
++30    do shootitem 0x39 5 3          # fixed: no second hit
++60    quit

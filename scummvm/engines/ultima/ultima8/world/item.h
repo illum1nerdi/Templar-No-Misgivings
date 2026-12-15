@@ -694,6 +694,11 @@ public:
 	bool hasUsecodeEvent(uint32 event) const;
 	//! Log what receiveHitCru does with an item (script do hititem)
 	static bool _logItemHits;
+	//! No Remorse 10a0:275f: gotHit event and damage info for a hit;
+	//! returns whether the class has a gotHit event.
+	bool gotHitCru(int damage, uint16 type);
+	//! No Remorse 1138:135e: a shot hits this (non-NPC) item.
+	void receiveShotCru(Direction dir, int damage, uint16 type);
 private:
 #endif
 
