@@ -29,6 +29,8 @@ Likewise the search highlight (outline by default) runs as the game's triangles
 unless a script sets search_highlight itself, so older screenshots stay valid.
 The same goes for the medikit count on the HUD heart (hud_medikit_count) and
 the Silencer's bullet tracers (bullet_tracers): off unless a script turns them on.
+Letting the screen sleep after idle minutes (idle_screen_sleep) is off too, so
+long idle scripts don't gain its events; screen-sleep.txt turns it on.
 
 Besides screenshots, the game prints "Event:" lines for changes the tests
 follow (for now, the search target: see src/game/templar-search.h). They are
@@ -53,7 +55,8 @@ SCRIPTS = ROOT / "tests" / "scripts"
 EXPECTED = ROOT / "tests" / "expected"
 # Settings every script runs with; a script's own "#! --set" comes later and wins.
 DEFAULT_SETS = ["--set", "camera_keep_in_level=false", "--set", "search_highlight=triangles",
-                "--set", "hud_medikit_count=false", "--set", "bullet_tracers=false"]
+                "--set", "hud_medikit_count=false", "--set", "bullet_tracers=false",
+                "--set", "idle_screen_sleep=0"]
 
 
 def find_exe(arg):

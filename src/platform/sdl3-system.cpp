@@ -31,6 +31,7 @@
 #include "ui/templar-ui.h"
 #include "game/app-pause.h"
 #include "game/autosave.h"
+#include "game/templar-search.h"
 
 #include "audio/mixer_intern.h"
 #include "audio/templar-audio.h"
@@ -90,7 +91,7 @@ OSystem_SDL3::OSystem_SDL3(const LaunchOptions &options)
 	  _cursorFormat(Graphics::PixelFormat::createFormatCLUT8()), _cursorHasMask(false), _cursorKeyColor(0),
 	  _cursorHotX(0), _cursorHotY(0), _cursorPaletteEnabled(false), _cursorVisible(false), _cursorDirty(true),
 	  _mouseActive(false), _mouseActiveAt(0), _lastEventFromTouch(false),
-	  _mouseX(0), _mouseY(0), _mixer(nullptr), _audioStream(nullptr), _startTicks(0), _virtualMillis(0),
+	  _mouseX(0), _mouseY(0), _lastInputAt(0), _screenSleepAllowed(false), _mixer(nullptr), _audioStream(nullptr), _startTicks(0), _virtualMillis(0),
 	  _timerID(0), _logFile(nullptr), _frameCount(0), _script(nullptr), _touch(nullptr) {
 	memset(_palette, 0, sizeof(_palette));
 	memset(_bloomTextures, 0, sizeof(_bloomTextures));
@@ -618,6 +619,7 @@ void OSystem_SDL3::updateScreen() {
 		_script->onFrame(_frameCount, getMillis());
 
 	present();
+	updateScreenSleep();
 	if (!_options.headless && (_frameCount - _bfiCheckFrame >= 120 || _frameCount < _bfiCheckFrame))
 		refreshBfi(); // the window may have moved to another display
 
@@ -1479,6 +1481,11 @@ bool OSystem_SDL3::translateEvent(const SDL_Event &evIn, Common::Event &event) {
 		// and open the game menu so the player comes back to a paused game
 		// (src/game/app-pause.h).
 		appEnteringBackground();
+		setInBackground(true);
+		return false;
+
+	case SDL_EVENT_DID_ENTER_FOREGROUND:
+		setInBackground(false);
 		return false;
 
 	case SDL_EVENT_KEY_DOWN:
@@ -1631,6 +1638,7 @@ bool OSystem_SDL3::pollEvent(Common::Event &event) {
 		event = _pendingEvents.pop();
 		noteInputDevice(event);
 		noteMouseActivity(event, false);
+		noteUserInput(event);
 		if (event.type == Common::EVENT_MOUSEMOVE || (event.type >= Common::EVENT_LBUTTONDOWN && event.type <= Common::EVENT_MBUTTONUP)) {
 			_mouseX = event.mouse.x;
 			_mouseY = event.mouse.y;
@@ -1654,10 +1662,84 @@ bool OSystem_SDL3::pollEvent(Common::Event &event) {
 				_script->record(_frameCount, event);
 			noteInputDevice(event);
 			noteMouseActivity(event, _lastEventFromTouch);
+			noteUserInput(event);
 			return true;
 		}
 	}
 	return false;
+}
+
+// ---------------------------------------------------------------------------
+// Screen sleep and the background (battery)
+// ---------------------------------------------------------------------------
+
+// Set while the app is in the background; read by the timer thread.
+static SDL_AtomicInt g_inBackground;
+
+void OSystem_SDL3::noteUserInput(const Common::Event &event) {
+	switch (event.type) {
+	case Common::EVENT_JOYAXIS_MOTION:
+		// Stick drift and resting triggers aren't the player.
+		if (ABS<int>(event.joystick.position) <= Common::JOYAXIS_MAX / 2)
+			return;
+		break;
+	case Common::EVENT_KEYDOWN:
+	case Common::EVENT_KEYUP:
+	case Common::EVENT_MOUSEMOVE:
+	case Common::EVENT_LBUTTONDOWN:
+	case Common::EVENT_RBUTTONDOWN:
+	case Common::EVENT_MBUTTONDOWN:
+	case Common::EVENT_WHEELUP:
+	case Common::EVENT_WHEELDOWN:
+	case Common::EVENT_X1BUTTONDOWN:
+	case Common::EVENT_X2BUTTONDOWN:
+	case Common::EVENT_JOYBUTTON_DOWN:
+	case Common::EVENT_JOYBUTTON_UP:
+		break;
+	default:
+		return;
+	}
+	_lastInputAt = getMillis();
+	if (_screenSleepAllowed) {
+		_screenSleepAllowed = false;
+		SDL_DisableScreenSaver();
+		logEvent("screen kept awake");
+	}
+}
+
+void OSystem_SDL3::updateScreenSleep() {
+	if (_screenSleepAllowed)
+		return;
+	const int minutes = ConfMan.getInt("idle_screen_sleep");
+	if (minutes <= 0)
+		return;
+	if (getMillis() - _lastInputAt < (uint32)minutes * 60000u)
+		return;
+	_screenSleepAllowed = true;
+	SDL_EnableScreenSaver();
+	logEvent("screen may sleep (no input for %d min)", minutes);
+}
+
+void OSystem_SDL3::setInBackground(bool background) {
+	if ((SDL_GetAtomicInt(&g_inBackground) != 0) == background)
+		return;
+	SDL_SetAtomicInt(&g_inBackground, background ? 1 : 0);
+	// SDL pauses the audio device itself when Android pauses the app; pausing
+	// it here too keeps the mixer quiet whatever the platform does.
+	if (_audioStream) {
+		if (background)
+			SDL_PauseAudioStreamDevice(_audioStream);
+		else
+			SDL_ResumeAudioStreamDevice(_audioStream);
+	}
+	if (!background) {
+		// Back in front: the player is here, keep the screen on again.
+		_lastInputAt = getMillis();
+		if (_screenSleepAllowed) {
+			_screenSleepAllowed = false;
+			SDL_DisableScreenSaver();
+		}
+	}
 }
 
 // ---------------------------------------------------------------------------
@@ -1697,6 +1779,10 @@ void OSystem_SDL3::getTimeAndDate(TimeDate &td, bool skipRecord) const {
 
 unsigned int OSystem_SDL3::timerCallback(void *userdata, unsigned int timerID, unsigned int interval) {
 	OSystem_SDL3 *sys = (OSystem_SDL3 *)userdata;
+	// Nothing runs while the app is in the background (Android), so the
+	// device can sleep.
+	if (SDL_GetAtomicInt(&g_inBackground))
+		return interval;
 	if (sys->_timerManager)
 		((DefaultTimerManager *)sys->_timerManager)->handler();
 	return interval;

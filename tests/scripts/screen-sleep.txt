@@ -1,0 +1,14 @@
+#! --set idle_screen_sleep=1
+# The screen is kept on while the game is played, but after idle_screen_sleep
+# minutes with no input the system may turn it off again (and a phone or
+# handheld sleeps, sending the app to the background). Any input keeps it on
+# again, and so does coming back from the background. Tests run with it off
+# (run_tests.py DEFAULT_SETS); this one sets 1 minute.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f14500 key press down               # over a minute of idling first (~4.5 ms a frame)
++60    app background
++30    app foreground               # back in front: awake again, timer restarts
++60    quit

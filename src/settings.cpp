@@ -154,6 +154,8 @@ static const SettingKey kSettings[] = {
 	{ "touch_size", "touch_size", "int", "Size of the on-screen touch controls in percent (60-160, default 100)." },
 	{ "touch_opacity", "touch_opacity", "int", "Opacity of the on-screen touch controls in percent (20-100, default 100)." },
 	{ "pause_on_background", "pause_on_background", "bool", "Open the game menu (pausing the game) when the app goes to the background on a phone or tablet." },
+	{ "idle_screen_sleep", "idle_screen_sleep", "int", "Let the screen turn off (and a phone or handheld go to sleep) after this many minutes with no\n"
+	                                             "# input at all, following the system's screen timeout (default 5, 0 = keep the screen on)." },
 	{ "pause_on_focus_loss", "pause_on_focus_loss", "bool", "Open the game menu (pausing the game) when the game's window loses focus on a PC." },
 	{ "update_check", "update_check", "bool", "Look for a newer stable release on GitHub when the game starts and offer it in the menus\n"
 	                                       "# (never when RecompLauncher starts the game: it keeps the game up to date itself)." },
