@@ -257,6 +257,24 @@ int main() {
 		}
 	}
 
+	// PRECISE AIM: a fifth of the spread for bullets, half for shotgun pellets.
+	expectTrue("precise aim spread", preciseAimSpread(40, 1) == 8 && preciseAimSpread(40, 0xb) == 8 &&
+	           preciseAimSpread(50, 2) == 25 && preciseAimSpread(50, 13) == 25);
+	// The barrel's start: a gun tip 20 px right and 50 px up of the start,
+	// shooting along +x (screen down-right): 80 forward (20 / (1/4)), and the
+	// rise that puts it 50 px up (80/8 + 50 = 60) is held to 48.
+	{
+		double f = 0, r = 0;
+		bool ok = muzzleWorldMove(20, -50, 100, 0, f, r);
+		expectTrue("muzzle move along +x", ok && ABS_DIFF(f, 80.0) < 0.01 && ABS_DIFF(r, 48.0) < 0.01);
+		// Straight down the screen (+x +y): no forward move, the rise alone.
+		ok = muzzleWorldMove(5, -30, 1, 1, f, r);
+		expectTrue("muzzle move down the screen", ok && f == 0 && ABS_DIFF(r, 30.0) < 0.01);
+		expectTrue("muzzle move with no direction", !muzzleWorldMove(5, 5, 0, 0, f, r));
+		muzzleWorldMove(-40, 0, 100, 0, f, r);
+		expectTrue("muzzle move held back to -32", ABS_DIFF(f, -32.0) < 0.01);
+	}
+
 	printf("combat: %s\n", g_fails ? "failed" : "ok");
 	return g_fails ? 1 : 0;
 }

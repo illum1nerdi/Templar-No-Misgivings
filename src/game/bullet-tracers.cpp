@@ -57,7 +57,8 @@ BulletTracers::Shot *BulletTracers::find(uint32_t id) {
 	return nullptr;
 }
 
-void BulletTracers::start(uint32_t id, const TracerPoint &from, const TracerPoint &step, double tick, bool pellet) {
+void BulletTracers::start(uint32_t id, const TracerPoint &from, const TracerPoint &step, double tick, bool pellet,
+                          const ScreenOffset &muzzle) {
 	const TracerPoint zero;
 	const double len = dist(zero, step);
 	if (len < 1.0)
@@ -95,6 +96,7 @@ void BulletTracers::start(uint32_t id, const TracerPoint &from, const TracerPoin
 	s->endDist = 0;
 	s->ended = false;
 	s->pellet = pellet;
+	s->muzzle = muzzle;
 }
 
 void BulletTracers::clearTo(uint32_t id, const TracerPoint &to) {
@@ -149,8 +151,24 @@ int BulletTracers::segments(double tick, Segment *out, int max) {
 		g.tail = at(s.from, s.dir, tail);
 		g.head = at(s.from, s.dir, head);
 		g.pellet = s.pellet;
+		g.muzzle = s.muzzle;
+		// The drawn start blends into the real line by kBlend, or by the hit.
+		const double blend = s.ended ? fmin(kBlend, s.endDist) : kBlend;
+		const auto weight = [blend](double d) {
+			return blend > 0 && d < blend ? 1.0 - d / blend : 0.0;
+		};
+		g.wTail = weight(tail);
+		g.wHead = weight(head);
+		g.hasMid = tail < blend && head > blend;
+		if (g.hasMid) {
+			g.mid = at(s.from, s.dir, blend);
+			g.fadeMid = (blend - tail) / (head - tail);
+		} else {
+			g.fadeMid = 0;
+		}
 		double a = (head - tail) / tailLen;
 		g.alpha = (float)(a > 1 ? 1 : a);
+		g.tailGlow = tail < kTailGlowDist ? (float)(kTailGlow * (1.0 - tail / kTailGlowDist)) : 0.0f;
 	}
 	_count = keep;
 	return n;

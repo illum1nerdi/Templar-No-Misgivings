@@ -18,6 +18,8 @@
 
 #include "game/combat-logic.h"
 
+#include <math.h>
+
 namespace Templar {
 
 bool dodgeWindowForAction(int action, int &timeoutTicks, int &dodgeFactor) {
@@ -102,6 +104,29 @@ int playerShotSpreadUncapped(int dist, int fireType, bool accurate, bool kneelin
 	if (kneeling)
 		rng = crouchedAimSpread(rng, crouchBonusPct);
 	return rng;
+}
+
+int preciseAimSpread(int spread, int fireType) {
+	const int pct = (fireType == 2 || fireType == 13) ? kPrecisePelletPct : kPreciseBulletPct;
+	return spread * pct / 100;
+}
+
+bool muzzleWorldMove(double gx, double gy, double hx, double hy, double &forward, double &rise) {
+	const double len = sqrt(hx * hx + hy * hy);
+	forward = rise = 0;
+	if (len < 1e-9)
+		return false;
+	hx /= len;
+	hy /= len;
+	// One world unit forward moves (hx - hy) / 4 across and (hx + hy) / 8
+	// down the screen; one unit up moves 1 up.
+	const double across = (hx - hy) / 4.0, down = (hx + hy) / 8.0;
+	if (fabs(across) > 0.1)
+		forward = gx / across;
+	forward = forward < -32 ? -32 : (forward > 96 ? 96 : forward);
+	rise = forward * down - gy;
+	rise = rise < -48 ? -48 : (rise > 48 ? 48 : rise);
+	return true;
 }
 
 int playerShotSpread(int dist, int fireType, bool accurate, bool kneeling, int crouchBonusPct) {

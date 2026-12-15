@@ -61,6 +61,7 @@ private:
 	bool _expired;
 #ifdef TEMPLAR
 	int16 _bounces; //!< fire type 5 bounces off "roof" items so far (+0xb1)
+	double _tracerMuzzleX = 0, _tracerMuzzleY = 0; //!< gun tip on screen from the start (tracers, not saved)
 
 	void bounceOff(const Item *item, const FireType *firetypedat);
 #endif
@@ -68,6 +69,12 @@ private:
 public:
 #ifdef TEMPLAR
 	static bool _logBounce; //!< log bounces (input script "do bounce")
+	//! Templar: where the gun's tip is drawn, in screen pixels from the
+	//! shot's start, for its tracer (src/game/bullet-tracers.h).
+	void setTracerMuzzle(double x, double y) {
+		_tracerMuzzleX = x;
+		_tracerMuzzleY = y;
+	}
 #endif
 	// p_dynamic_class stuff
 	ENABLE_RUNTIME_CLASSTYPE()

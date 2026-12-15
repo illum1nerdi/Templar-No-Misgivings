@@ -34,6 +34,7 @@
 #ifdef TEMPLAR
 #include "game/templar-search.h"
 #include "game/combat-logic.h"
+#include "game/weapon-tweaks.h"
 #include "common/config-manager.h"
 #include "ultima/ultima8/world/fire_type.h"
 #include "ultima/ultima8/world/weapon_info.h"
@@ -79,7 +80,14 @@ void TargetReticleProcess::run() {
 		spriteProc = kernel->getProcess(_reticleSpriteProcess);
 	}
 
+#ifdef TEMPLAR
+	// AUTO AIM off: no lock-on, so no reticle either (Illuminerdi).
+	if (!Templar::autoAim())
+		_lastTargetItem = 0;
+	if (!_reticleEnabled || (mainactor && !mainactor->isInCombat()) || !mainactor || !Templar::autoAim()) {
+#else
 	if (!_reticleEnabled || (mainactor && !mainactor->isInCombat()) || !mainactor) {
+#endif
 		// Reticle not enabled, actor not in combat, or actor is gone.
 		if (spriteProc) {
 			spriteProc->terminate();
@@ -248,8 +256,10 @@ double TargetReticleProcess::hitChance(const Actor *shooter, const Item *target)
 	const Point3 g = gunPoint(shooter);
 	const Point3 t = target->getTargetPointForAttackerZ(shooter->getZ());
 	const int dist = g.maxDistXYZ(t);
-	const int uncapped = Templar::playerShotSpreadUncapped(dist, firetype, ft->getAccurate(), shooter->isKneeling(),
-	                                                       ConfMan.getInt("crouch_aim_bonus"));
+	int uncapped = Templar::playerShotSpreadUncapped(dist, firetype, ft->getAccurate(), shooter->isKneeling(),
+	                                                 ConfMan.getInt("crouch_aim_bonus"));
+	if (Templar::preciseAim())
+		uncapped = Templar::preciseAimSpread(uncapped, firetype);
 	const int rxy = uncapped > 0x50 ? 0x50 : uncapped;
 	const int rz = Templar::shotSpreadZ(uncapped);
 

@@ -37,6 +37,7 @@
 #include "common/config-manager.h"
 #include "game/combat-logic.h"
 #include "game/bullet-tracers.h"
+#include "game/weapon-tweaks.h"
 #include "game/templar-search.h"
 #endif
 
@@ -86,6 +87,8 @@ SuperSpriteProcess::SuperSpriteProcess(int shape, int frame, int sx, int sy, int
 			const Actor *srcactor = dynamic_cast<Actor *>(srcitem);
 			rng = Templar::playerShotSpreadUncapped(rng, firetype, false, srcactor && srcactor->isKneeling(),
 			                                        ConfMan.getInt("crouch_aim_bonus"));
+			if (Templar::preciseAim())
+				rng = Templar::preciseAimSpread(rng, firetype);
 #else
 			if (firetype == 2 || firetype == 13)
 				rng /= 8;
@@ -204,8 +207,11 @@ void SuperSpriteProcess::run() {
 			Templar::TracerPoint from, step;
 			from.x = _startpt.x; from.y = _startpt.y; from.z = _startpt.z;
 			step.x = _xstep; step.y = _ystep; step.z = _zstep;
+			Templar::BulletTracers::ScreenOffset muzzle;
+			muzzle.x = _tracerMuzzleX;
+			muzzle.y = _tracerMuzzleY;
 			Templar::bulletTracers().start(_pid, from, step, Kernel::get_instance()->getTickNum(),
-			                               _fireType == 2 || _fireType == 0xd);
+			                               _fireType == 2 || _fireType == 0xd, muzzle);
 		}
 	}
 #endif

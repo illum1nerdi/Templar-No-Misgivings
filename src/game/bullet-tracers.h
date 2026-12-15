@@ -18,6 +18,15 @@
  * tail reaches the hit point. Times are in kernel ticks (60 a second), so
  * a pause or a menu freezes the streaks with the game.
  *
+ * The shot sets off from a point the animation data gives (near the
+ * Silencer's feet plus a small offset), not from the gun as drawn. So the
+ * streak is drawn from the barrel tip of the gun picture instead (found in
+ * the weapon overlay frame when the shot fires, see
+ * paintBulletTracers' caller), and blends into the shot's real line over its
+ * first kBlend world units (or by the hit, if sooner): the drawn start is
+ * moved by the muzzle's screen offset times 1 - distance / blend. The
+ * streak always ends where the shot really lands.
+ *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -43,6 +52,11 @@ struct TracerPoint {
 	double x = 0, y = 0, z = 0;
 };
 
+/** A screen offset in game pixels (x right, y down). */
+struct TracerScreenOffset {
+	double x = 0, y = 0;
+};
+
 /** The fire types that fly as plain, unseen bullets (pistols, rifles, shotguns). */
 bool isTracerFireType(int fireType);
 
@@ -56,10 +70,28 @@ public:
 	// A shotgun blast (SG-A1: 8 pellets, AC-88: 5) shows streaks for this many
 	// of its pellets only (Illuminerdi: 3-5 get the message across).
 	static const int kMaxPelletsPerBlast = 4;
+	static constexpr double kBlend = 320.0;     // the drawn start joins the real line by here
+	static constexpr double kTailGlowDist = 96.0; // the tail end stays lit for this far from the gun
+	static constexpr float kTailGlow = 0.6f;
+
+	typedef TracerScreenOffset ScreenOffset;
 
 	struct Segment {
-		TracerPoint tail, head;
+		TracerPoint tail, head; // on the shot's real line
+		// Where the streak bends onto the real line (the end of the blend),
+		// when that lies between the tail and the head.
+		bool hasMid;
+		TracerPoint mid;
+		double fadeMid;           // the streak's fade at mid (tail 0, head 1)
+		// Each point is drawn moved by muzzle times its weight (1 at the
+		// shot's start, 0 from the end of the blend on).
+		ScreenOffset muzzle;
+		double wTail, wHead;      // (mid's weight is 0)
 		float alpha;   // 0-1, the streak's strength (fades as it drains into the hit)
+		// How bright the tail end is (0-1): lit while the tail is still at
+		// the gun, so the first frames show the streak leaving the barrel,
+		// then fading to nothing as the tail moves off.
+		float tailGlow;
 		bool pellet;   // a shotgun pellet: drawn thinner
 	};
 
@@ -68,7 +100,8 @@ public:
 	 * tick it set off. Pellets of one blast set off on the same tick; past
 	 * kMaxPelletsPerBlast of them get no streak.
 	 */
-	void start(uint32_t id, const TracerPoint &from, const TracerPoint &step, double tick, bool pellet);
+	void start(uint32_t id, const TracerPoint &from, const TracerPoint &step, double tick, bool pellet,
+	           const ScreenOffset &muzzle = ScreenOffset());
 	/** The shot has flown clear up to this point. */
 	void clearTo(uint32_t id, const TracerPoint &to);
 	/** The shot ended here (a hit, or it left the play area). */
@@ -94,6 +127,7 @@ private:
 		double clear;          // distance known clear
 		double endDist;        // where it ended (if ended)
 		bool ended, pellet;
+		ScreenOffset muzzle;   // the gun's tip on screen, from the start's
 	};
 	Shot *find(uint32_t id);
 

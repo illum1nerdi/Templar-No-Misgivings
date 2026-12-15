@@ -26,6 +26,7 @@
 #include "game/pad-rumble.h"
 #include "game/templar-stats.h"
 #include "game/autosave-logic.h"
+#include "game/weapon-tweaks.h"
 #include "ui/credits.h"
 #include "ui/menu-gump.h"
 #include "ui/pad-art.h"
@@ -1353,7 +1354,7 @@ public:
 		kTabBase = 900,
 		kFullscreen = 1, kResolution, kFiltering, kFrameSkip, kZoom, kWideActivation, kBfi, kBfiBoost, kRefreshRate, kAspect = 60,
 		kMusic = 10, kSfx, kSpeech, kMute, kAudioQuality, kMusicStereo, kMusicReverb,
-		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40, kInstantFalling = 45, kWeaponTweaks = 46, kBulletTracers = 48,
+		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40, kInstantFalling = 45, kWeaponTweaks = 46, kBulletTracers = 48, kAimMode = 49, kAutoAim = 61,
 		kMinimap = 50, kMinimapSize, kMinimapOpacity, kMeterNumbers = 55, kStanceIcon = 56, kTacticalRelative = 57, kSearchIcon = 58, kSearchPress = 59, kModernReticle = 65, kReticleShape = 66, kMedikitCount = 47, kHudZoom = 80, kMinimapZoom,
 		kPrompts = 25, kPadButtons, kRumble, kDpadMove, kTank, kCameraSmoothing = 70, kAutosave = 75, kUpdateCheck = 76,
 		kMovement = 85, kTouchSize = 90, kTouchOpacity
@@ -1582,6 +1583,18 @@ public:
 			row(kBulletTracers, Widget::kToggle, "BULLET TRACERS",
 				"A glowing streak follows each bullet the Silencer fires, so you can see where your shots go. "
 				"Off: as in the original, which shows only where they land.").value = confBool("bullet_tracers", true);
+			{
+				Widget &am = row(kAimMode, Widget::kChoice, "AIM",
+					"PRECISE: the Silencer's shots leave his gun's barrel and land very close to the aim crosshair; shotgun "
+					"blasts spread in a narrow cone around it. ORIGINAL: as the original game, shots from near his feet and "
+					"spread wide.");
+				am.choices.push_back("PRECISE");
+				am.choices.push_back("ORIGINAL");
+				am.value = Templar::preciseAim() ? 0 : 1;
+			}
+			row(kAutoAim, Widget::kToggle, "AUTO AIM",
+				"On: as the original, shots go to the best target ahead, marked with the targeting reticle. "
+				"Off: no lock-on and no reticle; shots go where the aim crosshair points.").value = confBool("auto_aim", true);
 			row(kUpdateCheck, Widget::kToggle, "CHECK FOR UPDATES",
 				"When the game starts, look for a newer version on the project's GitHub page and offer it here. "
 				"Updating downloads it and restarts the game by itself, back where you were.").value = confBool("update_check", true);
@@ -1911,6 +1924,14 @@ public:
 			logEvent("weapon tweaks %s", w.value ? "on" : "off");
 			break;
 		case kBulletTracers: ConfMan.setBool("bullet_tracers", w.value != 0); break;
+		case kAimMode:
+			ConfMan.set("aim_mode", w.value ? "original" : "precise");
+			logEvent("aim %s", w.value ? "original" : "precise");
+			break;
+		case kAutoAim:
+			ConfMan.setBool("auto_aim", w.value != 0);
+			logEvent("auto aim %s", w.value ? "on" : "off");
+			break;
 		case kUpdateCheck: ConfMan.setBool("update_check", w.value != 0); break;
 		case kMinimap:
 			ConfMan.setBool("minimap", w.value != 0);
