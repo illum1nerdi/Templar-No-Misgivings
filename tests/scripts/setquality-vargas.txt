@@ -1,0 +1,19 @@
+# Set-quality and Vargas-shield intrinsics against the original.
+# Set quality (CRUSADER.EXE 10a0:0cee) changes only quality-family items
+# (family 1), the same test as get quality; ScummVM changed every family but 0.
+# Resetting Vargas's shield (1128:0000) puts it back to 500 only while it
+# isn't used up (ScummVM always did).
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++2400  do setquality 0x33D 25
++1     do setquality 0x4ED 25
++1     do setquality 0x343 25
++1     do setquality 0x550 25
++1     do vargas 120
++1     do vargas 0
++5     quit

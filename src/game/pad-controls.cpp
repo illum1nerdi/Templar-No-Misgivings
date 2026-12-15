@@ -1228,6 +1228,37 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		logEvent("rnd %d %d x%d: min %d max %d", lo, hi, n, mn, mx);
 		return true;
 	}
+	else if (!strcmp(what, "setquality")) {
+		// "setquality SHAPE Q": the set-quality intrinsic (CRUSADER.EXE
+		// 10a0:0cee) on a new item of SHAPE, logging its family and quality.
+		unsigned shape = 0, q = 0;
+		if (sscanf(arg, "%i %i", &shape, &q) != 2)
+			return false;
+		Item *item = ItemFactory::createItem(shape, 0, 7, 0, 0, 0, 0, true);
+		if (!item)
+			return false;
+		const uint16 before = item->getQuality();
+		const uint32 ptr = UCMachine::objectToPtr(item->getObjId());
+		uint8 args[6] = {static_cast<uint8>(ptr), static_cast<uint8>(ptr >> 8),
+		                 static_cast<uint8>(ptr >> 16), static_cast<uint8>(ptr >> 24),
+		                 static_cast<uint8>(q), static_cast<uint8>(q >> 8)};
+		Item::I_setQuality(args, 6);
+		logEvent("setquality shape 0x%X family %u: quality %u -> %u", shape, item->getFamily(), before, item->getQuality());
+		item->destroy();
+		return true;
+	}
+	else if (!strcmp(what, "vargas")) {
+		// "vargas N": sets Vargas's shield to N, calls the reset intrinsic
+		// (CRUSADER.EXE 1128:0000) and logs the result.
+		unsigned n = 0;
+		if (sscanf(arg, "%u", &n) != 1)
+			return false;
+		World *w = World::get_instance();
+		w->setVargasShield(n);
+		World::I_resetVargasShield(nullptr, 0);
+		logEvent("vargas shield %u -> %u", n, w->getVargasShield());
+		return true;
+	}
 	else if (!strcmp(what, "npcact")) {
 		// "npcact NPC ACTIVITY": setActivity (CRUSADER.EXE 10e8:2cfa);
 		// "npcact NPC ready": the weapon-ready flag on; "npcact NPC clear":

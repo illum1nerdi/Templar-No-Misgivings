@@ -1,0 +1,21 @@
+{
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "alert on",
+    "rumble hit low 26882 high 41041 ms 188",
+    "rumble hit low 26882 high 41041 ms 188",
+    "rumble hit low 24319 high 38911 ms 180",
+    "rumble hit low 23086 high 37846 ms 176",
+    "rumble hit low 24319 high 38911 ms 180",
+    "rumble hit low 26882 high 41041 ms 188",
+    "setquality shape 0x33D family 11: quality 1 -> 1",
+    "setquality shape 0x4ED family 1: quality 7 -> 25",
+    "rumble hit low 23086 high 37846 ms 176",
+    "setquality shape 0x343 family 0: quality 7 -> 7",
+    "setquality shape 0x550 family 1: quality 7 -> 25",
+    "vargas shield 120 -> 500",
+    "vargas shield 0 -> 0"
+  ]
+}

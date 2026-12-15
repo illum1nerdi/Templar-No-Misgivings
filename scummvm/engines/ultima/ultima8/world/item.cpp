@@ -3422,6 +3422,15 @@ uint32 Item::I_setQuality(const uint8 *args, unsigned int /*argsize*/) {
 	ARG_UINT16(q);
 	if (!item) return 0;
 
+#ifdef TEMPLAR
+	// Templar: the original (10a0:0cee) sets it only for the quality family,
+	// the same test as I_getQuality; ScummVM set it for every family but 0.
+	if (GAME_IS_CRUSADER) {
+		if (item->getFamily() == ShapeInfo::SF_QUALITY)
+			item->setQuality(q);
+		return 0;
+	}
+#endif
 	if (item->getFamily() != ShapeInfo::SF_GENERIC)
 		item->setQuality(q);
 
