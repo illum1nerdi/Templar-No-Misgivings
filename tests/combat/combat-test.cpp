@@ -20,6 +20,9 @@
  */
 
 #include "game/combat-logic.h"
+#include "game/reticle-art.h"
+
+#include <math.h>
 
 #include <stdio.h>
 
@@ -212,6 +215,45 @@ int main() {
 		if (frame != f.frame || shift != f.shift) {
 			printf("FAIL reticle at %d%%: frame %d shift %d, want frame %d shift %d\n", f.pct, frame, shift, f.frame, f.shift);
 			g_fails++;
+		}
+	}
+
+	// The reticle drawn from shapes: the layout grows with the size, so the
+	// outer ring sits at 10 game px times size times scale, solid there and
+	// clear in the gap between the rings; mirror symmetric.
+	{
+		struct { double pct, scale; } sz[] = { { 100, 1 }, { 100, 2.25 }, { 150, 2.25 }, { 200, 3 }, { 300, 4.5 } };
+		for (const auto &z : sz) {
+			ReticleImage img;
+			drawReticle(img, z.pct, z.scale);
+			const double k = z.pct / 100 * z.scale;
+			const int cx = (int)img.cx, cy = (int)img.cy;
+			auto alpha = [&](double dx, double dy) {
+				const int x = (int)floor(img.cx + dx), y = (int)floor(img.cy + dy);
+				if (x < 0 || y < 0 || x >= img.w || y >= img.h)
+					return -1;
+				return (int)(img.px[(size_t)y * img.w + x] >> 24);
+			};
+			char what[96];
+			snprintf(what, sizeof(what), "reticle %g%% x%g: outer ring solid", z.pct, z.scale);
+			expectTrue(what, alpha(10 * k * 0.7071, -10 * k * 0.7071) >= 200 && alpha(-10 * k * 0.7071, 10 * k * 0.7071) >= 200);
+			snprintf(what, sizeof(what), "reticle %g%% x%g: clear between the rings", z.pct, z.scale);
+			expectTrue(what, alpha(7.25 * k * 0.7071, 7.25 * k * 0.7071) == 0);
+			snprintf(what, sizeof(what), "reticle %g%% x%g: inner ring solid", z.pct, z.scale);
+			expectTrue(what, alpha(0, -4.5 * k) >= 150);
+			snprintf(what, sizeof(what), "reticle %g%% x%g: clear centre", z.pct, z.scale);
+			expectTrue(what, k < 1.5 || alpha(0, 0) == 0);
+			snprintf(what, sizeof(what), "reticle %g%% x%g: fits its image", z.pct, z.scale);
+			expectTrue(what, cx > 12 * k && cy > 12 * k && img.w - cx > 12 * k && img.h - cy > 12 * k);
+			int asym = 0;
+			for (int y = 0; y < img.h; y++)
+				for (int x = 0; x < img.w; x++) {
+					const int mx = 2 * cx - x; // img.cx = cx + 0.5: pixel x mirrors to 2cx - x
+					if (mx >= 0 && mx < img.w)
+						asym += ABS_DIFF((int)(img.px[(size_t)y * img.w + x] >> 24), (int)(img.px[(size_t)y * img.w + mx] >> 24)) > 1;
+				}
+			snprintf(what, sizeof(what), "reticle %g%% x%g: alpha mirror symmetric", z.pct, z.scale);
+			expectTrue(what, asym == 0);
 		}
 	}
 

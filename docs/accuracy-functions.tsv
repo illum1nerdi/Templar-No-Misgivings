@@ -2285,6 +2285,7 @@ world/target_reticle_process.cpp	TargetReticleProcess::getReticlePoint	checked		
 world/target_reticle_process.cpp	TargetReticleProcess::hitChance	todo		
 world/target_reticle_process.cpp	TargetReticleProcess::itemMoved	todo		
 world/target_reticle_process.cpp	TargetReticleProcess::loadData	todo		
+world/target_reticle_process.cpp	TargetReticleProcess::modernShape	todo		
 world/target_reticle_process.cpp	TargetReticleProcess::putTargetReticleOnItem	todo		
 world/target_reticle_process.cpp	TargetReticleProcess::run	todo		
 world/target_reticle_process.cpp	TargetReticleProcess::saveData	todo		

@@ -78,6 +78,11 @@ public:
 	//! The size (percent of the original) to draw the reticle at, eased
 	//! toward the hit chance; -1 with the setting off.
 	static int getDrawSizePct();
+	//! Templar: draw the reticle from shapes (reticle_modern_shape) instead
+	//! of the original sprite.
+	static bool modernShape();
+	//! The same, unrounded, for drawing (the reticle scales smoothly).
+	static double getDrawSizeExact() { return getDrawSizePct() < 0 ? -1.0 : _templarDrawPct; }
 	//! The latest hit chance and the size it asks for (for `do reticle`).
 	static double getLastChance() { return _templarChance; }
 	static int getTargetSizePct() { return _templarTargetPct; }

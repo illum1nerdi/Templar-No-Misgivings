@@ -3,7 +3,7 @@
   "01-wheel.png": "bbe1eb466868203a3ae5d918343af3ed",
   "02-wheel-down.png": "d0ce3c727b3baffcf3ac3d097271a097",
   "03-selected.png": "13b9ab59d48974238ccc404b32f21d5e",
-  "04-lt-rb-no-wheel.png": "8bb7ef755cb0cd9ca2f5f45da8dc2295",
+  "04-lt-rb-no-wheel.png": "4874d80c64b76c57d21fe2efba587dcf",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
