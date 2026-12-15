@@ -27,8 +27,8 @@ default; DEFAULT_SETS still turns it off so a script's run never depends on the
 default. The camera-edge-* scripts turn it on to keep the dormant code tested.
 Likewise the search highlight (outline by default) runs as the game's triangles
 unless a script sets search_highlight itself, so older screenshots stay valid.
-The same goes for the medikit count on the HUD heart (hud_medikit_count): off
-unless a script turns it on.
+The same goes for the medikit count on the HUD heart (hud_medikit_count) and
+the Silencer's bullet tracers (bullet_tracers): off unless a script turns them on.
 
 Besides screenshots, the game prints "Event:" lines for changes the tests
 follow (for now, the search target: see src/game/templar-search.h). They are
@@ -53,7 +53,7 @@ SCRIPTS = ROOT / "tests" / "scripts"
 EXPECTED = ROOT / "tests" / "expected"
 # Settings every script runs with; a script's own "#! --set" comes later and wins.
 DEFAULT_SETS = ["--set", "camera_keep_in_level=false", "--set", "search_highlight=triangles",
-                "--set", "hud_medikit_count=false"]
+                "--set", "hud_medikit_count=false", "--set", "bullet_tracers=false"]
 
 
 def find_exe(arg):
@@ -206,6 +206,15 @@ def smoke(exe):
         ok &= r.returncode == 0
     else:
         print("combat: templar-combat-test not built, skipped")
+    # Bullet tracers: the streak's head, tail and draining into the hit.
+    tracers = exe.parent / ("templar-tracers-test.exe" if exe.suffix == ".exe" else "templar-tracers-test")
+    if tracers.exists():
+        r = run([str(tracers)], 60)
+        fails = [l for l in r.stdout.splitlines() if l.startswith("FAIL")]
+        print(f"tracers: exit {r.returncode}" + ("" if not fails else ": " + "; ".join(fails)))
+        ok &= r.returncode == 0
+    else:
+        print("tracers: templar-tracers-test not built, skipped")
     # Minimap rooms: rooms, doors, which can be reached, on made-up floor plans.
     rooms = exe.parent / ("templar-rooms-test.exe" if exe.suffix == ".exe" else "templar-rooms-test")
     if rooms.exists():

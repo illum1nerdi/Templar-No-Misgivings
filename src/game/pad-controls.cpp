@@ -1675,6 +1675,22 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		}
 		return true;
 	}
+	else if (!strcmp(what, "keycard")) {
+		// "keycard FRAME BIT": a keycard (shape 0x111) of that colour and
+		// door bit picked up straight into the Silencer's inventory.
+		unsigned frame = 0, bit = 0;
+		if (sscanf(arg, "%u %u", &frame, &bit) != 2)
+			return false;
+		MainActor *av = getMainActor();
+		if (!av)
+			return false;
+		Item *item = ItemFactory::createItem(0x111, frame, bit, 0, 0, 0, 0, true);
+		if (!item)
+			return false;
+		if (!av->addItemCru(item, false))
+			item->destroy();
+		return true;
+	}
 	else if (!strcmp(what, "hp")) {
 		// "hp N": set the Silencer's hit points (the shield can't take it).
 		Actor *a = getControlledActor();

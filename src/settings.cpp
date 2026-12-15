@@ -183,6 +183,7 @@ static const SettingKey kSettings[] = {
 	                                                 "# as the original does." },
 	{ "weapon_tweaks", "weapon_tweaks", "bool", "Weapon tweaks and fixes: the SG-A1 shotgun fired crouched waits as long as its pump takes standing\n"
 	                                             "# (the original skips the pump crouched and fires about twice as fast). Off: every weapon as the original." },
+	{ "bullet_tracers", "bullet_tracers", "bool", "A glowing streak along each bullet the Silencer fires (drawing only). Off: as the original, only the splash where it lands." },
 	{ "search_auto_target", "search_auto_target", "bool", "Always mark the nearest item you can search or use. The search button steps through the rest in reach." },
 	{ "search_highlight", "search_highlight", "text", "How the search marks an item: outline (traced around the item, the default) or triangles (the game's own marker)." },
 	{ "search_outline_color", "search_outline_color", "text", "Colour of the outline highlight: red (Crusader red), yellow, cyan, white, green or magenta." },

@@ -1,0 +1,16 @@
+#= first save-keycards
+#! --resolution=1920x1080
+# Saves keep the keycards' colours and order (save version 9): load a game
+# saved with four cards in an earlier game process and open the loadout.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press down                 # LOAD GAME
++20    key press return
++30    key press return               # slot 2
++30    key press return               # yes
++400   key press escape               # close the computer message the save holds
++60    key press l                    # loadout
++30    screenshot loaded.png          # yellow, red, green, blue (pickup order)
++1     quit

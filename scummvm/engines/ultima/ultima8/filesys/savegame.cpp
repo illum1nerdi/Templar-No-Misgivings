@@ -31,7 +31,8 @@ namespace Ultima8 {
 #ifdef TEMPLAR
 // Templar 7: Crusader spawners (MonsterEgg) save their data item.
 // Templar 8: shots save their bounce count (SuperSpriteProcess).
-#define SAVEGAME_VERSION 8
+// Templar 9: MainActor saves its keycards' colours (frames).
+#define SAVEGAME_VERSION 9
 #else
 #define SAVEGAME_VERSION 6
 #endif

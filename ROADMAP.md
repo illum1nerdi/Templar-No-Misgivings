@@ -113,6 +113,8 @@ that landed them.
 | Weapon out, the keyboard turns at the fast rate by default and Shift slows it for fine aiming (debug menu TURNS: SHIFT SLOWS WEAPON-OUT TURNS, on); the original is the other way round | #173 |
 | Mission 1 fade-in matches DOS: no extra fade from white at a new game, the briefing puts back the black palette it found, and fades to the game palette or to black step every colour one level of 63 per tick (pale first, colour last); test mission1-fade-in | #176 |
 | Minimap wall corners: wall ends closer than the Silencer is wide (96) are joined, so corners are drawn and the fog of war and the room search no longer see or walk through them; the room search keeps below the top of his floor (no way round over roofs or the floor above) and no longer counts the edge of the area as reachable, so scenery outside the buildings stays hidden; test minimap-corners | #175 |
+| Bullet tracers: a glowing streak (white-hot core, orange glow) along each bullet the Silencer fires (BA-40/41, RP-22/32, SG-A1 and AC-88 pellets, at most 4 streaks a blast), moving at the shot's own speed and draining into the hit; drawing only, shots unchanged; Options > Gameplay **BULLET TRACERS** (`bullet_tracers`, on); src/game/bullet-tracers.h, tests tracers + bullet-tracers | #174 |
+| Keycards on the loadout screen: after the equipment, one cell per colour (in the order first picked up, with a count), not counted against the slots; the engine remembers each card's colour (save version 9); `do keycard FRAME BIT` | #186 |
 
 ## Phase 1: standalone port, parity with ScummVM
 
