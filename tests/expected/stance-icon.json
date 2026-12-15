@@ -2,10 +2,10 @@
   "01-run.png": "4a753cea66c16042a25d4fc27e26251b",
   "02-walk.png": "0de7cd363bb76bb30208e05198571b78",
   "03-tactical.png": "a7efd1dc489f0f5a2db6551e1235613b",
-  "04-crouch.png": "d40e5ef0b7e551638523d435b1a2ffe9",
-  "05-crouch-no-lt.png": "fcbb90b62d91ffe587205494871404a4",
+  "04-crouch.png": "e88eca773ebcfe74b47113d77b59eeef",
+  "05-crouch-no-lt.png": "7d1c684dfcafc5a8afab7feceb35120c",
   "06-option.png": "4b2c519b45dde086e07d878c2f37b495",
-  "07-off.png": "2f2c7d1855c4b549845512afe93f9692",
+  "07-off.png": "d27cc5d190cae87da4fb3793605e7f9a",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

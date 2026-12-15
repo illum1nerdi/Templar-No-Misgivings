@@ -1,0 +1,20 @@
+# Crouching doesn't change the minimap. Crouched he is shorter (his footpad
+# loses 32 units), and the maps used to take his height from it, so railings
+# lower than him standing turned into walls while he crouched. The maps use
+# his standing height: 01 and 02 show the same walls (no railings in 02).
+#! --resolution=1280x720 --zoom=1 --set cheat=true
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++200   do teleport 47708 30020 0 0  # by the railings of the walkway
++200   screenshot 01-standing.png
++5     pad axis lt 1.0              # tactical mode
++200   pad press ls                 # L3 with LT: crouch
++200   pad axis lt 0
++100   expect kneeling on
++1     screenshot 02-crouched.png
++5     quit

@@ -1,0 +1,9 @@
+{
+  "01-standing.png": "3d5ffe85561fe80e9504283d62fc3a5b",
+  "02-crouched.png": "12272c060fe239c8647ca5ef04b58ef6",
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 3512 shape 0x332 (nearest)"
+  ]
+}

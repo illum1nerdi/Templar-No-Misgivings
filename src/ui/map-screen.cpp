@@ -66,7 +66,7 @@ public:
 		_playerX = p.x - xd / 2;
 		_playerY = p.y - yd / 2;
 		_dir = (int)av->getDir();
-		const int32 height = MAX<int32>(zd, 24);
+		const int32 height = mapAvatarHeight(av);
 
 		// Only the area he has seen is ever drawn, so only build that.
 		int32 x0, y0, x1, y1;

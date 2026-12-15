@@ -264,6 +264,21 @@ int32 minimapDrawnZ() {
 	return g_minimapDrawnZ;
 }
 
+int32 mapAvatarHeight(const Item *avatar) {
+	int32 xd, yd, zd;
+	avatar->getFootpadWorld(xd, yd, zd);
+	// The shape's own size, not his kneeling one (MainActor lowers it).
+	GameData *gd = GameData::get_instance();
+	MainShapeArchive *shapes = gd ? gd->getMainShapes() : nullptr;
+	const ShapeInfo *si = shapes ? shapes->getShapeInfo(avatar->getShape()) : nullptr;
+	if (si) {
+		int32 sxd, syd, szd;
+		si->getFootpadWorld(sxd, syd, szd, 0);
+		zd = MAX(zd, szd);
+	}
+	return MAX<int32>(zd, 24);
+}
+
 int32 mapFloorZ(const Item *avatar) {
 	static bool have = false;
 	static uint32 groundMap = 0;
@@ -558,7 +573,7 @@ void TemplarMinimapGump::rebuild(const MainActor *avatar) {
 	const Point3 p = avatar->getLocation();
 	int32 axd, ayd, azd;
 	avatar->getFootpadWorld(axd, ayd, azd);
-	const int32 height = MAX<int32>(azd, 24);
+	const int32 height = mapAvatarHeight(avatar);
 	const int32 pz = mapFloorZ(avatar);
 	g_minimapDrawnZ = pz;
 	// The middle of his footpad.
