@@ -23,6 +23,7 @@
 #define ULTIMA8_WORLD_GRAVITYPROCESS_H
 
 #include "ultima/ultima8/kernel/process.h"
+#include "ultima/ultima8/world/actors/animation.h"
 
 namespace Ultima {
 namespace Ultima8 {
@@ -50,6 +51,13 @@ public:
 
 	bool loadData(Common::ReadStream *rs, uint32 version);
 	void saveData(Common::WriteStream *ws) override;
+
+#ifdef TEMPLAR
+	//! No Remorse: whether a fall ending at this height plays the landing
+	//! (CRUSADER.EXE 1038:04bc).
+	static bool cruLandsWithAnim(ObjId actor, Animation::Sequence lastanim, int height);
+	static bool _logLanding; //!< log landings (input script "do landing")
+#endif
 
 protected:
 	void fallStopped();

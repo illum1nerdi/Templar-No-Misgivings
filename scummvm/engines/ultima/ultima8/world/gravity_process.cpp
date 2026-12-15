@@ -22,6 +22,7 @@
 #include "ultima/ultima8/world/gravity_process.h"
 #ifdef TEMPLAR
 #include "game/falling.h"
+#include "game/templar-search.h"
 #endif
 
 #include "ultima/ultima8/audio/audio_process.h"
@@ -276,7 +277,14 @@ void GravityProcess::run() {
 			item->setFlag(Item::FLG_BOUNCING);
 		}
 
+#ifdef TEMPLAR
+		// No Remorse lands once, when the gravity process ends (1038:04bc),
+		// not on every bounce.
+		if (termFlag || !GAME_IS_REMORSE)
+			fallStopped();
+#else
 		fallStopped();
+#endif
 	} else {
 
 		// blocked in some other direction than strictly downward
@@ -389,9 +397,59 @@ void GravityProcess::actorFallStoppedU8(Actor *actor, int height) {
 	}
 }
 
+#ifdef TEMPLAR
+bool GravityProcess::_logLanding = false;
+
+// CRUSADER.EXE 1038:04bc (the gravity process's destructor): only object 1,
+// the Silencer, lands with an animation, when alive, after falling more than
+// 2 steps of 8, unless his last animation was one of these: quick jump
+// (0x3a), the combat rolls (0x3d, 0x3e, kneeling 0x17, 0x18), or (10e8:21ad)
+// running (3), combat running (0x30, 0x31) or the forward jump (0x38).
+// ScummVM let every NPC land, and listed Animation::run, which is action 1
+// in Crusader (walking), instead of action 3 (runCru).
+bool GravityProcess::cruLandsWithAnim(ObjId actor, Animation::Sequence lastanim, int height) {
+	if (actor != 1)
+		return false;
+	if (height / 8 <= 2)
+		return false;
+	switch (lastanim) {
+	case Animation::quickJumpCru:
+	case Animation::combatRollLeft:
+	case Animation::combatRollRight:
+	case Animation::kneelCombatRollLeft:
+	case Animation::kneelCombatRollRight:
+	case Animation::runCru:
+	case Animation::combatRunSmallWeapon:
+	case Animation::combatRunLargeWeapon:
+	case Animation::jumpForward:
+		return false;
+	default:
+		return true;
+	}
+}
+#endif
+
 void GravityProcess::actorFallStoppedCru(Actor *actor, int height) {
 	Animation::Sequence lastanim = actor->getLastAnim();
 	Kernel *kernel = Kernel::get_instance();
+
+#ifdef TEMPLAR
+	if (GAME_IS_REMORSE) {
+		const bool lands = cruLandsWithAnim(actor->getObjId(), lastanim, height);
+		if (_logLanding)
+			Templar::logEvent("landing npc %u anim 0x%X height %d: %s", actor->getObjId(), lastanim, height,
+			                  lands ? "land" : "none");
+		if (!lands)
+			return; // the original wakes no animation here
+		kernel->killProcesses(_itemNum, ActorAnimProcess::ACTOR_ANIM_PROC_TYPE, false);
+		ProcId lpid = actor->doAnim(Animation::jumpLanding, dir_current);
+		actor->doAnimAfter(actor->isInCombat() ? Animation::combatStand : Animation::stand, dir_current, lpid);
+		AudioProcess *audioproc = AudioProcess::get_instance();
+		if (audioproc)
+			audioproc->playSFX(0x8f, 250, _itemNum, 0);
+		return;
+	}
+#endif
 
 	if (!actor->isDead() &&
 		height / 8 > 2 &&
