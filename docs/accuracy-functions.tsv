@@ -506,87 +506,87 @@ gfx/wpn_ovlay_dat.cpp	WpnOvlayDat::getOverlayFrame	na		shape data access
 gfx/wpn_ovlay_dat.cpp	WpnOvlayDat::load	na		shape data access
 gfx/wpn_ovlay_dat.cpp	WpnOvlayDat::~WpnOvlayDat	na		shape data access
 gumps/ask_gump.cpp	AskGump::AskGump	u8		U8 conversation gump
-gumps/ask_gump.cpp	AskGump::ChildNotify	todo		
-gumps/ask_gump.cpp	AskGump::InitGump	todo		
-gumps/ask_gump.cpp	AskGump::loadData	todo		
-gumps/ask_gump.cpp	AskGump::saveData	todo		
-gumps/ask_gump.cpp	AskGump::~AskGump	todo		
-gumps/bark_gump.cpp	BarkGump::BarkGump	todo		
-gumps/bark_gump.cpp	BarkGump::Close	todo		
-gumps/bark_gump.cpp	BarkGump::InitGump	todo		
-gumps/bark_gump.cpp	BarkGump::NextText	todo		
-gumps/bark_gump.cpp	BarkGump::calculateTicks	todo		
-gumps/bark_gump.cpp	BarkGump::dialogFontForActor	todo		
-gumps/bark_gump.cpp	BarkGump::loadData	todo		
-gumps/bark_gump.cpp	BarkGump::onMouseDown	todo		
-gumps/bark_gump.cpp	BarkGump::run	todo		
-gumps/bark_gump.cpp	BarkGump::saveData	todo		
-gumps/bark_gump.cpp	BarkGump::~BarkGump	todo		
-gumps/book_gump.cpp	BookGump::BookGump	todo		
-gumps/book_gump.cpp	BookGump::I_readBook	todo		
-gumps/book_gump.cpp	BookGump::InitGump	todo		
-gumps/book_gump.cpp	BookGump::NextText	todo		
-gumps/book_gump.cpp	BookGump::OnKeyDown	todo		
-gumps/book_gump.cpp	BookGump::loadData	todo		
-gumps/book_gump.cpp	BookGump::onMouseClick	todo		
-gumps/book_gump.cpp	BookGump::onMouseDouble	todo		
-gumps/book_gump.cpp	BookGump::saveData	todo		
-gumps/book_gump.cpp	BookGump::~BookGump	todo		
-gumps/computer_gump.cpp	ComputerGump::ComputerGump	todo		
+gumps/ask_gump.cpp	AskGump::ChildNotify	u8		U8 gump
+gumps/ask_gump.cpp	AskGump::InitGump	u8		U8 gump
+gumps/ask_gump.cpp	AskGump::loadData	u8		U8 gump
+gumps/ask_gump.cpp	AskGump::saveData	u8		U8 gump
+gumps/ask_gump.cpp	AskGump::~AskGump	u8		U8 gump
+gumps/bark_gump.cpp	BarkGump::BarkGump	u8		U8 gump
+gumps/bark_gump.cpp	BarkGump::Close	u8		U8 gump
+gumps/bark_gump.cpp	BarkGump::InitGump	u8		U8 gump
+gumps/bark_gump.cpp	BarkGump::NextText	u8		U8 gump
+gumps/bark_gump.cpp	BarkGump::calculateTicks	u8		U8 gump
+gumps/bark_gump.cpp	BarkGump::dialogFontForActor	u8		U8 gump
+gumps/bark_gump.cpp	BarkGump::loadData	u8		U8 gump
+gumps/bark_gump.cpp	BarkGump::onMouseDown	u8		U8 gump
+gumps/bark_gump.cpp	BarkGump::run	u8		U8 gump
+gumps/bark_gump.cpp	BarkGump::saveData	u8		U8 gump
+gumps/bark_gump.cpp	BarkGump::~BarkGump	u8		U8 gump
+gumps/book_gump.cpp	BookGump::BookGump	u8		U8 gump
+gumps/book_gump.cpp	BookGump::I_readBook	u8		U8 gump
+gumps/book_gump.cpp	BookGump::InitGump	u8		U8 gump
+gumps/book_gump.cpp	BookGump::NextText	u8		U8 gump
+gumps/book_gump.cpp	BookGump::OnKeyDown	u8		U8 gump
+gumps/book_gump.cpp	BookGump::loadData	u8		U8 gump
+gumps/book_gump.cpp	BookGump::onMouseClick	u8		U8 gump
+gumps/book_gump.cpp	BookGump::onMouseDouble	u8		U8 gump
+gumps/book_gump.cpp	BookGump::saveData	u8		U8 gump
+gumps/book_gump.cpp	BookGump::~BookGump	u8		U8 gump
+gumps/computer_gump.cpp	ComputerGump::ComputerGump	todo	1398:0034	orig wraps at the last space once a line passes 19 chars (1398:03c8, '^' = newline, \x01 not counted); compare with ScummVM's split
 gumps/computer_gump.cpp	ComputerGump::I_readComputer	checked	1398:0005	modal gump (1398:0034) shown and run (1320:1588) between 13e8:0e7d/0ef9 (pause); UI only
-gumps/computer_gump.cpp	ComputerGump::InitGump	todo		
-gumps/computer_gump.cpp	ComputerGump::OnKeyDown	todo		
-gumps/computer_gump.cpp	ComputerGump::Paint	todo		
-gumps/computer_gump.cpp	ComputerGump::loadData	todo		
-gumps/computer_gump.cpp	ComputerGump::nextChar	todo		
-gumps/computer_gump.cpp	ComputerGump::nextScreen	todo		
-gumps/computer_gump.cpp	ComputerGump::onMouseDown	todo		
-gumps/computer_gump.cpp	ComputerGump::run	todo		
-gumps/computer_gump.cpp	ComputerGump::saveData	todo		
-gumps/computer_gump.cpp	ComputerGump::~ComputerGump	todo		
-gumps/container_gump.cpp	ContainerGump::Close	todo		
-gumps/container_gump.cpp	ContainerGump::ContainerGump	todo		
-gumps/container_gump.cpp	ContainerGump::DraggingItem	todo		
-gumps/container_gump.cpp	ContainerGump::DraggingItemLeftGump	todo		
-gumps/container_gump.cpp	ContainerGump::DropItem	todo		
-gumps/container_gump.cpp	ContainerGump::GetItemLocation	todo		
-gumps/container_gump.cpp	ContainerGump::GetLocationOfItem	todo		
-gumps/container_gump.cpp	ContainerGump::InitGump	todo		
-gumps/container_gump.cpp	ContainerGump::PaintThis	todo		
-gumps/container_gump.cpp	ContainerGump::StartDraggingItem	todo		
-gumps/container_gump.cpp	ContainerGump::StopDraggingItem	todo		
-gumps/container_gump.cpp	ContainerGump::TraceObjId	todo		
-gumps/container_gump.cpp	ContainerGump::getItemCoords	todo		
-gumps/container_gump.cpp	ContainerGump::getTargetContainer	todo		
-gumps/container_gump.cpp	ContainerGump::loadData	todo		
-gumps/container_gump.cpp	ContainerGump::onMouseClick	todo		
-gumps/container_gump.cpp	ContainerGump::onMouseDouble	todo		
-gumps/container_gump.cpp	ContainerGump::onMouseDown	todo		
-gumps/container_gump.cpp	ContainerGump::run	todo		
-gumps/container_gump.cpp	ContainerGump::saveData	todo		
-gumps/container_gump.cpp	ContainerGump::~ContainerGump	todo		
-gumps/credits_gump.cpp	CreditsGump::Close	todo		
-gumps/credits_gump.cpp	CreditsGump::CreditsGump	todo		
-gumps/credits_gump.cpp	CreditsGump::InitGump	todo		
-gumps/credits_gump.cpp	CreditsGump::OnKeyDown	todo		
-gumps/credits_gump.cpp	CreditsGump::PaintThis	todo		
-gumps/credits_gump.cpp	CreditsGump::extractLine	todo		
-gumps/credits_gump.cpp	CreditsGump::run	todo		
-gumps/credits_gump.cpp	CreditsGump::~CreditsGump	todo		
-gumps/cru_ammo_gump.cpp	CruAmmoGump::CruAmmoGump	todo		
-gumps/cru_ammo_gump.cpp	CruAmmoGump::InitGump	todo		
-gumps/cru_ammo_gump.cpp	CruAmmoGump::PaintThis	todo		
-gumps/cru_ammo_gump.cpp	CruAmmoGump::loadData	todo		
-gumps/cru_ammo_gump.cpp	CruAmmoGump::saveData	todo		
-gumps/cru_ammo_gump.cpp	CruAmmoGump::~CruAmmoGump	todo		
-gumps/cru_credits_gump.cpp	CruCreditsGump::Close	todo		
-gumps/cru_credits_gump.cpp	CruCreditsGump::CruCreditsGump	todo		
-gumps/cru_credits_gump.cpp	CruCreditsGump::InitGump	todo		
-gumps/cru_credits_gump.cpp	CruCreditsGump::OnKeyDown	todo		
-gumps/cru_credits_gump.cpp	CruCreditsGump::PaintThis	todo		
-gumps/cru_credits_gump.cpp	CruCreditsGump::run	todo		
-gumps/cru_credits_gump.cpp	CruCreditsGump::~CruCreditsGump	todo		
-gumps/cru_demo_gump.cpp	CruDemoGump::Close	todo		
+gumps/computer_gump.cpp	ComputerGump::InitGump	todo	1398:02d1	orig draws the two halves (shape 0x1e frames 0/1, second at y+0xa0) only when 1478:552c set; text at col*8+0x29, row*9+0x26
+gumps/computer_gump.cpp	ComputerGump::OnKeyDown	todo	1398:0a2a	orig: Esc/Enter only; while printing Esc sets skip (+0x4a), when done either closes; paused: any key next page
+gumps/computer_gump.cpp	ComputerGump::Paint	todo	1398:02d1	orig draws the two halves (shape 0x1e frames 0/1, second at y+0xa0) only when 1478:552c set; text at col*8+0x29, row*9+0x26
+gumps/computer_gump.cpp	ComputerGump::loadData	na		our save format / port glue
+gumps/computer_gump.cpp	ComputerGump::nextChar	todo	1398:0487	orig: 20 columns (hard wrap >19), 13 rows then pause (+0x3b); ScummVM 14 lines with <MORE> on the last
+gumps/computer_gump.cpp	ComputerGump::nextScreen	na		our save format / port glue
+gumps/computer_gump.cpp	ComputerGump::onMouseDown	todo	1398:0887	orig: click while printing sets skip flag, at end closes
+gumps/computer_gump.cpp	ComputerGump::run	todo	1398:08d2	orig: one char then busy-waits 1 tick (11c0:0141); '*' waits 1470:0692(0x12c0) instead of a sound; no sound after newline; sound stopped then replayed (12d8:050d/0476). ScummVM: char every 2 gump ticks, '*' +10. Needs a DOS timing run
+gumps/computer_gump.cpp	ComputerGump::saveData	na		our save format / port glue
+gumps/computer_gump.cpp	ComputerGump::~ComputerGump	na		our save format / port glue
+gumps/container_gump.cpp	ContainerGump::Close	u8		U8 gump
+gumps/container_gump.cpp	ContainerGump::ContainerGump	u8		U8 gump
+gumps/container_gump.cpp	ContainerGump::DraggingItem	u8		U8 gump
+gumps/container_gump.cpp	ContainerGump::DraggingItemLeftGump	u8		U8 gump
+gumps/container_gump.cpp	ContainerGump::DropItem	u8		U8 gump
+gumps/container_gump.cpp	ContainerGump::GetItemLocation	u8		U8 gump
+gumps/container_gump.cpp	ContainerGump::GetLocationOfItem	u8		U8 gump
+gumps/container_gump.cpp	ContainerGump::InitGump	u8		U8 gump
+gumps/container_gump.cpp	ContainerGump::PaintThis	u8		U8 gump
+gumps/container_gump.cpp	ContainerGump::StartDraggingItem	u8		U8 gump
+gumps/container_gump.cpp	ContainerGump::StopDraggingItem	u8		U8 gump
+gumps/container_gump.cpp	ContainerGump::TraceObjId	u8		U8 gump
+gumps/container_gump.cpp	ContainerGump::getItemCoords	u8		U8 gump
+gumps/container_gump.cpp	ContainerGump::getTargetContainer	u8		U8 gump
+gumps/container_gump.cpp	ContainerGump::loadData	u8		U8 gump
+gumps/container_gump.cpp	ContainerGump::onMouseClick	u8		U8 gump
+gumps/container_gump.cpp	ContainerGump::onMouseDouble	u8		U8 gump
+gumps/container_gump.cpp	ContainerGump::onMouseDown	u8		U8 gump
+gumps/container_gump.cpp	ContainerGump::run	u8		U8 gump
+gumps/container_gump.cpp	ContainerGump::saveData	u8		U8 gump
+gumps/container_gump.cpp	ContainerGump::~ContainerGump	u8		U8 gump
+gumps/credits_gump.cpp	CreditsGump::Close	u8		U8 gump
+gumps/credits_gump.cpp	CreditsGump::CreditsGump	u8		U8 gump
+gumps/credits_gump.cpp	CreditsGump::InitGump	u8		U8 gump
+gumps/credits_gump.cpp	CreditsGump::OnKeyDown	u8		U8 gump
+gumps/credits_gump.cpp	CreditsGump::PaintThis	u8		U8 gump
+gumps/credits_gump.cpp	CreditsGump::extractLine	u8		U8 gump
+gumps/credits_gump.cpp	CreditsGump::run	u8		U8 gump
+gumps/credits_gump.cpp	CreditsGump::~CreditsGump	u8		U8 gump
+gumps/cru_ammo_gump.cpp	CruAmmoGump::CruAmmoGump	na		HUD drawing (Templar HUD work, hud.md)
+gumps/cru_ammo_gump.cpp	CruAmmoGump::InitGump	na		HUD drawing (Templar HUD work, hud.md)
+gumps/cru_ammo_gump.cpp	CruAmmoGump::PaintThis	na		HUD drawing (Templar HUD work, hud.md)
+gumps/cru_ammo_gump.cpp	CruAmmoGump::loadData	na		our save format
+gumps/cru_ammo_gump.cpp	CruAmmoGump::saveData	na		our save format
+gumps/cru_ammo_gump.cpp	CruAmmoGump::~CruAmmoGump	na		HUD drawing (Templar HUD work, hud.md)
+gumps/cru_credits_gump.cpp	CruCreditsGump::Close	na		credits screen (credits.md)
+gumps/cru_credits_gump.cpp	CruCreditsGump::CruCreditsGump	na		credits screen (credits.md)
+gumps/cru_credits_gump.cpp	CruCreditsGump::InitGump	na		credits screen (credits.md)
+gumps/cru_credits_gump.cpp	CruCreditsGump::OnKeyDown	na		credits screen (credits.md)
+gumps/cru_credits_gump.cpp	CruCreditsGump::PaintThis	na		credits screen (credits.md)
+gumps/cru_credits_gump.cpp	CruCreditsGump::run	na		credits screen (credits.md)
+gumps/cru_credits_gump.cpp	CruCreditsGump::~CruCreditsGump	na		credits screen (credits.md)
+gumps/cru_demo_gump.cpp	CruDemoGump::Close	na		demo build only
 gumps/cru_demo_gump.cpp	CruDemoGump::CruDemoGump	todo		
 gumps/cru_demo_gump.cpp	CruDemoGump::InitGump	todo		
 gumps/cru_demo_gump.cpp	CruDemoGump::OnKeyDown	todo		
