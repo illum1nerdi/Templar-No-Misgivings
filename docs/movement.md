@@ -68,7 +68,7 @@ and are saved when the menu closes. Pages:
   distance (100%), in `AnimationTracker::step`.
 - **AIM**: crouched aim, how much steadier the Silencer's aim is while kneeling (0-200% in 25%
   steps, default +50%; 0% is the original). `crouch_aim_bonus` in `[settings]`; see `docs/accuracy.md`.
-  SPEWER BOMBS: how fast the floor-hatch spewer's bombs fly (30-100% in 10% steps, default 70%), along
+  SPEWER BOMBS: how fast the floor-hatch spewer's bombs fly (30-100% in 10% steps, default 100%, the original speed), along
   the same arc so they land in the same place. `bomb_speed` in `[settings]`.
   ACCURACY RETICLE (on): the reticle's size follows the chance the next shot hits, with no lock-on
   animation; SURE HIT SIZE (50-100%, default 100%), POOR SHOT SIZE (100-300%, default 200%) and

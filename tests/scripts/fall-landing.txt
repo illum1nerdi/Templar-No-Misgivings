@@ -20,4 +20,4 @@ f1200  key press return             # Loose Cannon
 +5     do landing 2 0 40            # a guard: none
 +5     do landing on                # then a real fall from the air, standing
 +5     do teleport 60656 59312 100
-+120   quit
++300   quit

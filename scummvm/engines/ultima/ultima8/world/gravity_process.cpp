@@ -41,6 +41,10 @@ DEFINE_RUNTIME_CLASSTYPE_CODE(GravityProcess)
 
 GravityProcess::GravityProcess()
 	: Process(), _xSpeed(0), _ySpeed(0), _zSpeed(0), _gravity(0) {
+#ifdef TEMPLAR
+	if (GAME_IS_REMORSE)
+		_ticksPerRun = kCruTicksPerRun; // loaded saves too (see below)
+#endif
 
 }
 
@@ -50,6 +54,14 @@ GravityProcess::GravityProcess(Item *item, int gravity)
 
 	_itemNum = item->getObjId();
 	_type = 0x203; // CONSTANT!
+#ifdef TEMPLAR
+	// No Remorse runs a gravity process (1038:06d2) once every 5 ticks of
+	// its 60 Hz clock (12 times a second; measured with a breakpoint in
+	// DOS, falling Silencer and floor tiles alike), not every tick:
+	// everything thrown or falling moved 5 times too fast.
+	if (GAME_IS_REMORSE)
+		_ticksPerRun = kCruTicksPerRun;
+#endif
 }
 
 void GravityProcess::init() {

@@ -1,5 +1,5 @@
 {
-  "01-landed.png": "50da7f468ab8aee91a63b778d1cbb422",
+  "01-landed.png": "b72c76a184fd9fae5dd874b784e0dac4",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
@@ -8,7 +8,7 @@
     "roof none",
     "where 60750 60928 32 dir 12 anim 56 gravity 0 unsupported land 0x10C procs ActorAnimProcess",
     "roof none",
-    "where 60734 60928 0 dir 12 anim 2 gravity 0 supported land 0x10C procs",
+    "where 60734 60928 0 dir 12 anim 59 gravity 0 supported land 0x10C procs ActorAnimProcess(waiting) ActorAnimProcess",
     "roof none"
   ]
 }
