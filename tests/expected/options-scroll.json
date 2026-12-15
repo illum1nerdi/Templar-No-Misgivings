@@ -1,7 +1,7 @@
 {
-  "01-top.png": "c0d5cff4796d344dd42552666d60b9e6",
-  "02-bottom.png": "6b83d304dcbf0ab2b98e14ac3fd6eab5",
-  "03-arrow-up.png": "a0911e6f4dcc4d5df132f6a3d15e8995",
+  "01-top.png": "73a7a7f6747b505edb05fa10344a9193",
+  "02-bottom.png": "fd72a48b346df810c5c379b5e61991c6",
+  "03-arrow-up.png": "e3bfa88a6a2353bb02859e9dced533bd",
   "events": [
     "menu focus 2 NEW GAME",
     "menu focus 3 LOOSE CANNON",
@@ -20,10 +20,10 @@
     "menu focus 70 CAMERA SMOOTHING",
     "menu focus 20 CAMERA FOLLOWS SILENCER",
     "menu focus 901 AUDIO",
+    "menu focus 48 BULLET TRACERS",
     "menu focus 46 WEAPON TWEAKS AND FIXES",
     "menu focus 59 SEARCH BUTTON",
     "menu focus 58 SEARCH ICON",
-    "menu focus 57 RELATIVE MOVEMENT",
     "menu focus 5 OPTIONS"
   ]
 }

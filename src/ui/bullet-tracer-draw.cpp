@@ -1,0 +1,133 @@
+/* Templar: No Misgivings
+ *
+ * Drawing the Silencer's bullet tracers (see game/bullet-tracers.h): each
+ * streak is a thin white-hot core inside a soft orange glow, added to the
+ * picture like light, strongest at the head and fading to nothing at the
+ * tail. Antialiased in game pixels, so it sits with the game's own art at
+ * any zoom (pixels stay square: the game surface is scaled as a whole).
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "ui/templar-ui.h"
+#include "game/bullet-tracers.h"
+
+#include "ultima/ultima8/gfx/render_surface.h"
+#include "common/config-manager.h"
+
+#include <math.h>
+
+namespace Templar {
+
+bool bulletTracersOn() {
+	return !ConfMan.hasKey("bullet_tracers") || ConfMan.getBool("bullet_tracers");
+}
+
+namespace {
+
+struct Px {
+	double x, y;
+};
+
+// Colours, added to the picture (0-255 per channel at full strength).
+const double kCore[3] = { 255, 248, 215 }; // white-hot
+const double kGlow[3] = { 255, 150, 45 };  // orange
+
+inline double clamp01(double v) {
+	return v < 0 ? 0 : (v > 1 ? 1 : v);
+}
+
+void addPixel(Graphics::ManagedSurface *ms, int x, int y, double r, double g, double b) {
+	const Graphics::PixelFormat &fmt = ms->format;
+	uint32 old = fmt.bytesPerPixel == 4 ? *(const uint32 *)ms->getBasePtr(x, y) : *(const uint16 *)ms->getBasePtr(x, y);
+	uint8 or_, og, ob;
+	fmt.colorToRGB(old, or_, og, ob);
+	const int nr = MIN(255, or_ + (int)(r + 0.5));
+	const int ng = MIN(255, og + (int)(g + 0.5));
+	const int nb = MIN(255, ob + (int)(b + 0.5));
+	const uint32 c = fmt.RGBToColor(nr, ng, nb);
+	if (fmt.bytesPerPixel == 4)
+		*(uint32 *)ms->getBasePtr(x, y) = c;
+	else
+		*(uint16 *)ms->getBasePtr(x, y) = (uint16)c;
+}
+
+// One streak from tail a to head b (absolute surface pixels), inside clip.
+void paintStreak(Graphics::ManagedSurface *ms, const Common::Rect &clip, Px a, Px b, double strength, bool pellet) {
+	const double coreR = pellet ? 0.35 : 0.55;  // half-width of the core
+	const double glowR = pellet ? 1.4 : 2.2;    // where the glow ends
+	const double dx = b.x - a.x, dy = b.y - a.y;
+	const double len2 = dx * dx + dy * dy;
+	const int x0 = MAX((int)clip.left, (int)floor(MIN(a.x, b.x) - glowR - 1));
+	const int x1 = MIN((int)clip.right - 1, (int)ceil(MAX(a.x, b.x) + glowR + 1));
+	const int y0 = MAX((int)clip.top, (int)floor(MIN(a.y, b.y) - glowR - 1));
+	const int y1 = MIN((int)clip.bottom - 1, (int)ceil(MAX(a.y, b.y) + glowR + 1));
+	if (x0 > x1 || y0 > y1)
+		return;
+	for (int y = y0; y <= y1; y++) {
+		const double py = y + 0.5;
+		for (int x = x0; x <= x1; x++) {
+			const double px = x + 0.5;
+			// Nearest point on the segment, t = 0 at the tail, 1 at the head.
+			double t = len2 > 0 ? ((px - a.x) * dx + (py - a.y) * dy) / len2 : 1;
+			t = clamp01(t);
+			const double qx = a.x + dx * t - px, qy = a.y + dy * t - py;
+			const double d = sqrt(qx * qx + qy * qy);
+			if (d >= glowR + 0.5)
+				continue;
+			// Strongest at the head, gone at the tail.
+			const double fade = strength * t * t;
+			if (fade <= 0.004)
+				continue;
+			const double core = clamp01(coreR + 0.5 - d) * fade;
+			const double g = clamp01(1.0 - d / glowR);
+			const double glow = g * g * 0.8 * fade;
+			addPixel(ms, x, y, kCore[0] * core + kGlow[0] * glow, kCore[1] * core + kGlow[1] * glow,
+			         kCore[2] * core + kGlow[2] * glow);
+		}
+	}
+}
+
+} // namespace
+
+void paintBulletTracers(Ultima::Ultima8::RenderSurface *surf, int32 cx, int32 cy, int32 cz, double tick) {
+	static BulletTracers::Segment segs[BulletTracers::kMax];
+	BulletTracers &tracers = bulletTracers();
+	if (!tracers.count())
+		return;
+	const int n = tracers.segments(tick, segs, BulletTracers::kMax);
+	if (!n || !bulletTracersOn())
+		return;
+	Graphics::ManagedSurface *ms = surf->getRawSurface();
+	int32 ox, oy;
+	surf->GetOrigin(ox, oy);
+	const Common::Rect32 c = surf->getClippingRect();
+	Common::Rect clip(c.left + ox, c.top + oy, c.right + ox, c.bottom + oy);
+	clip.clip(Common::Rect(0, 0, ms->w, ms->h));
+	if (clip.isEmpty())
+		return;
+	for (int i = 0; i < n; i++) {
+		const BulletTracers::Segment &s = segs[i];
+		const auto toScreen = [&](const TracerPoint &p) {
+			const double wx = p.x - cx, wy = p.y - cy, wz = p.z - cz;
+			Px q;
+			q.x = (wx - wy) / 4.0 + ox;
+			q.y = (wx + wy) / 8.0 - wz + oy;
+			return q;
+		};
+		paintStreak(ms, clip, toScreen(s.tail), toScreen(s.head), s.alpha, s.pellet);
+	}
+}
+
+} // End of namespace Templar

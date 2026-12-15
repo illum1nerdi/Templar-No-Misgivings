@@ -278,6 +278,10 @@ if(NOT ANDROID)
 	add_executable(templar-combat-test tests/combat/combat-test.cpp src/game/combat-logic.cpp)
 	set_target_properties(templar-combat-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 	target_include_directories(templar-combat-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+	# Bullet tracer streaks (tests/tracers): head, tail and draining, no engine.
+	add_executable(templar-tracers-test tests/tracers/tracers-test.cpp src/game/bullet-tracers.cpp)
+	set_target_properties(templar-tracers-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
+	target_include_directories(templar-tracers-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 endif()
 
 enable_testing()

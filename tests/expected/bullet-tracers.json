@@ -1,0 +1,11 @@
+{
+  "01-leaving-gun.png": "dd4c03d22938438fbcf7b22192d634c2",
+  "02-in-flight.png": "f1164e7ccd49bf8fdbe51f97d9851819",
+  "03-reaching-worker.png": "68039d83af4f18232d6fad61d5144614",
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "reticle on 4 shape 0x2F6 at 61464 59776 48"
+  ]
+}

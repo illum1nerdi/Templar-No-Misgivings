@@ -36,6 +36,7 @@
 #ifdef TEMPLAR
 #include "common/config-manager.h"
 #include "game/combat-logic.h"
+#include "game/bullet-tracers.h"
 #endif
 
 namespace Ultima {
@@ -187,6 +188,21 @@ void SuperSpriteProcess::run() {
 
 	_nowpt = _nextpt;
 
+#ifdef TEMPLAR
+	// Templar: a tracer streak for the Silencer's bullets (drawing only,
+	// src/game/bullet-tracers.h), from the muzzle along the shot's step.
+	if (_counter == 1 && !_startedAsFiretype9 && Templar::isTracerFireType(_fireType)) {
+		const Item *src = getItem(_source);
+		if (src && src == getControlledActor()) {
+			Templar::TracerPoint from, step;
+			from.x = _startpt.x; from.y = _startpt.y; from.z = _startpt.z;
+			step.x = _xstep; step.y = _ystep; step.z = _zstep;
+			Templar::bulletTracers().start(_pid, from, step, Kernel::get_instance()->getTickNum(),
+			                               _fireType == 2 || _fireType == 0xd);
+		}
+	}
+#endif
+
 	Point3 newpt(_startpt);
 	if (!_startedAsFiretype9) {
 		newpt.x += _counter * _xstep;
@@ -279,6 +295,11 @@ void SuperSpriteProcess::run() {
 				return;
 			}
 			if (areaSearch()) {
+#ifdef TEMPLAR
+				Templar::TracerPoint clear;
+				clear.x = _pt3.x; clear.y = _pt3.y; clear.z = _pt3.z;
+				Templar::bulletTracers().clearTo(_pid, clear);
+#endif
 				advanceFrame();
 				Process *delay = new DelayProcess(_fireType == 9 ? 3 : 2);
 				ProcId delayid = Kernel::get_instance()->addProcess(delay);
@@ -401,11 +422,21 @@ void SuperSpriteProcess::hitAndFinish() {
 		item->receiveHit(_itemNum, dir, _damage, _fireType);
 #endif
 	}
+#ifdef TEMPLAR
+	{
+		Templar::TracerPoint hit;
+		hit.x = pt.x; hit.y = pt.y; hit.z = pt.z;
+		Templar::bulletTracers().end(_pid, hit);
+	}
+#endif
 	makeBulletSplash(pt);
 	destroyItemOrTerminate();
 }
 
 void SuperSpriteProcess::terminate() {
+#ifdef TEMPLAR
+	Templar::bulletTracers().endAtClear(_pid);
+#endif
 	if (_spriteNo) {
 		Item *sprite = getItem(_spriteNo);
 		if (sprite)
