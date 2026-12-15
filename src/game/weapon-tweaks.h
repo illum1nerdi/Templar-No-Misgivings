@@ -31,6 +31,24 @@ inline bool weaponTweaks() {
 	return !ConfMan.hasKey("weapon_tweaks") || ConfMan.getBool("weapon_tweaks");
 }
 
+/**
+ * Options > Gameplay > AIM (aim_mode): precise (the default) starts the
+ * Silencer's shots at his gun's barrel and keeps them tight on the aim
+ * crosshair (combat-logic.h preciseAimSpread); original is the game's own.
+ */
+inline bool preciseAim() {
+	return !ConfMan.hasKey("aim_mode") || ConfMan.get("aim_mode") != "original";
+}
+
+/**
+ * Options > Gameplay > AUTO AIM (auto_aim, default on as the original): the
+ * Silencer's shots go to the best target ahead, which the targeting reticle
+ * marks. Off: no lock-on and no reticle; shots go to the aim crosshair.
+ */
+inline bool autoAim() {
+	return !ConfMan.hasKey("auto_aim") || ConfMan.getBool("auto_aim");
+}
+
 } // End of namespace Templar
 
 #endif

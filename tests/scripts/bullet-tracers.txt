@@ -1,8 +1,9 @@
 # Bullet tracers (src/game/bullet-tracers.h, Options > Gameplay > BULLET
 # TRACERS): a glowing streak along each bullet the Silencer fires, drawn
-# only (the shot's path and damage are the original's). Fires the BA-40 at
-# the worker by the door and takes the streaks in flight.
-#! --set bullet_tracers=true
+# only. With AIM on PRECISE (the default) the shot leaves the gun's barrel,
+# found in the gun's own picture. Fires the BA-40 at the worker by the door
+# and takes the streaks in flight.
+#! --set bullet_tracers=true --set aim_mode=precise
 f100   pad press b
 f200   pad press b
 f300   pad press b
@@ -12,10 +13,10 @@ f1200  pad press a                  # Loose Cannon
 +600   pad press b                  # skip the briefing
 +5     pad axis rx 0.7              # aim at the worker by the door (screen down-right)
 +1     pad axis ry 0.7
-+400   pad axis rt 1.0
-+72    screenshot 01-leaving-gun.png
-+3     screenshot 02-in-flight.png
-+6     screenshot 03-reaching-worker.png
++1000  pad axis rt 1.0
++54    screenshot 01-leaving-gun.png
++2     screenshot 02-in-flight.png
++4     screenshot 03-reaching-worker.png
 +1     pad axis rt 0
 +5     pad axis rx 0
 +5     pad axis ry 0

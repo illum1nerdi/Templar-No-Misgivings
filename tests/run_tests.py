@@ -28,7 +28,8 @@ default. The camera-edge-* scripts turn it on to keep the dormant code tested.
 Likewise the search highlight (outline by default) runs as the game's triangles
 unless a script sets search_highlight itself, so older screenshots stay valid.
 The same goes for the medikit count on the HUD heart (hud_medikit_count) and
-the Silencer's bullet tracers (bullet_tracers): off unless a script turns them on.
+the Silencer's bullet tracers (bullet_tracers): off unless a script turns them on,
+and the aim (aim_mode): the original's unless a script sets precise.
 
 Besides screenshots, the game prints "Event:" lines for changes the tests
 follow (for now, the search target: see src/game/templar-search.h). They are
@@ -53,7 +54,8 @@ SCRIPTS = ROOT / "tests" / "scripts"
 EXPECTED = ROOT / "tests" / "expected"
 # Settings every script runs with; a script's own "#! --set" comes later and wins.
 DEFAULT_SETS = ["--set", "camera_keep_in_level=false", "--set", "search_highlight=triangles",
-                "--set", "hud_medikit_count=false", "--set", "bullet_tracers=false"]
+                "--set", "hud_medikit_count=false", "--set", "bullet_tracers=false",
+                "--set", "aim_mode=original"]
 
 
 def find_exe(arg):

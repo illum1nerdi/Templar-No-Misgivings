@@ -1,0 +1,19 @@
+# AUTO AIM off with PRECISE aim (Options > Gameplay): no lock-on and no
+# targeting reticle on the worker; the BA-40's shots leave the gun's barrel
+# and fly through the red aim crosshair, a few units off at most.
+#! --set bullet_tracers=true --set aim_mode=precise --set auto_aim=false
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++5     pad axis rx 0.7              # aim at the worker by the door (screen down-right)
++1     pad axis ry 0.7
++1000  pad axis rt 1.0
++52    screenshot 01-leaving-gun.png
++2     screenshot 02-through-crosshair.png
++4     screenshot 03-past-crosshair.png
++1     pad axis rt 0
++100   quit

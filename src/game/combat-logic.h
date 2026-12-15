@@ -99,6 +99,30 @@ inline int crouchedShotgunWaitTicks(int delayTicks, int pumpTicks) { return fire
 int playerShotSpread(int dist, int fireType, bool accurate, bool kneeling, int crouchBonusPct);
 /** The spread before the 0x50 cap (what 1138:09c9 divides by 3 for z). */
 int playerShotSpreadUncapped(int dist, int fireType, bool accurate, bool kneeling, int crouchBonusPct);
+
+/**
+ * Templar's PRECISE AIM (aim_mode=precise, the default; Illuminerdi asked
+ * for shots very close to the aim crosshair, not perfect, and shotgun blasts
+ * as a narrow cone centred on it): the Silencer's spread above, before the
+ * 0x50 cap, cut to kPreciseBulletPct percent for bullets and
+ * kPrecisePelletPct for shotgun pellets (fire types 2 and 13).
+ */
+const int kPreciseBulletPct = 20;
+const int kPrecisePelletPct = 50;
+int preciseAimSpread(int spread, int fireType);
+
+/**
+ * Where to start a shot so that it leaves the gun's barrel: the gun's tip is
+ * gx, gy screen pixels from the shot's start point (x right, y down; the
+ * game's projection, x/4 - y/4 and x/8 + y/8 - z), and the shot flies along
+ * hx, hy (world, any length). Finds a world move along the shot's
+ * horizontal direction (forward) and up (rise) that puts the start under
+ * the gun's tip on screen, within the limits a gun held by a man can be:
+ * forward -32..96, rise -48..48. Sideways the projection can't tell depth,
+ * so when the shot runs nearly straight up or down the screen, forward is 0.
+ * Returns false when there is no direction.
+ */
+bool muzzleWorldMove(double gx, double gy, double hx, double hy, double &forward, double &rise);
 int shotSpreadZ(int uncappedSpread);
 
 /**

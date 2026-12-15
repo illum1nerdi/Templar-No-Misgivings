@@ -63,8 +63,10 @@ void addPixel(Graphics::ManagedSurface *ms, int x, int y, double r, double g, do
 		*(uint16 *)ms->getBasePtr(x, y) = (uint16)c;
 }
 
-// One streak from tail a to head b (absolute surface pixels), inside clip.
-void paintStreak(Graphics::ManagedSurface *ms, const Common::Rect &clip, Px a, Px b, double strength, bool pellet) {
+// One piece of a streak from a to b (absolute surface pixels), inside clip;
+// fa and fb: how far along the whole streak a and b are (0 tail, 1 head).
+void paintStreak(Graphics::ManagedSurface *ms, const Common::Rect &clip, Px a, Px b, double fa, double fb,
+                 double strength, double tailGlow, bool pellet, bool capA = true, bool capB = true) {
 	const double coreR = pellet ? 0.35 : 0.55;  // half-width of the core
 	const double glowR = pellet ? 1.4 : 2.2;    // where the glow ends
 	const double dx = b.x - a.x, dy = b.y - a.y;
@@ -81,13 +83,17 @@ void paintStreak(Graphics::ManagedSurface *ms, const Common::Rect &clip, Px a, P
 			const double px = x + 0.5;
 			// Nearest point on the segment, t = 0 at the tail, 1 at the head.
 			double t = len2 > 0 ? ((px - a.x) * dx + (py - a.y) * dy) / len2 : 1;
+			// Where two pieces meet, the round end is drawn by one of them only.
+			if ((!capA && t < 0) || (!capB && t > 1))
+				continue;
 			t = clamp01(t);
 			const double qx = a.x + dx * t - px, qy = a.y + dy * t - py;
 			const double d = sqrt(qx * qx + qy * qy);
 			if (d >= glowR + 0.5)
 				continue;
 			// Strongest at the head, gone at the tail.
-			const double fade = strength * t * t;
+			const double f = fa + (fb - fa) * t;
+			const double fade = strength * (tailGlow + (1.0 - tailGlow) * f * f);
 			if (fade <= 0.004)
 				continue;
 			const double core = clamp01(coreR + 0.5 - d) * fade;
@@ -119,14 +125,22 @@ void paintBulletTracers(Ultima::Ultima8::RenderSurface *surf, int32 cx, int32 cy
 		return;
 	for (int i = 0; i < n; i++) {
 		const BulletTracers::Segment &s = segs[i];
-		const auto toScreen = [&](const TracerPoint &p) {
+		const auto toScreen = [&](const TracerPoint &p, double w) {
 			const double wx = p.x - cx, wy = p.y - cy, wz = p.z - cz;
 			Px q;
-			q.x = (wx - wy) / 4.0 + ox;
-			q.y = (wx + wy) / 8.0 - wz + oy;
+			q.x = (wx - wy) / 4.0 + ox + s.muzzle.x * w;
+			q.y = (wx + wy) / 8.0 - wz + oy + s.muzzle.y * w;
 			return q;
 		};
-		paintStreak(ms, clip, toScreen(s.tail), toScreen(s.head), s.alpha, s.pellet);
+		const Px tail = toScreen(s.tail, s.wTail), head = toScreen(s.head, s.wHead);
+		if (s.hasMid) {
+			// From the gun's line onto the shot's real line.
+			const Px mid = toScreen(s.mid, 0);
+			paintStreak(ms, clip, tail, mid, 0, s.fadeMid, s.alpha, s.tailGlow, s.pellet, true, false);
+			paintStreak(ms, clip, mid, head, s.fadeMid, 1, s.alpha, s.tailGlow, s.pellet);
+		} else {
+			paintStreak(ms, clip, tail, head, 0, 1, s.alpha, s.tailGlow, s.pellet);
+		}
 	}
 }
 

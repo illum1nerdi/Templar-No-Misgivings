@@ -66,6 +66,9 @@
 #include "ultima/ultima8/world/actors/anim_action.h"
 #ifdef TEMPLAR
 #include "game/combat-logic.h"
+#include "game/bullet-tracers.h"
+#include "game/weapon-tweaks.h"
+#include "ultima/ultima8/world/actors/weapon_overlay.h"
 #include "game/falling.h"
 #include "game/pad-rumble.h"
 #include "game/templar-search.h"
@@ -1346,6 +1349,56 @@ int32 Item::collideMove(int32 dx, int32 dy, int32 dz, bool teleport, bool force,
 	return 0;
 }
 
+#ifdef TEMPLAR
+// See the tracer muzzle in Item::fireWeapon.
+static bool tracerMuzzleOffset(MainActor *ma, const Point3 &start, const Point3 &aim, double &mx, double &my) {
+	const WeaponOverlayFrame *wo = nullptr;
+	uint32 woShape = 0;
+	ma->getWeaponOverlay(wo, woShape);
+	if (!wo)
+		return false;
+	const Shape *shape = GameData::get_instance()->getMainShapes()->getShape(woShape);
+	const ShapeFrame *frame = shape ? shape->getFrame(wo->_frame) : nullptr;
+	if (!frame)
+		return false;
+	// The shot's direction on screen.
+	const double vx = aim.x - start.x, vy = aim.y - start.y, vz = aim.z - start.z;
+	double dx = (vx - vy) / 4.0, dy = (vx + vy) / 8.0 - vz;
+	const double len = sqrt(dx * dx + dy * dy);
+	if (len < 1e-6)
+		return false;
+	dx /= len;
+	dy /= len;
+	const Graphics::Surface &src = frame->getSurface();
+	const uint8 key = frame->_keycolor;
+	double best = -1e30;
+	int bx = -1, by = -1;
+	for (int y = 0; y < src.h; y++) {
+		const uint8 *row = static_cast<const uint8 *>(src.getBasePtr(0, y));
+		for (int x = 0; x < src.w; x++) {
+			if (row[x] == key)
+				continue;
+			const double d = x * dx + y * dy;
+			if (d > best) {
+				best = d;
+				bx = x;
+				by = y;
+			}
+		}
+	}
+	if (bx < 0)
+		return false;
+	// The overlay is drawn with its origin at the actor's screen point plus
+	// the overlay offset (ItemSorter::PaintSortItem).
+	const Point3 loc = ma->getLocation();
+	const double gunX = (loc.x - loc.y) / 4.0 + wo->_xOff - frame->_xoff + bx + 0.5;
+	const double gunY = (loc.x + loc.y) / 8.0 - loc.z + wo->_yOff - frame->_yoff + by + 0.5;
+	mx = gunX - (start.x - start.y) / 4.0;
+	my = gunY - ((start.x + start.y) / 8.0 - start.z);
+	return true;
+}
+#endif
+
 uint16 Item::fireWeapon(int32 x, int32 y, int32 z, Direction dir, int firetype, bool findtarget) {
 	Point3 pt = getLocation();
 
@@ -1477,6 +1530,10 @@ uint16 Item::fireWeapon(int32 x, int32 y, int32 z, Direction dir, int firetype, 
 				target = getControlledActor();
 			// else already set above to attackproc target
 		} else {
+#ifdef TEMPLAR
+			// AUTO AIM off: the Silencer's shots go where he aims.
+			if (Templar::autoAim())
+#endif
 			target = currentmap->findBestTargetItem(pt.x, pt.y, pt.z - z, dir, dirmode);
 		}
 	}
@@ -1495,6 +1552,48 @@ uint16 Item::fireWeapon(int32 x, int32 y, int32 z, Direction dir, int firetype, 
 	// maybe not? It seems to reset the target reticle etc which we
 	// handle differently.
 
+#ifdef TEMPLAR
+	// Templar: where the Silencer's gun is drawn, for the bullet tracers
+	// (src/game/bullet-tracers.h). The shot starts at pt, near his feet; the
+	// tracer is drawn from the tip of the weapon overlay frame shown now
+	// (each weapon's own picture, for this facing and stance): its pixel
+	// furthest along the shot's direction on screen.
+	double muzzleX = 0, muzzleY = 0;
+	bool haveMuzzle = false;
+	Point3 shotFrom = pt; // where the shot sets off
+	if (this == getControlledActor()) {
+		MainActor *ma = dynamic_cast<MainActor *>(this);
+		Point3 aim = t;
+		if (aim.x == -1) {
+			const Item *ch = getItem(CrosshairProcess::get_instance() ? CrosshairProcess::get_instance()->getItemNum() : 0);
+			if (ch) {
+				aim = ch->getLocation();
+				aim.z = pt.z;
+			} else {
+				aim.set(pt.x + Direction_XFactor(dir) * 0x500, pt.y + Direction_YFactor(dir) * 0x500, pt.z);
+			}
+		}
+		haveMuzzle = ma && tracerMuzzleOffset(ma, pt, aim, muzzleX, muzzleY);
+		// PRECISE AIM: the shot itself leaves the barrel (when there is room
+		// for it there); the tracer keeps only what is left over.
+		double fwd = 0, rise = 0;
+		if (haveMuzzle && Templar::preciseAim() &&
+		        Templar::muzzleWorldMove(muzzleX, muzzleY, aim.x - pt.x, aim.y - pt.y, fwd, rise)) {
+			const double hl = sqrt((double)(aim.x - pt.x) * (aim.x - pt.x) + (double)(aim.y - pt.y) * (aim.y - pt.y));
+			Point3 p = pt;
+			p.x += (int32)lround(fwd * (aim.x - pt.x) / hl);
+			p.y += (int32)lround(fwd * (aim.y - pt.y) / hl);
+			p.z += (int32)lround(rise);
+			const PositionInfo pinfo = currentmap->getPositionInfo(p.x, p.y, p.z, BULLET_SPLASH_SHAPE, _objId);
+			if (pinfo.valid && p.z > 0 && p.z < 0xfa) {
+				muzzleX -= ((p.x - pt.x) - (p.y - pt.y)) / 4.0;
+				muzzleY -= ((p.x - pt.x) + (p.y - pt.y)) / 8.0 - (p.z - pt.z);
+				shotFrom = p;
+			}
+		}
+	}
+#endif
+
 	int numshots = firetypedat->getNumShots();
 	uint16 spriteprocpid = 0;
 	for (int i = 0; i < numshots; i++) {
@@ -1510,7 +1609,11 @@ uint16 Item::fireWeapon(int32 x, int32 y, int32 z, Direction dir, int firetype, 
 		} else if (this == getControlledActor() && crosshair) {
 			// Shoot toward the crosshair
 			ss = crosshair->getLocation();
+#ifdef TEMPLAR
+			ss.z = shotFrom.z; // level, from the barrel with PRECISE AIM
+#else
 			ss.z = pt.z;
+#endif
 		} else {
 			// Just send the projectile off into the distance
 			ss.x = pt.x + Direction_XFactor(dir) * 0x500;
@@ -1519,9 +1622,19 @@ uint16 Item::fireWeapon(int32 x, int32 y, int32 z, Direction dir, int firetype, 
 		}
 
 		uint16 targetid = (target ? target->getObjId() : 0);
+#ifdef TEMPLAR
+		ssp = new SuperSpriteProcess(BULLET_SPLASH_SHAPE, spriteframe,
+									 shotFrom.x, shotFrom.y, shotFrom.z, ss.x, ss.y, ss.z, firetype,
+									 damage, _objId, targetid, findtarget);
+#else
 		ssp = new SuperSpriteProcess(BULLET_SPLASH_SHAPE, spriteframe,
 									 pt.x, pt.y, pt.z, ss.x, ss.y, ss.z, firetype,
 									 damage, _objId, targetid, findtarget);
+#endif
+#ifdef TEMPLAR
+		if (haveMuzzle)
+			ssp->setTracerMuzzle(muzzleX, muzzleY);
+#endif
 		Kernel::get_instance()->addProcess(ssp);
 		spriteprocpid = ssp->getPid();
 	}
