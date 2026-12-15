@@ -9,6 +9,8 @@ segments to the addresses Ghidra shows); Templar's side comes from input-script 
 for `CRUSADER.EXE` v1.21 (segment N at selector `0x1000 + 8*(N-1)`). No game data or memory dumps
 are kept in this repository.
 
+Which engine functions are still unchecked: [accuracy-tracker.md](accuracy-tracker.md).
+
 ## How the original keeps its data
 
 - Item data is a set of parallel arrays indexed by object number (object 1 is the Silencer),

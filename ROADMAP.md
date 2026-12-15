@@ -99,6 +99,7 @@ that landed them.
 | Shots blocked at the muzzle blast from the muzzle point as in the original (`1128:11da`), not from the blocking item's corner | #184 |
 | Shots end as in the original (`1138:1098`): only between their last and new point (ScummVM flew on to whatever lay ahead), the big-item splash clamp at the right scale, NPC hit directions by the original's rule | #185 |
 | NPCs coming into view as in the original (`10a0:2b30`): reset and restart the activity they had, so a guard or attacker that left the area round the camera carries on when it comes back (ScummVM left it with no process); leaving (`10a0:2dad`) ends its activity processes and calls the event only for living NPCs and noisy shapes | #188 |
+| Accuracy tracker: every engine function (2,321) listed in `docs/accuracy-functions.tsv` with its status against the original, seeded from `docs/accuracy.md` and the intrinsic table's addresses; `scripts/accuracy_tracker.py` (update, check in CI, summary, next, set); process in `docs/accuracy-tracker.md` | #189 |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
 | Briefing backdrop as in the original: black while the grey fade runs at a mission start (no glimpse of the map), then flat dark grey (8,8,8) around the movie over the whole window at any size; tests briefing-backdrop-640/-1080p | #109 |
 | Enemy spawners in missions 2 and later (shape 0x24F, 199 of them) hatch their NPC once when they come into view, as in the original (`10a0:2b30` → `10d8:0247`): difficulty check, template from the spawner's data item, default activity started; saves keep the data (save version 7); `do map N x y z` script command; test spawner-hatch | #124 |
@@ -206,6 +207,15 @@ dumps between the original and a rebuild.
 5. **Documentation**: every behaviour changed in this phase gets a line in `docs/accuracy.md`
    saying what the original does, how it was measured (dbxxtender run, address, dump), and
    where the rebuild does it now. This is also what we can offer back to ScummVM.
+6. **Every function, systematically** (Illuminerdi, 2026-12-15): bring the whole ScummVM engine as
+   close to the original as possible, not only the known gaps above. Every function in
+   `scummvm/engines/ultima/ultima8` has a row in `docs/accuracy-functions.tsv` (status, original
+   address, notes; `scripts/accuracy_tracker.py`, process and progress in
+   `docs/accuracy-tracker.md`). Work through the `todo` rows: find the original routine (Ghidra,
+   the intrinsic tables' addresses, callers), compare, run it in dbxxtender where the behaviour
+   depends on timing or data, then mark the row `checked`, `fixed` (with a test) or `deviation`.
+   Order: what the player sees most (combat, movement, NPC AI, items, usecode intrinsics), then
+   gumps and the rest. Each hourly run takes the next functions and lands them as one PR.
 
 ## Phase 3: base features
 
