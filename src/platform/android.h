@@ -22,6 +22,7 @@
 
 #include "common/array.h"
 #include "common/str.h"
+#include "platform/android-update.h"
 
 namespace Templar {
 
@@ -58,6 +59,7 @@ void androidRequestRefreshRate(float hz);
  * cores, so frames missed the display. Nothing elsewhere.
  */
 void androidPinToFastCores();
+
 
 } // End of namespace Templar
 

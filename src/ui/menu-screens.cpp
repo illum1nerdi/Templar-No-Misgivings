@@ -1355,7 +1355,7 @@ public:
 		kMusic = 10, kSfx, kSpeech, kMute, kAudioQuality, kMusicStereo, kMusicReverb,
 		kCamera = 20, kFrameLimit, kCheats, kAutoSearch, kSearchHighlight, kOutlineColor = 40, kInstantFalling = 45, kWeaponTweaks = 46, kBulletTracers = 48,
 		kMinimap = 50, kMinimapSize, kMinimapOpacity, kMeterNumbers = 55, kStanceIcon = 56, kTacticalRelative = 57, kSearchIcon = 58, kSearchPress = 59, kModernReticle = 65, kReticleShape = 66, kMedikitCount = 47, kHudZoom = 80, kMinimapZoom,
-		kPrompts = 25, kPadButtons, kRumble, kDpadMove, kTank, kCameraSmoothing = 70, kAutosave = 75,
+		kPrompts = 25, kPadButtons, kRumble, kDpadMove, kTank, kCameraSmoothing = 70, kAutosave = 75, kUpdateCheck = 76,
 		kMovement = 85, kTouchSize = 90, kTouchOpacity
 	};
 
@@ -1582,6 +1582,9 @@ public:
 			row(kBulletTracers, Widget::kToggle, "BULLET TRACERS",
 				"A glowing streak follows each bullet the Silencer fires, so you can see where your shots go. "
 				"Off: as in the original, which shows only where they land.").value = confBool("bullet_tracers", true);
+			row(kUpdateCheck, Widget::kToggle, "CHECK FOR UPDATES",
+				"When the game starts, look for a newer version on the project's GitHub page and offer it here. "
+				"Updating downloads it and restarts the game by itself, back where you were.").value = confBool("update_check", true);
 			break;
 		case 3: {
 			Widget &pr = row(kPrompts, Widget::kChoice, "BUTTON PROMPTS",
@@ -1908,6 +1911,7 @@ public:
 			logEvent("weapon tweaks %s", w.value ? "on" : "off");
 			break;
 		case kBulletTracers: ConfMan.setBool("bullet_tracers", w.value != 0); break;
+		case kUpdateCheck: ConfMan.setBool("update_check", w.value != 0); break;
 		case kMinimap:
 			ConfMan.setBool("minimap", w.value != 0);
 			if (w.value > 0)
@@ -2165,6 +2169,7 @@ private:
 // ---------------------------------------------------------------------------
 
 MenuScreen *createLoadoutScreen(); // loadout-screen.cpp
+MenuScreen *nextUpdateScreen();    // update-screen.cpp
 MenuScreen *createMapScreen();     // map-screen.cpp
 
 class MainScreen : public MenuScreen {
@@ -2296,6 +2301,12 @@ public:
 			return true;
 		}
 		return MenuScreen::input(in);
+	}
+
+	void tick(uint32 now) override {
+		// A newer release (src/platform/updater.h), or the notice after updating.
+		if (MenuScreen *s = nextUpdateScreen())
+			_menu->push(s);
 	}
 
 	bool back() override {

@@ -171,6 +171,18 @@ seconds after he is hit. On Android the game also autosaves when it goes to the 
 at least 30 seconds of play since the last one). **Autosave** in Options > Gameplay sets the interval
 (off, 5, 10, 15 or 30 minutes); in `templar.ini` it is `autosave_minutes` (0 = off).
 
+## Updates
+
+When it starts, the game looks for a newer stable release on this project's GitHub page and offers it
+in the main menu (at boot, or the next time you pause). **UPDATE** downloads it in the background and
+then restarts the game by itself into the new version; if you were in a mission it autosaves first and
+the new version loads that save, so you carry on where you were. **LATER** asks again next start,
+**SKIP** never offers that version again. Windows, Linux (folder or AppImage), macOS and Android update
+themselves; a copy in a folder the game can't write to gets a link to the download page instead.
+RecompLauncher, Steam, Flatpak and Snap keep the game up to date themselves, so the game doesn't check
+there. **Check for updates** in Options > Gameplay (`update_check`) turns it off; `templar --check-update`
+and `templar --update` do the same from a terminal. Details: [docs/updates.md](docs/updates.md).
+
 ## Touch controls
 
 On Android the game shows on-screen controls: a move stick on the left, an aim stick on the right

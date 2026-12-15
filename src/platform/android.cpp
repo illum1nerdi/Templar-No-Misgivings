@@ -30,6 +30,14 @@ void androidRefreshRates(Common::Array<float> &rates) { rates.clear(); }
 float androidRefreshHz() { return 0.0f; }
 void androidRequestRefreshRate(float) {}
 void androidPinToFastCores() {}
+bool androidHttpDownload(const std::string &, const std::string &, const std::string &, const std::string &,
+                         const std::function<bool(int64_t, int64_t)> &, std::string &error, int *) {
+	error = "Android only";
+	return false;
+}
+std::string androidInstallApk(const std::string &) { return "Android only"; }
+std::string androidInstallError() { return std::string(); }
+void androidPrepareUpdate() {}
 } // End of namespace Templar
 
 #else
@@ -648,6 +656,103 @@ void androidPinToFastCores() {
 		return;
 	const bool ok = sched_setaffinity(0, sizeof(fast), &fast) == 0;
 	SDL_Log("Templar: game thread %s %d fastest core(s) (%ld MHz)", ok ? "pinned to" : "could not be pinned to", count, best / 1000);
+}
+
+// ---------------------------------------------------------------------------
+// Updates (TemplarActivity: httpStart/httpPoll..., installApk)
+// ---------------------------------------------------------------------------
+
+bool androidHttpDownload(const std::string &url, const std::string &accept, const std::string &userAgent,
+                         const std::string &path, const std::function<bool(int64_t, int64_t)> &progress,
+                         std::string &error, int *status) {
+	if (status)
+		*status = 0;
+	{
+		Jni j;
+		jmethodID m = j.ok() ? j.method("httpStart", "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V") : nullptr;
+		if (!m) {
+			error = "The app isn't ready.";
+			return false;
+		}
+		jstring a = j.env->NewStringUTF(url.c_str());
+		jstring b = j.env->NewStringUTF(accept.c_str());
+		jstring c = j.env->NewStringUTF(userAgent.c_str());
+		jstring d = j.env->NewStringUTF(path.c_str());
+		j.env->CallStaticVoidMethod(j.cls, m, a, b, c, d);
+		j.clearException();
+		j.env->DeleteLocalRef(a);
+		j.env->DeleteLocalRef(b);
+		j.env->DeleteLocalRef(c);
+		j.env->DeleteLocalRef(d);
+	}
+	// The download runs on a Java thread: follow it.
+	for (;;) {
+		SDL_Delay(50);
+		Jni j;
+		if (!j.ok()) {
+			error = "The app went away.";
+			return false;
+		}
+		jmethodID mState = j.method("httpState", "()I");
+		jmethodID mDone = j.method("httpDone", "()J");
+		jmethodID mTotal = j.method("httpTotal", "()J");
+		if (!mState || !mDone || !mTotal) {
+			error = "The app isn't ready.";
+			return false;
+		}
+		const int state = j.env->CallStaticIntMethod(j.cls, mState);
+		const int64_t done = j.env->CallStaticLongMethod(j.cls, mDone);
+		const int64_t total = j.env->CallStaticLongMethod(j.cls, mTotal);
+		j.clearException();
+		if (state == 0) {
+			if (progress && !progress(done, total)) {
+				jmethodID mCancel = j.method("httpCancel", "()V");
+				if (mCancel)
+					j.env->CallStaticVoidMethod(j.cls, mCancel);
+				j.clearException();
+			}
+			continue;
+		}
+		jmethodID mStatus = j.method("httpStatus", "()I");
+		if (status && mStatus)
+			*status = j.env->CallStaticIntMethod(j.cls, mStatus);
+		if (state == 1)
+			return true;
+		jmethodID mErr = j.method("httpError", "()Ljava/lang/String;");
+		error = mErr ? j.string((jstring)j.env->CallStaticObjectMethod(j.cls, mErr)) : std::string("Download failed.");
+		j.clearException();
+		return false;
+	}
+}
+
+std::string androidInstallApk(const std::string &path) {
+	Jni j;
+	jmethodID m = j.ok() ? j.method("installApk", "(Ljava/lang/String;)Ljava/lang/String;") : nullptr;
+	if (!m)
+		return "The app isn't ready.";
+	jstring p = j.env->NewStringUTF(path.c_str());
+	std::string r = j.string((jstring)j.env->CallStaticObjectMethod(j.cls, m, p));
+	j.clearException();
+	j.env->DeleteLocalRef(p);
+	return r;
+}
+
+void androidPrepareUpdate() {
+	Jni j;
+	jmethodID m = j.ok() ? j.method("prepareUpdate", "()V") : nullptr;
+	if (m)
+		j.env->CallStaticVoidMethod(j.cls, m);
+	j.clearException();
+}
+
+std::string androidInstallError() {
+	Jni j;
+	jmethodID m = j.ok() ? j.method("installError", "()Ljava/lang/String;") : nullptr;
+	if (!m)
+		return std::string();
+	std::string r = j.string((jstring)j.env->CallStaticObjectMethod(j.cls, m));
+	j.clearException();
+	return r;
 }
 
 } // End of namespace Templar
