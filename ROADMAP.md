@@ -44,6 +44,7 @@ that landed them.
 | Spare pistol clips at the start of a new game depend on the difficulty: 3 on the two easiest, 2 on Loose Cannon, 1 on No Remorse (the original gives 1 on all); no setting. docs/accuracy.md | #100 |
 | Targeting reticle and shot aim placed as the original does (reticle on the chest, not the feet; shots compare against the target's base z); docs/accuracy.md | #61 |
 | Release workflow: a tag v<version> builds, packs (RecompLauncher names) and publishes Windows, Linux and Android to GitHub Releases; pull requests that touch it do a dry run | #45 |
+| Version 0.X for prereleases (X + 1 for each new version, `scripts/bump_version.py`), shown in the main menu's bottom left corner | #158 |
 | Linux AppImage in releases (AppRun, desktop file, project-drawn icon) | #47 |
 | macOS: universal build (arm64 + x86_64) in CI, Templar.app in releases | #48 |
 | Audio quality: 48 kHz float output, sinc resampling instead of the sample-repeating staircase, cubic music interpolation, music stereo spread and room options, Remastered samples (8-bit hiss removed, built in half a second from the player's files); Original choice kept. docs/audio.md | #50 |

@@ -2211,6 +2211,10 @@ public:
 		_info = Common::Rect(ix, py, ix + iw, py + (_title ? 110 : 156 + (World::get_instance() ? 86 : 0)));
 	}
 
+	// Name and version (0.X: CMakeLists.txt, scripts/bump_version.py) in the bottom left corner,
+	// drawn on the button hint bar.
+	const char *cornerTag() const override { return "TEMPLAR: NO MISGIVINGS V" TEMPLAR_VERSION; }
+
 	void paint(Painter &p) override {
 		p.panel(_panel);
 		p.text(kFontTitle, "CRUSADER", _panel.left + 18, _titleY);
@@ -2228,10 +2232,8 @@ public:
 			y += 14;
 			y += p.textWrapped(kFontTerminal, f->desc, x, y, _info.width() - 24) + 6;
 		}
-		if (_title) {
-			p.text(kFontSmall, "TEMPLAR: NO MISGIVINGS " TEMPLAR_VERSION, 8, p.height() - 14, kAlignLeft, rgba(0x70, 0x70, 0x78, 0xC0));
+		if (_title)
 			return;
-		}
 		p.hline(x, _info.right - 12, y, kColRedDark);
 		y += 8;
 		const int diff = World::get_instance() ? World::get_instance()->getGameDifficulty() : 0;
@@ -2265,8 +2267,6 @@ public:
 				y += 14;
 			}
 		}
-		// Templar tag in the corner.
-		p.text(kFontSmall, "TEMPLAR: NO MISGIVINGS " TEMPLAR_VERSION, 8, p.height() - 14, kAlignLeft, rgba(0x70, 0x70, 0x78, 0xC0));
 	}
 
 	bool input(MenuInput in) override {
