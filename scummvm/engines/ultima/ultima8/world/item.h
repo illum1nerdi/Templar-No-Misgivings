@@ -699,6 +699,7 @@ public:
 	//! Log what receiveHitCru does with an item (script do hititem)
 	static bool _logItemHits;
 	static bool _logExplode; //!< log explosions (input script "do explodeitem")
+	static bool _logFastArea; //!< log NPC resets and leave events (input script "do fastnpc")
 	//! No Remorse 10a0:275f: gotHit event and damage info for a hit;
 	//! returns whether the class has a gotHit event.
 	bool gotHitCru(int damage, uint16 type);

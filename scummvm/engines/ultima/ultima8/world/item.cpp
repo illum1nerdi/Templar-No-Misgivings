@@ -59,6 +59,8 @@
 #include "ultima/ultima8/audio/audio_process.h"
 #include "ultima/ultima8/world/actors/main_actor.h"
 #include "ultima/ultima8/world/actors/attack_process.h"
+#include "ultima/ultima8/world/actors/actor_anim_process.h"
+#include "ultima/ultima8/world/actors/pathfinder_process.h"
 #include "ultima/ultima8/world/missile_tracker.h"
 #include "ultima/ultima8/world/crosshair_process.h"
 #include "ultima/ultima8/world/actors/anim_action.h"
@@ -2085,6 +2087,29 @@ uint32 Item::enterFastArea() {
 		if (actor && actor->isDead() && !call_even_if_dead) {
 			// dead actor, don't call the usecode
 		} else {
+#ifdef TEMPLAR
+			if (actor && GAME_IS_REMORSE && _objId != kMainActorId) {
+				// CRUSADER.EXE 10a0:2b30 (with a map loaded, 1478:1056 != 0)
+				// resets every NPC (the Silencer too; not here, as in ScummVM,
+				// so a map change or load keeps his stance): last and current
+				// activity 0, stand frame (1130:32af, if the shape has a
+				// stand anim), weapon not ready, not in combat, then starts
+				// the activity it had again (10e8:2cfa). The fast area flag
+				// is already set, so the activity's process starts.
+				// ScummVM restarted the *last* activity and set the flag only
+				// afterwards, so NPCs coming back into view had no process.
+				uint16 activity = actor->getCurrentActivityNo();
+				actor->recordActivityNo(0);
+				actor->clearLastActivityNo();
+				actor->setToStartOfAnim(Animation::stand);
+				actor->clearActorFlag(Actor::ACT_WEAPONREADY);
+				actor->clearInCombat();
+				_flags |= FLG_FASTAREA;
+				if (_logFastArea)
+					Templar::logEvent("fast area: npc %u enters, restarts activity %u", _objId, activity);
+				actor->setActivity(activity);
+			} else
+#endif
 			if (actor && _objId != kMainActorId) {
 				if (GAME_IS_CRUSADER) {
 					uint16 lastactivity = actor->getLastActivityNo();
@@ -2117,6 +2142,12 @@ uint32 Item::enterFastArea() {
 			// Crusader: No Remorse.  See note about it below.
 			//
 			// if (actor || si->_flags & ShapeInfo::SI_NOISY)
+#ifdef TEMPLAR
+			// CRUSADER.EXE 10a0:2b30 calls the event only for NPCs and
+			// noisy shapes, as the note says. That also ends the REB_COUP
+			// hang below the original's way: the intrinsic returns at once.
+			if (!GAME_IS_REMORSE || actor || si->is_noisy())
+#endif
 			retval = callUsecodeEvent_enterFastArea();
 		}
 	}
@@ -2162,6 +2193,29 @@ void Item::leaveFastArea() {
 	}
 
 	// Call usecode
+#ifdef TEMPLAR
+	if (GAME_IS_REMORSE) {
+		// CRUSADER.EXE 10a0:2dad: the event goes to living NPCs and noisy
+		// shapes only (ScummVM: every item not marked fast-only).
+		// Before that it ends the item's processes (11d0:0d0e, every
+		// type): here the NPC activity processes setActivity also ends,
+		// so entering again can restart the activity.
+		const Actor *actor = dynamic_cast<const Actor *>(this);
+		if (actor && _objId != kMainActorId) {
+			static const uint16 activityProcs[] = {
+				ActorAnimProcess::ACTOR_ANIM_PROC_TYPE, PathfinderProcess::PATHFINDER_PROC_TYPE,
+				0x255, 0x257, AttackProcess::ATTACK_PROC_TYPE, 0x25e, 0x25f
+			};
+			for (uint16 t : activityProcs)
+				Kernel::get_instance()->killProcesses(_objId, t, true);
+		}
+		bool call = (_flags & FLG_FASTAREA) && (actor ? !actor->isDead() : getShapeInfo()->is_noisy());
+		if (_logFastArea && call)
+			Templar::logEvent("fast area: item %u shape 0x%X leaves, event called", _objId, _shape);
+		if (call)
+			callUsecodeEvent_leaveFastArea();
+	} else
+#endif
 	if ((!(_flags & FLG_FAST_ONLY) || getShapeInfo()->is_noisy()) &&
 	        (_flags & FLG_FASTAREA))
 		callUsecodeEvent_leaveFastArea();
@@ -2439,6 +2493,7 @@ void Item::hurl(int xs, int ys, int zs, int grav) {
 
 #ifdef TEMPLAR
 bool Item::_logExplode = false;
+bool Item::_logFastArea = false;
 
 // CRUSADER.EXE 1148:0891, the explosion. An item explodes once: flag 0x40
 // (ScummVM's FLG_IN_NPC_LIST, a U8 meaning; nothing in Crusader uses it)

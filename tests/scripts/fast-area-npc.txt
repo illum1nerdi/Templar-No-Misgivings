@@ -1,0 +1,18 @@
+# An NPC entering the fast area (the area round the camera that runs) is reset
+# as in CRUSADER.EXE 10a0:2b30: last and current activity cleared, stand frame,
+# weapon down, out of combat, then the activity it had starts again with its
+# process. ScummVM restarted the last activity instead, before the NPC counted
+# as fast, so it was left with no process. Leaving (10a0:2dad) calls the event
+# only for living NPCs and noisy shapes.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++2400  do guards 4000
++1     do fastnpc 2                 # guard keeps guarding (activity 8, process 0x25E)
++60    do fastnpc 3 5               # attacking pacer keeps attacking
++60    do fastnpc 4                 # surrendered worker stays surrendered (7)
++5     quit
