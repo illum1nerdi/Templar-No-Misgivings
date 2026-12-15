@@ -4,9 +4,13 @@
 
 ## Making one
 
-1. Set the version in `CMakeLists.txt` (`project(TemplarNoMisgivings VERSION x.y.z ...)`) and
-   merge that to `master`.
-2. Push a tag `vx.y.z` on that commit. The workflow refuses a tag that doesn't match the version.
+Versions are 0.X while the game is a prerelease: each new version adds 1 to X (0.1, 0.2, ...
+0.9, 0.10, 0.11 and on, with no limit). The main menu shows it in its bottom left corner
+("TEMPLAR: NO MISGIVINGS V0.X"), and `templar --version` prints it.
+
+1. Run `python3 scripts/bump_version.py` (it changes `project(TemplarNoMisgivings VERSION 0.X ...)`
+   in `CMakeLists.txt` to the next X and prints the new version), and merge that to `master`.
+2. Push a tag `v0.X` on that commit. The workflow refuses a tag that doesn't match the version.
 3. CI builds Windows (MSYS2 MinGW), Linux (Ubuntu 22.04, bundled SDL3) and Android (arm64, signed
    with the release key from the repository secrets `ANDROID_KEYSTORE_BASE64`,
    `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`; a tag without them

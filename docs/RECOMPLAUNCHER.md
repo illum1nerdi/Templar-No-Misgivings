@@ -23,7 +23,7 @@ RecompLauncher doesn't take a file or a pull request in its repo. The manifest i
 **our own releases** (a `recomplauncher.json` that is only in our repo does nothing for players).
 Getting listed is a form on their site. So the steps, once we have a working build:
 
-1. Tag a release (`v0.1.0`) with the files `package_release.py` makes attached to it. Mark it a
+1. Tag a release (`v0.1`) with the files `package_release.py` makes attached to it. Mark it a
    pre-release while it's a test build: RecompLauncher only installs full releases for normal
    players, and can open a pre-release as a beta.
 2. Install RecompLauncher, turn on Settings → Developers → Developer tools, use "Add a build" on the

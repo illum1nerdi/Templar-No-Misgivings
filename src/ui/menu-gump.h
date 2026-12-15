@@ -121,6 +121,8 @@ public:
 	virtual bool isOverlay() const { return false; }
 	virtual Backdrop backdrop() const { return kBackdropArt; }
 	virtual void prompts(Common::Array<Prompt> &out) const;
+	/** Text for the left end of the button hint bar (the main menu's name and version), or null. */
+	virtual const char *cornerTag() const { return nullptr; }
 	/** Every controller event, before the menu reads it. Return true to use it up. */
 	virtual bool padRaw(const Common::Event &ev) { return false; }
 	/** A key press before it becomes a menu input; true swallows it. */

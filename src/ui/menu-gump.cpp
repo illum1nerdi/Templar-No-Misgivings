@@ -492,6 +492,16 @@ void TemplarMenuGump::paintPrompts(Painter &p) {
 	p.blend(Common::Rect(0, y0, p.width(), p.height()), rgba(0, 0, 0, 200));
 	p.hline(0, p.width(), y0, kColRedDark);
 
+	// The screen's corner tag, also under a dialog drawn over it (Quit's confirmation).
+	for (int i = (int)_stack.size() - 1; i >= 0; i--) {
+		if (const char *tag = _stack[i]->cornerTag()) {
+			p.text(kFontSmall, tag, 8, y0 + 6, kAlignLeft, kColGrey);
+			break;
+		}
+		if (!_stack[i]->isOverlay())
+			break;
+	}
+
 	const bool pad = _device == kDevicePad;
 	int x = p.width() - 12;
 	for (int i = prompts.size() - 1; i >= 0; i--) {

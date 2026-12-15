@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(TemplarNoMisgivings VERSION 0.1.0 LANGUAGES C CXX)
+# Version 0.X while in prerelease: scripts/bump_version.py adds 1 to X for each new version
+# (docs/RELEASES.md). It is shown in the main menu's corner and by --version.
+project(TemplarNoMisgivings VERSION 0.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
