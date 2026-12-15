@@ -252,6 +252,12 @@ void FireType::applySplashDamageAround(const Point3 &pt, int damage, int rangedi
 	currentmap->areaSearch(&uclist, script, sizeof(script), nullptr,
 						   getRange() * 32 / rangediv, false, pt.x, pt.y);
 #endif
+#ifdef TEMPLAR
+	// By id: an item set off by this blast can destroy the exploding one
+	// before the loop ends.
+	const ObjId excludeId = exclude ? exclude->getObjId() : 0;
+	const ObjId srcId = src ? src->getObjId() : 0;
+#endif
 	for (unsigned int i = 0; i < uclist.getSize(); ++i) {
 		Item *splashitem = getItem(uclist.getuint16(i));
 		if (!splashitem) {
@@ -263,9 +269,16 @@ void FireType::applySplashDamageAround(const Point3 &pt, int damage, int rangedi
 		// Other items don't get splash damage from their own fire.. but the
 		// player does.  Life is not fair..
 		//
+#ifdef TEMPLAR
+		if ((excludeId && splashitem->getObjId() == excludeId) ||
+			(srcId && splashitem->getObjId() == srcId && splashitem != getControlledActor()) ||
+			splashitem->getShape() == BULLET_SPLASH_SHAPE)
+			continue;
+#else
 		if (splashitem == exclude || (splashitem == src && src != getControlledActor()) ||
 			splashitem->getShape() == BULLET_SPLASH_SHAPE)
 			continue;
+#endif
 		int splashitemdamage = damage;
 		if (_typeNo == 3 || _typeNo == 4 || _typeNo == 10) {
 			Point3 pt2 = splashitem->getLocation();
@@ -299,10 +312,18 @@ void FireType::applySplashDamageAround(const Point3 &pt, int damage, int rangedi
 #endif
 
 		Direction splashdir;
+#ifdef TEMPLAR
+		const Item *srcNow = srcId ? getItem(srcId) : nullptr;
+		if (srcNow && !GAME_IS_REMORSE)
+			splashdir = srcNow->getDirToItemCentre(pt);
+		else
+			splashdir = dir_north;
+#else
 		if (src)
 			splashdir = src->getDirToItemCentre(pt);
 		else
 			splashdir = dir_north;
+#endif
 #ifdef TEMPLAR
 		if (GAME_IS_REMORSE) {
 			// 1120:039c: each item gets the direction from the blast centre

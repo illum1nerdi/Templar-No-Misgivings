@@ -1105,6 +1105,28 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		FireType::_logSplash = false;
 		return true;
 	}
+	else if (!strcmp(what, "explodeitem")) {
+		// "explodeitem SHAPE TYPE DESTROY": a new item of SHAPE 256 units east
+		// of the Silencer explodes twice (Item::explode, explosion TYPE, with
+		// damage; DESTROY 0 keeps it), logging the sprite's place and whether
+		// the second call does anything.
+		unsigned shape = 0;
+		int type = 0, destroy = 1;
+		if (sscanf(arg, "%i %d %d", (int *)&shape, &type, &destroy) != 3)
+			return false;
+		const Point3 p = getControlledActor()->getLocation();
+		Item *item = ItemFactory::createItem(shape, 0, 0, 0, 0, 0, 0, true);
+		if (!item)
+			return false;
+		item->move(p.x + 256, p.y, p.z);
+		const ObjId id = item->getObjId();
+		Item::_logExplode = true;
+		item->explode(type, destroy != 0);
+		if (Item *again = getItem(id))
+			again->explode(type, destroy != 0);
+		Item::_logExplode = false;
+		return true;
+	}
 	else if (!strcmp(what, "bounce")) {
 		// "bounce SHAPE": a new item of SHAPE 160 units east of the Silencer
 		// and a fire type 5 shot from him toward it (SuperSpriteProcess), so
