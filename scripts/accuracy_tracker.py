@@ -185,7 +185,8 @@ def main(argv):
         n = int(argv[2]) if len(argv) > 2 else 20
         todo = [r for r in rows.values() if r[2] == "todo"]
         # Functions with a known original address first, then by file.
-        todo.sort(key=lambda r: (r[3] == "", r[0], r[1]))
+        # Rows already looked at (a note other than the seeded "verify") last.
+        todo.sort(key=lambda r: (bool(r[4]) and "verify" not in r[4], r[3] == "", r[0], r[1]))
         for r in todo[:n]:
             print("%-50s %-55s %s" % (r[0], r[1], r[3]))
     elif cmd == "set":

@@ -1,0 +1,23 @@
+# Palette jump intrinsics and the random range intrinsic against the original.
+# "jump to all white" (CRUSADER.EXE 1440:0853) and "jump to grey scale"
+# (1028:0605) stop the palette cycler like "jump to all black" (1440:07da);
+# "jump to normal palette" (1440:0a7c) starts it again. ScummVM only paused it
+# for black. The random range (12d8:0293) takes its ends either way round:
+# "rnd 5 2" gives 2..5 (ScummVM always returned 5).
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++2400  do palette white
++1     do palette normal
++1     do palette grey
++1     do palette normal
++1     do palette black
++1     do palette normal
++1     do rnd 2 5 200
++1     do rnd 5 2 200
++1     do rnd 3 3 20
++5     quit

@@ -52,6 +52,12 @@ public:
 		_running = 1;
 	}
 
+#ifdef TEMPLAR
+	bool isCycleRunning() const {
+		return _running != 0;
+	}
+#endif
+
 	bool loadData(Common::ReadStream *rs, uint32 version);
 	void saveData(Common::WriteStream *ws) override;
 };

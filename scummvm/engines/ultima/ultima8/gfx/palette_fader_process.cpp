@@ -394,6 +394,10 @@ uint32 PaletteFaderProcess::I_jumpToGreyScale(const uint8 * /*args*/,
 
 	PaletteManager::get_instance()->transformPalette(PaletteManager::Pal_Game,
 													 GreyFadeMatrix);
+#ifdef TEMPLAR
+	// Templar: the original (1028:0605) also stops the palette cycler.
+	pauseCyclerForFade();
+#endif
 	return 0;
 }
 
@@ -418,6 +422,10 @@ uint32 PaletteFaderProcess::I_jumpToAllWhite(const uint8 * /*args*/,
 
 	PaletteManager::get_instance()->transformPalette(PaletteManager::Pal_Game,
 													 AllWhiteMatrix);
+#ifdef TEMPLAR
+	// Templar: the original (1440:0853) also stops the palette cycler.
+	pauseCyclerForFade();
+#endif
 	return 0;
 }
 

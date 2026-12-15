@@ -71,6 +71,9 @@
 #include "ultima/ultima8/audio/audio_process.h"
 #include "ultima/ultima8/world/target_reticle_process.h"
 #include "ultima/ultima8/world/item_selection_process.h"
+#include "ultima/ultima8/gfx/palette_fader_process.h"
+#include "ultima/ultima8/gfx/cycle_process.h"
+#include "ultima/ultima8/usecode/uc_machine.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -1186,6 +1189,43 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		if (!ap || !getObject(static_cast<ObjId>(npc)))
 			return false;
 		logEvent("ambient sfx %d on item %u: %s", sfx, npc, ap->playAmbientSFXCru(sfx, static_cast<ObjId>(npc)));
+		return true;
+	}
+	else if (!strcmp(what, "palette")) {
+		// "palette black|white|grey|normal": the palette jump intrinsics
+		// (CRUSADER.EXE 1440:07da, 1440:0853, 1028:0605, 1440:0a7c), logging
+		// whether the palette cycler runs afterwards.
+		uint32 (*fn)(const uint8 *, unsigned int) = nullptr;
+		if (!strcmp(arg, "black"))
+			fn = PaletteFaderProcess::I_jumpToAllBlack;
+		else if (!strcmp(arg, "white"))
+			fn = PaletteFaderProcess::I_jumpToAllWhite;
+		else if (!strcmp(arg, "grey"))
+			fn = PaletteFaderProcess::I_jumpToGreyScale;
+		else if (!strcmp(arg, "normal"))
+			fn = PaletteFaderProcess::I_jumpToNormalPalette;
+		if (!fn)
+			return false;
+		fn(nullptr, 0);
+		CycleProcess *cp = CycleProcess::get_instance();
+		logEvent("palette %s: cycler %s", arg, !cp ? "none" : cp->isCycleRunning() ? "running" : "paused");
+		return true;
+	}
+	else if (!strcmp(what, "rnd")) {
+		// "rnd LO HI N": the random range intrinsic (CRUSADER.EXE 12d8:0293)
+		// N times, logging the smallest and largest result.
+		int lo = 0, hi = 0, n = 0;
+		if (sscanf(arg, "%d %d %d", &lo, &hi, &n) != 3 || n <= 0)
+			return false;
+		uint8 args[4] = {static_cast<uint8>(lo), static_cast<uint8>(lo >> 8),
+		                 static_cast<uint8>(hi), static_cast<uint8>(hi >> 8)};
+		int mn = 0x7fffffff, mx = -0x7fffffff;
+		for (int i = 0; i < n; i++) {
+			const int v = static_cast<int16>(UCMachine::I_rndRange(args, 4));
+			mn = MIN(mn, v);
+			mx = MAX(mx, v);
+		}
+		logEvent("rnd %d %d x%d: min %d max %d", lo, hi, n, mn, mx);
 		return true;
 	}
 	else if (!strcmp(what, "npcact")) {
