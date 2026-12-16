@@ -2049,8 +2049,8 @@ world/item.cpp	Item::I_isExplosive	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_isInNpc	checked	10a0:24b5	walks containers, NPC parent -> 1
 world/item.cpp	Item::I_isOn	checked	10a0:1eea	overlap (10a0:1e00) and z = other's top
 world/item.cpp	Item::I_isPartlyOnScreen	fixed	10a0:40c8	#120 (corners)
-world/item.cpp	Item::I_legalCreateAtCoords	todo	10a0:10db	shape > 0x7ff fails, placement via 10e0:00d9 like canExistAtPoint (#138): compare with getPositionInfo use
-world/item.cpp	Item::I_legalCreateAtPoint	todo	10a0:104e	same as legalCreateAtCoords
+world/item.cpp	Item::I_legalCreateAtCoords	fixed	10a0:10db	shape >= 0x800 fails, else canExistAtPointCru (10e0:00d9); test legal-create
+world/item.cpp	Item::I_legalCreateAtPoint	fixed	10a0:104e	as legalCreateAtCoords; test legal-create
 world/item.cpp	Item::I_legalCreateInCont	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_legalMoveToContainer	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_legalMoveToPoint	todo	10a0:174d	sweep + partial move: compare
@@ -2060,10 +2060,10 @@ world/item.cpp	Item::I_openGump	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_orStatus	checked	10a0:2572	
 world/item.cpp	Item::I_overlaps	checked	10a0:1cc5	neither contained; strict footpad overlap
 world/item.cpp	Item::I_overlapsXY	u8		Ultima 8 intrinsic table only
-world/item.cpp	Item::I_pop	todo	10a0:1338	= 10a8:24a8: contained (flag 8) items go back via popToContainer(parent), else move to stored x,y,z; compare with returnFromEtherealVoid
-world/item.cpp	Item::I_popToContainer	todo	10a0:1328	= 10a8:2369: only family 6 takes it, inserted FIRST; a popped NPC (1..255) or a non-family-6 target -> move to the target's location instead
+world/item.cpp	Item::I_pop	checked	10a0:1338	= 10a8:24a8: contained item back to its parent (popToContainer rules), else stored x,y,z: as returnFromEtherealVoid
+world/item.cpp	Item::I_popToContainer	fixed	10a0:1328	= 10a8:2369: family 6 targets only, never a popped NPC, else target location; insert-first order not ported; test ethereal-pop
 world/item.cpp	Item::I_popToCoords	deviation	10a0:1311	orig = 10a8:1df5(x,y,z) only; ScummVM's DEATHFL z-1 for shape 1408 kept (works around its animation tracker's fall check)
-world/item.cpp	Item::I_popToEnd	todo	10a0:1342	= 10a8:2533: family 6 or 7 takes it, appended LAST (family 7 = spawner data item: Templar's MonsterEgg would need setCruSpawnData here); else move to the target's location
+world/item.cpp	Item::I_popToEnd	fixed	10a0:1342	= 10a8:2533: family 6/7 only, else target location; on a spawner the item becomes its data item (setCruSpawnData); test ethereal-pop
 world/item.cpp	Item::I_push	checked	10a0:1352	to ethereal void (10a8:1ced)
 world/item.cpp	Item::I_receiveHit	checked	1128:0247	= hit handler 1128:026b with no hit point (#168)
 world/item.cpp	Item::I_setBroken	checked	10a0:25d0	unless 10a0:264c: remove target (1120:00fe), set 0x8000

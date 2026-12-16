@@ -411,6 +411,7 @@ static bool stick(int ax, int ay, int32 &angle, double &mag) {
 }
 
 static ObjId g_lastSpawned = 0; // input script "spawn", for "item last"
+static ObjId g_lastEgg = 0;
 
 static CruAvatarMoverProcess *cruMover() {
 	Ultima8Engine *engine = Ultima8Engine::get_instance();
@@ -1638,6 +1639,25 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		         shape < 0x800 && cm->getPositionInfo(x, y, z, shape, 0).valid ? 1 : 0);
 		return true;
 	}
+	else if (!strcmp(what, "legalcreate")) {
+		// "legalcreate SHAPE DX DY DZ": usecode I_legalCreateAtCoords
+		// (CRUSADER.EXE 10a0:10db) at an offset from the Silencer; logs
+		// whether it created the item.
+		unsigned shape = 0;
+		int dx = 0, dy = 0, dz = 0;
+		if (sscanf(arg, "%i %d %d %d", (int *)&shape, &dx, &dy, &dz) != 4)
+			return false;
+		const Point3 a = getMainActor()->getLocation();
+		const int32 x = a.x + dx, y = a.y + dy, z = a.z + dz;
+		const uint16 ux = static_cast<uint16>(x / 2), uy = static_cast<uint16>(y / 2);
+		// Item pointer 0: the intrinsic can't store the new id, which only
+		// warns; shape, frame 0, x, y (usecode halves), z.
+		const uint8 args[13] = {0, 0, 0, 0, static_cast<uint8>(shape & 0xff), static_cast<uint8>(shape >> 8), 0, 0,
+		                        static_cast<uint8>(ux & 0xff), static_cast<uint8>(ux >> 8),
+		                        static_cast<uint8>(uy & 0xff), static_cast<uint8>(uy >> 8), static_cast<uint8>(z)};
+		logEvent("legal create shape 0x%X at %d %d %d: %u", shape, x, y, z, Item::I_legalCreateAtCoords(args, 13));
+		return true;
+	}
 	else if (!strcmp(what, "eggs")) {
 		// Log each egg within range (world units) of the Silencer and whether
 		// he would be in its hatch area (EggHatcherProcess::inHatchRange,
@@ -2003,11 +2023,42 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		         av && av->isInCombat() ? 1 : 0);
 		return true;
 	}
+	else if (!strcmp(what, "pop")) {
+		// "pop end|container TARGET SHAPE NPCNUM QUALITY": put a new item in
+		// the ethereal void and pop it with usecode I_popToEnd (CRUSADER.EXE
+		// 10a8:2533) or I_popToContainer (10a8:2369). TARGET is an id, "last"
+		// (last spawned) or "egg" (the spawner "destroycontents" last used).
+		char mode[16] = {}, target[16] = {};
+		unsigned shape = 0, npcnum = 0, quality = 0;
+		if (sscanf(arg, "%15s %15s %i %u %u", mode, target, (int *)&shape, &npcnum, &quality) != 5)
+			return false;
+		const ObjId tid = !strcmp(target, "last") ? g_lastSpawned
+		                  : !strcmp(target, "egg") ? g_lastEgg : static_cast<ObjId>(atoi(target));
+		Item *t = getItem(tid);
+		Item *item = ItemFactory::createItem(shape, 0, quality, 0, npcnum, 0, 0, true);
+		if (!t || !item)
+			return false;
+		item->moveToEtherealVoid();
+		uint8 args[6] = {0, 0, 0, 0, static_cast<uint8>(tid & 0xff), static_cast<uint8>(tid >> 8)};
+		if (!strcmp(mode, "end"))
+			Item::I_popToEnd(args, 6);
+		else
+			Item::I_popToContainer(args, 6);
+		const Point3 p = item->getLocation();
+		const Point3 tp = t->getLocation();
+		const MonsterEgg *egg = dynamic_cast<const MonsterEgg *>(t);
+		logEvent("pop %s to %u (shape 0x%X family %u): item %s%s, at target %d%s", mode, tid, t->getShape(), t->getFamily(),
+		         item->getParent() == tid ? "inside" : (item->getParent() ? "in another" : "in the world"),
+		         (item->getFlags() & Item::FLG_ETHEREAL) ? " (still ethereal)" : "",
+		         p.x == tp.x && p.y == tp.y && p.z == tp.z ? 1 : 0,
+		         egg ? (egg->hasCruSpawnData() ? ", spawn data set" : ", no spawn data") : "");
+		return true;
+	}
 	else if (!strcmp(what, "destroycontents")) {
-		// "destroycontents ID|last": usecode I_destroyContents (CRUSADER.EXE
+		// "destroycontents ID|last|egg": usecode I_destroyContents (CRUSADER.EXE
 		// 10a0:14af, families 6 and 7 only) on an item or NPC.
 		// "spawner" picks the nearest family 7 spawner that has not hatched yet.
-		ObjId id = !strcmp(arg, "last") ? g_lastSpawned : static_cast<ObjId>(atoi(arg));
+		ObjId id = !strcmp(arg, "last") ? g_lastSpawned : !strcmp(arg, "egg") ? g_lastEgg : static_cast<ObjId>(atoi(arg));
 		if (!strcmp(arg, "spawner")) {
 			const Point3 a = getControlledActor()->getLocation();
 			int best = 0x7fffffff;
@@ -2032,6 +2083,8 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		const int n = Container::destroyContentsCru(it);
 		const int after = c ? c->contentsCount() : 0;
 		const MonsterEgg *egg = dynamic_cast<const MonsterEgg *>(it);
+		if (egg)
+			g_lastEgg = id;
 		if (egg)
 			logEvent("spawner %u at %d,%d,%d frame %u", id, it->getLocation().x, it->getLocation().y,
 			         it->getLocation().z, it->getFrame());

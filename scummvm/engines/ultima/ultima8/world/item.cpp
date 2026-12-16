@@ -3800,9 +3800,20 @@ uint32 Item::I_legalCreateAtPoint(const uint8 *args, unsigned int /*argsize*/) {
 	cm->setFastAtPoint(pt);
 
 	// check if item can exist
-	PositionInfo info = cm->getPositionInfo(x, y, z, shape, 0);
-	if (!info.valid)
-		return 0;
+#ifdef TEMPLAR
+	// Crusader 10a0:10db / 10a0:104e: shapes from 0x800 up fail, otherwise
+	// the placement test of canExistAtPoint (10e0:00d9, the shape's own size
+	// and flags), as CurrentMap::canExistAtPointCru.
+	if (GAME_IS_CRUSADER) {
+		if (!cm->canExistAtPointCru(shape, x, y, z))
+			return 0;
+	} else
+#endif
+	{
+		PositionInfo info = cm->getPositionInfo(x, y, z, shape, 0);
+		if (!info.valid)
+			return 0;
+	}
 
 	Item *newitem = ItemFactory::createItem(shape, frame, 0, 0, 0, 0, 0, true);
 	if (!newitem) {
@@ -3835,9 +3846,20 @@ uint32 Item::I_legalCreateAtCoords(const uint8 *args, unsigned int /*argsize*/) 
 	cm->setFastAtPoint(pt);
 
 	// check if item can exist
-	PositionInfo info = cm->getPositionInfo(x, y, z, shape, 0);
-	if (!info.valid)
-		return 0;
+#ifdef TEMPLAR
+	// Crusader 10a0:10db / 10a0:104e: shapes from 0x800 up fail, otherwise
+	// the placement test of canExistAtPoint (10e0:00d9, the shape's own size
+	// and flags), as CurrentMap::canExistAtPointCru.
+	if (GAME_IS_CRUSADER) {
+		if (!cm->canExistAtPointCru(shape, x, y, z))
+			return 0;
+	} else
+#endif
+	{
+		PositionInfo info = cm->getPositionInfo(x, y, z, shape, 0);
+		if (!info.valid)
+			return 0;
+	}
 
 	// if yes, create it
 	Item *newitem = ItemFactory::createItem(shape, frame, 0, 0, 0, 0, 0, true);
@@ -4137,6 +4159,13 @@ uint32 Item::I_popToContainer(const uint8 *args, unsigned int /*argsize*/) {
 	}
 
 	Container *container = dynamic_cast<Container *>(citem);
+#ifdef TEMPLAR
+	// 10a8:2369: only a family 6 target takes the item, and never a popped
+	// NPC (1..255); otherwise it goes to the target's location.
+	if (GAME_IS_CRUSADER && citem &&
+	        (citem->getFamily() != ShapeInfo::SF_CONTAINER || (objId > 0 && objId < 256)))
+		container = nullptr;
+#endif
 	if (container) {
 		item->moveToContainer(container);
 	} else if (citem) {
@@ -4179,6 +4208,24 @@ uint32 Item::I_popToEnd(const uint8 *args, unsigned int /*argsize*/) {
 
 	// TODO: This should also pop to container if citem is type 7 in Crusader
 	Container *container = dynamic_cast<Container *>(citem);
+#ifdef TEMPLAR
+	if (GAME_IS_CRUSADER && citem) {
+		// 10a8:2533: only family 6 or 7 takes the item (appended last);
+		// otherwise it goes to the target's location. Family 7 is a spawner,
+		// and its first child is the data item naming the NPC it spawns:
+		// MonsterEgg isn't a Container here, so copy the data onto it (as the
+		// map loader does) and leave the item at the spawner.
+		const uint16 family = citem->getFamily();
+		if (family == ShapeInfo::SF_MONSTEREGG) {
+			MonsterEgg *egg = dynamic_cast<MonsterEgg *>(citem);
+			if (egg && !egg->hasCruSpawnData())
+				egg->setCruSpawnData(item->getNpcNum(), item->getQuality(), item->getMapNum());
+			container = nullptr;
+		} else if (family != ShapeInfo::SF_CONTAINER) {
+			container = nullptr;
+		}
+	}
+#endif
 	if (container) {
 		item->moveToContainer(container);
 	} else if (citem) {

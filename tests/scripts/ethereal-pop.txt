@@ -1,0 +1,24 @@
+# Usecode ethereal pops vs the original. I_popToContainer (CRUSADER.EXE
+# 10a8:2369): only a family 6 target takes the item, else it lands at the
+# target. I_popToEnd (10a8:2533): family 6 or 7; on a spawner (family 7) the
+# item becomes its data item, naming the NPC it spawns. ScummVM moved items
+# popped onto a spawner beside it, so that spawner never spawned.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return              # NEW GAME on the main menu
+f1200  key press return              # Loose Cannon
++600   key press escape              # skip the briefing
++600   do spawn 0x339 2 0 -78 64 24  # a body (family 6)
++1     do pop container last 0x351 0 1
++1     do pop end last 0x351 0 1
++1     do spawn 0x111 1 5 -60 -60 24 # a keycard (not a container)
++1     do pop container last 0x351 0 1
++1     do pop end last 0x351 0 1
++1     do map 2 38000 26300 0        # map 2, away from its spawners
++60    do destroycontents spawner    # empty the nearest unhatched spawner
++1     do pop end egg 0x351 9 0      # pop a data item for NPC data 9 onto it
++1     do teleport 37790 29200 0     # beside it: it hatches NPC data 9
++120   do destroycontents egg
++5     quit
