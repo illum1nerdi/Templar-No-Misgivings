@@ -119,4 +119,6 @@ carry across a resync.
 | `engines/ultima/ultima8/ultima8.{h,cpp}` (`setAvatarInStasis`) | Crusader: turning stasis on takes an in-combat, living Silencer out of combat, as the original's setter (`10e8:3696` → `10e8:31a1`). |
 | `engines/ultima/ultima8/world/item.{h,cpp}` (`I_use`, `cruUseAllowed`) | Crusader `I_use` (`10a0:2667`): no use event for a dead NPC or an NPC in combat other than the Silencer. |
 | `engines/ultima/ultima8/world/container.{h,cpp}` (`I_destroyContents`, `destroyContentsCru`), `world/monster_egg.h` | Crusader `I_destroyContents` (`10a0:14af`) works on families 6 and 7 only; on a family 7 spawner it destroys the data item, so the spawner never hatches. |
+| `engines/ultima/ultima8/world/item.cpp` (`I_popToContainer`, `I_popToEnd`) | Crusader ethereal pops (`10a8:2369`, `10a8:2533`): only family 6 (or 7 for pop-to-end) takes the item, never a popped NPC; popping onto a spawner gives it its data item (the NPC it spawns). |
+| `engines/ultima/ultima8/world/item.cpp` (`I_legalCreateAtCoords`, `I_legalCreateAtPoint`) | Crusader (`10a0:10db`, `10a0:104e`): the placement test is canExistAtPoint's (`CurrentMap::canExistAtPointCru`), not ScummVM's position test. |
 | `engines/ultima/ultima8/world/actors/actor.cpp` | Crusader `getMaxHP` is 150 for the Silencer and the NPC data max HP otherwise (`10e8:336d`), not 2 × strength. |
