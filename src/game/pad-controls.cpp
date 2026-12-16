@@ -41,6 +41,7 @@
 #include "ultima/ultima8/misc/point3.h"
 #include "ultima/ultima8/world/item_factory.h"
 #include "ultima/ultima8/world/container.h"
+#include "ultima/ultima8/world/monster_egg.h"
 #include "ultima/ultima8/world/weapon_info.h"
 #include "ultima/ultima8/games/game_data.h"
 #include "ultima/ultima8/gfx/main_shape_archive.h"
@@ -2000,6 +2001,42 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		const Actor *av = getActor(kMainActorId);
 		logEvent("stasis %d: silencer incombat %d", Ultima8Engine::get_instance()->isAvatarInStasis() ? 1 : 0,
 		         av && av->isInCombat() ? 1 : 0);
+		return true;
+	}
+	else if (!strcmp(what, "destroycontents")) {
+		// "destroycontents ID|last": usecode I_destroyContents (CRUSADER.EXE
+		// 10a0:14af, families 6 and 7 only) on an item or NPC.
+		// "spawner" picks the nearest family 7 spawner that has not hatched yet.
+		ObjId id = !strcmp(arg, "last") ? g_lastSpawned : static_cast<ObjId>(atoi(arg));
+		if (!strcmp(arg, "spawner")) {
+			const Point3 a = getControlledActor()->getLocation();
+			int best = 0x7fffffff;
+			id = 0;
+			for (uint32 i = 256; i < 0x10000; i++) {
+				const MonsterEgg *e = dynamic_cast<const MonsterEgg *>(getObject(i));
+				if (!e || !e->hasCruSpawnData() || e->getFrame() != 0)
+					continue;
+				const Point3 p = e->getLocation();
+				const int d = MAX(ABS(p.x - a.x), ABS(p.y - a.y));
+				if (d < best) {
+					best = d;
+					id = static_cast<ObjId>(i);
+				}
+			}
+		}
+		Item *it = dynamic_cast<Item *>(getObject(id));
+		if (!it)
+			return false;
+		const Container *c = dynamic_cast<const Container *>(it);
+		const int before = c ? c->contentsCount() : 0;
+		const int n = Container::destroyContentsCru(it);
+		const int after = c ? c->contentsCount() : 0;
+		const MonsterEgg *egg = dynamic_cast<const MonsterEgg *>(it);
+		if (egg)
+			logEvent("spawner %u at %d,%d,%d frame %u", id, it->getLocation().x, it->getLocation().y,
+			         it->getLocation().z, it->getFrame());
+		logEvent("destroycontents %u shape 0x%X family %u: children %d -> %d, destroyed %d%s", id, it->getShape(),
+		         it->getFamily(), before, after, n, egg ? (egg->hasCruSpawnData() ? ", spawn data kept" : ", spawn data gone") : "");
 		return true;
 	}
 	else if (!strcmp(what, "energy")) {

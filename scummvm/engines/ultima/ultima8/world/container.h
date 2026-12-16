@@ -119,6 +119,14 @@ public:
 	void saveData(Common::WriteStream *ws) override;
 
 	INTRINSIC(I_removeContents);
+	#ifdef TEMPLAR
+	//! Crusader I_destroyContents (10a0:14af): families 6 and 7 only.
+	//! Returns how many children were destroyed.
+	static int destroyContentsCru(Item *item);
+	int contentsCount() const {
+		return static_cast<int>(_contents.size());
+	}
+#endif
 	INTRINSIC(I_destroyContents);
 
 protected:

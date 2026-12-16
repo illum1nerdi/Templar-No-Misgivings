@@ -10,7 +10,7 @@ audio/audio_mixer.cpp	AudioMixer::closeMidiOutput	na		MIDI (U8)
 audio/audio_mixer.cpp	AudioMixer::createProcesses	na		port setup
 audio/audio_mixer.cpp	AudioMixer::isPlaying	na		mixer glue
 audio/audio_mixer.cpp	AudioMixer::openMidiOutput	na		MIDI (U8)
-audio/audio_mixer.cpp	AudioMixer::playSample	todo		channel choice by priority; original has its own slot tables (1450:019a, 4 looping slots): compare
+audio/audio_mixer.cpp	AudioMixer::playSample	todo	1450:021e	orig takes a free slot and stops nothing; ScummVM steals a lower-priority channel: compare slot counts/priorities
 audio/audio_mixer.cpp	AudioMixer::reset	na		mixer glue
 audio/audio_mixer.cpp	AudioMixer::setPaused	na		mixer glue
 audio/audio_mixer.cpp	AudioMixer::setVolume	na		mixer glue
@@ -103,7 +103,7 @@ audio/music_process.cpp	MusicProcess::I_unpauseMusic	na		No Regret only
 audio/music_process.cpp	MusicProcess::MusicProcess	na		
 audio/music_process.cpp	MusicProcess::~MusicProcess	na		
 audio/raw_audio_sample.cpp	RawAudioSample::RawAudioSample	na		ASFX decode
-audio/raw_audio_sample.cpp	RawAudioSample::makeStream	todo		loops the whole sample; the original loops the ASFX header's region (+8..+0xc): open item
+audio/raw_audio_sample.cpp	RawAudioSample::makeStream	na		mixer glue
 audio/raw_audio_sample.cpp	RawAudioSample::~RawAudioSample	na		
 audio/sonarc_audio_sample.cpp	SonarcAudioSample::GenerateOneTable	u8		Sonarc speech (U8)
 audio/sonarc_audio_sample.cpp	SonarcAudioSample::SonarcAudioSample	u8		Sonarc speech (U8)
@@ -213,17 +213,17 @@ games/cru_game.cpp	CruGame::loadFiles	na		data loading
 games/cru_game.cpp	CruGame::playCredits	checked	13e8:003f	credits process (see Game::I_playCredits)
 games/cru_game.cpp	CruGame::playCreditsNoMenu	na		port menu
 games/cru_game.cpp	CruGame::playDemoScreen	na		demo only
-games/cru_game.cpp	CruGame::playEndgameMovie	todo		find the original's end sequence
+games/cru_game.cpp	CruGame::playEndgameMovie	na		movie glue (O01)
 games/cru_game.cpp	CruGame::playIntroMovie	checked		T01 intro (audio.md); port shows its own missing-file dialog
-games/cru_game.cpp	CruGame::playIntroMovie2	todo		second intro movie: compare with the original's boot sequence
+games/cru_game.cpp	CruGame::playIntroMovie2	na		movie glue (T02)
 games/cru_game.cpp	CruGame::startGame	todo	1020:0000	new game: Silencer set up in 10e8:3854 (str/hp/int/mana here: 75, NPC data hp, 5000, 2500); difficulty 1478:0852 -> 7e2d; first items via 13e8:0330 (#88). Needs its own slice
 games/cru_game.cpp	CruGame::startInitialUsecode	todo	1020:0000	StartCrusaderProcess vs the rest of 1020:0000 (intro movies 0x4ae/0x4b2, difficulty gump 13c8:0000, palette jumps): compare
 games/cru_game.cpp	CruGame::writeSaveInfo	na		our save format
 games/cru_game.cpp	CruGame::~CruGame	na		
 games/game.cpp	Game::Game	na		
 games/game.cpp	Game::I_playCredits	checked	13e8:003f	starts the credits process (vtable 0x62d5); UI only
-games/game.cpp	Game::I_playDemoScreen	todo		demo address 1020:049c is a different routine in v1.21 (1020:03f6 builds a save/inventory copy)
-games/game.cpp	Game::I_playEndgame	todo		find the intrinsic in v1.21
+games/game.cpp	Game::I_playDemoScreen	na		demo only (v1.21 address is another intrinsic)
+games/game.cpp	Game::I_playEndgame	todo		endgame sequence vs original not compared
 games/game.cpp	Game::createGame	na		port
 games/game.cpp	Game::~Game	na		
 games/game_data.cpp	GameData::GameData	na		data access/loading
@@ -623,7 +623,7 @@ gumps/cru_menu_gump.cpp	CruMenuGump::selectEntry	na		Templar menus (rewritten fo
 gumps/cru_menu_gump.cpp	CruMenuGump::~CruMenuGump	na		Templar menus (rewritten for controllers)
 gumps/cru_pickup_area_gump.cpp	CruPickupAreaGump::CruPickupAreaGump	na		HUD/desktop gump glue
 gumps/cru_pickup_area_gump.cpp	CruPickupAreaGump::InitGump	na		HUD/desktop gump glue
-gumps/cru_pickup_area_gump.cpp	CruPickupAreaGump::addPickup	todo		compare with the original pickup notice list
+gumps/cru_pickup_area_gump.cpp	CruPickupAreaGump::addPickup	deviation		Templar: each keycard keeps its own notice; layout PR #198
 gumps/cru_pickup_area_gump.cpp	CruPickupAreaGump::get_instance	na		HUD/desktop gump glue
 gumps/cru_pickup_area_gump.cpp	CruPickupAreaGump::loadData	na		our save format
 gumps/cru_pickup_area_gump.cpp	CruPickupAreaGump::saveData	na		our save format
@@ -984,18 +984,18 @@ gumps/u8_save_gump.cpp	U8SaveGump::showLoadSaveGump	u8
 gumps/u8_save_gump.cpp	U8SaveGump::~U8SaveGump	u8		
 gumps/weasel_dat.cpp	WeaselDat::WeaselDat	na		WEASEL.DAT access
 gumps/weasel_dat.cpp	WeaselDat::getNumOfType	na		WEASEL.DAT access
-gumps/weasel_gump.cpp	WeaselGump::ChildNotify	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
-gumps/weasel_gump.cpp	WeaselGump::Close	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
+gumps/weasel_gump.cpp	WeaselGump::ChildNotify	na		gump glue
+gumps/weasel_gump.cpp	WeaselGump::Close	na		gump glue
 gumps/weasel_gump.cpp	WeaselGump::I_showWeaselGump	checked	13e0:0000	modal gump; UI only
-gumps/weasel_gump.cpp	WeaselGump::InitGump	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
-gumps/weasel_gump.cpp	WeaselGump::OnKeyDown	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
-gumps/weasel_gump.cpp	WeaselGump::OnTextInput	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
-gumps/weasel_gump.cpp	WeaselGump::PaintThis	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
+gumps/weasel_gump.cpp	WeaselGump::InitGump	todo		shop UI flow: compare with segment 13e0 (buy 174a, limits 166d, commit 1878; PR #215)
+gumps/weasel_gump.cpp	WeaselGump::OnKeyDown	todo		shop UI flow: compare with segment 13e0 (buy 174a, limits 166d, commit 1878; PR #215)
+gumps/weasel_gump.cpp	WeaselGump::OnTextInput	todo		shop UI flow: compare with segment 13e0 (buy 174a, limits 166d, commit 1878; PR #215)
+gumps/weasel_gump.cpp	WeaselGump::PaintThis	todo		shop screen drawing vs 13e0 not compared
 gumps/weasel_gump.cpp	WeaselGump::WeaselGump	todo	13e0:0000	gump 13e0:005c; flag 1478:5ee2 (intro movie played?) handled after close; compare
-gumps/weasel_gump.cpp	WeaselGump::abortPurchase	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
-gumps/weasel_gump.cpp	WeaselGump::browsingMode	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
+gumps/weasel_gump.cpp	WeaselGump::abortPurchase	todo		shop UI flow: compare with segment 13e0 (buy 174a, limits 166d, commit 1878; PR #215)
+gumps/weasel_gump.cpp	WeaselGump::browsingMode	todo		shop UI flow: compare with segment 13e0 (buy 174a, limits 166d, commit 1878; PR #215)
 gumps/weasel_gump.cpp	WeaselGump::buyItem	fixed	13e0:174a	credits - cost >= 0 is enough; per-item limit 13e0:166d (test weasel-buy). Not ported: can-carry test 13e8:00c8
-gumps/weasel_gump.cpp	WeaselGump::checkBuyMore	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
+gumps/weasel_gump.cpp	WeaselGump::checkBuyMore	todo		shop UI flow: compare with segment 13e0 (buy 174a, limits 166d, commit 1878; PR #215)
 gumps/weasel_gump.cpp	WeaselGump::checkClose	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
 gumps/weasel_gump.cpp	WeaselGump::completePurchase	todo	13e0:1878	orig creates each bought item and gives it via 13e8:0330, then writes credits via 10a0:0cee (set quality); compare
 gumps/weasel_gump.cpp	WeaselGump::confirmPurchase	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
@@ -1081,7 +1081,7 @@ kernel/kernel.cpp	Kernel::getProcess	na		process bookkeeping (port side)
 kernel/kernel.cpp	Kernel::indexProcess	na		process bookkeeping (port side)
 kernel/kernel.cpp	Kernel::kernelStats	na		process bookkeeping (port side)
 kernel/kernel.cpp	Kernel::killAllProcessesNotOfTypeExcludeCurrent	na		process bookkeeping (port side)
-kernel/kernel.cpp	Kernel::killProcesses	todo	11d0:0d0e	orig kill by item + type (0xc = any); compare with ScummVM's
+kernel/kernel.cpp	Kernel::killProcesses	todo	11d0:0d0e	slots from 3; item 0 = any item (incl. item 0, ScummVM skips item 0); type 0xc = any; skips +0x16 bits 2/0x4000 and +0x18 bit 0x200 (unknown flag); calls vtable +0xc; map the flags
 kernel/kernel.cpp	Kernel::killProcessesNotOfType	na		process bookkeeping (port side)
 kernel/kernel.cpp	Kernel::load	na		our save format
 kernel/kernel.cpp	Kernel::loadProcess	na		our save format
@@ -1694,7 +1694,7 @@ world/actors/main_actor.cpp	MainActor::I_accumulateIntelligence	u8		Ultima 8 sta
 world/actors/main_actor.cpp	MainActor::I_accumulateStrength	u8		Ultima 8 stats/combat (not in the Crusader tables)
 world/actors/main_actor.cpp	MainActor::I_addItemCru	checked	13e8:0330	see #88 (selection) and the spare-clip deviation (#100)
 world/actors/main_actor.cpp	MainActor::I_clrAvatarInCombat	u8		Ultima 8 stats/combat (not in the Crusader tables)
-world/actors/main_actor.cpp	MainActor::I_clrKeycards	todo	10e8:3d43	orig also calls 10e8:3d23(0) and 10e8:3d06(0) (other avatar flags?) before clearing 1478:7e2f
+world/actors/main_actor.cpp	MainActor::I_clrKeycards	checked	10e8:3d43	clears bit 0, sets bit 0, bit test 3ce0, then 1478:7e2f = 0: net all keycards cleared
 world/actors/main_actor.cpp	MainActor::I_getMaxEnergy	checked	10e8:3483	battery type 0/2500/5000/10000
 world/actors/main_actor.cpp	MainActor::I_getNumberOfCredits	todo		demo address 10e8:382b calls 10e8:3d6c on the avatar: not the credits query
 world/actors/main_actor.cpp	MainActor::I_hasKeycard	checked	10e8:3ce0	bit test on 1478:7e2f
@@ -1847,7 +1847,7 @@ world/camera_process.cpp	CameraProcess::terminate	na		object/process glue
 world/camera_process.cpp	CameraProcess::~CameraProcess	na		object/process glue
 world/container.cpp	Container::CanAddItem	todo		capacity/weight test; Crusader can-carry is 13e8:00c8 (weasel notes): compare
 world/container.cpp	Container::Container	na		object/process glue
-world/container.cpp	Container::I_destroyContents	todo	10a0:14af	orig: only families 6 and 7, then 1088:05cb; check which ScummVM classes those families map to
+world/container.cpp	Container::I_destroyContents	fixed	10a0:14af	families 6/7 only; family 7 spawner loses its data item (never spawns); test destroy-contents
 world/container.cpp	Container::I_removeContents	u8		Ultima 8 intrinsic table only
 world/container.cpp	Container::addItem	na		item list / container bookkeeping
 world/container.cpp	Container::assignObjId	na		item list / container bookkeeping
@@ -1855,6 +1855,7 @@ world/container.cpp	Container::clearObjId	na		item list / container bookkeeping
 world/container.cpp	Container::containerSearch	na		item list / container bookkeeping
 world/container.cpp	Container::destroy	todo		item destroy incl. contents: compare with I_destroy lead (items within 0x608 fall for 8 shapes)
 world/container.cpp	Container::destroyContents	todo		compare with 10a0:14af (destroy contents) and leave-fast-area 10a0:2dad
+world/container.cpp	Container::destroyContentsCru	fixed	10a0:14af	Templar helper for I_destroyContents; test destroy-contents
 world/container.cpp	Container::dumpInfo	na		object/process glue
 world/container.cpp	Container::getCapacity	u8		Ultima 8 weight/volume
 world/container.cpp	Container::getContentVolume	u8		Ultima 8 weight/volume
@@ -2059,10 +2060,10 @@ world/item.cpp	Item::I_openGump	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_orStatus	checked	10a0:2572	
 world/item.cpp	Item::I_overlaps	checked	10a0:1cc5	neither contained; strict footpad overlap
 world/item.cpp	Item::I_overlapsXY	u8		Ultima 8 intrinsic table only
-world/item.cpp	Item::I_pop	todo	10a0:1338	check against 10a8 ethereal routines
-world/item.cpp	Item::I_popToContainer	todo	10a0:1328	10a8:23.. ethereal pop: compare
-world/item.cpp	Item::I_popToCoords	todo	10a0:1311	orig = 10a8:1df5(x,y,z) only; ScummVM's DEATHFL z-1 hack for shape 1408 is not in the original
-world/item.cpp	Item::I_popToEnd	todo	10a0:1342	decompile empty in batch: look again
+world/item.cpp	Item::I_pop	todo	10a0:1338	= 10a8:24a8: contained (flag 8) items go back via popToContainer(parent), else move to stored x,y,z; compare with returnFromEtherealVoid
+world/item.cpp	Item::I_popToContainer	todo	10a0:1328	= 10a8:2369: only family 6 takes it, inserted FIRST; a popped NPC (1..255) or a non-family-6 target -> move to the target's location instead
+world/item.cpp	Item::I_popToCoords	deviation	10a0:1311	orig = 10a8:1df5(x,y,z) only; ScummVM's DEATHFL z-1 for shape 1408 kept (works around its animation tracker's fall check)
+world/item.cpp	Item::I_popToEnd	todo	10a0:1342	= 10a8:2533: family 6 or 7 takes it, appended LAST (family 7 = spawner data item: Templar's MonsterEgg would need setCruSpawnData here); else move to the target's location
 world/item.cpp	Item::I_push	checked	10a0:1352	to ethereal void (10a8:1ced)
 world/item.cpp	Item::I_receiveHit	checked	1128:0247	= hit handler 1128:026b with no hit point (#168)
 world/item.cpp	Item::I_setBroken	checked	10a0:25d0	unless 10a0:264c: remove target (1120:00fe), set 0x8000

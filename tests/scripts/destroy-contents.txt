@@ -1,0 +1,21 @@
+# Usecode I_destroyContents vs the original (CRUSADER.EXE 10a0:14af): only
+# family 6 (containers; bodies, NPCs and the Silencer are family 6 too) and
+# family 7 (spawners: their data item, so they never spawn) lose their
+# contents. ScummVM skipped spawners (not Containers there).
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return              # NEW GAME on the main menu
+f1200  key press return              # Loose Cannon
++600   key press escape              # skip the briefing
++600   do spawn 0x339 2 0 -78 64 24  # a body
++1     do spawnin 0x111 1 5         # carrying a keycard
++1     do spawnin 0x351 0 1         # and a medikit
++1     do destroycontents last
++1     do destroycontents 3
++1     do map 2 38000 26300 0        # map 2, away from its spawners
++60    do destroycontents spawner    # the nearest one loses its data item
++1     do teleport 37790 29200 0     # beside it: it stays empty
++120   do destroycontents 11147   # still frame 0, no data, nothing hatched
++5     quit

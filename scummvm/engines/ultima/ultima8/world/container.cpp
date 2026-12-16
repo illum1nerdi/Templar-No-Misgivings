@@ -21,6 +21,9 @@
 
 
 #include "ultima/ultima8/world/container.h"
+#ifdef TEMPLAR
+#include "ultima/ultima8/world/monster_egg.h"
+#endif
 
 #include "ultima/ultima8/kernel/object_manager.h"
 #include "ultima/ultima8/usecode/uc_machine.h"
@@ -350,8 +353,39 @@ uint32 Container::I_removeContents(const uint8 *args, unsigned int /*argsize*/) 
 	return 0;
 }
 
+#ifdef TEMPLAR
+int Container::destroyContentsCru(Item *item) {
+	// Crusader 10a0:14af: only items of family 6 (containers) and 7
+	// (spawners) lose their contents (1088:05cb destroys each child);
+	// anything else, NPCs included, keeps its contents. A spawner's child
+	// is the data item the map loader copied onto the MonsterEgg.
+	if (!item)
+		return 0;
+	const uint16 family = item->getFamily();
+	if (family == ShapeInfo::SF_MONSTEREGG) {
+		MonsterEgg *egg = dynamic_cast<MonsterEgg *>(item);
+		if (!egg || !egg->hasCruSpawnData())
+			return 0;
+		egg->clearCruSpawnData();
+		return 1;
+	}
+	Container *c = dynamic_cast<Container *>(item);
+	if (family != ShapeInfo::SF_CONTAINER || !c)
+		return 0;
+	const int n = static_cast<int>(c->_contents.size());
+	c->destroyContents();
+	return n;
+}
+
+#endif
 uint32 Container::I_destroyContents(const uint8 *args, unsigned int /*argsize*/) {
 	ARG_CONTAINER_FROM_PTR(container);
+#ifdef TEMPLAR
+	if (GAME_IS_CRUSADER) {
+		destroyContentsCru(getItem(id_container));
+		return 0;
+	}
+#endif
 	if (!container) return 0;
 
 	container->destroyContents();
