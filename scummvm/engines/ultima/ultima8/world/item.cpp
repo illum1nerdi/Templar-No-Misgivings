@@ -4373,6 +4373,16 @@ uint32 Item::I_getDirToCoords(const uint8 *args, unsigned int /*argsize*/) {
 
 	World_FromUsecodeXY(x, y);
 
+#ifdef TEMPLAR
+	// Crusader 10a0:19e9 -> 10d0:0120 on the original's halved points: the
+	// 2:1 rule for diagonals, 16 (dir_current) for the same point. ScummVM
+	// used Ultima 8's 22.5 degree sectors and north-east for the same point.
+	if (GAME_IS_CRUSADER) {
+		const Point3 p = item->getLocationAbsolute();
+		return Direction_ToUsecodeDir(Direction_CruDirTo(p.x / 2, p.y / 2, x / 2, y / 2));
+	}
+#endif
+
 	Point3 pt = item->getLocationAbsolute();
 
 	return Direction_ToUsecodeDir(Direction_GetWorldDir(y - pt.y, x - pt.x, dirmode_8dirs));
@@ -4400,6 +4410,12 @@ uint32 Item::I_getDirToItem(const uint8 *args, unsigned int /*argsize*/) {
 	Point3 pt1 = item->getLocationAbsolute();
 	Point3 pt2 = item2->getLocationAbsolute();
 
+#ifdef TEMPLAR
+	// Crusader 10a0:1a74 = 10a0:19e9 to item2's point (10d0:0120).
+	if (GAME_IS_CRUSADER)
+		return Direction_ToUsecodeDir(Direction_CruDirTo(pt1.x / 2, pt1.y / 2, pt2.x / 2, pt2.y / 2));
+#endif
+
 	return Direction_ToUsecodeDir(Direction_GetWorldDir(pt2.y - pt1.y, pt2.x - pt1.x, dirmode_8dirs));
 }
 
@@ -4411,6 +4427,13 @@ uint32 Item::I_getDirFromItem(const uint8 *args, unsigned int /*argsize*/) {
 
 	Point3 pt1 = item->getLocationAbsolute();
 	Point3 pt2 = item2->getLocationAbsolute();
+
+#ifdef TEMPLAR
+	// Crusader 10a0:1a3f -> 1a1d: (10a0:19e9 to item2 + 4) % 8, done as
+	// written: the 16-step direction plus 4, modulo 8 (only 0, 2, 4, 6).
+	if (GAME_IS_CRUSADER)
+		return (Direction_ToUsecodeDir(Direction_CruDirTo(pt1.x / 2, pt1.y / 2, pt2.x / 2, pt2.y / 2)) + 4) % 8;
+#endif
 
 	return Direction_ToUsecodeDir(Direction_Invert(Direction_GetWorldDir(pt2.y - pt1.y, pt2.x - pt1.x, dirmode_8dirs)));
 }

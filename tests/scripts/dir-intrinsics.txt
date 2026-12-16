@@ -1,0 +1,25 @@
+# Usecode direction intrinsics vs the original. getDirToItem/getDirToCoords
+# (CRUSADER.EXE 10a0:1a74 / 19e9 -> 10d0:0120): halved points, a step is
+# diagonal only when neither side is more than twice the other; 16 for the
+# same point. getDirFromItem (10a0:1a3f -> 1a1d): that direction + 4, mod 8.
+# ScummVM used 22.5 degree sectors (dx 100, dy 45 was south-east, not east).
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return              # NEW GAME on the main menu
+f1200  key press return              # Loose Cannon
++600   key press escape              # skip the briefing
++600   do spawn 0x351 0 1 200 0 0    # east
++1     do dirs last
++1     do spawn 0x351 0 1 200 90 0   # east (ScummVM: south-east)
++1     do dirs last
++1     do spawn 0x351 0 1 200 110 0  # south-east
++1     do dirs last
++1     do spawn 0x351 0 1 0 -200 0   # north
++1     do dirs last
++1     do spawn 0x351 0 1 -200 -200 0 # north-west
++1     do dirs last
++1     do spawn 0x351 0 1 0 0 0      # same point
++1     do dirs last
++1     quit

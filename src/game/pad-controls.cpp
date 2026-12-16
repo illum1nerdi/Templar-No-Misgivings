@@ -1639,6 +1639,26 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		         shape < 0x800 && cm->getPositionInfo(x, y, z, shape, 0).valid ? 1 : 0);
 		return true;
 	}
+	else if (!strcmp(what, "dirs")) {
+		// "dirs ID|last": usecode direction intrinsics from the Silencer to an NPC:
+		// getDirToItem (CRUSADER.EXE 10a0:1a74), getDirFromItem (1a3f) and
+		// getDirToCoords (19e9) at the NPC's point.
+		const ObjId npc = !strcmp(arg, "last") ? g_lastSpawned : static_cast<ObjId>(atoi(arg));
+		const Item *t = getItem(npc);
+		if (!t)
+			return false;
+		const uint32 ptr = UCMachine::objectToPtr(kMainActorId);
+		const Point3 tp = t->getLocationAbsolute();
+		const uint16 ux = static_cast<uint16>(tp.x / 2), uy = static_cast<uint16>(tp.y / 2);
+		const uint8 a1[6] = {static_cast<uint8>(ptr), static_cast<uint8>(ptr >> 8), static_cast<uint8>(ptr >> 16),
+		                     static_cast<uint8>(ptr >> 24), static_cast<uint8>(npc), static_cast<uint8>(npc >> 8)};
+		const uint8 a2[8] = {a1[0], a1[1], a1[2], a1[3], static_cast<uint8>(ux), static_cast<uint8>(ux >> 8),
+		                     static_cast<uint8>(uy), static_cast<uint8>(uy >> 8)};
+		const Point3 ap = getMainActor()->getLocation();
+		logEvent("dirs to npc %u (dx %d dy %d): to item %u, from item %u, to coords %u", npc, tp.x - ap.x, tp.y - ap.y,
+		         Item::I_getDirToItem(a1, 6), Item::I_getDirFromItem(a1, 6), Item::I_getDirToCoords(a2, 8));
+		return true;
+	}
 	else if (!strcmp(what, "setequip")) {
 		// "setequip NPC SHAPE SLOT": usecode I_setEquip (CRUSADER.EXE
 		// 10e8:27f3) with a new item of that shape; logs the NPC's active
