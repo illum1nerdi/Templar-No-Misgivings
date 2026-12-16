@@ -75,6 +75,7 @@ protected:
 	uint16 _ucNotifyPid;
 #ifdef TEMPLAR
 	int _padSel; // highlighted button (0-11), -1 until the controller is used
+	int _digits; // digits typed, leading zeros included (the original keeps up to 8)
 #endif
 };
 
