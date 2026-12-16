@@ -1533,7 +1533,7 @@ world/actors/animation_tracker.cpp	AnimationTracker::init	todo
 world/actors/animation_tracker.cpp	AnimationTracker::load	todo		
 world/actors/animation_tracker.cpp	AnimationTracker::save	todo		
 world/actors/animation_tracker.cpp	AnimationTracker::setTargetedMode	todo		
-world/actors/animation_tracker.cpp	AnimationTracker::step	todo		
+world/actors/animation_tracker.cpp	AnimationTracker::step	todo	1150:1906	DOS anim step (ANIMPRIM.C) 1150:1906: on-ground frames use flags 0x11 (step-up), others 4; ground move via 10a0:1841 -> 10e0:15b4 -> 162f
 world/actors/animation_tracker.cpp	AnimationTracker::stepFrom	todo		
 world/actors/animation_tracker.cpp	AnimationTracker::updateActorFlags	todo		
 world/actors/animation_tracker.cpp	AnimationTracker::updateState	todo		
@@ -1904,13 +1904,13 @@ world/current_map.cpp	CurrentMap::removeItem	todo
 world/current_map.cpp	CurrentMap::removeItemFromList	todo		
 world/current_map.cpp	CurrentMap::removeTargetItem	todo		
 world/current_map.cpp	CurrentMap::save	todo		
-world/current_map.cpp	CurrentMap::scanForValidPosition	todo		
+world/current_map.cpp	CurrentMap::scanForValidPosition	todo	10e0:162f	DOS ground step 10e0:162f (from anim step 1150:1906, flag 0x10): try move with sweep flag 8 = solid top up to 9 below steps down; else step up +8 then +9. ScummVM scans +-10 (Crusader scansize): steps up to 10
 world/current_map.cpp	CurrentMap::setChunkFast	todo		
 world/current_map.cpp	CurrentMap::setChunkFastTemplar	todo		
 world/current_map.cpp	CurrentMap::setFastAtPoint	todo		
 world/current_map.cpp	CurrentMap::setWholeMapFast	todo		
 world/current_map.cpp	CurrentMap::surfaceSearch	todo		
-world/current_map.cpp	CurrentMap::sweepTest	todo		
+world/current_map.cpp	CurrentMap::sweepTest	todo	10e0:0b39	DOS sweep 10e0:0b39 (+032e per item); flag 8 = support search depth 9 (+0x1c)
 world/current_map.cpp	CurrentMap::unsetChunkFast	todo		
 world/current_map.cpp	CurrentMap::updateFastArea	todo		
 world/current_map.cpp	CurrentMap::wakesWithView	todo		

@@ -924,13 +924,16 @@ PositionInfo CurrentMap::getPositionInfo(const Box &target, const Box &start, ui
 	// original he drops once his middle is over the hole (checked in DOSBox-X).
 	// Solid tops count as well as land: chests and crates aren't land, and asking
 	// for land there left him slipping on the spot for ever after jumping onto one.
-	static const int32 kMidSupportReach = 16;
+	static const int32 kMidSupportReach = 9;
 	const bool needMid = GAME_IS_CRUSADER && id == World::get_instance()->getControlledNPCNum();
 	if (needMid) {
-		// Within 16 under his middle still counts: stepping up onto a lift
+		// Within 9 under his middle still counts: stepping up onto a lift
 		// or platform edge (9 high in mission 1) leaves his middle over the
 		// floor below for a step, and calling that unsupported threw him
-		// up off the edge (a hop). Holes are far deeper than that.
+		// up off the edge (a hop). 9 is the DOS original's step reach: its
+		// ground step (10e0:162f, from the anim step 1150:1906 with flag
+		// 0x10) tries the move, looking for a solid top up to 9 below
+		// (sweep flag 8, 10e0:0b39), then stepping up by 8, then by 9.
 		if (supportz == target._z && MAX(landz, midsupportz) + kMidSupportReach >= target._z)
 			info.supported = true;
 	} else if (supportz == target._z && (landz + 8 >= target._z || GAME_IS_CRUSADER))
