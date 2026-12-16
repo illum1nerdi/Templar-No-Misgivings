@@ -1646,102 +1646,102 @@ world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::runAnalog	na		T
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::runPad	na		Templar controller/modern movement feature (no original counterpart)
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::runPadJump	na		Templar controller/modern movement feature (no original counterpart)
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::runPadTactical	na		Templar controller/modern movement feature (no original counterpart)
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::saveData	todo		
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::setPadTankFlags	todo		
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::shotgunPumpTicks	todo		
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::step	todo		
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::saveData	na		our save format
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::setPadTankFlags	na		Templar controller feature
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::shotgunPumpTicks	na		Templar feel helper (debug menu)
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::step	todo		Silencer step: compare with the anim step 1150:1906 (support reach traced #211)
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::tryAttack	checked		see docs/accuracy.md
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::turnAngleToward	todo		
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::~CruAvatarMoverProcess	todo		
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::turnAngleToward	na		Templar analog aim helper
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::~CruAvatarMoverProcess	na		process/object glue
 world/actors/cru_healer_process.cpp	CruHealerProcess::CruHealerProcess	checked	1128:1d70	object 1, stasis, target 10e8:336d (150), sfx 0xdb (ScummVM uses the controlled NPC: same unless a robot is controlled)
 world/actors/cru_healer_process.cpp	CruHealerProcess::I_create	checked	1128:20e5	creates the process (ctor 1128:1d70), returns pid; process itself unchecked
-world/actors/cru_healer_process.cpp	CruHealerProcess::loadData	todo		
+world/actors/cru_healer_process.cpp	CruHealerProcess::loadData	na		our save format
 world/actors/cru_healer_process.cpp	CruHealerProcess::run	checked	1128:1e7b	+1 HP per tick to target, sfx 0xba looping; stasis now cleared in terminate
-world/actors/cru_healer_process.cpp	CruHealerProcess::saveData	todo		
+world/actors/cru_healer_process.cpp	CruHealerProcess::saveData	na		our save format
 world/actors/cru_healer_process.cpp	CruHealerProcess::terminate	fixed	1128:1e14	dtor: stop sfx 0xdb, clear stasis however it ends
-world/actors/cru_pathfinder_process.cpp	CruPathfinderProcess::CruPathfinderProcess	todo		
-world/actors/cru_pathfinder_process.cpp	CruPathfinderProcess::loadData	todo		
-world/actors/cru_pathfinder_process.cpp	CruPathfinderProcess::nextDirFromPoint	todo		
-world/actors/cru_pathfinder_process.cpp	CruPathfinderProcess::run	todo		
-world/actors/cru_pathfinder_process.cpp	CruPathfinderProcess::saveData	todo		
-world/actors/cru_pathfinder_process.cpp	CruPathfinderProcess::terminate	todo		
-world/actors/cru_pathfinder_process.cpp	CruPathfinderProcess::~CruPathfinderProcess	todo		
-world/actors/grant_peace_process.cpp	GrantPeaceProcess::GrantPeaceProcess	todo		
-world/actors/grant_peace_process.cpp	GrantPeaceProcess::I_castGrantPeace	todo		
-world/actors/grant_peace_process.cpp	GrantPeaceProcess::loadData	todo		
-world/actors/grant_peace_process.cpp	GrantPeaceProcess::run	todo		
-world/actors/grant_peace_process.cpp	GrantPeaceProcess::saveData	todo		
-world/actors/guard_process.cpp	GuardProcess::GuardProcess	todo		
-world/actors/guard_process.cpp	GuardProcess::loadData	todo		
+world/actors/cru_pathfinder_process.cpp	CruPathfinderProcess::CruPathfinderProcess	fixed	1110:0000	solid stop flag from the TARGET shape (#154)
+world/actors/cru_pathfinder_process.cpp	CruPathfinderProcess::loadData	na		our save format
+world/actors/cru_pathfinder_process.cpp	CruPathfinderProcess::nextDirFromPoint	checked	1110:08e4	next direction matches (#96)
+world/actors/cru_pathfinder_process.cpp	CruPathfinderProcess::run	todo		step loop: compare with 1110 segment run (solid stop part fixed #154)
+world/actors/cru_pathfinder_process.cpp	CruPathfinderProcess::saveData	na		our save format
+world/actors/cru_pathfinder_process.cpp	CruPathfinderProcess::terminate	na		process/object glue
+world/actors/cru_pathfinder_process.cpp	CruPathfinderProcess::~CruPathfinderProcess	na		process/object glue
+world/actors/grant_peace_process.cpp	GrantPeaceProcess::GrantPeaceProcess	na		process/object glue
+world/actors/grant_peace_process.cpp	GrantPeaceProcess::I_castGrantPeace	u8		Ultima 8 spell
+world/actors/grant_peace_process.cpp	GrantPeaceProcess::loadData	na		our save format
+world/actors/grant_peace_process.cpp	GrantPeaceProcess::run	u8		Ultima 8 spell
+world/actors/grant_peace_process.cpp	GrantPeaceProcess::saveData	na		our save format
+world/actors/guard_process.cpp	GuardProcess::GuardProcess	checked	10e8:2cfa	created by setActivity (#120)
+world/actors/guard_process.cpp	GuardProcess::loadData	na		our save format
 world/actors/guard_process.cpp	GuardProcess::run	fixed	1100:0a0e	(#120)
-world/actors/guard_process.cpp	GuardProcess::saveData	todo		
-world/actors/guard_process.cpp	GuardProcess::sleepFor	todo		
-world/actors/heal_process.cpp	HealProcess::HealProcess	todo		
-world/actors/heal_process.cpp	HealProcess::I_feedAvatar	todo		
-world/actors/heal_process.cpp	HealProcess::feedAvatar	todo		
-world/actors/heal_process.cpp	HealProcess::loadData	todo		
-world/actors/heal_process.cpp	HealProcess::run	todo		
-world/actors/heal_process.cpp	HealProcess::saveData	todo		
-world/actors/loiter_process.cpp	LoiterProcess::LoiterProcess	todo		
-world/actors/loiter_process.cpp	LoiterProcess::dumpInfo	todo		
-world/actors/loiter_process.cpp	LoiterProcess::loadData	todo		
-world/actors/loiter_process.cpp	LoiterProcess::run	todo		
-world/actors/loiter_process.cpp	LoiterProcess::saveData	todo		
-world/actors/main_actor.cpp	MainActor::CanAddItem	todo		
-world/actors/main_actor.cpp	MainActor::I_accumulateDexterity	todo		
-world/actors/main_actor.cpp	MainActor::I_accumulateIntelligence	todo		
-world/actors/main_actor.cpp	MainActor::I_accumulateStrength	todo		
+world/actors/guard_process.cpp	GuardProcess::saveData	na		our save format
+world/actors/guard_process.cpp	GuardProcess::sleepFor	checked	1100:0a0e	guard idle timing (#120)
+world/actors/heal_process.cpp	HealProcess::HealProcess	na		process/object glue
+world/actors/heal_process.cpp	HealProcess::I_feedAvatar	u8		Ultima 8 food/regeneration
+world/actors/heal_process.cpp	HealProcess::feedAvatar	u8		Ultima 8 food/regeneration
+world/actors/heal_process.cpp	HealProcess::loadData	na		our save format
+world/actors/heal_process.cpp	HealProcess::run	u8		Ultima 8 food/regeneration
+world/actors/heal_process.cpp	HealProcess::saveData	na		our save format
+world/actors/loiter_process.cpp	LoiterProcess::LoiterProcess	todo		with LoiterProcess::run
+world/actors/loiter_process.cpp	LoiterProcess::dumpInfo	na		process/object glue
+world/actors/loiter_process.cpp	LoiterProcess::loadData	na		our save format
+world/actors/loiter_process.cpp	LoiterProcess::run	todo		Crusader loiter activity: compare with its original process (activity table in 10e8:2cfa)
+world/actors/loiter_process.cpp	LoiterProcess::saveData	na		our save format
+world/actors/main_actor.cpp	MainActor::CanAddItem	todo		Crusader branch has no limit (ScummVM TODO); original can-carry test 13e8:00c8 (weasel notes): compare
+world/actors/main_actor.cpp	MainActor::I_accumulateDexterity	u8		Ultima 8 stats/combat (not in the Crusader tables)
+world/actors/main_actor.cpp	MainActor::I_accumulateIntelligence	u8		Ultima 8 stats/combat (not in the Crusader tables)
+world/actors/main_actor.cpp	MainActor::I_accumulateStrength	u8		Ultima 8 stats/combat (not in the Crusader tables)
 world/actors/main_actor.cpp	MainActor::I_addItemCru	checked	13e8:0330	see #88 (selection) and the spare-clip deviation (#100)
-world/actors/main_actor.cpp	MainActor::I_clrAvatarInCombat	todo		
+world/actors/main_actor.cpp	MainActor::I_clrAvatarInCombat	u8		Ultima 8 stats/combat (not in the Crusader tables)
 world/actors/main_actor.cpp	MainActor::I_clrKeycards	todo	10e8:3d43	orig also calls 10e8:3d23(0) and 10e8:3d06(0) (other avatar flags?) before clearing 1478:7e2f
 world/actors/main_actor.cpp	MainActor::I_getMaxEnergy	checked	10e8:3483	battery type 0/2500/5000/10000
 world/actors/main_actor.cpp	MainActor::I_getNumberOfCredits	todo		demo address 10e8:382b calls 10e8:3d6c on the avatar: not the credits query
 world/actors/main_actor.cpp	MainActor::I_hasKeycard	checked	10e8:3ce0	bit test on 1478:7e2f
-world/actors/main_actor.cpp	MainActor::I_isAvatarInCombat	todo		
-world/actors/main_actor.cpp	MainActor::I_removeItemCru	todo		
-world/actors/main_actor.cpp	MainActor::I_setAvatarInCombat	todo		
-world/actors/main_actor.cpp	MainActor::I_switchMap	todo		
+world/actors/main_actor.cpp	MainActor::I_isAvatarInCombat	u8		Ultima 8 stats/combat (not in the Crusader tables)
+world/actors/main_actor.cpp	MainActor::I_removeItemCru	na		No Regret table only
+world/actors/main_actor.cpp	MainActor::I_setAvatarInCombat	u8		Ultima 8 stats/combat (not in the Crusader tables)
+world/actors/main_actor.cpp	MainActor::I_switchMap	todo		in the Crusader table: find and compare the original
 world/actors/main_actor.cpp	MainActor::I_teleportToEgg	checked	1090:04ce	creates the teleport process 1090:011f(map, id, stasis)
-world/actors/main_actor.cpp	MainActor::MainActor	todo		
-world/actors/main_actor.cpp	MainActor::accumulateDex	todo		
-world/actors/main_actor.cpp	MainActor::accumulateInt	todo		
-world/actors/main_actor.cpp	MainActor::accumulateStr	todo		
-world/actors/main_actor.cpp	MainActor::addItem	todo		
+world/actors/main_actor.cpp	MainActor::MainActor	na		process/object glue
+world/actors/main_actor.cpp	MainActor::accumulateDex	u8		Ultima 8 stats/combat (not in the Crusader tables)
+world/actors/main_actor.cpp	MainActor::accumulateInt	u8		Ultima 8 stats/combat (not in the Crusader tables)
+world/actors/main_actor.cpp	MainActor::accumulateStr	u8		Ultima 8 stats/combat (not in the Crusader tables)
+world/actors/main_actor.cpp	MainActor::addItem	todo		with CanAddItem / 13e8:00c8
 world/actors/main_actor.cpp	MainActor::addItemCru	checked		see docs/accuracy.md
-world/actors/main_actor.cpp	MainActor::addKeycard	todo		
-world/actors/main_actor.cpp	MainActor::clearInCombat	todo		
-world/actors/main_actor.cpp	MainActor::detonateBomb	todo		
-world/actors/main_actor.cpp	MainActor::die	todo		
-world/actors/main_actor.cpp	MainActor::dropWeapon	todo		
-world/actors/main_actor.cpp	MainActor::ensureGravityProcess	todo		
-world/actors/main_actor.cpp	MainActor::getArmourClass	todo		
-world/actors/main_actor.cpp	MainActor::getAttackingDex	todo		
-world/actors/main_actor.cpp	MainActor::getDamageAmount	todo		
-world/actors/main_actor.cpp	MainActor::getDamageType	todo		
-world/actors/main_actor.cpp	MainActor::getDefendingDex	todo		
-world/actors/main_actor.cpp	MainActor::getDefenseType	todo		
+world/actors/main_actor.cpp	MainActor::addKeycard	checked		keycard bits and list (#186)
+world/actors/main_actor.cpp	MainActor::clearInCombat	checked	10e8:31a1	flag only for the controlled Silencer (#195)
+world/actors/main_actor.cpp	MainActor::detonateBomb	todo		Silencer inventory/weapon key action: compare with the original key handlers (segment 13e8)
+world/actors/main_actor.cpp	MainActor::die	todo		Silencer death: stasis, death process after anim + 150-tick delay; compare with the original death path (1128:026b)
+world/actors/main_actor.cpp	MainActor::dropWeapon	todo		Silencer inventory/weapon key action: compare with the original key handlers (segment 13e8)
+world/actors/main_actor.cpp	MainActor::ensureGravityProcess	na		process glue
+world/actors/main_actor.cpp	MainActor::getArmourClass	u8		Ultima 8 stats/combat (not in the Crusader tables)
+world/actors/main_actor.cpp	MainActor::getAttackingDex	u8		Ultima 8 stats/combat (not in the Crusader tables)
+world/actors/main_actor.cpp	MainActor::getDamageAmount	u8		Ultima 8 stats/combat (not in the Crusader tables)
+world/actors/main_actor.cpp	MainActor::getDamageType	u8		Ultima 8 stats/combat (not in the Crusader tables)
+world/actors/main_actor.cpp	MainActor::getDefendingDex	u8		Ultima 8 stats/combat (not in the Crusader tables)
+world/actors/main_actor.cpp	MainActor::getDefenseType	u8		Ultima 8 stats/combat (not in the Crusader tables)
 world/actors/main_actor.cpp	MainActor::getMaxEnergy	checked	10e8:3483	
-world/actors/main_actor.cpp	MainActor::getShapeInfoFromGameInstance	todo		
-world/actors/main_actor.cpp	MainActor::getWeaponOverlay	todo		
-world/actors/main_actor.cpp	MainActor::hasKeycard	todo		
-world/actors/main_actor.cpp	MainActor::loadData	todo		
+world/actors/main_actor.cpp	MainActor::getShapeInfoFromGameInstance	na		data glue
+world/actors/main_actor.cpp	MainActor::getWeaponOverlay	na		WPNOVLAY data lookup
+world/actors/main_actor.cpp	MainActor::hasKeycard	checked	10e8:3ce0	bit test on 1478:7e2f
+world/actors/main_actor.cpp	MainActor::loadData	na		our save format
 world/actors/main_actor.cpp	MainActor::move	checked		see docs/accuracy.md
-world/actors/main_actor.cpp	MainActor::newGameSpareClips	todo		
-world/actors/main_actor.cpp	MainActor::nextInvItem	todo		
-world/actors/main_actor.cpp	MainActor::nextWeapon	todo		
+world/actors/main_actor.cpp	MainActor::newGameSpareClips	deviation	13e8:0330	spare clips 3/3/2/1 by difficulty (#100, owner choice)
+world/actors/main_actor.cpp	MainActor::nextInvItem	todo		Silencer inventory/weapon key action: compare with the original key handlers (segment 13e8)
+world/actors/main_actor.cpp	MainActor::nextWeapon	todo		Silencer inventory/weapon key action: compare with the original key handlers (segment 13e8)
 world/actors/main_actor.cpp	MainActor::receiveShieldHit	fixed	1128:026b	(#143, #151)
-world/actors/main_actor.cpp	MainActor::removeItemCru	todo		
-world/actors/main_actor.cpp	MainActor::saveData	todo		
-world/actors/main_actor.cpp	MainActor::setActiveWeapon	todo		
-world/actors/main_actor.cpp	MainActor::setInCombat	todo		
-world/actors/main_actor.cpp	MainActor::startedByEgg	todo		
-world/actors/main_actor.cpp	MainActor::teleport	todo		
-world/actors/main_actor.cpp	MainActor::useInventoryItem	todo		
-world/actors/main_actor.cpp	MainActor::~MainActor	todo		
-world/actors/npc_dat.cpp	NPCDat::NPCDat	todo		
-world/actors/npc_dat.cpp	NPCDat::load	todo		
-world/actors/npc_dat.cpp	NPCDat::randomlyGetStrongerWeaponTypes	todo		
-world/actors/pace_process.cpp	PaceProcess::PaceProcess	todo		
+world/actors/main_actor.cpp	MainActor::removeItemCru	na		No Regret only (unimplemented upstream)
+world/actors/main_actor.cpp	MainActor::saveData	na		our save format
+world/actors/main_actor.cpp	MainActor::setActiveWeapon	na		setter plus Templar stance refresh
+world/actors/main_actor.cpp	MainActor::setInCombat	na		flag only in Crusader
+world/actors/main_actor.cpp	MainActor::startedByEgg	na		Templar helper
+world/actors/main_actor.cpp	MainActor::teleport	na		map switch glue (I_teleportToEgg checked 1090:04ce)
+world/actors/main_actor.cpp	MainActor::useInventoryItem	todo		Silencer inventory/weapon key action: compare with the original key handlers (segment 13e8)
+world/actors/main_actor.cpp	MainActor::~MainActor	na		process/object glue
+world/actors/npc_dat.cpp	NPCDat::NPCDat	na		NPCDAT parsing (data)
+world/actors/npc_dat.cpp	NPCDat::load	na		NPCDAT parsing (data)
+world/actors/npc_dat.cpp	NPCDat::randomlyGetStrongerWeaponTypes	todo		spawned NPC weapon upgrade by difficulty: compare with the spawner path (10d8:0247, 10a0:3d3f)
+world/actors/pace_process.cpp	PaceProcess::PaceProcess	checked	10e8:2cfa	created by setActivity; pace run 1100:0708 (#120)
 world/actors/pace_process.cpp	PaceProcess::loadData	todo		
 world/actors/pace_process.cpp	PaceProcess::maybeStartDefaultActivity1	todo		
 world/actors/pace_process.cpp	PaceProcess::run	todo		
