@@ -1838,95 +1838,95 @@ world/camera_process.cpp	CameraProcess::ResetCameraProcess	na		glue
 world/camera_process.cpp	CameraProcess::SetCameraProcess	todo		with CameraProcess ctors (1180:0cba, 1180:1aa5)
 world/camera_process.cpp	CameraProcess::findRoof	todo		roof above the camera target: check whether Crusader uses it (black-roof rooms handled separately, #131)
 world/camera_process.cpp	CameraProcess::itemMoved	todo		follow-item update: compare with the original camera follow
-world/camera_process.cpp	CameraProcess::loadData	todo		
-world/camera_process.cpp	CameraProcess::moveToLocation	todo		
-world/camera_process.cpp	CameraProcess::run	todo		
-world/camera_process.cpp	CameraProcess::saveData	todo		
-world/camera_process.cpp	CameraProcess::terminate	todo		
-world/camera_process.cpp	CameraProcess::~CameraProcess	todo		
-world/container.cpp	Container::CanAddItem	todo		
-world/container.cpp	Container::Container	todo		
+world/camera_process.cpp	CameraProcess::loadData	na		our save format / map loading glue
+world/camera_process.cpp	CameraProcess::moveToLocation	todo		camera jump: compare with moveTo 1180:0cba
+world/camera_process.cpp	CameraProcess::run	todo		camera follow per tick: compare with the original camera process (render spring is Templar-only, camera.md)
+world/camera_process.cpp	CameraProcess::saveData	na		our save format / map loading glue
+world/camera_process.cpp	CameraProcess::terminate	na		object/process glue
+world/camera_process.cpp	CameraProcess::~CameraProcess	na		object/process glue
+world/container.cpp	Container::CanAddItem	todo		capacity/weight test; Crusader can-carry is 13e8:00c8 (weasel notes): compare
+world/container.cpp	Container::Container	na		object/process glue
 world/container.cpp	Container::I_destroyContents	todo	10a0:14af	orig: only families 6 and 7, then 1088:05cb; check which ScummVM classes those families map to
-world/container.cpp	Container::I_removeContents	todo		
-world/container.cpp	Container::addItem	todo		
-world/container.cpp	Container::assignObjId	todo		
-world/container.cpp	Container::clearObjId	todo		
-world/container.cpp	Container::containerSearch	todo		
-world/container.cpp	Container::destroy	todo		
-world/container.cpp	Container::destroyContents	todo		
-world/container.cpp	Container::dumpInfo	todo		
-world/container.cpp	Container::getCapacity	todo		
-world/container.cpp	Container::getContentVolume	todo		
-world/container.cpp	Container::getFirstItemWithShape	todo		
-world/container.cpp	Container::getItemsWithShapeFamily	todo		
-world/container.cpp	Container::getTotalWeight	todo		
-world/container.cpp	Container::loadData	todo		
-world/container.cpp	Container::moveItemToEnd	todo		
-world/container.cpp	Container::removeContents	todo		
-world/container.cpp	Container::removeItem	todo		
-world/container.cpp	Container::saveData	todo		
-world/container.cpp	Container::setFlagRecursively	todo		
-world/container.cpp	Container::~Container	todo		
-world/create_item_process.cpp	CreateItemProcess::CreateItemProcess	todo		
-world/create_item_process.cpp	CreateItemProcess::loadData	todo		
-world/create_item_process.cpp	CreateItemProcess::run	todo		
-world/create_item_process.cpp	CreateItemProcess::saveData	todo		
-world/create_item_process.cpp	CreateItemProcess::~CreateItemProcess	todo		
-world/crosshair_process.cpp	CrosshairProcess::CrosshairProcess	todo		
-world/crosshair_process.cpp	CrosshairProcess::loadData	todo		
-world/crosshair_process.cpp	CrosshairProcess::run	todo		
-world/crosshair_process.cpp	CrosshairProcess::saveData	todo		
-world/crosshair_process.cpp	CrosshairProcess::~CrosshairProcess	todo		
-world/current_map.cpp	CurrentMap::CurrentMap	todo		
+world/container.cpp	Container::I_removeContents	u8		Ultima 8 intrinsic table only
+world/container.cpp	Container::addItem	na		item list / container bookkeeping
+world/container.cpp	Container::assignObjId	na		item list / container bookkeeping
+world/container.cpp	Container::clearObjId	na		item list / container bookkeeping
+world/container.cpp	Container::containerSearch	na		item list / container bookkeeping
+world/container.cpp	Container::destroy	todo		item destroy incl. contents: compare with I_destroy lead (items within 0x608 fall for 8 shapes)
+world/container.cpp	Container::destroyContents	todo		compare with 10a0:14af (destroy contents) and leave-fast-area 10a0:2dad
+world/container.cpp	Container::dumpInfo	na		object/process glue
+world/container.cpp	Container::getCapacity	u8		Ultima 8 weight/volume
+world/container.cpp	Container::getContentVolume	u8		Ultima 8 weight/volume
+world/container.cpp	Container::getFirstItemWithShape	na		item list / container bookkeeping
+world/container.cpp	Container::getItemsWithShapeFamily	na		item list / container bookkeeping
+world/container.cpp	Container::getTotalWeight	u8		Ultima 8 weight/volume
+world/container.cpp	Container::loadData	na		our save format / map loading glue
+world/container.cpp	Container::moveItemToEnd	na		item list / container bookkeeping
+world/container.cpp	Container::removeContents	na		item list / container bookkeeping
+world/container.cpp	Container::removeItem	na		item list / container bookkeeping
+world/container.cpp	Container::saveData	na		our save format / map loading glue
+world/container.cpp	Container::setFlagRecursively	na		item list / container bookkeeping
+world/container.cpp	Container::~Container	na		object/process glue
+world/create_item_process.cpp	CreateItemProcess::CreateItemProcess	na		object/process glue
+world/create_item_process.cpp	CreateItemProcess::loadData	na		our save format / map loading glue
+world/create_item_process.cpp	CreateItemProcess::run	u8		used by Ultima 8 weapon specials only
+world/create_item_process.cpp	CreateItemProcess::saveData	na		our save format / map loading glue
+world/create_item_process.cpp	CreateItemProcess::~CreateItemProcess	na		object/process glue
+world/crosshair_process.cpp	CrosshairProcess::CrosshairProcess	na		object/process glue
+world/crosshair_process.cpp	CrosshairProcess::loadData	na		our save format / map loading glue
+world/crosshair_process.cpp	CrosshairProcess::run	todo		combat crosshair: compare with the original crosshair drawing/placement
+world/crosshair_process.cpp	CrosshairProcess::saveData	na		our save format / map loading glue
+world/crosshair_process.cpp	CrosshairProcess::~CrosshairProcess	na		object/process glue
+world/current_map.cpp	CurrentMap::CurrentMap	na		object/process glue
 world/current_map.cpp	CurrentMap::I_canExistAt	fixed	1148:0b67	#133 (canExistAtCru)
 world/current_map.cpp	CurrentMap::I_canExistAtPoint	fixed	10a0:406b	#138 (shape >= 0x800 fails)
-world/current_map.cpp	CurrentMap::addItem	todo		
-world/current_map.cpp	CurrentMap::addItemToEnd	todo		
-world/current_map.cpp	CurrentMap::addTargetItem	todo		
-world/current_map.cpp	CurrentMap::areaSearch	todo		
+world/current_map.cpp	CurrentMap::addItem	na		item list / container bookkeeping
+world/current_map.cpp	CurrentMap::addItemToEnd	na		item list / container bookkeeping
+world/current_map.cpp	CurrentMap::addTargetItem	todo		auto-aim target list: compare with the original target selection (fireWeapon 1128:11da)
+world/current_map.cpp	CurrentMap::areaSearch	todo		core map query: compare with the original sweep/search (10e0 segment)
 world/current_map.cpp	CurrentMap::canExistAtCru	fixed	1148:0b67	(#133)
 world/current_map.cpp	CurrentMap::canExistAtPointCru	fixed	10a0:406b	(#138)
 world/current_map.cpp	CurrentMap::canWake	checked		see docs/accuracy.md
-world/current_map.cpp	CurrentMap::clear	todo		
-world/current_map.cpp	CurrentMap::clipMapChunks	todo		
-world/current_map.cpp	CurrentMap::countChunks	todo		
-world/current_map.cpp	CurrentMap::createEggHatcher	todo		
-world/current_map.cpp	CurrentMap::findBestTargetItem	todo		
-world/current_map.cpp	CurrentMap::findDestination	todo		
-world/current_map.cpp	CurrentMap::getItemList	todo		
-world/current_map.cpp	CurrentMap::getNum	todo		
-world/current_map.cpp	CurrentMap::getPositionInfo	todo		
-world/current_map.cpp	CurrentMap::isChunkActive	todo		
-world/current_map.cpp	CurrentMap::isChunkInOriginalArea	todo		
-world/current_map.cpp	CurrentMap::isUnderBlackRoof	todo		
-world/current_map.cpp	CurrentMap::load	todo		
-world/current_map.cpp	CurrentMap::loadItems	todo		
+world/current_map.cpp	CurrentMap::clear	na		item list / container bookkeeping
+world/current_map.cpp	CurrentMap::clipMapChunks	todo		core map query: compare with the original sweep/search (10e0 segment)
+world/current_map.cpp	CurrentMap::countChunks	na		item list / container bookkeeping
+world/current_map.cpp	CurrentMap::createEggHatcher	na		item list / container bookkeeping
+world/current_map.cpp	CurrentMap::findBestTargetItem	todo		auto-aim target list: compare with the original target selection (fireWeapon 1128:11da)
+world/current_map.cpp	CurrentMap::findDestination	todo		core map query: compare with the original sweep/search (10e0 segment)
+world/current_map.cpp	CurrentMap::getItemList	na		item list / container bookkeeping
+world/current_map.cpp	CurrentMap::getNum	na		item list / container bookkeeping
+world/current_map.cpp	CurrentMap::getPositionInfo	todo		core map query: compare with the original sweep/search (10e0 segment)
+world/current_map.cpp	CurrentMap::isChunkActive	na		item list / container bookkeeping
+world/current_map.cpp	CurrentMap::isChunkInOriginalArea	deviation		Templar: original 640x480 activation area kept for roofed rooms/scenery (#131, #39)
+world/current_map.cpp	CurrentMap::isUnderBlackRoof	checked		black roof shape 0x21A hides unopened rooms (#131)
+world/current_map.cpp	CurrentMap::load	na		our save format / map loading glue
+world/current_map.cpp	CurrentMap::loadItems	na		our save format / map loading glue
 world/current_map.cpp	CurrentMap::loadMap	checked		see docs/accuracy.md
-world/current_map.cpp	CurrentMap::placementFreeCru	todo		
-world/current_map.cpp	CurrentMap::removeItem	todo		
-world/current_map.cpp	CurrentMap::removeItemFromList	todo		
-world/current_map.cpp	CurrentMap::removeTargetItem	todo		
-world/current_map.cpp	CurrentMap::save	todo		
+world/current_map.cpp	CurrentMap::placementFreeCru	fixed	10e0:00d9	(#138)
+world/current_map.cpp	CurrentMap::removeItem	na		item list / container bookkeeping
+world/current_map.cpp	CurrentMap::removeItemFromList	na		item list / container bookkeeping
+world/current_map.cpp	CurrentMap::removeTargetItem	todo		auto-aim target list: compare with the original target selection (fireWeapon 1128:11da)
+world/current_map.cpp	CurrentMap::save	na		our save format / map loading glue
 world/current_map.cpp	CurrentMap::scanForValidPosition	todo	10e0:162f	DOS ground step 10e0:162f (from anim step 1150:1906, flag 0x10): try move with sweep flag 8 = solid top up to 9 below steps down; else step up +8 then +9. ScummVM scans +-10 (Crusader scansize): steps up to 10
-world/current_map.cpp	CurrentMap::setChunkFast	todo		
-world/current_map.cpp	CurrentMap::setChunkFastTemplar	todo		
-world/current_map.cpp	CurrentMap::setFastAtPoint	todo		
-world/current_map.cpp	CurrentMap::setWholeMapFast	todo		
-world/current_map.cpp	CurrentMap::surfaceSearch	todo		
+world/current_map.cpp	CurrentMap::setChunkFast	todo		fast area by chunk: original caches in per camera chunk (10a8:13dd, open item #102); compare
+world/current_map.cpp	CurrentMap::setChunkFastTemplar	deviation		owner rule: wake zone >= 1280x720 / whole view (enemy-ai notes)
+world/current_map.cpp	CurrentMap::setFastAtPoint	todo		fast area by chunk: original caches in per camera chunk (10a8:13dd, open item #102); compare
+world/current_map.cpp	CurrentMap::setWholeMapFast	todo		fast area by chunk: original caches in per camera chunk (10a8:13dd, open item #102); compare
+world/current_map.cpp	CurrentMap::surfaceSearch	todo		core map query: compare with the original sweep/search (10e0 segment)
 world/current_map.cpp	CurrentMap::sweepTest	todo	10e0:0b39	DOS sweep 10e0:0b39 (+032e per item); flag 8 = support search depth 9 (+0x1c)
-world/current_map.cpp	CurrentMap::unsetChunkFast	todo		
-world/current_map.cpp	CurrentMap::updateFastArea	todo		
-world/current_map.cpp	CurrentMap::wakesWithView	todo		
-world/current_map.cpp	CurrentMap::writeback	todo		
-world/current_map.cpp	CurrentMap::~CurrentMap	todo		
-world/damage_info.cpp	DamageInfo::DamageInfo	todo		
-world/damage_info.cpp	DamageInfo::applyToItem	todo		
-world/damage_info.cpp	DamageInfo::wouldDestroyItem	todo		
-world/destroy_item_process.cpp	DestroyItemProcess::DestroyItemProcess	todo		
-world/destroy_item_process.cpp	DestroyItemProcess::loadData	todo		
-world/destroy_item_process.cpp	DestroyItemProcess::run	todo		
-world/destroy_item_process.cpp	DestroyItemProcess::saveData	todo		
-world/egg.cpp	Egg::Egg	todo		
+world/current_map.cpp	CurrentMap::unsetChunkFast	todo		fast area by chunk: original caches in per camera chunk (10a8:13dd, open item #102); compare
+world/current_map.cpp	CurrentMap::updateFastArea	todo		fast area by chunk: original caches in per camera chunk (10a8:13dd, open item #102); compare
+world/current_map.cpp	CurrentMap::wakesWithView	deviation		owner rule: whole view wakes with wide_activation
+world/current_map.cpp	CurrentMap::writeback	na		our save format / map loading glue
+world/current_map.cpp	CurrentMap::~CurrentMap	na		object/process glue
+world/damage_info.cpp	DamageInfo::DamageInfo	na		damage data parsing
+world/damage_info.cpp	DamageInfo::applyToItem	fixed	10a0:275f	gotHit rule (#178)
+world/damage_info.cpp	DamageInfo::wouldDestroyItem	fixed	10b8:025d	would-destroy (#178)
+world/destroy_item_process.cpp	DestroyItemProcess::DestroyItemProcess	na		object/process glue
+world/destroy_item_process.cpp	DestroyItemProcess::loadData	na		our save format / map loading glue
+world/destroy_item_process.cpp	DestroyItemProcess::run	na		deferred destroy helper
+world/destroy_item_process.cpp	DestroyItemProcess::saveData	na		our save format / map loading glue
+world/egg.cpp	Egg::Egg	na		object/process glue
 world/egg.cpp	Egg::I_getEggId	checked	1090:05c5	map number array 7e0d
 world/egg.cpp	Egg::I_getEggXRange	checked	1090:051d	high nibble of 7e09
 world/egg.cpp	Egg::I_getEggYRange	todo		
