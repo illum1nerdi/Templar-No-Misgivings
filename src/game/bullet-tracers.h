@@ -64,8 +64,8 @@ class BulletTracers {
 public:
 	static const int kMax = 96;           // shots tracked at once (a shotgun fires 8-10)
 	static constexpr double kRoundTicks = 2.0;  // a shot moves one step every 2 kernel ticks
-	static constexpr double kTailTicks = 2.0;   // how far the tail trails the head, in time
-	static constexpr double kMaxTail = 320.0;   // and at most this far, in world units
+	static constexpr double kTailTicks = 1.4;   // how far the tail trails the head, in time
+	static constexpr double kMaxTail = 224.0;   // and at most this far, in world units (30% shorter than at first, Illuminerdi)
 	static constexpr double kLifeTicks = 240.0; // forget a shot that never ended after this
 	// A shotgun blast (SG-A1: 8 pellets, AC-88: 5) shows streaks for this many
 	// of its pellets only (Illuminerdi: 3-5 get the message across).
@@ -73,11 +73,17 @@ public:
 	static constexpr double kBlend = 320.0;     // the drawn start joins the real line by here
 	static constexpr double kTailGlowDist = 96.0; // the tail end stays lit for this far from the gun
 	static constexpr float kTailGlow = 0.6f;
+	// The streak fades in over this many game pixels from the gun's tip
+	// (Illuminerdi): the Silencer has 16 poses but aims all round, so the
+	// first pixels by the barrel are where its angle shows; the bullet
+	// appears a little way out instead.
+	static constexpr double kFadeInPixels = 20.0;
 
 	typedef TracerScreenOffset ScreenOffset;
 
 	struct Segment {
 		TracerPoint tail, head; // on the shot's real line
+		TracerPoint from;       // the shot's start (drawn at the gun's tip)
 		// Where the streak bends onto the real line (the end of the blend),
 		// when that lies between the tail and the head.
 		bool hasMid;
