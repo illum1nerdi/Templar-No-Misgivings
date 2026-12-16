@@ -6,6 +6,7 @@
     "tick 251: search nearer 9203 shape 0x550, waiting",
     "tick 281: search auto 9203 shape 0x550 (nearer)",
     "item 10802 shape 0x33D at 60680 59722 24 gravity 0",
+    "hurl 0x550: 9203 gravity 2",
     "item 10802 shape 0x33D on a moving item: falls",
     "item 9272 shape 0x476 on a moving item: still held up",
     "item 9274 shape 0x476 on a moving item: still held up",

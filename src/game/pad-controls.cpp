@@ -1965,6 +1965,9 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 			return false;
 		if (hurl) {
 			best->hurl(xs, ys, zs, grav);
+			GravityProcess *gp = dynamic_cast<GravityProcess *>(Kernel::get_instance()->getProcess(best->getGravityPID()));
+			if (gp)
+				logEvent("hurl 0x%X: %u gravity %d", shape, best->getObjId(), gp->getGravity());
 		} else {
 			const Point3 p = best->getLocation();
 			logEvent("find 0x%X: %u at %+d %+d %d%s", shape, best->getObjId(), p.x - a.x, p.y - a.y, p.z,

@@ -6,6 +6,7 @@
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "hurl 11204 shape 0x29E 0 25 32 g8 as 0 25 32 g8",
+    "hurl 0x29E: 11204 gravity 8",
     "find 0x29E: 11204 at +304 +0 0 flying",
     "find 0x29E: 11204 at +304 +0 0 flying",
     "find 0x29E: 11204 at +304 +25 32 flying",

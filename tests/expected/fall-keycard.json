@@ -4,6 +4,7 @@
     "movie starts after the grey fade (40 frames)",
     "tick 114: search auto 9263 shape 0x102 (nearest)",
     "tick 251: search nearer 9203 shape 0x550, waiting",
+    "hurl 0x550: 9203 gravity 2",
     "tick 281: search auto 9203 shape 0x550 (nearer)",
     "item 10804 shape 0x111 on a moving item: falls",
     "keycard 10804 (frame 2, door 7) falling: given to the Silencer",

@@ -2593,8 +2593,20 @@ void Item::hurl(int xs, int ys, int zs, int grav) {
 		Templar::logEvent("hurl %u shape 0x%X %d %d %d g%d as %d %d %d g%d", _objId, getShape(), x0, y0, z0, g0, xs, ys, zs, grav);
 	}
 #endif
+#ifdef TEMPLAR
+	const bool newGravity = (_gravityPid == 0);
+#endif
 	GravityProcess *p = ensureGravityProcess();
+#ifdef TEMPLAR
+	// CRUSADER.EXE 1038:12a6: a new gravity process gets this gravity; an item
+	// already falling only gets the speeds added, its gravity stays as it was.
+	if (!GAME_IS_CRUSADER || newGravity)
+		p->setGravity(grav);
+	else if (grav != p->getGravity())
+		Templar::logEvent("hurl %u already falling: gravity %d kept, g%d ignored", _objId, p->getGravity(), grav);
+#else
 	p->setGravity(grav);
+#endif
 	p->move(xs, ys, zs);
 	if (do_sleep) {
 		Process *delayProc = new DelayProcess(0x14);
