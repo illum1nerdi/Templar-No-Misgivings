@@ -1011,88 +1011,88 @@ gumps/weasel_gump.cpp	WeaselGump::updateForAmmoMode	todo		weapon shop UI flow (s
 gumps/weasel_gump.cpp	WeaselGump::updateItemDisplay	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
 gumps/weasel_gump.cpp	WeaselGump::~WeaselGump	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
 gumps/widgets/button_widget.cpp	ButtonWidget::ButtonWidget	na		port UI / debug
-gumps/widgets/button_widget.cpp	ButtonWidget::InitGump	todo		
-gumps/widgets/button_widget.cpp	ButtonWidget::PointOnGump	todo		
-gumps/widgets/button_widget.cpp	ButtonWidget::TraceObjId	todo		
-gumps/widgets/button_widget.cpp	ButtonWidget::getVlead	todo		
-gumps/widgets/button_widget.cpp	ButtonWidget::loadData	todo		
-gumps/widgets/button_widget.cpp	ButtonWidget::onMouseClick	todo		
-gumps/widgets/button_widget.cpp	ButtonWidget::onMouseDouble	todo		
-gumps/widgets/button_widget.cpp	ButtonWidget::onMouseDown	todo		
-gumps/widgets/button_widget.cpp	ButtonWidget::onMouseLeft	todo		
-gumps/widgets/button_widget.cpp	ButtonWidget::onMouseOver	todo		
-gumps/widgets/button_widget.cpp	ButtonWidget::onMouseUp	todo		
-gumps/widgets/button_widget.cpp	ButtonWidget::saveData	todo		
-gumps/widgets/button_widget.cpp	ButtonWidget::~ButtonWidget	todo		
-gumps/widgets/edit_widget.cpp	EditWidget::EditWidget	todo		
-gumps/widgets/edit_widget.cpp	EditWidget::InitGump	todo		
-gumps/widgets/edit_widget.cpp	EditWidget::OnFocus	todo		
-gumps/widgets/edit_widget.cpp	EditWidget::OnKeyDown	todo		
-gumps/widgets/edit_widget.cpp	EditWidget::OnKeyUp	todo		
-gumps/widgets/edit_widget.cpp	EditWidget::OnTextInput	todo		
-gumps/widgets/edit_widget.cpp	EditWidget::PaintComposited	todo		
-gumps/widgets/edit_widget.cpp	EditWidget::PaintThis	todo		
-gumps/widgets/edit_widget.cpp	EditWidget::ensureCursorVisible	todo		
-gumps/widgets/edit_widget.cpp	EditWidget::getFont	todo		
-gumps/widgets/edit_widget.cpp	EditWidget::onMouseMotion	todo		
-gumps/widgets/edit_widget.cpp	EditWidget::renderText	todo		
-gumps/widgets/edit_widget.cpp	EditWidget::setText	todo		
-gumps/widgets/edit_widget.cpp	EditWidget::textFits	todo		
-gumps/widgets/edit_widget.cpp	EditWidget::~EditWidget	todo		
-gumps/widgets/sliding_widget.cpp	SlidingWidget::InitGump	todo		
-gumps/widgets/sliding_widget.cpp	SlidingWidget::Move	todo		
-gumps/widgets/sliding_widget.cpp	SlidingWidget::SlidingWidget	todo		
-gumps/widgets/sliding_widget.cpp	SlidingWidget::TraceObjId	todo		
-gumps/widgets/sliding_widget.cpp	SlidingWidget::getValueForRange	todo		
-gumps/widgets/sliding_widget.cpp	SlidingWidget::loadData	todo		
-gumps/widgets/sliding_widget.cpp	SlidingWidget::onDrag	todo		
-gumps/widgets/sliding_widget.cpp	SlidingWidget::saveData	todo		
-gumps/widgets/sliding_widget.cpp	SlidingWidget::setValueForRange	todo		
-gumps/widgets/sliding_widget.cpp	SlidingWidget::~SlidingWidget	todo		
-gumps/widgets/text_widget.cpp	TextWidget::InitGump	todo		
-gumps/widgets/text_widget.cpp	TextWidget::PaintComposited	todo		
-gumps/widgets/text_widget.cpp	TextWidget::PaintThis	todo		
-gumps/widgets/text_widget.cpp	TextWidget::TextWidget	todo		
-gumps/widgets/text_widget.cpp	TextWidget::getFont	todo		
-gumps/widgets/text_widget.cpp	TextWidget::getVlead	todo		
-gumps/widgets/text_widget.cpp	TextWidget::loadData	todo		
-gumps/widgets/text_widget.cpp	TextWidget::onMouseMotion	todo		
-gumps/widgets/text_widget.cpp	TextWidget::renderText	todo		
-gumps/widgets/text_widget.cpp	TextWidget::rewind	todo		
-gumps/widgets/text_widget.cpp	TextWidget::saveData	todo		
-gumps/widgets/text_widget.cpp	TextWidget::setupNextText	todo		
-gumps/widgets/text_widget.cpp	TextWidget::~TextWidget	todo		
-kernel/delay_process.cpp	DelayProcess::DelayProcess	todo		
-kernel/delay_process.cpp	DelayProcess::dumpInfo	todo		
-kernel/delay_process.cpp	DelayProcess::loadData	todo		
-kernel/delay_process.cpp	DelayProcess::run	todo		
-kernel/delay_process.cpp	DelayProcess::saveData	todo		
-kernel/delay_process.cpp	DelayProcess::~DelayProcess	todo		
+gumps/widgets/button_widget.cpp	ButtonWidget::InitGump	na		UI widget (port side)
+gumps/widgets/button_widget.cpp	ButtonWidget::PointOnGump	na		UI widget (port side)
+gumps/widgets/button_widget.cpp	ButtonWidget::TraceObjId	na		UI widget (port side)
+gumps/widgets/button_widget.cpp	ButtonWidget::getVlead	na		UI widget (port side)
+gumps/widgets/button_widget.cpp	ButtonWidget::loadData	na		our save format
+gumps/widgets/button_widget.cpp	ButtonWidget::onMouseClick	na		UI widget (port side)
+gumps/widgets/button_widget.cpp	ButtonWidget::onMouseDouble	na		UI widget (port side)
+gumps/widgets/button_widget.cpp	ButtonWidget::onMouseDown	na		UI widget (port side)
+gumps/widgets/button_widget.cpp	ButtonWidget::onMouseLeft	na		UI widget (port side)
+gumps/widgets/button_widget.cpp	ButtonWidget::onMouseOver	na		UI widget (port side)
+gumps/widgets/button_widget.cpp	ButtonWidget::onMouseUp	na		UI widget (port side)
+gumps/widgets/button_widget.cpp	ButtonWidget::saveData	na		our save format
+gumps/widgets/button_widget.cpp	ButtonWidget::~ButtonWidget	na		UI widget (port side)
+gumps/widgets/edit_widget.cpp	EditWidget::EditWidget	na		UI widget (port side)
+gumps/widgets/edit_widget.cpp	EditWidget::InitGump	na		UI widget (port side)
+gumps/widgets/edit_widget.cpp	EditWidget::OnFocus	na		UI widget (port side)
+gumps/widgets/edit_widget.cpp	EditWidget::OnKeyDown	na		UI widget (port side)
+gumps/widgets/edit_widget.cpp	EditWidget::OnKeyUp	na		UI widget (port side)
+gumps/widgets/edit_widget.cpp	EditWidget::OnTextInput	na		UI widget (port side)
+gumps/widgets/edit_widget.cpp	EditWidget::PaintComposited	na		UI widget (port side)
+gumps/widgets/edit_widget.cpp	EditWidget::PaintThis	na		UI widget (port side)
+gumps/widgets/edit_widget.cpp	EditWidget::ensureCursorVisible	na		UI widget (port side)
+gumps/widgets/edit_widget.cpp	EditWidget::getFont	na		UI widget (port side)
+gumps/widgets/edit_widget.cpp	EditWidget::onMouseMotion	na		UI widget (port side)
+gumps/widgets/edit_widget.cpp	EditWidget::renderText	na		UI widget (port side)
+gumps/widgets/edit_widget.cpp	EditWidget::setText	na		UI widget (port side)
+gumps/widgets/edit_widget.cpp	EditWidget::textFits	na		UI widget (port side)
+gumps/widgets/edit_widget.cpp	EditWidget::~EditWidget	na		UI widget (port side)
+gumps/widgets/sliding_widget.cpp	SlidingWidget::InitGump	na		UI widget (port side)
+gumps/widgets/sliding_widget.cpp	SlidingWidget::Move	na		UI widget (port side)
+gumps/widgets/sliding_widget.cpp	SlidingWidget::SlidingWidget	na		UI widget (port side)
+gumps/widgets/sliding_widget.cpp	SlidingWidget::TraceObjId	na		UI widget (port side)
+gumps/widgets/sliding_widget.cpp	SlidingWidget::getValueForRange	na		UI widget (port side)
+gumps/widgets/sliding_widget.cpp	SlidingWidget::loadData	na		our save format
+gumps/widgets/sliding_widget.cpp	SlidingWidget::onDrag	na		UI widget (port side)
+gumps/widgets/sliding_widget.cpp	SlidingWidget::saveData	na		our save format
+gumps/widgets/sliding_widget.cpp	SlidingWidget::setValueForRange	na		UI widget (port side)
+gumps/widgets/sliding_widget.cpp	SlidingWidget::~SlidingWidget	na		UI widget (port side)
+gumps/widgets/text_widget.cpp	TextWidget::InitGump	na		UI widget (port side)
+gumps/widgets/text_widget.cpp	TextWidget::PaintComposited	na		UI widget (port side)
+gumps/widgets/text_widget.cpp	TextWidget::PaintThis	na		UI widget (port side)
+gumps/widgets/text_widget.cpp	TextWidget::TextWidget	na		UI widget (port side)
+gumps/widgets/text_widget.cpp	TextWidget::getFont	na		UI widget (port side)
+gumps/widgets/text_widget.cpp	TextWidget::getVlead	na		UI widget (port side)
+gumps/widgets/text_widget.cpp	TextWidget::loadData	na		our save format
+gumps/widgets/text_widget.cpp	TextWidget::onMouseMotion	na		UI widget (port side)
+gumps/widgets/text_widget.cpp	TextWidget::renderText	na		UI widget (port side)
+gumps/widgets/text_widget.cpp	TextWidget::rewind	na		UI widget (port side)
+gumps/widgets/text_widget.cpp	TextWidget::saveData	na		our save format
+gumps/widgets/text_widget.cpp	TextWidget::setupNextText	na		UI widget (port side)
+gumps/widgets/text_widget.cpp	TextWidget::~TextWidget	na		UI widget (port side)
+kernel/delay_process.cpp	DelayProcess::DelayProcess	na		generic delay helper
+kernel/delay_process.cpp	DelayProcess::dumpInfo	na		generic delay helper
+kernel/delay_process.cpp	DelayProcess::loadData	na		our save format
+kernel/delay_process.cpp	DelayProcess::run	na		generic delay helper
+kernel/delay_process.cpp	DelayProcess::saveData	na		our save format
+kernel/delay_process.cpp	DelayProcess::~DelayProcess	na		generic delay helper
 kernel/kernel.cpp	Kernel::I_getNumProcesses	checked	11d0:0977	counts item+type (0xC = any), skipping terminated (flag 8)
 kernel/kernel.cpp	Kernel::I_resetRef	checked	11d0:0c63	= kill item+type (11d0:0d0e, 0x21)
-kernel/kernel.cpp	Kernel::Kernel	todo		
-kernel/kernel.cpp	Kernel::addProcess	todo		
-kernel/kernel.cpp	Kernel::addProcessExec	todo		
-kernel/kernel.cpp	Kernel::assignPID	todo		
-kernel/kernel.cpp	Kernel::canSave	todo		
-kernel/kernel.cpp	Kernel::findProcess	todo		
-kernel/kernel.cpp	Kernel::getNumProcesses	todo		
-kernel/kernel.cpp	Kernel::getProcess	todo		
-kernel/kernel.cpp	Kernel::indexProcess	todo		
-kernel/kernel.cpp	Kernel::kernelStats	todo		
-kernel/kernel.cpp	Kernel::killAllProcessesNotOfTypeExcludeCurrent	todo		
-kernel/kernel.cpp	Kernel::killProcesses	todo		
-kernel/kernel.cpp	Kernel::killProcessesNotOfType	todo		
-kernel/kernel.cpp	Kernel::load	todo		
-kernel/kernel.cpp	Kernel::loadProcess	todo		
-kernel/kernel.cpp	Kernel::processTypes	todo		
-kernel/kernel.cpp	Kernel::reindexItem	todo		
-kernel/kernel.cpp	Kernel::reset	todo		
-kernel/kernel.cpp	Kernel::runProcesses	todo		
-kernel/kernel.cpp	Kernel::save	todo		
-kernel/kernel.cpp	Kernel::setNextProcess	todo		
-kernel/kernel.cpp	Kernel::unindexProcess	todo		
-kernel/kernel.cpp	Kernel::~Kernel	todo		
+kernel/kernel.cpp	Kernel::Kernel	na		process bookkeeping (port side)
+kernel/kernel.cpp	Kernel::addProcess	na		process bookkeeping (port side)
+kernel/kernel.cpp	Kernel::addProcessExec	na		process bookkeeping (port side)
+kernel/kernel.cpp	Kernel::assignPID	na		process bookkeeping (port side)
+kernel/kernel.cpp	Kernel::canSave	na		our save format
+kernel/kernel.cpp	Kernel::findProcess	na		process bookkeeping (port side)
+kernel/kernel.cpp	Kernel::getNumProcesses	na		process bookkeeping (port side)
+kernel/kernel.cpp	Kernel::getProcess	na		process bookkeeping (port side)
+kernel/kernel.cpp	Kernel::indexProcess	na		process bookkeeping (port side)
+kernel/kernel.cpp	Kernel::kernelStats	na		process bookkeeping (port side)
+kernel/kernel.cpp	Kernel::killAllProcessesNotOfTypeExcludeCurrent	na		process bookkeeping (port side)
+kernel/kernel.cpp	Kernel::killProcesses	todo	11d0:0d0e	orig kill by item + type (0xc = any); compare with ScummVM's
+kernel/kernel.cpp	Kernel::killProcessesNotOfType	na		process bookkeeping (port side)
+kernel/kernel.cpp	Kernel::load	na		our save format
+kernel/kernel.cpp	Kernel::loadProcess	na		our save format
+kernel/kernel.cpp	Kernel::processTypes	na		process bookkeeping (port side)
+kernel/kernel.cpp	Kernel::reindexItem	na		process bookkeeping (port side)
+kernel/kernel.cpp	Kernel::reset	na		process bookkeeping (port side)
+kernel/kernel.cpp	Kernel::runProcesses	todo	11d0:0255	orig runs process slots by type&0x1f against a tick slot ([39c9]); gravity is on a 5-tick slot (PR #187); compare the per-type schedule
+kernel/kernel.cpp	Kernel::save	na		our save format
+kernel/kernel.cpp	Kernel::setNextProcess	na		process bookkeeping (port side)
+kernel/kernel.cpp	Kernel::unindexProcess	na		process bookkeeping (port side)
+kernel/kernel.cpp	Kernel::~Kernel	na		process bookkeeping (port side)
 kernel/mouse.cpp	Mouse::Mouse	todo		
 kernel/mouse.cpp	Mouse::buttonDown	todo		
 kernel/mouse.cpp	Mouse::buttonUp	todo		
