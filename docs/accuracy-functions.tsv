@@ -832,89 +832,89 @@ gumps/minimap_gump.cpp	MiniMapGump::MiniMapGump	na		Templar minimap (minimap.md)
 gumps/minimap_gump.cpp	MiniMapGump::PaintThis	na		Templar minimap (minimap.md)
 gumps/minimap_gump.cpp	MiniMapGump::TraceObjId	na		Templar minimap (minimap.md)
 gumps/minimap_gump.cpp	MiniMapGump::clear	na		Templar minimap (minimap.md)
-gumps/minimap_gump.cpp	MiniMapGump::dump	todo		
-gumps/minimap_gump.cpp	MiniMapGump::generate	todo		
-gumps/minimap_gump.cpp	MiniMapGump::loadData	todo		
-gumps/minimap_gump.cpp	MiniMapGump::onMouseDouble	todo		
-gumps/minimap_gump.cpp	MiniMapGump::onMouseDown	todo		
-gumps/minimap_gump.cpp	MiniMapGump::run	todo		
-gumps/minimap_gump.cpp	MiniMapGump::saveData	todo		
-gumps/minimap_gump.cpp	MiniMapGump::~MiniMapGump	todo		
-gumps/modal_gump.cpp	ModalGump::Close	todo		
-gumps/modal_gump.cpp	ModalGump::FindGump	todo		
-gumps/modal_gump.cpp	ModalGump::InitGump	todo		
-gumps/modal_gump.cpp	ModalGump::ModalGump	todo		
-gumps/modal_gump.cpp	ModalGump::PointOnGump	todo		
-gumps/modal_gump.cpp	ModalGump::TraceObjId	todo		
-gumps/modal_gump.cpp	ModalGump::loadData	todo		
-gumps/modal_gump.cpp	ModalGump::onMouseDown	todo		
-gumps/modal_gump.cpp	ModalGump::saveData	todo		
-gumps/modal_gump.cpp	ModalGump::~ModalGump	todo		
-gumps/movie_gump.cpp	MovieGump::ClearPlayerOffset	todo		
-gumps/movie_gump.cpp	MovieGump::Close	todo		
+gumps/minimap_gump.cpp	MiniMapGump::dump	na		Templar minimap
+gumps/minimap_gump.cpp	MiniMapGump::generate	na		Templar minimap
+gumps/minimap_gump.cpp	MiniMapGump::loadData	na		our save format
+gumps/minimap_gump.cpp	MiniMapGump::onMouseDouble	na		Templar minimap
+gumps/minimap_gump.cpp	MiniMapGump::onMouseDown	na		Templar minimap
+gumps/minimap_gump.cpp	MiniMapGump::run	na		Templar minimap
+gumps/minimap_gump.cpp	MiniMapGump::saveData	na		our save format
+gumps/minimap_gump.cpp	MiniMapGump::~MiniMapGump	na		Templar minimap
+gumps/modal_gump.cpp	ModalGump::Close	na		gump framework
+gumps/modal_gump.cpp	ModalGump::FindGump	na		gump framework
+gumps/modal_gump.cpp	ModalGump::InitGump	na		gump framework
+gumps/modal_gump.cpp	ModalGump::ModalGump	na		gump framework
+gumps/modal_gump.cpp	ModalGump::PointOnGump	na		gump framework
+gumps/modal_gump.cpp	ModalGump::TraceObjId	na		gump framework
+gumps/modal_gump.cpp	ModalGump::loadData	na		our save format
+gumps/modal_gump.cpp	ModalGump::onMouseDown	na		gump framework
+gumps/modal_gump.cpp	ModalGump::saveData	na		our save format
+gumps/modal_gump.cpp	ModalGump::~ModalGump	na		gump framework
+gumps/movie_gump.cpp	MovieGump::ClearPlayerOffset	na		movie playback glue / subtitles
+gumps/movie_gump.cpp	MovieGump::Close	fixed	1468:3abc	cutscene grey fade and kept palette (#95, #176)
 gumps/movie_gump.cpp	MovieGump::I_playMovieCutscene	fixed	10a0:3abb	#95
 gumps/movie_gump.cpp	MovieGump::I_playMovieCutsceneAlt	checked	10a0:3a9f	#95 (1468:4060, no fade)
-gumps/movie_gump.cpp	MovieGump::I_playMovieCutsceneRegret	todo		
+gumps/movie_gump.cpp	MovieGump::I_playMovieCutsceneRegret	na		No Regret intrinsic only
 gumps/movie_gump.cpp	MovieGump::I_playMovieOverlay	todo	10a0:3ad7	clears 1478:68eb then 1468:4169(name, x, y); compare
-gumps/movie_gump.cpp	MovieGump::InitGump	todo		
-gumps/movie_gump.cpp	MovieGump::MovieGump	todo		
-gumps/movie_gump.cpp	MovieGump::OnKeyDown	todo		
-gumps/movie_gump.cpp	MovieGump::PaintThis	todo		
-gumps/movie_gump.cpp	MovieGump::U8MovieViewer	todo		
-gumps/movie_gump.cpp	MovieGump::loadData	todo		
-gumps/movie_gump.cpp	MovieGump::loadIFFSubs	todo		
-gumps/movie_gump.cpp	MovieGump::loadSubtitles	todo		
-gumps/movie_gump.cpp	MovieGump::loadTXTSubs	todo		
-gumps/movie_gump.cpp	MovieGump::run	todo		
-gumps/movie_gump.cpp	MovieGump::saveData	todo		
-gumps/movie_gump.cpp	MovieGump::~MovieGump	todo		
-gumps/paged_gump.cpp	PagedGump::ChildNotify	todo		
-gumps/paged_gump.cpp	PagedGump::Close	todo		
-gumps/paged_gump.cpp	PagedGump::InitGump	todo		
-gumps/paged_gump.cpp	PagedGump::OnKeyDown	todo		
-gumps/paged_gump.cpp	PagedGump::PagedGump	todo		
-gumps/paged_gump.cpp	PagedGump::PaintThis	todo		
-gumps/paged_gump.cpp	PagedGump::addPage	todo		
-gumps/paged_gump.cpp	PagedGump::loadData	todo		
-gumps/paged_gump.cpp	PagedGump::onMouseDouble	todo		
-gumps/paged_gump.cpp	PagedGump::saveData	todo		
-gumps/paged_gump.cpp	PagedGump::showPage	todo		
-gumps/paged_gump.cpp	PagedGump::~PagedGump	todo		
-gumps/paperdoll_gump.cpp	PaperdollGump::ChildNotify	todo		
-gumps/paperdoll_gump.cpp	PaperdollGump::Close	todo		
-gumps/paperdoll_gump.cpp	PaperdollGump::DraggingItem	todo		
-gumps/paperdoll_gump.cpp	PaperdollGump::DropItem	todo		
-gumps/paperdoll_gump.cpp	PaperdollGump::GetLocationOfItem	todo		
-gumps/paperdoll_gump.cpp	PaperdollGump::InitGump	todo		
-gumps/paperdoll_gump.cpp	PaperdollGump::PaintStat	todo		
-gumps/paperdoll_gump.cpp	PaperdollGump::PaintStats	todo		
-gumps/paperdoll_gump.cpp	PaperdollGump::PaintThis	todo		
-gumps/paperdoll_gump.cpp	PaperdollGump::PaperdollGump	todo		
-gumps/paperdoll_gump.cpp	PaperdollGump::StartDraggingItem	todo		
-gumps/paperdoll_gump.cpp	PaperdollGump::TraceObjId	todo		
-gumps/paperdoll_gump.cpp	PaperdollGump::loadData	todo		
-gumps/paperdoll_gump.cpp	PaperdollGump::saveData	todo		
-gumps/paperdoll_gump.cpp	PaperdollGump::~PaperdollGump	todo		
-gumps/quit_gump.cpp	QuitGump::ChildNotify	todo		
-gumps/quit_gump.cpp	QuitGump::InitGump	todo		
-gumps/quit_gump.cpp	QuitGump::OnKeyDown	todo		
-gumps/quit_gump.cpp	QuitGump::OnTextInput	todo		
-gumps/quit_gump.cpp	QuitGump::PaintThis	todo		
-gumps/quit_gump.cpp	QuitGump::QuitGump	todo		
-gumps/quit_gump.cpp	QuitGump::loadData	todo		
-gumps/quit_gump.cpp	QuitGump::saveData	todo		
-gumps/quit_gump.cpp	QuitGump::verifyQuit	todo		
-gumps/quit_gump.cpp	QuitGump::~QuitGump	todo		
-gumps/readable_gump.cpp	ReadableGump::I_readGrave	todo		
-gumps/readable_gump.cpp	ReadableGump::I_readPlaque	todo		
-gumps/readable_gump.cpp	ReadableGump::InitGump	todo		
-gumps/readable_gump.cpp	ReadableGump::OnKeyDown	todo		
-gumps/readable_gump.cpp	ReadableGump::ReadableGump	todo		
-gumps/readable_gump.cpp	ReadableGump::loadData	todo		
-gumps/readable_gump.cpp	ReadableGump::onMouseDown	todo		
-gumps/readable_gump.cpp	ReadableGump::saveData	todo		
-gumps/readable_gump.cpp	ReadableGump::~ReadableGump	todo		
-gumps/resizable_gump.cpp	ResizableGump::ResizableGump	todo		
+gumps/movie_gump.cpp	MovieGump::InitGump	fixed	1468:3abc	cutscene grey fade and kept palette (#95, #176)
+gumps/movie_gump.cpp	MovieGump::MovieGump	fixed	1468:3abc	cutscene grey fade and kept palette (#95, #176)
+gumps/movie_gump.cpp	MovieGump::OnKeyDown	na		movie playback glue / subtitles
+gumps/movie_gump.cpp	MovieGump::PaintThis	na		movie playback glue / subtitles
+gumps/movie_gump.cpp	MovieGump::U8MovieViewer	u8		U8 movies
+gumps/movie_gump.cpp	MovieGump::loadData	na		our save format
+gumps/movie_gump.cpp	MovieGump::loadIFFSubs	u8		U8 movies
+gumps/movie_gump.cpp	MovieGump::loadSubtitles	na		movie playback glue / subtitles
+gumps/movie_gump.cpp	MovieGump::loadTXTSubs	na		movie playback glue / subtitles
+gumps/movie_gump.cpp	MovieGump::run	fixed	1468:3abc	cutscene grey fade and kept palette (#95, #176)
+gumps/movie_gump.cpp	MovieGump::saveData	na		our save format
+gumps/movie_gump.cpp	MovieGump::~MovieGump	na		movie playback glue / subtitles
+gumps/paged_gump.cpp	PagedGump::ChildNotify	u8		U8 gump
+gumps/paged_gump.cpp	PagedGump::Close	u8		U8 gump
+gumps/paged_gump.cpp	PagedGump::InitGump	u8		U8 gump
+gumps/paged_gump.cpp	PagedGump::OnKeyDown	u8		U8 gump
+gumps/paged_gump.cpp	PagedGump::PagedGump	u8		U8 gump
+gumps/paged_gump.cpp	PagedGump::PaintThis	u8		U8 gump
+gumps/paged_gump.cpp	PagedGump::addPage	u8		U8 gump
+gumps/paged_gump.cpp	PagedGump::loadData	na		our save format
+gumps/paged_gump.cpp	PagedGump::onMouseDouble	u8		U8 gump
+gumps/paged_gump.cpp	PagedGump::saveData	na		our save format
+gumps/paged_gump.cpp	PagedGump::showPage	u8		U8 gump
+gumps/paged_gump.cpp	PagedGump::~PagedGump	u8		U8 gump
+gumps/paperdoll_gump.cpp	PaperdollGump::ChildNotify	u8		U8 gump
+gumps/paperdoll_gump.cpp	PaperdollGump::Close	u8		U8 gump
+gumps/paperdoll_gump.cpp	PaperdollGump::DraggingItem	u8		U8 gump
+gumps/paperdoll_gump.cpp	PaperdollGump::DropItem	u8		U8 gump
+gumps/paperdoll_gump.cpp	PaperdollGump::GetLocationOfItem	u8		U8 gump
+gumps/paperdoll_gump.cpp	PaperdollGump::InitGump	u8		U8 gump
+gumps/paperdoll_gump.cpp	PaperdollGump::PaintStat	u8		U8 gump
+gumps/paperdoll_gump.cpp	PaperdollGump::PaintStats	u8		U8 gump
+gumps/paperdoll_gump.cpp	PaperdollGump::PaintThis	u8		U8 gump
+gumps/paperdoll_gump.cpp	PaperdollGump::PaperdollGump	u8		U8 gump
+gumps/paperdoll_gump.cpp	PaperdollGump::StartDraggingItem	u8		U8 gump
+gumps/paperdoll_gump.cpp	PaperdollGump::TraceObjId	u8		U8 gump
+gumps/paperdoll_gump.cpp	PaperdollGump::loadData	na		our save format
+gumps/paperdoll_gump.cpp	PaperdollGump::saveData	na		our save format
+gumps/paperdoll_gump.cpp	PaperdollGump::~PaperdollGump	u8		U8 gump
+gumps/quit_gump.cpp	QuitGump::ChildNotify	na		Templar menus
+gumps/quit_gump.cpp	QuitGump::InitGump	na		Templar menus
+gumps/quit_gump.cpp	QuitGump::OnKeyDown	na		Templar menus
+gumps/quit_gump.cpp	QuitGump::OnTextInput	na		Templar menus
+gumps/quit_gump.cpp	QuitGump::PaintThis	na		Templar menus
+gumps/quit_gump.cpp	QuitGump::QuitGump	na		Templar menus
+gumps/quit_gump.cpp	QuitGump::loadData	na		our save format
+gumps/quit_gump.cpp	QuitGump::saveData	na		our save format
+gumps/quit_gump.cpp	QuitGump::verifyQuit	na		Templar menus
+gumps/quit_gump.cpp	QuitGump::~QuitGump	na		Templar menus
+gumps/readable_gump.cpp	ReadableGump::I_readGrave	u8		U8 gump
+gumps/readable_gump.cpp	ReadableGump::I_readPlaque	u8		U8 gump
+gumps/readable_gump.cpp	ReadableGump::InitGump	u8		U8 gump
+gumps/readable_gump.cpp	ReadableGump::OnKeyDown	u8		U8 gump
+gumps/readable_gump.cpp	ReadableGump::ReadableGump	u8		U8 gump
+gumps/readable_gump.cpp	ReadableGump::loadData	na		our save format
+gumps/readable_gump.cpp	ReadableGump::onMouseDown	u8		U8 gump
+gumps/readable_gump.cpp	ReadableGump::saveData	na		our save format
+gumps/readable_gump.cpp	ReadableGump::~ReadableGump	u8		U8 gump
+gumps/resizable_gump.cpp	ResizableGump::ResizableGump	na		gump framework
 gumps/resizable_gump.cpp	ResizableGump::getPosition	todo		
 gumps/resizable_gump.cpp	ResizableGump::onDrag	todo		
 gumps/resizable_gump.cpp	ResizableGump::onDragStart	todo		
