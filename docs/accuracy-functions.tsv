@@ -855,7 +855,7 @@ gumps/movie_gump.cpp	MovieGump::Close	fixed	1468:3abc	cutscene grey fade and kep
 gumps/movie_gump.cpp	MovieGump::I_playMovieCutscene	fixed	10a0:3abb	#95
 gumps/movie_gump.cpp	MovieGump::I_playMovieCutsceneAlt	checked	10a0:3a9f	#95 (1468:4060, no fade)
 gumps/movie_gump.cpp	MovieGump::I_playMovieCutsceneRegret	na		No Regret intrinsic only
-gumps/movie_gump.cpp	MovieGump::I_playMovieOverlay	todo	10a0:3ad7	clears 1478:68eb then 1468:4169(name, x, y); compare
+gumps/movie_gump.cpp	MovieGump::I_playMovieOverlay	checked	10a0:3ad7	clears 1478:68eb (unknown flag) then plays name at x,y (1468:4169); ScummVM also needs a valid item
 gumps/movie_gump.cpp	MovieGump::InitGump	fixed	1468:3abc	cutscene grey fade and kept palette (#95, #176)
 gumps/movie_gump.cpp	MovieGump::MovieGump	fixed	1468:3abc	cutscene grey fade and kept palette (#95, #176)
 gumps/movie_gump.cpp	MovieGump::OnKeyDown	na		movie playback glue / subtitles
@@ -1983,7 +1983,7 @@ world/gravity_process.cpp	GravityProcess::rescueKeycards	na	-	Templar addition (
 world/gravity_process.cpp	GravityProcess::restOnEdge	na		Templar fix for the chest-jump freeze (#84)
 world/gravity_process.cpp	GravityProcess::run	fixed	1038:06d2	every 5 ticks = 12 Hz (#187)
 world/gravity_process.cpp	GravityProcess::saveData	na		our save format
-world/gravity_process.cpp	GravityProcess::setGravity	todo		gravity value per item: compare with 1478:3a00 use
+world/gravity_process.cpp	GravityProcess::setGravity	fixed	1038:12a6	only a new gravity process takes the hurl gravity (1038:0395 param); ScummVM's raise-if-stronger no longer used for Crusader hurls (test hurl-gravity)
 world/gravity_process.cpp	GravityProcess::terminate	na		object/process glue
 world/item.cpp	Item::I_andStatus	checked	10a0:258b	flags &= mask
 world/item.cpp	Item::I_ascend	u8		Ultima 8 intrinsic table only
@@ -1993,12 +1993,12 @@ world/item.cpp	Item::I_bark	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_canReach	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_cast	checked	10a0:2f3e	event 0x11 (mask 0x20000)
 world/item.cpp	Item::I_closeGump	u8		Ultima 8 intrinsic table only
-world/item.cpp	Item::I_create	todo	10a0:11e7	orig: shape > 0x7ff fails; sets shape/frame, flags from typeinfo; compare with ItemFactory::createItem + ethereal void
+world/item.cpp	Item::I_create	checked	10a0:11e7	shape > 0x7ff fails (writes 0); damage points from damage info, weapon quality = weapon info clip (1118:0180), ammo/bomb quality 1 = ItemFactory Crusader init. Minor: original registers a snap egg (0x4fe) with the snap process at create (1058:02da), ScummVM on entering the fast area
 world/item.cpp	Item::I_destroy	todo	10a0:1365	orig: no main-actor refusal; stops item sounds; NPC cleanup 10e8:213d; shapes 0x432,0x5a0,0x1fd,0x1fe,0x8f,0x59f,0x2b3,0x2ca make items within 0x608 fall (1038:1334); compare
 world/item.cpp	Item::I_enterFastArea	fixed	10a0:2b30	#188
 world/item.cpp	Item::I_equip	checked	10a0:2a35	event 0xA (mask 0x400)
 world/item.cpp	Item::I_explode	checked	1148:0859	= 1148:0891(item, type, destroy, 1) (#182)
-world/item.cpp	Item::I_fall	todo	1038:1334	orig: only if typeinfo bit0 clear and byte 7 (weight?) nonzero, then 1038:12a6 with 0x20000; compare with Item::fall
+world/item.cpp	Item::I_fall	checked	1038:1334	same routine as Item::fall
 world/item.cpp	Item::I_fireDistance	todo	1128:1755	shot-frame tables (0xd/8/0x2b/0x2a by kneel/avatar); compare loop
 world/item.cpp	Item::I_fireWeapon	fixed	1128:11da	#184
 world/item.cpp	Item::I_getCX	checked	10a0:029a	x - xdim*16 (halved: x/2 - xdim*8); the original ignores FLG_FLIPPED (Crusader items aren't flipped)
@@ -2030,7 +2030,7 @@ world/item.cpp	Item::I_getRootContainer	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_getShape	checked	10a0:068f	
 world/item.cpp	Item::I_getSliderInput	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_getStatus	checked	10a0:1038	
-world/item.cpp	Item::I_getSurfaceWeight	todo	10a0:0602	orig sums 10a0:04ae over search 10c0:0f73 range 0x608; check search kind and weight routine
+world/item.cpp	Item::I_getSurfaceWeight	todo	10a0:0602	weight = own (10a0:0487) + contents (1088:0603) if container, like getTotalWeight; search 10c0:0f73 box: x/y from origin - dims*16+1 to origin + 0x100?, top z + zdim (1 if flat and not fixed): compare with surfaceSearch(above, recursive)
 world/item.cpp	Item::I_getTypeFlag	checked	10a0:0fef	bit in typeinfo bytes
 world/item.cpp	Item::I_getUnkEggType	checked	10a0:0d31	family 4: quality & 0xff
 world/item.cpp	Item::I_getWeight	u8		Ultima 8 intrinsic table only
@@ -2041,7 +2041,7 @@ world/item.cpp	Item::I_getZ	checked	10a0:0266
 world/item.cpp	Item::I_gotHit	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_grab	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_guardianBark	u8		Ultima 8 intrinsic table only
-world/item.cpp	Item::I_hurl	todo	1038:12a6	orig: existing gravity process (type 0x203) only gets the speeds added (gravity unchanged); new one made with grav + 200 and slept 0x14. ScummVM raises an existing process's gravity if stronger
+world/item.cpp	Item::I_hurl	fixed	1038:12a6	existing gravity process (type 0x203) only gets the speeds added, gravity unchanged; new one with the given gravity, slept 0x14 (11e0:0320). Fixed in Item::hurl (test hurl-gravity); +0x3b = 200 on new processes, use unknown
 world/item.cpp	Item::I_igniteChaos	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_inFastArea	checked	10a0:3af5	flag 0x2000
 world/item.cpp	Item::I_isCentreOn	checked	10a0:4371	centre inside other's footpad, z on top
@@ -2103,7 +2103,7 @@ world/item.cpp	Item::callUsecodeEvent_guardianBark	u8		Ultima 8 guardian only
 world/item.cpp	Item::callUsecodeEvent_hatch	checked	1090:05fd	egg hatch = event 7 (PR #130 notes)
 world/item.cpp	Item::callUsecodeEvent_hit	na		usecode dispatch glue
 world/item.cpp	Item::callUsecodeEvent_justMoved	na		usecode dispatch glue
-world/item.cpp	Item::callUsecodeEvent_leaveFastArea	todo	10a0:2dad	original leave also kills all item processes; compare with ours
+world/item.cpp	Item::callUsecodeEvent_leaveFastArea	todo	10a0:2dad	orig also: 10a0:2545, 1120:00fe for some items, killProcesses(item, any, 0x21), snap egg 0x4fe -> 1058:02da, then NPC/typeflag (byte 6 bit 8) checks when 1478:1056 set; compare
 world/item.cpp	Item::callUsecodeEvent_look	u8		Ultima 8 look event
 world/item.cpp	Item::callUsecodeEvent_release	u8		Ultima 8 drag release
 world/item.cpp	Item::callUsecodeEvent_schedule	u8		Ultima 8 schedules
@@ -2129,7 +2129,7 @@ world/item.cpp	Item::ensureGravityProcess	todo	1038:0395	gravity process start; 
 world/item.cpp	Item::enterFastArea	fixed	10a0:2b30	NPC reset and restart, events for NPCs/noisy only (#188)
 world/item.cpp	Item::explode	fixed	1148:0891	explodeCru, once per item (#182)
 world/item.cpp	Item::explodeCru	fixed	1148:0891	explosion (PR #182)
-world/item.cpp	Item::fall	todo	1038:1334	falling start; compare
+world/item.cpp	Item::fall	checked	1038:1334	= hurl(0, 0, 0, 2) (dword pushes, disassembled) when typeinfo bit 0 (SI_FIXED) clear and weight byte 7 nonzero: same
 world/item.cpp	Item::fireDistance	todo		auto-aim/fire distance not compared yet
 world/item.cpp	Item::fireWeapon	fixed	1128:11da	blocked-muzzle blast centre (#184); muzzle test excludes nobody in the original (left)
 world/item.cpp	Item::getCentre	checked		see docs/accuracy.md
@@ -2182,7 +2182,7 @@ world/item.cpp	Item::receiveHitU8	u8
 world/item.cpp	Item::receiveShotCru	fixed	1138:135e	PR #179/#185
 world/item.cpp	Item::returnFromEtherealVoid	na		engine bookkeeping
 world/item.cpp	Item::saveData	na		our save format
-world/item.cpp	Item::scaleReceivedDamageCru	todo	10a0:275f	difficulty x5/x3 and robot /3 scaling not compared yet
+world/item.cpp	Item::scaleReceivedDamageCru	todo		10a0:275f is the item hit handler (damage tables 10b8:01dc/022d/025d/030c, 1128:1090, killProcesses on destroy), not the difficulty scaling; scaling routine not located
 world/item.cpp	Item::setGumpLocation	u8		Ultima 8 container gumps
 world/item.cpp	Item::setLocation	na		accessor
 world/item.cpp	Item::setShape	checked	10a0:06a5	I_setShape
@@ -2317,7 +2317,7 @@ world/world.cpp	World::I_getAlertActive	checked	10d8:0243	1478:12c8
 world/world.cpp	World::I_getControlledNPCNum	checked	1130:0010	1478:27c8
 world/world.cpp	World::I_resetVargasShield	fixed	1128:0000	only while not used up (nonzero); test setquality-vargas
 world/world.cpp	World::I_setAlertActive	checked	10d8:0000	shape 0x477 frame +2 below 2, others 0 -> 1
-world/world.cpp	World::I_setControlledNPCNum	todo	1130:0000	orig = 1130:2c09: compare with World::setControlledNPCNum
+world/world.cpp	World::I_setControlledNPCNum	checked	1130:0000	wrapper of 1130:2c09 (setControlledNPCNum) as in ScummVM
 world/world.cpp	World::World	na		glue
 world/world.cpp	World::clear	na		glue
 world/world.cpp	World::initMaps	na		map data glue
@@ -2331,7 +2331,7 @@ world/world.cpp	World::saveMaps	na		our save format
 world/world.cpp	World::setAlertActive	checked	10d8:0000	set/clear dispatch (I_setAlertActive/I_clrAlertActive)
 world/world.cpp	World::setAlertActiveRegret	na		No Regret only
 world/world.cpp	World::setAlertActiveRemorse	checked	10d8:0000	alarm item frames (0x477 +2 below 2, others 0->1; clear 10d8:0121)
-world/world.cpp	World::setControlledNPCNum	todo	1130:2c09	compare with the original setter
+world/world.cpp	World::setControlledNPCNum	todo	1130:2c09	orig: same NPC = no-op; sets 27d4=1000, 27da by shape test 1170:0944; old: clrInCombat if alive+in combat, then 1130:0692; setCenterOn(num) (follow) then camera moveTo(getX,getY,getZ) not centre; new != 1: killProcesses(num, any, 0x21) + clrInCombat; 1358:0b92 at the end. ScummVM: no early-out, static CameraProcess at centre
 world/world.cpp	World::setGameDifficulty	deviation		starting spare clips 3/3/2/1 by difficulty (owner, PR 100); ammo data per difficulty
 world/world.cpp	World::switchMap	todo		compare with the original map switch (I_switchMap lead)
 world/world.cpp	World::worldStats	na		debug output
