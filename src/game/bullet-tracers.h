@@ -77,7 +77,9 @@ public:
 	// (Illuminerdi): the Silencer has 16 poses but aims all round, so the
 	// first pixels by the barrel are where its angle shows; the bullet
 	// appears a little way out instead.
-	static constexpr double kFadeInPixels = 20.0;
+	static constexpr double kFadeInPixels = 20.0; // default of tracer_fade_px (debug menu)
+	static constexpr int kFadeInPixelsMax = 60;
+	static const int kLengthPctMin = 20, kLengthPctMax = 200; // tracer_length range
 
 	typedef TracerScreenOffset ScreenOffset;
 
@@ -119,7 +121,8 @@ public:
 	 * The streaks to draw at tick (fractional: the logic time being shown).
 	 * Drops the shots that are done. Returns how many were written to out.
 	 */
-	int segments(double tick, Segment *out, int max);
+	// lengthPct scales the tail (tracer_length in the debug menu, 100 = as above).
+	int segments(double tick, Segment *out, int max, int lengthPct = 100);
 
 	int count() const { return _count; }
 	void clear() { _count = 0; }

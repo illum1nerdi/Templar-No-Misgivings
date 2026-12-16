@@ -25,6 +25,7 @@
 
 #define FORBIDDEN_SYMBOL_ALLOW_ALL
 
+#include "game/bullet-tracers.h"
 #include "game/combat-logic.h"
 #include "game/movement.h"
 #include "game/pad-controls.h"
@@ -79,7 +80,7 @@ class DebugMenuScreen : public MenuScreen {
 public:
 	enum { kTabBase = 900, kMovement = 1, kReset = 2,
 	       kCrouchAim = 10, kQuickStyle = 12, kSearchHold = 13, kBombSpeed = 14,
-	       kReticleAcc = 17, kReticleMin = 18, kReticleMax = 19, kReticleMaxAt = 20, kReticleOpacity = 21, kReticleShapeRow = 22, kSettingBase = 100 };
+	       kReticleAcc = 17, kReticleMin = 18, kReticleMax = 19, kReticleMaxAt = 20, kReticleOpacity = 21, kReticleShapeRow = 22, kTracerFade = 23, kTracerLength = 24, kSettingBase = 100 };
 
 	Backdrop backdrop() const override { return kBackdropWorld; }
 
@@ -91,6 +92,8 @@ public:
 		_panel = Common::Rect(x0, top, x0 + pw, top + 40 + 10 * 26 + 8);
 		_helpPanel = Common::Rect(x0, _panel.bottom + 8, x0 + pw, _panel.bottom + 8 + 58);
 		_rowY = top + 40;
+		// The panel holds 10 rows at 26 px; the AIM page's 11 sit closer.
+		_rowStep = _page == kCombatPage ? 23 : 26;
 		_rowX = x0 + 16;
 		_rowW = pw - 32;
 
@@ -210,6 +213,25 @@ public:
 					ro.value = i;
 			}
 			ro.enabled = rs.value != 0;
+			Widget &tf = row(kTracerFade, Widget::kChoice, "TRACER FADE-IN",
+				"How far from the gun's barrel the Silencer's bullet tracers take to fade in, in game pixels. "
+				"0 draws them at full strength from the barrel.");
+			const int fcur = ConfMan.getInt("tracer_fade_px");
+			tf.value = 0;
+			for (int px = 0, i = 0; px <= BulletTracers::kFadeInPixelsMax; px += 5, i++) {
+				tf.choices.push_back(px ? Common::String::format("%d PX", px) : Common::String("OFF"));
+				if (px <= fcur)
+					tf.value = i;
+			}
+			Widget &tl = row(kTracerLength, Widget::kChoice, "TRACER LENGTH",
+				"How long the Silencer's bullet tracers are, in percent of the default length.");
+			const int lcur = ConfMan.getInt("tracer_length");
+			tl.value = 0;
+			for (int pct = BulletTracers::kLengthPctMin, i = 0; pct <= BulletTracers::kLengthPctMax; pct += 10, i++) {
+				tl.choices.push_back(Common::String::format("%d%%", pct));
+				if (pct <= lcur)
+					tl.value = i;
+			}
 		}
 		if (_page == 0)
 			row(kReset, Widget::kButton, "RESET TO DEFAULTS", "Put every movement setting on every page back to its default.");
@@ -321,6 +343,18 @@ public:
 			logEvent("debug menu: reticle_min_size=%d", v);
 			return;
 		}
+		if (w.id == kTracerFade) {
+			const int v = CLIP(w.value * 5, 0, BulletTracers::kFadeInPixelsMax);
+			ConfMan.setInt("tracer_fade_px", v);
+			logEvent("debug menu: tracer_fade_px=%d", v);
+			return;
+		}
+		if (w.id == kTracerLength) {
+			const int v = CLIP(BulletTracers::kLengthPctMin + w.value * 10, BulletTracers::kLengthPctMin, BulletTracers::kLengthPctMax);
+			ConfMan.setInt("tracer_length", v);
+			logEvent("debug menu: tracer_length=%d", v);
+			return;
+		}
 		if (w.id == kReticleShapeRow) {
 			ConfMan.setBool("reticle_modern_shape", w.value != 0);
 			logEvent("debug menu: reticle_modern_shape=%d", w.value != 0);
@@ -375,7 +409,7 @@ public:
 private:
 	Widget &row(int id, Widget::Kind kind, const char *label, const char *desc) {
 		Widget &w = add(id, kind, Common::Rect(_rowX, _rowY, _rowX + _rowW, _rowY + 22), label, desc);
-		_rowY += 26;
+		_rowY += _rowStep;
 		return w;
 	}
 
@@ -409,6 +443,7 @@ private:
 
 	int _page = 0;
 	Common::Rect _panel, _helpPanel;
+	int _rowStep = 26;
 	int _rowX = 0, _rowY = 0, _rowW = 0, _titleX = 0;
 };
 

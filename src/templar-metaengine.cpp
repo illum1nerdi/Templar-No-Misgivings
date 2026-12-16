@@ -72,6 +72,8 @@ void registerEngineDefaults() {
 	// Templar: "Weapon Tweaks and Fixes" (src/game/weapon-tweaks.h).
 	ConfMan.registerDefault("weapon_tweaks", true);
 	ConfMan.registerDefault("bullet_tracers", true);
+	ConfMan.registerDefault("tracer_fade_px", 20);
+	ConfMan.registerDefault("tracer_length", 100);
 	ConfMan.registerDefault("aim_mode", "precise");
 	ConfMan.registerDefault("auto_aim", true);
 	// Templar: the reticle grows and shrinks with the chance to hit (game/combat-logic.h).
