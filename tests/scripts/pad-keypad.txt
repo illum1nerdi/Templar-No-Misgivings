@@ -39,7 +39,7 @@ f1200  pad press a                  # Loose Cannon
 +5     pad press a
 +5     pad press b                  # cancel
 +30    expect open none
-+1     expect keypad -1
++1     expect keypad 0                  # cancel closes with 0 as in the original
 +5     open keypad 9
 +10    pad press down               # 8
 +5     pad press down               # 0

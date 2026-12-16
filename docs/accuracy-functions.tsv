@@ -751,87 +751,87 @@ gumps/gump.cpp	Gump::templarHudScaled	na		gump framework
 gumps/gump.cpp	Gump::~Gump	na		gump framework
 gumps/gump_notify_process.cpp	GumpNotifyProcess::GumpNotifyProcess	na		gump framework
 gumps/gump_notify_process.cpp	GumpNotifyProcess::dumpInfo	na		gump framework
-gumps/gump_notify_process.cpp	GumpNotifyProcess::loadData	todo		
-gumps/gump_notify_process.cpp	GumpNotifyProcess::notifyClosing	todo		
-gumps/gump_notify_process.cpp	GumpNotifyProcess::run	todo		
-gumps/gump_notify_process.cpp	GumpNotifyProcess::saveData	todo		
-gumps/gump_notify_process.cpp	GumpNotifyProcess::setGump	todo		
-gumps/gump_notify_process.cpp	GumpNotifyProcess::terminate	todo		
-gumps/gump_notify_process.cpp	GumpNotifyProcess::~GumpNotifyProcess	todo		
-gumps/inverter_gump.cpp	InverterGump::GumpToParent	todo		
-gumps/inverter_gump.cpp	InverterGump::InverterGump	todo		
-gumps/inverter_gump.cpp	InverterGump::Paint	todo		
-gumps/inverter_gump.cpp	InverterGump::PaintChildren	todo		
-gumps/inverter_gump.cpp	InverterGump::ParentToGump	todo		
-gumps/inverter_gump.cpp	InverterGump::RenderSurfaceChanged	todo		
-gumps/inverter_gump.cpp	InverterGump::~InverterGump	todo		
-gumps/item_relative_gump.cpp	ItemRelativeGump::GetItemLocation	todo		
-gumps/item_relative_gump.cpp	ItemRelativeGump::GumpToParent	todo		
-gumps/item_relative_gump.cpp	ItemRelativeGump::InitGump	todo		
-gumps/item_relative_gump.cpp	ItemRelativeGump::ItemRelativeGump	todo		
-gumps/item_relative_gump.cpp	ItemRelativeGump::Move	todo		
-gumps/item_relative_gump.cpp	ItemRelativeGump::MoveOnScreen	todo		
-gumps/item_relative_gump.cpp	ItemRelativeGump::Paint	todo		
-gumps/item_relative_gump.cpp	ItemRelativeGump::ParentToGump	todo		
-gumps/item_relative_gump.cpp	ItemRelativeGump::loadData	todo		
-gumps/item_relative_gump.cpp	ItemRelativeGump::saveData	todo		
-gumps/item_relative_gump.cpp	ItemRelativeGump::~ItemRelativeGump	todo		
-gumps/keypad_gump.cpp	KeypadGump::ChildNotify	todo		
-gumps/keypad_gump.cpp	KeypadGump::Close	todo		
+gumps/gump_notify_process.cpp	GumpNotifyProcess::loadData	na		our save format
+gumps/gump_notify_process.cpp	GumpNotifyProcess::notifyClosing	na		gump framework
+gumps/gump_notify_process.cpp	GumpNotifyProcess::run	na		gump framework
+gumps/gump_notify_process.cpp	GumpNotifyProcess::saveData	na		our save format
+gumps/gump_notify_process.cpp	GumpNotifyProcess::setGump	na		gump framework
+gumps/gump_notify_process.cpp	GumpNotifyProcess::terminate	na		gump framework
+gumps/gump_notify_process.cpp	GumpNotifyProcess::~GumpNotifyProcess	na		gump framework
+gumps/inverter_gump.cpp	InverterGump::GumpToParent	u8		U8 gump
+gumps/inverter_gump.cpp	InverterGump::InverterGump	u8		U8 gump
+gumps/inverter_gump.cpp	InverterGump::Paint	u8		U8 gump
+gumps/inverter_gump.cpp	InverterGump::PaintChildren	u8		U8 gump
+gumps/inverter_gump.cpp	InverterGump::ParentToGump	u8		U8 gump
+gumps/inverter_gump.cpp	InverterGump::RenderSurfaceChanged	u8		U8 gump
+gumps/inverter_gump.cpp	InverterGump::~InverterGump	u8		U8 gump
+gumps/item_relative_gump.cpp	ItemRelativeGump::GetItemLocation	u8		U8 gump
+gumps/item_relative_gump.cpp	ItemRelativeGump::GumpToParent	u8		U8 gump
+gumps/item_relative_gump.cpp	ItemRelativeGump::InitGump	u8		U8 gump
+gumps/item_relative_gump.cpp	ItemRelativeGump::ItemRelativeGump	u8		U8 gump
+gumps/item_relative_gump.cpp	ItemRelativeGump::Move	u8		U8 gump
+gumps/item_relative_gump.cpp	ItemRelativeGump::MoveOnScreen	u8		U8 gump
+gumps/item_relative_gump.cpp	ItemRelativeGump::Paint	u8		U8 gump
+gumps/item_relative_gump.cpp	ItemRelativeGump::ParentToGump	u8		U8 gump
+gumps/item_relative_gump.cpp	ItemRelativeGump::loadData	na		our save format
+gumps/item_relative_gump.cpp	ItemRelativeGump::saveData	na		our save format
+gumps/item_relative_gump.cpp	ItemRelativeGump::~ItemRelativeGump	u8		U8 gump
+gumps/keypad_gump.cpp	KeypadGump::ChildNotify	checked	13c0:0543	buttons 0-8 = 1-9, 10 = 0, 9 delete, 11 enter (no digit check on the button)
+gumps/keypad_gump.cpp	KeypadGump::Close	checked	13c0:09db	value from digits (13c0:089a); cheat 74697689 = target; sounds 0x32/0x31; target 0 skips the check (ScummVM compares, not changed)
 gumps/keypad_gump.cpp	KeypadGump::I_showKeypad	checked	13c0:00fe	modal gump between pause calls; UI only
-gumps/keypad_gump.cpp	KeypadGump::InitGump	todo		
-gumps/keypad_gump.cpp	KeypadGump::KeypadGump	todo		
-gumps/keypad_gump.cpp	KeypadGump::OnKeyDown	todo		
-gumps/keypad_gump.cpp	KeypadGump::OnTextInput	todo		
-gumps/keypad_gump.cpp	KeypadGump::Paint	todo		
-gumps/keypad_gump.cpp	KeypadGump::PaintThis	todo		
-gumps/keypad_gump.cpp	KeypadGump::loadData	todo		
-gumps/keypad_gump.cpp	KeypadGump::onDigit	todo		
-gumps/keypad_gump.cpp	KeypadGump::padDelete	todo		
-gumps/keypad_gump.cpp	KeypadGump::padEnter	todo		
-gumps/keypad_gump.cpp	KeypadGump::padMove	todo		
-gumps/keypad_gump.cpp	KeypadGump::padPress	todo		
-gumps/keypad_gump.cpp	KeypadGump::saveData	todo		
-gumps/keypad_gump.cpp	KeypadGump::updateDigitDisplay	todo		
-gumps/keypad_gump.cpp	KeypadGump::~KeypadGump	todo		
-gumps/main_menu_process.cpp	MainMenuProcess::MainMenuProcess	todo		
-gumps/main_menu_process.cpp	MainMenuProcess::loadData	todo		
-gumps/main_menu_process.cpp	MainMenuProcess::run	todo		
-gumps/main_menu_process.cpp	MainMenuProcess::saveData	todo		
-gumps/menu_gump.cpp	MenuGump::ChildNotify	todo		
-gumps/menu_gump.cpp	MenuGump::Close	todo		
-gumps/menu_gump.cpp	MenuGump::InitGump	todo		
-gumps/menu_gump.cpp	MenuGump::MenuGump	todo		
-gumps/menu_gump.cpp	MenuGump::OnKeyDown	todo		
-gumps/menu_gump.cpp	MenuGump::OnTextInput	todo		
-gumps/menu_gump.cpp	MenuGump::PaintThis	todo		
-gumps/menu_gump.cpp	MenuGump::inputName	todo		
-gumps/menu_gump.cpp	MenuGump::onMouseDouble	todo		
-gumps/menu_gump.cpp	MenuGump::selectEntry	todo		
-gumps/menu_gump.cpp	MenuGump::showMenu	todo		
-gumps/menu_gump.cpp	MenuGump::~MenuGump	todo		
-gumps/message_box_gump.cpp	MessageBoxGump::ChildNotify	todo		
-gumps/message_box_gump.cpp	MessageBoxGump::Close	todo		
-gumps/message_box_gump.cpp	MessageBoxGump::InitGump	todo		
-gumps/message_box_gump.cpp	MessageBoxGump::MessageBoxGump	todo		
-gumps/message_box_gump.cpp	MessageBoxGump::PaintThis	todo		
-gumps/message_box_gump.cpp	MessageBoxGump::Show	todo		
-gumps/message_box_gump.cpp	MessageBoxGump::loadData	todo		
-gumps/message_box_gump.cpp	MessageBoxGump::saveData	todo		
-gumps/message_box_gump.cpp	MessageBoxGump::~MessageBoxGump	todo		
-gumps/mini_stats_gump.cpp	MiniStatsGump::InitGump	todo		
-gumps/mini_stats_gump.cpp	MiniStatsGump::MiniStatsGump	todo		
-gumps/mini_stats_gump.cpp	MiniStatsGump::PaintThis	todo		
-gumps/mini_stats_gump.cpp	MiniStatsGump::TraceObjId	todo		
-gumps/mini_stats_gump.cpp	MiniStatsGump::loadData	todo		
-gumps/mini_stats_gump.cpp	MiniStatsGump::onMouseDouble	todo		
-gumps/mini_stats_gump.cpp	MiniStatsGump::onMouseDown	todo		
-gumps/mini_stats_gump.cpp	MiniStatsGump::saveData	todo		
-gumps/mini_stats_gump.cpp	MiniStatsGump::~MiniStatsGump	todo		
-gumps/minimap_gump.cpp	MiniMapGump::MiniMapGump	todo		
-gumps/minimap_gump.cpp	MiniMapGump::PaintThis	todo		
-gumps/minimap_gump.cpp	MiniMapGump::TraceObjId	todo		
-gumps/minimap_gump.cpp	MiniMapGump::clear	todo		
+gumps/keypad_gump.cpp	KeypadGump::InitGump	na		gump glue
+gumps/keypad_gump.cpp	KeypadGump::KeypadGump	fixed	13c0:00fe	ctor 13c0:0133 (vtable 1478:5a9e): target at +0x3f, digits array +0x44, count +0x39 (max 8)
+gumps/keypad_gump.cpp	KeypadGump::OnKeyDown	fixed	13c0:0646	Enter needs a digit; Esc closes with 0; Backspace redraws (test keypad-original). Shifted !@#.. map to digits: not ported
+gumps/keypad_gump.cpp	KeypadGump::OnTextInput	na		Templar controller input
+gumps/keypad_gump.cpp	KeypadGump::Paint	na		Templar controller input
+gumps/keypad_gump.cpp	KeypadGump::PaintThis	na		gump glue
+gumps/keypad_gump.cpp	KeypadGump::loadData	na		gump glue
+gumps/keypad_gump.cpp	KeypadGump::onDigit	fixed	13c0:0543	up to 8 digits, leading zeros kept
+gumps/keypad_gump.cpp	KeypadGump::padDelete	na		Templar controller input
+gumps/keypad_gump.cpp	KeypadGump::padEnter	na		Templar controller input
+gumps/keypad_gump.cpp	KeypadGump::padMove	na		Templar controller input
+gumps/keypad_gump.cpp	KeypadGump::padPress	na		Templar controller input
+gumps/keypad_gump.cpp	KeypadGump::saveData	na		gump glue
+gumps/keypad_gump.cpp	KeypadGump::updateDigitDisplay	fixed	13c0:08f5	all typed digits incl. leading zeros, gump shape 12 frame d-1 (0 = 9) from x 0x19 y 0xc; original spaces by frame width + 2, ScummVM fixed 6 px (not changed)
+gumps/keypad_gump.cpp	KeypadGump::~KeypadGump	na		gump glue
+gumps/main_menu_process.cpp	MainMenuProcess::MainMenuProcess	na		Templar menus
+gumps/main_menu_process.cpp	MainMenuProcess::loadData	na		our save format
+gumps/main_menu_process.cpp	MainMenuProcess::run	na		Templar menus
+gumps/main_menu_process.cpp	MainMenuProcess::saveData	na		our save format
+gumps/menu_gump.cpp	MenuGump::ChildNotify	u8		U8 gump
+gumps/menu_gump.cpp	MenuGump::Close	u8		U8 gump
+gumps/menu_gump.cpp	MenuGump::InitGump	u8		U8 gump
+gumps/menu_gump.cpp	MenuGump::MenuGump	u8		U8 gump
+gumps/menu_gump.cpp	MenuGump::OnKeyDown	u8		U8 gump
+gumps/menu_gump.cpp	MenuGump::OnTextInput	u8		U8 gump
+gumps/menu_gump.cpp	MenuGump::PaintThis	u8		U8 gump
+gumps/menu_gump.cpp	MenuGump::inputName	u8		U8 gump
+gumps/menu_gump.cpp	MenuGump::onMouseDouble	u8		U8 gump
+gumps/menu_gump.cpp	MenuGump::selectEntry	u8		U8 gump
+gumps/menu_gump.cpp	MenuGump::showMenu	u8		U8 gump
+gumps/menu_gump.cpp	MenuGump::~MenuGump	u8		U8 gump
+gumps/message_box_gump.cpp	MessageBoxGump::ChildNotify	na		Templar menus
+gumps/message_box_gump.cpp	MessageBoxGump::Close	na		Templar menus
+gumps/message_box_gump.cpp	MessageBoxGump::InitGump	na		Templar menus
+gumps/message_box_gump.cpp	MessageBoxGump::MessageBoxGump	na		Templar menus
+gumps/message_box_gump.cpp	MessageBoxGump::PaintThis	na		Templar menus
+gumps/message_box_gump.cpp	MessageBoxGump::Show	na		Templar menus
+gumps/message_box_gump.cpp	MessageBoxGump::loadData	na		our save format
+gumps/message_box_gump.cpp	MessageBoxGump::saveData	na		our save format
+gumps/message_box_gump.cpp	MessageBoxGump::~MessageBoxGump	na		Templar menus
+gumps/mini_stats_gump.cpp	MiniStatsGump::InitGump	u8		U8 gump
+gumps/mini_stats_gump.cpp	MiniStatsGump::MiniStatsGump	u8		U8 gump
+gumps/mini_stats_gump.cpp	MiniStatsGump::PaintThis	u8		U8 gump
+gumps/mini_stats_gump.cpp	MiniStatsGump::TraceObjId	u8		U8 gump
+gumps/mini_stats_gump.cpp	MiniStatsGump::loadData	na		our save format
+gumps/mini_stats_gump.cpp	MiniStatsGump::onMouseDouble	u8		U8 gump
+gumps/mini_stats_gump.cpp	MiniStatsGump::onMouseDown	u8		U8 gump
+gumps/mini_stats_gump.cpp	MiniStatsGump::saveData	na		our save format
+gumps/mini_stats_gump.cpp	MiniStatsGump::~MiniStatsGump	u8		U8 gump
+gumps/minimap_gump.cpp	MiniMapGump::MiniMapGump	na		Templar minimap (minimap.md)
+gumps/minimap_gump.cpp	MiniMapGump::PaintThis	na		Templar minimap (minimap.md)
+gumps/minimap_gump.cpp	MiniMapGump::TraceObjId	na		Templar minimap (minimap.md)
+gumps/minimap_gump.cpp	MiniMapGump::clear	na		Templar minimap (minimap.md)
 gumps/minimap_gump.cpp	MiniMapGump::dump	todo		
 gumps/minimap_gump.cpp	MiniMapGump::generate	todo		
 gumps/minimap_gump.cpp	MiniMapGump::loadData	todo		

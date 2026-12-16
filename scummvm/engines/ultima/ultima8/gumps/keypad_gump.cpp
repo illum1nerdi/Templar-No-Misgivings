@@ -54,6 +54,7 @@ KeypadGump::KeypadGump(int targetValue, uint16 ucnotifypid): ModalGump(0, 0, 5, 
 		_value(0), _targetValue(targetValue), _ucNotifyPid(ucnotifypid) {
 #ifdef TEMPLAR
 	_padSel = -1;
+	_digits = 0;
 #endif
 	Mouse *mouse = Mouse::get_instance();
 	mouse->pushMouseCursor(Mouse::MOUSE_HAND);
@@ -158,14 +159,31 @@ bool KeypadGump::OnKeyDown(int key, int mod) {
 
 	switch (key) {
 	case Common::KEYCODE_ESCAPE:
+#ifdef TEMPLAR
+		// Templar: the original (13c0:0646) closes with 0 on Esc.
+		_value = 0;
+#else
 		_value = -1;
+#endif
 		shouldclose = true;
 		break;
 	case Common::KEYCODE_BACKSPACE:
+#ifdef TEMPLAR
+		if (_digits > 0)
+			_digits--;
 		_value /= 10;
+		updateDigitDisplay(); // the original redraws (13c0:0646)
+#else
+		_value /= 10;
+#endif
 		sfxno = SFXNO_DEL;
 		break;
 	case Common::KEYCODE_RETURN:
+#ifdef TEMPLAR
+		// Templar: Enter does nothing until a digit is typed (13c0:0646).
+		if (_digits == 0)
+			break;
+#endif
 		if (_value == _targetValue || _value == CHEAT_CODE_VAL) {
 			sfxno = SFXNO_CORRECT;
 			_value = _targetValue;
@@ -207,6 +225,16 @@ bool KeypadGump::OnKeyDown(int key, int mod) {
 
 void KeypadGump::onDigit(int digit) {
 	assert(digit >= 0 && digit <= 9);
+#ifdef TEMPLAR
+	// Templar: the original keeps up to 8 digits, leading zeros included
+	// (13c0:0543/0646).
+	if (_digits < 8) {
+		_digits++;
+		_value *= 10;
+		_value += digit;
+	}
+	return;
+#endif
 	if (_value < MAX_CODE_VAL) {
 		_value *= 10;
 		_value += digit;
@@ -225,6 +253,10 @@ void KeypadGump::ChildNotify(Gump *child, uint32 message) {
 			onDigit(0);
 		} else if (buttonNo == 9) {
 			// Backspace key
+#ifdef TEMPLAR
+			if (_digits > 0)
+				_digits--;
+#endif
 			_value /= 10;
 			sfxno = SFXNO_DEL;
 		} else if (buttonNo == 11) {
@@ -261,7 +293,13 @@ void KeypadGump::updateDigitDisplay() {
 	Common::Array<Gump *> digits;
 	Shape *digitshape = GameData::get_instance()->getGumps()->getShape(12);
 	int val = _value;
+#ifdef TEMPLAR
+	// Templar: show every typed digit, leading zeros too, as the original
+	// (13c0:08f5) does.
+	for (int n = 0; n < _digits; n++) {
+#else
 	while (val) {
+#endif
 		int digitval = val % 10;
 		if (digitval == 0)
 			digitval = 10;

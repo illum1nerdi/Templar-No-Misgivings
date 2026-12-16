@@ -1,0 +1,10 @@
+{
+  "01-leading-zeros.png": "6bb6b03ca4e046adbf58d0035dec04e4",
+  "02-backspace.png": "4fde73f9ce30e2f5c64a08a8b47d6c29",
+  "03-eight-digits.png": "2fe9f974d216563c272f1827ae9abe0f",
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)"
+  ]
+}
