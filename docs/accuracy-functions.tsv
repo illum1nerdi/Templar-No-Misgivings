@@ -671,86 +671,86 @@ gumps/difficulty_gump.cpp	DifficultyGump::Close	na		Templar menus (rewritten for
 gumps/difficulty_gump.cpp	DifficultyGump::DifficultyGump	na		Templar menus (rewritten for controllers)
 gumps/difficulty_gump.cpp	DifficultyGump::InitGump	na		Templar menus (rewritten for controllers)
 gumps/difficulty_gump.cpp	DifficultyGump::OnFocus	na		Templar menus (rewritten for controllers)
-gumps/difficulty_gump.cpp	DifficultyGump::OnKeyDown	todo		
-gumps/difficulty_gump.cpp	DifficultyGump::PaintThis	todo		
-gumps/difficulty_gump.cpp	DifficultyGump::onMouseClick	todo		
-gumps/difficulty_gump.cpp	DifficultyGump::selectEntry	todo		
-gumps/difficulty_gump.cpp	DifficultyGump::~DifficultyGump	todo		
-gumps/fast_area_vis_gump.cpp	FastAreaVisGump::FastAreaVisGump	todo		
-gumps/fast_area_vis_gump.cpp	FastAreaVisGump::PaintThis	todo		
-gumps/fast_area_vis_gump.cpp	FastAreaVisGump::TraceObjId	todo		
-gumps/fast_area_vis_gump.cpp	FastAreaVisGump::~FastAreaVisGump	todo		
-gumps/game_map_gump.cpp	GameMapGump::DraggingItem	todo		
-gumps/game_map_gump.cpp	GameMapGump::DraggingItemLeftGump	todo		
-gumps/game_map_gump.cpp	GameMapGump::DropItem	todo		
-gumps/game_map_gump.cpp	GameMapGump::GameMapGump	todo		
-gumps/game_map_gump.cpp	GameMapGump::GetCameraLocation	todo		
-gumps/game_map_gump.cpp	GameMapGump::GetLocationOfItem	todo		
-gumps/game_map_gump.cpp	GameMapGump::IncSortOrder	todo		
-gumps/game_map_gump.cpp	GameMapGump::PaintThis	todo		
-gumps/game_map_gump.cpp	GameMapGump::RenderSurfaceChanged	todo		
-gumps/game_map_gump.cpp	GameMapGump::StartDraggingItem	todo		
-gumps/game_map_gump.cpp	GameMapGump::StopDraggingItem	todo		
-gumps/game_map_gump.cpp	GameMapGump::TraceCoordinates	todo		
-gumps/game_map_gump.cpp	GameMapGump::TraceObjId	todo		
-gumps/game_map_gump.cpp	GameMapGump::loadData	todo		
-gumps/game_map_gump.cpp	GameMapGump::onMouseClick	todo		
-gumps/game_map_gump.cpp	GameMapGump::onMouseDouble	todo		
-gumps/game_map_gump.cpp	GameMapGump::onMouseDown	todo		
-gumps/game_map_gump.cpp	GameMapGump::onMouseUp	todo		
-gumps/game_map_gump.cpp	GameMapGump::saveData	todo		
-gumps/game_map_gump.cpp	GameMapGump::smoothViewCamera	todo		
-gumps/game_map_gump.cpp	GameMapGump::~GameMapGump	todo		
-gumps/gump.cpp	Gump::AddChild	todo		
-gumps/gump.cpp	Gump::Close	todo		
-gumps/gump.cpp	Gump::CloseItemDependents	todo		
-gumps/gump.cpp	Gump::CreateNotifier	todo		
-gumps/gump.cpp	Gump::FindGump	todo		
-gumps/gump.cpp	Gump::FindNewFocusChild	todo		
-gumps/gump.cpp	Gump::GetLocationOfItem	todo		
-gumps/gump.cpp	Gump::GetMouseCursor	todo		
-gumps/gump.cpp	Gump::GetNotifyProcess	todo		
-gumps/gump.cpp	Gump::GetRootGump	todo		
-gumps/gump.cpp	Gump::Gump	todo		
-gumps/gump.cpp	Gump::GumpRectToScreenSpace	todo		
-gumps/gump.cpp	Gump::GumpToParent	todo		
-gumps/gump.cpp	Gump::GumpToScreenSpace	todo		
-gumps/gump.cpp	Gump::InitGump	todo		
-gumps/gump.cpp	Gump::MakeFocus	todo		
-gumps/gump.cpp	Gump::MoveChildToFront	todo		
-gumps/gump.cpp	Gump::OnKeyDown	todo		
-gumps/gump.cpp	Gump::OnKeyUp	todo		
-gumps/gump.cpp	Gump::OnTextInput	todo		
-gumps/gump.cpp	Gump::Paint	todo		
-gumps/gump.cpp	Gump::PaintChildren	todo		
-gumps/gump.cpp	Gump::PaintComposited	todo		
-gumps/gump.cpp	Gump::PaintCompositing	todo		
-gumps/gump.cpp	Gump::PaintThis	todo		
-gumps/gump.cpp	Gump::ParentToGump	todo		
-gumps/gump.cpp	Gump::PointOnGump	todo		
-gumps/gump.cpp	Gump::RemoveChild	todo		
-gumps/gump.cpp	Gump::RenderSurfaceChanged	todo		
-gumps/gump.cpp	Gump::ScreenSpaceToGump	todo		
-gumps/gump.cpp	Gump::ScreenSpaceToGumpRect	todo		
-gumps/gump.cpp	Gump::SetNotifyProcess	todo		
-gumps/gump.cpp	Gump::SetShape	todo		
-gumps/gump.cpp	Gump::TraceObjId	todo		
-gumps/gump.cpp	Gump::UpdateDimsFromShape	todo		
-gumps/gump.cpp	Gump::loadData	todo		
-gumps/gump.cpp	Gump::mustSave	todo		
-gumps/gump.cpp	Gump::onDrag	todo		
-gumps/gump.cpp	Gump::onDragStart	todo		
-gumps/gump.cpp	Gump::onDragStop	todo		
-gumps/gump.cpp	Gump::onMouseDown	todo		
-gumps/gump.cpp	Gump::onMouseMotion	todo		
-gumps/gump.cpp	Gump::paintTemplarHud	todo		
-gumps/gump.cpp	Gump::run	todo		
-gumps/gump.cpp	Gump::saveData	todo		
-gumps/gump.cpp	Gump::setRelativePosition	todo		
-gumps/gump.cpp	Gump::templarHudScaled	todo		
-gumps/gump.cpp	Gump::~Gump	todo		
-gumps/gump_notify_process.cpp	GumpNotifyProcess::GumpNotifyProcess	todo		
-gumps/gump_notify_process.cpp	GumpNotifyProcess::dumpInfo	todo		
+gumps/difficulty_gump.cpp	DifficultyGump::OnKeyDown	na		Templar menus (rewritten for controllers)
+gumps/difficulty_gump.cpp	DifficultyGump::PaintThis	na		Templar menus (rewritten for controllers)
+gumps/difficulty_gump.cpp	DifficultyGump::onMouseClick	na		Templar menus (rewritten for controllers)
+gumps/difficulty_gump.cpp	DifficultyGump::selectEntry	na		Templar menus (rewritten for controllers)
+gumps/difficulty_gump.cpp	DifficultyGump::~DifficultyGump	na		Templar menus (rewritten for controllers)
+gumps/fast_area_vis_gump.cpp	FastAreaVisGump::FastAreaVisGump	na		debug view
+gumps/fast_area_vis_gump.cpp	FastAreaVisGump::PaintThis	na		debug view
+gumps/fast_area_vis_gump.cpp	FastAreaVisGump::TraceObjId	na		debug view
+gumps/fast_area_vis_gump.cpp	FastAreaVisGump::~FastAreaVisGump	na		debug view
+gumps/game_map_gump.cpp	GameMapGump::DraggingItem	u8		U8 drag and drop
+gumps/game_map_gump.cpp	GameMapGump::DraggingItemLeftGump	u8		U8 drag and drop
+gumps/game_map_gump.cpp	GameMapGump::DropItem	u8		U8 drag and drop
+gumps/game_map_gump.cpp	GameMapGump::GameMapGump	na		world view rendering/input (port side)
+gumps/game_map_gump.cpp	GameMapGump::GetCameraLocation	na		world view rendering/input (port side)
+gumps/game_map_gump.cpp	GameMapGump::GetLocationOfItem	na		world view rendering/input (port side)
+gumps/game_map_gump.cpp	GameMapGump::IncSortOrder	na		world view rendering/input (port side)
+gumps/game_map_gump.cpp	GameMapGump::PaintThis	na		world view rendering/input (port side)
+gumps/game_map_gump.cpp	GameMapGump::RenderSurfaceChanged	na		world view rendering/input (port side)
+gumps/game_map_gump.cpp	GameMapGump::StartDraggingItem	u8		U8 drag and drop
+gumps/game_map_gump.cpp	GameMapGump::StopDraggingItem	u8		U8 drag and drop
+gumps/game_map_gump.cpp	GameMapGump::TraceCoordinates	na		world view rendering/input (port side)
+gumps/game_map_gump.cpp	GameMapGump::TraceObjId	na		world view rendering/input (port side)
+gumps/game_map_gump.cpp	GameMapGump::loadData	na		our save format
+gumps/game_map_gump.cpp	GameMapGump::onMouseClick	na		world view rendering/input (port side)
+gumps/game_map_gump.cpp	GameMapGump::onMouseDouble	u8		U8 drag and drop
+gumps/game_map_gump.cpp	GameMapGump::onMouseDown	na		world view rendering/input (port side)
+gumps/game_map_gump.cpp	GameMapGump::onMouseUp	na		world view rendering/input (port side)
+gumps/game_map_gump.cpp	GameMapGump::saveData	na		our save format
+gumps/game_map_gump.cpp	GameMapGump::smoothViewCamera	na		world view rendering/input (port side)
+gumps/game_map_gump.cpp	GameMapGump::~GameMapGump	na		world view rendering/input (port side)
+gumps/gump.cpp	Gump::AddChild	na		gump framework
+gumps/gump.cpp	Gump::Close	na		gump framework
+gumps/gump.cpp	Gump::CloseItemDependents	na		gump framework
+gumps/gump.cpp	Gump::CreateNotifier	na		gump framework
+gumps/gump.cpp	Gump::FindGump	na		gump framework
+gumps/gump.cpp	Gump::FindNewFocusChild	na		gump framework
+gumps/gump.cpp	Gump::GetLocationOfItem	na		gump framework
+gumps/gump.cpp	Gump::GetMouseCursor	na		gump framework
+gumps/gump.cpp	Gump::GetNotifyProcess	na		gump framework
+gumps/gump.cpp	Gump::GetRootGump	na		gump framework
+gumps/gump.cpp	Gump::Gump	na		gump framework
+gumps/gump.cpp	Gump::GumpRectToScreenSpace	na		gump framework
+gumps/gump.cpp	Gump::GumpToParent	na		gump framework
+gumps/gump.cpp	Gump::GumpToScreenSpace	na		gump framework
+gumps/gump.cpp	Gump::InitGump	na		gump framework
+gumps/gump.cpp	Gump::MakeFocus	na		gump framework
+gumps/gump.cpp	Gump::MoveChildToFront	na		gump framework
+gumps/gump.cpp	Gump::OnKeyDown	na		gump framework
+gumps/gump.cpp	Gump::OnKeyUp	na		gump framework
+gumps/gump.cpp	Gump::OnTextInput	na		gump framework
+gumps/gump.cpp	Gump::Paint	na		gump framework
+gumps/gump.cpp	Gump::PaintChildren	na		gump framework
+gumps/gump.cpp	Gump::PaintComposited	na		gump framework
+gumps/gump.cpp	Gump::PaintCompositing	na		gump framework
+gumps/gump.cpp	Gump::PaintThis	na		gump framework
+gumps/gump.cpp	Gump::ParentToGump	na		gump framework
+gumps/gump.cpp	Gump::PointOnGump	na		gump framework
+gumps/gump.cpp	Gump::RemoveChild	na		gump framework
+gumps/gump.cpp	Gump::RenderSurfaceChanged	na		gump framework
+gumps/gump.cpp	Gump::ScreenSpaceToGump	na		gump framework
+gumps/gump.cpp	Gump::ScreenSpaceToGumpRect	na		gump framework
+gumps/gump.cpp	Gump::SetNotifyProcess	na		gump framework
+gumps/gump.cpp	Gump::SetShape	na		gump framework
+gumps/gump.cpp	Gump::TraceObjId	na		gump framework
+gumps/gump.cpp	Gump::UpdateDimsFromShape	na		gump framework
+gumps/gump.cpp	Gump::loadData	na		our save format
+gumps/gump.cpp	Gump::mustSave	na		our save format
+gumps/gump.cpp	Gump::onDrag	na		gump framework
+gumps/gump.cpp	Gump::onDragStart	na		gump framework
+gumps/gump.cpp	Gump::onDragStop	na		gump framework
+gumps/gump.cpp	Gump::onMouseDown	na		gump framework
+gumps/gump.cpp	Gump::onMouseMotion	na		gump framework
+gumps/gump.cpp	Gump::paintTemplarHud	na		gump framework
+gumps/gump.cpp	Gump::run	na		gump framework
+gumps/gump.cpp	Gump::saveData	na		our save format
+gumps/gump.cpp	Gump::setRelativePosition	na		gump framework
+gumps/gump.cpp	Gump::templarHudScaled	na		gump framework
+gumps/gump.cpp	Gump::~Gump	na		gump framework
+gumps/gump_notify_process.cpp	GumpNotifyProcess::GumpNotifyProcess	na		gump framework
+gumps/gump_notify_process.cpp	GumpNotifyProcess::dumpInfo	na		gump framework
 gumps/gump_notify_process.cpp	GumpNotifyProcess::loadData	todo		
 gumps/gump_notify_process.cpp	GumpNotifyProcess::notifyClosing	todo		
 gumps/gump_notify_process.cpp	GumpNotifyProcess::run	todo		
