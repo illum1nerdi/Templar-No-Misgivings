@@ -1465,7 +1465,7 @@ world/actors/actor.cpp	Actor::getDefendingDex	u8		Ultima 8 combat path (Crusader
 world/actors/actor.cpp	Actor::getDefenseType	u8		Ultima 8 combat path (Crusader damage is receiveHitCru, fixed #168)
 world/actors/actor.cpp	Actor::getEquip	checked	10e8:27c0	via I_getEquip (record slots)
 world/actors/actor.cpp	Actor::getHomePosition	u8		used by the U8 attack process only
-world/actors/actor.cpp	Actor::getMaxHP	todo		original HUD/addHp use NPC data max hp directly (1478:2361 + dtable*0x8e +2); ScummVM 2*str with str = maxHp/2 (cru_game: Silencer str 75): differs by 1 for odd NPC max hp; check NPCDAT values
+world/actors/actor.cpp	Actor::getMaxHP	fixed	10e8:336d	150 for object 1, else NPC data max HP (ScummVM 2*str lost 1 on odd values)
 world/actors/actor.cpp	Actor::getMaxMana	checked	11b0:0192	energy bar divides by constant 10000 = 2*Int 5000 (#208)
 world/actors/actor.cpp	Actor::giveTreasure	u8		Ultima 8 combat path (Crusader damage is receiveHitCru, fixed #168)
 world/actors/actor.cpp	Actor::hasAnim	na		anim-data lookup helper
@@ -1563,88 +1563,89 @@ world/actors/attack_process.cpp	AttackProcess::setTimer3	fixed	1108:1485	(#126) 
 world/actors/attack_process.cpp	AttackProcess::sleep	na		delay helper
 world/actors/attack_process.cpp	AttackProcess::terminate	na		process/object glue
 world/actors/attack_process.cpp	AttackProcess::timeNowToTimerVal2	checked	1108:14f6	firing timers matched (#126)
-world/actors/attack_process.cpp	AttackProcess::timer4and5Update	todo		
-world/actors/attack_process.cpp	AttackProcess::~AttackProcess	todo		
-world/actors/auto_firer_process.cpp	AutoFirerProcess::AutoFirerProcess	todo		
-world/actors/auto_firer_process.cpp	AutoFirerProcess::loadData	todo		
-world/actors/auto_firer_process.cpp	AutoFirerProcess::run	todo		
-world/actors/auto_firer_process.cpp	AutoFirerProcess::saveData	todo		
-world/actors/avatar_death_process.cpp	AvatarDeathProcess::AvatarDeathProcess	todo		
-world/actors/avatar_death_process.cpp	AvatarDeathProcess::loadData	todo		
-world/actors/avatar_death_process.cpp	AvatarDeathProcess::run	todo		
-world/actors/avatar_death_process.cpp	AvatarDeathProcess::saveData	todo		
-world/actors/avatar_gravity_process.cpp	AvatarGravityProcess::AvatarGravityProcess	todo		
-world/actors/avatar_gravity_process.cpp	AvatarGravityProcess::loadData	todo		
-world/actors/avatar_gravity_process.cpp	AvatarGravityProcess::run	todo		
-world/actors/avatar_gravity_process.cpp	AvatarGravityProcess::saveData	todo		
-world/actors/avatar_mover_process.cpp	AvatarMoverProcess::AvatarMoverProcess	todo		
-world/actors/avatar_mover_process.cpp	AvatarMoverProcess::checkTurn	todo		
-world/actors/avatar_mover_process.cpp	AvatarMoverProcess::getMovementFlagAxes	todo		
-world/actors/avatar_mover_process.cpp	AvatarMoverProcess::getTurnDirForTurnFlags	todo		
-world/actors/avatar_mover_process.cpp	AvatarMoverProcess::loadData	todo		
-world/actors/avatar_mover_process.cpp	AvatarMoverProcess::onActionDown	todo		
-world/actors/avatar_mover_process.cpp	AvatarMoverProcess::onActionUp	todo		
-world/actors/avatar_mover_process.cpp	AvatarMoverProcess::onMouseDown	todo		
-world/actors/avatar_mover_process.cpp	AvatarMoverProcess::onMouseUp	todo		
-world/actors/avatar_mover_process.cpp	AvatarMoverProcess::putAwayWeapon	todo		
-world/actors/avatar_mover_process.cpp	AvatarMoverProcess::run	todo		
-world/actors/avatar_mover_process.cpp	AvatarMoverProcess::saveData	todo		
-world/actors/avatar_mover_process.cpp	AvatarMoverProcess::slowFromRun	todo		
-world/actors/avatar_mover_process.cpp	AvatarMoverProcess::standUpIfNeeded	todo		
-world/actors/avatar_mover_process.cpp	AvatarMoverProcess::turnToDirection	todo		
-world/actors/avatar_mover_process.cpp	AvatarMoverProcess::~AvatarMoverProcess	todo		
-world/actors/battery_charger_process.cpp	BatteryChargerProcess::BatteryChargerProcess	todo		
+world/actors/attack_process.cpp	AttackProcess::timer4and5Update	checked	1108:14f6	firing timers matched (#126)
+world/actors/attack_process.cpp	AttackProcess::~AttackProcess	na		process glue
+world/actors/auto_firer_process.cpp	AutoFirerProcess::AutoFirerProcess	na		process glue
+world/actors/auto_firer_process.cpp	AutoFirerProcess::loadData	na		our save format
+world/actors/auto_firer_process.cpp	AutoFirerProcess::run	todo		extra shot for weapon 0x38d 10 ticks after the fire frame: find the original (fire path 1128:11da callers)
+world/actors/auto_firer_process.cpp	AutoFirerProcess::saveData	na		our save format
+world/actors/avatar_death_process.cpp	AvatarDeathProcess::AvatarDeathProcess	na		process glue
+world/actors/avatar_death_process.cpp	AvatarDeathProcess::loadData	na		our save format
+world/actors/avatar_death_process.cpp	AvatarDeathProcess::run	todo		Silencer death: sfx 9, 120-tick delay, then menu; compare with the original death sequence
+world/actors/avatar_death_process.cpp	AvatarDeathProcess::saveData	na		our save format
+world/actors/avatar_gravity_process.cpp	AvatarGravityProcess::AvatarGravityProcess	na		process glue
+world/actors/avatar_gravity_process.cpp	AvatarGravityProcess::loadData	na		our save format
+world/actors/avatar_gravity_process.cpp	AvatarGravityProcess::run	todo		ledge hang via climb40 while a move key is held: compare with the original fall/hang (1038:06d2 area)
+world/actors/avatar_gravity_process.cpp	AvatarGravityProcess::saveData	na		our save format
+world/actors/avatar_mover_process.cpp	AvatarMoverProcess::AvatarMoverProcess	na		process glue
+world/actors/avatar_mover_process.cpp	AvatarMoverProcess::checkTurn	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
+world/actors/avatar_mover_process.cpp	AvatarMoverProcess::getMovementFlagAxes	na		input mapping glue
+world/actors/avatar_mover_process.cpp	AvatarMoverProcess::getTurnDirForTurnFlags	na		input mapping glue
+world/actors/avatar_mover_process.cpp	AvatarMoverProcess::loadData	na		our save format
+world/actors/avatar_mover_process.cpp	AvatarMoverProcess::onActionDown	na		input mapping glue
+world/actors/avatar_mover_process.cpp	AvatarMoverProcess::onActionUp	na		input mapping glue
+world/actors/avatar_mover_process.cpp	AvatarMoverProcess::onMouseDown	na		mouse movement input (original moves by keyboard only)
+world/actors/avatar_mover_process.cpp	AvatarMoverProcess::onMouseUp	na		mouse movement input (original moves by keyboard only)
+world/actors/avatar_mover_process.cpp	AvatarMoverProcess::putAwayWeapon	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
+world/actors/avatar_mover_process.cpp	AvatarMoverProcess::run	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
+world/actors/avatar_mover_process.cpp	AvatarMoverProcess::saveData	na		our save format
+world/actors/avatar_mover_process.cpp	AvatarMoverProcess::slowFromRun	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
+world/actors/avatar_mover_process.cpp	AvatarMoverProcess::standUpIfNeeded	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
+world/actors/avatar_mover_process.cpp	AvatarMoverProcess::turnToDirection	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
+world/actors/avatar_mover_process.cpp	AvatarMoverProcess::~AvatarMoverProcess	na		process glue
+world/actors/battery_charger_process.cpp	BatteryChargerProcess::BatteryChargerProcess	fixed	1128:1f1a	always object 1, sets stasis, target 10e8:3483, sfx 0xa4
 world/actors/battery_charger_process.cpp	BatteryChargerProcess::I_create	checked	1128:20c5	creates the process (ctor 1128:1f1a), returns pid; process itself unchecked
-world/actors/battery_charger_process.cpp	BatteryChargerProcess::loadData	todo		
-world/actors/battery_charger_process.cpp	BatteryChargerProcess::run	todo		
-world/actors/battery_charger_process.cpp	BatteryChargerProcess::saveData	todo		
-world/actors/clear_feign_death_process.cpp	ClearFeignDeathProcess::ClearFeignDeathProcess	todo		
-world/actors/clear_feign_death_process.cpp	ClearFeignDeathProcess::loadData	todo		
-world/actors/clear_feign_death_process.cpp	ClearFeignDeathProcess::run	todo		
-world/actors/clear_feign_death_process.cpp	ClearFeignDeathProcess::saveData	todo		
-world/actors/combat_dat.cpp	CombatDat::CombatDat	todo		
-world/actors/combat_dat.cpp	CombatDat::~CombatDat	todo		
-world/actors/combat_process.cpp	CombatProcess::CombatProcess	todo		
-world/actors/combat_process.cpp	CombatProcess::dumpInfo	todo		
-world/actors/combat_process.cpp	CombatProcess::getTarget	todo		
-world/actors/combat_process.cpp	CombatProcess::getTargetDirection	todo		
-world/actors/combat_process.cpp	CombatProcess::inAttackRange	todo		
-world/actors/combat_process.cpp	CombatProcess::isEnemy	todo		
-world/actors/combat_process.cpp	CombatProcess::isValidTarget	todo		
-world/actors/combat_process.cpp	CombatProcess::loadData	todo		
-world/actors/combat_process.cpp	CombatProcess::run	todo		
-world/actors/combat_process.cpp	CombatProcess::saveData	todo		
-world/actors/combat_process.cpp	CombatProcess::seekTarget	todo		
-world/actors/combat_process.cpp	CombatProcess::setTarget	todo		
-world/actors/combat_process.cpp	CombatProcess::terminate	todo		
-world/actors/combat_process.cpp	CombatProcess::turnToDirection	todo		
-world/actors/combat_process.cpp	CombatProcess::waitForTarget	todo		
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::CruAvatarMoverProcess	todo		
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::analogStep	todo		
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::checkFooting	todo		
+world/actors/battery_charger_process.cpp	BatteryChargerProcess::loadData	na		our save format
+world/actors/battery_charger_process.cpp	BatteryChargerProcess::run	fixed	1128:2025	+25 per tick to max energy; ends at target; stasis kept until the end (dtor 1128:1fbe)
+world/actors/battery_charger_process.cpp	BatteryChargerProcess::saveData	na		our save format
+world/actors/battery_charger_process.cpp	BatteryChargerProcess::terminate	fixed	1128:1fbe	dtor: stop sfx 0xa4, clear stasis however it ends
+world/actors/clear_feign_death_process.cpp	ClearFeignDeathProcess::ClearFeignDeathProcess	na		process glue
+world/actors/clear_feign_death_process.cpp	ClearFeignDeathProcess::loadData	na		our save format
+world/actors/clear_feign_death_process.cpp	ClearFeignDeathProcess::run	u8		feign death (Ultima 8)
+world/actors/clear_feign_death_process.cpp	ClearFeignDeathProcess::saveData	na		our save format
+world/actors/combat_dat.cpp	CombatDat::CombatDat	na		COMBAT.DAT parsing (data)
+world/actors/combat_dat.cpp	CombatDat::~CombatDat	na		process glue
+world/actors/combat_process.cpp	CombatProcess::CombatProcess	na		process glue
+world/actors/combat_process.cpp	CombatProcess::dumpInfo	na		process glue
+world/actors/combat_process.cpp	CombatProcess::getTarget	u8		Ultima 8 CombatProcess (Crusader uses AttackProcess)
+world/actors/combat_process.cpp	CombatProcess::getTargetDirection	u8		Ultima 8 CombatProcess (Crusader uses AttackProcess)
+world/actors/combat_process.cpp	CombatProcess::inAttackRange	u8		Ultima 8 CombatProcess (Crusader uses AttackProcess)
+world/actors/combat_process.cpp	CombatProcess::isEnemy	u8		Ultima 8 CombatProcess (Crusader uses AttackProcess)
+world/actors/combat_process.cpp	CombatProcess::isValidTarget	u8		Ultima 8 CombatProcess (Crusader uses AttackProcess)
+world/actors/combat_process.cpp	CombatProcess::loadData	na		our save format
+world/actors/combat_process.cpp	CombatProcess::run	u8		Ultima 8 CombatProcess (Crusader uses AttackProcess)
+world/actors/combat_process.cpp	CombatProcess::saveData	na		our save format
+world/actors/combat_process.cpp	CombatProcess::seekTarget	u8		Ultima 8 CombatProcess (Crusader uses AttackProcess)
+world/actors/combat_process.cpp	CombatProcess::setTarget	u8		Ultima 8 CombatProcess (Crusader uses AttackProcess)
+world/actors/combat_process.cpp	CombatProcess::terminate	na		process glue
+world/actors/combat_process.cpp	CombatProcess::turnToDirection	u8		Ultima 8 CombatProcess (Crusader uses AttackProcess)
+world/actors/combat_process.cpp	CombatProcess::waitForTarget	u8		Ultima 8 CombatProcess (Crusader uses AttackProcess)
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::CruAvatarMoverProcess	na		process glue
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::analogStep	na		Templar controller/modern movement feature (no original counterpart)
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::checkFooting	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::checkForAlertingNPCs	fixed	1130:2db6	(#120)
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::checkOneShotMove	todo		
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::clearMovementFlag	todo		
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::facingCentidegrees	todo		
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::handleCombatMode	todo		
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::handleHangingMode	todo		
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::handleNormalMode	todo		
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::keyboardTurning	todo		
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::loadData	todo		
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::modernInterrupt	todo		
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::modernStartAnim	todo		
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::modernStopAnim	todo		
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::modernWait	todo		
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::padFaceAim	todo		
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::padJump	todo		
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::padRoll	todo		
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::padRollSide	todo		
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::padRunning	todo		
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::run	todo		
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::runAnalog	todo		
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::runPad	todo		
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::runPadJump	todo		
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::runPadTactical	todo		
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::checkOneShotMove	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::clearMovementFlag	na		input flag glue
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::facingCentidegrees	na		Templar render/aim helper
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::handleCombatMode	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::handleHangingMode	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::handleNormalMode	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::keyboardTurning	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::loadData	na		our save format
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::modernInterrupt	na		Templar controller/modern movement feature (no original counterpart)
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::modernStartAnim	na		Templar controller/modern movement feature (no original counterpart)
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::modernStopAnim	na		Templar controller/modern movement feature (no original counterpart)
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::modernWait	na		Templar controller/modern movement feature (no original counterpart)
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::padFaceAim	na		Templar controller/modern movement feature (no original counterpart)
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::padJump	na		Templar controller/modern movement feature (no original counterpart)
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::padRoll	na		Templar controller/modern movement feature (no original counterpart)
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::padRollSide	na		Templar controller/modern movement feature (no original counterpart)
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::padRunning	na		Templar controller/modern movement feature (no original counterpart)
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::run	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::runAnalog	na		Templar controller/modern movement feature (no original counterpart)
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::runPad	na		Templar controller/modern movement feature (no original counterpart)
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::runPadJump	na		Templar controller/modern movement feature (no original counterpart)
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::runPadTactical	na		Templar controller/modern movement feature (no original counterpart)
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::saveData	todo		
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::setPadTankFlags	todo		
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::shotgunPumpTicks	todo		
@@ -1652,11 +1653,12 @@ world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::step	todo
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::tryAttack	checked		see docs/accuracy.md
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::turnAngleToward	todo		
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::~CruAvatarMoverProcess	todo		
-world/actors/cru_healer_process.cpp	CruHealerProcess::CruHealerProcess	todo		
+world/actors/cru_healer_process.cpp	CruHealerProcess::CruHealerProcess	checked	1128:1d70	object 1, stasis, target 10e8:336d (150), sfx 0xdb (ScummVM uses the controlled NPC: same unless a robot is controlled)
 world/actors/cru_healer_process.cpp	CruHealerProcess::I_create	checked	1128:20e5	creates the process (ctor 1128:1d70), returns pid; process itself unchecked
 world/actors/cru_healer_process.cpp	CruHealerProcess::loadData	todo		
-world/actors/cru_healer_process.cpp	CruHealerProcess::run	todo		
+world/actors/cru_healer_process.cpp	CruHealerProcess::run	checked	1128:1e7b	+1 HP per tick to target, sfx 0xba looping; stasis now cleared in terminate
 world/actors/cru_healer_process.cpp	CruHealerProcess::saveData	todo		
+world/actors/cru_healer_process.cpp	CruHealerProcess::terminate	fixed	1128:1e14	dtor: stop sfx 0xdb, clear stasis however it ends
 world/actors/cru_pathfinder_process.cpp	CruPathfinderProcess::CruPathfinderProcess	todo		
 world/actors/cru_pathfinder_process.cpp	CruPathfinderProcess::loadData	todo		
 world/actors/cru_pathfinder_process.cpp	CruPathfinderProcess::nextDirFromPoint	todo		

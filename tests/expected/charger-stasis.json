@@ -1,0 +1,24 @@
+{
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "charger: stasis 0 hp 150 energy 100",
+    "tick 169: search none (no control)",
+    "charger: stasis 1 hp 150 energy 150",
+    "charger: stasis 1 hp 150 energy 250",
+    "tick 175: search auto 9263 shape 0x102 (nearest)",
+    "charger: stasis 0 hp 150 energy 250",
+    "charger: stasis 1 hp 50 energy 250",
+    "tick 177: search none (no control)",
+    "charger: stasis 1 hp 56 energy 250",
+    "charger: stasis 0 hp 56 energy 250",
+    "tick 183: search auto 9263 shape 0x102 (nearest)",
+    "tick 185: search none (no control)",
+    "tick 186: search auto 9263 shape 0x102 (nearest)",
+    "charger: stasis 0 hp 150 energy 250",
+    "maxhp npc 1 shape 0x1: 150",
+    "maxhp npc 3 shape 0x2FD: 35",
+    "maxhp npc 4 shape 0x2F6: 12"
+  ]
+}
