@@ -1347,129 +1347,129 @@ usecode/uc_machine.cpp	UCMachine::saveGlobals	na		our save format
 usecode/uc_machine.cpp	UCMachine::saveLists	na		our save format
 usecode/uc_machine.cpp	UCMachine::saveStrings	na		our save format
 usecode/uc_machine.cpp	UCMachine::stackToPtr	na		usecode VM bookkeeping (strings, lists, pointers; port side)
-usecode/uc_machine.cpp	UCMachine::stringToPtr	todo		
-usecode/uc_machine.cpp	UCMachine::usecodeStats	todo		
-usecode/uc_machine.cpp	UCMachine::~UCMachine	todo		
-usecode/uc_process.cpp	UCProcess::UCProcess	todo		
-usecode/uc_process.cpp	UCProcess::call	todo		
-usecode/uc_process.cpp	UCProcess::dumpInfo	todo		
-usecode/uc_process.cpp	UCProcess::freeOnTerminate	todo		
-usecode/uc_process.cpp	UCProcess::load	todo		
-usecode/uc_process.cpp	UCProcess::loadData	todo		
-usecode/uc_process.cpp	UCProcess::ret	todo		
-usecode/uc_process.cpp	UCProcess::run	todo		
-usecode/uc_process.cpp	UCProcess::saveData	todo		
-usecode/uc_process.cpp	UCProcess::terminate	todo		
-usecode/uc_process.cpp	UCProcess::~UCProcess	todo		
-usecode/uc_stack.cpp	UCStack::load	todo		
-usecode/uc_stack.cpp	UCStack::save	todo		
-usecode/usecode.cpp	Usecode::get_class_event	todo		
-usecode/usecode_flex.cpp	UsecodeFlex::get_class	todo		
-usecode/usecode_flex.cpp	UsecodeFlex::get_class_base_offset	todo		
-usecode/usecode_flex.cpp	UsecodeFlex::get_class_event_count	todo		
-usecode/usecode_flex.cpp	UsecodeFlex::get_class_name	todo		
-usecode/usecode_flex.cpp	UsecodeFlex::get_class_size	todo		
-world/actors/actor.cpp	Actor::Actor	todo		
+usecode/uc_machine.cpp	UCMachine::stringToPtr	na		usecode VM bookkeeping (port side; opcode semantics tracked under execProcess)
+usecode/uc_machine.cpp	UCMachine::usecodeStats	na		debug output
+usecode/uc_machine.cpp	UCMachine::~UCMachine	na		usecode VM bookkeeping (port side; opcode semantics tracked under execProcess)
+usecode/uc_process.cpp	UCProcess::UCProcess	na		usecode VM bookkeeping (port side; opcode semantics tracked under execProcess)
+usecode/uc_process.cpp	UCProcess::call	na		usecode VM bookkeeping (port side; opcode semantics tracked under execProcess)
+usecode/uc_process.cpp	UCProcess::dumpInfo	na		usecode VM bookkeeping (port side; opcode semantics tracked under execProcess)
+usecode/uc_process.cpp	UCProcess::freeOnTerminate	na		usecode VM bookkeeping (port side; opcode semantics tracked under execProcess)
+usecode/uc_process.cpp	UCProcess::load	na		our save format
+usecode/uc_process.cpp	UCProcess::loadData	na		our save format
+usecode/uc_process.cpp	UCProcess::ret	na		usecode VM bookkeeping (port side; opcode semantics tracked under execProcess)
+usecode/uc_process.cpp	UCProcess::run	na		usecode VM bookkeeping (port side; opcode semantics tracked under execProcess)
+usecode/uc_process.cpp	UCProcess::saveData	na		our save format
+usecode/uc_process.cpp	UCProcess::terminate	na		usecode VM bookkeeping (port side; opcode semantics tracked under execProcess)
+usecode/uc_process.cpp	UCProcess::~UCProcess	na		usecode VM bookkeeping (port side; opcode semantics tracked under execProcess)
+usecode/uc_stack.cpp	UCStack::load	na		our save format
+usecode/uc_stack.cpp	UCStack::save	na		our save format
+usecode/usecode.cpp	Usecode::get_class_event	na		usecode file access (port side)
+usecode/usecode_flex.cpp	UsecodeFlex::get_class	na		usecode file access (port side)
+usecode/usecode_flex.cpp	UsecodeFlex::get_class_base_offset	na		usecode file access (port side)
+usecode/usecode_flex.cpp	UsecodeFlex::get_class_event_count	na		usecode file access (port side)
+usecode/usecode_flex.cpp	UsecodeFlex::get_class_name	na		usecode file access (port side)
+usecode/usecode_flex.cpp	UsecodeFlex::get_class_size	na		usecode file access (port side)
+world/actors/actor.cpp	Actor::Actor	na		object glue (construction, ids, debug)
 world/actors/actor.cpp	Actor::I_addHp	checked	10e8:3740	cur==max returns 0, else min(max,cur+hp), HUD refresh
-world/actors/actor.cpp	Actor::I_areEnemiesNear	todo		
-world/actors/actor.cpp	Actor::I_clrDead	todo		
-world/actors/actor.cpp	Actor::I_clrFeignDeath	todo		
+world/actors/actor.cpp	Actor::I_areEnemiesNear	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
+world/actors/actor.cpp	Actor::I_clrDead	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
+world/actors/actor.cpp	Actor::I_clrFeignDeath	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
 world/actors/actor.cpp	Actor::I_clrImmortal	checked	10e8:2192	+0x13 bit1
 world/actors/actor.cpp	Actor::I_clrInCombat	fixed	10e8:31a1	via clearInCombat
-world/actors/actor.cpp	Actor::I_clrWithstandDeath	todo		
+world/actors/actor.cpp	Actor::I_clrWithstandDeath	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
 world/actors/actor.cpp	Actor::I_createActor	todo	10e8:25b1	orig: create (10e8:2378), 10e8:2608, load NPC data + weapon (10e8:0152), then anim from shape via 1118:010a; compare
 world/actors/actor.cpp	Actor::I_createActorCru	checked	10a0:3d3f	spawner path checked in #124 (10d8:0247)
 world/actors/actor.cpp	Actor::I_doAnim	todo		demo address 10e8:0245 lands inside 10e8:0152 (NPC data load), not doAnim: find the real one
-world/actors/actor.cpp	Actor::I_getAirWalkEnabled	todo		
-world/actors/actor.cpp	Actor::I_getAlignment	todo		
+world/actors/actor.cpp	Actor::I_getAirWalkEnabled	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
+world/actors/actor.cpp	Actor::I_getAlignment	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
 world/actors/actor.cpp	Actor::I_getCurrentActivityNo	checked	10e8:3305	+2
 world/actors/actor.cpp	Actor::I_getDefaultActivity0	checked	10e8:2c70	+6
 world/actors/actor.cpp	Actor::I_getDefaultActivity1	checked	10e8:2c8a	+8
 world/actors/actor.cpp	Actor::I_getDefaultActivity2	checked	10e8:2ca4	+0xa
-world/actors/actor.cpp	Actor::I_getDex	todo		
+world/actors/actor.cpp	Actor::I_getDex	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
 world/actors/actor.cpp	Actor::I_getDir	checked	10e8:370c	+0xc
-world/actors/actor.cpp	Actor::I_getEnemyAlignment	todo		
+world/actors/actor.cpp	Actor::I_getEnemyAlignment	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
 world/actors/actor.cpp	Actor::I_getEquip	checked	10e8:27c0	NPC record +0x1b + slot*2 (ScummVM's slot+1 is its own numbering)
 world/actors/actor.cpp	Actor::I_getHp	checked	10e8:32ec	+0
-world/actors/actor.cpp	Actor::I_getInt	todo		
+world/actors/actor.cpp	Actor::I_getInt	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
 world/actors/actor.cpp	Actor::I_getLastActivityNo	checked	10e8:3e2d	+4
 world/actors/actor.cpp	Actor::I_getLastAnimSet	checked	10e8:3726	+0xd
 world/actors/actor.cpp	Actor::I_getMana	checked	10e8:344c	+0x57
 world/actors/actor.cpp	Actor::I_getMap	checked	10e8:2b88	map array 7e0d
-world/actors/actor.cpp	Actor::I_getMaxHp	todo		
-world/actors/actor.cpp	Actor::I_getStr	todo		
-world/actors/actor.cpp	Actor::I_getTarget	todo		
+world/actors/actor.cpp	Actor::I_getMaxHp	na		No Regret intrinsic table only
+world/actors/actor.cpp	Actor::I_getStr	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
+world/actors/actor.cpp	Actor::I_getTarget	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
 world/actors/actor.cpp	Actor::I_getUnkByte	checked	10e8:3df4	+0x63
 world/actors/actor.cpp	Actor::I_isBusy	checked	10e8:0119	has process 0xF0
 world/actors/actor.cpp	Actor::I_isDead	checked	10e8:1fed	not 1..255 or +0x13 bit0
-world/actors/actor.cpp	Actor::I_isEnemy	todo		
+world/actors/actor.cpp	Actor::I_isEnemy	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
 world/actors/actor.cpp	Actor::I_isFalling	checked	10e8:1f0e	+0x59 bit1
-world/actors/actor.cpp	Actor::I_isFeignDeath	todo		
-world/actors/actor.cpp	Actor::I_isImmortal	todo		
+world/actors/actor.cpp	Actor::I_isFeignDeath	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
+world/actors/actor.cpp	Actor::I_isImmortal	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
 world/actors/actor.cpp	Actor::I_isInCombat	checked	10e8:1f2d	+0x59 bit3
 world/actors/actor.cpp	Actor::I_isKneeling	checked	10e8:2208	+0x13 bit2
 world/actors/actor.cpp	Actor::I_isNPC	checked	10a0:2486	id 1..255
-world/actors/actor.cpp	Actor::I_isWithstandDeath	todo		
-world/actors/actor.cpp	Actor::I_pathfindToItem	todo		
-world/actors/actor.cpp	Actor::I_pathfindToPoint	todo		
-world/actors/actor.cpp	Actor::I_schedule	todo		
+world/actors/actor.cpp	Actor::I_isWithstandDeath	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
+world/actors/actor.cpp	Actor::I_pathfindToItem	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
+world/actors/actor.cpp	Actor::I_pathfindToPoint	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
+world/actors/actor.cpp	Actor::I_schedule	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
 world/actors/actor.cpp	Actor::I_setActivity	fixed	10e8:2cfa	via setActivityCru
-world/actors/actor.cpp	Actor::I_setAirWalkEnabled	todo		
-world/actors/actor.cpp	Actor::I_setAlignment	todo		
+world/actors/actor.cpp	Actor::I_setAirWalkEnabled	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
+world/actors/actor.cpp	Actor::I_setAlignment	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
 world/actors/actor.cpp	Actor::I_setCombatTactic	checked	10e8:358c	+0x5c
 world/actors/actor.cpp	Actor::I_setDead	checked	10e8:201d	broken flag 0x8000 + target list removal (10a0:25d0), +0x13 bit0
 world/actors/actor.cpp	Actor::I_setDefaultActivity0	checked	10e8:2be2	+6
 world/actors/actor.cpp	Actor::I_setDefaultActivity1	checked	10e8:2bff	+8
 world/actors/actor.cpp	Actor::I_setDefaultActivity2	checked	10e8:2c1c	+0xa
-world/actors/actor.cpp	Actor::I_setDex	todo		
-world/actors/actor.cpp	Actor::I_setEnemyAlignment	todo		
+world/actors/actor.cpp	Actor::I_setDex	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
+world/actors/actor.cpp	Actor::I_setEnemyAlignment	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
 world/actors/actor.cpp	Actor::I_setEquip	todo	10e8:27f3	orig: refuses an occupied slot; family 10 sets active weapon if none; family 0xb/0xd refresh HUD boxes 0-4; compare with Actor::setEquip
-world/actors/actor.cpp	Actor::I_setFeignDeath	todo		
-world/actors/actor.cpp	Actor::I_setHp	todo		
+world/actors/actor.cpp	Actor::I_setFeignDeath	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
+world/actors/actor.cpp	Actor::I_setHp	na		No Regret intrinsic table only
 world/actors/actor.cpp	Actor::I_setImmortal	checked	10e8:2177	+0x13 bit1 (zero damage); ScummVM also clears ACT_INVINCIBLE
-world/actors/actor.cpp	Actor::I_setInCombat	todo		
-world/actors/actor.cpp	Actor::I_setInt	todo		
+world/actors/actor.cpp	Actor::I_setInCombat	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
+world/actors/actor.cpp	Actor::I_setInt	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
 world/actors/actor.cpp	Actor::I_setMana	checked	10e8:3466	+0x57
-world/actors/actor.cpp	Actor::I_setStr	todo		
+world/actors/actor.cpp	Actor::I_setStr	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
 world/actors/actor.cpp	Actor::I_setTarget	checked	10e8:1e7e	same in effect (enemy-ai notes); demo address 10e8:1dfe is not a function
 world/actors/actor.cpp	Actor::I_setUnkByte	checked	10e8:3e10	+0x63
-world/actors/actor.cpp	Actor::I_setWithstandDeath	todo		
+world/actors/actor.cpp	Actor::I_setWithstandDeath	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
 world/actors/actor.cpp	Actor::I_teleport	todo	10e8:29f2	orig: leave fast area if map changes, camera moveTo if avatar is followed (2bc6), re-enter if on current map; compare with Actor::teleport
 world/actors/actor.cpp	Actor::I_turnToward	todo	10e8:3263	orig = 1148:009c(npc, dir, dir16, 0) (the turn routine of #165); ScummVM's adjacent-direction skip may not exist there
-world/actors/actor.cpp	Actor::activeWeaponIsSmall	todo		
-world/actors/actor.cpp	Actor::addFireAnimOffsets	todo		
-world/actors/actor.cpp	Actor::animDirMode	todo		
-world/actors/actor.cpp	Actor::areEnemiesNear	todo		
-world/actors/actor.cpp	Actor::assignObjId	todo		
-world/actors/actor.cpp	Actor::calculateAttackDamage	todo		
+world/actors/actor.cpp	Actor::activeWeaponIsSmall	na		unused
+world/actors/actor.cpp	Actor::addFireAnimOffsets	todo		fire origin from the attack frame of the fire/kneel-fire anim: compare with the original bullet spawn (1138:09c9 area, aim-spread notes)
+world/actors/actor.cpp	Actor::animDirMode	na		direction mode from anim data (data driven)
+world/actors/actor.cpp	Actor::areEnemiesNear	u8		Ultima 8 combat path (Crusader damage is receiveHitCru, fixed #168)
+world/actors/actor.cpp	Actor::assignObjId	na		object glue (construction, ids, debug)
+world/actors/actor.cpp	Actor::calculateAttackDamage	u8		Ultima 8 combat path (Crusader damage is receiveHitCru, fixed #168)
 world/actors/actor.cpp	Actor::canSeeControlledActor	fixed	1100:00c2	(#120)
-world/actors/actor.cpp	Actor::canSeeControlledActorScummVM	todo		
+world/actors/actor.cpp	Actor::canSeeControlledActorScummVM	u8		kept as the non-Crusader path; Crusader uses canSeeControlledActor (1100:00c2, fixed #120)
 world/actors/actor.cpp	Actor::clearInCombat	fixed	10e8:31a1	Remorse: weapon away (action 0xB) if not controlled, fast, ready; no early return
-world/actors/actor.cpp	Actor::collideMove	todo		
-world/actors/actor.cpp	Actor::createActor	todo		
+world/actors/actor.cpp	Actor::collideMove	na		Item::collideMove plus reticle/selection refresh (Templar UI glue)
+world/actors/actor.cpp	Actor::createActor	todo		used by I_createActor (10e8:25b1): compare together (create 10e8:2378, NPC data + weapon 10e8:0152)
 world/actors/actor.cpp	Actor::createActorCru	checked		see docs/accuracy.md
-world/actors/actor.cpp	Actor::die	todo		
+world/actors/actor.cpp	Actor::die	todo		common part only (flags, HP 0); dieCru is the real check (callers 1128:026b)
 world/actors/actor.cpp	Actor::dieCru	fixed	1128:0cc7	fall direction in sixteenths (#170)
 world/actors/actor.cpp	Actor::dieU8	u8		
 world/actors/actor.cpp	Actor::doAnim	checked		see docs/accuracy.md
-world/actors/actor.cpp	Actor::doAnimAfter	todo		
-world/actors/actor.cpp	Actor::dumpInfo	todo		
-world/actors/actor.cpp	Actor::getArmourClass	todo		
-world/actors/actor.cpp	Actor::getAttackProcess	todo		
-world/actors/actor.cpp	Actor::getAttackingDex	todo		
-world/actors/actor.cpp	Actor::getCombatProcess	todo		
-world/actors/actor.cpp	Actor::getDamageAmount	todo		
-world/actors/actor.cpp	Actor::getDamageType	todo		
-world/actors/actor.cpp	Actor::getDefaultActivity	todo		
-world/actors/actor.cpp	Actor::getDefendingDex	todo		
-world/actors/actor.cpp	Actor::getDefenseType	todo		
-world/actors/actor.cpp	Actor::getEquip	todo		
-world/actors/actor.cpp	Actor::getHomePosition	todo		
-world/actors/actor.cpp	Actor::getMaxHP	todo		
-world/actors/actor.cpp	Actor::getMaxMana	todo		
-world/actors/actor.cpp	Actor::giveTreasure	todo		
-world/actors/actor.cpp	Actor::hasAnim	todo		
-world/actors/actor.cpp	Actor::isBusy	todo		
+world/actors/actor.cpp	Actor::doAnimAfter	na		process wait helper
+world/actors/actor.cpp	Actor::dumpInfo	na		object glue (construction, ids, debug)
+world/actors/actor.cpp	Actor::getArmourClass	u8		Ultima 8 combat path (Crusader damage is receiveHitCru, fixed #168)
+world/actors/actor.cpp	Actor::getAttackProcess	na		object glue (construction, ids, debug)
+world/actors/actor.cpp	Actor::getAttackingDex	u8		Ultima 8 combat path (Crusader damage is receiveHitCru, fixed #168)
+world/actors/actor.cpp	Actor::getCombatProcess	na		object glue (construction, ids, debug)
+world/actors/actor.cpp	Actor::getDamageAmount	u8		Ultima 8 combat path (Crusader damage is receiveHitCru, fixed #168)
+world/actors/actor.cpp	Actor::getDamageType	u8		Ultima 8 combat path (Crusader damage is receiveHitCru, fixed #168)
+world/actors/actor.cpp	Actor::getDefaultActivity	checked	10e8:2c70	I_getDefaultActivity0-2 read the three stored activities
+world/actors/actor.cpp	Actor::getDefendingDex	u8		Ultima 8 combat path (Crusader damage is receiveHitCru, fixed #168)
+world/actors/actor.cpp	Actor::getDefenseType	u8		Ultima 8 combat path (Crusader damage is receiveHitCru, fixed #168)
+world/actors/actor.cpp	Actor::getEquip	checked	10e8:27c0	via I_getEquip (record slots)
+world/actors/actor.cpp	Actor::getHomePosition	u8		used by the U8 attack process only
+world/actors/actor.cpp	Actor::getMaxHP	todo		original HUD/addHp use NPC data max hp directly (1478:2361 + dtable*0x8e +2); ScummVM 2*str with str = maxHp/2 (cru_game: Silencer str 75): differs by 1 for odd NPC max hp; check NPCDAT values
+world/actors/actor.cpp	Actor::getMaxMana	checked	11b0:0192	energy bar divides by constant 10000 = 2*Int 5000 (#208)
+world/actors/actor.cpp	Actor::giveTreasure	u8		Ultima 8 combat path (Crusader damage is receiveHitCru, fixed #168)
+world/actors/actor.cpp	Actor::hasAnim	na		anim-data lookup helper
+world/actors/actor.cpp	Actor::isBusy	checked	10e8:0119	has anim process (0xF0)
 world/actors/actor.cpp	Actor::isFalling	todo		
 world/actors/actor.cpp	Actor::killAllButCombatProcesses	todo		
 world/actors/actor.cpp	Actor::killAllButFallAnims	todo		
