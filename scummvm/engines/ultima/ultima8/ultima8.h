@@ -227,9 +227,15 @@ public:
 	INTRINSIC(I_clrCruStasis);
 	INTRINSIC(I_moveKeyDownRecently);
 
+#ifdef TEMPLAR
+	// Crusader (10e8:3696): turning stasis on also takes an in-combat, living
+	// Silencer out of combat (10e8:31a1).
+	void setAvatarInStasis(bool stat);
+#else
 	void setAvatarInStasis(bool stat) {
 		_avatarInStasis = stat;
 	}
+#endif
 	bool isAvatarInStasis() const {
 		return _avatarInStasis;
 	}

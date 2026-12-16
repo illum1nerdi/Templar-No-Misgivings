@@ -1970,6 +1970,38 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		logEvent("maxhp npc %d shape 0x%X: %d", atoi(arg), a->getShape(), a->getMaxHP());
 		return true;
 	}
+	else if (!strcmp(what, "incombat")) {
+		// "incombat NPC 0|1": set or clear the NPC's in-combat flag directly.
+		int npc = 0, on = 0;
+		if (sscanf(arg, "%d %d", &npc, &on) != 2)
+			return false;
+		Actor *a = getActor(static_cast<ObjId>(npc));
+		if (!a)
+			return false;
+		if (on)
+			a->setActorFlag(Actor::ACT_INCOMBAT);
+		else
+			a->clearActorFlag(Actor::ACT_INCOMBAT);
+		logEvent("incombat npc %d: %d", npc, a->isInCombat() ? 1 : 0);
+		return true;
+	}
+	else if (!strcmp(what, "use")) {
+		// "use NPC": would I_use run the use event (CRUSADER.EXE 10a0:2667)?
+		Actor *a = getActor(static_cast<ObjId>(atoi(arg)));
+		if (!a)
+			return false;
+		logEvent("use npc %d: incombat %d dead %d allowed %d", atoi(arg), a->isInCombat() ? 1 : 0,
+		         a->isDead() ? 1 : 0, a->cruUseAllowed() ? 1 : 0);
+		return true;
+	}
+	else if (!strcmp(what, "stasis")) {
+		// "stasis 0|1": the stasis setter (CRUSADER.EXE 10e8:3696).
+		Ultima8Engine::get_instance()->setAvatarInStasis(atoi(arg) != 0);
+		const Actor *av = getActor(kMainActorId);
+		logEvent("stasis %d: silencer incombat %d", Ultima8Engine::get_instance()->isAvatarInStasis() ? 1 : 0,
+		         av && av->isInCombat() ? 1 : 0);
+		return true;
+	}
 	else if (!strcmp(what, "energy")) {
 		// "energy N": set the Silencer's energy (mana).
 		Actor *a = getControlledActor();
