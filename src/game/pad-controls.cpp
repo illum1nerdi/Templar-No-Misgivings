@@ -37,6 +37,7 @@
 #include "ultima/ultima8/gumps/computer_gump.h"
 #include "ultima/ultima8/gumps/desktop_gump.h"
 #include "ultima/ultima8/gumps/keypad_gump.h"
+#include "ultima/ultima8/gumps/weasel_gump.h"
 #include "ultima/ultima8/misc/point3.h"
 #include "ultima/ultima8/world/item_factory.h"
 #include "ultima/ultima8/world/container.h"
@@ -1248,6 +1249,17 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		Item::I_setQuality(args, 6);
 		logEvent("setquality shape 0x%X family %u: quality %u -> %u", shape, item->getFamily(), before, item->getQuality());
 		item->destroy();
+		return true;
+	}
+	else if (!strcmp(what, "weaselbuy")) {
+		// "weaselbuy SHAPE COST CREDITS PURCHASED": the weapon shop's buy test
+		// (CRUSADER.EXE 13e0:174a/166d) on what the Silencer carries now.
+		unsigned shape = 0;
+		int cost = 0, credits = 0, purchased = 0;
+		if (sscanf(arg, "%i %d %d %d", &shape, &cost, &credits, &purchased) != 4)
+			return false;
+		logEvent("weaselbuy shape 0x%X cost %d credits %d bought %d: %s", shape, cost, credits, purchased,
+		         WeaselGump::cruCanBuy(shape, cost, credits, purchased) ? "yes" : "no");
 		return true;
 	}
 	else if (!strcmp(what, "typeflags")) {

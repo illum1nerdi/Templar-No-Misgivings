@@ -35,6 +35,7 @@
 #include "ultima/ultima8/audio/audio_process.h"
 #include "ultima/ultima8/world/get_object.h"
 #include "ultima/ultima8/world/item_factory.h"
+#include "ultima/ultima8/gfx/shape_info.h"
 
 namespace Ultima {
 namespace Ultima8 {
@@ -367,8 +368,41 @@ void WeaselGump::nextItem() {
 	updateItemDisplay();
 }
 
+#ifdef TEMPLAR
+bool WeaselGump::cruCanBuy(uint16 shape, int cost, int credits, int purchased) {
+	// 13e0:174a: refuses when the credits are short (equal is enough).
+	if (credits - cost < 0)
+		return false;
+	// 13e0:166d: what he carries of the shape (a weapon counts 1, anything
+	// else its quantity) plus what is bought must stay under the limit:
+	// 1 for weapons (family 10), 20 for ammo (family 11) and shape 0x560,
+	// 10 for anything else.
+	const ShapeInfo *si = GameData::get_instance()->getMainShapes()->getShapeInfo(shape);
+	const uint32 family = si ? si->_family : 0;
+	int count = purchased;
+	MainActor *av = getMainActor();
+	const Item *owned = av ? av->getFirstItemWithShape(shape, true) : nullptr;
+	if (owned)
+		count += (family == ShapeInfo::SF_CRUWEAPON) ? 1 : owned->getQuality();
+	int limit = 10;
+	if (family == ShapeInfo::SF_CRUAMMO)
+		limit = 20;
+	else if (family == ShapeInfo::SF_CRUWEAPON)
+		limit = 1;
+	if (shape == 0x560)
+		limit = 20;
+	return count < limit;
+}
+#endif
+
 void WeaselGump::buyItem() {
+#ifdef TEMPLAR
+	// Templar: the original lets him spend his last credit and stops at the
+	// per-item limits (13e0:174a). Not ported: its can-carry test (13e8:00c8).
+	if (cruCanBuy(_curItemShape, _curItemCost, _credits, purchasedCount(_curItemShape))) {
+#else
 	if (_curItemCost < _credits) {
+#endif
 		_purchases.push_back(_curItemShape);
 		_credits -= _curItemCost;
 	} else {

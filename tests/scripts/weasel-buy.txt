@@ -1,0 +1,21 @@
+# Weapon shop buy test against the original (CRUSADER.EXE 13e0:174a, 166d):
+# credits equal to the cost are enough (ScummVM needed more), and what he
+# carries plus what is bought must stay under 1 per weapon (family 10), 20 per
+# ammo (family 11) and for shape 0x560, 10 for anything else.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return              # NEW GAME on the main menu
+f1200  key press return              # Loose Cannon
++600   key press escape              # skip the briefing
++600   do weaselbuy 0x32F 500 500 0   # exactly enough credits
++1     do weaselbuy 0x32F 500 499 0   # one short
++1     do weaselbuy 0x32F 500 900 1   # second of a weapon already bought
++1     do weaselbuy 0x32E 100 900 0   # BA-40: he carries one already
++1     do weaselbuy 0x33E 10 900 19   # 20th clip
++1     do weaselbuy 0x33E 10 900 20   # 21st clip
++1     do weaselbuy 0x560 10 900 19   # shape 0x560 allows 20
++1     do weaselbuy 0x55F 10 900 9    # other bombs 10
++1     do weaselbuy 0x55F 10 900 10
++1     quit

@@ -35,6 +35,11 @@ class WeaselDat;
  */
 class WeaselGump : public ModalGump {
 public:
+#ifdef TEMPLAR
+	// Templar: the original's buy test (13e0:174a / 13e0:166d), on the
+	// avatar's inventory plus the purchases so far.
+	static bool cruCanBuy(uint16 shape, int cost, int credits, int purchased);
+#endif
 	ENABLE_RUNTIME_CLASSTYPE()
 
 	enum WeaselGumpState {
