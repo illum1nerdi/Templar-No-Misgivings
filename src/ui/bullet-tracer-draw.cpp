@@ -65,6 +65,9 @@ void addPixel(Graphics::ManagedSurface *ms, int x, int y, double r, double g, do
 
 // One piece of a streak from a to b (absolute surface pixels), inside clip;
 // fa and fb: how far along the whole streak a and b are (0 tail, 1 head).
+// Debug menu COMBAT page TRACER FADE-IN (tracer_fade_px), read once per paint.
+static double g_fadePx = BulletTracers::kFadeInPixels;
+
 void paintStreak(Graphics::ManagedSurface *ms, const Common::Rect &clip, Px a, Px b, double fa, double fb,
                  double strength, double tailGlow, Px gun, bool pellet, bool capA = true, bool capB = true) {
 	const double coreR = pellet ? 0.35 : 0.55;  // half-width of the core
@@ -93,9 +96,9 @@ void paintStreak(Graphics::ManagedSurface *ms, const Common::Rect &clip, Px a, P
 				continue;
 			// Strongest at the head, gone at the tail.
 			const double f = fa + (fb - fa) * t;
-			// Faded in over the first kFadeInPixels from the gun's tip.
+			// Faded in over the first g_fadePx from the gun's tip (0 = no fade).
 			const double gx = px - gun.x, gy = py - gun.y;
-			const double in = clamp01(sqrt(gx * gx + gy * gy) / BulletTracers::kFadeInPixels);
+			const double in = g_fadePx > 0 ? clamp01(sqrt(gx * gx + gy * gy) / g_fadePx) : 1.0;
 			const double fade = strength * (tailGlow + (1.0 - tailGlow) * f * f) * in * in * (3 - 2 * in);
 			if (fade <= 0.004)
 				continue;
@@ -111,11 +114,14 @@ void paintStreak(Graphics::ManagedSurface *ms, const Common::Rect &clip, Px a, P
 } // namespace
 
 void paintBulletTracers(Ultima::Ultima8::RenderSurface *surf, int32 cx, int32 cy, int32 cz, double tick) {
+	g_fadePx = ConfMan.hasKey("tracer_fade_px") ? CLIP(ConfMan.getInt("tracer_fade_px"), 0, BulletTracers::kFadeInPixelsMax)
+	                                            : BulletTracers::kFadeInPixels;
 	static BulletTracers::Segment segs[BulletTracers::kMax];
 	BulletTracers &tracers = bulletTracers();
 	if (!tracers.count())
 		return;
-	const int n = tracers.segments(tick, segs, BulletTracers::kMax);
+	const int n = tracers.segments(tick, segs, BulletTracers::kMax,
+	                                 CLIP(ConfMan.getInt("tracer_length"), BulletTracers::kLengthPctMin, BulletTracers::kLengthPctMax));
 	if (!n || !bulletTracersOn())
 		return;
 	Graphics::ManagedSurface *ms = surf->getRawSurface();

@@ -125,7 +125,8 @@ void BulletTracers::endAtClear(uint32_t id) {
 	s->ended = true;
 }
 
-int BulletTracers::segments(double tick, Segment *out, int max) {
+int BulletTracers::segments(double tick, Segment *out, int max, int lengthPct) {
+	const double lengthScale = lengthPct / 100.0;
 	int n = 0, keep = 0;
 	for (int i = 0; i < _count; i++) {
 		const Shot &s = _shots[i];
@@ -133,7 +134,7 @@ int BulletTracers::segments(double tick, Segment *out, int max) {
 		// Gone: never ended in time, or from another timeline (a load).
 		if (age > kLifeTicks || age < -kLifeTicks)
 			continue;
-		const double tailLen = fmin(s.speed * kTailTicks, kMaxTail);
+		const double tailLen = fmin(s.speed * kTailTicks, kMaxTail) * lengthScale;
 		const double limit = s.ended ? s.endDist : s.clear;
 		const double rawHead = s.speed * (age > 0 ? age : 0);
 		const double head = fmin(rawHead, limit);

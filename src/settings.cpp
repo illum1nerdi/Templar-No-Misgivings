@@ -135,6 +135,9 @@ static const SettingKey kSettings[] = {
 	{ "crouch_aim_bonus", "crouch_aim_bonus", "int", "Templar tweak (also in the debug menu): how much steadier the Silencer's aim is while crouched, in percent\n"
 	                                              "# (0-200, default 50). His shot spread is divided by 1 + this/100, so 50 leaves two thirds of it.\n"
 	                                              "# 0 = the original, where crouching doesn't change his aim." },
+	{ "tracer_fade_px", "tracer_fade_px", "int", "Debug menu COMBAT > TRACER FADE-IN: bullet tracers fade in over this many game pixels from the gun's\n"
+	                                          "# barrel (0-60, default 20; 0 = no fade)." },
+	{ "tracer_length", "tracer_length", "int", "Debug menu COMBAT > TRACER LENGTH: bullet tracer length in percent of the default (20-200, default 100)." },
 	{ "bomb_speed", "bomb_speed", "int", "Templar tweak (also in the debug menu): how fast the bombs thrown by the floor-hatch spewer fly,\n"
 	                                  "# in percent (30-100, default 100) along the same arc, so they land in the same place. 100 = the original speed." },
 	{ "reticle_accuracy", "reticle_accuracy", "bool", "Options > Gameplay > ACCURACY RETICLE (also in the debug menu): the targeting reticle grows when the Silencer's next shot is\n"
