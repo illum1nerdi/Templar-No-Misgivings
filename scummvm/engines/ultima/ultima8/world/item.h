@@ -470,6 +470,10 @@ public:
 
 	uint32 callUsecodeEvent_look();                             // event 0
 	uint32 callUsecodeEvent_use();                              // event 1
+#ifdef TEMPLAR
+	//! Crusader I_use (10a0:2667): false for a dead NPC or an NPC in combat other than the Silencer.
+	bool cruUseAllowed() const;
+#endif
 	uint32 callUsecodeEvent_anim();                             // event 2
 	uint32 callUsecodeEvent_cachein();                          // event 4
 	uint32 callUsecodeEvent_hit(ObjId hitted, int16 hitforce);  // event 5

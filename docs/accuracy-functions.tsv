@@ -1244,7 +1244,7 @@ ultima8.cpp	Ultima8Engine::I_getTimeInMinutes	u8		Ultima 8 intrinsic table only 
 ultima8.cpp	Ultima8Engine::I_getTimeInSeconds	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
 ultima8.cpp	Ultima8Engine::I_makeAvatarACheater	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
 ultima8.cpp	Ultima8Engine::I_moveKeyDownRecently	checked	10a0:433a	returns 1478:31a2
-ultima8.cpp	Ultima8Engine::I_setAvatarInStasis	todo	10e8:3696	orig: sets 1478:7e24 and, when on, an avatar that is (10e8:1f2d) and not dead gets 10e8:32a0 (stop/stand?): ScummVM only sets the flag
+ultima8.cpp	Ultima8Engine::I_setAvatarInStasis	fixed	10e8:3696	stasis on takes an in-combat living Silencer out of combat (10e8:31a1); test use-stasis-combat
 ultima8.cpp	Ultima8Engine::I_setCruStasis	checked	13e8:0071	1478:604b = 1
 ultima8.cpp	Ultima8Engine::I_setCrusaderTeleporting	checked	13e8:0e2b	1478:6050 = 1
 ultima8.cpp	Ultima8Engine::I_setTimeInGameHours	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
@@ -1282,6 +1282,7 @@ ultima8.cpp	Ultima8Engine::runGame	na		engine/port glue (startup, paths, events,
 ultima8.cpp	Ultima8Engine::save	na		our save format
 ultima8.cpp	Ultima8Engine::saveGameState	na		our save format
 ultima8.cpp	Ultima8Engine::saveGameStream	na		our save format
+ultima8.cpp	Ultima8Engine::setAvatarInStasis	fixed	10e8:3696	stasis on: clrInCombat for an in-combat living Silencer; test use-stasis-combat
 ultima8.cpp	Ultima8Engine::setError	na		engine/port glue (startup, paths, events, paint, settings)
 ultima8.cpp	Ultima8Engine::setupCoreGumps	na		engine/port glue (startup, paths, events, paint, settings)
 ultima8.cpp	Ultima8Engine::setupGame	na		engine/port glue (startup, paths, events, paint, settings)
@@ -2079,7 +2080,7 @@ world/item.cpp	Item::I_setUnkEggType	na		No Regret table only
 world/item.cpp	Item::I_shoot	todo	10a0:38d1	orig launches via 1040:00a6/0290 (missile); compare with MissileTracker
 world/item.cpp	Item::I_touch	checked	10a0:2514	repaint only (1198); nothing to do in our renderer
 world/item.cpp	Item::I_unequip	checked	10a0:2a68	event 0xB (mask 0x800)
-world/item.cpp	Item::I_use	todo	10a0:2667	orig: dead NPC -> 0; NPC for which 10e8:1f2d is true and not the avatar -> 0; else use event 1. ScummVM has no NPC checks: find what 1f2d is
+world/item.cpp	Item::I_use	fixed	10a0:2667	no use event for a dead NPC or an in-combat NPC other than object 1 (1f2d = isInCombat); test use-stasis-combat
 world/item.cpp	Item::Item	na		object glue
 world/item.cpp	Item::animateItem	todo		anim types 1-6 by shape info: compare with the original item animation process
 world/item.cpp	Item::ascend	u8		used by Ultima 8 I_ascend
@@ -2106,7 +2107,7 @@ world/item.cpp	Item::callUsecodeEvent_schedule	u8		Ultima 8 schedules
 world/item.cpp	Item::callUsecodeEvent_unequip	na		usecode dispatch glue; Crusader uses unequipWithParam
 world/item.cpp	Item::callUsecodeEvent_unequipWithParam	checked	10a0:2a68	unequip event with param
 world/item.cpp	Item::callUsecodeEvent_unhatch	checked	1090:065c	egg unhatch = event 0x15 (PR #130 notes)
-world/item.cpp	Item::callUsecodeEvent_use	todo	10a0:2667	use event; check 10e8:1f2d path (I_use lead)
+world/item.cpp	Item::callUsecodeEvent_use	na		dispatch; NPC checks live in I_use (fixed)
 world/item.cpp	Item::canDrag	u8		Ultima 8 dragging
 world/item.cpp	Item::canExistAt	checked	1148:0b67	via CurrentMap::canExistAtCru (PR #133)
 world/item.cpp	Item::canMergeWith	todo		stack merging of ammo/credits not compared yet
@@ -2118,6 +2119,7 @@ world/item.cpp	Item::closeBark	u8		Ultima 8 barks
 world/item.cpp	Item::closeGump	u8		Ultima 8 container gumps
 world/item.cpp	Item::collideMove	todo	10e0:0b39	sweep/hit handling vs original sweep; large, needs a dedicated pass
 world/item.cpp	Item::countNearby	na		helper for intrinsics (checked via their own rows)
+world/item.cpp	Item::cruUseAllowed	fixed	10a0:2667	Templar helper for I_use NPC checks; test use-stasis-combat
 world/item.cpp	Item::destroy	todo		I_destroy makes items within 0x608 fall for 8 shapes (lead)
 world/item.cpp	Item::dumpInfo	na		debug output
 world/item.cpp	Item::ensureGravityProcess	todo	1038:0395	gravity process start; compare with original setGravity
@@ -2182,7 +2184,7 @@ world/item.cpp	Item::setGumpLocation	u8		Ultima 8 container gumps
 world/item.cpp	Item::setLocation	na		accessor
 world/item.cpp	Item::setShape	checked	10a0:06a5	I_setShape
 world/item.cpp	Item::setupLerp	na		render interpolation
-world/item.cpp	Item::use	todo	10a0:2667	use: check the 10e8:1f2d path (I_use lead)
+world/item.cpp	Item::use	na		dispatch; NPC checks live in I_use (fixed)
 world/item.cpp	Item::~Item	na		glue
 world/item_factory.cpp	ItemFactory::createActor	na		object creation glue (NPC data set by createActorCru rows)
 world/item_factory.cpp	ItemFactory::createItem	todo		Crusader init (damage points from damage info, weapon clip quality, ammo/bomb quality 1) not compared
@@ -2264,48 +2266,48 @@ world/split_item_process.cpp	SplitItemProcess::loadData	u8		Ultima 8 stack split
 world/split_item_process.cpp	SplitItemProcess::run	u8		Ultima 8 stack splitting
 world/split_item_process.cpp	SplitItemProcess::saveData	u8		Ultima 8 stack splitting
 world/sprite_process.cpp	SpriteProcess::I_createSprite	todo	1138:00de	orig: when 1478:27fe is set, shapes 0x31c-0x327 go another way (1138:0007; gore/blood option?)
-world/sprite_process.cpp	SpriteProcess::SpriteProcess	todo		
-world/sprite_process.cpp	SpriteProcess::init	todo		
-world/sprite_process.cpp	SpriteProcess::loadData	todo		
-world/sprite_process.cpp	SpriteProcess::move	todo		
-world/sprite_process.cpp	SpriteProcess::run	todo		
-world/sprite_process.cpp	SpriteProcess::saveData	todo		
-world/sprite_process.cpp	SpriteProcess::~SpriteProcess	todo		
-world/super_sprite_process.cpp	SuperSpriteProcess::SuperSpriteProcess	todo		
-world/super_sprite_process.cpp	SuperSpriteProcess::advanceFrame	todo		
-world/super_sprite_process.cpp	SuperSpriteProcess::areaSearch	todo		
+world/sprite_process.cpp	SpriteProcess::SpriteProcess	todo	1138:00de	compare with the original sprite create (1478:27fe branch for shapes 0x31c-0x327)
+world/sprite_process.cpp	SpriteProcess::init	todo	1138:00de	with the ctor
+world/sprite_process.cpp	SpriteProcess::loadData	na		our save format
+world/sprite_process.cpp	SpriteProcess::move	na		helper
+world/sprite_process.cpp	SpriteProcess::run	todo		frame step/delay/repeats vs the original sprite process run not compared
+world/sprite_process.cpp	SpriteProcess::saveData	na		our save format
+world/sprite_process.cpp	SpriteProcess::~SpriteProcess	na		glue
+world/super_sprite_process.cpp	SuperSpriteProcess::SuperSpriteProcess	checked	1138:09c9	shot spread (see docs/accuracy.md)
+world/super_sprite_process.cpp	SuperSpriteProcess::advanceFrame	todo		shot sprite frame stepping not compared
+world/super_sprite_process.cpp	SuperSpriteProcess::areaSearch	todo		hit search used by hitAndFinish (1138:1098, fixed #185) and splash: own rules not compared
 world/super_sprite_process.cpp	SuperSpriteProcess::bounceOff	fixed	1138:151d	fire type 5 roof bounce (#181)
-world/super_sprite_process.cpp	SuperSpriteProcess::destroyItemOrTerminate	todo		
+world/super_sprite_process.cpp	SuperSpriteProcess::destroyItemOrTerminate	todo	1138:1098	end of shot: compare with hitAndFinish tail
 world/super_sprite_process.cpp	SuperSpriteProcess::hitAndFinish	fixed	1138:1098	single sweep, clamp x32, NPC dir (#185)
-world/super_sprite_process.cpp	SuperSpriteProcess::loadData	todo		
-world/super_sprite_process.cpp	SuperSpriteProcess::makeBulletSplash	todo		
-world/super_sprite_process.cpp	SuperSpriteProcess::move	todo		
+world/super_sprite_process.cpp	SuperSpriteProcess::loadData	na		our save format
+world/super_sprite_process.cpp	SuperSpriteProcess::makeBulletSplash	checked	1138:1098	splash with hit point (PRs #151/#185)
+world/super_sprite_process.cpp	SuperSpriteProcess::move	na		helper
 world/super_sprite_process.cpp	SuperSpriteProcess::run	checked		see docs/accuracy.md
-world/super_sprite_process.cpp	SuperSpriteProcess::saveData	todo		
-world/super_sprite_process.cpp	SuperSpriteProcess::terminate	todo		
-world/super_sprite_process.cpp	SuperSpriteProcess::~SuperSpriteProcess	todo		
-world/target_reticle_process.cpp	TargetReticleProcess::TargetReticleProcess	todo		
-world/target_reticle_process.cpp	TargetReticleProcess::avatarMoved	todo		
-world/target_reticle_process.cpp	TargetReticleProcess::clearSprite	todo		
+world/super_sprite_process.cpp	SuperSpriteProcess::saveData	na		our save format
+world/super_sprite_process.cpp	SuperSpriteProcess::terminate	todo		shot end cleanup not compared
+world/super_sprite_process.cpp	SuperSpriteProcess::~SuperSpriteProcess	na		glue
+world/target_reticle_process.cpp	TargetReticleProcess::TargetReticleProcess	na		glue
+world/target_reticle_process.cpp	TargetReticleProcess::avatarMoved	na		bookkeeping
+world/target_reticle_process.cpp	TargetReticleProcess::clearSprite	na		bookkeeping
 world/target_reticle_process.cpp	TargetReticleProcess::findTargetItem	checked		see docs/accuracy.md
-world/target_reticle_process.cpp	TargetReticleProcess::getDrawSizePct	todo		
+world/target_reticle_process.cpp	TargetReticleProcess::getDrawSizePct	deviation		Templar accuracy reticle (reticle_accuracy)
 world/target_reticle_process.cpp	TargetReticleProcess::getReticlePoint	checked		see docs/accuracy.md
-world/target_reticle_process.cpp	TargetReticleProcess::hitChance	todo		
-world/target_reticle_process.cpp	TargetReticleProcess::itemMoved	todo		
-world/target_reticle_process.cpp	TargetReticleProcess::loadData	todo		
-world/target_reticle_process.cpp	TargetReticleProcess::modernShape	todo		
-world/target_reticle_process.cpp	TargetReticleProcess::putTargetReticleOnItem	todo		
-world/target_reticle_process.cpp	TargetReticleProcess::run	todo		
-world/target_reticle_process.cpp	TargetReticleProcess::saveData	todo		
-world/target_reticle_process.cpp	TargetReticleProcess::toggle	todo		
-world/target_reticle_process.cpp	TargetReticleProcess::toggleReticleStyle	todo		
-world/target_reticle_process.cpp	TargetReticleProcess::updateAccuracySize	todo		
-world/target_reticle_process.cpp	TargetReticleProcess::~TargetReticleProcess	todo		
-world/teleport_egg.cpp	TeleportEgg::TeleportEgg	todo		
-world/teleport_egg.cpp	TeleportEgg::hatch	todo		
-world/teleport_egg.cpp	TeleportEgg::loadData	todo		
-world/teleport_egg.cpp	TeleportEgg::saveData	todo		
-world/teleport_egg.cpp	TeleportEgg::~TeleportEgg	todo		
+world/target_reticle_process.cpp	TargetReticleProcess::hitChance	deviation		Templar accuracy reticle (reticle_accuracy)
+world/target_reticle_process.cpp	TargetReticleProcess::itemMoved	na		reticle follows its item
+world/target_reticle_process.cpp	TargetReticleProcess::loadData	na		our save format
+world/target_reticle_process.cpp	TargetReticleProcess::modernShape	deviation		Templar modern reticle shape option
+world/target_reticle_process.cpp	TargetReticleProcess::putTargetReticleOnItem	deviation		original lock-on frames kept with ACCURACY RETICLE off; on = Templar sizing (docs/accuracy.md)
+world/target_reticle_process.cpp	TargetReticleProcess::run	checked	1130:0459	picker 1120:0158 + placement (see docs/accuracy.md)
+world/target_reticle_process.cpp	TargetReticleProcess::saveData	na		our save format
+world/target_reticle_process.cpp	TargetReticleProcess::toggle	na		option toggle
+world/target_reticle_process.cpp	TargetReticleProcess::toggleReticleStyle	deviation		Templar reticle style option
+world/target_reticle_process.cpp	TargetReticleProcess::updateAccuracySize	deviation		Templar accuracy reticle (reticle_accuracy)
+world/target_reticle_process.cpp	TargetReticleProcess::~TargetReticleProcess	na		glue
+world/teleport_egg.cpp	TeleportEgg::TeleportEgg	na		glue
+world/teleport_egg.cpp	TeleportEgg::hatch	checked	1090:05fd	hatch = event 7 / teleport process 1090:0072 (PR #130 notes)
+world/teleport_egg.cpp	TeleportEgg::loadData	na		our save format
+world/teleport_egg.cpp	TeleportEgg::saveData	na		our save format
+world/teleport_egg.cpp	TeleportEgg::~TeleportEgg	na		glue
 world/world.cpp	World::I_clrAlertActive	checked	10d8:0121	alarm items frames as setAlertActiveRemorse
 world/world.cpp	World::I_gameDifficulty	todo		demo address 10e8:38d5 is another routine
 world/world.cpp	World::I_getAlertActive	checked	10d8:0243	1478:12c8
@@ -2313,21 +2315,21 @@ world/world.cpp	World::I_getControlledNPCNum	checked	1130:0010	1478:27c8
 world/world.cpp	World::I_resetVargasShield	fixed	1128:0000	only while not used up (nonzero); test setquality-vargas
 world/world.cpp	World::I_setAlertActive	checked	10d8:0000	shape 0x477 frame +2 below 2, others 0 -> 1
 world/world.cpp	World::I_setControlledNPCNum	todo	1130:0000	orig = 1130:2c09: compare with World::setControlledNPCNum
-world/world.cpp	World::World	todo		
-world/world.cpp	World::clear	todo		
-world/world.cpp	World::initMaps	todo		
+world/world.cpp	World::World	na		glue
+world/world.cpp	World::clear	na		glue
+world/world.cpp	World::initMaps	na		map data glue
 world/world.cpp	World::load	checked		see docs/accuracy.md
-world/world.cpp	World::loadItemCachNPCData	todo		
-world/world.cpp	World::loadMaps	todo		
-world/world.cpp	World::loadNonFixed	todo		
-world/world.cpp	World::reset	todo		
-world/world.cpp	World::save	todo		
-world/world.cpp	World::saveMaps	todo		
-world/world.cpp	World::setAlertActive	todo		
-world/world.cpp	World::setAlertActiveRegret	todo		
-world/world.cpp	World::setAlertActiveRemorse	todo		
-world/world.cpp	World::setControlledNPCNum	todo		
-world/world.cpp	World::setGameDifficulty	todo		
-world/world.cpp	World::switchMap	todo		
-world/world.cpp	World::worldStats	todo		
-world/world.cpp	World::~World	todo		
+world/world.cpp	World::loadItemCachNPCData	na		ITEMCACH/NPCDATA parsing (data)
+world/world.cpp	World::loadMaps	na		our save format
+world/world.cpp	World::loadNonFixed	na		map data loading
+world/world.cpp	World::reset	na		glue
+world/world.cpp	World::save	na		our save format
+world/world.cpp	World::saveMaps	na		our save format
+world/world.cpp	World::setAlertActive	checked	10d8:0000	set/clear dispatch (I_setAlertActive/I_clrAlertActive)
+world/world.cpp	World::setAlertActiveRegret	na		No Regret only
+world/world.cpp	World::setAlertActiveRemorse	checked	10d8:0000	alarm item frames (0x477 +2 below 2, others 0->1; clear 10d8:0121)
+world/world.cpp	World::setControlledNPCNum	todo	1130:2c09	compare with the original setter
+world/world.cpp	World::setGameDifficulty	deviation		starting spare clips 3/3/2/1 by difficulty (owner, PR 100); ammo data per difficulty
+world/world.cpp	World::switchMap	todo		compare with the original map switch (I_switchMap lead)
+world/world.cpp	World::worldStats	na		debug output
+world/world.cpp	World::~World	na		glue

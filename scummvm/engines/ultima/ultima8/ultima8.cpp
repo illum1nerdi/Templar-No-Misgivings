@@ -1997,6 +1997,20 @@ uint32 Ultima8Engine::I_getCurrentTimerTick(const uint8 * /*args*/,
 	return Kernel::get_instance()->getTickNum();
 }
 
+#ifdef TEMPLAR
+void Ultima8Engine::setAvatarInStasis(bool stat) {
+	_avatarInStasis = stat;
+	// The original's stasis setter (10e8:3696) also calls clrInCombat
+	// (10e8:31a1) on object 1 when stasis turns on and the Silencer is in
+	// combat and not dead. ScummVM only set the flag.
+	if (stat && GAME_IS_CRUSADER) {
+		MainActor *av = getMainActor();
+		if (av && av->isInCombat() && !av->isDead())
+			av->clearInCombat();
+	}
+}
+
+#endif
 uint32 Ultima8Engine::I_setAvatarInStasis(const uint8 *args, unsigned int argsize) {
 	ARG_SINT16(stasis);
 	get_instance()->setAvatarInStasis(stasis != 0);

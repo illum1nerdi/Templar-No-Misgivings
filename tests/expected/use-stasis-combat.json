@@ -1,0 +1,18 @@
+{
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "use npc 3: incombat 0 dead 0 allowed 1",
+    "incombat npc 3: 1",
+    "use npc 3: incombat 1 dead 0 allowed 0",
+    "incombat npc 1: 1",
+    "use npc 1: incombat 1 dead 0 allowed 1",
+    "incombat npc 3: 0",
+    "use npc 3: incombat 0 dead 0 allowed 1",
+    "stasis 1: silencer incombat 0",
+    "stasis 0: silencer incombat 0",
+    "incombat npc 1: 1",
+    "stasis 0: silencer incombat 1"
+  ]
+}

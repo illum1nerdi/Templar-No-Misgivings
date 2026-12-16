@@ -3680,9 +3680,29 @@ uint32 Item::I_look(const uint8 *args, unsigned int /*argsize*/) {
 	return item->callUsecodeEvent_look();
 }
 
+#ifdef TEMPLAR
+bool Item::cruUseAllowed() const {
+	// Crusader I_use (10a0:2667): an NPC (1..255) that is dead, or in combat
+	// and not the Silencer (object 1), gets no use event (returns 0).
+	if (!GAME_IS_CRUSADER)
+		return true;
+	const Actor *actor = dynamic_cast<const Actor *>(this);
+	if (!actor || actor->getObjId() >= 256)
+		return true;
+	if (actor->isDead())
+		return false;
+	return !(actor->isInCombat() && actor->getObjId() != kMainActorId);
+}
+
+#endif
 uint32 Item::I_use(const uint8 *args, unsigned int /*argsize*/) {
 	ARG_ITEM_FROM_PTR(item);
 	if (!item) return 0;
+
+#ifdef TEMPLAR
+	if (!item->cruUseAllowed())
+		return 0;
+#endif
 
 	return item->callUsecodeEvent_use();
 }
