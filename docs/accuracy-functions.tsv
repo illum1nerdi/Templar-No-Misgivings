@@ -1742,73 +1742,73 @@ world/actors/npc_dat.cpp	NPCDat::NPCDat	na		NPCDAT parsing (data)
 world/actors/npc_dat.cpp	NPCDat::load	na		NPCDAT parsing (data)
 world/actors/npc_dat.cpp	NPCDat::randomlyGetStrongerWeaponTypes	todo		spawned NPC weapon upgrade by difficulty: compare with the spawner path (10d8:0247, 10a0:3d3f)
 world/actors/pace_process.cpp	PaceProcess::PaceProcess	checked	10e8:2cfa	created by setActivity; pace run 1100:0708 (#120)
-world/actors/pace_process.cpp	PaceProcess::loadData	todo		
-world/actors/pace_process.cpp	PaceProcess::maybeStartDefaultActivity1	todo		
-world/actors/pace_process.cpp	PaceProcess::run	todo		
-world/actors/pace_process.cpp	PaceProcess::saveData	todo		
-world/actors/pathfinder.cpp	PathNodeCmp::operator	todo		
-world/actors/pathfinder.cpp	Pathfinder::Pathfinder	todo		
-world/actors/pathfinder.cpp	Pathfinder::alreadyVisited	todo		
-world/actors/pathfinder.cpp	Pathfinder::canReach	todo		
-world/actors/pathfinder.cpp	Pathfinder::checkTarget	todo		
-world/actors/pathfinder.cpp	Pathfinder::costHeuristic	todo		
-world/actors/pathfinder.cpp	Pathfinder::expandNode	todo		
-world/actors/pathfinder.cpp	Pathfinder::init	todo		
-world/actors/pathfinder.cpp	Pathfinder::newNode	todo		
-world/actors/pathfinder.cpp	Pathfinder::pathfind	todo		
-world/actors/pathfinder.cpp	Pathfinder::setTarget	todo		
-world/actors/pathfinder.cpp	Pathfinder::~Pathfinder	todo		
-world/actors/pathfinder.cpp	PathfindingState::checkHit	todo		
-world/actors/pathfinder.cpp	PathfindingState::checkItem	todo		
-world/actors/pathfinder.cpp	PathfindingState::checkPoint	todo		
-world/actors/pathfinder.cpp	PathfindingState::load	todo		
-world/actors/pathfinder_process.cpp	PathfinderProcess::PathfinderProcess	todo		
-world/actors/pathfinder_process.cpp	PathfinderProcess::loadData	todo		
-world/actors/pathfinder_process.cpp	PathfinderProcess::run	todo		
-world/actors/pathfinder_process.cpp	PathfinderProcess::saveData	todo		
-world/actors/pathfinder_process.cpp	PathfinderProcess::terminate	todo		
-world/actors/pathfinder_process.cpp	PathfinderProcess::~PathfinderProcess	todo		
-world/actors/quick_avatar_mover_process.cpp	QuickAvatarMoverProcess::QuickAvatarMoverProcess	todo		
-world/actors/quick_avatar_mover_process.cpp	QuickAvatarMoverProcess::get_instance	todo		
-world/actors/quick_avatar_mover_process.cpp	QuickAvatarMoverProcess::loadData	todo		
-world/actors/quick_avatar_mover_process.cpp	QuickAvatarMoverProcess::onActionDown	todo		
-world/actors/quick_avatar_mover_process.cpp	QuickAvatarMoverProcess::onActionUp	todo		
-world/actors/quick_avatar_mover_process.cpp	QuickAvatarMoverProcess::run	todo		
-world/actors/quick_avatar_mover_process.cpp	QuickAvatarMoverProcess::saveData	todo		
-world/actors/quick_avatar_mover_process.cpp	QuickAvatarMoverProcess::terminate	todo		
-world/actors/quick_avatar_mover_process.cpp	QuickAvatarMoverProcess::~QuickAvatarMoverProcess	todo		
-world/actors/resurrection_process.cpp	ResurrectionProcess::ResurrectionProcess	todo		
-world/actors/resurrection_process.cpp	ResurrectionProcess::loadData	todo		
-world/actors/resurrection_process.cpp	ResurrectionProcess::run	todo		
-world/actors/resurrection_process.cpp	ResurrectionProcess::saveData	todo		
-world/actors/rolling_thunder_process.cpp	RollingThunderProcess::RollingThunderProcess	todo		
-world/actors/rolling_thunder_process.cpp	RollingThunderProcess::checkDir	todo		
-world/actors/rolling_thunder_process.cpp	RollingThunderProcess::checkForSpiderBomb	todo		
-world/actors/rolling_thunder_process.cpp	RollingThunderProcess::checkTimer	todo		
-world/actors/rolling_thunder_process.cpp	RollingThunderProcess::fireDistance	todo		
-world/actors/rolling_thunder_process.cpp	RollingThunderProcess::loadData	todo		
-world/actors/rolling_thunder_process.cpp	RollingThunderProcess::run	todo		
-world/actors/rolling_thunder_process.cpp	RollingThunderProcess::saveData	todo		
-world/actors/rolling_thunder_process.cpp	RollingThunderProcess::sleepFor60Ticks	todo		
-world/actors/scheduler_process.cpp	SchedulerProcess::SchedulerProcess	todo		
-world/actors/scheduler_process.cpp	SchedulerProcess::loadData	todo		
-world/actors/scheduler_process.cpp	SchedulerProcess::run	todo		
-world/actors/scheduler_process.cpp	SchedulerProcess::saveData	todo		
-world/actors/surrender_process.cpp	SurrenderProcess::SurrenderProcess	todo		
-world/actors/surrender_process.cpp	SurrenderProcess::checkRandomSoundRegret	todo		
-world/actors/surrender_process.cpp	SurrenderProcess::checkRandomSoundRemorse	todo		
-world/actors/surrender_process.cpp	SurrenderProcess::loadData	todo		
-world/actors/surrender_process.cpp	SurrenderProcess::readyForNextSoundRegret	todo		
+world/actors/pace_process.cpp	PaceProcess::loadData	na		our save format
+world/actors/pace_process.cpp	PaceProcess::maybeStartDefaultActivity1	checked	1100:0708	part of the pace run (#120)
+world/actors/pace_process.cpp	PaceProcess::run	fixed	1100:0708	(#120) surrender test was inverted
+world/actors/pace_process.cpp	PaceProcess::saveData	na		our save format
+world/actors/pathfinder.cpp	PathNodeCmp::operator	u8		generic A* pathfinder: Ultima 8 intrinsics/loiter and map clicks (Crusader uses CruPathfinderProcess)
+world/actors/pathfinder.cpp	Pathfinder::Pathfinder	u8		generic A* pathfinder: Ultima 8 intrinsics/loiter and map clicks (Crusader uses CruPathfinderProcess)
+world/actors/pathfinder.cpp	Pathfinder::alreadyVisited	u8		generic A* pathfinder: Ultima 8 intrinsics/loiter and map clicks (Crusader uses CruPathfinderProcess)
+world/actors/pathfinder.cpp	Pathfinder::canReach	u8		generic A* pathfinder: Ultima 8 intrinsics/loiter and map clicks (Crusader uses CruPathfinderProcess)
+world/actors/pathfinder.cpp	Pathfinder::checkTarget	u8		generic A* pathfinder: Ultima 8 intrinsics/loiter and map clicks (Crusader uses CruPathfinderProcess)
+world/actors/pathfinder.cpp	Pathfinder::costHeuristic	u8		generic A* pathfinder: Ultima 8 intrinsics/loiter and map clicks (Crusader uses CruPathfinderProcess)
+world/actors/pathfinder.cpp	Pathfinder::expandNode	u8		generic A* pathfinder: Ultima 8 intrinsics/loiter and map clicks (Crusader uses CruPathfinderProcess)
+world/actors/pathfinder.cpp	Pathfinder::init	u8		generic A* pathfinder: Ultima 8 intrinsics/loiter and map clicks (Crusader uses CruPathfinderProcess)
+world/actors/pathfinder.cpp	Pathfinder::newNode	u8		generic A* pathfinder: Ultima 8 intrinsics/loiter and map clicks (Crusader uses CruPathfinderProcess)
+world/actors/pathfinder.cpp	Pathfinder::pathfind	u8		generic A* pathfinder: Ultima 8 intrinsics/loiter and map clicks (Crusader uses CruPathfinderProcess)
+world/actors/pathfinder.cpp	Pathfinder::setTarget	u8		generic A* pathfinder: Ultima 8 intrinsics/loiter and map clicks (Crusader uses CruPathfinderProcess)
+world/actors/pathfinder.cpp	Pathfinder::~Pathfinder	u8		generic A* pathfinder: Ultima 8 intrinsics/loiter and map clicks (Crusader uses CruPathfinderProcess)
+world/actors/pathfinder.cpp	PathfindingState::checkHit	u8		generic A* pathfinder: Ultima 8 intrinsics/loiter and map clicks (Crusader uses CruPathfinderProcess)
+world/actors/pathfinder.cpp	PathfindingState::checkItem	u8		generic A* pathfinder: Ultima 8 intrinsics/loiter and map clicks (Crusader uses CruPathfinderProcess)
+world/actors/pathfinder.cpp	PathfindingState::checkPoint	u8		generic A* pathfinder: Ultima 8 intrinsics/loiter and map clicks (Crusader uses CruPathfinderProcess)
+world/actors/pathfinder.cpp	PathfindingState::load	na		our save format
+world/actors/pathfinder_process.cpp	PathfinderProcess::PathfinderProcess	u8		generic A* pathfinder: Ultima 8 intrinsics/loiter and map clicks (Crusader uses CruPathfinderProcess)
+world/actors/pathfinder_process.cpp	PathfinderProcess::loadData	na		our save format
+world/actors/pathfinder_process.cpp	PathfinderProcess::run	u8		generic A* pathfinder: Ultima 8 intrinsics/loiter and map clicks (Crusader uses CruPathfinderProcess)
+world/actors/pathfinder_process.cpp	PathfinderProcess::saveData	na		our save format
+world/actors/pathfinder_process.cpp	PathfinderProcess::terminate	u8		generic A* pathfinder: Ultima 8 intrinsics/loiter and map clicks (Crusader uses CruPathfinderProcess)
+world/actors/pathfinder_process.cpp	PathfinderProcess::~PathfinderProcess	u8		generic A* pathfinder: Ultima 8 intrinsics/loiter and map clicks (Crusader uses CruPathfinderProcess)
+world/actors/quick_avatar_mover_process.cpp	QuickAvatarMoverProcess::QuickAvatarMoverProcess	na		debug mover (cheat)
+world/actors/quick_avatar_mover_process.cpp	QuickAvatarMoverProcess::get_instance	na		debug mover (cheat)
+world/actors/quick_avatar_mover_process.cpp	QuickAvatarMoverProcess::loadData	na		our save format
+world/actors/quick_avatar_mover_process.cpp	QuickAvatarMoverProcess::onActionDown	na		debug mover (cheat)
+world/actors/quick_avatar_mover_process.cpp	QuickAvatarMoverProcess::onActionUp	na		debug mover (cheat)
+world/actors/quick_avatar_mover_process.cpp	QuickAvatarMoverProcess::run	na		debug mover (cheat)
+world/actors/quick_avatar_mover_process.cpp	QuickAvatarMoverProcess::saveData	na		our save format
+world/actors/quick_avatar_mover_process.cpp	QuickAvatarMoverProcess::terminate	na		debug mover (cheat)
+world/actors/quick_avatar_mover_process.cpp	QuickAvatarMoverProcess::~QuickAvatarMoverProcess	na		debug mover (cheat)
+world/actors/resurrection_process.cpp	ResurrectionProcess::ResurrectionProcess	u8		Ultima 8 only
+world/actors/resurrection_process.cpp	ResurrectionProcess::loadData	na		our save format
+world/actors/resurrection_process.cpp	ResurrectionProcess::run	u8		Ultima 8 only
+world/actors/resurrection_process.cpp	ResurrectionProcess::saveData	na		our save format
+world/actors/rolling_thunder_process.cpp	RollingThunderProcess::RollingThunderProcess	na		No Regret only
+world/actors/rolling_thunder_process.cpp	RollingThunderProcess::checkDir	na		No Regret only
+world/actors/rolling_thunder_process.cpp	RollingThunderProcess::checkForSpiderBomb	na		No Regret only
+world/actors/rolling_thunder_process.cpp	RollingThunderProcess::checkTimer	na		No Regret only
+world/actors/rolling_thunder_process.cpp	RollingThunderProcess::fireDistance	na		No Regret only
+world/actors/rolling_thunder_process.cpp	RollingThunderProcess::loadData	na		our save format
+world/actors/rolling_thunder_process.cpp	RollingThunderProcess::run	na		No Regret only
+world/actors/rolling_thunder_process.cpp	RollingThunderProcess::saveData	na		our save format
+world/actors/rolling_thunder_process.cpp	RollingThunderProcess::sleepFor60Ticks	na		No Regret only
+world/actors/scheduler_process.cpp	SchedulerProcess::SchedulerProcess	u8		Ultima 8 only
+world/actors/scheduler_process.cpp	SchedulerProcess::loadData	na		our save format
+world/actors/scheduler_process.cpp	SchedulerProcess::run	u8		Ultima 8 only
+world/actors/scheduler_process.cpp	SchedulerProcess::saveData	na		our save format
+world/actors/surrender_process.cpp	SurrenderProcess::SurrenderProcess	checked	10e8:2cfa	created by setActivity (#120, #195)
+world/actors/surrender_process.cpp	SurrenderProcess::checkRandomSoundRegret	na		No Regret only
+world/actors/surrender_process.cpp	SurrenderProcess::checkRandomSoundRemorse	checked	1100:04ab	same shapes (0x2f7/2f5/2f6/344/597), once per process, only when in range (1128:1c01) and facing; sound tables 1478:1e10.. (sizes not re-counted)
+world/actors/surrender_process.cpp	SurrenderProcess::loadData	na		our save format
+world/actors/surrender_process.cpp	SurrenderProcess::readyForNextSoundRegret	na		No Regret only
 world/actors/surrender_process.cpp	SurrenderProcess::run	fixed	1100:04ab	(#120)
-world/actors/surrender_process.cpp	SurrenderProcess::saveData	todo		
-world/actors/targeted_anim_process.cpp	TargetedAnimProcess::TargetedAnimProcess	todo		
-world/actors/targeted_anim_process.cpp	TargetedAnimProcess::init	todo		
-world/actors/targeted_anim_process.cpp	TargetedAnimProcess::loadData	todo		
-world/actors/targeted_anim_process.cpp	TargetedAnimProcess::saveData	todo		
-world/actors/teleport_to_egg_process.cpp	TeleportToEggProcess::TeleportToEggProcess	todo		
-world/actors/teleport_to_egg_process.cpp	TeleportToEggProcess::loadData	todo		
-world/actors/teleport_to_egg_process.cpp	TeleportToEggProcess::run	todo		
-world/actors/teleport_to_egg_process.cpp	TeleportToEggProcess::saveData	todo		
+world/actors/surrender_process.cpp	SurrenderProcess::saveData	na		our save format
+world/actors/targeted_anim_process.cpp	TargetedAnimProcess::TargetedAnimProcess	u8		Ultima 8 only
+world/actors/targeted_anim_process.cpp	TargetedAnimProcess::init	u8		Ultima 8 only
+world/actors/targeted_anim_process.cpp	TargetedAnimProcess::loadData	na		our save format
+world/actors/targeted_anim_process.cpp	TargetedAnimProcess::saveData	na		our save format
+world/actors/teleport_to_egg_process.cpp	TeleportToEggProcess::TeleportToEggProcess	checked	1090:04ce	teleport process 1090:011f(map, id, stasis)
+world/actors/teleport_to_egg_process.cpp	TeleportToEggProcess::loadData	na		our save format
+world/actors/teleport_to_egg_process.cpp	TeleportToEggProcess::run	todo		compare with the teleport process run (1090:011f vtable)
+world/actors/teleport_to_egg_process.cpp	TeleportToEggProcess::saveData	na		our save format
 world/actors/u8_avatar_mover_process.cpp	U8AvatarMoverProcess::U8AvatarMoverProcess	u8		
 world/actors/u8_avatar_mover_process.cpp	U8AvatarMoverProcess::canAttack	u8		
 world/actors/u8_avatar_mover_process.cpp	U8AvatarMoverProcess::handleCombatMode	u8		
@@ -1819,25 +1819,25 @@ world/actors/u8_avatar_mover_process.cpp	U8AvatarMoverProcess::loadData	u8
 world/actors/u8_avatar_mover_process.cpp	U8AvatarMoverProcess::saveData	u8		
 world/actors/u8_avatar_mover_process.cpp	U8AvatarMoverProcess::step	u8		
 world/actors/u8_avatar_mover_process.cpp	U8AvatarMoverProcess::~U8AvatarMoverProcess	u8		
-world/bobo_boomer_process.cpp	BoboBoomerProcess::BoboBoomerProcess	todo		
-world/bobo_boomer_process.cpp	BoboBoomerProcess::loadData	todo		
-world/bobo_boomer_process.cpp	BoboBoomerProcess::run	todo		
-world/bobo_boomer_process.cpp	BoboBoomerProcess::saveData	todo		
-world/camera_process.cpp	CameraProcess::CameraProcess	todo		
-world/camera_process.cpp	CameraProcess::GetCameraLocation	todo		
-world/camera_process.cpp	CameraProcess::GetLerped	todo		
+world/bobo_boomer_process.cpp	BoboBoomerProcess::BoboBoomerProcess	na		No Regret only
+world/bobo_boomer_process.cpp	BoboBoomerProcess::loadData	na		our save format
+world/bobo_boomer_process.cpp	BoboBoomerProcess::run	na		No Regret only
+world/bobo_boomer_process.cpp	BoboBoomerProcess::saveData	na		our save format
+world/camera_process.cpp	CameraProcess::CameraProcess	todo		camera ctors by moveTo 1180:0cba / setCenterOn 1180:1aa5 (setCenterOn only stores the follow id: earlier lead)
+world/camera_process.cpp	CameraProcess::GetCameraLocation	checked	1180:1cc5	camera point (getCameraX/Y/Z read 1478:8354..)
+world/camera_process.cpp	CameraProcess::GetLerped	na		render interpolation
 world/camera_process.cpp	CameraProcess::I_getCameraX	checked	1180:1cc5	returns the camera point stored by moveTo (1478:8354)
 world/camera_process.cpp	CameraProcess::I_getCameraY	checked	1180:1ccd	1478:8356
 world/camera_process.cpp	CameraProcess::I_getCameraZ	checked	1180:1cd5	1478:8358
 world/camera_process.cpp	CameraProcess::I_moveTo	todo	1180:0cba	big: stores point, caches in chunks (10a8:13dd), scroll limits; see cache-in item #102
-world/camera_process.cpp	CameraProcess::I_scrollTo	todo		
+world/camera_process.cpp	CameraProcess::I_scrollTo	u8		Ultima 8 intrinsic table only
 world/camera_process.cpp	CameraProcess::I_setCenterOn	todo	1180:1aa5	orig only stores the followed item (1478:2bc6); ScummVM's new CameraProcess(item) also jumps the camera at once: check visible effect
-world/camera_process.cpp	CameraProcess::I_startQuake	todo		
-world/camera_process.cpp	CameraProcess::I_stopQuake	todo		
-world/camera_process.cpp	CameraProcess::ResetCameraProcess	todo		
-world/camera_process.cpp	CameraProcess::SetCameraProcess	todo		
-world/camera_process.cpp	CameraProcess::findRoof	todo		
-world/camera_process.cpp	CameraProcess::itemMoved	todo		
+world/camera_process.cpp	CameraProcess::I_startQuake	u8		Ultima 8 intrinsic table only
+world/camera_process.cpp	CameraProcess::I_stopQuake	u8		Ultima 8 intrinsic table only
+world/camera_process.cpp	CameraProcess::ResetCameraProcess	na		glue
+world/camera_process.cpp	CameraProcess::SetCameraProcess	todo		with CameraProcess ctors (1180:0cba, 1180:1aa5)
+world/camera_process.cpp	CameraProcess::findRoof	todo		roof above the camera target: check whether Crusader uses it (black-roof rooms handled separately, #131)
+world/camera_process.cpp	CameraProcess::itemMoved	todo		follow-item update: compare with the original camera follow
 world/camera_process.cpp	CameraProcess::loadData	todo		
 world/camera_process.cpp	CameraProcess::moveToLocation	todo		
 world/camera_process.cpp	CameraProcess::run	todo		
