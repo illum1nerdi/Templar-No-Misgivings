@@ -150,6 +150,7 @@ int BulletTracers::segments(double tick, Segment *out, int max) {
 		Segment &g = out[n++];
 		g.tail = at(s.from, s.dir, tail);
 		g.head = at(s.from, s.dir, head);
+		g.from = s.from;
 		g.pellet = s.pellet;
 		g.muzzle = s.muzzle;
 		// The drawn start blends into the real line by kBlend, or by the hit.

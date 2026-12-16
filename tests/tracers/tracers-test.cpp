@@ -67,13 +67,13 @@ int main() {
 		expect(n == 1 && near(s[0].head.x, 1384), "the head waits at the clear point until the next step is checked");
 		t.clearTo(7, pt(1768, 500, 40));
 		n = t.segments(103, s, BulletTracers::kMax);
-		expect(n == 1 && near(s[0].head.x, 1576) && near(s[0].tail.x, 1000 + 576 - 320),
-		       "the tail trails at most 320 units behind");
+		expect(n == 1 && near(s[0].head.x, 1576) && near(s[0].tail.x, 1000 + 576 - BulletTracers::kMaxTail),
+		       "the tail trails at most kMaxTail behind");
 		expect(n == 1 && near(s[0].alpha, 1.0f), "full strength in flight");
 		// Hit at x=1700.
 		t.end(7, pt(1700, 500, 40));
 		n = t.segments(104, s, BulletTracers::kMax);
-		expect(n == 1 && near(s[0].head.x, 1700) && near(s[0].tail.x, 1000 + 768 - 320), "the head stops at the hit");
+		expect(n == 1 && near(s[0].head.x, 1700) && near(s[0].tail.x, 1000 + 768 - BulletTracers::kMaxTail), "the head stops at the hit");
 		n = t.segments(104.5, s, BulletTracers::kMax);
 		expect(n == 1 && s[0].alpha < 1.0f && s[0].alpha > 0, "it fades as it drains into the hit");
 		n = t.segments(105.5, s, BulletTracers::kMax);
