@@ -1470,99 +1470,99 @@ world/actors/actor.cpp	Actor::getMaxMana	checked	11b0:0192	energy bar divides by
 world/actors/actor.cpp	Actor::giveTreasure	u8		Ultima 8 combat path (Crusader damage is receiveHitCru, fixed #168)
 world/actors/actor.cpp	Actor::hasAnim	na		anim-data lookup helper
 world/actors/actor.cpp	Actor::isBusy	checked	10e8:0119	has anim process (0xF0)
-world/actors/actor.cpp	Actor::isFalling	todo		
-world/actors/actor.cpp	Actor::killAllButCombatProcesses	todo		
-world/actors/actor.cpp	Actor::killAllButFallAnims	todo		
-world/actors/actor.cpp	Actor::loadData	todo		
-world/actors/actor.cpp	Actor::loadMonsterStats	todo		
-world/actors/actor.cpp	Actor::loadMonsterStatsCru	todo		
+world/actors/actor.cpp	Actor::isFalling	checked	10e8:1f0e	original reads NPC +0x59 bit1, set by the gravity process (1038:0395) while it lives = ScummVM gravity pid active
+world/actors/actor.cpp	Actor::killAllButCombatProcesses	todo		type keep-list (F0,F2,208,21D,220,238,243): compare with the original kill calls (11d0:0d0e callers)
+world/actors/actor.cpp	Actor::killAllButFallAnims	todo		compare with the original death/hit kill sequence (1128:026b area)
+world/actors/actor.cpp	Actor::loadData	na		our save format
+world/actors/actor.cpp	Actor::loadMonsterStats	na		dispatcher (Crusader part: loadMonsterStatsCru)
+world/actors/actor.cpp	Actor::loadMonsterStatsCru	todo		ScummVM TODO: no default weapon; original NPC data load gives the weapon (10e8:0152); str = maxHp/2 (see getMaxHP note)
 world/actors/actor.cpp	Actor::loadMonsterStatsU8	u8		
-world/actors/actor.cpp	Actor::receiveHit	todo		
+world/actors/actor.cpp	Actor::receiveHit	na		dispatcher (receiveHitCru fixed #168)
 world/actors/actor.cpp	Actor::receiveHitCru	fixed	1128:026b	(#168)
 world/actors/actor.cpp	Actor::receiveHitU8	u8		
-world/actors/actor.cpp	Actor::removeItem	todo		
-world/actors/actor.cpp	Actor::saveData	todo		
-world/actors/actor.cpp	Actor::schedule	todo		
-world/actors/actor.cpp	Actor::setActivity	todo		
+world/actors/actor.cpp	Actor::removeItem	na		container glue
+world/actors/actor.cpp	Actor::saveData	na		our save format
+world/actors/actor.cpp	Actor::schedule	u8		Ultima 8 schedules
+world/actors/actor.cpp	Actor::setActivity	na		dispatcher (setActivityCru 10e8:2cfa fixed #195)
 world/actors/actor.cpp	Actor::setActivityCru	fixed	10e8:2cfa	no weapon-ready check (ScummVM refused), 0x70-0x72 mapped first, surrender always restarts; surrender refusal (#120)
 world/actors/actor.cpp	Actor::setActivityU8	u8		
-world/actors/actor.cpp	Actor::setDefaultActivity	todo		
-world/actors/actor.cpp	Actor::setEquip	todo		
-world/actors/actor.cpp	Actor::setHomePosition	todo		
-world/actors/actor.cpp	Actor::setInCombat	todo		
-world/actors/actor.cpp	Actor::setInCombatCru	todo		
+world/actors/actor.cpp	Actor::setDefaultActivity	checked	10e8:2be2	I_setDefaultActivity0-2 store NPC +6/+8/+0xa
+world/actors/actor.cpp	Actor::setEquip	todo		original I_setEquip (10e8:27f3) writes NPC record slots +0x1b; ScummVM checks equip types in contents: compare
+world/actors/actor.cpp	Actor::setHomePosition	na		setter (used by the U8 attack/home logic)
+world/actors/actor.cpp	Actor::setInCombat	na		dispatcher
+world/actors/actor.cpp	Actor::setInCombatCru	todo		compare with the combat start in 10e8:2cfa (activities 9-0xc: ready anim, timer3, field97 from guard)
 world/actors/actor.cpp	Actor::setInCombatU8	u8		
-world/actors/actor.cpp	Actor::setToStartOfAnim	todo		
-world/actors/actor.cpp	Actor::teleport	todo		
-world/actors/actor.cpp	Actor::tookHitCru	todo		
+world/actors/actor.cpp	Actor::setToStartOfAnim	na		anim-data helper (frame + flip of first frame)
+world/actors/actor.cpp	Actor::teleport	na		map move glue (I_teleport 10e8:29f2 checked separately)
+world/actors/actor.cpp	Actor::tookHitCru	todo		compare with hurt-frame handling (AFF_HURTY) in the original anim step 1150:1906
 world/actors/actor.cpp	Actor::tryAnim	checked		see docs/accuracy.md
-world/actors/actor.cpp	Actor::turnTowardDir	todo		
-world/actors/actor.cpp	Actor::~Actor	todo		
-world/actors/actor_anim_process.cpp	ActorAnimProcess::ActorAnimProcess	todo		
-world/actors/actor_anim_process.cpp	ActorAnimProcess::doFireWeaponCru	todo		
-world/actors/actor_anim_process.cpp	ActorAnimProcess::doHitSpecial	todo		
-world/actors/actor_anim_process.cpp	ActorAnimProcess::doSpecial	todo		
-world/actors/actor_anim_process.cpp	ActorAnimProcess::dumpInfo	todo		
-world/actors/actor_anim_process.cpp	ActorAnimProcess::getAnimAction	todo		
-world/actors/actor_anim_process.cpp	ActorAnimProcess::getCurrentAnimFrame	todo		
-world/actors/actor_anim_process.cpp	ActorAnimProcess::init	todo		
-world/actors/actor_anim_process.cpp	ActorAnimProcess::loadData	todo		
+world/actors/actor.cpp	Actor::turnTowardDir	todo		turn anim sequence; compare with 10e8:3263 (turn toward) and 1148:009c
+world/actors/actor.cpp	Actor::~Actor	na		process/object glue
+world/actors/actor_anim_process.cpp	ActorAnimProcess::ActorAnimProcess	na		process/object glue
+world/actors/actor_anim_process.cpp	ActorAnimProcess::doFireWeaponCru	todo		fire frame → fireWeapon (1128:11da fixed #184): compare the caller side in 1150:1906
+world/actors/actor_anim_process.cpp	ActorAnimProcess::doHitSpecial	u8		Ultima 8 magic weapon effects
+world/actors/actor_anim_process.cpp	ActorAnimProcess::doSpecial	u8		returns unless Ultima 8
+world/actors/actor_anim_process.cpp	ActorAnimProcess::dumpInfo	na		process/object glue
+world/actors/actor_anim_process.cpp	ActorAnimProcess::getAnimAction	na		accessor
+world/actors/actor_anim_process.cpp	ActorAnimProcess::getCurrentAnimFrame	na		accessor
+world/actors/actor_anim_process.cpp	ActorAnimProcess::init	todo		anim start checks: compare with the original anim process ctor
+world/actors/actor_anim_process.cpp	ActorAnimProcess::loadData	na		our save format
 world/actors/actor_anim_process.cpp	ActorAnimProcess::run	checked		see docs/accuracy.md
-world/actors/actor_anim_process.cpp	ActorAnimProcess::runTick	todo		
-world/actors/actor_anim_process.cpp	ActorAnimProcess::saveData	todo		
-world/actors/actor_anim_process.cpp	ActorAnimProcess::terminate	todo		
-world/actors/actor_bark_notify_process.cpp	ActorBarkNotifyProcess::ActorBarkNotifyProcess	todo		
-world/actors/actor_bark_notify_process.cpp	ActorBarkNotifyProcess::loadData	todo		
-world/actors/actor_bark_notify_process.cpp	ActorBarkNotifyProcess::run	todo		
-world/actors/actor_bark_notify_process.cpp	ActorBarkNotifyProcess::saveData	todo		
-world/actors/actor_bark_notify_process.cpp	ActorBarkNotifyProcess::~ActorBarkNotifyProcess	todo		
-world/actors/ambush_process.cpp	AmbushProcess::AmbushProcess	todo		
-world/actors/ambush_process.cpp	AmbushProcess::loadData	todo		
-world/actors/ambush_process.cpp	AmbushProcess::run	todo		
-world/actors/ambush_process.cpp	AmbushProcess::saveData	todo		
-world/actors/anim_action.cpp	AnimAction::getAnimRange	todo		
-world/actors/anim_action.cpp	AnimAction::getFrame	todo		
-world/actors/anim_action.cpp	AnimAction::loadAnimActionFlags	todo		
-world/actors/animation_tracker.cpp	AnimationTracker::AnimationTracker	todo		
-world/actors/animation_tracker.cpp	AnimationTracker::checkWeaponHit	todo		
-world/actors/animation_tracker.cpp	AnimationTracker::evaluateMaxAnimTravel	todo		
-world/actors/animation_tracker.cpp	AnimationTracker::getAnimFrame	todo		
-world/actors/animation_tracker.cpp	AnimationTracker::getInterpolatedPosition	todo		
-world/actors/animation_tracker.cpp	AnimationTracker::getNextFrame	todo		
-world/actors/animation_tracker.cpp	AnimationTracker::getSpeed	todo		
-world/actors/animation_tracker.cpp	AnimationTracker::init	todo		
-world/actors/animation_tracker.cpp	AnimationTracker::load	todo		
-world/actors/animation_tracker.cpp	AnimationTracker::save	todo		
-world/actors/animation_tracker.cpp	AnimationTracker::setTargetedMode	todo		
+world/actors/actor_anim_process.cpp	ActorAnimProcess::runTick	todo		per-frame anim step: compare with 1150:1906 (step reach traced #211)
+world/actors/actor_anim_process.cpp	ActorAnimProcess::saveData	na		our save format
+world/actors/actor_anim_process.cpp	ActorAnimProcess::terminate	na		process/object glue
+world/actors/actor_bark_notify_process.cpp	ActorBarkNotifyProcess::ActorBarkNotifyProcess	na		process/object glue
+world/actors/actor_bark_notify_process.cpp	ActorBarkNotifyProcess::loadData	na		our save format
+world/actors/actor_bark_notify_process.cpp	ActorBarkNotifyProcess::run	u8		talk anim while a bark is shown (Ultima 8)
+world/actors/actor_bark_notify_process.cpp	ActorBarkNotifyProcess::saveData	na		our save format
+world/actors/actor_bark_notify_process.cpp	ActorBarkNotifyProcess::~ActorBarkNotifyProcess	na		process/object glue
+world/actors/ambush_process.cpp	AmbushProcess::AmbushProcess	na		process/object glue
+world/actors/ambush_process.cpp	AmbushProcess::loadData	na		our save format
+world/actors/ambush_process.cpp	AmbushProcess::run	u8		created only by the Ultima 8 CombatProcess
+world/actors/ambush_process.cpp	AmbushProcess::saveData	na		our save format
+world/actors/anim_action.cpp	AnimAction::getAnimRange	na		anim data access
+world/actors/anim_action.cpp	AnimAction::getFrame	na		anim data access
+world/actors/anim_action.cpp	AnimAction::loadAnimActionFlags	na		anim data parsing
+world/actors/animation_tracker.cpp	AnimationTracker::AnimationTracker	na		process/object glue
+world/actors/animation_tracker.cpp	AnimationTracker::checkWeaponHit	todo		melee hit box from frame attack_range: check whether any Crusader anim uses it
+world/actors/animation_tracker.cpp	AnimationTracker::evaluateMaxAnimTravel	todo		core animation stepping: compare with the anim step 1150:1906 / ANIMPRIM.C (support reach traced in #211)
+world/actors/animation_tracker.cpp	AnimationTracker::getAnimFrame	na		accessor
+world/actors/animation_tracker.cpp	AnimationTracker::getInterpolatedPosition	na		render interpolation
+world/actors/animation_tracker.cpp	AnimationTracker::getNextFrame	todo		core animation stepping: compare with the anim step 1150:1906 / ANIMPRIM.C (support reach traced in #211)
+world/actors/animation_tracker.cpp	AnimationTracker::getSpeed	todo		core animation stepping: compare with the anim step 1150:1906 / ANIMPRIM.C (support reach traced in #211)
+world/actors/animation_tracker.cpp	AnimationTracker::init	todo		core animation stepping: compare with the anim step 1150:1906 / ANIMPRIM.C (support reach traced in #211)
+world/actors/animation_tracker.cpp	AnimationTracker::load	na		our save format
+world/actors/animation_tracker.cpp	AnimationTracker::save	na		our save format
+world/actors/animation_tracker.cpp	AnimationTracker::setTargetedMode	todo		core animation stepping: compare with the anim step 1150:1906 / ANIMPRIM.C (support reach traced in #211)
 world/actors/animation_tracker.cpp	AnimationTracker::step	todo	1150:1906	DOS anim step (ANIMPRIM.C) 1150:1906: on-ground frames use flags 0x11 (step-up), others 4; ground move via 10a0:1841 -> 10e0:15b4 -> 162f
-world/actors/animation_tracker.cpp	AnimationTracker::stepFrom	todo		
-world/actors/animation_tracker.cpp	AnimationTracker::updateActorFlags	todo		
-world/actors/animation_tracker.cpp	AnimationTracker::updateState	todo		
-world/actors/animation_tracker.cpp	AnimationTracker::~AnimationTracker	todo		
-world/actors/attack_process.cpp	AttackProcess::AttackProcess	todo		
+world/actors/animation_tracker.cpp	AnimationTracker::stepFrom	todo		core animation stepping: compare with the anim step 1150:1906 / ANIMPRIM.C (support reach traced in #211)
+world/actors/animation_tracker.cpp	AnimationTracker::updateActorFlags	todo		core animation stepping: compare with the anim step 1150:1906 / ANIMPRIM.C (support reach traced in #211)
+world/actors/animation_tracker.cpp	AnimationTracker::updateState	todo		core animation stepping: compare with the anim step 1150:1906 / ANIMPRIM.C (support reach traced in #211)
+world/actors/animation_tracker.cpp	AnimationTracker::~AnimationTracker	na		process/object glue
+world/actors/attack_process.cpp	AttackProcess::AttackProcess	na		process/object glue
 world/actors/attack_process.cpp	AttackProcess::checkRandomAttackSound	fixed	1108:14f6	(#160)
-world/actors/attack_process.cpp	AttackProcess::checkRandomAttackSoundRegret	todo		
-world/actors/attack_process.cpp	AttackProcess::checkReady	todo		
-world/actors/attack_process.cpp	AttackProcess::checkTimer2PlusDelayElapsed	todo		
-world/actors/attack_process.cpp	AttackProcess::dumpInfo	todo		
+world/actors/attack_process.cpp	AttackProcess::checkRandomAttackSoundRegret	na		No Regret only
+world/actors/attack_process.cpp	AttackProcess::checkReady	checked	1108:14f6	part of genericAttack (#122)
+world/actors/attack_process.cpp	AttackProcess::checkTimer2PlusDelayElapsed	checked	1108:14f6	firing timers matched (#126)
+world/actors/attack_process.cpp	AttackProcess::dumpInfo	na		process/object glue
 world/actors/attack_process.cpp	AttackProcess::genericAttack	fixed	1108:14f6	(#122)
-world/actors/attack_process.cpp	AttackProcess::getAttackData	todo		
-world/actors/attack_process.cpp	AttackProcess::getRandomAttackSoundRegret	todo		
-world/actors/attack_process.cpp	AttackProcess::loadData	todo		
-world/actors/attack_process.cpp	AttackProcess::pathfindToItemInNPCData	todo		
+world/actors/attack_process.cpp	AttackProcess::getAttackData	checked	1108:06b9	tactic interpreter data slots (#120); ScummVM bound check skips the last slot (harmless)
+world/actors/attack_process.cpp	AttackProcess::getRandomAttackSoundRegret	na		No Regret only
+world/actors/attack_process.cpp	AttackProcess::loadData	na		our save format
+world/actors/attack_process.cpp	AttackProcess::pathfindToItemInNPCData	todo		pathfind to target (range 12, 0x80) + delay 10: compare with the tactic op that starts it
 world/actors/attack_process.cpp	AttackProcess::randomTurnCru	fixed	1108:17a5	(#165)
-world/actors/attack_process.cpp	AttackProcess::readNextWordRaw	todo		
-world/actors/attack_process.cpp	AttackProcess::readNextWordWithData	todo		
-world/actors/attack_process.cpp	AttackProcess::readyForNextSound	todo		
+world/actors/attack_process.cpp	AttackProcess::readNextWordRaw	checked	1108:06b9	tactic interpreter (#120)
+world/actors/attack_process.cpp	AttackProcess::readNextWordWithData	checked	1108:06b9	tactic interpreter (#120)
+world/actors/attack_process.cpp	AttackProcess::readyForNextSound	checked	1108:14f6	attack sound timing (#160)
 world/actors/attack_process.cpp	AttackProcess::run	checked		see docs/accuracy.md
-world/actors/attack_process.cpp	AttackProcess::saveData	todo		
-world/actors/attack_process.cpp	AttackProcess::setAttackData	todo		
-world/actors/attack_process.cpp	AttackProcess::setBlockNo	todo		
-world/actors/attack_process.cpp	AttackProcess::setTacticNo	todo		
-world/actors/attack_process.cpp	AttackProcess::setTimer3	todo		
-world/actors/attack_process.cpp	AttackProcess::sleep	todo		
-world/actors/attack_process.cpp	AttackProcess::terminate	todo		
-world/actors/attack_process.cpp	AttackProcess::timeNowToTimerVal2	todo		
+world/actors/attack_process.cpp	AttackProcess::saveData	na		our save format
+world/actors/attack_process.cpp	AttackProcess::setAttackData	checked	1108:06b9	tactic interpreter data slots (#120); upstream missing return makes it always warn (log only)
+world/actors/attack_process.cpp	AttackProcess::setBlockNo	checked	1108:06b9	tactic interpreter (#120)
+world/actors/attack_process.cpp	AttackProcess::setTacticNo	checked	1108:06b9	tactic interpreter (#120)
+world/actors/attack_process.cpp	AttackProcess::setTimer3	fixed	1108:1485	(#126) 8-17 s
+world/actors/attack_process.cpp	AttackProcess::sleep	na		delay helper
+world/actors/attack_process.cpp	AttackProcess::terminate	na		process/object glue
+world/actors/attack_process.cpp	AttackProcess::timeNowToTimerVal2	checked	1108:14f6	firing timers matched (#126)
 world/actors/attack_process.cpp	AttackProcess::timer4and5Update	todo		
 world/actors/attack_process.cpp	AttackProcess::~AttackProcess	todo		
 world/actors/auto_firer_process.cpp	AutoFirerProcess::AutoFirerProcess	todo		
