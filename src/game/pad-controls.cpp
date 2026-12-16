@@ -1639,6 +1639,37 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		         shape < 0x800 && cm->getPositionInfo(x, y, z, shape, 0).valid ? 1 : 0);
 		return true;
 	}
+	else if (!strcmp(what, "setequip")) {
+		// "setequip NPC SHAPE SLOT": usecode I_setEquip (CRUSADER.EXE
+		// 10e8:27f3) with a new item of that shape; logs the NPC's active
+		// weapon before and after. SHAPE 0 logs only.
+		int npc = 0, slot = 0;
+		unsigned shape = 0;
+		if (sscanf(arg, "%d %i %d", &npc, (int *)&shape, &slot) != 3)
+			return false;
+		Actor *a = getActor(static_cast<ObjId>(npc));
+		if (!a)
+			return false;
+		const Item *before = getItem(a->getActiveWeapon());
+		uint32 r = 0;
+		ObjId newId = 0;
+		if (shape) {
+			Item *item = ItemFactory::createItem(shape, 0, 0, 0, 0, 0, 0, true);
+			if (!item)
+				return false;
+			newId = item->getObjId();
+			const uint32 ptr = UCMachine::objectToPtr(static_cast<uint16>(npc));
+			const uint8 args[8] = {static_cast<uint8>(ptr), static_cast<uint8>(ptr >> 8), static_cast<uint8>(ptr >> 16),
+			                       static_cast<uint8>(ptr >> 24), static_cast<uint8>(slot), static_cast<uint8>(slot >> 8),
+			                       static_cast<uint8>(newId), static_cast<uint8>(newId >> 8)};
+			r = Actor::I_setEquip(args, 8);
+		}
+		const Item *after = getItem(a->getActiveWeapon());
+		logEvent("setequip npc %d shape 0x%X slot %d: %u, active weapon 0x%X -> 0x%X%s", npc, shape, slot, r,
+		         before ? before->getShape() : 0, after ? after->getShape() : 0,
+		         after && after->getObjId() == newId ? " (the new item)" : "");
+		return true;
+	}
 	else if (!strcmp(what, "legalcreate")) {
 		// "legalcreate SHAPE DX DY DZ": usecode I_legalCreateAtCoords
 		// (CRUSADER.EXE 10a0:10db) at an offset from the Silencer; logs

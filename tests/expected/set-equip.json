@@ -1,0 +1,13 @@
+{
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "setequip npc 3 shape 0x0 slot 0: 0, active weapon 0x32E -> 0x32E",
+    "destroycontents 3 shape 0x2FD family 6: children 1 -> 0, destroyed 1",
+    "setequip npc 3 shape 0x0 slot 0: 0, active weapon 0x0 -> 0x0",
+    "setequip npc 3 shape 0x32E slot 0: 1, active weapon 0x0 -> 0x32E (the new item)",
+    "setequip npc 3 shape 0x32E slot 0: 0, active weapon 0x32E -> 0x32E",
+    "setequip npc 3 shape 0x32E slot 1: 1, active weapon 0x32E -> 0x32E"
+  ]
+}

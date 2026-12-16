@@ -442,6 +442,41 @@ bool Actor::setEquip(Item *item, bool checkwghtvol) {
 	return true;
 }
 
+#ifdef TEMPLAR
+uint16 Actor::getEquipCru(uint16 slot) const {
+	// Crusader 10e8:27c0: the NPC record's slot array (+0x1b + 2*slot).
+	// setEquipCru keeps an equipped item's z at its slot, as the original.
+	for (const auto *i : _contents) {
+		if (i->hasFlags(FLG_EQUIPPED) && i->getZ() == slot)
+			return i->getObjId();
+	}
+	return 0;
+}
+
+bool Actor::setEquipCru(Item *item, uint16 slot) {
+	// Crusader 10e8:27f3: refused for the NPC itself or a taken slot. A
+	// weapon (family 10) on an NPC whose active weapon slot is empty
+	// (10e8:33b0) becomes the active weapon (10e8:362d). Then push and pop
+	// into the NPC (10a0:1352/1328), store the slot, z = slot (10a0:03c9)
+	// and flag 0x200 (equipped). ScummVM used Ultima 8's equip types, which
+	// Crusader weapons don't have, so it refused them.
+	if (!item || item->getObjId() == getObjId() || getEquipCru(slot))
+		return false;
+	if (item->getFamily() == ShapeInfo::SF_CRUWEAPON && !getItem(_activeWeapon)) {
+		MainActor *av = dynamic_cast<MainActor *>(this);
+		if (av)
+			av->setActiveWeapon(item->getObjId());
+		else
+			_activeWeapon = item->getObjId();
+	}
+	if (!item->moveToContainer(this, false))
+		return false;
+	item->setZ(slot);
+	item->setFlag(FLG_EQUIPPED);
+	return true;
+}
+
+#endif
 uint16 Actor::getEquip(uint32 type) const {
 	for (const auto *i : _contents) {
 		uint32 cet = i->getShapeInfo()->_equipType;
@@ -3128,6 +3163,10 @@ uint32 Actor::I_getEquip(const uint8 *args, unsigned int /*argsize*/) {
 	ARG_UINT16(type);
 	if (!actor) return 0;
 
+#ifdef TEMPLAR
+	if (GAME_IS_CRUSADER)
+		return actor->getEquipCru(type);
+#endif
 	return actor->getEquip(type + 1);
 }
 
@@ -3137,6 +3176,10 @@ uint32 Actor::I_setEquip(const uint8 *args, unsigned int /*argsize*/) {
 	ARG_ITEM_FROM_ID(item);
 	if (!actor) return 0;
 	if (!item) return 0;
+#ifdef TEMPLAR
+	if (GAME_IS_CRUSADER)
+		return actor->setEquipCru(item, type) ? 1 : 0;
+#endif
 
 	if (!actor->setEquip(item, false))
 		return 0;

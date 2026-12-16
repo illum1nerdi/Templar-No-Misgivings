@@ -167,6 +167,11 @@ public:
 	uint16 schedule(uint32 time);
 
 	bool setEquip(Item *item, bool checkwghtvol = false);
+#ifdef TEMPLAR
+	//! Crusader equipment slots (10e8:27c0 / 10e8:27f3): slot = item z.
+	uint16 getEquipCru(uint16 slot) const;
+	bool setEquipCru(Item *item, uint16 slot);
+#endif
 	uint16 getEquip(uint32 type) const;
 
 	virtual uint32 getArmourClass() const;
