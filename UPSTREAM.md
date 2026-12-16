@@ -118,4 +118,5 @@ carry across a resync.
 | `engines/ultima/ultima8/world/actors/battery_charger_process.{h,cpp}`, `cru_healer_process.{h,cpp}` | Crusader energy charger acts on the Silencer and keeps him in stasis while it runs (`1128:1f1a`/`1fbe`); both chargers clear stasis however they end (`1128:1e14`). |
 | `engines/ultima/ultima8/ultima8.{h,cpp}` (`setAvatarInStasis`) | Crusader: turning stasis on takes an in-combat, living Silencer out of combat, as the original's setter (`10e8:3696` → `10e8:31a1`). |
 | `engines/ultima/ultima8/world/item.{h,cpp}` (`I_use`, `cruUseAllowed`) | Crusader `I_use` (`10a0:2667`): no use event for a dead NPC or an NPC in combat other than the Silencer. |
+| `engines/ultima/ultima8/world/container.{h,cpp}` (`I_destroyContents`, `destroyContentsCru`), `world/monster_egg.h` | Crusader `I_destroyContents` (`10a0:14af`) works on families 6 and 7 only; on a family 7 spawner it destroys the data item, so the spawner never hatches. |
 | `engines/ultima/ultima8/world/actors/actor.cpp` | Crusader `getMaxHP` is 150 for the Silencer and the NPC data max HP otherwise (`10e8:336d`), not 2 × strength. |

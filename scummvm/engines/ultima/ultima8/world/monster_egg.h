@@ -57,6 +57,10 @@ public:
 		_cruSpawnQuality = quality;
 		_cruSpawnMapNum = mapNum;
 	}
+	//! Crusader I_destroyContents (10a0:14af) on a spawner destroys its data item.
+	void clearCruSpawnData() {
+		_cruSpawnSet = false;
+	}
 	bool hasCruSpawnData() const {
 		return _cruSpawnSet;
 	}
