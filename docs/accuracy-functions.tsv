@@ -2091,97 +2091,97 @@ world/item.cpp	Item::callUsecodeEvent_cachein	na		usecode event dispatch
 world/item.cpp	Item::callUsecodeEvent_calledFromAnim	na		usecode event dispatch
 world/item.cpp	Item::callUsecodeEvent_cast	checked	10a0:2f3e	via I_cast
 world/item.cpp	Item::callUsecodeEvent_combine	na		usecode event dispatch
-world/item.cpp	Item::callUsecodeEvent_enterFastArea	todo		
-world/item.cpp	Item::callUsecodeEvent_equip	todo		
-world/item.cpp	Item::callUsecodeEvent_equipWithParam	todo		
-world/item.cpp	Item::callUsecodeEvent_gotHit	todo		
-world/item.cpp	Item::callUsecodeEvent_guardianBark	todo		
-world/item.cpp	Item::callUsecodeEvent_hatch	todo		
-world/item.cpp	Item::callUsecodeEvent_hit	todo		
-world/item.cpp	Item::callUsecodeEvent_justMoved	todo		
-world/item.cpp	Item::callUsecodeEvent_leaveFastArea	todo		
-world/item.cpp	Item::callUsecodeEvent_look	todo		
-world/item.cpp	Item::callUsecodeEvent_release	todo		
-world/item.cpp	Item::callUsecodeEvent_schedule	todo		
-world/item.cpp	Item::callUsecodeEvent_unequip	todo		
-world/item.cpp	Item::callUsecodeEvent_unequipWithParam	todo		
-world/item.cpp	Item::callUsecodeEvent_unhatch	todo		
-world/item.cpp	Item::callUsecodeEvent_use	todo		
-world/item.cpp	Item::canDrag	todo		
-world/item.cpp	Item::canExistAt	todo		
-world/item.cpp	Item::canMergeWith	todo		
-world/item.cpp	Item::canReach	todo		
-world/item.cpp	Item::checkLoopScript	todo		
-world/item.cpp	Item::clearBark	todo		
-world/item.cpp	Item::clearGump	todo		
-world/item.cpp	Item::closeBark	todo		
-world/item.cpp	Item::closeGump	todo		
-world/item.cpp	Item::collideMove	todo		
-world/item.cpp	Item::countNearby	todo		
-world/item.cpp	Item::destroy	todo		
-world/item.cpp	Item::dumpInfo	todo		
-world/item.cpp	Item::ensureGravityProcess	todo		
+world/item.cpp	Item::callUsecodeEvent_enterFastArea	fixed	10a0:2b30	enterFastArea event + spawner hatch (PR #188)
+world/item.cpp	Item::callUsecodeEvent_equip	na		usecode dispatch glue; Crusader equips via equipWithParam
+world/item.cpp	Item::callUsecodeEvent_equipWithParam	checked	10a0:2a35	equip event with param, same dispatch
+world/item.cpp	Item::callUsecodeEvent_gotHit	fixed	10a0:275f	gotHit event (PR #178)
+world/item.cpp	Item::callUsecodeEvent_guardianBark	u8		Ultima 8 guardian only
+world/item.cpp	Item::callUsecodeEvent_hatch	checked	1090:05fd	egg hatch = event 7 (PR #130 notes)
+world/item.cpp	Item::callUsecodeEvent_hit	na		usecode dispatch glue
+world/item.cpp	Item::callUsecodeEvent_justMoved	na		usecode dispatch glue
+world/item.cpp	Item::callUsecodeEvent_leaveFastArea	todo	10a0:2dad	original leave also kills all item processes; compare with ours
+world/item.cpp	Item::callUsecodeEvent_look	u8		Ultima 8 look event
+world/item.cpp	Item::callUsecodeEvent_release	u8		Ultima 8 drag release
+world/item.cpp	Item::callUsecodeEvent_schedule	u8		Ultima 8 schedules
+world/item.cpp	Item::callUsecodeEvent_unequip	na		usecode dispatch glue; Crusader uses unequipWithParam
+world/item.cpp	Item::callUsecodeEvent_unequipWithParam	checked	10a0:2a68	unequip event with param
+world/item.cpp	Item::callUsecodeEvent_unhatch	checked	1090:065c	egg unhatch = event 0x15 (PR #130 notes)
+world/item.cpp	Item::callUsecodeEvent_use	todo	10a0:2667	use event; check 10e8:1f2d path (I_use lead)
+world/item.cpp	Item::canDrag	u8		Ultima 8 dragging
+world/item.cpp	Item::canExistAt	checked	1148:0b67	via CurrentMap::canExistAtCru (PR #133)
+world/item.cpp	Item::canMergeWith	todo		stack merging of ammo/credits not compared yet
+world/item.cpp	Item::canReach	u8		Ultima 8 reach check
+world/item.cpp	Item::checkLoopScript	na		usecode loop script glue
+world/item.cpp	Item::clearBark	u8		Ultima 8 barks
+world/item.cpp	Item::clearGump	na		gump bookkeeping
+world/item.cpp	Item::closeBark	u8		Ultima 8 barks
+world/item.cpp	Item::closeGump	u8		Ultima 8 container gumps
+world/item.cpp	Item::collideMove	todo	10e0:0b39	sweep/hit handling vs original sweep; large, needs a dedicated pass
+world/item.cpp	Item::countNearby	na		helper for intrinsics (checked via their own rows)
+world/item.cpp	Item::destroy	todo		I_destroy makes items within 0x608 fall for 8 shapes (lead)
+world/item.cpp	Item::dumpInfo	na		debug output
+world/item.cpp	Item::ensureGravityProcess	todo	1038:0395	gravity process start; compare with original setGravity
 world/item.cpp	Item::enterFastArea	fixed	10a0:2b30	NPC reset and restart, events for NPCs/noisy only (#188)
 world/item.cpp	Item::explode	fixed	1148:0891	explodeCru, once per item (#182)
-world/item.cpp	Item::explodeCru	todo		
-world/item.cpp	Item::fall	todo		
-world/item.cpp	Item::fireDistance	todo		
+world/item.cpp	Item::explodeCru	fixed	1148:0891	explosion (PR #182)
+world/item.cpp	Item::fall	todo	1038:1334	falling start; compare
+world/item.cpp	Item::fireDistance	todo		auto-aim/fire distance not compared yet
 world/item.cpp	Item::fireWeapon	fixed	1128:11da	blocked-muzzle blast centre (#184); muzzle test excludes nobody in the original (left)
 world/item.cpp	Item::getCentre	checked		see docs/accuracy.md
-world/item.cpp	Item::getDamageType	todo		
-world/item.cpp	Item::getDirToItemCentre	todo		
-world/item.cpp	Item::getFamily	todo		
-world/item.cpp	Item::getGumpLocation	todo		
-world/item.cpp	Item::getLocationAbsolute	todo		
-world/item.cpp	Item::getParentAsContainer	todo		
-world/item.cpp	Item::getRange	todo		
+world/item.cpp	Item::getDamageType	na		accessor over shape info
+world/item.cpp	Item::getDirToItemCentre	na		geometry helper
+world/item.cpp	Item::getFamily	checked		shape info family field (typeflag check PR #203)
+world/item.cpp	Item::getGumpLocation	u8		Ultima 8 container gumps
+world/item.cpp	Item::getLocationAbsolute	na		accessor
+world/item.cpp	Item::getParentAsContainer	na		accessor
+world/item.cpp	Item::getRange	todo		range helper used by AI; compare with Chebyshev half-units in original
 world/item.cpp	Item::getRangeIfVisible	checked		see docs/accuracy.md
-world/item.cpp	Item::getRootContainer	todo		
-world/item.cpp	Item::getScreenRect	todo		
-world/item.cpp	Item::getShapeInfoFromGameInstance	todo		
-world/item.cpp	Item::getShapeObject	todo		
+world/item.cpp	Item::getRootContainer	na		accessor
+world/item.cpp	Item::getScreenRect	na		render helper
+world/item.cpp	Item::getShapeInfoFromGameInstance	na		accessor
+world/item.cpp	Item::getShapeObject	na		accessor
 world/item.cpp	Item::getTargetPointForAttackerZ	checked		see docs/accuracy.md
-world/item.cpp	Item::getTargetZRelativeToAttackerZ	todo		
-world/item.cpp	Item::getThrowRange	todo		
-world/item.cpp	Item::getTopItem	todo		
-world/item.cpp	Item::getTotalWeight	todo		
-world/item.cpp	Item::getVolume	todo		
-world/item.cpp	Item::getWeight	todo		
-world/item.cpp	Item::getWorldBox	todo		
-world/item.cpp	Item::getZ	todo		
-world/item.cpp	Item::gotHitCru	todo		
-world/item.cpp	Item::grab	todo		
-world/item.cpp	Item::hasUsecodeEvent	todo		
-world/item.cpp	Item::hurl	todo		
-world/item.cpp	Item::isCentreOn	todo		
-world/item.cpp	Item::isCompletelyOn	todo		
+world/item.cpp	Item::getTargetZRelativeToAttackerZ	todo		aim height helper not compared yet
+world/item.cpp	Item::getThrowRange	u8		Ultima 8 throwing
+world/item.cpp	Item::getTopItem	na		accessor
+world/item.cpp	Item::getTotalWeight	u8		Ultima 8 weight
+world/item.cpp	Item::getVolume	u8		Ultima 8 volume
+world/item.cpp	Item::getWeight	u8		Ultima 8 weight
+world/item.cpp	Item::getWorldBox	na		accessor
+world/item.cpp	Item::getZ	na		accessor
+world/item.cpp	Item::gotHitCru	fixed	10a0:275f	PR #178
+world/item.cpp	Item::grab	u8		Ultima 8 grabbing
+world/item.cpp	Item::hasUsecodeEvent	na		usecode glue
+world/item.cpp	Item::hurl	fixed	1128:1036	PR #179
+world/item.cpp	Item::isCentreOn	checked		same test as I_isOn family
+world/item.cpp	Item::isCompletelyOn	checked		same test as I_isOn family
 world/item.cpp	Item::isMajorityOnScreen	checked		see docs/accuracy.md
-world/item.cpp	Item::isOn	todo		
-world/item.cpp	Item::isOnScreen	todo		
+world/item.cpp	Item::isOn	checked		I_isOn family
+world/item.cpp	Item::isOnScreen	na		render helper
 world/item.cpp	Item::isPartlyOnScreen	fixed	10a0:40c8	(#120)
-world/item.cpp	Item::isRobotCru	todo		
+world/item.cpp	Item::isRobotCru	checked	1128:01f7	robot test
 world/item.cpp	Item::leaveFastArea	fixed	10a0:2dad	events for living NPCs/noisy only; ends activity processes, not all (#188)
-world/item.cpp	Item::loadData	todo		
-world/item.cpp	Item::logicViewRect	todo		
-world/item.cpp	Item::move	todo		
-world/item.cpp	Item::moveToContainer	todo		
-world/item.cpp	Item::moveToEtherealVoid	todo		
-world/item.cpp	Item::movedByPlayer	todo		
-world/item.cpp	Item::openGump	todo		
-world/item.cpp	Item::overlaps	todo		
-world/item.cpp	Item::overlapsxy	todo		
-world/item.cpp	Item::randomGumpLocation	todo		
-world/item.cpp	Item::receiveHit	todo		
+world/item.cpp	Item::loadData	na		our save format
+world/item.cpp	Item::logicViewRect	deviation		owner wake-zone rule (>= 1280x720, widened to view)
+world/item.cpp	Item::move	todo	10a8:1df5	item move; compare side effects (shield sprite move etc.)
+world/item.cpp	Item::moveToContainer	na		container bookkeeping
+world/item.cpp	Item::moveToEtherealVoid	na		engine bookkeeping
+world/item.cpp	Item::movedByPlayer	u8		Ultima 8 dragging
+world/item.cpp	Item::openGump	u8		Ultima 8 container gumps
+world/item.cpp	Item::overlaps	checked		box overlap as in I_isOn family
+world/item.cpp	Item::overlapsxy	na		geometry helper
+world/item.cpp	Item::randomGumpLocation	u8		Ultima 8 container gumps
+world/item.cpp	Item::receiveHit	na		dispatch to receiveHitCru (fixed #178)
 world/item.cpp	Item::receiveHitCru	fixed	10a0:275f	(#178)
 world/item.cpp	Item::receiveHitU8	u8		
-world/item.cpp	Item::receiveShotCru	todo		
-world/item.cpp	Item::returnFromEtherealVoid	todo		
-world/item.cpp	Item::saveData	todo		
-world/item.cpp	Item::scaleReceivedDamageCru	todo		
-world/item.cpp	Item::setGumpLocation	todo		
-world/item.cpp	Item::setLocation	todo		
-world/item.cpp	Item::setShape	todo		
-world/item.cpp	Item::setupLerp	todo		
+world/item.cpp	Item::receiveShotCru	fixed	1138:135e	PR #179/#185
+world/item.cpp	Item::returnFromEtherealVoid	na		engine bookkeeping
+world/item.cpp	Item::saveData	na		our save format
+world/item.cpp	Item::scaleReceivedDamageCru	todo	10a0:275f	difficulty x5/x3 and robot /3 scaling not compared yet
+world/item.cpp	Item::setGumpLocation	u8		Ultima 8 container gumps
+world/item.cpp	Item::setLocation	na		accessor
+world/item.cpp	Item::setShape	checked	10a0:06a5	I_setShape
+world/item.cpp	Item::setupLerp	na		render interpolation
 world/item.cpp	Item::use	todo		
 world/item.cpp	Item::~Item	todo		
 world/item_factory.cpp	ItemFactory::createActor	todo		
