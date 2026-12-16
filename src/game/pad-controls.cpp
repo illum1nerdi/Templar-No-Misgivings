@@ -68,6 +68,8 @@
 #include "ultima/ultima8/world/position_info.h"
 #include "ultima/ultima8/world/world.h"
 #include "ultima/ultima8/world/actors/main_actor.h"
+#include "ultima/ultima8/world/actors/battery_charger_process.h"
+#include "ultima/ultima8/world/actors/cru_healer_process.h"
 #include "ultima/ultima8/world/camera_process.h"
 #include "ultima/ultima8/audio/audio_process.h"
 #include "ultima/ultima8/world/target_reticle_process.h"
@@ -1937,6 +1939,35 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		if (!a)
 			return false;
 		a->setHP(atoi(arg));
+		return true;
+	}
+	else if (!strcmp(what, "charger")) {
+		// "charger battery|heal|stop|log": start the energy charger or the
+		// healer process (CRUSADER.EXE 1128:1f1a / 1128:1d70), kill it
+		// (type 0x254), or log the Silencer's stasis, hp and energy.
+		Kernel *kernel = Kernel::get_instance();
+		MainActor *av = getMainActor();
+		if (!av)
+			return false;
+		if (!strcmp(arg, "battery"))
+			kernel->addProcess(new BatteryChargerProcess());
+		else if (!strcmp(arg, "heal"))
+			kernel->addProcess(new CruHealerProcess());
+		else if (!strcmp(arg, "stop"))
+			kernel->killProcesses(av->getObjId(), 0x254, true);
+		else if (!strcmp(arg, "log"))
+			logEvent("charger: stasis %d hp %d energy %d", Ultima8Engine::get_instance()->isAvatarInStasis() ? 1 : 0,
+			         av->getHP(), av->getMana());
+		else
+			return false;
+		return true;
+	}
+	else if (!strcmp(what, "maxhp")) {
+		// "maxhp NPC": log Actor::getMaxHP (CRUSADER.EXE 10e8:336d).
+		Actor *a = getActor(static_cast<ObjId>(atoi(arg)));
+		if (!a)
+			return false;
+		logEvent("maxhp npc %d shape 0x%X: %d", atoi(arg), a->getShape(), a->getMaxHP());
 		return true;
 	}
 	else if (!strcmp(what, "energy")) {

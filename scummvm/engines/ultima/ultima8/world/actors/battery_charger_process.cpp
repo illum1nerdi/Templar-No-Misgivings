@@ -24,6 +24,7 @@
 #include "ultima/ultima8/kernel/kernel.h"
 #include "ultima/ultima8/world/get_object.h"
 #include "ultima/ultima8/world/world.h"
+#include "ultima/ultima8/ultima8.h"
 #include "ultima/ultima8/audio/audio_process.h"
 
 
@@ -37,7 +38,14 @@ static const uint16 CHARGE_START_SFX = 0xa4;
 static const uint16 CHARGE_GOING_SFX = 0x10b;
 
 BatteryChargerProcess::BatteryChargerProcess() : Process() {
+#ifdef TEMPLAR
+	// CRUSADER.EXE ctor 1128:1f1a: always charges the Silencer (object 1,
+	// even while a robot is controlled) and puts him in stasis (1478:7e24)
+	// until the process ends (dtor 1128:1fbe clears it).
+	MainActor *avatar = getMainActor();
+#else
 	MainActor *avatar = dynamic_cast<MainActor *>(getActor(World::get_instance()->getControlledNPCNum()));
+#endif
 	if (!avatar) {
 		_itemNum = 0;
 		_targetMaxEnergy = 0;
@@ -49,11 +57,33 @@ BatteryChargerProcess::BatteryChargerProcess() : Process() {
 			audio->playSFX(CHARGE_START_SFX, 0x80, _itemNum, 1, false);
 		}
 	}
+#ifdef TEMPLAR
+	if (GAME_IS_CRUSADER)
+		Ultima8Engine::get_instance()->setAvatarInStasis(true);
+#endif
 	_type = 0x254; // CONSTANT!
 }
 
+#ifdef TEMPLAR
+void BatteryChargerProcess::terminate() {
+	// dtor 1128:1fbe: stop the start sound and leave stasis, however the
+	// process ends.
+	if (!is_terminated() && GAME_IS_CRUSADER) {
+		Ultima8Engine::get_instance()->setAvatarInStasis(false);
+		AudioProcess *audio = AudioProcess::get_instance();
+		if (audio)
+			audio->stopSFX(CHARGE_START_SFX, _itemNum);
+	}
+	Process::terminate();
+}
+#endif
+
 void BatteryChargerProcess::run() {
+#ifdef TEMPLAR
+	MainActor *avatar = getMainActor();
+#else
 	MainActor *avatar = dynamic_cast<MainActor *>(getActor(World::get_instance()->getControlledNPCNum()));
+#endif
 	AudioProcess *audio = AudioProcess::get_instance();
 
 	if (!avatar || avatar->isDead() || avatar->getMana() >= _targetMaxEnergy) {

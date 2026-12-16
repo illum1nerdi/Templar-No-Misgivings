@@ -35,6 +35,9 @@ public:
 	ENABLE_RUNTIME_CLASSTYPE()
 
 	void run() override;
+#ifdef TEMPLAR
+	void terminate() override;
+#endif
 
 	INTRINSIC(I_create);
 

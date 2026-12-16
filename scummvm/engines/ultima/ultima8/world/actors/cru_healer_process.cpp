@@ -56,6 +56,16 @@ CruHealerProcess::CruHealerProcess() : Process() {
 	_type = 0x254; // CONSTANT!
 }
 
+#ifdef TEMPLAR
+void CruHealerProcess::terminate() {
+	// CRUSADER.EXE dtor 1128:1e14 clears stasis (1478:7e24) whenever the
+	// process ends; ScummVM only did when healing finished.
+	if (!is_terminated() && GAME_IS_CRUSADER)
+		Ultima8Engine::get_instance()->setAvatarInStasis(false);
+	Process::terminate();
+}
+#endif
+
 void CruHealerProcess::run() {
 	MainActor *avatar = dynamic_cast<MainActor *>(getActor(World::get_instance()->getControlledNPCNum()));
 	AudioProcess *audio = AudioProcess::get_instance();

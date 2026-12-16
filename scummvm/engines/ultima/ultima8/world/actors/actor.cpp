@@ -112,6 +112,18 @@ int16 Actor::getMaxMana() const {
 }
 
 uint16 Actor::getMaxHP() const {
+#ifdef TEMPLAR
+	// CRUSADER.EXE 10e8:336d: 150 for the Silencer (object 1), otherwise the
+	// NPC data max HP of the actor's shape. ScummVM's 2 * str (str = max/2)
+	// lost 1 for odd values.
+	if (GAME_IS_CRUSADER) {
+		if (_objId == kMainActorId)
+			return 150;
+		const NPCDat *npcData = GameData::get_instance()->getNPCDataForShape(getShape());
+		if (npcData)
+			return npcData->getMaxHp();
+	}
+#endif
 	return static_cast<uint16>(2 * getStr());
 }
 
