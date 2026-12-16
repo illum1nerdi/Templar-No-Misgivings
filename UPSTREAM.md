@@ -114,3 +114,4 @@ carry across a resync.
 | `engines/ultima/ultima8/gfx/shape_info.{h,cpp}`, `type_flags.cpp` | Crusader `getTypeFlag` reads bit N of the shape's raw 9-byte TYPEFLAG.DAT record as `10a0:0fef` does (ScummVM's field mapping had y/z shifted and several ranges missing or wrong). |
 | `engines/ultima/ultima8/gumps/cru_health_gump.cpp`, `cru_energy_gump.cpp` | Crusader HUD bars fill value × 66 / max + 1 pixels while nonzero, as `11b0:0192` does (ScummVM: value × 67 / max). |
 | `engines/ultima/ultima8/gumps/keypad_gump.{h,cpp}` | Crusader keypad as `13c0:0646`: Enter needs a typed digit, Esc closes with 0, up to 8 digits with leading zeros shown, Backspace redraws. |
+| `engines/ultima/ultima8/gumps/weasel_gump.{h,cpp}` | Crusader weapon shop buy test as `13e0:174a`/`166d`: exact credits are enough; carried plus bought stays under 1 per weapon, 20 per ammo type, 10 otherwise. |

@@ -1,0 +1,16 @@
+{
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "weaselbuy shape 0x32F cost 500 credits 500 bought 0: yes",
+    "weaselbuy shape 0x32F cost 500 credits 499 bought 0: no",
+    "weaselbuy shape 0x32F cost 500 credits 900 bought 1: no",
+    "weaselbuy shape 0x32E cost 100 credits 900 bought 0: no",
+    "weaselbuy shape 0x33E cost 10 credits 900 bought 19: yes",
+    "weaselbuy shape 0x33E cost 10 credits 900 bought 20: no",
+    "weaselbuy shape 0x560 cost 10 credits 900 bought 19: yes",
+    "weaselbuy shape 0x55F cost 10 credits 900 bought 9: yes",
+    "weaselbuy shape 0x55F cost 10 credits 900 bought 10: no"
+  ]
+}

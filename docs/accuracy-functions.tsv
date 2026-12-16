@@ -915,59 +915,59 @@ gumps/readable_gump.cpp	ReadableGump::onMouseDown	u8		U8 gump
 gumps/readable_gump.cpp	ReadableGump::saveData	na		our save format
 gumps/readable_gump.cpp	ReadableGump::~ReadableGump	u8		U8 gump
 gumps/resizable_gump.cpp	ResizableGump::ResizableGump	na		gump framework
-gumps/resizable_gump.cpp	ResizableGump::getPosition	todo		
-gumps/resizable_gump.cpp	ResizableGump::onDrag	todo		
-gumps/resizable_gump.cpp	ResizableGump::onDragStart	todo		
-gumps/resizable_gump.cpp	ResizableGump::onDragStop	todo		
-gumps/resizable_gump.cpp	ResizableGump::onMouseLeft	todo		
-gumps/resizable_gump.cpp	ResizableGump::onMouseMotion	todo		
-gumps/resizable_gump.cpp	ResizableGump::~ResizableGump	todo		
-gumps/scroll_gump.cpp	ScrollGump::I_readScroll	todo		
-gumps/scroll_gump.cpp	ScrollGump::InitGump	todo		
-gumps/scroll_gump.cpp	ScrollGump::NextText	todo		
-gumps/scroll_gump.cpp	ScrollGump::OnKeyDown	todo		
-gumps/scroll_gump.cpp	ScrollGump::ScrollGump	todo		
-gumps/scroll_gump.cpp	ScrollGump::loadData	todo		
-gumps/scroll_gump.cpp	ScrollGump::onMouseClick	todo		
-gumps/scroll_gump.cpp	ScrollGump::onMouseDouble	todo		
-gumps/scroll_gump.cpp	ScrollGump::saveData	todo		
-gumps/scroll_gump.cpp	ScrollGump::~ScrollGump	todo		
-gumps/shape_viewer_gump.cpp	ShapeViewerGump::InitGump	todo		
-gumps/shape_viewer_gump.cpp	ShapeViewerGump::OnKeyDown	todo		
-gumps/shape_viewer_gump.cpp	ShapeViewerGump::PaintThis	todo		
-gumps/shape_viewer_gump.cpp	ShapeViewerGump::ShapeViewerGump	todo		
-gumps/shape_viewer_gump.cpp	ShapeViewerGump::U8ShapeViewer	todo		
-gumps/shape_viewer_gump.cpp	ShapeViewerGump::loadData	todo		
-gumps/shape_viewer_gump.cpp	ShapeViewerGump::saveData	todo		
-gumps/shape_viewer_gump.cpp	ShapeViewerGump::~ShapeViewerGump	todo		
-gumps/slider_gump.cpp	SliderGump::ChildNotify	todo		
-gumps/slider_gump.cpp	SliderGump::Close	todo		
-gumps/slider_gump.cpp	SliderGump::InitGump	todo		
-gumps/slider_gump.cpp	SliderGump::OnKeyDown	todo		
-gumps/slider_gump.cpp	SliderGump::PaintThis	todo		
-gumps/slider_gump.cpp	SliderGump::SliderGump	todo		
-gumps/slider_gump.cpp	SliderGump::drawText	todo		
-gumps/slider_gump.cpp	SliderGump::loadData	todo		
-gumps/slider_gump.cpp	SliderGump::saveData	todo		
-gumps/slider_gump.cpp	SliderGump::setSliderPos	todo		
-gumps/slider_gump.cpp	SliderGump::setUsecodeNotify	todo		
-gumps/slider_gump.cpp	SliderGump::~SliderGump	todo		
-gumps/target_gump.cpp	TargetGump::Close	todo		
-gumps/target_gump.cpp	TargetGump::I_target	todo		
-gumps/target_gump.cpp	TargetGump::InitGump	todo		
-gumps/target_gump.cpp	TargetGump::OnKeyDown	todo		
-gumps/target_gump.cpp	TargetGump::PaintThis	todo		
-gumps/target_gump.cpp	TargetGump::PointOnGump	todo		
-gumps/target_gump.cpp	TargetGump::TargetGump	todo		
-gumps/target_gump.cpp	TargetGump::loadData	todo		
-gumps/target_gump.cpp	TargetGump::onMouseUp	todo		
-gumps/target_gump.cpp	TargetGump::saveData	todo		
-gumps/target_gump.cpp	TargetGump::~TargetGump	todo		
-gumps/translucent_gump.cpp	TranslucentGump::PaintThis	todo		
-gumps/translucent_gump.cpp	TranslucentGump::TranslucentGump	todo		
-gumps/translucent_gump.cpp	TranslucentGump::loadData	todo		
-gumps/translucent_gump.cpp	TranslucentGump::saveData	todo		
-gumps/translucent_gump.cpp	TranslucentGump::~TranslucentGump	todo		
+gumps/resizable_gump.cpp	ResizableGump::getPosition	na		port UI / debug
+gumps/resizable_gump.cpp	ResizableGump::onDrag	na		port UI / debug
+gumps/resizable_gump.cpp	ResizableGump::onDragStart	na		port UI / debug
+gumps/resizable_gump.cpp	ResizableGump::onDragStop	na		port UI / debug
+gumps/resizable_gump.cpp	ResizableGump::onMouseLeft	na		port UI / debug
+gumps/resizable_gump.cpp	ResizableGump::onMouseMotion	na		port UI / debug
+gumps/resizable_gump.cpp	ResizableGump::~ResizableGump	na		port UI / debug
+gumps/scroll_gump.cpp	ScrollGump::I_readScroll	u8		U8 gump
+gumps/scroll_gump.cpp	ScrollGump::InitGump	u8		U8 gump
+gumps/scroll_gump.cpp	ScrollGump::NextText	u8		U8 gump
+gumps/scroll_gump.cpp	ScrollGump::OnKeyDown	u8		U8 gump
+gumps/scroll_gump.cpp	ScrollGump::ScrollGump	u8		U8 gump
+gumps/scroll_gump.cpp	ScrollGump::loadData	na		our save format
+gumps/scroll_gump.cpp	ScrollGump::onMouseClick	u8		U8 gump
+gumps/scroll_gump.cpp	ScrollGump::onMouseDouble	u8		U8 gump
+gumps/scroll_gump.cpp	ScrollGump::saveData	na		our save format
+gumps/scroll_gump.cpp	ScrollGump::~ScrollGump	u8		U8 gump
+gumps/shape_viewer_gump.cpp	ShapeViewerGump::InitGump	na		port UI / debug
+gumps/shape_viewer_gump.cpp	ShapeViewerGump::OnKeyDown	na		port UI / debug
+gumps/shape_viewer_gump.cpp	ShapeViewerGump::PaintThis	na		port UI / debug
+gumps/shape_viewer_gump.cpp	ShapeViewerGump::ShapeViewerGump	na		port UI / debug
+gumps/shape_viewer_gump.cpp	ShapeViewerGump::U8ShapeViewer	na		port UI / debug
+gumps/shape_viewer_gump.cpp	ShapeViewerGump::loadData	na		our save format
+gumps/shape_viewer_gump.cpp	ShapeViewerGump::saveData	na		our save format
+gumps/shape_viewer_gump.cpp	ShapeViewerGump::~ShapeViewerGump	na		port UI / debug
+gumps/slider_gump.cpp	SliderGump::ChildNotify	na		port UI / debug
+gumps/slider_gump.cpp	SliderGump::Close	na		port UI / debug
+gumps/slider_gump.cpp	SliderGump::InitGump	na		port UI / debug
+gumps/slider_gump.cpp	SliderGump::OnKeyDown	na		port UI / debug
+gumps/slider_gump.cpp	SliderGump::PaintThis	na		port UI / debug
+gumps/slider_gump.cpp	SliderGump::SliderGump	na		port UI / debug
+gumps/slider_gump.cpp	SliderGump::drawText	na		port UI / debug
+gumps/slider_gump.cpp	SliderGump::loadData	na		our save format
+gumps/slider_gump.cpp	SliderGump::saveData	na		our save format
+gumps/slider_gump.cpp	SliderGump::setSliderPos	na		port UI / debug
+gumps/slider_gump.cpp	SliderGump::setUsecodeNotify	na		port UI / debug
+gumps/slider_gump.cpp	SliderGump::~SliderGump	na		port UI / debug
+gumps/target_gump.cpp	TargetGump::Close	u8		U8 gump
+gumps/target_gump.cpp	TargetGump::I_target	u8		U8 gump
+gumps/target_gump.cpp	TargetGump::InitGump	u8		U8 gump
+gumps/target_gump.cpp	TargetGump::OnKeyDown	u8		U8 gump
+gumps/target_gump.cpp	TargetGump::PaintThis	u8		U8 gump
+gumps/target_gump.cpp	TargetGump::PointOnGump	u8		U8 gump
+gumps/target_gump.cpp	TargetGump::TargetGump	u8		U8 gump
+gumps/target_gump.cpp	TargetGump::loadData	na		our save format
+gumps/target_gump.cpp	TargetGump::onMouseUp	u8		U8 gump
+gumps/target_gump.cpp	TargetGump::saveData	na		our save format
+gumps/target_gump.cpp	TargetGump::~TargetGump	u8		U8 gump
+gumps/translucent_gump.cpp	TranslucentGump::PaintThis	na		port UI / debug
+gumps/translucent_gump.cpp	TranslucentGump::TranslucentGump	na		port UI / debug
+gumps/translucent_gump.cpp	TranslucentGump::loadData	na		our save format
+gumps/translucent_gump.cpp	TranslucentGump::saveData	na		our save format
+gumps/translucent_gump.cpp	TranslucentGump::~TranslucentGump	na		port UI / debug
 gumps/u8_save_gump.cpp	U8SaveGump::ChildNotify	u8		
 gumps/u8_save_gump.cpp	U8SaveGump::Close	u8		
 gumps/u8_save_gump.cpp	U8SaveGump::InitGump	u8		
@@ -982,34 +982,35 @@ gumps/u8_save_gump.cpp	U8SaveGump::onMouseDown	u8
 gumps/u8_save_gump.cpp	U8SaveGump::savegame	u8		
 gumps/u8_save_gump.cpp	U8SaveGump::showLoadSaveGump	u8		
 gumps/u8_save_gump.cpp	U8SaveGump::~U8SaveGump	u8		
-gumps/weasel_dat.cpp	WeaselDat::WeaselDat	todo		
-gumps/weasel_dat.cpp	WeaselDat::getNumOfType	todo		
-gumps/weasel_gump.cpp	WeaselGump::ChildNotify	todo		
-gumps/weasel_gump.cpp	WeaselGump::Close	todo		
+gumps/weasel_dat.cpp	WeaselDat::WeaselDat	na		WEASEL.DAT access
+gumps/weasel_dat.cpp	WeaselDat::getNumOfType	na		WEASEL.DAT access
+gumps/weasel_gump.cpp	WeaselGump::ChildNotify	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
+gumps/weasel_gump.cpp	WeaselGump::Close	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
 gumps/weasel_gump.cpp	WeaselGump::I_showWeaselGump	checked	13e0:0000	modal gump; UI only
-gumps/weasel_gump.cpp	WeaselGump::InitGump	todo		
-gumps/weasel_gump.cpp	WeaselGump::OnKeyDown	todo		
-gumps/weasel_gump.cpp	WeaselGump::OnTextInput	todo		
-gumps/weasel_gump.cpp	WeaselGump::PaintThis	todo		
-gumps/weasel_gump.cpp	WeaselGump::WeaselGump	todo		
-gumps/weasel_gump.cpp	WeaselGump::abortPurchase	todo		
-gumps/weasel_gump.cpp	WeaselGump::browsingMode	todo		
-gumps/weasel_gump.cpp	WeaselGump::buyItem	todo		
-gumps/weasel_gump.cpp	WeaselGump::checkBuyMore	todo		
-gumps/weasel_gump.cpp	WeaselGump::checkClose	todo		
-gumps/weasel_gump.cpp	WeaselGump::completePurchase	todo		
-gumps/weasel_gump.cpp	WeaselGump::confirmPurchase	todo		
-gumps/weasel_gump.cpp	WeaselGump::nextItem	todo		
-gumps/weasel_gump.cpp	WeaselGump::onButtonClick	todo		
-gumps/weasel_gump.cpp	WeaselGump::playMovie	todo		
-gumps/weasel_gump.cpp	WeaselGump::prevItem	todo		
-gumps/weasel_gump.cpp	WeaselGump::purchasedCount	todo		
-gumps/weasel_gump.cpp	WeaselGump::run	todo		
-gumps/weasel_gump.cpp	WeaselGump::setYesNoQuestion	todo		
-gumps/weasel_gump.cpp	WeaselGump::updateForAmmoMode	todo		
-gumps/weasel_gump.cpp	WeaselGump::updateItemDisplay	todo		
-gumps/weasel_gump.cpp	WeaselGump::~WeaselGump	todo		
-gumps/widgets/button_widget.cpp	ButtonWidget::ButtonWidget	todo		
+gumps/weasel_gump.cpp	WeaselGump::InitGump	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
+gumps/weasel_gump.cpp	WeaselGump::OnKeyDown	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
+gumps/weasel_gump.cpp	WeaselGump::OnTextInput	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
+gumps/weasel_gump.cpp	WeaselGump::PaintThis	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
+gumps/weasel_gump.cpp	WeaselGump::WeaselGump	todo	13e0:0000	gump 13e0:005c; flag 1478:5ee2 (intro movie played?) handled after close; compare
+gumps/weasel_gump.cpp	WeaselGump::abortPurchase	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
+gumps/weasel_gump.cpp	WeaselGump::browsingMode	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
+gumps/weasel_gump.cpp	WeaselGump::buyItem	fixed	13e0:174a	credits - cost >= 0 is enough; per-item limit 13e0:166d (test weasel-buy). Not ported: can-carry test 13e8:00c8
+gumps/weasel_gump.cpp	WeaselGump::checkBuyMore	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
+gumps/weasel_gump.cpp	WeaselGump::checkClose	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
+gumps/weasel_gump.cpp	WeaselGump::completePurchase	todo	13e0:1878	orig creates each bought item and gives it via 13e8:0330, then writes credits via 10a0:0cee (set quality); compare
+gumps/weasel_gump.cpp	WeaselGump::confirmPurchase	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
+gumps/weasel_gump.cpp	WeaselGump::cruCanBuy	fixed	13e0:166d	Templar helper: 13e0:174a credit test + 13e0:166d limits (test weasel-buy)
+gumps/weasel_gump.cpp	WeaselGump::nextItem	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
+gumps/weasel_gump.cpp	WeaselGump::onButtonClick	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
+gumps/weasel_gump.cpp	WeaselGump::playMovie	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
+gumps/weasel_gump.cpp	WeaselGump::prevItem	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
+gumps/weasel_gump.cpp	WeaselGump::purchasedCount	checked	13e0:166d	counts this visit's purchases of the shape (+0x3e list, count +0x14a)
+gumps/weasel_gump.cpp	WeaselGump::run	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
+gumps/weasel_gump.cpp	WeaselGump::setYesNoQuestion	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
+gumps/weasel_gump.cpp	WeaselGump::updateForAmmoMode	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
+gumps/weasel_gump.cpp	WeaselGump::updateItemDisplay	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
+gumps/weasel_gump.cpp	WeaselGump::~WeaselGump	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
+gumps/widgets/button_widget.cpp	ButtonWidget::ButtonWidget	na		port UI / debug
 gumps/widgets/button_widget.cpp	ButtonWidget::InitGump	todo		
 gumps/widgets/button_widget.cpp	ButtonWidget::PointOnGump	todo		
 gumps/widgets/button_widget.cpp	ButtonWidget::TraceObjId	todo		
