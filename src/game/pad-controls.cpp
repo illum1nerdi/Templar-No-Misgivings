@@ -1639,6 +1639,22 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		         shape < 0x800 && cm->getPositionInfo(x, y, z, shape, 0).valid ? 1 : 0);
 		return true;
 	}
+	else if (!strcmp(what, "dirs16")) {
+		// "dirs16 X1 Y1 X2 Y2 N MIN MAX": usecode getDirFromTo16 (CRUSADER.EXE
+		// 10d0:01c7) and getClosestDirectionInRange (10d0:0000) on raw
+		// usecode coordinates.
+		int v[7] = {};
+		if (sscanf(arg, "%d %d %d %d %d %d %d", &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6]) != 7)
+			return false;
+		uint8 a[14];
+		for (int i = 0; i < 7; i++) {
+			a[2 * i] = static_cast<uint8>(v[i]);
+			a[2 * i + 1] = static_cast<uint8>(v[i] >> 8);
+		}
+		logEvent("dirs16 (%d,%d)->(%d,%d): from-to16 %u, closest in %d dirs [%d,%d] %u", v[0], v[1], v[2], v[3],
+		         Item::I_getDirFromTo16(a, 8), v[4], v[5], v[6], Item::I_getClosestDirectionInRange(a, 14));
+		return true;
+	}
 	else if (!strcmp(what, "dirs")) {
 		// "dirs ID|last": usecode direction intrinsics from the Silencer to an NPC:
 		// getDirToItem (CRUSADER.EXE 10a0:1a74), getDirFromItem (1a3f) and

@@ -1,0 +1,23 @@
+# Usecode getDirFromTo16 (CRUSADER.EXE 10d0:01c7) and
+# getClosestDirectionInRange (10d0:0000) vs the original. 16 directions come
+# from the ratio |dy| / |dx| against 4, 4/3, 3/4 and 1/4 (ScummVM used even
+# 22.5 degree sectors); 8 directions use the 2:1 rule of 10d0:0120. The range
+# clamp picks the nearer end, wrapping by the number of directions.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return              # NEW GAME on the main menu
+f1200  key press return              # Loose Cannon
++600   key press escape              # skip the briefing
++600   do dirs16 1000 1000 1010 955 16 0 15   # dy/dx 4.5: north (ScummVM NNE)
++1     do dirs16 1000 1000 1100 978 16 0 15   # 0.22: east (ScummVM ENE)
++1     do dirs16 1000 1000 1100 950 16 0 15   # 0.5: east-north-east
++1     do dirs16 1000 1000 1100 900 16 0 15   # 1: north-east
++1     do dirs16 1000 1000 900 1100 16 0 15   # south-west
++1     do dirs16 1000 1000 900 1030 16 0 15   # 0.3: west-south-west
++1     do dirs16 1000 1000 1100 1045 8 0 15   # 8 dirs, 0.45: east (ScummVM SE)
++1     do dirs16 1000 1000 1100 1000 16 6 10  # east, clamped to 6
++1     do dirs16 1000 1000 900 1000 16 2 6    # west, nearer end 2
++1     do dirs16 1000 1000 1000 1000 16 0 15  # same point
++1     quit

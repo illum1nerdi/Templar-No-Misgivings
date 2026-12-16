@@ -1,0 +1,17 @@
+{
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "dirs16 (1000,1000)->(1010,955): from-to16 0, closest in 16 dirs [0,15] 0",
+    "dirs16 (1000,1000)->(1100,978): from-to16 4, closest in 16 dirs [0,15] 4",
+    "dirs16 (1000,1000)->(1100,950): from-to16 3, closest in 16 dirs [0,15] 3",
+    "dirs16 (1000,1000)->(1100,900): from-to16 2, closest in 16 dirs [0,15] 2",
+    "dirs16 (1000,1000)->(900,1100): from-to16 10, closest in 16 dirs [0,15] 10",
+    "dirs16 (1000,1000)->(900,1030): from-to16 11, closest in 16 dirs [0,15] 11",
+    "dirs16 (1000,1000)->(1100,1045): from-to16 5, closest in 8 dirs [0,15] 4",
+    "dirs16 (1000,1000)->(1100,1000): from-to16 4, closest in 16 dirs [6,10] 6",
+    "dirs16 (1000,1000)->(900,1000): from-to16 12, closest in 16 dirs [2,6] 6",
+    "dirs16 (1000,1000)->(1000,1000): from-to16 16, closest in 16 dirs [0,15] 0"
+  ]
+}

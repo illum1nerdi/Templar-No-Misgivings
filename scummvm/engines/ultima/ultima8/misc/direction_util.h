@@ -295,6 +295,35 @@ inline Direction Direction_CruDirTo(int32 fromx, int32 fromy, int32 tox, int32 t
 		return dir_southwest;
 	return dir_northeast;
 }
+
+// CRUSADER.EXE 10d0:01c7: the direction from (x1, y1) to (x2, y2) in 16
+// steps, in usecode (halved) coordinates. Axis-aligned cases first (16 for
+// the same point); otherwise the 16.16 fixed-point ratio |dy| / |dx|
+// (12c8:01eb) against 4, 4/3, 3/4 and 1/4: tan 76, 53, 37 and 14 degrees,
+// not the even 22.5 degree sectors ScummVM used.
+inline Direction Direction_CruDirTo16(int32 x1, int32 y1, int32 x2, int32 y2) {
+	const int32 dx = x2 - x1; // east positive
+	const int32 dy = y1 - y2; // north positive
+	if (dx == 0 && dy == 0)
+		return dir_current;
+	if (dy == 0)
+		return dx > 0 ? dir_east : dir_west;
+	if (dx == 0)
+		return dy > 0 ? dir_north : dir_south;
+	const int64 e = (static_cast<int64>(ABS(dy)) << 16) / ABS(dx);
+	const int64 t4 = 0x40000, t43 = (0x40000LL << 16) / 0x30000, t34 = (0x30000LL << 16) / 0x40000,
+	            t14 = (0x10000LL << 16) / 0x40000;
+	// Steps 0..4 from the vertical axis towards the horizontal one; the
+	// original returns the horizontal axis (4 steps) for e <= 1/4.
+	const int step = e > t4 ? 0 : e > t43 ? 1 : e > t34 ? 2 : e <= t14 ? 4 : 3;
+	if (dy > 0 && dx > 0)
+		return static_cast<Direction>(step);                 // 0 N .. 4 E
+	if (dy > 0)
+		return static_cast<Direction>((16 - step) % 16);     // 0 N .. 12 W
+	if (dx < 0)
+		return static_cast<Direction>(8 + step);             // 8 S .. 12 W
+	return static_cast<Direction>(8 - step);                 // 8 S .. 4 E
+}
 #endif
 
 } // End of namespace Ultima8

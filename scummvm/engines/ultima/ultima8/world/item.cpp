@@ -4447,6 +4447,10 @@ uint32 Item::I_getDirFromTo16(const uint8 *args, unsigned int /*argsize*/) {
 	if (x1 == x2 && y1 == y2)
 		return 16;
 
+#ifdef TEMPLAR
+	if (GAME_IS_CRUSADER)
+		return Direction_ToUsecodeDir(Direction_CruDirTo16(x1, y1, x2, y2));
+#endif
 	return Direction_ToUsecodeDir(Direction_GetWorldDir(y2 - y1, x2 - x1, dirmode_16dirs));
 }
 
@@ -4462,6 +4466,28 @@ uint32 Item::I_getClosestDirectionInRange(const uint8 *args, unsigned int /*args
 	Direction mindir = Direction_FromUsecodeDir(mind);
 	Direction maxdir = Direction_FromUsecodeDir(maxd);
 	DirectionMode mode = (ndirs == 16 ? dirmode_16dirs : dirmode_8dirs);
+#ifdef TEMPLAR
+	if (GAME_IS_CRUSADER) {
+		// 10d0:0000: 10d0:0120 for 8 directions, else 10d0:01c7; then the
+		// same clamp to the nearer end of [mind, maxd] as ScummVM, wrapping
+		// by ndirs.
+		const int n = ndirs;
+		const int d = ndirs == 8 ? Direction_CruDirTo(x1, y1, x2, y2) : Direction_CruDirTo16(x1, y1, x2, y2);
+		const int lo = mind, hi = maxd;
+		if (d >= lo && d <= hi)
+			return d;
+		int a = d - lo, b = lo - d;
+		if (a < 0) a += n;
+		if (b < 0) b += n;
+		const int toMin = MIN(a, b);
+		a = d - hi;
+		b = hi - d;
+		if (a < 0) a += n;
+		if (b < 0) b += n;
+		const int toMax = MIN(a, b);
+		return toMin < toMax ? lo : hi;
+	}
+#endif
 	Direction result = Direction_GetWorldDirInRange(y2 - y1, x2 - x1, mode, mindir, maxdir);
 	return Direction_ToUsecodeDir(result);
 }
