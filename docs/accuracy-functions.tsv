@@ -2182,87 +2182,87 @@ world/item.cpp	Item::setGumpLocation	u8		Ultima 8 container gumps
 world/item.cpp	Item::setLocation	na		accessor
 world/item.cpp	Item::setShape	checked	10a0:06a5	I_setShape
 world/item.cpp	Item::setupLerp	na		render interpolation
-world/item.cpp	Item::use	todo		
-world/item.cpp	Item::~Item	todo		
-world/item_factory.cpp	ItemFactory::createActor	todo		
-world/item_factory.cpp	ItemFactory::createItem	todo		
-world/item_selection_process.cpp	ItemSelectionProcess::ItemSelectionProcess	todo		
-world/item_selection_process.cpp	ItemSelectionProcess::avatarMoved	todo		
-world/item_selection_process.cpp	ItemSelectionProcess::clearSelection	todo		
-world/item_selection_process.cpp	ItemSelectionProcess::distanceTo	todo		
-world/item_selection_process.cpp	ItemSelectionProcess::findCandidates	todo		
-world/item_selection_process.cpp	ItemSelectionProcess::loadData	todo		
-world/item_selection_process.cpp	ItemSelectionProcess::putItemSelectionOnItem	todo		
-world/item_selection_process.cpp	ItemSelectionProcess::run	todo		
-world/item_selection_process.cpp	ItemSelectionProcess::saveData	todo		
-world/item_selection_process.cpp	ItemSelectionProcess::searchAllowed	todo		
-world/item_selection_process.cpp	ItemSelectionProcess::selectNextItem	todo		
-world/item_selection_process.cpp	ItemSelectionProcess::setSelection	todo		
-world/item_selection_process.cpp	ItemSelectionProcess::syncHighlight	todo		
-world/item_selection_process.cpp	ItemSelectionProcess::useSelectedItem	todo		
-world/item_selection_process.cpp	ItemSelectionProcess::~ItemSelectionProcess	todo		
-world/item_sorter.cpp	ItemSorter::AddItem	todo		
-world/item_sorter.cpp	ItemSorter::BeginDisplayList	todo		
-world/item_sorter.cpp	ItemSorter::IncSortLimit	todo		
-world/item_sorter.cpp	ItemSorter::ItemSorter	todo		
-world/item_sorter.cpp	ItemSorter::PaintDisplayList	todo		
-world/item_sorter.cpp	ItemSorter::PaintSortItem	todo		
-world/item_sorter.cpp	ItemSorter::Trace	todo		
-world/item_sorter.cpp	ItemSorter::~ItemSorter	todo		
-world/map.cpp	Map::Map	todo		
-world/map.cpp	Map::addMapFix	todo		
-world/map.cpp	Map::clear	todo		
-world/map.cpp	Map::load	todo		
-world/map.cpp	Map::loadFixed	todo		
-world/map.cpp	Map::loadFixedFormatObjects	todo		
-world/map.cpp	Map::loadNonFixed	todo		
-world/map.cpp	Map::save	todo		
-world/map.cpp	Map::unloadFixed	todo		
-world/map.cpp	Map::~Map	todo		
-world/map_glob.cpp	MapGlob::MapGlob	todo		
-world/map_glob.cpp	MapGlob::read	todo		
-world/map_glob.cpp	MapGlob::~MapGlob	todo		
-world/minimap.cpp	MiniMap::MiniMap	todo		
-world/minimap.cpp	MiniMap::dump	todo		
-world/minimap.cpp	MiniMap::getCropBounds	todo		
-world/minimap.cpp	MiniMap::getItemLocation	todo		
-world/minimap.cpp	MiniMap::load	todo		
-world/minimap.cpp	MiniMap::sampleAtPoint	todo		
-world/minimap.cpp	MiniMap::save	todo		
-world/minimap.cpp	MiniMap::update	todo		
-world/minimap.cpp	MiniMap::~MiniMap	todo		
-world/missile_tracker.cpp	MissileTracker::MissileTracker	todo		
-world/missile_tracker.cpp	MissileTracker::init	todo		
-world/missile_tracker.cpp	MissileTracker::isPathClear	todo		
-world/missile_tracker.cpp	MissileTracker::launchItem	todo		
-world/missile_tracker.cpp	MissileTracker::~MissileTracker	todo		
-world/monster_egg.cpp	MonsterEgg::I_getMonId	todo		
-world/monster_egg.cpp	MonsterEgg::I_monsterEggHatch	todo		
-world/monster_egg.cpp	MonsterEgg::MonsterEgg	todo		
+world/item.cpp	Item::use	todo	10a0:2667	use: check the 10e8:1f2d path (I_use lead)
+world/item.cpp	Item::~Item	na		glue
+world/item_factory.cpp	ItemFactory::createActor	na		object creation glue (NPC data set by createActorCru rows)
+world/item_factory.cpp	ItemFactory::createItem	todo		Crusader init (damage points from damage info, weapon clip quality, ammo/bomb quality 1) not compared
+world/item_selection_process.cpp	ItemSelectionProcess::ItemSelectionProcess	na		glue
+world/item_selection_process.cpp	ItemSelectionProcess::avatarMoved	deviation		Templar auto search targeting (owner design)
+world/item_selection_process.cpp	ItemSelectionProcess::clearSelection	na		selection bookkeeping
+world/item_selection_process.cpp	ItemSelectionProcess::distanceTo	deviation		Templar auto search targeting (owner design)
+world/item_selection_process.cpp	ItemSelectionProcess::findCandidates	todo		search range/candidate rules: original search code not located yet
+world/item_selection_process.cpp	ItemSelectionProcess::loadData	na		our save format
+world/item_selection_process.cpp	ItemSelectionProcess::putItemSelectionOnItem	na		selector sprite/outline display
+world/item_selection_process.cpp	ItemSelectionProcess::run	deviation		Templar auto search targeting with stickiness (owner design)
+world/item_selection_process.cpp	ItemSelectionProcess::saveData	na		our save format
+world/item_selection_process.cpp	ItemSelectionProcess::searchAllowed	deviation		Templar auto search targeting (owner design)
+world/item_selection_process.cpp	ItemSelectionProcess::selectNextItem	deviation		Templar: search button steps through every item in reach (owner design)
+world/item_selection_process.cpp	ItemSelectionProcess::setSelection	na		selection bookkeeping
+world/item_selection_process.cpp	ItemSelectionProcess::syncHighlight	deviation		Templar outline highlight (owner design)
+world/item_selection_process.cpp	ItemSelectionProcess::useSelectedItem	todo		use of searched item: compare with original search/use key
+world/item_selection_process.cpp	ItemSelectionProcess::~ItemSelectionProcess	na		glue
+world/item_sorter.cpp	ItemSorter::AddItem	todo		draw order: original painter/sorter not compared (big)
+world/item_sorter.cpp	ItemSorter::BeginDisplayList	na		renderer glue
+world/item_sorter.cpp	ItemSorter::IncSortLimit	na		debug sort limit
+world/item_sorter.cpp	ItemSorter::ItemSorter	na		glue
+world/item_sorter.cpp	ItemSorter::PaintDisplayList	todo		draw order: original painter/sorter not compared (big)
+world/item_sorter.cpp	ItemSorter::PaintSortItem	na		renderer glue (Templar outline/smoothing)
+world/item_sorter.cpp	ItemSorter::Trace	na		mouse picking (no original equivalent needed)
+world/item_sorter.cpp	ItemSorter::~ItemSorter	na		glue
+world/map.cpp	Map::Map	na		glue
+world/map.cpp	Map::addMapFix	u8		Ultima 8 map patches only
+world/map.cpp	Map::clear	na		glue
+world/map.cpp	Map::load	na		our save format
+world/map.cpp	Map::loadFixed	u8		FIXED.DAT read; workarounds are Ultima 8 maps only
+world/map.cpp	Map::loadFixedFormatObjects	checked		FIXED.DAT 16-byte records (spawner data items, PR #124)
+world/map.cpp	Map::loadNonFixed	na		map data loading
+world/map.cpp	Map::save	na		our save format
+world/map.cpp	Map::unloadFixed	na		glue
+world/map.cpp	Map::~Map	na		glue
+world/map_glob.cpp	MapGlob::MapGlob	na		glue
+world/map_glob.cpp	MapGlob::read	na		GLOB.FLX parsing (data)
+world/map_glob.cpp	MapGlob::~MapGlob	na		glue
+world/minimap.cpp	MiniMap::MiniMap	na		Templar minimap (minimap.md)
+world/minimap.cpp	MiniMap::dump	na		Templar minimap
+world/minimap.cpp	MiniMap::getCropBounds	na		Templar minimap
+world/minimap.cpp	MiniMap::getItemLocation	na		Templar minimap
+world/minimap.cpp	MiniMap::load	na		our save format
+world/minimap.cpp	MiniMap::sampleAtPoint	na		Templar minimap
+world/minimap.cpp	MiniMap::save	na		our save format
+world/minimap.cpp	MiniMap::update	na		Templar minimap
+world/minimap.cpp	MiniMap::~MiniMap	na		Templar minimap
+world/missile_tracker.cpp	MissileTracker::MissileTracker	na		glue
+world/missile_tracker.cpp	MissileTracker::init	todo		I_shoot trajectory (speed/gravity) vs original not compared
+world/missile_tracker.cpp	MissileTracker::isPathClear	u8		only used for Ultima 8 dragging/throwing
+world/missile_tracker.cpp	MissileTracker::launchItem	todo		I_shoot launch vs original not compared
+world/missile_tracker.cpp	MissileTracker::~MissileTracker	na		glue
+world/monster_egg.cpp	MonsterEgg::I_getMonId	u8		Ultima 8 intrinsic table only
+world/monster_egg.cpp	MonsterEgg::I_monsterEggHatch	u8		Ultima 8 intrinsic table only
+world/monster_egg.cpp	MonsterEgg::MonsterEgg	na		glue
 world/monster_egg.cpp	MonsterEgg::cruSpawn	fixed	10d8:0247	(#124)
-world/monster_egg.cpp	MonsterEgg::hatch	todo		
-world/monster_egg.cpp	MonsterEgg::loadData	todo		
-world/monster_egg.cpp	MonsterEgg::saveData	todo		
-world/monster_egg.cpp	MonsterEgg::~MonsterEgg	todo		
-world/snap_process.cpp	SnapProcess::SnapProcess	todo		
-world/snap_process.cpp	SnapProcess::addEgg	todo		
-world/snap_process.cpp	SnapProcess::clearEggs	todo		
-world/snap_process.cpp	SnapProcess::getSnapEggRange	todo		
-world/snap_process.cpp	SnapProcess::get_instance	todo		
-world/snap_process.cpp	SnapProcess::isNpcInRangeOfCurrentEgg	todo		
-world/snap_process.cpp	SnapProcess::loadData	todo		
-world/snap_process.cpp	SnapProcess::removeEgg	todo		
-world/snap_process.cpp	SnapProcess::run	todo		
-world/snap_process.cpp	SnapProcess::saveData	todo		
-world/snap_process.cpp	SnapProcess::updateCurrentEgg	todo		
-world/snap_process.cpp	SnapProcess::~SnapProcess	todo		
-world/sort_item.cpp	SortItem::below	todo		
-world/sort_item.cpp	SortItem::dumpInfo	todo		
-world/sort_item.cpp	SortItem::setBoxBounds	todo		
-world/split_item_process.cpp	SplitItemProcess::SplitItemProcess	todo		
-world/split_item_process.cpp	SplitItemProcess::loadData	todo		
-world/split_item_process.cpp	SplitItemProcess::run	todo		
-world/split_item_process.cpp	SplitItemProcess::saveData	todo		
+world/monster_egg.cpp	MonsterEgg::hatch	u8		Ultima 8 monster eggs; Crusader spawners use cruSpawn (PR #124)
+world/monster_egg.cpp	MonsterEgg::loadData	na		our save format
+world/monster_egg.cpp	MonsterEgg::saveData	na		our save format
+world/monster_egg.cpp	MonsterEgg::~MonsterEgg	na		glue
+world/snap_process.cpp	SnapProcess::SnapProcess	na		glue
+world/snap_process.cpp	SnapProcess::addEgg	todo		camera snap eggs (shape 0x4fe family): compare with the original camera follow/snap with CameraProcess rows
+world/snap_process.cpp	SnapProcess::clearEggs	na		glue
+world/snap_process.cpp	SnapProcess::getSnapEggRange	todo		camera snap eggs (shape 0x4fe family): compare with the original camera follow/snap with CameraProcess rows
+world/snap_process.cpp	SnapProcess::get_instance	na		glue
+world/snap_process.cpp	SnapProcess::isNpcInRangeOfCurrentEgg	todo		camera snap eggs (shape 0x4fe family): compare with the original camera follow/snap with CameraProcess rows
+world/snap_process.cpp	SnapProcess::loadData	na		our save format
+world/snap_process.cpp	SnapProcess::removeEgg	na		bookkeeping (with addEgg)
+world/snap_process.cpp	SnapProcess::run	todo		camera snap eggs (shape 0x4fe family): compare with the original camera follow/snap with CameraProcess rows
+world/snap_process.cpp	SnapProcess::saveData	na		our save format
+world/snap_process.cpp	SnapProcess::updateCurrentEgg	todo		camera snap eggs (shape 0x4fe family): compare with the original camera follow/snap with CameraProcess rows
+world/snap_process.cpp	SnapProcess::~SnapProcess	na		glue
+world/sort_item.cpp	SortItem::below	todo		draw order: original painter/sorter not compared (big)
+world/sort_item.cpp	SortItem::dumpInfo	na		debug output
+world/sort_item.cpp	SortItem::setBoxBounds	na		screen box geometry for the sorter
+world/split_item_process.cpp	SplitItemProcess::SplitItemProcess	u8		Ultima 8 stack splitting (drag)
+world/split_item_process.cpp	SplitItemProcess::loadData	u8		Ultima 8 stack splitting
+world/split_item_process.cpp	SplitItemProcess::run	u8		Ultima 8 stack splitting
+world/split_item_process.cpp	SplitItemProcess::saveData	u8		Ultima 8 stack splitting
 world/sprite_process.cpp	SpriteProcess::I_createSprite	todo	1138:00de	orig: when 1478:27fe is set, shapes 0x31c-0x327 go another way (1138:0007; gore/blood option?)
 world/sprite_process.cpp	SpriteProcess::SpriteProcess	todo		
 world/sprite_process.cpp	SpriteProcess::init	todo		
