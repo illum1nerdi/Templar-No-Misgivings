@@ -135,7 +135,7 @@ that landed them.
 | Pickup notice layout: picture and name centred together with equal space each side, 10 px apart (closer if the box is narrow; the box grows by whole pieces if even 4 px won't fit), instead of the fixed 60 px picture slot; deviation from the original (docs/accuracy.md) | #198 |
 | Battery: after `idle_screen_sleep` minutes (5) with no input the game lets the system turn the screen off (it keeps it on while played, as controllers don't reset the system timeout); in the background the timer thread does nothing and the audio device is paused; test screen-sleep | #205 |
 | Aim: **AIM** in Options > Gameplay (`aim_mode`, PRECISE by default): the Silencer's shots leave his gun's barrel (found in each weapon's own overlay picture for the facing and stance) and land very close to the aim crosshair (spread 20% of the original, shotgun pellets 50%: a narrow cone around it); ORIGINAL keeps the game's. **AUTO AIM** (`auto_aim`, on): off drops lock-on and the targeting reticle, shots go to the crosshair. Tracers start at the barrel and stay lit there for their first frames; tests aim-no-auto, bullet-tracers | #206 |
-| Tracers fade in over their first 20 game pixels from the barrel (the Silencer's 16 poses vs all-round aim) and are 30% shorter (tail 1.4 ticks, at most 224 units) | #PRNUM |
+| Tracers fade in over their first 20 game pixels from the barrel (the Silencer's 16 poses vs all-round aim) and are 30% shorter (tail 1.4 ticks, at most 224 units) | #210 |
 
 ## Phase 1: standalone port, parity with ScummVM
 
