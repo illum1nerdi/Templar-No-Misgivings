@@ -1093,177 +1093,177 @@ kernel/kernel.cpp	Kernel::save	na		our save format
 kernel/kernel.cpp	Kernel::setNextProcess	na		process bookkeeping (port side)
 kernel/kernel.cpp	Kernel::unindexProcess	na		process bookkeeping (port side)
 kernel/kernel.cpp	Kernel::~Kernel	na		process bookkeeping (port side)
-kernel/mouse.cpp	Mouse::Mouse	todo		
-kernel/mouse.cpp	Mouse::buttonDown	todo		
-kernel/mouse.cpp	Mouse::buttonUp	todo		
-kernel/mouse.cpp	Mouse::flashCrossCursor	todo		
-kernel/mouse.cpp	Mouse::getDoubleClickTime	todo		
-kernel/mouse.cpp	Mouse::getMouseDirectionScreen	todo		
-kernel/mouse.cpp	Mouse::getMouseDirectionWorld	todo		
-kernel/mouse.cpp	Mouse::getMouseFrame	todo		
-kernel/mouse.cpp	Mouse::getMouseLength	todo		
-kernel/mouse.cpp	Mouse::getMouseOverGump	todo		
-kernel/mouse.cpp	Mouse::handleDelayedEvents	todo		
-kernel/mouse.cpp	Mouse::isMouseDownEvent	todo		
-kernel/mouse.cpp	Mouse::mouseFrameForDir	todo		
-kernel/mouse.cpp	Mouse::moveDragging	todo		
-kernel/mouse.cpp	Mouse::popAllCursors	todo		
-kernel/mouse.cpp	Mouse::popMouseCursor	todo		
-kernel/mouse.cpp	Mouse::pushMouseCursor	todo		
-kernel/mouse.cpp	Mouse::setMouseCoords	todo		
-kernel/mouse.cpp	Mouse::setMouseCursor	todo		
-kernel/mouse.cpp	Mouse::startDragging	todo		
-kernel/mouse.cpp	Mouse::stopDragging	todo		
-kernel/mouse.cpp	Mouse::update	todo		
-kernel/mouse.cpp	Mouse::~Mouse	todo		
-kernel/object.cpp	Object::assignObjId	todo		
-kernel/object.cpp	Object::callUsecode	todo		
-kernel/object.cpp	Object::clearObjId	todo		
-kernel/object.cpp	Object::dumpInfo	todo		
-kernel/object.cpp	Object::loadData	todo		
-kernel/object.cpp	Object::saveData	todo		
-kernel/object.cpp	Object::~Object	todo		
-kernel/object_manager.cpp	ObjectManager::ObjectManager	todo		
-kernel/object_manager.cpp	ObjectManager::allow64kObjects	todo		
-kernel/object_manager.cpp	ObjectManager::assignActorObjId	todo		
-kernel/object_manager.cpp	ObjectManager::assignObjId	todo		
-kernel/object_manager.cpp	ObjectManager::clearObjId	todo		
-kernel/object_manager.cpp	ObjectManager::getObject	todo		
-kernel/object_manager.cpp	ObjectManager::load	todo		
-kernel/object_manager.cpp	ObjectManager::loadObject	todo		
-kernel/object_manager.cpp	ObjectManager::objectStats	todo		
-kernel/object_manager.cpp	ObjectManager::objectTypes	todo		
-kernel/object_manager.cpp	ObjectManager::reserveObjId	todo		
-kernel/object_manager.cpp	ObjectManager::reset	todo		
-kernel/object_manager.cpp	ObjectManager::save	todo		
-kernel/object_manager.cpp	ObjectManager::saveObject	todo		
-kernel/object_manager.cpp	ObjectManager::setupLoaders	todo		
-kernel/object_manager.cpp	ObjectManager::~ObjectManager	todo		
-kernel/process.cpp	Process::Process	todo		
-kernel/process.cpp	Process::dumpInfo	todo		
-kernel/process.cpp	Process::fail	todo		
-kernel/process.cpp	Process::loadData	todo		
-kernel/process.cpp	Process::saveData	todo		
-kernel/process.cpp	Process::suspend	todo		
-kernel/process.cpp	Process::terminate	todo		
-kernel/process.cpp	Process::validateWaiters	todo		
-kernel/process.cpp	Process::waitFor	todo		
-kernel/process.cpp	Process::wakeUp	todo		
-kernel/process.cpp	Process::~Process	todo		
+kernel/mouse.cpp	Mouse::Mouse	na		port mouse/cursor glue (original movement is keyboard only; cursor shapes per gump)
+kernel/mouse.cpp	Mouse::buttonDown	na		port mouse/cursor glue (original movement is keyboard only; cursor shapes per gump)
+kernel/mouse.cpp	Mouse::buttonUp	na		port mouse/cursor glue (original movement is keyboard only; cursor shapes per gump)
+kernel/mouse.cpp	Mouse::flashCrossCursor	na		port mouse/cursor glue (original movement is keyboard only; cursor shapes per gump)
+kernel/mouse.cpp	Mouse::getDoubleClickTime	na		port mouse/cursor glue (original movement is keyboard only; cursor shapes per gump)
+kernel/mouse.cpp	Mouse::getMouseDirectionScreen	na		port mouse/cursor glue (original movement is keyboard only; cursor shapes per gump)
+kernel/mouse.cpp	Mouse::getMouseDirectionWorld	na		port mouse/cursor glue (original movement is keyboard only; cursor shapes per gump)
+kernel/mouse.cpp	Mouse::getMouseFrame	na		port mouse/cursor glue (original movement is keyboard only; cursor shapes per gump)
+kernel/mouse.cpp	Mouse::getMouseLength	na		port mouse/cursor glue (original movement is keyboard only; cursor shapes per gump)
+kernel/mouse.cpp	Mouse::getMouseOverGump	na		port mouse/cursor glue (original movement is keyboard only; cursor shapes per gump)
+kernel/mouse.cpp	Mouse::handleDelayedEvents	na		port mouse/cursor glue (original movement is keyboard only; cursor shapes per gump)
+kernel/mouse.cpp	Mouse::isMouseDownEvent	na		port mouse/cursor glue (original movement is keyboard only; cursor shapes per gump)
+kernel/mouse.cpp	Mouse::mouseFrameForDir	na		port mouse/cursor glue (original movement is keyboard only; cursor shapes per gump)
+kernel/mouse.cpp	Mouse::moveDragging	na		port mouse/cursor glue (original movement is keyboard only; cursor shapes per gump)
+kernel/mouse.cpp	Mouse::popAllCursors	na		port mouse/cursor glue (original movement is keyboard only; cursor shapes per gump)
+kernel/mouse.cpp	Mouse::popMouseCursor	na		port mouse/cursor glue (original movement is keyboard only; cursor shapes per gump)
+kernel/mouse.cpp	Mouse::pushMouseCursor	na		port mouse/cursor glue (original movement is keyboard only; cursor shapes per gump)
+kernel/mouse.cpp	Mouse::setMouseCoords	na		port mouse/cursor glue (original movement is keyboard only; cursor shapes per gump)
+kernel/mouse.cpp	Mouse::setMouseCursor	na		port mouse/cursor glue (original movement is keyboard only; cursor shapes per gump)
+kernel/mouse.cpp	Mouse::startDragging	na		port mouse/cursor glue (original movement is keyboard only; cursor shapes per gump)
+kernel/mouse.cpp	Mouse::stopDragging	na		port mouse/cursor glue (original movement is keyboard only; cursor shapes per gump)
+kernel/mouse.cpp	Mouse::update	na		port mouse/cursor glue (original movement is keyboard only; cursor shapes per gump)
+kernel/mouse.cpp	Mouse::~Mouse	na		port mouse/cursor glue (original movement is keyboard only; cursor shapes per gump)
+kernel/object.cpp	Object::assignObjId	na		object id bookkeeping (port side; original uses fixed object arrays)
+kernel/object.cpp	Object::callUsecode	na		object id bookkeeping (port side; original uses fixed object arrays)
+kernel/object.cpp	Object::clearObjId	na		object id bookkeeping (port side; original uses fixed object arrays)
+kernel/object.cpp	Object::dumpInfo	na		object id bookkeeping (port side; original uses fixed object arrays)
+kernel/object.cpp	Object::loadData	na		our save format
+kernel/object.cpp	Object::saveData	na		our save format
+kernel/object.cpp	Object::~Object	na		object id bookkeeping (port side; original uses fixed object arrays)
+kernel/object_manager.cpp	ObjectManager::ObjectManager	na		object id bookkeeping (port side; original uses fixed object arrays)
+kernel/object_manager.cpp	ObjectManager::allow64kObjects	na		object id bookkeeping (port side; original uses fixed object arrays)
+kernel/object_manager.cpp	ObjectManager::assignActorObjId	na		object id bookkeeping (port side; original uses fixed object arrays)
+kernel/object_manager.cpp	ObjectManager::assignObjId	na		object id bookkeeping (port side; original uses fixed object arrays)
+kernel/object_manager.cpp	ObjectManager::clearObjId	na		object id bookkeeping (port side; original uses fixed object arrays)
+kernel/object_manager.cpp	ObjectManager::getObject	na		object id bookkeeping (port side; original uses fixed object arrays)
+kernel/object_manager.cpp	ObjectManager::load	na		our save format
+kernel/object_manager.cpp	ObjectManager::loadObject	na		our save format
+kernel/object_manager.cpp	ObjectManager::objectStats	na		object id bookkeeping (port side; original uses fixed object arrays)
+kernel/object_manager.cpp	ObjectManager::objectTypes	na		object id bookkeeping (port side; original uses fixed object arrays)
+kernel/object_manager.cpp	ObjectManager::reserveObjId	na		object id bookkeeping (port side; original uses fixed object arrays)
+kernel/object_manager.cpp	ObjectManager::reset	na		object id bookkeeping (port side; original uses fixed object arrays)
+kernel/object_manager.cpp	ObjectManager::save	na		our save format
+kernel/object_manager.cpp	ObjectManager::saveObject	na		our save format
+kernel/object_manager.cpp	ObjectManager::setupLoaders	na		our save format
+kernel/object_manager.cpp	ObjectManager::~ObjectManager	na		object id bookkeeping (port side; original uses fixed object arrays)
+kernel/process.cpp	Process::Process	na		process bookkeeping (port side)
+kernel/process.cpp	Process::dumpInfo	na		process bookkeeping (port side)
+kernel/process.cpp	Process::fail	na		process bookkeeping (port side)
+kernel/process.cpp	Process::loadData	na		our save format
+kernel/process.cpp	Process::saveData	na		our save format
+kernel/process.cpp	Process::suspend	na		process bookkeeping (port side)
+kernel/process.cpp	Process::terminate	na		process bookkeeping (port side)
+kernel/process.cpp	Process::validateWaiters	na		process bookkeeping (port side)
+kernel/process.cpp	Process::waitFor	na		process bookkeeping (port side)
+kernel/process.cpp	Process::wakeUp	na		process bookkeeping (port side)
+kernel/process.cpp	Process::~Process	na		process bookkeeping (port side)
 metaengine.cpp	MetaEngine::initKeymaps	na		
 metaengine.cpp	MetaEngine::querySaveMetaInfos	na		
-misc/debugger.cpp	Debugger::Debugger	todo		
-misc/debugger.cpp	Debugger::cmdAdvanceFrame	todo		
-misc/debugger.cpp	Debugger::cmdAvatarInStasis	todo		
-misc/debugger.cpp	Debugger::cmdBenchmarkRenderSurface	todo		
-misc/debugger.cpp	Debugger::cmdCameraOnAvatar	todo		
-misc/debugger.cpp	Debugger::cmdCheatEquip	todo		
-misc/debugger.cpp	Debugger::cmdCheatItems	todo		
-misc/debugger.cpp	Debugger::cmdCheatMode	todo		
-misc/debugger.cpp	Debugger::cmdClearMinimap	todo		
-misc/debugger.cpp	Debugger::cmdClipping	todo		
-misc/debugger.cpp	Debugger::cmdCloseItemGumps	todo		
-misc/debugger.cpp	Debugger::cmdCombat	todo		
-misc/debugger.cpp	Debugger::cmdDecrementSortOrder	todo		
-misc/debugger.cpp	Debugger::cmdDetonateBomb	todo		
-misc/debugger.cpp	Debugger::cmdDropWeapon	todo		
-misc/debugger.cpp	Debugger::cmdDumpAllMaps	todo		
-misc/debugger.cpp	Debugger::cmdDumpMap	todo		
-misc/debugger.cpp	Debugger::cmdEngineStats	todo		
-misc/debugger.cpp	Debugger::cmdFootpads	todo		
-misc/debugger.cpp	Debugger::cmdFrameByFrame	todo		
-misc/debugger.cpp	Debugger::cmdGenerateMinimap	todo		
-misc/debugger.cpp	Debugger::cmdGetGlobal	todo		
-misc/debugger.cpp	Debugger::cmdGrabItems	todo		
-misc/debugger.cpp	Debugger::cmdGridlines	todo		
-misc/debugger.cpp	Debugger::cmdHackMover	todo		
-misc/debugger.cpp	Debugger::cmdHeal	todo		
-misc/debugger.cpp	Debugger::cmdHighlightItems	todo		
-misc/debugger.cpp	Debugger::cmdIncrementSortOrder	todo		
-misc/debugger.cpp	Debugger::cmdInvertScreen	todo		
-misc/debugger.cpp	Debugger::cmdInvincibility	todo		
-misc/debugger.cpp	Debugger::cmdListMarks	todo		
-misc/debugger.cpp	Debugger::cmdListProcesses	todo		
-misc/debugger.cpp	Debugger::cmdListSFX	todo		
-misc/debugger.cpp	Debugger::cmdLoadGame	todo		
-misc/debugger.cpp	Debugger::cmdMark	todo		
-misc/debugger.cpp	Debugger::cmdMaxStats	todo		
-misc/debugger.cpp	Debugger::cmdName	todo		
-misc/debugger.cpp	Debugger::cmdNewGame	todo		
-misc/debugger.cpp	Debugger::cmdNextInventory	todo		
-misc/debugger.cpp	Debugger::cmdNextWeapon	todo		
-misc/debugger.cpp	Debugger::cmdObjectInfo	todo		
-misc/debugger.cpp	Debugger::cmdObjectTypes	todo		
-misc/debugger.cpp	Debugger::cmdPlayMovie	todo		
-misc/debugger.cpp	Debugger::cmdPlayMusic	todo		
-misc/debugger.cpp	Debugger::cmdPlaySFX	todo		
-misc/debugger.cpp	Debugger::cmdProcessInfo	todo		
-misc/debugger.cpp	Debugger::cmdProcessTypes	todo		
-misc/debugger.cpp	Debugger::cmdQuickMover	todo		
-misc/debugger.cpp	Debugger::cmdQuit	todo		
-misc/debugger.cpp	Debugger::cmdRecall	todo		
-misc/debugger.cpp	Debugger::cmdSaveGame	todo		
-misc/debugger.cpp	Debugger::cmdSetGlobal	todo		
-misc/debugger.cpp	Debugger::cmdSetVideoMode	todo		
-misc/debugger.cpp	Debugger::cmdShowEditorItems	todo		
-misc/debugger.cpp	Debugger::cmdShowMenu	todo		
-misc/debugger.cpp	Debugger::cmdShowTouchingItems	todo		
-misc/debugger.cpp	Debugger::cmdStartSelection	todo		
-misc/debugger.cpp	Debugger::cmdStopSFX	todo		
-misc/debugger.cpp	Debugger::cmdStopTrace	todo		
-misc/debugger.cpp	Debugger::cmdTeleport	todo		
-misc/debugger.cpp	Debugger::cmdToggleFastArea	todo		
-misc/debugger.cpp	Debugger::cmdToggleMinimap	todo		
-misc/debugger.cpp	Debugger::cmdTraceAll	todo		
-misc/debugger.cpp	Debugger::cmdTraceClass	todo		
-misc/debugger.cpp	Debugger::cmdTraceObjID	todo		
-misc/debugger.cpp	Debugger::cmdTracePID	todo		
-misc/debugger.cpp	Debugger::cmdU8ShapeViewer	todo		
-misc/debugger.cpp	Debugger::cmdUseBackpack	todo		
-misc/debugger.cpp	Debugger::cmdUseBedroll	todo		
-misc/debugger.cpp	Debugger::cmdUseEnergyCube	todo		
-misc/debugger.cpp	Debugger::cmdUseInventory	todo		
-misc/debugger.cpp	Debugger::cmdUseInventoryItem	todo		
-misc/debugger.cpp	Debugger::cmdUseKeyring	todo		
-misc/debugger.cpp	Debugger::cmdUseMedikit	todo		
-misc/debugger.cpp	Debugger::cmdUseRecall	todo		
-misc/debugger.cpp	Debugger::cmdUseSelection	todo		
-misc/debugger.cpp	Debugger::cmdVerifyQuit	todo		
-misc/debugger.cpp	Debugger::cmdVisualDebugPathfinder	todo		
-misc/debugger.cpp	Debugger::dumpCurrentMap	todo		
-misc/debugger.cpp	Debugger::~Debugger	todo		
-ultima8.cpp	Ultima8Engine::I_avatarCanCheat	todo		
-ultima8.cpp	Ultima8Engine::I_closeItemGumps	todo		
+misc/debugger.cpp	Debugger::Debugger	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdAdvanceFrame	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdAvatarInStasis	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdBenchmarkRenderSurface	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdCameraOnAvatar	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdCheatEquip	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdCheatItems	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdCheatMode	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdClearMinimap	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdClipping	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdCloseItemGumps	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdCombat	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdDecrementSortOrder	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdDetonateBomb	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdDropWeapon	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdDumpAllMaps	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdDumpMap	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdEngineStats	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdFootpads	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdFrameByFrame	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdGenerateMinimap	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdGetGlobal	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdGrabItems	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdGridlines	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdHackMover	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdHeal	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdHighlightItems	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdIncrementSortOrder	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdInvertScreen	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdInvincibility	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdListMarks	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdListProcesses	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdListSFX	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdLoadGame	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdMark	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdMaxStats	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdName	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdNewGame	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdNextInventory	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdNextWeapon	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdObjectInfo	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdObjectTypes	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdPlayMovie	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdPlayMusic	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdPlaySFX	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdProcessInfo	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdProcessTypes	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdQuickMover	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdQuit	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdRecall	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdSaveGame	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdSetGlobal	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdSetVideoMode	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdShowEditorItems	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdShowMenu	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdShowTouchingItems	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdStartSelection	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdStopSFX	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdStopTrace	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdTeleport	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdToggleFastArea	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdToggleMinimap	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdTraceAll	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdTraceClass	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdTraceObjID	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdTracePID	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdU8ShapeViewer	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdUseBackpack	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdUseBedroll	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdUseEnergyCube	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdUseInventory	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdUseInventoryItem	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdUseKeyring	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdUseMedikit	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdUseRecall	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdUseSelection	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdVerifyQuit	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::cmdVisualDebugPathfinder	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::dumpCurrentMap	na		ScummVM debugger console (developer tool, no original counterpart)
+misc/debugger.cpp	Debugger::~Debugger	na		ScummVM debugger console (developer tool, no original counterpart)
+ultima8.cpp	Ultima8Engine::I_avatarCanCheat	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
+ultima8.cpp	Ultima8Engine::I_closeItemGumps	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
 ultima8.cpp	Ultima8Engine::I_clrCruStasis	checked	13e8:0077	1478:604b = 0
 ultima8.cpp	Ultima8Engine::I_clrCrusaderTeleporting	checked	13e8:0e21	1478:6050 = 0
 ultima8.cpp	Ultima8Engine::I_getAvatarInStasis	todo		demo address 10e8:3696 is setAvatarInStasis
 ultima8.cpp	Ultima8Engine::I_getCrusaderTeleporting	checked	13e8:0e27	1478:6050
 ultima8.cpp	Ultima8Engine::I_getCurrentTimerTick	todo		demo address 1030:03b8 is a timer setter (x 27000)
-ultima8.cpp	Ultima8Engine::I_getTimeInGameHours	todo		
-ultima8.cpp	Ultima8Engine::I_getTimeInMinutes	todo		
-ultima8.cpp	Ultima8Engine::I_getTimeInSeconds	todo		
-ultima8.cpp	Ultima8Engine::I_makeAvatarACheater	todo		
+ultima8.cpp	Ultima8Engine::I_getTimeInGameHours	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
+ultima8.cpp	Ultima8Engine::I_getTimeInMinutes	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
+ultima8.cpp	Ultima8Engine::I_getTimeInSeconds	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
+ultima8.cpp	Ultima8Engine::I_makeAvatarACheater	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
 ultima8.cpp	Ultima8Engine::I_moveKeyDownRecently	checked	10a0:433a	returns 1478:31a2
 ultima8.cpp	Ultima8Engine::I_setAvatarInStasis	todo	10e8:3696	orig: sets 1478:7e24 and, when on, an avatar that is (10e8:1f2d) and not dead gets 10e8:32a0 (stop/stand?): ScummVM only sets the flag
 ultima8.cpp	Ultima8Engine::I_setCruStasis	checked	13e8:0071	1478:604b = 1
 ultima8.cpp	Ultima8Engine::I_setCrusaderTeleporting	checked	13e8:0e2b	1478:6050 = 1
-ultima8.cpp	Ultima8Engine::I_setTimeInGameHours	todo		
-ultima8.cpp	Ultima8Engine::Ultima8Engine	todo		
-ultima8.cpp	Ultima8Engine::addGump	todo		
-ultima8.cpp	Ultima8Engine::applyGameSettings	todo		
-ultima8.cpp	Ultima8Engine::canSaveGameStateCurrently	todo		
-ultima8.cpp	Ultima8Engine::changeVideoMode	todo		
-ultima8.cpp	Ultima8Engine::deinitialize	todo		
-ultima8.cpp	Ultima8Engine::getGameTimeInSeconds	todo		
-ultima8.cpp	Ultima8Engine::getGump	todo		
-ultima8.cpp	Ultima8Engine::getLanguage	todo		
-ultima8.cpp	Ultima8Engine::getScreen	todo		
-ultima8.cpp	Ultima8Engine::handleActionDown	todo		
-ultima8.cpp	Ultima8Engine::handleActionUp	todo		
-ultima8.cpp	Ultima8Engine::handleDelayedEvents	todo		
-ultima8.cpp	Ultima8Engine::handleEvent	todo		
-ultima8.cpp	Ultima8Engine::hasFeature	todo		
-ultima8.cpp	Ultima8Engine::initialize	todo		
+ultima8.cpp	Ultima8Engine::I_setTimeInGameHours	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
+ultima8.cpp	Ultima8Engine::Ultima8Engine	na		engine/port glue (startup, video, events, gumps)
+ultima8.cpp	Ultima8Engine::addGump	na		engine/port glue (startup, video, events, gumps)
+ultima8.cpp	Ultima8Engine::applyGameSettings	na		engine/port glue (startup, video, events, gumps)
+ultima8.cpp	Ultima8Engine::canSaveGameStateCurrently	na		engine/port glue (startup, video, events, gumps)
+ultima8.cpp	Ultima8Engine::changeVideoMode	na		engine/port glue (startup, video, events, gumps)
+ultima8.cpp	Ultima8Engine::deinitialize	na		engine/port glue (startup, video, events, gumps)
+ultima8.cpp	Ultima8Engine::getGameTimeInSeconds	na		engine/port glue (startup, video, events, gumps)
+ultima8.cpp	Ultima8Engine::getGump	na		engine/port glue (startup, video, events, gumps)
+ultima8.cpp	Ultima8Engine::getLanguage	na		engine/port glue (startup, video, events, gumps)
+ultima8.cpp	Ultima8Engine::getScreen	na		engine/port glue (startup, video, events, gumps)
+ultima8.cpp	Ultima8Engine::handleActionDown	na		engine/port glue (startup, video, events, gumps)
+ultima8.cpp	Ultima8Engine::handleActionUp	na		engine/port glue (startup, video, events, gumps)
+ultima8.cpp	Ultima8Engine::handleDelayedEvents	na		engine/port glue (startup, video, events, gumps)
+ultima8.cpp	Ultima8Engine::handleEvent	na		engine/port glue (startup, video, events, gumps)
+ultima8.cpp	Ultima8Engine::hasFeature	na		engine/port glue (startup, video, events, gumps)
+ultima8.cpp	Ultima8Engine::initialize	na		engine/port glue (startup, video, events, gumps)
 ultima8.cpp	Ultima8Engine::initializePath	todo		
 ultima8.cpp	Ultima8Engine::isAvatarControlled	todo		
 ultima8.cpp	Ultima8Engine::load	todo		
