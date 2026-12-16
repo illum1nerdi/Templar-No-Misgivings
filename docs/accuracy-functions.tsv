@@ -1929,66 +1929,66 @@ world/destroy_item_process.cpp	DestroyItemProcess::saveData	na		our save format 
 world/egg.cpp	Egg::Egg	na		object/process glue
 world/egg.cpp	Egg::I_getEggId	checked	1090:05c5	map number array 7e0d
 world/egg.cpp	Egg::I_getEggXRange	checked	1090:051d	high nibble of 7e09
-world/egg.cpp	Egg::I_getEggYRange	todo		
-world/egg.cpp	Egg::I_setEggId	todo		
+world/egg.cpp	Egg::I_getEggYRange	u8		Ultima 8 intrinsic table only
+world/egg.cpp	Egg::I_setEggId	u8		Ultima 8 intrinsic table only
 world/egg.cpp	Egg::I_setEggXRange	checked	1090:055b	high nibble of 7e09
-world/egg.cpp	Egg::I_setEggYRange	todo		
-world/egg.cpp	Egg::dumpInfo	todo		
-world/egg.cpp	Egg::hatch	todo		
-world/egg.cpp	Egg::leaveFastArea	todo		
-world/egg.cpp	Egg::loadData	todo		
-world/egg.cpp	Egg::saveData	todo		
-world/egg.cpp	Egg::unhatch	todo		
-world/egg.cpp	Egg::~Egg	todo		
-world/egg_hatcher_process.cpp	EggHatcherProcess::EggHatcherProcess	todo		
-world/egg_hatcher_process.cpp	EggHatcherProcess::addEgg	todo		
-world/egg_hatcher_process.cpp	EggHatcherProcess::inHatchRange	todo		
-world/egg_hatcher_process.cpp	EggHatcherProcess::loadData	todo		
-world/egg_hatcher_process.cpp	EggHatcherProcess::run	todo		
-world/egg_hatcher_process.cpp	EggHatcherProcess::saveData	todo		
-world/egg_hatcher_process.cpp	EggHatcherProcess::~EggHatcherProcess	todo		
+world/egg.cpp	Egg::I_setEggYRange	u8		Ultima 8 intrinsic table only
+world/egg.cpp	Egg::dumpInfo	na		object/process glue
+world/egg.cpp	Egg::hatch	checked	1090:05fd	event 7 / teleport process (#130)
+world/egg.cpp	Egg::leaveFastArea	todo		egg leaving the fast area: compare with leave 10a0:2dad
+world/egg.cpp	Egg::loadData	na		our save format
+world/egg.cpp	Egg::saveData	na		our save format
+world/egg.cpp	Egg::unhatch	checked	1090:065c	event 0x15 (#130)
+world/egg.cpp	Egg::~Egg	na		object/process glue
+world/egg_hatcher_process.cpp	EggHatcherProcess::EggHatcherProcess	na		object/process glue
+world/egg_hatcher_process.cpp	EggHatcherProcess::addEgg	na		list glue
+world/egg_hatcher_process.cpp	EggHatcherProcess::inHatchRange	fixed	1090:0718	(#130)
+world/egg_hatcher_process.cpp	EggHatcherProcess::loadData	na		our save format
+world/egg_hatcher_process.cpp	EggHatcherProcess::run	fixed	1090:068b	z lower bound inclusive (#130)
+world/egg_hatcher_process.cpp	EggHatcherProcess::saveData	na		our save format
+world/egg_hatcher_process.cpp	EggHatcherProcess::~EggHatcherProcess	na		object/process glue
 world/fire_type.cpp	FireType::applySplashDamageAround	fixed	1120:039c	range and falloff (#180)
-world/fire_type.cpp	FireType::getRandomDamage	todo		
-world/fire_type.cpp	FireType::makeBulletSplashShapeAndPlaySound	todo		
-world/fire_type_table.cpp	FireTypeTable::get	todo		
-world/fireball_process.cpp	FireballProcess::FireballProcess	todo		
-world/fireball_process.cpp	FireballProcess::I_TonysBalls	todo		
-world/fireball_process.cpp	FireballProcess::explode	todo		
-world/fireball_process.cpp	FireballProcess::loadData	todo		
-world/fireball_process.cpp	FireballProcess::run	todo		
-world/fireball_process.cpp	FireballProcess::saveData	todo		
-world/fireball_process.cpp	FireballProcess::terminate	todo		
-world/glob_egg.cpp	GlobEgg::GlobEgg	todo		
-world/glob_egg.cpp	GlobEgg::enterFastArea	todo		
-world/glob_egg.cpp	GlobEgg::loadData	todo		
-world/glob_egg.cpp	GlobEgg::saveData	todo		
-world/glob_egg.cpp	GlobEgg::~GlobEgg	todo		
-world/gravity_process.cpp	GravityProcess::GravityProcess	todo		
+world/fire_type.cpp	FireType::getRandomDamage	todo		damage roll min..max: compare with the original roll in fireWeapon 1128:11da
+world/fire_type.cpp	FireType::makeBulletSplashShapeAndPlaySound	checked	1148:02df	splash shape + sound only (#181)
+world/fire_type_table.cpp	FireTypeTable::get	na		table lookup
+world/fireball_process.cpp	FireballProcess::FireballProcess	u8		Ultima 8 fireballs
+world/fireball_process.cpp	FireballProcess::I_TonysBalls	u8		Ultima 8 intrinsic table only
+world/fireball_process.cpp	FireballProcess::explode	u8		Ultima 8 fireballs
+world/fireball_process.cpp	FireballProcess::loadData	na		our save format
+world/fireball_process.cpp	FireballProcess::run	u8		Ultima 8 fireballs
+world/fireball_process.cpp	FireballProcess::saveData	na		our save format
+world/fireball_process.cpp	FireballProcess::terminate	u8		Ultima 8 fireballs
+world/glob_egg.cpp	GlobEgg::GlobEgg	na		object/process glue
+world/glob_egg.cpp	GlobEgg::enterFastArea	todo		glob expansion: compare with the original glob load (only expands in fast chunks, #39)
+world/glob_egg.cpp	GlobEgg::loadData	na		our save format
+world/glob_egg.cpp	GlobEgg::saveData	na		our save format
+world/glob_egg.cpp	GlobEgg::~GlobEgg	na		object/process glue
+world/gravity_process.cpp	GravityProcess::GravityProcess	na		object/process glue
 world/gravity_process.cpp	GravityProcess::actorFallStoppedCru	checked		see docs/accuracy.md
 world/gravity_process.cpp	GravityProcess::actorFallStoppedU8	u8		
-world/gravity_process.cpp	GravityProcess::cruLandsWithAnim	todo		
+world/gravity_process.cpp	GravityProcess::cruLandsWithAnim	fixed	1038:04bc	(#183)
 world/gravity_process.cpp	GravityProcess::dropFloatingBodies	na	-	Templar addition (PR #207): bodies/items fall when support goes; keycard failsafe
 world/gravity_process.cpp	GravityProcess::dropItemsOnTop	na	-	Templar addition (PR #207): bodies/items fall when support goes; keycard failsafe
-world/gravity_process.cpp	GravityProcess::dumpInfo	todo		
-world/gravity_process.cpp	GravityProcess::fallStopped	todo		
-world/gravity_process.cpp	GravityProcess::init	todo		
+world/gravity_process.cpp	GravityProcess::dumpInfo	na		object/process glue
+world/gravity_process.cpp	GravityProcess::fallStopped	todo		compare with the gravity dtor 1038:04bc landing path
+world/gravity_process.cpp	GravityProcess::init	todo		compare with the gravity ctor 1038:0395 (sets NPC +0x59 bit1)
 world/gravity_process.cpp	GravityProcess::itemsOnTop	na	-	Templar addition (PR #207): bodies/items fall when support goes; keycard failsafe
-world/gravity_process.cpp	GravityProcess::loadData	todo		
-world/gravity_process.cpp	GravityProcess::move	todo		
+world/gravity_process.cpp	GravityProcess::loadData	na		our save format
+world/gravity_process.cpp	GravityProcess::move	todo		fall step/bounce: compare with 1038:06d2 move part
 world/gravity_process.cpp	GravityProcess::rescueKeycards	na	-	Templar addition (PR #207): bodies/items fall when support goes; keycard failsafe
-world/gravity_process.cpp	GravityProcess::restOnEdge	todo		
-world/gravity_process.cpp	GravityProcess::run	todo		
-world/gravity_process.cpp	GravityProcess::saveData	todo		
-world/gravity_process.cpp	GravityProcess::setGravity	todo		
-world/gravity_process.cpp	GravityProcess::terminate	todo		
+world/gravity_process.cpp	GravityProcess::restOnEdge	na		Templar fix for the chest-jump freeze (#84)
+world/gravity_process.cpp	GravityProcess::run	fixed	1038:06d2	every 5 ticks = 12 Hz (#187)
+world/gravity_process.cpp	GravityProcess::saveData	na		our save format
+world/gravity_process.cpp	GravityProcess::setGravity	todo		gravity value per item: compare with 1478:3a00 use
+world/gravity_process.cpp	GravityProcess::terminate	na		object/process glue
 world/item.cpp	Item::I_andStatus	checked	10a0:258b	flags &= mask
-world/item.cpp	Item::I_ascend	todo		
-world/item.cpp	Item::I_ask	todo		
+world/item.cpp	Item::I_ascend	u8		Ultima 8 intrinsic table only
+world/item.cpp	Item::I_ask	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_avatarStoleSomething	checked	10a0:2fda	dead NPC returns 0; event 0x13 (mask 0x80000)
-world/item.cpp	Item::I_bark	todo		
-world/item.cpp	Item::I_canReach	todo		
+world/item.cpp	Item::I_bark	u8		Ultima 8 intrinsic table only
+world/item.cpp	Item::I_canReach	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_cast	checked	10a0:2f3e	event 0x11 (mask 0x20000)
-world/item.cpp	Item::I_closeGump	todo		
+world/item.cpp	Item::I_closeGump	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_create	todo	10a0:11e7	orig: shape > 0x7ff fails; sets shape/frame, flags from typeinfo; compare with ItemFactory::createItem + ethereal void
 world/item.cpp	Item::I_destroy	todo	10a0:1365	orig: no main-actor refusal; stops item sounds; NPC cleanup 10e8:213d; shapes 0x432,0x5a0,0x1fd,0x1fe,0x8f,0x59f,0x2b3,0x2ca make items within 0x608 fall (1038:1334); compare
 world/item.cpp	Item::I_enterFastArea	fixed	10a0:2b30	#188
@@ -2001,8 +2001,8 @@ world/item.cpp	Item::I_getCX	checked	10a0:029a	x - xdim*16 (halved: x/2 - xdim*8
 world/item.cpp	Item::I_getCY	checked	10a0:02de	same with ydim
 world/item.cpp	Item::I_getCZ	checked	10a0:0322	z + zdim*4
 world/item.cpp	Item::I_getClosestDirectionInRange	todo	10d0:0000	orig branches on 8 vs 16 dirs; compare math
-world/item.cpp	Item::I_getContainer	todo		
-world/item.cpp	Item::I_getDirFromCoords	todo		
+world/item.cpp	Item::I_getContainer	u8		Ultima 8 intrinsic table only
+world/item.cpp	Item::I_getDirFromCoords	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_getDirFromItem	todo	10a0:1a3f	orig = 10a0:1a1d on item2's halved x,y; compare direction mode
 world/item.cpp	Item::I_getDirFromTo16	todo	10d0:01c7	axis cases match (16 for same point); fixed-point atan path unverified
 world/item.cpp	Item::I_getDirToCoords	todo	10a0:19e9	orig = Direction_CruDirTo 10d0:0120 on halved points; ScummVM uses GetWorldDir 8 dirs: compare
@@ -2019,45 +2019,45 @@ world/item.cpp	Item::I_getQ	checked	10a0:0c94	array 7e05
 world/item.cpp	Item::I_getQHi	checked	10a0:383e	
 world/item.cpp	Item::I_getQLo	checked	10a0:3889	
 world/item.cpp	Item::I_getQuality	checked	10a0:0caa	family 1 only
-world/item.cpp	Item::I_getQuantity	todo		
-world/item.cpp	Item::I_getRange	todo		
+world/item.cpp	Item::I_getQuantity	u8		Ultima 8 intrinsic table only
+world/item.cpp	Item::I_getRange	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_getRangeIfVisible	todo	1128:1c01	orig builds a sweep from item to other with z adjust by height class; ScummVM's own TODO says approximate: compare
-world/item.cpp	Item::I_getRootContainer	todo		
+world/item.cpp	Item::I_getRootContainer	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_getShape	checked	10a0:068f	
-world/item.cpp	Item::I_getSliderInput	todo		
+world/item.cpp	Item::I_getSliderInput	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_getStatus	checked	10a0:1038	
 world/item.cpp	Item::I_getSurfaceWeight	todo	10a0:0602	orig sums 10a0:04ae over search 10c0:0f73 range 0x608; check search kind and weight routine
 world/item.cpp	Item::I_getTypeFlag	checked	10a0:0fef	bit in typeinfo bytes
 world/item.cpp	Item::I_getUnkEggType	checked	10a0:0d31	family 4: quality & 0xff
-world/item.cpp	Item::I_getWeight	todo		
-world/item.cpp	Item::I_getWeightIncludingContents	todo		
+world/item.cpp	Item::I_getWeight	u8		Ultima 8 intrinsic table only
+world/item.cpp	Item::I_getWeightIncludingContents	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_getX	checked	10a0:013e	walks containers (flag 8) to the outermost
 world/item.cpp	Item::I_getY	checked	10a0:0176	
 world/item.cpp	Item::I_getZ	checked	10a0:0266	
-world/item.cpp	Item::I_gotHit	todo		
-world/item.cpp	Item::I_grab	todo		
-world/item.cpp	Item::I_guardianBark	todo		
+world/item.cpp	Item::I_gotHit	u8		Ultima 8 intrinsic table only
+world/item.cpp	Item::I_grab	u8		Ultima 8 intrinsic table only
+world/item.cpp	Item::I_guardianBark	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_hurl	todo	1038:12a6	orig: existing gravity process (type 0x203) only gets the speeds added (gravity unchanged); new one made with grav + 200 and slept 0x14. ScummVM raises an existing process's gravity if stronger
-world/item.cpp	Item::I_igniteChaos	todo		
+world/item.cpp	Item::I_igniteChaos	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_inFastArea	checked	10a0:3af5	flag 0x2000
 world/item.cpp	Item::I_isCentreOn	checked	10a0:4371	centre inside other's footpad, z on top
 world/item.cpp	Item::I_isCompletelyOn	checked	10a0:1f5f	neither contained; footpad inside, z on top
 world/item.cpp	Item::I_isCrusTypeNPC	checked	10a0:4342	0x7fe always; else typeinfo flag 0x20 of byte 6
-world/item.cpp	Item::I_isExplosive	todo		
+world/item.cpp	Item::I_isExplosive	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_isInNpc	checked	10a0:24b5	walks containers, NPC parent -> 1
 world/item.cpp	Item::I_isOn	checked	10a0:1eea	overlap (10a0:1e00) and z = other's top
 world/item.cpp	Item::I_isPartlyOnScreen	fixed	10a0:40c8	#120 (corners)
 world/item.cpp	Item::I_legalCreateAtCoords	todo	10a0:10db	shape > 0x7ff fails, placement via 10e0:00d9 like canExistAtPoint (#138): compare with getPositionInfo use
 world/item.cpp	Item::I_legalCreateAtPoint	todo	10a0:104e	same as legalCreateAtCoords
-world/item.cpp	Item::I_legalCreateInCont	todo		
-world/item.cpp	Item::I_legalMoveToContainer	todo		
+world/item.cpp	Item::I_legalCreateInCont	u8		Ultima 8 intrinsic table only
+world/item.cpp	Item::I_legalMoveToContainer	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_legalMoveToPoint	todo	10a0:174d	sweep + partial move: compare
-world/item.cpp	Item::I_look	todo		
+world/item.cpp	Item::I_look	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_move	todo	10a0:1531	z > 0xfa asserts; moves, then 10a0:2f71; extra code when the moved item is the controlled NPC's target (27ff/2811): compare
-world/item.cpp	Item::I_openGump	todo		
+world/item.cpp	Item::I_openGump	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_orStatus	checked	10a0:2572	
 world/item.cpp	Item::I_overlaps	checked	10a0:1cc5	neither contained; strict footpad overlap
-world/item.cpp	Item::I_overlapsXY	todo		
+world/item.cpp	Item::I_overlapsXY	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_pop	todo	10a0:1338	check against 10a8 ethereal routines
 world/item.cpp	Item::I_popToContainer	todo	10a0:1328	10a8:23.. ethereal pop: compare
 world/item.cpp	Item::I_popToCoords	todo	10a0:1311	orig = 10a8:1df5(x,y,z) only; ScummVM's DEATHFL z-1 hack for shape 1408 is not in the original
@@ -2073,24 +2073,24 @@ world/item.cpp	Item::I_setQAndCombine	checked	10a0:0dd1	set then combine event (
 world/item.cpp	Item::I_setQHi	checked	10a0:385a	
 world/item.cpp	Item::I_setQLo	checked	10a0:38a2	
 world/item.cpp	Item::I_setQuality	fixed	10a0:0cee	family 1 only (ScummVM: any but 0); test setquality-vargas
-world/item.cpp	Item::I_setQuantity	todo		
+world/item.cpp	Item::I_setQuantity	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_setShape	checked	10a0:06a5	target list add/remove when the solid bit changes (1120:0098/00fe); ScummVM setShape handles targets
-world/item.cpp	Item::I_setUnkEggType	todo		
+world/item.cpp	Item::I_setUnkEggType	na		No Regret table only
 world/item.cpp	Item::I_shoot	todo	10a0:38d1	orig launches via 1040:00a6/0290 (missile); compare with MissileTracker
 world/item.cpp	Item::I_touch	checked	10a0:2514	repaint only (1198); nothing to do in our renderer
 world/item.cpp	Item::I_unequip	checked	10a0:2a68	event 0xB (mask 0x800)
 world/item.cpp	Item::I_use	todo	10a0:2667	orig: dead NPC -> 0; NPC for which 10e8:1f2d is true and not the avatar -> 0; else use event 1. ScummVM has no NPC checks: find what 1f2d is
-world/item.cpp	Item::Item	todo		
-world/item.cpp	Item::animateItem	todo		
-world/item.cpp	Item::ascend	todo		
-world/item.cpp	Item::bark	todo		
-world/item.cpp	Item::callUsecodeEvent	todo		
-world/item.cpp	Item::callUsecodeEvent_AvatarStoleSomething	todo		
-world/item.cpp	Item::callUsecodeEvent_anim	todo		
-world/item.cpp	Item::callUsecodeEvent_cachein	todo		
-world/item.cpp	Item::callUsecodeEvent_calledFromAnim	todo		
-world/item.cpp	Item::callUsecodeEvent_cast	todo		
-world/item.cpp	Item::callUsecodeEvent_combine	todo		
+world/item.cpp	Item::Item	na		object glue
+world/item.cpp	Item::animateItem	todo		anim types 1-6 by shape info: compare with the original item animation process
+world/item.cpp	Item::ascend	u8		used by Ultima 8 I_ascend
+world/item.cpp	Item::bark	u8		Ultima 8 barks
+world/item.cpp	Item::callUsecodeEvent	na		usecode event dispatch
+world/item.cpp	Item::callUsecodeEvent_AvatarStoleSomething	checked	10a0:2fda	via I_avatarStoleSomething
+world/item.cpp	Item::callUsecodeEvent_anim	na		usecode event dispatch
+world/item.cpp	Item::callUsecodeEvent_cachein	na		usecode event dispatch
+world/item.cpp	Item::callUsecodeEvent_calledFromAnim	na		usecode event dispatch
+world/item.cpp	Item::callUsecodeEvent_cast	checked	10a0:2f3e	via I_cast
+world/item.cpp	Item::callUsecodeEvent_combine	na		usecode event dispatch
 world/item.cpp	Item::callUsecodeEvent_enterFastArea	todo		
 world/item.cpp	Item::callUsecodeEvent_equip	todo		
 world/item.cpp	Item::callUsecodeEvent_equipWithParam	todo		
