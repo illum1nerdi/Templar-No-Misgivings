@@ -1,0 +1,14 @@
+{
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "dirs to npc 10687 (dx 200 dy 0): to item 4, from item 0, to coords 4",
+    "dirs to npc 10688 (dx 200 dy 90): to item 4, from item 0, to coords 4",
+    "tick 169: search nearer 10687 shape 0x351, waiting",
+    "dirs to npc 10689 (dx 200 dy 110): to item 6, from item 2, to coords 6",
+    "dirs to npc 10690 (dx 0 dy -200): to item 0, from item 4, to coords 0",
+    "dirs to npc 10691 (dx -200 dy -200): to item 14, from item 2, to coords 14",
+    "dirs to npc 10692 (dx 0 dy 0): to item 16, from item 4, to coords 16"
+  ]
+}

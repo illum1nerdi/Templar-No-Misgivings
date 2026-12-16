@@ -2007,10 +2007,10 @@ world/item.cpp	Item::I_getCZ	checked	10a0:0322	z + zdim*4
 world/item.cpp	Item::I_getClosestDirectionInRange	todo	10d0:0000	orig branches on 8 vs 16 dirs; compare math
 world/item.cpp	Item::I_getContainer	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_getDirFromCoords	u8		Ultima 8 intrinsic table only
-world/item.cpp	Item::I_getDirFromItem	todo	10a0:1a3f	orig = 10a0:1a1d on item2's halved x,y; compare direction mode
+world/item.cpp	Item::I_getDirFromItem	fixed	10a0:1a3f	(dir to item2 + 4) % 8 as written in 1a1d; test dir-intrinsics
 world/item.cpp	Item::I_getDirFromTo16	todo	10d0:01c7	axis cases match (16 for same point); fixed-point atan path unverified
-world/item.cpp	Item::I_getDirToCoords	todo	10a0:19e9	orig = Direction_CruDirTo 10d0:0120 on halved points; ScummVM uses GetWorldDir 8 dirs: compare
-world/item.cpp	Item::I_getDirToItem	todo	10a0:1a74	= 10a0:19e9 to item2; same question as getDirToCoords
+world/item.cpp	Item::I_getDirToCoords	fixed	10a0:19e9	10d0:0120 on halved points (Direction_CruDirTo); test dir-intrinsics
+world/item.cpp	Item::I_getDirToItem	fixed	10a0:1a74	as getDirToCoords to item2; test dir-intrinsics
 world/item.cpp	Item::I_getEtherealTop	todo		demo address lands in 10a8:2680 (pops the ethereal top, clears flag 0x800): find the peek routine
 world/item.cpp	Item::I_getFamily	checked	10a0:0fc4	typeinfo byte 1 >> 4 & 0x1f
 world/item.cpp	Item::I_getFamilyOfType	checked	10f8:054d	same for a shape
