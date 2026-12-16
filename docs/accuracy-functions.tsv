@@ -1264,89 +1264,89 @@ ultima8.cpp	Ultima8Engine::handleDelayedEvents	na		engine/port glue (startup, vi
 ultima8.cpp	Ultima8Engine::handleEvent	na		engine/port glue (startup, video, events, gumps)
 ultima8.cpp	Ultima8Engine::hasFeature	na		engine/port glue (startup, video, events, gumps)
 ultima8.cpp	Ultima8Engine::initialize	na		engine/port glue (startup, video, events, gumps)
-ultima8.cpp	Ultima8Engine::initializePath	todo		
-ultima8.cpp	Ultima8Engine::isAvatarControlled	todo		
-ultima8.cpp	Ultima8Engine::load	todo		
-ultima8.cpp	Ultima8Engine::loadGameState	todo		
-ultima8.cpp	Ultima8Engine::loadGameStream	todo		
-ultima8.cpp	Ultima8Engine::moveKeyDownRecently	todo		
-ultima8.cpp	Ultima8Engine::moveKeyEvent	todo		
-ultima8.cpp	Ultima8Engine::newGame	todo		
-ultima8.cpp	Ultima8Engine::openConfigDialog	todo		
-ultima8.cpp	Ultima8Engine::paint	todo		
-ultima8.cpp	Ultima8Engine::pauseEngineIntern	todo		
-ultima8.cpp	Ultima8Engine::pollEvent	todo		
-ultima8.cpp	Ultima8Engine::resetEngine	todo		
-ultima8.cpp	Ultima8Engine::run	todo		
-ultima8.cpp	Ultima8Engine::runGame	todo		
-ultima8.cpp	Ultima8Engine::save	todo		
-ultima8.cpp	Ultima8Engine::saveGameState	todo		
-ultima8.cpp	Ultima8Engine::saveGameStream	todo		
-ultima8.cpp	Ultima8Engine::setError	todo		
-ultima8.cpp	Ultima8Engine::setupCoreGumps	todo		
-ultima8.cpp	Ultima8Engine::setupGame	todo		
-ultima8.cpp	Ultima8Engine::showSplashScreen	todo		
-ultima8.cpp	Ultima8Engine::startupGame	todo		
-ultima8.cpp	Ultima8Engine::syncSoundSettings	todo		
-ultima8.cpp	Ultima8Engine::writeSaveInfo	todo		
-ultima8.cpp	Ultima8Engine::~Ultima8Engine	todo		
-usecode/bit_set.cpp	BitSet::BitSet	todo		
-usecode/bit_set.cpp	BitSet::getEntries	todo		
-usecode/bit_set.cpp	BitSet::load	todo		
-usecode/bit_set.cpp	BitSet::save	todo		
-usecode/bit_set.cpp	BitSet::setEntries	todo		
-usecode/bit_set.cpp	BitSet::setSize	todo		
-usecode/bit_set.cpp	BitSet::~BitSet	todo		
-usecode/byte_set.cpp	ByteSet::ByteSet	todo		
-usecode/byte_set.cpp	ByteSet::getEntries	todo		
-usecode/byte_set.cpp	ByteSet::load	todo		
-usecode/byte_set.cpp	ByteSet::save	todo		
-usecode/byte_set.cpp	ByteSet::setEntries	todo		
-usecode/byte_set.cpp	ByteSet::setSize	todo		
-usecode/byte_set.cpp	ByteSet::~ByteSet	todo		
-usecode/uc_list.cpp	UCList::assignString	todo		
-usecode/uc_list.cpp	UCList::copyStringList	todo		
-usecode/uc_list.cpp	UCList::freeStrings	todo		
-usecode/uc_list.cpp	UCList::getString	todo		
-usecode/uc_list.cpp	UCList::getStringIndex	todo		
-usecode/uc_list.cpp	UCList::load	todo		
-usecode/uc_list.cpp	UCList::removeString	todo		
-usecode/uc_list.cpp	UCList::save	todo		
-usecode/uc_list.cpp	UCList::stringInList	todo		
-usecode/uc_list.cpp	UCList::subtractStringList	todo		
-usecode/uc_list.cpp	UCList::unionStringList	todo		
-usecode/uc_machine.cpp	UCMachine::I_dummyProcess	todo		
-usecode/uc_machine.cpp	UCMachine::I_false	todo		
-usecode/uc_machine.cpp	UCMachine::I_getName	todo		
+ultima8.cpp	Ultima8Engine::initializePath	na		engine/port glue (startup, paths, events, paint, settings)
+ultima8.cpp	Ultima8Engine::isAvatarControlled	na		engine/port glue (startup, paths, events, paint, settings)
+ultima8.cpp	Ultima8Engine::load	na		our save format
+ultima8.cpp	Ultima8Engine::loadGameState	na		our save format
+ultima8.cpp	Ultima8Engine::loadGameStream	na		our save format
+ultima8.cpp	Ultima8Engine::moveKeyDownRecently	todo		lead: original I_moveKeyDownRecently (10a0:433a) returns 1478:31a2, which looks like a key-is-down flag (cleared in keyboard reset 11d0:1fc1, polled by press-any-key loops 1400:0a99, 13f0:03f4), not a 2 s window; writer not found (likely keyboard ISR outside a Ghidra function). Needs a DOS run
+ultima8.cpp	Ultima8Engine::moveKeyEvent	todo		lead: original I_moveKeyDownRecently (10a0:433a) returns 1478:31a2, which looks like a key-is-down flag (cleared in keyboard reset 11d0:1fc1, polled by press-any-key loops 1400:0a99, 13f0:03f4), not a 2 s window; writer not found (likely keyboard ISR outside a Ghidra function). Needs a DOS run
+ultima8.cpp	Ultima8Engine::newGame	todo		compare with new game 1020:0127 and game start 1020:0000
+ultima8.cpp	Ultima8Engine::openConfigDialog	na		engine/port glue (startup, paths, events, paint, settings)
+ultima8.cpp	Ultima8Engine::paint	na		engine/port glue (startup, paths, events, paint, settings)
+ultima8.cpp	Ultima8Engine::pauseEngineIntern	na		engine/port glue (startup, paths, events, paint, settings)
+ultima8.cpp	Ultima8Engine::pollEvent	na		engine/port glue (startup, paths, events, paint, settings)
+ultima8.cpp	Ultima8Engine::resetEngine	na		engine/port glue (startup, paths, events, paint, settings)
+ultima8.cpp	Ultima8Engine::run	na		engine/port glue (startup, paths, events, paint, settings)
+ultima8.cpp	Ultima8Engine::runGame	na		engine/port glue (startup, paths, events, paint, settings)
+ultima8.cpp	Ultima8Engine::save	na		our save format
+ultima8.cpp	Ultima8Engine::saveGameState	na		our save format
+ultima8.cpp	Ultima8Engine::saveGameStream	na		our save format
+ultima8.cpp	Ultima8Engine::setError	na		engine/port glue (startup, paths, events, paint, settings)
+ultima8.cpp	Ultima8Engine::setupCoreGumps	na		engine/port glue (startup, paths, events, paint, settings)
+ultima8.cpp	Ultima8Engine::setupGame	na		engine/port glue (startup, paths, events, paint, settings)
+ultima8.cpp	Ultima8Engine::showSplashScreen	na		engine/port glue (startup, paths, events, paint, settings)
+ultima8.cpp	Ultima8Engine::startupGame	na		engine/port glue (startup, paths, events, paint, settings)
+ultima8.cpp	Ultima8Engine::syncSoundSettings	na		engine/port glue (startup, paths, events, paint, settings)
+ultima8.cpp	Ultima8Engine::writeSaveInfo	na		our save format
+ultima8.cpp	Ultima8Engine::~Ultima8Engine	na		engine/port glue (startup, paths, events, paint, settings)
+usecode/bit_set.cpp	BitSet::BitSet	na		usecode VM data container (port side)
+usecode/bit_set.cpp	BitSet::getEntries	na		usecode VM data container (port side)
+usecode/bit_set.cpp	BitSet::load	na		our save format
+usecode/bit_set.cpp	BitSet::save	na		our save format
+usecode/bit_set.cpp	BitSet::setEntries	na		usecode VM data container (port side)
+usecode/bit_set.cpp	BitSet::setSize	na		usecode VM data container (port side)
+usecode/bit_set.cpp	BitSet::~BitSet	na		usecode VM data container (port side)
+usecode/byte_set.cpp	ByteSet::ByteSet	na		usecode VM data container (port side)
+usecode/byte_set.cpp	ByteSet::getEntries	na		usecode VM data container (port side)
+usecode/byte_set.cpp	ByteSet::load	na		our save format
+usecode/byte_set.cpp	ByteSet::save	na		our save format
+usecode/byte_set.cpp	ByteSet::setEntries	na		usecode VM data container (port side)
+usecode/byte_set.cpp	ByteSet::setSize	na		usecode VM data container (port side)
+usecode/byte_set.cpp	ByteSet::~ByteSet	na		usecode VM data container (port side)
+usecode/uc_list.cpp	UCList::assignString	na		usecode VM data container (port side)
+usecode/uc_list.cpp	UCList::copyStringList	na		usecode VM data container (port side)
+usecode/uc_list.cpp	UCList::freeStrings	na		usecode VM data container (port side)
+usecode/uc_list.cpp	UCList::getString	na		usecode VM data container (port side)
+usecode/uc_list.cpp	UCList::getStringIndex	na		usecode VM data container (port side)
+usecode/uc_list.cpp	UCList::load	na		our save format
+usecode/uc_list.cpp	UCList::removeString	na		usecode VM data container (port side)
+usecode/uc_list.cpp	UCList::save	na		our save format
+usecode/uc_list.cpp	UCList::stringInList	na		usecode VM data container (port side)
+usecode/uc_list.cpp	UCList::subtractStringList	na		usecode VM data container (port side)
+usecode/uc_list.cpp	UCList::unionStringList	na		usecode VM data container (port side)
+usecode/uc_machine.cpp	UCMachine::I_dummyProcess	u8		Ultima 8 intrinsic table only
+usecode/uc_machine.cpp	UCMachine::I_false	na		No Regret intrinsic table only
+usecode/uc_machine.cpp	UCMachine::I_getName	u8		Ultima 8 intrinsic table only
 usecode/uc_machine.cpp	UCMachine::I_numToStr	checked	1418:0073	itoa + string
 usecode/uc_machine.cpp	UCMachine::I_rndRange	fixed	12d8:0293	either order: rand(|hi-lo|+1) + smaller end (test palette-jumps-rnd)
 usecode/uc_machine.cpp	UCMachine::I_true	todo		demo address 1048:00c1 is a config test, not "true"
-usecode/uc_machine.cpp	UCMachine::I_urandom	todo		
-usecode/uc_machine.cpp	UCMachine::UCMachine	todo		
-usecode/uc_machine.cpp	UCMachine::assignList	todo		
-usecode/uc_machine.cpp	UCMachine::assignPointer	todo		
-usecode/uc_machine.cpp	UCMachine::assignString	todo		
-usecode/uc_machine.cpp	UCMachine::dereferencePointer	todo		
-usecode/uc_machine.cpp	UCMachine::duplicateString	todo		
-usecode/uc_machine.cpp	UCMachine::execProcess	todo		
-usecode/uc_machine.cpp	UCMachine::freeList	todo		
-usecode/uc_machine.cpp	UCMachine::freeString	todo		
-usecode/uc_machine.cpp	UCMachine::freeStringList	todo		
-usecode/uc_machine.cpp	UCMachine::getList	todo		
-usecode/uc_machine.cpp	UCMachine::getString	todo		
-usecode/uc_machine.cpp	UCMachine::globalToPtr	todo		
-usecode/uc_machine.cpp	UCMachine::listToPtr	todo		
-usecode/uc_machine.cpp	UCMachine::loadGlobals	todo		
-usecode/uc_machine.cpp	UCMachine::loadIntrinsics	todo		
-usecode/uc_machine.cpp	UCMachine::loadLists	todo		
-usecode/uc_machine.cpp	UCMachine::loadStrings	todo		
-usecode/uc_machine.cpp	UCMachine::objectToPtr	todo		
-usecode/uc_machine.cpp	UCMachine::ptrToObject	todo		
-usecode/uc_machine.cpp	UCMachine::reset	todo		
-usecode/uc_machine.cpp	UCMachine::saveGlobals	todo		
-usecode/uc_machine.cpp	UCMachine::saveLists	todo		
-usecode/uc_machine.cpp	UCMachine::saveStrings	todo		
-usecode/uc_machine.cpp	UCMachine::stackToPtr	todo		
+usecode/uc_machine.cpp	UCMachine::I_urandom	u8		Ultima 8 intrinsic table only
+usecode/uc_machine.cpp	UCMachine::UCMachine	na		usecode VM bookkeeping (strings, lists, pointers; port side)
+usecode/uc_machine.cpp	UCMachine::assignList	na		usecode VM bookkeeping (strings, lists, pointers; port side)
+usecode/uc_machine.cpp	UCMachine::assignPointer	na		usecode VM bookkeeping (strings, lists, pointers; port side)
+usecode/uc_machine.cpp	UCMachine::assignString	na		usecode VM bookkeeping (strings, lists, pointers; port side)
+usecode/uc_machine.cpp	UCMachine::dereferencePointer	na		usecode VM bookkeeping (strings, lists, pointers; port side)
+usecode/uc_machine.cpp	UCMachine::duplicateString	na		usecode VM bookkeeping (strings, lists, pointers; port side)
+usecode/uc_machine.cpp	UCMachine::execProcess	todo		usecode interpreter: per-opcode check vs the original not done (opcode table likely 1478:4ce8, 125 entries)
+usecode/uc_machine.cpp	UCMachine::freeList	na		usecode VM bookkeeping (strings, lists, pointers; port side)
+usecode/uc_machine.cpp	UCMachine::freeString	na		usecode VM bookkeeping (strings, lists, pointers; port side)
+usecode/uc_machine.cpp	UCMachine::freeStringList	na		usecode VM bookkeeping (strings, lists, pointers; port side)
+usecode/uc_machine.cpp	UCMachine::getList	na		usecode VM bookkeeping (strings, lists, pointers; port side)
+usecode/uc_machine.cpp	UCMachine::getString	na		usecode VM bookkeeping (strings, lists, pointers; port side)
+usecode/uc_machine.cpp	UCMachine::globalToPtr	na		usecode VM bookkeeping (strings, lists, pointers; port side)
+usecode/uc_machine.cpp	UCMachine::listToPtr	na		usecode VM bookkeeping (strings, lists, pointers; port side)
+usecode/uc_machine.cpp	UCMachine::loadGlobals	na		our save format
+usecode/uc_machine.cpp	UCMachine::loadIntrinsics	na		our save format
+usecode/uc_machine.cpp	UCMachine::loadLists	na		our save format
+usecode/uc_machine.cpp	UCMachine::loadStrings	na		our save format
+usecode/uc_machine.cpp	UCMachine::objectToPtr	na		usecode VM bookkeeping (strings, lists, pointers; port side)
+usecode/uc_machine.cpp	UCMachine::ptrToObject	na		usecode VM bookkeeping (strings, lists, pointers; port side)
+usecode/uc_machine.cpp	UCMachine::reset	na		usecode VM bookkeeping (strings, lists, pointers; port side)
+usecode/uc_machine.cpp	UCMachine::saveGlobals	na		our save format
+usecode/uc_machine.cpp	UCMachine::saveLists	na		our save format
+usecode/uc_machine.cpp	UCMachine::saveStrings	na		our save format
+usecode/uc_machine.cpp	UCMachine::stackToPtr	na		usecode VM bookkeeping (strings, lists, pointers; port side)
 usecode/uc_machine.cpp	UCMachine::stringToPtr	todo		
 usecode/uc_machine.cpp	UCMachine::usecodeStats	todo		
 usecode/uc_machine.cpp	UCMachine::~UCMachine	todo		
