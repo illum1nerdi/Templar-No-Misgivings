@@ -1,0 +1,9 @@
+{
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "weaselshop level 2 ammo: 0x33D",
+    "weaselshop buy then No: shape 0x33D cost 25: credits 300, after buying 275 (1 bought), after No 300"
+  ]
+}

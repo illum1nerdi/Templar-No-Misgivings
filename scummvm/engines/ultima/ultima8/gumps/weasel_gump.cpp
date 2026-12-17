@@ -347,14 +347,75 @@ void WeaselGump::updateForAmmoMode() {
 	_curItem = 0;
 
 	_weaselDat = GameData::get_instance()->getWeaselDat(_ammoMode ? 1 : _level);
-	if (!_weaselDat || _weaselDat->getNumItems() == 0)
+	if (!_weaselDat || _weaselDat->getNumItems() == 0) {
 		Close();
+#ifdef TEMPLAR
+		return;
+#endif
+	}
 
+#ifdef TEMPLAR
+	// 13e0:0b1c: start on the first listed entry.
+	if (!cruListedInShop(_weaselDat->getItems()[0]._shapeNo, _ammoMode ? _level : -1))
+		cruStepItem(1);
+	else
+#endif
 	updateItemDisplay();
 }
 
 
+#ifdef TEMPLAR
+bool WeaselGump::cruListedInShop(uint16 shape, int level) {
+	if (shape == 0x341 && level < 5)
+		return false;
+	if (shape == 0x340 && level < 6)
+		return false;
+	return true;
+}
+
+Common::String WeaselGump::cruBrowse(bool ammo, int steps) {
+	_ammoMode = ammo;
+	updateForAmmoMode();
+	Common::String out = Common::String::format("0x%X", _curItemShape);
+	for (int i = 0; i < steps; i++) {
+		nextItem();
+		out += Common::String::format(" 0x%X", _curItemShape);
+	}
+	return out;
+}
+
+Common::String WeaselGump::cruBuyAndCancel() {
+	const int before = _credits;
+	buyItem();
+	const int bought = _credits;
+	const int n = _purchases.size();
+	_state = kWeaselConfirmPurchaseText;
+	abortPurchase();
+	return Common::String::format("shape 0x%X cost %d: credits %d, after buying %d (%d bought), after No %d",
+	                              _curItemShape, _curItemCost, before, bought, n, _credits);
+}
+
+void WeaselGump::cruStepItem(int dir) {
+	// 13e0:198b / 1939: step with wrap until an entry that is listed.
+	const Common::Array<WeaselDat::WeaselEntry> &items = _weaselDat->getItems();
+	const int n = items.size();
+	const int level = _ammoMode ? _level : -1;
+	for (int i = 0; i < n; i++) {
+		_curItem = (_curItem + dir + n) % n;
+		if (cruListedInShop(items[_curItem]._shapeNo, level))
+			break;
+	}
+	updateItemDisplay();
+}
+#endif
+
 void WeaselGump::prevItem() {
+#ifdef TEMPLAR
+	if (GAME_IS_CRUSADER) {
+		cruStepItem(-1);
+		return;
+	}
+#endif
 	_curItem--;
 	if (_curItem < 0)
 		_curItem = _weaselDat->getNumItems() - 1;
@@ -362,6 +423,12 @@ void WeaselGump::prevItem() {
 }
 
 void WeaselGump::nextItem() {
+#ifdef TEMPLAR
+	if (GAME_IS_CRUSADER) {
+		cruStepItem(1);
+		return;
+	}
+#endif
 	_curItem++;
 	if (_curItem >= _weaselDat->getNumItems())
 		_curItem = 0;
@@ -502,6 +569,14 @@ void WeaselGump::abortPurchase() {
 	assert(_state == kWeaselConfirmPurchaseText);
 	_state = kWeaselCancelledPurchaseMovie;
 	_purchases.clear();
+#ifdef TEMPLAR
+	// 13e0:1098 (No while asked to confirm): the credits are read again from
+	// what he carries (10e8:3d6c). ScummVM kept the reduced count, so after a
+	// cancelled purchase the shop offered less than he had.
+	MainActor *av = getMainActor();
+	const Item *credits = av ? av->getFirstItemWithShape(0x4ed, true) : nullptr;
+	_credits = credits ? credits->getQuality() : 0;
+#endif
 }
 
 int WeaselGump::purchasedCount(uint16 shape) const {

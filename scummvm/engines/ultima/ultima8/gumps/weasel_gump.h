@@ -39,6 +39,17 @@ public:
 	// Templar: the original's buy test (13e0:174a / 13e0:166d), on the
 	// avatar's inventory plus the purchases so far.
 	static bool cruCanBuy(uint16 shape, int cost, int credits, int purchased);
+	//! 13e0:0b1c: whether the shop lists a shape. The original drops shape
+	//! 0x341 below level 5 and 0x340 below level 6; the level it checks is the
+	//! shop's level in ammo mode and -1 (so always dropped) for weapons.
+	static bool cruListedInShop(uint16 shape, int level);
+	//! Step _curItem by dir (+1/-1), wrapping and skipping unlisted entries.
+	void cruStepItem(int dir);
+	//! Test hook: switch to ammo or weapons and return the shapes shown over
+	//! steps presses of the right button (the first one included).
+	Common::String cruBrowse(bool ammo, int steps);
+	//! Test hook: buy the current item, then answer No to the purchase question.
+	Common::String cruBuyAndCancel();
 #endif
 	ENABLE_RUNTIME_CLASSTYPE()
 
