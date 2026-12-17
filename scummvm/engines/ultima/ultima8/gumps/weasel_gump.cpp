@@ -304,6 +304,44 @@ void WeaselGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled) 
 bool WeaselGump::OnKeyDown(int key, int mod) {
 	if (Gump::OnKeyDown(key, mod)) return true;
 
+#ifdef TEMPLAR
+	// CRUSADER.EXE 13e0:13b6, the shop's key handler: Esc = Exit while
+	// browsing and No to a question; Enter/Space = Buy; Tab = ammo/weapons;
+	// Y, J or O = Yes and N = No to a question (English, German, French).
+	{
+		const bool question = (_state == kWeaselConfirmPurchaseText || _state == kWeaselCheckBuyMoreText);
+		switch (key) {
+		case Common::KEYCODE_ESCAPE:
+			if (_state == kWeaselBrowsing)
+				onButtonClick(kBtnExit);
+			else if (question)
+				onButtonClick(kBtnNo);
+			return true;
+		case Common::KEYCODE_RETURN:
+		case Common::KEYCODE_KP_ENTER:
+		case Common::KEYCODE_SPACE:
+			if (_state == kWeaselBrowsing)
+				onButtonClick(kBtnBuy);
+			return true;
+		case Common::KEYCODE_TAB:
+			if (_state == kWeaselBrowsing)
+				onButtonClick(_ammoMode ? kBtnWeapons : kBtnAmmo);
+			return true;
+		case Common::KEYCODE_y:
+		case Common::KEYCODE_j:
+		case Common::KEYCODE_o:
+			if (question)
+				onButtonClick(kBtnYes);
+			return true;
+		case Common::KEYCODE_n:
+			if (question)
+				onButtonClick(kBtnNo);
+			return true;
+		default:
+			break;
+		}
+	}
+#endif
 	// TODO: support more keyboard input
 	switch (key) {
 		case Common::KEYCODE_LEFT:

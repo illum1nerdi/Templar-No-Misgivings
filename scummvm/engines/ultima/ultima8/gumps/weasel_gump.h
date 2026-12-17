@@ -52,6 +52,7 @@ public:
 	Common::String cruBuyAndCancel();
 	//! Test hooks: press a button by its index, end the playing movie.
 	void cruClick(int index) { onButtonClick(index); }
+	void cruKey(int keycode) { OnKeyDown(keycode, 0); }
 	void cruSkipMovie();
 	int cruState() const { return _state; }
 #endif
