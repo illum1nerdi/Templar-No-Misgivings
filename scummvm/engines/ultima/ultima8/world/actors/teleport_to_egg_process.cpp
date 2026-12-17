@@ -23,6 +23,9 @@
 #include "ultima/ultima8/world/actors/teleport_to_egg_process.h"
 #include "ultima/ultima8/world/actors/main_actor.h"
 #include "ultima/ultima8/world/get_object.h"
+#ifdef TEMPLAR
+#include "ultima/ultima8/ultima8.h"
+#endif
 
 namespace Ultima {
 namespace Ultima8 {
@@ -43,7 +46,16 @@ TeleportToEggProcess::TeleportToEggProcess(int mapNum, int teleportId, int arriv
 void TeleportToEggProcess::run() {
 	MainActor *av = getMainActor();
 
+#ifdef TEMPLAR
+	const int flags = _teleportId & (kCruStasis | kCruWasInStasis);
+	av->teleport(_mapNum, _teleportId & 0xffff);
+	// The original's stasis process (1090:0047) puts the old state back once
+	// the teleport has run.
+	if ((flags & kCruStasis) && !(flags & kCruWasInStasis))
+		Ultima8Engine::get_instance()->setAvatarInStasis(false);
+#else
 	av->teleport(_mapNum, _teleportId);
+#endif
 
 	if (_arrivalAnim)
 		av->doAnim(static_cast<Animation::Sequence>(_arrivalAnim), av->getDir());

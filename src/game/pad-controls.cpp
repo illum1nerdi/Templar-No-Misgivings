@@ -2236,9 +2236,30 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		         a->isDead() ? 1 : 0, a->cruUseAllowed() ? 1 : 0);
 		return true;
 	}
+	else if (!strcmp(what, "tpegg")) {
+		// "tpegg EGG STASIS": usecode I_teleportToEgg (CRUSADER.EXE 1090:04ce)
+		// on the current map with that put_in_stasis argument; logs the
+		// stasis state right after the call (the teleport runs next tick).
+		unsigned egg = 0, stasis = 0;
+		if (sscanf(arg, "%u %u", &egg, &stasis) != 2)
+			return false;
+		MainActor *av = getMainActor();
+		if (!av)
+			return false;
+		const uint16 map = av->getMapNum();
+		const uint8 args[6] = {static_cast<uint8>(map & 0xff), static_cast<uint8>(map >> 8),
+		                       static_cast<uint8>(egg & 0xff), static_cast<uint8>(egg >> 8),
+		                       static_cast<uint8>(stasis), 0};
+		MainActor::I_teleportToEgg(args, 6);
+		logEvent("tpegg: stasis %d, silencer anims %d", Ultima8Engine::get_instance()->isAvatarInStasis() ? 1 : 0,
+		         av->isBusy() ? 1 : 0);
+		return true;
+	}
 	else if (!strcmp(what, "stasis")) {
-		// "stasis 0|1": the stasis setter (CRUSADER.EXE 10e8:3696).
-		Ultima8Engine::get_instance()->setAvatarInStasis(atoi(arg) != 0);
+		// "stasis 0|1": the stasis setter (CRUSADER.EXE 10e8:3696);
+		// "stasis log" only logs the state.
+		if (strncmp(arg, "log", 3) != 0)
+			Ultima8Engine::get_instance()->setAvatarInStasis(atoi(arg) != 0);
 		const Actor *av = getActor(kMainActorId);
 		logEvent("stasis %d: silencer incombat %d", Ultima8Engine::get_instance()->isAvatarInStasis() ? 1 : 0,
 		         av && av->isInCombat() ? 1 : 0);

@@ -1,0 +1,21 @@
+# Teleport-to-egg stasis argument vs the original (CRUSADER.EXE 1090:011f ->
+# 1090:01f4): the call stops the Silencer's animations and, with
+# put_in_stasis set, keeps him in stasis until the teleport has run, then
+# puts the old state back. ScummVM ignored the argument.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return              # NEW GAME on the main menu
+f1200  key press return              # Loose Cannon
++600   key press escape              # skip the briefing
++900   do stasis log
++1     do tpegg 1 1                  # in stasis until the teleport runs
++20    do stasis log                 # back out of stasis
++1     do stasis 1
++1     do tpegg 1 1                  # already in stasis: left on
++20    do stasis log
++1     do stasis 0
++1     do tpegg 1 0                  # no stasis asked
++20    do stasis log
++1     quit
