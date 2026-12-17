@@ -1255,6 +1255,24 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		item->destroy();
 		return true;
 	}
+	else if (!strcmp(what, "weaselshop")) {
+		// "weaselshop LEVEL ammo|weapons STEPS [cancel]": opens the weapon shop
+		// of that level, switches list and logs the shapes shown over STEPS
+		// presses of the right button (CRUSADER.EXE 13e0:0b1c list filter, 1939
+		// stepping); "cancel" then buys the item shown and answers No.
+		int level = 0, steps = 0;
+		char mode[16] = {0};
+		if (sscanf(arg, "%d %15s %d", &level, mode, &steps) != 3)
+			return false;
+		WeaselGump *g = new WeaselGump(level);
+		g->InitGump(nullptr, false);
+		const Common::String shown = g->cruBrowse(!strcmp(mode, "ammo"), steps);
+		logEvent("weaselshop level %d %s: %s", level, mode, shown.c_str());
+		if (strstr(arg, " cancel"))
+			logEvent("weaselshop buy then No: %s", g->cruBuyAndCancel().c_str());
+		g->Close();
+		return true;
+	}
 	else if (!strcmp(what, "weaselbuy")) {
 		// "weaselbuy SHAPE COST CREDITS PURCHASED": the weapon shop's buy test
 		// (CRUSADER.EXE 13e0:174a/166d) on what the Silencer carries now.

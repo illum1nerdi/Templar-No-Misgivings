@@ -1,0 +1,13 @@
+# Weapon shop, answering No to "Are you sure you want to buy this?" vs the
+# original (CRUSADER.EXE 13e0:1098): the shopping list is dropped and the
+# credits are read again from what he carries. ScummVM kept the reduced count.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return              # NEW GAME on the main menu
+f1200  key press return              # Loose Cannon
++600   key press escape              # skip the briefing
++600   do give 0x4ed 300             # 300 credits
++1     do weaselshop 2 ammo 0 cancel # buy the first clip, then No
++1     quit

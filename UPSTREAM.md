@@ -126,4 +126,5 @@ carry across a resync.
 | `engines/ultima/ultima8/misc/direction_util.h` (`Direction_CruDirTo16`), `world/item.cpp` (`I_getDirFromTo16`, `I_getClosestDirectionInRange`) | Crusader 16 directions (`10d0:01c7`): fixed-point ratio against 4, 4/3, 3/4, 1/4; closest direction in range (`10d0:0000`) uses `10d0:0120` for 8 directions. |
 | `engines/ultima/ultima8/world/item.cpp` (`hurl`) | Crusader hurl (`1038:12a6`): an item already falling only gets the speeds added; only a new gravity process takes the given gravity. |
 | `engines/ultima/ultima8/world/item.cpp` (`I_destroy`, `dropItemsOnDestroyCru`) | Crusader destroy (`10a0:1365`): for eight shapes, what stands on the destroyed item falls (`1038:1334`). |
+| `engines/ultima/ultima8/gumps/weasel_gump.cpp` (`nextItem`, `prevItem`, `updateForAmmoMode`, `abortPurchase`) | Crusader weapon shop (`13e0:0b1c`, `1939`, `198b`, `1098`): ammo shapes 0x341/0x340 only from shop level 5/6; No restores the credits from the carried credits item. |
 | `engines/ultima/ultima8/world/actors/actor.cpp` | Crusader `getMaxHP` is 150 for the Silencer and the NPC data max HP otherwise (`10e8:336d`), not 2 × strength. |
