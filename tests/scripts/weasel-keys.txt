@@ -1,0 +1,32 @@
+# Weapon shop keys vs the original (CRUSADER.EXE 13e0:13b6): Esc = Exit while
+# browsing and No to a question, Enter/Space = Buy, Tab = ammo/weapons, Y/J/O =
+# Yes and N = No to a question. ScummVM only had the arrow keys.
+# Shop states: 3 cancelled movie, 7 browsing, 10 anything else?, 12 leaving.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return              # NEW GAME on the main menu
+f1200  key press return              # Loose Cannon
++600   key press escape              # skip the briefing
++600   do give 0x4ed 300             # 300 credits
++1     do weaselopen 5
++10    do weaselbtn skip
++10    do weaselbtn key:tab          # ammo list
++1     do weaselbtn key:enter        # buy the clip shown
++1     do weaselbtn key:esc          # Exit: asked to confirm
++10    do weaselbtn skip
++10    do weaselbtn key:n            # No: cancelled
++10    do weaselbtn skip
++10    do weaselbtn key:j            # Yes (German J): back to browsing
++10    do weaselbtn key:space        # buy again
++1     do weaselbtn key:esc          # Exit: confirm
++10    do weaselbtn skip
++10    do weaselbtn key:esc          # Esc = No: cancelled
++10    do weaselbtn skip
++10    do weaselbtn key:o            # Yes (French O)
++10    do weaselbtn key:esc          # Exit with nothing bought: leave movie
++10    do weaselbtn skip
++10    do weaselbtn key:n            # nothing else: leave
++10    do weaselbtn 0
++1     quit

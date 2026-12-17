@@ -128,4 +128,5 @@ carry across a resync.
 | `engines/ultima/ultima8/world/item.cpp` (`I_destroy`, `dropItemsOnDestroyCru`) | Crusader destroy (`10a0:1365`): for eight shapes, what stands on the destroyed item falls (`1038:1334`). |
 | `engines/ultima/ultima8/gumps/weasel_gump.cpp` (`nextItem`, `prevItem`, `updateForAmmoMode`, `abortPurchase`) | Crusader weapon shop (`13e0:0b1c`, `1939`, `198b`, `1098`): ammo shapes 0x341/0x340 only from shop level 5/6; No restores the credits from the carried credits item. |
 | `engines/ultima/ultima8/gumps/weasel_gump.cpp` (`run`, `checkClose`, `onButtonClick`) | Crusader weapon shop flow (`13e0:0e9a`, `1098`): 17A on the first shop of a run, a leaving movie and "anything else?" on Exit with nothing bought, 21E/21F after a cancelled purchase, Yes to "anything else?" returns to browsing. |
+| `engines/ultima/ultima8/gumps/weasel_gump.cpp` (`OnKeyDown`) | Crusader weapon shop keys as `13e0:13b6`: Esc = Exit or No, Enter/Space = Buy, Tab = ammo/weapons, Y/J/O = Yes, N = No. |
 | `engines/ultima/ultima8/world/actors/actor.cpp` | Crusader `getMaxHP` is 150 for the Silencer and the NPC data max HP otherwise (`10e8:336d`), not 2 × strength. |

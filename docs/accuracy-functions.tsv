@@ -988,8 +988,8 @@ gumps/weasel_gump.cpp	WeaselGump::ChildNotify	na		gump glue
 gumps/weasel_gump.cpp	WeaselGump::Close	na		gump glue
 gumps/weasel_gump.cpp	WeaselGump::I_showWeaselGump	checked	13e0:0000	modal gump; UI only
 gumps/weasel_gump.cpp	WeaselGump::InitGump	todo		shop UI flow: compare with segment 13e0 (buy 174a, limits 166d, commit 1878; PR #215)
-gumps/weasel_gump.cpp	WeaselGump::OnKeyDown	todo		shop UI flow: compare with segment 13e0 (buy 174a, limits 166d, commit 1878; PR #215)
-gumps/weasel_gump.cpp	WeaselGump::OnTextInput	todo		shop UI flow: compare with segment 13e0 (buy 174a, limits 166d, commit 1878; PR #215)
+gumps/weasel_gump.cpp	WeaselGump::OnKeyDown	fixed	13e0:13b6	keys as 13e0:13b6: Esc Exit/No, Enter+Space Buy, Tab ammo/weapons, Y/J/O Yes, N No (ScummVM arrows only); test weasel-keys
+gumps/weasel_gump.cpp	WeaselGump::OnTextInput	na		original shop has no text handler (vtable slot 1 = 13e0:1093 empty; letters come through key handler 13b6); ScummVM swallows text, same effect
 gumps/weasel_gump.cpp	WeaselGump::PaintThis	todo		shop screen drawing vs 13e0 not compared
 gumps/weasel_gump.cpp	WeaselGump::WeaselGump	todo	13e0:005c	gump 210x437 centred 15 px above centre; level forced 0 when 1478:0844 set (unknown flag); credits from 10e8:3d6c; buttons (index, gump shape, x, y): 1 0x10 17,237; 0 0xf 114,237; 2 0x1c 20,280; 4 0xd 15,212; 5 0xe 137,212; 6 0x1a 76,212; 7 0x1b 19,320; 8 0x53 19,320; 3 0x1d 45,367 (ScummVM's are 1 px off for most: check frame offsets before changing)
 gumps/weasel_gump.cpp	WeaselGump::abortPurchase	fixed	13e0:1098	No while confirming: credits re-read from the carried credits (10e8:3d6c), list cleared, then the cancelled movie (state 3). ScummVM kept the reduced credits. Test weasel-cancel-credits

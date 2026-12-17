@@ -1257,7 +1257,7 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 	}
 	else if (!strcmp(what, "weaselopen") || !strcmp(what, "weaselbtn")) {
 		// "weaselopen LEVEL" opens the weapon shop as the game does;
-		// "weaselbtn N|skip" presses its button N (0 left, 1 blank, 2 right,
+		// "weaselbtn N|skip|key:NAME" presses its button N (0 left, 1 blank, 2 right,
 		// 3 yes, 4 no, 5 buy, 6 ammo, 7 weapons, 8 exit) or ends the movie, and
 		// logs the shop's state (or that it closed).
 		static ObjId shopId = 0;
@@ -1272,10 +1272,24 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 			logEvent("weasel shop closed");
 			return true;
 		}
-		if (!strcmp(arg, "skip"))
+		static const struct { const char *name; int code; } kKeys[] = {
+			{ "esc", Common::KEYCODE_ESCAPE }, { "enter", Common::KEYCODE_RETURN }, { "space", Common::KEYCODE_SPACE },
+			{ "tab", Common::KEYCODE_TAB }, { "y", Common::KEYCODE_y }, { "j", Common::KEYCODE_j },
+			{ "o", Common::KEYCODE_o }, { "n", Common::KEYCODE_n }, { "left", Common::KEYCODE_LEFT },
+			{ "right", Common::KEYCODE_RIGHT } };
+		if (!strcmp(arg, "skip")) {
 			g->cruSkipMovie();
-		else
+		} else if (!strncmp(arg, "key:", 4)) {
+			int code = -1;
+			for (const auto &k : kKeys)
+				if (!strcmp(arg + 4, k.name))
+					code = k.code;
+			if (code < 0)
+				return false;
+			g->cruKey(code);
+		} else {
 			g->cruClick(atoi(arg));
+		}
 		logEvent("weasel state %d", g->cruState());
 		return true;
 	}
