@@ -132,4 +132,5 @@ carry across a resync.
 | `engines/ultima/ultima8/gumps/weasel_gump.cpp` (`InitGump`, `updateItemDisplay`, `setYesNoQuestion`) | Crusader weapon shop layout as `13e0:005c`/`07bb`: panel raised 15 px off centre, original button and text positions, picture at (108,131), questions as two fixed lines. |
 | `engines/ultima/ultima8/gumps/computer_gump.{h,cpp}` | Crusader terminals as `1398:03c8`/`0487`/`0a2a`/`0887`: wrap past 20 characters, 20x13 character grid with '*' taking no column, original key and mouse handling. |
 | `engines/ultima/ultima8/gumps/cru_inventory_gump.cpp` | Crusader HUD item box background drawn with no item selected, as `11b0:0192`. |
+| `engines/ultima/ultima8/world/world.cpp` (`setControlledNPCNum`) | Crusader: no-op when the NPC is already controlled, as `1130:2c09`. |
 | `engines/ultima/ultima8/world/actors/actor.cpp` | Crusader `getMaxHP` is 150 for the Silencer and the NPC data max HP otherwise (`10e8:336d`), not 2 × strength. |

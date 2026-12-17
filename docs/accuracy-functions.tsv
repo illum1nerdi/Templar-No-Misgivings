@@ -2345,7 +2345,7 @@ world/world.cpp	World::saveMaps	na		our save format
 world/world.cpp	World::setAlertActive	checked	10d8:0000	set/clear dispatch (I_setAlertActive/I_clrAlertActive)
 world/world.cpp	World::setAlertActiveRegret	na		No Regret only
 world/world.cpp	World::setAlertActiveRemorse	checked	10d8:0000	alarm item frames (0x477 +2 below 2, others 0->1; clear 10d8:0121)
-world/world.cpp	World::setControlledNPCNum	todo	1130:2c09	orig: same NPC = no-op; sets 27d4=1000, 27da by shape test 1170:0944; old: clrInCombat if alive+in combat, then 1130:0692; setCenterOn(num) (follow) then camera moveTo(getX,getY,getZ) not centre; new != 1: killProcesses(num, any, 0x21) + clrInCombat; 1358:0b92 at the end. ScummVM: no early-out, static CameraProcess at centre
+world/world.cpp	World::setControlledNPCNum	fixed	1130:2c09	same NPC = no-op (ScummVM cleared the combat flag again; test control-same-npc). Left: orig sets 27d4=1000, 27da by shape test 1170:0944, calls 1130:0692 for the old NPC, setCenterOn(num) (follow) + camera moveTo the item location instead of a static camera at its centre; 1358:0b92 at the end
 world/world.cpp	World::setGameDifficulty	deviation		starting spare clips 3/3/2/1 by difficulty (owner, PR 100); ammo data per difficulty
 world/world.cpp	World::switchMap	todo		compare with the original map switch (I_switchMap lead)
 world/world.cpp	World::worldStats	na		debug output

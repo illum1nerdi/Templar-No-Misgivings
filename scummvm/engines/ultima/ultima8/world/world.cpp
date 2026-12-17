@@ -560,6 +560,12 @@ void World::setGameDifficulty(uint8 difficulty) {
 
 
 void World::setControlledNPCNum(uint16 num) {
+#ifdef TEMPLAR
+	// CRUSADER.EXE 1130:2c09 does nothing when the NPC is already the
+	// controlled one; ScummVM went on and took him out of combat.
+	if (GAME_IS_CRUSADER && num == _controlledNPCNum)
+		return;
+#endif
 	uint16 oldnpc = _controlledNPCNum;
 	_controlledNPCNum = num;
 	Actor *previous = getActor(oldnpc);
