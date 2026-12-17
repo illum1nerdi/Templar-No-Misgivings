@@ -32,6 +32,13 @@ class TeleportToEggProcess : public Process {
 public:
 	TeleportToEggProcess();
 	TeleportToEggProcess(int mapnum, int teleportId, int arrivalAnim = 0);
+#ifdef TEMPLAR
+	// Bits above the 16-bit egg id (kept in the saved teleport id field):
+	// put the Silencer in stasis until the teleport runs, and whether he
+	// already was (then it is left on).
+	static const int kCruStasis = 0x10000;
+	static const int kCruWasInStasis = 0x20000;
+#endif
 
 	ENABLE_RUNTIME_CLASSTYPE()
 

@@ -963,10 +963,34 @@ uint32 MainActor::I_teleportToEgg(const uint8 *args, unsigned int argsize) {
 	}
 
 	ARG_UINT16(teleport_id);
+#ifdef TEMPLAR
+	// Templar: as the original's teleport process ctor (1090:011f/019c ->
+	// 1090:01f4): the Silencer's animations stop at once, and with
+	// put_in_stasis set he stays in stasis until the teleport has run (a
+	// stasis process waiting on it, 1090:0000/0047, restores the old state).
+	ARG_UINT16(put_in_stasis);
+	uint32 tpId = teleport_id;
+	if (GAME_IS_CRUSADER) {
+		MainActor *av = getMainActor();
+		if (av)
+			Kernel::get_instance()->killProcesses(av->getObjId(), ActorAnimProcess::ACTOR_ANIM_PROC_TYPE, true);
+		if (put_in_stasis) {
+			Ultima8Engine *engine = Ultima8Engine::get_instance();
+			tpId |= TeleportToEggProcess::kCruStasis;
+			if (engine->isAvatarInStasis())
+				tpId |= TeleportToEggProcess::kCruWasInStasis;
+			else
+				engine->setAvatarInStasis(true);
+		}
+	}
+	return Kernel::get_instance()->addProcess(
+	           new TeleportToEggProcess(mapnum, tpId));
+#else
 	ARG_NULL16(); // TODO: put_in_stasis, 0/1
 
 	return Kernel::get_instance()->addProcess(
 	           new TeleportToEggProcess(mapnum, teleport_id));
+#endif
 }
 
 uint32 MainActor::I_accumulateStrength(const uint8 *args,
