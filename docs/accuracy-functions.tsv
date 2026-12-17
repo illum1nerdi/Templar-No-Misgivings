@@ -1699,10 +1699,10 @@ world/actors/heal_process.cpp	HealProcess::feedAvatar	u8		Ultima 8 food/regenera
 world/actors/heal_process.cpp	HealProcess::loadData	na		our save format
 world/actors/heal_process.cpp	HealProcess::run	u8		Ultima 8 food/regeneration
 world/actors/heal_process.cpp	HealProcess::saveData	na		our save format
-world/actors/loiter_process.cpp	LoiterProcess::LoiterProcess	fixed	1100:0afb	ctor 1100:0afb (process type 599, base 1100:0000 type 0x205 also sets a stand frame): stores count and the NPC's x/y/z as the loiter home (#PR)
+world/actors/loiter_process.cpp	LoiterProcess::LoiterProcess	fixed	1100:0afb	ctor 1100:0afb (process type 599, base 1100:0000 type 0x205 also sets a stand frame): stores count and the NPC's x/y/z as the loiter home (#256)
 world/actors/loiter_process.cpp	LoiterProcess::dumpInfo	na		process/object glue
 world/actors/loiter_process.cpp	LoiterProcess::loadData	na		our save format
-world/actors/loiter_process.cpp	LoiterProcess::run	fixed	1100:0bfa	run 1100:0bfa: waits while the NPC has an anim process (10e8:0119); count -1 = endless; with raw anim 0x1e and random(2) == 0 an idle anim (1100:0913), else a pathfinder (1110:0000, 0xc, 0, 0x40) to home + random(-0xa0..0xa0) per axis in halved units (= +-320 world) and waits on it. Ported: targets around the start spot, not the current one (#PR). Not ported: no 4-7 s delay in the original between walks (ScummVM waits), pathfinder arg 0x40 vs ScummVM 0x80 unverified
+world/actors/loiter_process.cpp	LoiterProcess::run	fixed	1100:0bfa	run 1100:0bfa: waits while the NPC has an anim process (10e8:0119); count -1 = endless; with raw anim 0x1e and random(2) == 0 an idle anim (1100:0913), else a pathfinder (1110:0000, 0xc, 0, 0x40) to home + random(-0xa0..0xa0) per axis in halved units (= +-320 world) and waits on it. Ported: targets around the start spot, not the current one (#256). Not ported: no 4-7 s delay in the original between walks (ScummVM waits), pathfinder arg 0x40 vs ScummVM 0x80 unverified
 world/actors/loiter_process.cpp	LoiterProcess::saveData	na		our save format
 world/actors/main_actor.cpp	MainActor::CanAddItem	checked	13e8:00c8	Crusader goes through addItemCru (slot limits there since this batch); 13e8:00c8 is the weasel can-carry test with the same slots plus credits < 60000
 world/actors/main_actor.cpp	MainActor::I_accumulateDexterity	u8		Ultima 8 stats/combat (not in the Crusader tables)

@@ -157,7 +157,7 @@ that landed them.
 | Accuracy batch 52 (4 settled, tracker only): fire type table identical to the original, damage roll, container destroy; notes on item delete | #253 |
 | Accuracy batch 53 (2 settled, 1 fix): teleport-to-egg stops his animations and honours its stasis argument, as the original | #254 |
 | Accuracy batch 54 (1 settled, 1 fix): sound effects use the original's 8 + 4 voices and take the next voice in turn when all are busy, so new sounds are never dropped | #255 |
-| Accuracy batch 55 (2 settled, 1 fix): loitering NPCs stay around the spot where they started, as the original (ScummVM let them drift) | #PR |
+| Accuracy batch 55 (2 settled, 1 fix): loitering NPCs stay around the spot where they started, as the original (ScummVM let them drift) | #256 |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
 | Briefing backdrop as in the original: black while the grey fade runs at a mission start (no glimpse of the map), then flat dark grey (8,8,8) around the movie over the whole window at any size; tests briefing-backdrop-640/-1080p | #109 |
 | Enemy spawners in missions 2 and later (shape 0x24F, 199 of them) hatch their NPC once when they come into view, as in the original (`10a0:2b30` → `10d8:0247`): difficulty check, template from the spawner's data item, default activity started; saves keep the data (save version 7); `do map N x y z` script command; test spawner-hatch | #124 |
