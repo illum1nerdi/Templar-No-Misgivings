@@ -1255,6 +1255,30 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		item->destroy();
 		return true;
 	}
+	else if (!strcmp(what, "weaselopen") || !strcmp(what, "weaselbtn")) {
+		// "weaselopen LEVEL" opens the weapon shop as the game does;
+		// "weaselbtn N|skip" presses its button N (0 left, 1 blank, 2 right,
+		// 3 yes, 4 no, 5 buy, 6 ammo, 7 weapons, 8 exit) or ends the movie, and
+		// logs the shop's state (or that it closed).
+		static ObjId shopId = 0;
+		if (!strcmp(what, "weaselopen")) {
+			WeaselGump *g = new WeaselGump(static_cast<uint16>(atoi(arg)));
+			g->InitGump(nullptr, true);
+			shopId = g->getObjId();
+			return true;
+		}
+		WeaselGump *g = dynamic_cast<WeaselGump *>(getObject(shopId));
+		if (!g) {
+			logEvent("weasel shop closed");
+			return true;
+		}
+		if (!strcmp(arg, "skip"))
+			g->cruSkipMovie();
+		else
+			g->cruClick(atoi(arg));
+		logEvent("weasel state %d", g->cruState());
+		return true;
+	}
 	else if (!strcmp(what, "weaselshop")) {
 		// "weaselshop LEVEL ammo|weapons STEPS [cancel]": opens the weapon shop
 		// of that level, switches list and logs the shapes shown over STEPS
