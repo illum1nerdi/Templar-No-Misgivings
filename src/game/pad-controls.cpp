@@ -79,6 +79,7 @@
 #include "ultima/ultima8/gfx/cycle_process.h"
 #include "ultima/ultima8/usecode/uc_machine.h"
 #include "ultima/ultima8/audio/cru_music_process.h"
+#include "ultima/ultima8/world/snap_process.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -1894,6 +1895,26 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		if (!item)
 			return false;
 		item->moveToContainer(c);
+		return true;
+	}
+	else if (!strcmp(what, "snap")) {
+		// "snap log": the camera snap egg the snap process picked, and for
+		// the last spawned item (a snap egg, shape 0x4FE) its range as the
+		// DOS original measures it (1058:0137) and whether the Silencer is in it.
+		SnapProcess *snap = SnapProcess::get_instance();
+		if (!snap)
+			return false;
+		const Item *egg = dynamic_cast<const Item *>(getObject(g_lastSpawned));
+		const Actor *av = getControlledActor();
+		if (egg && av) {
+			const Common::Rect32 r = SnapProcess::cruSnapEggRange(egg);
+			const Point3 e = egg->getLocation();
+			const Point3 p = av->getLocation();
+			logEvent("snap egg at %+d %+d range x %+d..%+d y %+d..%+d in %d", e.x - p.x, e.y - p.y,
+			         r.left - p.x, r.right - p.x, r.top - p.y, r.bottom - p.y,
+			         SnapProcess::cruInSnapRange(r, egg->getZ(), av) ? 1 : 0);
+		}
+		logEvent("snap current %s", snap->getCurrentSnapEgg() && snap->getCurrentSnapEgg() == g_lastSpawned ? "spawned egg" : (snap->getCurrentSnapEgg() ? "other egg" : "none"));
 		return true;
 	}
 	else if (!strcmp(what, "item")) {

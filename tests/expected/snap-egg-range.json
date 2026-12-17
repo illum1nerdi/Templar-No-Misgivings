@@ -1,0 +1,17 @@
+{
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "snap egg at -100 +0 range x -164..-36 y -64..+64 in 1",
+    "snap current other egg",
+    "snap egg at +150 +0 range x +86..+214 y -64..+64 in 0",
+    "snap current other egg",
+    "snap egg at -150 -150 range x -214..-86 y -214..-86 in 1",
+    "snap current other egg",
+    "snap egg at -170 +0 range x -234..-106 y -64..+64 in 0",
+    "snap current other egg",
+    "snap egg at -100 +0 range x -164..-36 y -64..+64 in 0",
+    "snap current other egg"
+  ]
+}

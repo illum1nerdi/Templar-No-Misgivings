@@ -90,6 +90,30 @@ void SnapProcess::updateCurrentEgg() {
 	if (!a)
 		return;
 
+#ifdef TEMPLAR
+	// DOS 1058:04c6: forget the current egg, then the FIRST egg in range
+	// wins (ScummVM let the last one win and kept a stale current egg).
+	// Only with snapping as the camera (CAMERA WITH SILENCER off): in follow
+	// mode the original range would snap the start of a mission (teleport-in
+	// stasis) to the room's egg and then jump back to the Silencer.
+	if (!ConfMan.getBool("camera_on_player")) {
+		_currentSnapEgg = 0;
+		_currentSnapEggRange = Common::Rect32();
+		for (const auto &eggId : _snapEggs) {
+			const Item *egg = getItem(eggId);
+			if (!egg)
+				continue;
+			const Common::Rect32 r = cruSnapEggRange(egg);
+			if (cruInSnapRange(r, egg->getZ(), a)) {
+				_currentSnapEgg = eggId;
+				_currentSnapEggRange = r;
+				CameraProcess::SetCameraProcess(new CameraProcess(_currentSnapEgg));
+				return;
+			}
+	}
+	return;
+	}
+#endif
 	int32 axd, ayd, azd;
 	Point3 pta = a->getLocation();
 	a->getFootpadWorld(axd, ayd, azd);
@@ -140,6 +164,10 @@ bool SnapProcess::isNpcInRangeOfCurrentEgg() const {
 
 	if (!a || !currentegg)
 		return false;
+#ifdef TEMPLAR
+	if (!ConfMan.getBool("camera_on_player"))
+		return cruInSnapRange(_currentSnapEggRange, currentegg->getZ(), a);
+#endif
 
 	int32 axd, ayd, azd;
 	Point3 pta = a->getLocation();
@@ -172,6 +200,38 @@ void SnapProcess::getSnapEggRange(const Item *item, Common::Rect32 &rect) const 
 	rect.setWidth(xrange * 2);
 	rect.setHeight(yrange * 2);
 }
+
+#ifdef TEMPLAR
+Common::Rect32 SnapProcess::cruSnapEggRange(const Item *egg) {
+	// 1058:0137 in halved units: x +- (qhi >> 4) * 0x20 + (int8)mapNum * 0x20,
+	// y the same with (qhi & 0xf) and (int8)npcNum. Doubled here.
+	const uint16 qhi = (egg->getQuality() >> 8) & 0xff;
+	const int32 xoff = static_cast<int8>(egg->getMapNum()) * 0x40;
+	const int32 yoff = static_cast<int8>(egg->getNpcNum()) * 0x40;
+	const int32 xrange = (qhi >> 4) * 0x40;
+	const int32 yrange = (qhi & 0xf) * 0x40;
+	const Point3 pt = egg->getLocation();
+	Common::Rect32 r;
+	r.left = pt.x - xrange + xoff;
+	r.top = pt.y - yrange + yoff;
+	r.right = pt.x + xrange + xoff;
+	r.bottom = pt.y + yrange + yoff;
+	return r;
+}
+
+bool SnapProcess::cruInSnapRange(const Common::Rect32 &r, int32 eggZ, const Item *actor) {
+	// 1058:037e: x >= left && x - xd + 1 <= right (halved units), same
+	// for y; out of range if the actor's z is more than 0x30 from the egg's.
+	int32 axd, ayd, azd;
+	const Point3 pta = actor->getLocation();
+	actor->getFootpadWorld(axd, ayd, azd);
+	if (pta.x < r.left || pta.x - axd >= r.right)
+		return false;
+	if (pta.y < r.top || pta.y - ayd >= r.bottom)
+		return false;
+	return pta.z <= eggZ + 0x30 && pta.z >= eggZ - 0x30;
+}
+#endif
 
 void SnapProcess::saveData(Common::WriteStream *ws) {
 	Process::saveData(ws);

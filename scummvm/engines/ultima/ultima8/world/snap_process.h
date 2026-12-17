@@ -48,6 +48,17 @@ public:
 
 	static SnapProcess *get_instance();
 
+#ifdef TEMPLAR
+	//! Snap egg range as the DOS original measures it (1058:0137): the
+	//! original keeps x/y halved, so quality and offsets step 0x40 world
+	//! units; right/bottom are inclusive.
+	static Common::Rect32 cruSnapEggRange(const Item *egg);
+	//! Range test of 1058:037e / 04c6: the actor's footprint (which ends at
+	//! its location) overlaps the range and z is within 0x30 of the egg.
+	static bool cruInSnapRange(const Common::Rect32 &r, int32 eggZ, const Item *actor);
+	ObjId getCurrentSnapEgg() const { return _currentSnapEgg; }
+#endif
+
 protected:
 	static SnapProcess *_instance;
 

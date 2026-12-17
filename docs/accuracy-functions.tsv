@@ -2264,16 +2264,18 @@ world/monster_egg.cpp	MonsterEgg::loadData	na		our save format
 world/monster_egg.cpp	MonsterEgg::saveData	na		our save format
 world/monster_egg.cpp	MonsterEgg::~MonsterEgg	na		glue
 world/snap_process.cpp	SnapProcess::SnapProcess	na		glue
-world/snap_process.cpp	SnapProcess::addEgg	todo		camera snap eggs (shape 0x4fe family): compare with the original camera follow/snap with CameraProcess rows
+world/snap_process.cpp	SnapProcess::addEgg	checked	1058:021b	no duplicates, same; original fills a free slot first and caps at 64 eggs
 world/snap_process.cpp	SnapProcess::clearEggs	na		glue
-world/snap_process.cpp	SnapProcess::getSnapEggRange	todo		camera snap eggs (shape 0x4fe family): compare with the original camera follow/snap with CameraProcess rows
+world/snap_process.cpp	SnapProcess::cruInSnapRange	fixed	1058:037e	Templar port of the original in-range test
+world/snap_process.cpp	SnapProcess::cruSnapEggRange	fixed	1058:0137	Templar port of the original snap egg range
+world/snap_process.cpp	SnapProcess::getSnapEggRange	fixed	1058:0137	TEMPLAR cruSnapEggRange: range and offsets step 0x40 world units (original halves x/y), ends inclusive
 world/snap_process.cpp	SnapProcess::get_instance	na		glue
-world/snap_process.cpp	SnapProcess::isNpcInRangeOfCurrentEgg	todo		camera snap eggs (shape 0x4fe family): compare with the original camera follow/snap with CameraProcess rows
+world/snap_process.cpp	SnapProcess::isNpcInRangeOfCurrentEgg	fixed	1058:037e	TEMPLAR cruInSnapRange: footprint ends at the location (ScummVM tested the far side), z within 0x30
 world/snap_process.cpp	SnapProcess::loadData	na		our save format
 world/snap_process.cpp	SnapProcess::removeEgg	na		bookkeeping (with addEgg)
-world/snap_process.cpp	SnapProcess::run	todo		camera snap eggs (shape 0x4fe family): compare with the original camera follow/snap with CameraProcess rows
+world/snap_process.cpp	SnapProcess::run	deviation	1058:00d3	same flow when snapping (1478:085f off = no snap; range invalid or out -> pick); Templar follows the Silencer by default (camera_on_player) and then keeps ScummVM range rules for stasis snaps (original range would snap the mission start then jump back); original rules only with the option off
 world/snap_process.cpp	SnapProcess::saveData	na		our save format
-world/snap_process.cpp	SnapProcess::updateCurrentEgg	todo		camera snap eggs (shape 0x4fe family): compare with the original camera follow/snap with CameraProcess rows
+world/snap_process.cpp	SnapProcess::updateCurrentEgg	fixed	1058:04c6	first egg in range wins, current egg cleared first; camera moves to the egg point at z 0 (same as centring on it). Open: +0xc4 pending egg not ported
 world/snap_process.cpp	SnapProcess::~SnapProcess	na		glue
 world/sort_item.cpp	SortItem::below	todo		draw order: original painter/sorter not compared (big)
 world/sort_item.cpp	SortItem::dumpInfo	na		debug output
