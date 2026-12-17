@@ -1723,7 +1723,7 @@ world/actors/main_actor.cpp	MainActor::accumulateDex	u8		Ultima 8 stats/combat (
 world/actors/main_actor.cpp	MainActor::accumulateInt	u8		Ultima 8 stats/combat (not in the Crusader tables)
 world/actors/main_actor.cpp	MainActor::accumulateStr	u8		Ultima 8 stats/combat (not in the Crusader tables)
 world/actors/main_actor.cpp	MainActor::addItem	na		generic container add; Crusader pickups use addItemCru
-world/actors/main_actor.cpp	MainActor::addItemCru	fixed	13e8:0330	slot limits (5/5/15) and 1 for a new weapon (#PRN); see docs/accuracy.md
+world/actors/main_actor.cpp	MainActor::addItemCru	fixed	13e8:0330	slot limits (5/5/15) and 1 for a new weapon (#251); see docs/accuracy.md
 world/actors/main_actor.cpp	MainActor::addKeycard	checked		keycard bits and list (#186)
 world/actors/main_actor.cpp	MainActor::clearInCombat	checked	10e8:31a1	flag only for the controlled Silencer (#195)
 world/actors/main_actor.cpp	MainActor::cruSlotFree	fixed	13e8:0330	Templar port: weapon 1-5 / ammo 6-10 / other 11-25 slots (10e8:2afb/2b25/2b5a)
