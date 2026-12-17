@@ -1249,7 +1249,7 @@ ultima8.cpp	Ultima8Engine::I_avatarCanCheat	u8		Ultima 8 intrinsic table only (n
 ultima8.cpp	Ultima8Engine::I_closeItemGumps	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
 ultima8.cpp	Ultima8Engine::I_clrCruStasis	checked	13e8:0077	1478:604b = 0
 ultima8.cpp	Ultima8Engine::I_clrCrusaderTeleporting	checked	13e8:0e21	1478:6050 = 0
-ultima8.cpp	Ultima8Engine::I_getAvatarInStasis	todo		demo address 10e8:3696 is setAvatarInStasis
+ultima8.cpp	Ultima8Engine::I_getAvatarInStasis	checked	10e8:368e	returns avatar-in-stasis flag 1478:7e24, same
 ultima8.cpp	Ultima8Engine::I_getCrusaderTeleporting	checked	13e8:0e27	1478:6050
 ultima8.cpp	Ultima8Engine::I_getCurrentTimerTick	todo		demo address 1030:03b8 is a timer setter (x 27000)
 ultima8.cpp	Ultima8Engine::I_getTimeInGameHours	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
@@ -1711,7 +1711,7 @@ world/actors/main_actor.cpp	MainActor::I_addItemCru	checked	13e8:0330	see #88 (s
 world/actors/main_actor.cpp	MainActor::I_clrAvatarInCombat	u8		Ultima 8 stats/combat (not in the Crusader tables)
 world/actors/main_actor.cpp	MainActor::I_clrKeycards	checked	10e8:3d43	clears bit 0, sets bit 0, bit test 3ce0, then 1478:7e2f = 0: net all keycards cleared
 world/actors/main_actor.cpp	MainActor::I_getMaxEnergy	checked	10e8:3483	battery type 0/2500/5000/10000
-world/actors/main_actor.cpp	MainActor::I_getNumberOfCredits	todo		demo address 10e8:382b calls 10e8:3d6c on the avatar: not the credits query
+world/actors/main_actor.cpp	MainActor::I_getNumberOfCredits	checked	10e8:382b	382b -> 10e8:3d6c: first 0x4ed item (10e8:3956) quality (10a0:0caa) or 0, same
 world/actors/main_actor.cpp	MainActor::I_hasKeycard	checked	10e8:3ce0	bit test on 1478:7e2f
 world/actors/main_actor.cpp	MainActor::I_isAvatarInCombat	u8		Ultima 8 stats/combat (not in the Crusader tables)
 world/actors/main_actor.cpp	MainActor::I_removeItemCru	na		No Regret table only
@@ -2326,7 +2326,7 @@ world/teleport_egg.cpp	TeleportEgg::loadData	na		our save format
 world/teleport_egg.cpp	TeleportEgg::saveData	na		our save format
 world/teleport_egg.cpp	TeleportEgg::~TeleportEgg	na		glue
 world/world.cpp	World::I_clrAlertActive	checked	10d8:0121	alarm items frames as setAlertActiveRemorse
-world/world.cpp	World::I_gameDifficulty	todo		demo address 10e8:38d5 is another routine
+world/world.cpp	World::I_gameDifficulty	checked	10e8:38cd	returns difficulty byte 1478:7e2d (demo address 38d5 is 8 off), same
 world/world.cpp	World::I_getAlertActive	checked	10d8:0243	1478:12c8
 world/world.cpp	World::I_getControlledNPCNum	checked	1130:0010	1478:27c8
 world/world.cpp	World::I_resetVargasShield	fixed	1128:0000	only while not used up (nonzero); test setquality-vargas
