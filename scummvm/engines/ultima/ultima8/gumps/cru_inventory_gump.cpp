@@ -87,6 +87,12 @@ void CruInventoryGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool sc
 	if (!activeitem || a != getControlledActor()) {
 		resetText();
 		_inventoryItemGump->SetShape(0, 0);
+#ifdef TEMPLAR
+		// 11b0:0192 draws box 2's background whenever the Silencer is the
+		// controlled NPC, with or without an item (ScummVM hid the box).
+		if (a == getControlledActor())
+			CruStatGump::PaintThis(surf, lerp_factor, scaled);
+#endif
 	} else {
 		Item *item = getItem(activeitem);
 		if (!item) {

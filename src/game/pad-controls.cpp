@@ -1851,6 +1851,15 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		}
 		return true;
 	}
+	else if (!strcmp(what, "noitem")) {
+		// No item selected, as before he picks one up (the HUD item box).
+		MainActor *av = getMainActor();
+		if (!av)
+			return false;
+		av->setActiveInvItem(0);
+		logEvent("no item selected");
+		return true;
+	}
 	else if (!strcmp(what, "items")) {
 		// Log the items within the given range (world units) that are not
 		// flat floor or walls: containers, crates, movable things.
