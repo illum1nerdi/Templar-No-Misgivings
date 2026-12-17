@@ -8,7 +8,7 @@ audio/audio_channel.cpp	AudioChannel::~AudioChannel	na		mixer glue
 audio/audio_mixer.cpp	AudioMixer::AudioMixer	na		mixer glue
 audio/audio_mixer.cpp	AudioMixer::closeMidiOutput	na		MIDI (U8)
 audio/audio_mixer.cpp	AudioMixer::createProcesses	na		port setup
-audio/audio_mixer.cpp	AudioMixer::cruPickChannel	fixed	12e8:0367	Templar helper: the original voice pick (8 effects + 4 looping, next in turn when busy) (#PR)
+audio/audio_mixer.cpp	AudioMixer::cruPickChannel	fixed	12e8:0367	Templar helper: the original voice pick (8 effects + 4 looping, next in turn when busy) (#255)
 audio/audio_mixer.cpp	AudioMixer::isPlaying	na		mixer glue
 audio/audio_mixer.cpp	AudioMixer::openMidiOutput	na		MIDI (U8)
 audio/audio_mixer.cpp	AudioMixer::playSample	fixed	12e8:0367	sfx start 12e8:0136 picks a voice with 12e8:0367: 8 voices for effects, 4 for looping ones (flag param); a free voice first, else the next in turn (counters 1478:4677 / 4679) is stopped (_ASS_StopSFX) and reused, priority ignored. ScummVM: 16 + 4 channels, steals only a lower-priority one or drops the sound. Ported (AudioMixer::cruPickChannel, #PR). 1450:021e is the ambient list wrapper (slots 69ac, 0xb bytes)
