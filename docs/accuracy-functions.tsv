@@ -1987,11 +1987,11 @@ world/gravity_process.cpp	GravityProcess::cruLandsWithAnim	fixed	1038:04bc	(#183
 world/gravity_process.cpp	GravityProcess::dropFloatingBodies	na	-	Templar addition (PR #207): bodies/items fall when support goes; keycard failsafe
 world/gravity_process.cpp	GravityProcess::dropItemsOnTop	na	-	Templar addition (PR #207): bodies/items fall when support goes; keycard failsafe
 world/gravity_process.cpp	GravityProcess::dumpInfo	na		object/process glue
-world/gravity_process.cpp	GravityProcess::fallStopped	todo		compare with the gravity dtor 1038:04bc landing path
-world/gravity_process.cpp	GravityProcess::init	todo		compare with the gravity ctor 1038:0395 (sets NPC +0x59 bit1)
+world/gravity_process.cpp	GravityProcess::fallStopped	checked	1038:04bc	dtor: NPC (z < 0xfb) clears falling flag; alive -> landing rule (#183); dead -> its anim process (type 0xF0, 11d0:151d) only skips the current scheduler round (11d0:19cd, flag 0x40), no visible effect; ScummVM skips dead NPCs, same
+world/gravity_process.cpp	GravityProcess::init	checked	1038:0395	ctor sets the NPC falling flag (+0x59 bit 1) and fall start z (+0x11) = setFallStart; same
 world/gravity_process.cpp	GravityProcess::itemsOnTop	na	-	Templar addition (PR #207): bodies/items fall when support goes; keycard failsafe
 world/gravity_process.cpp	GravityProcess::loadData	na		our save format
-world/gravity_process.cpp	GravityProcess::move	todo		fall step/bounce: compare with 1038:06d2 move part
+world/gravity_process.cpp	GravityProcess::move	todo	1038:06d2	move part of 06d2: speeds x run rate (1478:3a00 clamped 1-4), sweep 10e0:1151; on hit: type 0x4000 items random jitter (rand 12: x/y +-1), x/y /4 unless 0x4000 bounce, z /4, x/y reversed on wall hit (NPCs stop), floor hit: support corners 1038:0072 (flags 1/2/4/8, 0x10 both diagonals) push x/y by 4 off an edge, then land or bounce once (+0x3a). Items over 0x608 search fall (1038:1334) when gravity starts at zero speed. Compare with ScummVM move/run in a dedicated pass
 world/gravity_process.cpp	GravityProcess::rescueKeycards	na	-	Templar addition (PR #207): bodies/items fall when support goes; keycard failsafe
 world/gravity_process.cpp	GravityProcess::restOnEdge	na		Templar fix for the chest-jump freeze (#84)
 world/gravity_process.cpp	GravityProcess::run	fixed	1038:06d2	every 5 ticks = 12 Hz (#187)
@@ -2139,7 +2139,7 @@ world/item.cpp	Item::cruUseAllowed	fixed	10a0:2667	Templar helper for I_use NPC 
 world/item.cpp	Item::destroy	todo		I_destroy makes items within 0x608 fall for 8 shapes (lead)
 world/item.cpp	Item::dropItemsOnDestroyCru	fixed	10a0:1365	Templar port of the I_destroy drop (see I_destroy)
 world/item.cpp	Item::dumpInfo	na		debug output
-world/item.cpp	Item::ensureGravityProcess	todo	1038:0395	gravity process start; compare with original setGravity
+world/item.cpp	Item::ensureGravityProcess	checked	1038:0395	new gravity process when none, as the original hurl/fall (1038:12a6, 1334)
 world/item.cpp	Item::enterFastArea	fixed	10a0:2b30	NPC reset and restart, events for NPCs/noisy only (#188)
 world/item.cpp	Item::explode	fixed	1148:0891	explodeCru, once per item (#182)
 world/item.cpp	Item::explodeCru	fixed	1148:0891	explosion (PR #182)
