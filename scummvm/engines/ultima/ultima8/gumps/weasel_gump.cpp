@@ -66,11 +66,20 @@ enum WeaselUiElements {
 	kTxtItemPurch = 13,
 	kTxtItemOwned = 14,
 	kTxtQuestion = 15
+#ifdef TEMPLAR
+	, kTxtQuestion2 = 16
+#endif
 };
 // Coords and shapes for above list of buttons
 static const int WEASEL_BTN_X[] = { 14,  76, 138,  18, 113,  20,  19,  19,  44};
 static const int WEASEL_BTN_Y[] = {213, 213, 213, 237, 237, 280, 319, 319, 368};
 static const int WEASEL_BTN_SHAPES[] = {13, 26, 14, 16, 15, 28, 27, 83, 29};
+#ifdef TEMPLAR
+// CRUSADER.EXE 13e0:005c places the buttons here (the frames have no
+// offsets); ScummVM's table was 1 px off for most of them.
+static const int CRU_WEASEL_BTN_X[] = { 15,  76, 137,  17, 114,  20,  19,  19,  45};
+static const int CRU_WEASEL_BTN_Y[] = {212, 212, 212, 237, 237, 280, 320, 320, 367};
+#endif
 
 static const char *const FIRST_INTRO_MOVIE = "17A";
 static const char *const INTRO_MOVIES[] = {"18A", "18B", "18C"};
@@ -153,7 +162,14 @@ void WeaselGump::InitGump(Gump *newparent, bool take_focus) {
 	_ui->setDims(Common::Rect32(0, 0, mhFrame->_width,
 					  tFrame->_height + mhFrame->_height + mlFrame->_height + bFrame->_height));
 	_ui->InitGump(this, false);
+#ifdef TEMPLAR
+	// 13e0:005c: the 211x438 panel is centred, then raised 15 px so it
+	// clears the HUD: (214, 6) on a 640x480 screen.
+	_ui->Move((_dims.width() - (_ui->getDims().width() + 1)) / 2,
+	          (_dims.height() - (_ui->getDims().height() + 1)) / 2 - 15);
+#else
 	_ui->setRelativePosition(CENTER);
+#endif
 
 	Gump *tGump = new Gump(3, 0, tFrame->_width, tFrame->_height);
 	tGump->SetShape(top, 0);
@@ -184,7 +200,11 @@ void WeaselGump::InitGump(Gump *newparent, bool take_focus) {
 
 		FrameID frame_up(GameData::GUMPS, buttonShapeNum, 0);
 		FrameID frame_down(GameData::GUMPS, buttonShapeNum, 1);
+#ifdef TEMPLAR
+		Gump *widget = new ButtonWidget(CRU_WEASEL_BTN_X[i], CRU_WEASEL_BTN_Y[i], frame_up, frame_down, false);
+#else
 		Gump *widget = new ButtonWidget(WEASEL_BTN_X[i], WEASEL_BTN_Y[i], frame_up, frame_down, false);
+#endif
 		widget->InitGump(_ui, false);
 		widget->SetIndex(i);
 		// some buttons start hidden, the browsingMode() call below does that.
@@ -561,8 +581,13 @@ void WeaselGump::buyItem() {
 }
 
 void WeaselGump::confirmPurchase() {
+#ifdef TEMPLAR
+	// 13e0:07bb state 2: two fixed lines (strings 1478:5f7c, 5f8d).
+	setYesNoQuestion("Are you sure you\nwant to buy this?");
+#else
 	static const char *confirm = "Are you sure you want to buy this?";
 	setYesNoQuestion(confirm);
+#endif
 }
 
 void WeaselGump::checkClose() {
@@ -598,16 +623,34 @@ void WeaselGump::completePurchase() {
 }
 
 void WeaselGump::checkBuyMore() {
+#ifdef TEMPLAR
+	// 13e0:07bb state 8: two fixed lines (strings 1478:5fd5, 5fe1).
+	setYesNoQuestion("Do you want\nanything else?");
+#else
 	static const char *buymore = "Do you want anything else?";
 	setYesNoQuestion(buymore);
+#endif
 }
 
 void WeaselGump::setYesNoQuestion(const Common::String &msg) {
 	browsingMode(false);
 	_closeIfExists(_ui->FindGump(&FindByIndex<kTxtQuestion>));
+#ifdef TEMPLAR
+	// 13e0:07bb: the question's lines at (25, 90) and (25, 98).
+	_closeIfExists(_ui->FindGump(&FindByIndex<kTxtQuestion2>));
+	const uint32 nl = msg.findFirstOf('\n');
+	const Common::String lines[2] = { nl == Common::String::npos ? msg : Common::String(msg.c_str(), nl),
+	                                  nl == Common::String::npos ? Common::String() : Common::String(msg.c_str() + nl + 1) };
+	for (int i = 0; i < 2; i++) {
+		TextWidget *line = new TextWidget(25, 90 + 8 * i, lines[i], true, WEASEL_FONT);
+		line->InitGump(_ui);
+		line->SetIndex(i ? kTxtQuestion2 : kTxtQuestion);
+	}
+#else
 	TextWidget *textWidget = new TextWidget(30, 100, msg, true, WEASEL_FONT, 150);
 	textWidget->InitGump(_ui);
 	textWidget->SetIndex(kTxtQuestion);
+#endif
 }
 
 void WeaselGump::browsingMode(bool browsing) {
@@ -640,6 +683,10 @@ void WeaselGump::browsingMode(bool browsing) {
 	nobtn->SetVisibility(!browsing);
 	if (qtxt)
 		qtxt->SetVisibility(!browsing);
+#ifdef TEMPLAR
+	if (Gump *qtxt2 = _ui->FindGump(&FindByIndex<kTxtQuestion2>))
+		qtxt2->SetVisibility(!browsing);
+#endif
 
 	buybtn->SetVisibility(browsing);
 	wpnbtn->SetVisibility(browsing && _ammoMode);
@@ -703,15 +750,27 @@ void WeaselGump::updateItemDisplay() {
 	_closeIfExists(_ui->FindGump(&FindByIndex<kIconItem>));
 
 	Common::String credstr = Common::String::format("Credits:%d", _credits);
+#ifdef TEMPLAR
+	// 13e0:07bb draws the credits at (29, 56) and the item lines at x 25,
+	// y 163/173/183/193; the picture's offset point at (108, 131).
+	TextWidget *textWidget = new TextWidget(29, 56, credstr, true, WEASEL_FONT);
+#else
 	TextWidget *textWidget = new TextWidget(30, 57, credstr, true, WEASEL_FONT);
+#endif
 	textWidget->InitGump(_ui);
 	textWidget->SetIndex(kTxtCredits);
 
 	const ShapeFrame *frame = shape->getFrame(shapeinfo->_weaponInfo->_displayGumpFrame);
+#ifdef TEMPLAR
+	Gump *icon = new Gump(108 - frame->_xoff, 131 - frame->_yoff, 200, 200);
+	icon->SetShape(shape, shapeinfo->_weaponInfo->_displayGumpFrame);
+	icon->UpdateDimsFromShape();
+#else
 	Gump *icon = new Gump(105 - frame->_xoff, 120 - frame->_yoff, 200, 200);
 	icon->SetShape(shape, shapeinfo->_weaponInfo->_displayGumpFrame);
 	icon->UpdateDimsFromShape();
 	icon->setRelativePosition(CENTER);
+#endif
 	icon->InitGump(_ui, false);
 	icon->SetIndex(kIconItem);
 
@@ -730,16 +789,32 @@ void WeaselGump::updateItemDisplay() {
 	}
 	Common::String ownedstr = Common::String::format("Owned:%02d", count);
 
+#ifdef TEMPLAR
+	TextWidget *nametxt = new TextWidget(25, 163, shapeinfo->_weaponInfo->_name, true, WEASEL_FONT);
+#else
 	TextWidget *nametxt = new TextWidget(27, 161, shapeinfo->_weaponInfo->_name, true, WEASEL_FONT);
+#endif
 	nametxt->InitGump(_ui, false);
 	nametxt->SetIndex(kTxtItemName);
+#ifdef TEMPLAR
+	TextWidget *costtxt = new TextWidget(25, 173, coststr, true, WEASEL_FONT);
+#else
 	TextWidget *costtxt = new TextWidget(27, 171, coststr, true, WEASEL_FONT);
+#endif
 	costtxt->InitGump(_ui, false);
 	costtxt->SetIndex(kTxtItemCost);
+#ifdef TEMPLAR
+	TextWidget *purchtxt = new TextWidget(25, 183, purchstr, true, WEASEL_FONT);
+#else
 	TextWidget *purchtxt = new TextWidget(27, 181, purchstr, true, WEASEL_FONT);
+#endif
 	purchtxt->InitGump(_ui, false);
 	purchtxt->SetIndex(kTxtItemPurch);
+#ifdef TEMPLAR
+	TextWidget *ownedtxt = new TextWidget(25, 193, ownedstr, true, WEASEL_FONT);
+#else
 	TextWidget *ownedtxt = new TextWidget(27, 191, ownedstr, true, WEASEL_FONT);
+#endif
 	ownedtxt->InitGump(_ui, false);
 	ownedtxt->SetIndex(kTxtItemOwned);
 }

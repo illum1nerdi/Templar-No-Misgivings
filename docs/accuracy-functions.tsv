@@ -987,18 +987,18 @@ gumps/weasel_dat.cpp	WeaselDat::getNumOfType	na		WEASEL.DAT access
 gumps/weasel_gump.cpp	WeaselGump::ChildNotify	na		gump glue
 gumps/weasel_gump.cpp	WeaselGump::Close	na		gump glue
 gumps/weasel_gump.cpp	WeaselGump::I_showWeaselGump	checked	13e0:0000	modal gump; UI only
-gumps/weasel_gump.cpp	WeaselGump::InitGump	todo		shop UI flow: compare with segment 13e0 (buy 174a, limits 166d, commit 1878; PR #215)
+gumps/weasel_gump.cpp	WeaselGump::InitGump	fixed	13e0:005c	panel 211x438 centred then raised 15 px (214,6 on 640x480; ScummVM centred it, overlapping the HUD); buttons at the original spots (frames have no offsets; ScummVM 1 px off for 7 of 9). Test weasel-layout
 gumps/weasel_gump.cpp	WeaselGump::OnKeyDown	fixed	13e0:13b6	keys as 13e0:13b6: Esc Exit/No, Enter+Space Buy, Tab ammo/weapons, Y/J/O Yes, N No (ScummVM arrows only); test weasel-keys
 gumps/weasel_gump.cpp	WeaselGump::OnTextInput	na		original shop has no text handler (vtable slot 1 = 13e0:1093 empty; letters come through key handler 13b6); ScummVM swallows text, same effect
-gumps/weasel_gump.cpp	WeaselGump::PaintThis	todo		shop screen drawing vs 13e0 not compared
-gumps/weasel_gump.cpp	WeaselGump::WeaselGump	todo	13e0:005c	gump 210x437 centred 15 px above centre; level forced 0 when 1478:0844 set (unknown flag); credits from 10e8:3d6c; buttons (index, gump shape, x, y): 1 0x10 17,237; 0 0xf 114,237; 2 0x1c 20,280; 4 0xd 15,212; 5 0xe 137,212; 6 0x1a 76,212; 7 0x1b 19,320; 8 0x53 19,320; 3 0x1d 45,367 (ScummVM's are 1 px off for most: check frame offsets before changing)
+gumps/weasel_gump.cpp	WeaselGump::PaintThis	checked	13e0:07bb	paint draws background shapes 0x16-0x19 at (3,0),(0,71),(5,204),(9,362) like the child gumps; text/picture positions fixed in updateItemDisplay/setYesNoQuestion
+gumps/weasel_gump.cpp	WeaselGump::WeaselGump	checked	13e0:005c	fields only (layout is in InitGump). Not ported: level forced to 0 when 1478:0844 is set (unknown flag)
 gumps/weasel_gump.cpp	WeaselGump::abortPurchase	fixed	13e0:1098	No while confirming: credits re-read from the carried credits (10e8:3d6c), list cleared, then the cancelled movie (state 3). ScummVM kept the reduced credits. Test weasel-cancel-credits
-gumps/weasel_gump.cpp	WeaselGump::browsingMode	todo		shop UI flow: compare with segment 13e0 (buy 174a, limits 166d, commit 1878; PR #215)
+gumps/weasel_gump.cpp	WeaselGump::browsingMode	checked	13e0:0608	0608 hides yes/no (0,1) and shows buttons 2-7; 0486 the reverse (question mode); ScummVM shows ammo or weapons by mode: same result
 gumps/weasel_gump.cpp	WeaselGump::buyItem	fixed	13e0:174a	credits - cost >= 0 is enough; per-item limit 13e0:166d (test weasel-buy). Not ported: can-carry test 13e8:00c8
-gumps/weasel_gump.cpp	WeaselGump::checkBuyMore	todo		shop UI flow: compare with segment 13e0 (buy 174a, limits 166d, commit 1878; PR #215)
+gumps/weasel_gump.cpp	WeaselGump::checkBuyMore	fixed	13e0:07bb	state 8 text "Do you want" / "anything else?" (1478:5fd5/5fe1)
 gumps/weasel_gump.cpp	WeaselGump::checkClose	fixed	13e0:1098	button 3: list not empty -> confirm (state 2); else credits re-read and leaving movie (state 1) then anything-else (ScummVM closed at once). Test weasel-flow
 gumps/weasel_gump.cpp	WeaselGump::completePurchase	checked	13e0:1878	creates each bought shape (10a0:11e7), gives it (13e8:0330), then writes the credits item (10a0:0cee); ScummVM writes credits first and adds via addItemCru: same result
-gumps/weasel_gump.cpp	WeaselGump::confirmPurchase	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
+gumps/weasel_gump.cpp	WeaselGump::confirmPurchase	fixed	13e0:07bb	state 2 text "Are you sure you" / "want to buy this?" (1478:5f7c/5f8d)
 gumps/weasel_gump.cpp	WeaselGump::cruBrowse	na		test hook (do weaselshop)
 gumps/weasel_gump.cpp	WeaselGump::cruBuyAndCancel	na		test hook (do weaselshop ... cancel)
 gumps/weasel_gump.cpp	WeaselGump::cruCanBuy	fixed	13e0:166d	Templar helper: 13e0:174a credit test + 13e0:166d limits (test weasel-buy)
@@ -1007,14 +1007,14 @@ gumps/weasel_gump.cpp	WeaselGump::cruSkipMovie	na		test hook (do weaselbtn skip)
 gumps/weasel_gump.cpp	WeaselGump::cruStepItem	fixed	13e0:1939	Templar port of the item stepping
 gumps/weasel_gump.cpp	WeaselGump::nextItem	fixed	13e0:1939	steps with wrap past entries the list filter dropped (cruStepItem); test weasel-ammo-list
 gumps/weasel_gump.cpp	WeaselGump::onButtonClick	fixed	13e0:1098	Yes at anything-else -> browsing (state 6; ScummVM stayed in the question state and re-asked); No -> close; button indices differ (original 0 No, 1 Yes, 2 Buy, 3 Exit, 4 left, 5 right, 6 blank, 7 ammo, 8 weapons). Test weasel-flow
-gumps/weasel_gump.cpp	WeaselGump::playMovie	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
+gumps/weasel_gump.cpp	WeaselGump::playMovie	checked	13e0:0e9a	movies played by the state machine (fixed in run); not ported: movies skipped when 1478:0098 set, movie x 200 (80 in one video mode)
 gumps/weasel_gump.cpp	WeaselGump::prevItem	fixed	13e0:198b	steps back with wrap past dropped entries (cruStepItem)
 gumps/weasel_gump.cpp	WeaselGump::purchasedCount	checked	13e0:166d	counts this visit's purchases of the shape (+0x3e list, count +0x14a)
 gumps/weasel_gump.cpp	WeaselGump::run	fixed	13e0:0e9a	movie states from the lists at 1478:5ee3..5f27: 17A first shop of a run (5f2f) whatever the level, else 18A-C (18D-F only if 5ee2, never set); leave 19C/D then anything-else; cancel 21E/F then anything-else; confirm 21A/B; bought 21C/D. Test weasel-flow. Not ported: movies skipped when 1478:0098 set, movie x 200 (80 in one video mode)
-gumps/weasel_gump.cpp	WeaselGump::setYesNoQuestion	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
+gumps/weasel_gump.cpp	WeaselGump::setYesNoQuestion	fixed	13e0:07bb	question as two fixed lines at (25,90) and (25,98) (ScummVM wrapped one string at 30,100 width 150). Test weasel-layout
 gumps/weasel_gump.cpp	WeaselGump::updateForAmmoMode	fixed	13e0:1098	button 7 (ammo) loads stuff.dat block 1 and keeps the shop level for the filter, button 8 back; list filter 13e0:0b1c: 0x341 dropped below level 5, 0x340 below 6 (level -1 in weapons mode); starts on the first listed entry. Test weasel-ammo-list
-gumps/weasel_gump.cpp	WeaselGump::updateItemDisplay	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
-gumps/weasel_gump.cpp	WeaselGump::~WeaselGump	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
+gumps/weasel_gump.cpp	WeaselGump::updateItemDisplay	fixed	13e0:07bb	credits at (29,56), name/cost/purchased/owned at x 25 y 163/173/183/193 (ScummVM 30,57 / 27,161..); picture shape from 13e0:19d2 (3 weapons+credits, 5 ammo/0x111, 4 family 12) at (108,131) assuming 1338:0109 subtracts frame offsets (ScummVM 105,120). Test weasel-layout
+gumps/weasel_gump.cpp	WeaselGump::~WeaselGump	na	13e0:0435	dtor glue (closes children, base dtor)
 gumps/widgets/button_widget.cpp	ButtonWidget::ButtonWidget	na		port UI / debug
 gumps/widgets/button_widget.cpp	ButtonWidget::InitGump	na		UI widget (port side)
 gumps/widgets/button_widget.cpp	ButtonWidget::PointOnGump	na		UI widget (port side)
