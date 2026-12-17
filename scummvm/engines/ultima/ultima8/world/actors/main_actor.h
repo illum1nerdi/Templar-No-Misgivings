@@ -202,6 +202,10 @@ public:
 	//! Templar: spare pistol clips at the start of a new game for a difficulty
 	//! (1-4): 3, 3, 2, 1. The original gives 1 on every level.
 	static int newGameSpareClips(int difficulty);
+	//! Inventory slots as in the original (13e8:0330: NPC record slots 1-5
+	//! weapons, 6-10 ammo, 11-25 everything else incl. credits): is there
+	//! room for one more item of this kind?
+	bool cruSlotFree(const Item *item) const;
 	//! Templar: is the running usecode process an event of this class (an egg)?
 	static bool startedByEgg(const char *eggClass);
 #endif

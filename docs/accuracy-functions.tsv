@@ -1703,7 +1703,7 @@ world/actors/loiter_process.cpp	LoiterProcess::dumpInfo	na		process/object glue
 world/actors/loiter_process.cpp	LoiterProcess::loadData	na		our save format
 world/actors/loiter_process.cpp	LoiterProcess::run	todo		Crusader loiter activity: compare with its original process (activity table in 10e8:2cfa)
 world/actors/loiter_process.cpp	LoiterProcess::saveData	na		our save format
-world/actors/main_actor.cpp	MainActor::CanAddItem	todo		Crusader branch has no limit (ScummVM TODO); original can-carry test 13e8:00c8 (weasel notes): compare
+world/actors/main_actor.cpp	MainActor::CanAddItem	checked	13e8:00c8	Crusader goes through addItemCru (slot limits there since this batch); 13e8:00c8 is the weasel can-carry test with the same slots plus credits < 60000
 world/actors/main_actor.cpp	MainActor::I_accumulateDexterity	u8		Ultima 8 stats/combat (not in the Crusader tables)
 world/actors/main_actor.cpp	MainActor::I_accumulateIntelligence	u8		Ultima 8 stats/combat (not in the Crusader tables)
 world/actors/main_actor.cpp	MainActor::I_accumulateStrength	u8		Ultima 8 stats/combat (not in the Crusader tables)
@@ -1722,10 +1722,11 @@ world/actors/main_actor.cpp	MainActor::MainActor	na		process/object glue
 world/actors/main_actor.cpp	MainActor::accumulateDex	u8		Ultima 8 stats/combat (not in the Crusader tables)
 world/actors/main_actor.cpp	MainActor::accumulateInt	u8		Ultima 8 stats/combat (not in the Crusader tables)
 world/actors/main_actor.cpp	MainActor::accumulateStr	u8		Ultima 8 stats/combat (not in the Crusader tables)
-world/actors/main_actor.cpp	MainActor::addItem	todo		with CanAddItem / 13e8:00c8
-world/actors/main_actor.cpp	MainActor::addItemCru	checked		see docs/accuracy.md
+world/actors/main_actor.cpp	MainActor::addItem	na		generic container add; Crusader pickups use addItemCru
+world/actors/main_actor.cpp	MainActor::addItemCru	fixed	13e8:0330	slot limits (5/5/15) and 1 for a new weapon (#PRN); see docs/accuracy.md
 world/actors/main_actor.cpp	MainActor::addKeycard	checked		keycard bits and list (#186)
 world/actors/main_actor.cpp	MainActor::clearInCombat	checked	10e8:31a1	flag only for the controlled Silencer (#195)
+world/actors/main_actor.cpp	MainActor::cruSlotFree	fixed	13e8:0330	Templar port: weapon 1-5 / ammo 6-10 / other 11-25 slots (10e8:2afb/2b25/2b5a)
 world/actors/main_actor.cpp	MainActor::detonateBomb	todo		Silencer inventory/weapon key action: compare with the original key handlers (segment 13e8)
 world/actors/main_actor.cpp	MainActor::die	todo		Silencer death: stasis, death process after anim + 150-tick delay; compare with the original death path (1128:026b)
 world/actors/main_actor.cpp	MainActor::dropWeapon	todo		Silencer inventory/weapon key action: compare with the original key handlers (segment 13e8)
