@@ -139,3 +139,4 @@ carry across a resync.
 | `engines/ultima/ultima8/world/actors/main_actor.cpp` (`addItemCru`) | Crusader inventory slots as `13e8:0330`: 5 weapons, 5 ammo kinds, 15 other; a new weapon returns 1. |
 | `engines/ultima/ultima8/world/actors/main_actor.cpp` (`detonateBomb`) | Crusader detonate range 0x1000 world units (original +-0x800 in halved coordinates, `13e8:1965`). |
 | `engines/ultima/ultima8/world/actors/main_actor.cpp` (`I_teleportToEgg`), `teleport_to_egg_process.cpp/.h` | Crusader teleport-to-egg: stops the avatar's animations and honours put_in_stasis until the teleport runs (`1090:01f4`, `1090:0047`); flags kept above the egg id. |
+| `engines/ultima/ultima8/audio/audio_mixer.cpp/.h` | Crusader sound voices as `12e8:0367`: 8 effects + 4 looping, free voice first, else the next in turn is stolen regardless of priority. |

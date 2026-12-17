@@ -78,7 +78,38 @@ void AudioMixer::reset() {
 	_mixer->stopAll();
 }
 
+#ifdef TEMPLAR
+// Templar: the original's voice pick (CRUSADER.EXE 12e8:0367): 8 voices for
+// sound effects and 4 for looping (ambient) ones. A free voice of the kind
+// is taken; with none free the next voice in turn (a counter per kind) is
+// stopped and reused, whatever its priority. ScummVM had 16 + 4 channels and
+// refused a sound when nothing playing had a lower priority.
+int AudioMixer::cruPickChannel(const bool busy[kCruVoices], bool ambient, int &nextNormal, int &nextAmbient) {
+	const int first = ambient ? kCruNormalVoices : 0;
+	const int last = ambient ? kCruVoices : kCruNormalVoices;
+	for (int i = first; i < last; i++)
+		if (!busy[i])
+			return i;
+	int &next = ambient ? nextAmbient : nextNormal;
+	const int chan = next;
+	if (++next == last)
+		next = first;
+	return chan;
+}
+#endif
+
 int AudioMixer::playSample(AudioSample *sample, int loop, int priority, bool isSpeech, uint32 pitch_shift, byte volume, int8 balance, bool ambient) {
+#ifdef TEMPLAR
+	if (GAME_IS_CRUSADER) {
+		bool busy[kCruVoices];
+		for (int v = 0; v < kCruVoices; v++)
+			busy[v] = _channels[cruVoiceChannel(v)]->isPlaying();
+		const int chan = cruVoiceChannel(cruPickChannel(busy, ambient, _cruNextNormal, _cruNextAmbient));
+		_channels[chan]->stop();
+		_channels[chan]->playSample(sample, loop, priority, isSpeech, pitch_shift, volume, balance);
+		return chan;
+	}
+#endif
 	int lowest = -1;
 	int lowprior = 65536;
 

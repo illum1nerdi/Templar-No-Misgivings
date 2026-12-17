@@ -8,9 +8,10 @@ audio/audio_channel.cpp	AudioChannel::~AudioChannel	na		mixer glue
 audio/audio_mixer.cpp	AudioMixer::AudioMixer	na		mixer glue
 audio/audio_mixer.cpp	AudioMixer::closeMidiOutput	na		MIDI (U8)
 audio/audio_mixer.cpp	AudioMixer::createProcesses	na		port setup
+audio/audio_mixer.cpp	AudioMixer::cruPickChannel	fixed	12e8:0367	Templar helper: the original voice pick (8 effects + 4 looping, next in turn when busy) (#255)
 audio/audio_mixer.cpp	AudioMixer::isPlaying	na		mixer glue
 audio/audio_mixer.cpp	AudioMixer::openMidiOutput	na		MIDI (U8)
-audio/audio_mixer.cpp	AudioMixer::playSample	todo	1450:021e	orig takes a free slot and stops nothing; ScummVM steals a lower-priority channel: compare slot counts/priorities
+audio/audio_mixer.cpp	AudioMixer::playSample	fixed	12e8:0367	sfx start 12e8:0136 picks a voice with 12e8:0367: 8 voices for effects, 4 for looping ones (flag param); a free voice first, else the next in turn (counters 1478:4677 / 4679) is stopped (_ASS_StopSFX) and reused, priority ignored. ScummVM: 16 + 4 channels, steals only a lower-priority one or drops the sound. Ported (AudioMixer::cruPickChannel, #PR). 1450:021e is the ambient list wrapper (slots 69ac, 0xb bytes)
 audio/audio_mixer.cpp	AudioMixer::reset	na		mixer glue
 audio/audio_mixer.cpp	AudioMixer::setPaused	na		mixer glue
 audio/audio_mixer.cpp	AudioMixer::setVolume	na		mixer glue
@@ -392,7 +393,7 @@ gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeFromBlack	na		French ta
 gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeFromWhite	u8		U8 intrinsic only
 gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeToBlack	fixed	1440:06e6	#176 (1440:04ea 0x28 steps)
 gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeToGamePal	fixed	1440:07cc	#176 (1440:06f4)
-gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeToGivenColor	todo	1440:0ab2	orig asserts 0..63 components and builds a fade process; compare
+gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeToGivenColor	todo	1440:0ab2	1440:0ab2 asserts r/g/b 0..63, builds a transform with 1260:0253 and starts fade process 1440:0000 (vtable 0x51e); the decompile loses which arguments reach the matrix: needs disassembly of the call
 gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeToGreyScale	u8		U8 intrinsic only
 gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeToPaletteTransform	u8		U8 intrinsic only
 gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeToWhite	u8		U8 intrinsic only

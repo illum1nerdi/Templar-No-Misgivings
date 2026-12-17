@@ -1,0 +1,18 @@
+# Sound effect voices vs the original (CRUSADER.EXE 12e8:0367): 8 voices
+# for effects and 4 for looping sounds. A free voice is taken first; with
+# all busy the next one in turn is stopped and reused, whatever priority it
+# had. ScummVM had 16 + 4 channels and dropped a new sound when nothing
+# playing had a lower priority. Headless runs play no sound, so the pick is
+# checked on its own.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return              # NEW GAME on the main menu
+f1200  key press return              # Loose Cannon
++600   key press escape              # skip the briefing
++600   do voices 0 0 10              # all free: 0-7, then 0 and 1 stolen in turn
++1     do voices 0x0F5 0 3           # free ones first: 1, 3, then 0 in turn
++1     do voices 0 1 6               # looping: 8-11, then 8 and 9
++1     do voices 0xFFF 1 5           # all busy: 8, 9, 10, 11, 8
++1     quit
