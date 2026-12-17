@@ -56,6 +56,16 @@ public:
 	void            createProcesses();
 
 	int             playSample(AudioSample *sample, int loop, int priority, bool isSpeech, uint32 pitch_shift, byte volume, int8 balance, bool ambient);
+#ifdef TEMPLAR
+	// Crusader voices as the original (12e8:0367): 8 for effects, then 4
+	// for looping ones; voice v uses channel v (effects) or 16 + v - 8.
+	static const int kCruNormalVoices = 8;
+	static const int kCruVoices = 12;
+	static int cruVoiceChannel(int voice) { return voice < kCruNormalVoices ? voice : 16 + voice - kCruNormalVoices; }
+	static int cruPickChannel(const bool busy[kCruVoices], bool ambient, int &nextNormal, int &nextAmbient);
+	int _cruNextNormal = 0;
+	int _cruNextAmbient = kCruNormalVoices;
+#endif
 	bool            isPlaying(int chan);
 	void            stopSample(int chan);
 

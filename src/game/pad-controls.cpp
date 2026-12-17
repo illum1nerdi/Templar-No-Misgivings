@@ -34,6 +34,7 @@
 #include "common/system.h"
 #include "common/util.h"
 
+#include "ultima/ultima8/audio/audio_mixer.h"
 #include "ultima/ultima8/gumps/computer_gump.h"
 #include "ultima/ultima8/gumps/desktop_gump.h"
 #include "ultima/ultima8/gumps/keypad_gump.h"
@@ -2234,6 +2235,26 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 			return false;
 		logEvent("use npc %d: incombat %d dead %d allowed %d", atoi(arg), a->isInCombat() ? 1 : 0,
 		         a->isDead() ? 1 : 0, a->cruUseAllowed() ? 1 : 0);
+		return true;
+	}
+	else if (!strcmp(what, "voices")) {
+		// "voices BUSYMASK AMBIENT N": the sound effect voice pick (CRUSADER.EXE
+		// 12e8:0367) for N new sounds, starting with the voices in BUSYMASK
+		// (bit v = voice v, 0-7 effects, 8-11 looping) playing; logs each pick.
+		unsigned mask = 0, ambient = 0, n = 0;
+		if (sscanf(arg, "%i %u %u", (int *)&mask, &ambient, &n) != 3)
+			return false;
+		bool busy[AudioMixer::kCruVoices];
+		for (int v = 0; v < AudioMixer::kCruVoices; v++)
+			busy[v] = (mask >> v) & 1;
+		int nextNormal = 0, nextAmbient = AudioMixer::kCruNormalVoices;
+		Common::String picks;
+		for (unsigned i = 0; i < n; i++) {
+			const int v = AudioMixer::cruPickChannel(busy, ambient != 0, nextNormal, nextAmbient);
+			busy[v] = true;
+			picks += Common::String::format(" %d", v);
+		}
+		logEvent("voices busy 0x%X %s:%s", mask, ambient ? "looping" : "effects", picks.c_str());
 		return true;
 	}
 	else if (!strcmp(what, "tpegg")) {
