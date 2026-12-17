@@ -2120,6 +2120,15 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		}
 		return true;
 	}
+	else if (!strcmp(what, "detonate")) {
+		// "detonate": the Silencer's detonate key (B in the original):
+		// every DETPAC (0x55F) in range goes off.
+		MainActor *av = getMainActor();
+		if (!av)
+			return false;
+		av->detonateBomb();
+		return true;
+	}
 	else if (!strcmp(what, "slots")) {
 		// "slots log": inventory items by original slot kind (weapons,
 		// ammo, everything else) and whether one more of SHAPE would fit.

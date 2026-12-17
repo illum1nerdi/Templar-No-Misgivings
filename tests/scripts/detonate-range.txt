@@ -1,0 +1,16 @@
+# Detonate range vs the original (CRUSADER.EXE 13e8:1965, the B key): it
+# searches +-0x800 around the Silencer in the original's halved map
+# coordinates, so DETPACs up to 0x1000 world units away go off. ScummVM
+# searched +-0x800 world units, half that.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return              # NEW GAME on the main menu
+f1200  key press return              # Loose Cannon
++600   key press escape              # skip the briefing
++600   do spawn 0x55F 0 0 -1000 0 0  # in range for both
++1     do spawn 0x55F 0 0 0 -3000 0  # beyond ScummVM's 0x800, inside 0x1000
++1     do spawn 0x55F 0 0 -5000 0 0  # out of range for both
++1     do detonate
++300   quit
