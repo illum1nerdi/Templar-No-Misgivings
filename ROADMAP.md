@@ -154,6 +154,7 @@ that landed them.
 | Accuracy batch 49 (tracker notes only): the original auto-firer and Silencer death process located and described for later DOS checks | #250 |
 | Accuracy batch 50 (4 settled, 1 fix): inventory slots as the original: 5 weapons, 5 ammo kinds, 15 other items; a new weapon counts as taken | #251 |
 | Accuracy batch 51 (3 settled, 1 fix): detonate key reaches DETPACs up to 0x1000 world units away, as the original (ScummVM half that); inventory key notes | #252 |
+| Accuracy batch 52 (4 settled, tracker only): fire type table identical to the original, damage roll, container destroy; notes on item delete | #253 |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
 | Briefing backdrop as in the original: black while the grey fade runs at a mission start (no glimpse of the map), then flat dark grey (8,8,8) around the movie over the whole window at any size; tests briefing-backdrop-640/-1080p | #109 |
 | Enemy spawners in missions 2 and later (shape 0x24F, 199 of them) hatch their NPC once when they come into view, as in the original (`10a0:2b30` → `10d8:0247`): difficulty check, template from the spawner's data item, default activity started; saves keep the data (save version 7); `do map N x y z` script command; test spawner-hatch | #124 |

@@ -1861,7 +1861,7 @@ world/camera_process.cpp	CameraProcess::run	todo		camera follow per tick: compar
 world/camera_process.cpp	CameraProcess::saveData	na		our save format / map loading glue
 world/camera_process.cpp	CameraProcess::terminate	na		object/process glue
 world/camera_process.cpp	CameraProcess::~CameraProcess	na		object/process glue
-world/container.cpp	Container::CanAddItem	todo		capacity/weight test; Crusader can-carry is 13e8:00c8 (weasel notes): compare
+world/container.cpp	Container::CanAddItem	na		Crusader reaches it only via moveToContainer with checkwghtvol false (I_legalMoveToContainer is U8 only): just the already-inside / actor / self-nesting guards; slot limits live in MainActor::addItemCru (13e8:0330)
 world/container.cpp	Container::Container	na		object/process glue
 world/container.cpp	Container::I_destroyContents	fixed	10a0:14af	families 6/7 only; family 7 spawner loses its data item (never spawns); test destroy-contents
 world/container.cpp	Container::I_removeContents	u8		Ultima 8 intrinsic table only
@@ -1869,7 +1869,7 @@ world/container.cpp	Container::addItem	na		item list / container bookkeeping
 world/container.cpp	Container::assignObjId	na		item list / container bookkeeping
 world/container.cpp	Container::clearObjId	na		item list / container bookkeeping
 world/container.cpp	Container::containerSearch	na		item list / container bookkeeping
-world/container.cpp	Container::destroy	todo		item destroy incl. contents: compare with I_destroy lead (items within 0x608 fall for 8 shapes)
+world/container.cpp	Container::destroy	checked	1088:0505	item delete 10a8:1b7f calls 1088:0505 for family 6/7 items with contents: a contained container hands its contents to its parent, otherwise they move to its x/y/z (10a0:1945); never destroyed. Same as removeContents
 world/container.cpp	Container::destroyContents	todo		compare with 10a0:14af (destroy contents) and leave-fast-area 10a0:2dad
 world/container.cpp	Container::destroyContentsCru	fixed	10a0:14af	Templar helper for I_destroyContents; test destroy-contents
 world/container.cpp	Container::dumpInfo	na		object/process glue
@@ -1966,7 +1966,7 @@ world/egg_hatcher_process.cpp	EggHatcherProcess::run	fixed	1090:068b	z lower bou
 world/egg_hatcher_process.cpp	EggHatcherProcess::saveData	na		our save format
 world/egg_hatcher_process.cpp	EggHatcherProcess::~EggHatcherProcess	na		object/process glue
 world/fire_type.cpp	FireType::applySplashDamageAround	fixed	1120:039c	range and falloff (#180)
-world/fire_type.cpp	FireType::getRandomDamage	todo		damage roll min..max: compare with the original roll in fireWeapon 1128:11da
+world/fire_type.cpp	FireType::getRandomDamage	checked	1118:0674	1118:0674 = random range inclusive (12d8:0293) over min/max of the fire type entry (1118:062d looks up 1478:252a, 16 entries x 17 bytes); the whole original table matches FIRE_TYPE_TABLE_REM field for field. The original rolls even when min == max (RNG use only)
 world/fire_type.cpp	FireType::makeBulletSplashShapeAndPlaySound	checked	1148:02df	splash shape + sound only (#181)
 world/fire_type_table.cpp	FireTypeTable::get	na		table lookup
 world/fireball_process.cpp	FireballProcess::FireballProcess	u8		Ultima 8 fireballs
@@ -2127,7 +2127,7 @@ world/item.cpp	Item::callUsecodeEvent_unhatch	checked	1090:065c	egg unhatch = ev
 world/item.cpp	Item::callUsecodeEvent_use	na		dispatch; NPC checks live in I_use (fixed)
 world/item.cpp	Item::canDrag	u8		Ultima 8 dragging
 world/item.cpp	Item::canExistAt	checked	1148:0b67	via CurrentMap::canExistAtCru (PR #133)
-world/item.cpp	Item::canMergeWith	todo		stack merging of ammo/credits not compared yet
+world/item.cpp	Item::canMergeWith	na		used only by the Ultima 8 drag-and-drop gumps; Crusader never merges this way
 world/item.cpp	Item::canReach	u8		Ultima 8 reach check
 world/item.cpp	Item::checkLoopScript	na		usecode loop script glue
 world/item.cpp	Item::clearBark	u8		Ultima 8 barks
@@ -2137,7 +2137,7 @@ world/item.cpp	Item::closeGump	u8		Ultima 8 container gumps
 world/item.cpp	Item::collideMove	todo	10e0:0b39	sweep/hit handling vs original sweep; large, needs a dedicated pass
 world/item.cpp	Item::countNearby	na		helper for intrinsics (checked via their own rows)
 world/item.cpp	Item::cruUseAllowed	fixed	10a0:2667	Templar helper for I_use NPC checks; test use-stasis-combat
-world/item.cpp	Item::destroy	todo		I_destroy makes items within 0x608 fall for 8 shapes (lead)
+world/item.cpp	Item::destroy	todo	10a8:1b7f	original delete: object 1 never deleted; drops it from the target list (1120:00fe) when 10a0:30a8/30d2 and not 264c; clears the reticle target (1130:03d0) if it was it; contents moved out (1088:0505); unlinks (10a8:1ced or ethereal 1b43), z = 0xfe (free), clears two bitsets (2cb7, 2cbb), kills its processes (11d0:0d0e item, 0xc, 0x21). Compare side effects with ScummVM's destroy
 world/item.cpp	Item::dropItemsOnDestroyCru	fixed	10a0:1365	Templar port of the I_destroy drop (see I_destroy)
 world/item.cpp	Item::dumpInfo	na		debug output
 world/item.cpp	Item::ensureGravityProcess	checked	1038:0395	new gravity process when none, as the original hurl/fall (1038:12a6, 1334)
