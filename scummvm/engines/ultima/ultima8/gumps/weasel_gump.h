@@ -50,6 +50,10 @@ public:
 	Common::String cruBrowse(bool ammo, int steps);
 	//! Test hook: buy the current item, then answer No to the purchase question.
 	Common::String cruBuyAndCancel();
+	//! Test hooks: press a button by its index, end the playing movie.
+	void cruClick(int index) { onButtonClick(index); }
+	void cruSkipMovie();
+	int cruState() const { return _state; }
 #endif
 	ENABLE_RUNTIME_CLASSTYPE()
 
@@ -66,6 +70,9 @@ public:
 		kWeaselCheckBuyMoreMovie,
 		kWeaselCheckBuyMoreText,
 		kWeaselShowIntro
+#ifdef TEMPLAR
+		, kWeaselLeaveMovie // 13e0:0e9a state 1: Exit with nothing bought
+#endif
 	};
 
 	WeaselGump(uint16 level);

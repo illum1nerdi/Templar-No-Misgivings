@@ -1,0 +1,28 @@
+# Weapon shop flow vs the original (CRUSADER.EXE 13e0:0e9a, 1098): the first
+# shop of a run plays 17A whatever its level; Exit with nothing bought plays
+# 19C/19D and asks "Do you want anything else?" (Yes = back to browsing, No =
+# leave); No to "Are you sure?" plays 21E/21F and asks the same. ScummVM closed
+# at once, went straight back to browsing, and asked again after Yes.
+# Shop states: 3 cancelled movie, 7 browsing, 10 anything else?, 12 leaving.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return              # NEW GAME on the main menu
+f1200  key press return              # Loose Cannon
++600   key press escape              # skip the briefing
++600   do give 0x4ed 300             # 300 credits
++1     do weaselopen 5               # a level 5 shop: intro 17A all the same
++10    do weaselbtn skip
++10    do weaselbtn 8                # Exit with nothing bought
++10    do weaselbtn skip
++10    do weaselbtn 3                # Yes, something else
++10    do weaselbtn 6                # ammo list
++1     do weaselbtn 5                # buy the clip shown
++1     do weaselbtn 8                # Exit: asked to confirm
++10    do weaselbtn skip
++10    do weaselbtn 4                # No: cancelled
++10    do weaselbtn skip
++10    do weaselbtn 4                # No to anything else: leave
++10    do weaselbtn 0
++1     quit

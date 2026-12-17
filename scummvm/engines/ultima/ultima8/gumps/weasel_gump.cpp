@@ -36,6 +36,9 @@
 #include "ultima/ultima8/world/get_object.h"
 #include "ultima/ultima8/world/item_factory.h"
 #include "ultima/ultima8/gfx/shape_info.h"
+#ifdef TEMPLAR
+#include "game/templar-search.h"
+#endif
 
 namespace Ultima {
 namespace Ultima8 {
@@ -76,6 +79,10 @@ static const char *const CONFIRM_BUY_MOVIES[] = {"21A", "21B"};
 static const char *const CANCELLED_PURCHASE_MOVIES[] = {"19C", "19D"};
 static const char *const COMPLETED_PURCHASE_MOVIES[] = {"21C", "21D"};
 static const char *const INSUFFICIENT_FUND_MOVIES[] = {"20C", "20D"};
+#ifdef TEMPLAR
+// 13e0:0e9a (lists at 1478:5f0f): after No to the purchase question.
+static const char *const CRU_CANCELLED_MOVIES[] = {"21E", "21F"};
+#endif
 
 
 namespace {
@@ -195,6 +202,9 @@ void WeaselGump::InitGump(Gump *newparent, bool take_focus) {
 }
 
 Gump *WeaselGump::playMovie(const Common::String &filename) {
+#ifdef TEMPLAR
+	Templar::logEvent("weasel movie %s", filename.c_str());
+#endif
 	MovieGump *gump = MovieGump::CruMovieViewer(filename, 600, 450, nullptr, this, 0);
 	if (!gump) {
 		warning("Couldn't load flic %s", filename.c_str());
@@ -215,7 +225,13 @@ void WeaselGump::run() {
 			_state = kWeaselShowIntro;
 			break;
 		case kWeaselShowIntro: {
+#ifdef TEMPLAR
+			// 13e0:0e9a: 17A the first time any shop opens in a run (1478:5f2f),
+			// whatever the level; 18A-C after that.
+			if (!_playedIntroMovie) {
+#else
 			if (_level == 2 && !_playedIntroMovie) {
+#endif
 				_movie = playMovie(FIRST_INTRO_MOVIE);
 				_playedIntroMovie = true;
 			} else {
@@ -243,10 +259,26 @@ void WeaselGump::run() {
 			confirmPurchase();
 			break;
 		case kWeaselCancelledPurchaseMovie:
+#ifdef TEMPLAR
+			// 13e0:0e9a state 3: after No to the purchase, 21E/21F, then
+			// "Do you want anything else?" (state 8), not straight back to
+			// browsing with the 19C/19D leaving movie.
+			_movie = playMovie(_getRandomMovie(CRU_CANCELLED_MOVIES, ARRAYSIZE(CRU_CANCELLED_MOVIES)));
+			_state = kWeaselCheckBuyMoreText;
+#else
 			browsingMode(true);
 			_movie = playMovie(_getRandomMovie(CANCELLED_PURCHASE_MOVIES, ARRAYSIZE(CANCELLED_PURCHASE_MOVIES)));
 			_state = kWeaselBrowsing;
+#endif
 			break;
+#ifdef TEMPLAR
+		case kWeaselLeaveMovie:
+			// 13e0:0e9a state 1: Exit with nothing bought plays 19C/19D, then
+			// asks "Do you want anything else?" (state 8).
+			_movie = playMovie(_getRandomMovie(CANCELLED_PURCHASE_MOVIES, ARRAYSIZE(CANCELLED_PURCHASE_MOVIES)));
+			_state = kWeaselCheckBuyMoreText;
+			break;
+#endif
 		case kWeaselCompletedPurchase:
 			_movie = playMovie(_getRandomMovie(COMPLETED_PURCHASE_MOVIES, ARRAYSIZE(COMPLETED_PURCHASE_MOVIES)));
 			_state = kWeaselCheckBuyMoreText;
@@ -323,8 +355,14 @@ void WeaselGump::onButtonClick(int entry) {
 	case kBtnYes:
 		if (_state == kWeaselConfirmPurchaseText)
 			completePurchase();
-		else if (_state == kWeaselCheckBuyMoreText)
+		else if (_state == kWeaselCheckBuyMoreText) {
+#ifdef TEMPLAR
+			// 13e0:1098: Yes to "anything else?" goes back to browsing (state
+			// 6). ScummVM left the state as it was, so run() asked again.
+			_state = kWeaselBrowsing;
+#endif
 			browsingMode(true);
+		}
 		break;
 	case kBtnNo:
 		if (_state == kWeaselConfirmPurchaseText)
@@ -393,6 +431,12 @@ Common::String WeaselGump::cruBuyAndCancel() {
 	abortPurchase();
 	return Common::String::format("shape 0x%X cost %d: credits %d, after buying %d (%d bought), after No %d",
 	                              _curItemShape, _curItemCost, before, bought, n, _credits);
+}
+
+void WeaselGump::cruSkipMovie() {
+	if (_movie)
+		_movie->Close();
+	_movie = nullptr;
 }
 
 void WeaselGump::cruStepItem(int dir) {
@@ -487,7 +531,16 @@ void WeaselGump::checkClose() {
 	if (_purchases.size()) {
 		_state = kWeaselConfirmPurchaseMovie;
 	} else {
+#ifdef TEMPLAR
+		// 13e0:1098 button 3 with nothing bought: re-read the credits and
+		// play the leaving movie (state 1) instead of closing at once.
+		MainActor *av = getMainActor();
+		const Item *credits = av ? av->getFirstItemWithShape(0x4ed, true) : nullptr;
+		_credits = credits ? credits->getQuality() : 0;
+		_state = kWeaselLeaveMovie;
+#else
 		Close();
+#endif
 	}
 }
 

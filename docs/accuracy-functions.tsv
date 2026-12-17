@@ -996,20 +996,21 @@ gumps/weasel_gump.cpp	WeaselGump::abortPurchase	fixed	13e0:1098	No while confirm
 gumps/weasel_gump.cpp	WeaselGump::browsingMode	todo		shop UI flow: compare with segment 13e0 (buy 174a, limits 166d, commit 1878; PR #215)
 gumps/weasel_gump.cpp	WeaselGump::buyItem	fixed	13e0:174a	credits - cost >= 0 is enough; per-item limit 13e0:166d (test weasel-buy). Not ported: can-carry test 13e8:00c8
 gumps/weasel_gump.cpp	WeaselGump::checkBuyMore	todo		shop UI flow: compare with segment 13e0 (buy 174a, limits 166d, commit 1878; PR #215)
-gumps/weasel_gump.cpp	WeaselGump::checkClose	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
+gumps/weasel_gump.cpp	WeaselGump::checkClose	fixed	13e0:1098	button 3: list not empty -> confirm (state 2); else credits re-read and leaving movie (state 1) then anything-else (ScummVM closed at once). Test weasel-flow
 gumps/weasel_gump.cpp	WeaselGump::completePurchase	checked	13e0:1878	creates each bought shape (10a0:11e7), gives it (13e8:0330), then writes the credits item (10a0:0cee); ScummVM writes credits first and adds via addItemCru: same result
 gumps/weasel_gump.cpp	WeaselGump::confirmPurchase	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
 gumps/weasel_gump.cpp	WeaselGump::cruBrowse	na		test hook (do weaselshop)
 gumps/weasel_gump.cpp	WeaselGump::cruBuyAndCancel	na		test hook (do weaselshop ... cancel)
 gumps/weasel_gump.cpp	WeaselGump::cruCanBuy	fixed	13e0:166d	Templar helper: 13e0:174a credit test + 13e0:166d limits (test weasel-buy)
 gumps/weasel_gump.cpp	WeaselGump::cruListedInShop	fixed	13e0:0b1c	Templar port of the list filter
+gumps/weasel_gump.cpp	WeaselGump::cruSkipMovie	na		test hook (do weaselbtn skip)
 gumps/weasel_gump.cpp	WeaselGump::cruStepItem	fixed	13e0:1939	Templar port of the item stepping
 gumps/weasel_gump.cpp	WeaselGump::nextItem	fixed	13e0:1939	steps with wrap past entries the list filter dropped (cruStepItem); test weasel-ammo-list
-gumps/weasel_gump.cpp	WeaselGump::onButtonClick	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
+gumps/weasel_gump.cpp	WeaselGump::onButtonClick	fixed	13e0:1098	Yes at anything-else -> browsing (state 6; ScummVM stayed in the question state and re-asked); No -> close; button indices differ (original 0 No, 1 Yes, 2 Buy, 3 Exit, 4 left, 5 right, 6 blank, 7 ammo, 8 weapons). Test weasel-flow
 gumps/weasel_gump.cpp	WeaselGump::playMovie	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
 gumps/weasel_gump.cpp	WeaselGump::prevItem	fixed	13e0:198b	steps back with wrap past dropped entries (cruStepItem)
 gumps/weasel_gump.cpp	WeaselGump::purchasedCount	checked	13e0:166d	counts this visit's purchases of the shape (+0x3e list, count +0x14a)
-gumps/weasel_gump.cpp	WeaselGump::run	todo	13e0:0e9a	movie states: 0 intro (first ever 0x5ee3 x1 = 17A once per run via 5f2f, else 0x5ee7 x3; 0x5ef3 x3 when 5ee2), 1 leave without buying (0x5eff x2, then 8), 2 confirm (0x5f07 x2), 3 cancelled (0x5f0f x2 -> 8), 4 bought (0x5f17 x2 -> 8), 5 (0x5f27 x2 -> 6 browse), 7 close. Movies skipped when 1478:0098 set; at x 200 (80 in one video mode), y gump+0x36. ScummVM plays 17A only for level 2
+gumps/weasel_gump.cpp	WeaselGump::run	fixed	13e0:0e9a	movie states from the lists at 1478:5ee3..5f27: 17A first shop of a run (5f2f) whatever the level, else 18A-C (18D-F only if 5ee2, never set); leave 19C/D then anything-else; cancel 21E/F then anything-else; confirm 21A/B; bought 21C/D. Test weasel-flow. Not ported: movies skipped when 1478:0098 set, movie x 200 (80 in one video mode)
 gumps/weasel_gump.cpp	WeaselGump::setYesNoQuestion	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare
 gumps/weasel_gump.cpp	WeaselGump::updateForAmmoMode	fixed	13e0:1098	button 7 (ammo) loads stuff.dat block 1 and keeps the shop level for the filter, button 8 back; list filter 13e0:0b1c: 0x341 dropped below level 5, 0x340 below 6 (level -1 in weapons mode); starts on the first listed entry. Test weasel-ammo-list
 gumps/weasel_gump.cpp	WeaselGump::updateItemDisplay	todo		weapon shop UI flow (segment 13e0, 0x1a3e bytes); compare

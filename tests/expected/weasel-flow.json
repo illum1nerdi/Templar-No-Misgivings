@@ -1,0 +1,23 @@
+{
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "weasel movie 17A",
+    "weasel state 7",
+    "weasel state 12",
+    "weasel movie 19C",
+    "weasel state 10",
+    "weasel state 7",
+    "weasel state 7",
+    "weasel state 7",
+    "weasel state 1",
+    "weasel movie 21B",
+    "weasel state 2",
+    "weasel state 3",
+    "weasel movie 21F",
+    "weasel state 10",
+    "weasel state 10",
+    "weasel shop closed"
+  ]
+}
