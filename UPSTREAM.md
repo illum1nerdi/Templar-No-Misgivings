@@ -141,3 +141,4 @@ carry across a resync.
 | `engines/ultima/ultima8/world/actors/main_actor.cpp` (`I_teleportToEgg`), `teleport_to_egg_process.cpp/.h` | Crusader teleport-to-egg: stops the avatar's animations and honours put_in_stasis until the teleport runs (`1090:01f4`, `1090:0047`); flags kept above the egg id. |
 | `engines/ultima/ultima8/audio/audio_mixer.cpp/.h` | Crusader sound voices as `12e8:0367`: 8 effects + 4 looping, free voice first, else the next in turn is stolen regardless of priority. |
 | `engines/ultima/ultima8/world/actors/loiter_process.cpp/.h` | Crusader loiter targets around the spot where the loiter started (`1100:0afb`/`0bfa`), +-0xa0 halved units. |
+| `engines/ultima/ultima8/world/actors/guard_process.cpp/.h`, `actor.cpp` | Crusader activity 1 starts a Stand process (type 0x258, `1100:02ed`/`0359`) that switches an on-screen NPC to its default activity 1 when it sees the controlled NPC. |

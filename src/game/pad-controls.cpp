@@ -34,6 +34,7 @@
 #include "common/system.h"
 #include "common/util.h"
 
+#include "ultima/ultima8/world/actors/guard_process.h"
 #include "ultima/ultima8/world/actors/loiter_process.h"
 #include "ultima/ultima8/audio/audio_mixer.h"
 #include "ultima/ultima8/gumps/computer_gump.h"
@@ -2236,6 +2237,12 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 			return false;
 		logEvent("use npc %d: incombat %d dead %d allowed %d", atoi(arg), a->isInCombat() ? 1 : 0,
 		         a->isDead() ? 1 : 0, a->cruUseAllowed() ? 1 : 0);
+		return true;
+	}
+	else if (!strcmp(what, "stand")) {
+		// "stand log": log when a standing NPC's stand process (CRUSADER.EXE
+		// 1100:02ed) sees the Silencer and switches activity.
+		GuardProcess::_cruStandLog = true;
 		return true;
 	}
 	else if (!strcmp(what, "loiter")) {

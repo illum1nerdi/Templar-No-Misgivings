@@ -1,0 +1,17 @@
+# Standing NPCs vs the original (CRUSADER.EXE 1100:02ed / 1100:0359 /
+# 1100:026e): activity 1 starts a stand process that, every 60 ticks while
+# the NPC is on screen, switches to its default activity 1 once it sees
+# the Silencer. ScummVM only played the stand animation. Mission 1: npc 2.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++2400  do stand log
++1     do npcact 2 1                # stand (default activity 1 = guard, 8)
++200   do guards 3000               # off screen: still standing
++1     do teleport 61412 62000 0    # in front of him (he faces +y)
++300   do guards 3000               # saw him: guard (8), which attacks (5)
++1     quit

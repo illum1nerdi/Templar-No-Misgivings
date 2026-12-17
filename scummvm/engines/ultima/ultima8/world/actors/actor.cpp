@@ -899,7 +899,11 @@ uint16 Actor::setActivityCru(int activity) {
 		PathfinderProcess::PATHFINDER_PROC_TYPE,
 		0x255, // PaceProcess
 		0x257, // LoiterProcess
+#ifdef TEMPLAR
+		GuardProcess::CRU_STAND_PROC_TYPE, // Stand process (1100:02ed)
+#else
 		// 0x258, // Stand Process (we don't have a process for this)
+#endif
 		AttackProcess::ATTACK_PROC_TYPE,
 		0x25e, // GuardProcess
 		0x25f  // SurrenderProcess
@@ -910,6 +914,15 @@ uint16 Actor::setActivityCru(int activity) {
 
 	switch (activity) {
 	case 1: // stand
+#ifdef TEMPLAR
+		// The original starts a stand process (1100:02ed) that watches for
+		// the Silencer; ScummVM only played the stand animation.
+		if (GAME_IS_REMORSE) {
+			const uint16 pid = doAnim(Animation::stand, dir_current);
+			kernel->addProcess(GuardProcess::makeCruStand(this));
+			return pid;
+		}
+#endif
 		return doAnim(Animation::stand, dir_current);
 	case 2: // loiter
 		return kernel->addProcess(new LoiterProcess(this));
