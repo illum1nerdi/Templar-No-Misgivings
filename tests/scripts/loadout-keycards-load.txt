@@ -10,7 +10,8 @@ f1100  key press down                 # LOAD GAME
 +20    key press return
 +30    key press return               # slot 2
 +30    key press return               # yes
-+400   key press escape               # close the computer message the save holds
++400   key press escape               # the computer message the save holds: Esc shows it all
++5     key press escape               # and Esc again closes it (original keys)
 +60    key press l                    # loadout
 +30    screenshot loaded.png          # the keyring: 4 cards, newest three fanned
 +1     quit

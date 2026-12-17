@@ -3,7 +3,7 @@
   "02-keypad-1357.png": "0e520b3515027d0db2473ed9e24a6523",
   "03-terminal-typing.png": "1526074ee41aad2ec9936454621ce09a",
   "04-terminal-more.png": "91216525f4902017ab0cab1b9fbee9d9",
-  "05-terminal-done.png": "2771e98c24dd7870a8bf914a6f86a38d",
+  "05-terminal-done.png": "7c1e1434a45e77820378a16a5b7c0314",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

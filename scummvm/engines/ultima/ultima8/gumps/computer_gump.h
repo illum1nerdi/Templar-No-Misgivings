@@ -83,6 +83,36 @@ private:
 
 	//! Whether display is currently paused waiting for input (with "MORE" at the bottom)
 	bool _paused;
+
+#ifdef TEMPLAR
+public:
+	//! Controller: A skips the typing, turns the page or closes at the end;
+	//! B closes (the keyboard keeps the original's keys).
+	void padAdvance();
+	//! 0 typing, 1 page full ("<MORE>"), 2 all shown.
+	int cruPadState() const;
+	//! Test hook: the text as wrapped by the original (1398:03c8).
+	const Common::String &cruText() const { return _cruText; }
+private:
+	// CRUSADER.EXE 1398:0034..0a2a: the whole text wrapped once ('^' =
+	// new line), revealed one character at a time onto a 20x13 grid.
+	static Common::String cruWrap(const Common::String &msg);
+	bool cruAtEnd() const { return _cruShown >= _cruText.size(); }
+	bool cruPageFull() const;
+	void cruRevealChar();
+	void cruSkipPage();
+	void cruNextPage();
+	void cruClearRendered();
+
+	Common::String _cruText;
+	uint32 _cruShown = 0;     //!< characters revealed (+0x38)
+	uint32 _cruPageStart = 0; //!< first character of this page (+0x3c)
+	struct CruChar { int col, row; RenderedText *text; };
+	Common::Array<CruChar> _cruRendered;
+	uint32 _cruRenderedUpTo = 0;
+	int _cruRenderedCol = 0, _cruRenderedRow = 0;
+	RenderedText *_cruMore = nullptr;
+#endif
 };
 
 } // End of namespace Ultima8

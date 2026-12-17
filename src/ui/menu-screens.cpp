@@ -55,6 +55,7 @@
 #include "ultima/ultima8/gfx/render_surface.h"
 #include "ultima/ultima8/gfx/shape.h"
 #include "ultima/ultima8/gumps/desktop_gump.h"
+#include "ultima/ultima8/gumps/computer_gump.h"
 #include "ultima/ultima8/gumps/keypad_gump.h"
 #include "ultima/ultima8/ultima8.h"
 #include "ultima/ultima8/world/actors/main_actor.h"
@@ -2568,6 +2569,16 @@ bool handleEngineEvent(const Common::Event &ev, Ultima::Ultima8::Gump *modal) {
 			case Common::KEYCODE_RIGHT: keypad->padMove(1, 0); break;
 			case Common::KEYCODE_RETURN: keypad->padPress(); break;
 			case Common::KEYCODE_ESCAPE: keypad->OnKeyDown(Common::KEYCODE_ESCAPE, 0); break;
+			default: break;
+			}
+			return true;
+		}
+		if (Ultima::Ultima8::ComputerGump *computer = dynamic_cast<Ultima::Ultima8::ComputerGump *>(modal)) {
+			// A skips the typing, turns the page or closes at the end; B / Back
+			// closes (the keyboard has the original's keys, which differ).
+			switch (synthKey(ev, stickState)) {
+			case Common::KEYCODE_RETURN: computer->padAdvance(); break;
+			case Common::KEYCODE_ESCAPE: computer->Close(); break;
 			default: break;
 			}
 			return true;
