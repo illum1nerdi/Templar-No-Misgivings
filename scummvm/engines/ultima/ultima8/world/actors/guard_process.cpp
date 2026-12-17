@@ -28,6 +28,9 @@
 #include "ultima/ultima8/ultima8.h"
 #include "ultima/ultima8/games/game_data.h"
 #include "ultima/ultima8/gfx/main_shape_archive.h"
+#ifdef TEMPLAR
+#include "game/templar-search.h"
+#endif
 
 namespace Ultima {
 namespace Ultima8 {
@@ -43,6 +46,16 @@ GuardProcess::GuardProcess(Actor *actor) {
 	_type = 0x25e;
 }
 
+#ifdef TEMPLAR
+bool GuardProcess::_cruStandLog = false;
+
+GuardProcess *GuardProcess::makeCruStand(Actor *actor) {
+	GuardProcess *p = new GuardProcess(actor);
+	p->_type = CRU_STAND_PROC_TYPE;
+	return p;
+}
+#endif
+
 void GuardProcess::run() {
 	Actor *a = getActor(_itemNum);
 	if (!a || a->isDead()) {
@@ -50,6 +63,28 @@ void GuardProcess::run() {
 		terminate();
 		return;
 	}
+
+#ifdef TEMPLAR
+	if (_type == CRU_STAND_PROC_TYPE) {
+		// CRUSADER.EXE 1100:0359 / 026e: at least partly on screen (10a0:40c8),
+		// a default activity 1 that isn't the current one, and he sees the
+		// Silencer (1100:00c2): switch to it. Otherwise look again in 60 ticks.
+		// ScummVM only played the stand animation, so standing NPCs never
+		// reacted to him.
+		uint16 act = a->getDefaultActivity(1);
+		if (act == 0x70 || act == 0x71 || act == 0x72)
+			act = a->getDefaultActivity(act - 0x70);
+		if (act != 0 && a->getCurrentActivityNo() != act && a->isPartlyOnScreen() && getMainActor() &&
+				a->canSeeControlledActor(false)) {
+			if (_cruStandLog)
+				Templar::logEvent("stand npc %u sees him: activity %u", a->getObjId(), act);
+			a->setActivity(act);
+			return;
+		}
+		sleepFor(60);
+		return;
+	}
+#endif
 
 #ifdef TEMPLAR
 	// CRUSADER.EXE 1100:0a0e. While busy the guard sleeps 60 ticks; when

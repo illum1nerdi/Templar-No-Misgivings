@@ -37,6 +37,14 @@ class GuardProcess : public Process {
 public:
 	GuardProcess();
 	GuardProcess(Actor *actor);
+#ifdef TEMPLAR
+	// Crusader "Stand" activity process (type 0x258, CRUSADER.EXE 1100:02ed):
+	// the standing NPC switches to its default activity 1 once it sees the
+	// Silencer. Same class as the guard, told apart by the process type.
+	static const uint16 CRU_STAND_PROC_TYPE = 0x258;
+	static GuardProcess *makeCruStand(Actor *actor);
+	static bool _cruStandLog;
+#endif
 
 	ENABLE_RUNTIME_CLASSTYPE()
 

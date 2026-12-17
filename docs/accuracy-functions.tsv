@@ -1500,7 +1500,7 @@ world/actors/actor.cpp	Actor::removeItem	na		container glue
 world/actors/actor.cpp	Actor::saveData	na		our save format
 world/actors/actor.cpp	Actor::schedule	u8		Ultima 8 schedules
 world/actors/actor.cpp	Actor::setActivity	na		dispatcher (setActivityCru 10e8:2cfa fixed #195)
-world/actors/actor.cpp	Actor::setActivityCru	fixed	10e8:2cfa	no weapon-ready check (ScummVM refused), 0x70-0x72 mapped first, surrender always restarts; surrender refusal (#120)
+world/actors/actor.cpp	Actor::setActivityCru	fixed	10e8:2cfa	no weapon-ready check (ScummVM refused), 0x70-0x72 mapped first, surrender always restarts; surrender refusal (#120); activity 1 = stand anim + Stand process 1100:02ed (#257)
 world/actors/actor.cpp	Actor::setActivityU8	u8		
 world/actors/actor.cpp	Actor::setDefaultActivity	checked	10e8:2be2	I_setDefaultActivity0-2 store NPC +6/+8/+0xa
 world/actors/actor.cpp	Actor::setEquip	todo		original I_setEquip (10e8:27f3) writes NPC record slots +0x1b; ScummVM checks equip types in contents: compare
@@ -1690,7 +1690,8 @@ world/actors/grant_peace_process.cpp	GrantPeaceProcess::run	u8		Ultima 8 spell
 world/actors/grant_peace_process.cpp	GrantPeaceProcess::saveData	na		our save format
 world/actors/guard_process.cpp	GuardProcess::GuardProcess	checked	10e8:2cfa	created by setActivity (#120)
 world/actors/guard_process.cpp	GuardProcess::loadData	na		our save format
-world/actors/guard_process.cpp	GuardProcess::run	fixed	1100:0a0e	(#120)
+world/actors/guard_process.cpp	GuardProcess::makeCruStand	fixed	1100:02ed	Templar: Stand process (type 600) for activity 1; run 1100:0359 via GuardProcess::run, sees check 1100:026e (#257)
+world/actors/guard_process.cpp	GuardProcess::run	fixed	1100:0a0e	(#120); Stand type 0x258 branch = 1100:0359/026e (#257)
 world/actors/guard_process.cpp	GuardProcess::saveData	na		our save format
 world/actors/guard_process.cpp	GuardProcess::sleepFor	checked	1100:0a0e	guard idle timing (#120)
 world/actors/heal_process.cpp	HealProcess::HealProcess	na		process/object glue
