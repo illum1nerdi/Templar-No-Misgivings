@@ -1265,12 +1265,25 @@ void MainActor::detonateBomb() {
 	UCList uclist(2);
 	LOOPSCRIPT(script, LS_SHAPE_EQUAL(0x55F));
 	CurrentMap *currentmap = World::get_instance()->getCurrentMap();
+#ifdef TEMPLAR
+	// Templar: the original's B key (13e8:1965) searches x/y +-0x800 in its
+	// halved map coordinates, i.e. +-0x1000 world units, twice ScummVM's range.
+	const uint16 range = 0x1000;
+#else
+	const uint16 range = 0x800;
+#endif
 	currentmap->areaSearch(&uclist, script, sizeof(script), nullptr,
-							0x800, true, _x, _y);
+							range, true, _x, _y);
 	for (unsigned int i = 0; i < uclist.getSize(); ++i) {
 		Item *founditem = getItem(uclist.getuint16(i));
 		if (founditem->hasFlags(FLG_CONTAINED))
 			continue;
+#ifdef TEMPLAR
+		{
+			const Point3 fp = founditem->getLocation();
+			Templar::logEvent("detonate %u at %d %d (%d %d from him)", founditem->getObjId(), fp.x, fp.y, fp.x - _x, fp.y - _y);
+		}
+#endif
 		founditem->callUsecodeEvent_use();
 	}
 }
