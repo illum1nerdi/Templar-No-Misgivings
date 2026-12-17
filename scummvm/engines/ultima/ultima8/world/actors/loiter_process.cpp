@@ -27,6 +27,9 @@
 #include "ultima/ultima8/kernel/delay_process.h"
 #include "ultima/ultima8/ultima8.h"
 #include "ultima/ultima8/world/get_object.h"
+#ifdef TEMPLAR
+#include "game/templar-search.h"
+#endif
 
 namespace Ultima {
 namespace Ultima8 {
@@ -52,7 +55,17 @@ LoiterProcess::LoiterProcess(Actor *actor, int32 c) : _count(c) {
 	Process *prevpf = Kernel::get_instance()->findProcess(_itemNum, PathfinderProcess::PATHFINDER_PROC_TYPE);
 	if (prevpf)
 		prevpf->terminate();
+#ifdef TEMPLAR
+	if (GAME_IS_CRUSADER) {
+		_cruHome = actor->getLocation();
+		_cruHomeSet = true;
+	}
+#endif
 }
+
+#ifdef TEMPLAR
+bool LoiterProcess::_cruLog = false;
+#endif
 
 void LoiterProcess::run() {
 	if (!_count) {
@@ -74,8 +87,27 @@ void LoiterProcess::run() {
 
 	Common::RandomSource &rs = Ultima8Engine::get_instance()->getRandomSource();
 
+#ifdef TEMPLAR
+	if (GAME_IS_CRUSADER) {
+		// CRUSADER.EXE 1100:0bfa: a random spot within +-0xa0 (halved map
+		// units = +-320 world) of where the loiter started, not of where the
+		// NPC is now, so it never drifts away. ScummVM wandered from the
+		// current spot in 32-unit steps.
+		if (!_cruHomeSet) {
+			_cruHome = pt;
+			_cruHomeSet = true;
+		}
+		pt.x = _cruHome.x + 2 * rs.getRandomNumberRngSigned(-0xa0, 0xa0);
+		pt.y = _cruHome.y + 2 * rs.getRandomNumberRngSigned(-0xa0, 0xa0);
+		pt.z = _cruHome.z;
+		if (_cruLog)
+			Templar::logEvent("loiter npc %u to %d %d (home %d %d)", static_cast<unsigned>(getItemNum()), pt.x, pt.y, _cruHome.x, _cruHome.y);
+	} else
+#endif
+	{
 	pt.x += 32 * rs.getRandomNumberRngSigned(-10, 10);
 	pt.y += 32 * rs.getRandomNumberRngSigned(-10, 10);
+	}
 
 	Process *pfp;
 	if (GAME_IS_U8)

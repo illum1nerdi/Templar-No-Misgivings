@@ -1,6 +1,6 @@
 {
-  "01-half-ring.png": "8788ee7d33c9de5626e543dd9cdd36e7",
-  "02-not-searched.png": "091f4b631b1857462db6082364e95377",
+  "01-half-ring.png": "5e5ff46ee0b026adbd417043023f3583",
+  "02-not-searched.png": "03104c48bb61604861fdc4a481d38d18",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

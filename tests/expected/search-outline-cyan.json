@@ -1,5 +1,5 @@
 {
-  "01-cyan-weapon.png": "130e06ff6887f3ccc8b17e0765988947",
+  "01-cyan-weapon.png": "b1acfc22e5fd85e215216886667f2d0d",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
