@@ -1717,7 +1717,7 @@ world/actors/main_actor.cpp	MainActor::I_isAvatarInCombat	u8		Ultima 8 stats/com
 world/actors/main_actor.cpp	MainActor::I_removeItemCru	na		No Regret table only
 world/actors/main_actor.cpp	MainActor::I_setAvatarInCombat	u8		Ultima 8 stats/combat (not in the Crusader tables)
 world/actors/main_actor.cpp	MainActor::I_switchMap	todo		in the Crusader table: find and compare the original
-world/actors/main_actor.cpp	MainActor::I_teleportToEgg	fixed	1090:04ce	creates the teleport process 1090:011f(map, id, stasis): ctor 1090:01f4 kills his anim processes (11d0:0c63 type 0xf0) and, with stasis, starts a stasis process (7e24 = 1, old state restored when it ends); 011f (map argument) also stops sfx/music (1450:0122, 12d8:0539, 12e8:0095, 12f0:0a3e) before 1288:0fc3; 019c/04f7 = current-map variant. Stasis argument and anim stop ported (#PR), test teleport-stasis
+world/actors/main_actor.cpp	MainActor::I_teleportToEgg	fixed	1090:04ce	creates the teleport process 1090:011f(map, id, stasis): ctor 1090:01f4 kills his anim processes (11d0:0c63 type 0xf0) and, with stasis, starts a stasis process (7e24 = 1, old state restored when it ends); 011f (map argument) also stops sfx/music (1450:0122, 12d8:0539, 12e8:0095, 12f0:0a3e) before 1288:0fc3; 019c/04f7 = current-map variant. Stasis argument and anim stop ported (#254), test teleport-stasis
 world/actors/main_actor.cpp	MainActor::MainActor	na		process/object glue
 world/actors/main_actor.cpp	MainActor::accumulateDex	u8		Ultima 8 stats/combat (not in the Crusader tables)
 world/actors/main_actor.cpp	MainActor::accumulateInt	u8		Ultima 8 stats/combat (not in the Crusader tables)
@@ -1824,7 +1824,7 @@ world/actors/targeted_anim_process.cpp	TargetedAnimProcess::loadData	na		our sav
 world/actors/targeted_anim_process.cpp	TargetedAnimProcess::saveData	na		our save format
 world/actors/teleport_to_egg_process.cpp	TeleportToEggProcess::TeleportToEggProcess	checked	1090:04ce	teleport process 1090:011f(map, id, stasis)
 world/actors/teleport_to_egg_process.cpp	TeleportToEggProcess::loadData	na		our save format
-world/actors/teleport_to_egg_process.cpp	TeleportToEggProcess::run	fixed	1090:022d	run 1090:022d: guard 1478:0ee1; saves his x/y/z/dir; other map -> map switch through teleport 10e8:29f2 (camera moveTo when 085f is off); egg search (0x600 searcher); none found -> back to the old spot + message 12d0:0342; found -> teleport there, then fall (1038:1334) unless corner support flag 0x10 (1038:0072). Ported: the stasis argument (stasis process 1090:0000/0047 waits on it and restores the old state) and the anim stop of the ctor (#PR). Not ported: the not-found message and the fall test after arrival
+world/actors/teleport_to_egg_process.cpp	TeleportToEggProcess::run	fixed	1090:022d	run 1090:022d: guard 1478:0ee1; saves his x/y/z/dir; other map -> map switch through teleport 10e8:29f2 (camera moveTo when 085f is off); egg search (0x600 searcher); none found -> back to the old spot + message 12d0:0342; found -> teleport there, then fall (1038:1334) unless corner support flag 0x10 (1038:0072). Ported: the stasis argument (stasis process 1090:0000/0047 waits on it and restores the old state) and the anim stop of the ctor (#254). Not ported: the not-found message and the fall test after arrival
 world/actors/teleport_to_egg_process.cpp	TeleportToEggProcess::saveData	na		our save format
 world/actors/u8_avatar_mover_process.cpp	U8AvatarMoverProcess::U8AvatarMoverProcess	u8		
 world/actors/u8_avatar_mover_process.cpp	U8AvatarMoverProcess::canAttack	u8		
