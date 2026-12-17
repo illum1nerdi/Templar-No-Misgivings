@@ -29,6 +29,8 @@
 namespace Ultima {
 namespace Ultima8 {
 
+class Item;
+
 //! Creates a Sprite. Animates it. Destroys it.
 class SpriteProcess : public Process {
 	int     _shape;
@@ -40,6 +42,13 @@ class SpriteProcess : public Process {
 	int     _x, _y, _z;
 	int     _delayCounter;
 	bool    _initialized;
+#ifdef TEMPLAR
+	//! No Remorse sprite timing (CRUSADER.EXE 1138:04e2): step, then show,
+	//! then sleep `delay` ticks of the 60 Hz clock. Not for the target
+	//! reticle (0x59a), which ScummVM drives with its own long delays.
+	static bool cruTiming(int shape);
+	void runCru(Item *item);
+#endif
 public:
 	// p_dynamic_class stuff
 	ENABLE_RUNTIME_CLASSTYPE()

@@ -1897,6 +1897,30 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		item->moveToContainer(c);
 		return true;
 	}
+	else if (!strcmp(what, "sprite")) {
+		// "sprite SHAPE FIRST LAST DELAY": an effect sprite at the Silencer,
+		// as I_createSprite makes it. "sprite log": the tick and the frame on
+		// show (or gone), to compare sprite timing with the original.
+		static ProcId spritePid = 0;
+		static ObjId spriteItem = 0;
+		if (!strcmp(arg, "log")) {
+			const Item *it = dynamic_cast<const Item *>(getObject(spriteItem));
+			const bool alive = Kernel::get_instance()->getProcess(spritePid) != nullptr;
+			if (it && alive)
+				logEvent("sprite frame %u tick %u", it->getFrame(), Kernel::get_instance()->getTickNum());
+			else
+				logEvent("sprite gone tick %u", Kernel::get_instance()->getTickNum());
+			return true;
+		}
+		int shape = 0, first = 0, last = 0, delay = 0;
+		if (sscanf(arg, "%i %d %d %d", &shape, &first, &last, &delay) != 4)
+			return false;
+		const Point3 p = getControlledActor()->getLocation();
+		SpriteProcess *sp = new SpriteProcess(shape, first, last, 1, delay, p.x, p.y, p.z);
+		spritePid = Kernel::get_instance()->addProcess(sp);
+		spriteItem = sp->getItemNum();
+		return true;
+	}
 	else if (!strcmp(what, "snap")) {
 		// "snap log": the camera snap egg the snap process picked, and for
 		// the last spawned item (a snap egg, shape 0x4FE) its range as the

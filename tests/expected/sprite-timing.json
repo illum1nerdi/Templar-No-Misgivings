@@ -1,0 +1,20 @@
+{
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "sprite frame 0 tick 168",
+    "sprite frame 1 tick 170",
+    "sprite frame 1 tick 170",
+    "sprite frame 1 tick 172",
+    "sprite frame 1 tick 172",
+    "sprite frame 2 tick 174",
+    "sprite frame 2 tick 174",
+    "sprite frame 2 tick 176",
+    "sprite frame 2 tick 176",
+    "sprite frame 3 tick 178",
+    "sprite frame 3 tick 178",
+    "sprite frame 3 tick 180",
+    "sprite gone tick 182"
+  ]
+}

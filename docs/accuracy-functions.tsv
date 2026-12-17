@@ -2284,12 +2284,14 @@ world/split_item_process.cpp	SplitItemProcess::SplitItemProcess	u8		Ultima 8 sta
 world/split_item_process.cpp	SplitItemProcess::loadData	u8		Ultima 8 stack splitting
 world/split_item_process.cpp	SplitItemProcess::run	u8		Ultima 8 stack splitting
 world/split_item_process.cpp	SplitItemProcess::saveData	u8		Ultima 8 stack splitting
-world/sprite_process.cpp	SpriteProcess::I_createSprite	todo	1138:00de	when 1478:27fe is set, shapes 0x31c-0x327: position via 1138:0007 (tables 1478:2910/2924/2938, z forced to 0xf0 through 1180:0467), skipped if a sprite in list 1478:84c0 with 11a0:02db < 0x1e is within 0x3d (10d0:0098); else created and added to the list. Otherwise plain 1138:029f. Find what 27fe means (option?) before porting
+world/sprite_process.cpp	SpriteProcess::I_createSprite	checked	1138:00de	args shape, first, last, delay, x, y, z; limitblasts (1478:27fe, off by default) drops blasts 0x31c-0x327 within 0x3c of another (not ported, option off)
 world/sprite_process.cpp	SpriteProcess::SpriteProcess	checked	1138:029f	ctor (shape, first, last, delay, x, y, z; no repeats in the original) creates the sprite item at the first frame (11a0:0115, flag 0x1000 from 10f8:0336 bit 8); shape 0x59a remembered in 1478:2802/2804 (reticle, kept on end); shapes 0x31c-0x327 with 1478:27fd step 2 frames from an even frame (not ported, low-detail mode?); counter 1478:290e. Same otherwise
+world/sprite_process.cpp	SpriteProcess::cruTiming	na		Templar helper: No Remorse, not the reticle
 world/sprite_process.cpp	SpriteProcess::init	checked	1138:029f	with the ctor
 world/sprite_process.cpp	SpriteProcess::loadData	na		our save format
 world/sprite_process.cpp	SpriteProcess::move	na		helper
-world/sprite_process.cpp	SpriteProcess::run	todo	1138:04e2	steps 1-5 frames per run by lag (1478:3a00 vs 2..5); last < first plays backwards (not in ScummVM); frame shown AFTER the step, so the first frame only lasts until the first run (ScummVM shows it a whole delay); end when past last (item destroyed unless 0x59a); delay 0 never sets a frame; sleep = delay ticks (x2 with 27fd) vs ScummVM delay*2: needs a DOS timing run
+world/sprite_process.cpp	SpriteProcess::run	fixed	1138:04e2	TEMPLAR runCru: step then show, sleep delay ticks of the 60 Hz clock (ScummVM 2x delay, first frame a whole delay); frameskip/limitblasts options (27fd/27fe, off by default) and lag catch-up not ported; reticle 0x59a unchanged
+world/sprite_process.cpp	SpriteProcess::runCru	fixed	1138:04e2	Templar port of the original sprite run
 world/sprite_process.cpp	SpriteProcess::saveData	na		our save format
 world/sprite_process.cpp	SpriteProcess::~SpriteProcess	na		glue
 world/super_sprite_process.cpp	SuperSpriteProcess::SuperSpriteProcess	checked	1138:09c9	shot spread (see docs/accuracy.md)
