@@ -134,3 +134,4 @@ carry across a resync.
 | `engines/ultima/ultima8/gumps/cru_inventory_gump.cpp` | Crusader HUD item box background drawn with no item selected, as `11b0:0192`. |
 | `engines/ultima/ultima8/world/world.cpp` (`setControlledNPCNum`) | Crusader: no-op when the NPC is already controlled, as `1130:2c09`. |
 | `engines/ultima/ultima8/world/actors/actor.cpp` | Crusader `getMaxHP` is 150 for the Silencer and the NPC data max HP otherwise (`10e8:336d`), not 2 × strength. |
+| `engines/ultima/ultima8/world/snap_process.cpp` | Crusader camera snap egg range doubled (original halves x/y), footprint tested on the right side, first egg in range wins, as `1058:0137`/`037e`/`04c6` (snapping camera only; follow mode keeps the old stasis rule). |
