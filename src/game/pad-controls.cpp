@@ -34,6 +34,7 @@
 #include "common/system.h"
 #include "common/util.h"
 
+#include "ultima/ultima8/world/actors/loiter_process.h"
 #include "ultima/ultima8/audio/audio_mixer.h"
 #include "ultima/ultima8/gumps/computer_gump.h"
 #include "ultima/ultima8/gumps/desktop_gump.h"
@@ -2235,6 +2236,12 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 			return false;
 		logEvent("use npc %d: incombat %d dead %d allowed %d", atoi(arg), a->isInCombat() ? 1 : 0,
 		         a->isDead() ? 1 : 0, a->cruUseAllowed() ? 1 : 0);
+		return true;
+	}
+	else if (!strcmp(what, "loiter")) {
+		// "loiter log": log each loiter target NPCs pick (LoiterProcess,
+		// CRUSADER.EXE 1100:0bfa).
+		LoiterProcess::_cruLog = true;
 		return true;
 	}
 	else if (!strcmp(what, "voices")) {

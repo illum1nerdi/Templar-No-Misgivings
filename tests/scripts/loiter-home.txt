@@ -1,0 +1,14 @@
+# Loitering vs the original (CRUSADER.EXE 1100:0afb / 1100:0bfa): an NPC
+# loiters around the spot where the loiter started, each target a random
+# point within +-320 world units of it, so it never drifts away. ScummVM
+# picked each target around the NPC's current spot. Mission 1: npc 2.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++2400  do loiter log
++1     do npcact 2 2                # loiter
++3000  quit

@@ -1,7 +1,7 @@
 {
-  "01-weapon.png": "7e5c3a1f77f39cae4b299ec150820ecb",
-  "02-at-ammo.png": "dfe7648409137af1b12cda557f822720",
-  "03-ammo.png": "e11960922d56849e9fe147a44e8ca3fe",
+  "01-weapon.png": "af4141dc945f9a5569d1ff6fcec0d142",
+  "02-at-ammo.png": "cf486bf406a3a96af971ad8f2729a85c",
+  "03-ammo.png": "802790d569f2d452541ddc9fb723865d",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

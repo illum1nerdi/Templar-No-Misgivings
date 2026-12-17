@@ -23,6 +23,7 @@
 #define WORLD_ACTORS_LOITERPROCESS_H
 
 #include "ultima/ultima8/kernel/process.h"
+#include "ultima/ultima8/misc/point3.h"
 
 namespace Ultima {
 namespace Ultima8 {
@@ -44,6 +45,17 @@ public:
 	Common::String dumpInfo() const override;
 protected:
 	int32 _count;
+#ifdef TEMPLAR
+public:
+	// Log each Crusader loiter target as an event ("do loiter log").
+	static bool _cruLog;
+protected:
+	// Crusader: the spot the NPC loiters around (where it stood when the
+	// loiter started, as CRUSADER.EXE 1100:0afb); not saved, a loaded game
+	// takes the NPC's position at the next run.
+	Point3 _cruHome;
+	bool _cruHomeSet = false;
+#endif
 };
 
 } // End of namespace Ultima8
