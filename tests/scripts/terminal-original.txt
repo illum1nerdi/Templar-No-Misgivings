@@ -1,0 +1,27 @@
+# Computer terminal text vs the original (CRUSADER.EXE 1398:03c8, 0487, 0a2a):
+# lines wrap at the last space once past 20 characters (ScummVM broke at 19),
+# '*' pauses without taking a column, 13 rows then "<MORE>". Keys: while typing
+# Esc shows the rest of the page and Enter does nothing; a full page turns on
+# any key; at the end only Esc or Enter closes (ScummVM closed on Esc at once
+# and skipped or closed on any key).
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return              # NEW GAME on the main menu
+f1200  key press return              # Loose Cannon
++600   key press escape              # skip the briefing
++1200  open terminal ABCDEFGHIJ KLMNOPQRS TUVWX YZ*AB WRAPS AT TWENTY^1 SECOND LINE^2^3^4^5^6^7^8^9^10^11^12 LAST ROW^13 NEXT PAGE^14 MORE TEXT ON PAGE TWO SO IT TYPES FOR A WHILE.
++5     key press return              # Enter while typing: nothing
++5     screenshot 01-typing.png
++5     key press escape              # Esc: rest of the page
++5     screenshot 02-page-full.png   # 13 rows and <MORE>
++1     expect open terminal
++5     key press x                   # any key turns a full page
++3     key press escape              # show it all
++5     screenshot 03-last-page.png
++5     key press x                   # at the end only Esc / Enter close
++5     expect open terminal
++5     key press return
++20    expect open none
++1     quit

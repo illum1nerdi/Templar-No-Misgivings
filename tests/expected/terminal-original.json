@@ -1,0 +1,10 @@
+{
+  "01-typing.png": "3441479421230962b857ddccb424c3e8",
+  "02-page-full.png": "82c578983802559446da9d140c9afc62",
+  "03-last-page.png": "5ff874c37a3d4a750320c64f9977c82b",
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)"
+  ]
+}

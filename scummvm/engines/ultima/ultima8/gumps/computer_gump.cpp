@@ -63,6 +63,10 @@ ComputerGump::ComputerGump(const Common::String &msg) :
 		_renderedLines[i] = nullptr;
 	}
 
+#ifdef TEMPLAR
+	_cruText = cruWrap(msg);
+	return;
+#endif
 	// Split the string on ^ or flow to 20 char lines.
 	debug("M '%s'", msg.c_str());
 	uint32 start = 0;
@@ -93,6 +97,9 @@ ComputerGump::ComputerGump(const Common::String &msg) :
 }
 
 ComputerGump::~ComputerGump(void) {
+#ifdef TEMPLAR
+	cruClearRendered();
+#endif
 	for (int i = 0; i < ARRAYSIZE(_renderedLines); i++) {
 		if (_renderedLines[i])
 			delete _renderedLines[i];
@@ -134,6 +141,25 @@ void ComputerGump::run() {
 	ModalGump::run();
 
 	_tick++;
+#ifdef TEMPLAR
+	// 1398:08d2: one character per run, a pause for '*', the typing sound
+	// for anything else (the original waits 1 tick of its 60 Hz timer per
+	// character and 1470:0692(0x12c0) for '*': rates kept from ScummVM).
+	if (_paused || cruAtEnd() || _tick < _nextCharTick)
+		return;
+	cruRevealChar();
+	_nextCharTick = _tick + 2;
+	if (_cruText[_cruShown - 1] == '*') {
+		_nextCharTick += 10;
+		return;
+	}
+	if (AudioProcess *a = AudioProcess::get_instance()) {
+		if (a->isSFXPlaying(COMPUTER_GUMP_SOUND))
+			a->stopSFX(COMPUTER_GUMP_SOUND, 0);
+		a->playSFX(COMPUTER_GUMP_SOUND, 0x80, 0, 1);
+	}
+	return;
+#endif
 	if (_paused || _tick < _nextCharTick)
 		return;
 
@@ -200,6 +226,50 @@ bool ComputerGump::nextChar() {
 
 void ComputerGump::Paint(RenderSurface *surf, int32 lerp_factor, bool scaled) {
 	ModalGump::Paint(surf, lerp_factor, scaled);
+#ifdef TEMPLAR
+	// 1398:0487: each shown character of the page on the grid at
+	// (col * 8 + 41, row * 9 + 38); '*' and \x01 take no column, '^' starts a
+	// row, column 20 wraps; "<MORE>" on row 13 once the page is full.
+	{
+		Font *font = FontManager::get_instance()->getGameFont(COMPUTER_FONT, true);
+		if (_cruRenderedUpTo > _cruShown)
+			cruClearRendered();
+		// Carry on from where the last paint stopped (cleared on a new page).
+		int col = _cruRenderedCol, row = _cruRenderedRow;
+		uint32 i = MAX(_cruPageStart, _cruRenderedUpTo);
+		for (; i < _cruShown && row < 13; i++) {
+			const char ch = _cruText[i];
+			if (ch == '^') {
+				col = 0;
+				row++;
+			} else if (ch != '\x01' && ch != '*') {
+				unsigned int remaining;
+				_cruRendered.push_back(CruChar{col, row, font->renderText(Common::String(ch), remaining)});
+				col++;
+			}
+			if (col > 19) {
+				col = 0;
+				row++;
+			}
+		}
+		_cruRenderedUpTo = i;
+		_cruRenderedCol = col;
+		_cruRenderedRow = row;
+		for (const CruChar &c : _cruRendered)
+			if (c.text)
+				c.text->draw(surf, _x + TEXT_XOFF + c.col * 8, _y + TEXT_YOFF + c.row * 9);
+		if (_paused) {
+			if (!_cruMore) {
+				unsigned int remaining;
+				_cruMore = font->renderText("<MORE>", remaining);
+			}
+			_cruMore->draw(surf, _x + TEXT_XOFF, _y + TEXT_YOFF + 13 * 9);
+		}
+		if (Templar::g_lastInputWasPad && !IsHidden())
+			Templar::paintTerminalPad(surf, _x + _dims.left + _dims.width() / 2, _y + _dims.bottom + 3, cruPadState());
+		return;
+	}
+#endif
 	for (int i = 0; i < ARRAYSIZE(_renderedLines); i++) {
 		if (_renderedLines[i] != nullptr)
 			_renderedLines[i]->draw(surf, _x + TEXT_XOFF, _y + TEXT_YOFF + i * 9);
@@ -232,6 +302,15 @@ void ComputerGump::nextScreen() {
 }
 
 Gump *ComputerGump::onMouseDown(int button, int32 mx, int32 my) {
+#ifdef TEMPLAR
+	// 1398:0887: a click shows the rest of the page while typing (and does
+	// nothing on a full page: only a key turns it); once all is shown it closes.
+	if (cruAtEnd())
+		Close();
+	else
+		cruSkipPage();
+	return this;
+#endif
 	if (_paused) {
 		nextScreen();
 	} else {
@@ -243,6 +322,22 @@ Gump *ComputerGump::onMouseDown(int button, int32 mx, int32 my) {
 }
 
 bool ComputerGump::OnKeyDown(int key, int mod) {
+#ifdef TEMPLAR
+	// 1398:0a2a: on a full page any key turns it; otherwise only Esc and
+	// Enter count: at the end either closes, while typing Esc shows the rest
+	// of the page (ScummVM closed on Esc and skipped on any key).
+	if (_paused) {
+		cruNextPage();
+		return true;
+	}
+	if (key == Common::KEYCODE_ESCAPE || key == Common::KEYCODE_RETURN || key == Common::KEYCODE_KP_ENTER) {
+		if (cruAtEnd())
+			Close();
+		else if (key == Common::KEYCODE_ESCAPE)
+			cruSkipPage();
+	}
+	return true;
+#endif
 	if (key == Common::KEYCODE_ESCAPE) {
 		_paused = true;
 		Close();
@@ -258,6 +353,97 @@ bool ComputerGump::OnKeyDown(int key, int mod) {
 
 	return true;
 }
+
+#ifdef TEMPLAR
+// 1398:03c8: copy the text, then for each character: a space is a break
+// candidate, '^' restarts the count; once more than 19 characters are on the
+// line, the last space becomes '^' (\x01 isn't counted).
+Common::String ComputerGump::cruWrap(const Common::String &msg) {
+	Common::String t = msg;
+	int lastSpace = -1, count = 0;
+	for (int i = 0; i < (int)t.size(); i++) {
+		if (t[i] == ' ')
+			lastSpace = i;
+		if (t[i] == '^') {
+			count = 0;
+			lastSpace = -1;
+		}
+		if (count > 19 && lastSpace >= 0) {
+			t.setChar('^', lastSpace);
+			count = i - lastSpace;
+			lastSpace = -1;
+		}
+		if (t[i] != '\x01')
+			count++;
+	}
+	return t;
+}
+
+// 1398:0487's walk over the page: full once row 13 is reached.
+bool ComputerGump::cruPageFull() const {
+	int col = 0, row = 0;
+	for (uint32 i = _cruPageStart; i < _cruShown; i++) {
+		const char ch = _cruText[i];
+		if (ch == '^') {
+			col = 0;
+			row++;
+		} else if (ch != '\x01' && ch != '*') {
+			col++;
+		}
+		if (col > 19) {
+			col = 0;
+			row++;
+		}
+		if (row == 13)
+			return true;
+	}
+	return false;
+}
+
+void ComputerGump::cruRevealChar() {
+	if (_paused || cruAtEnd())
+		return;
+	_cruShown++;
+	if (cruPageFull())
+		_paused = true;
+}
+
+// 1398:08d2 with the skip flag (+0x4a): reveal until the page is full or all is shown.
+void ComputerGump::cruSkipPage() {
+	while (!_paused && !cruAtEnd())
+		cruRevealChar();
+}
+
+// 1398:0a2a on a full page: the next page starts at the next character.
+void ComputerGump::cruNextPage() {
+	_paused = false;
+	_cruPageStart = _cruShown;
+	cruClearRendered();
+}
+
+void ComputerGump::cruClearRendered() {
+	for (CruChar &c : _cruRendered)
+		delete c.text;
+	_cruRendered.clear();
+	_cruRenderedUpTo = 0;
+	_cruRenderedCol = _cruRenderedRow = 0;
+	delete _cruMore;
+	_cruMore = nullptr;
+}
+
+int ComputerGump::cruPadState() const {
+	return cruAtEnd() ? 2 : (_paused ? 1 : 0);
+}
+
+void ComputerGump::padAdvance() {
+	if (cruAtEnd())
+		Close();
+	else if (_paused)
+		cruNextPage();
+	else
+		cruSkipPage();
+}
+#endif
 
 uint32 ComputerGump::I_readComputer(const uint8 *args, unsigned int /*argsize*/) {
 	ARG_STRING(str);
