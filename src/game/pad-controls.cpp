@@ -2141,6 +2141,18 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		logEvent("incombat npc %d: %d", npc, a->isInCombat() ? 1 : 0);
 		return true;
 	}
+	else if (!strcmp(what, "control")) {
+		// "control NPC": make NPC the controlled one (World::setControlledNPCNum,
+		// CRUSADER.EXE 1130:2c09) and log it and its in-combat flag.
+		World *w = World::get_instance();
+		const int npc = atoi(arg);
+		if (!w || !getActor(static_cast<ObjId>(npc)))
+			return false;
+		w->setControlledNPCNum(static_cast<uint16>(npc));
+		const Actor *a = getActor(static_cast<ObjId>(npc));
+		logEvent("control npc %d: controlled %u incombat %d", npc, w->getControlledNPCNum(), a->isInCombat() ? 1 : 0);
+		return true;
+	}
 	else if (!strcmp(what, "use")) {
 		// "use NPC": would I_use run the use event (CRUSADER.EXE 10a0:2667)?
 		Actor *a = getActor(static_cast<ObjId>(atoi(arg)));

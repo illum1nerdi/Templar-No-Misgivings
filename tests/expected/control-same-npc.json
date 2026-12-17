@@ -1,0 +1,9 @@
+{
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "incombat npc 1: 1",
+    "control npc 1: controlled 1 incombat 1"
+  ]
+}
