@@ -583,7 +583,7 @@ gumps/credits_gump.cpp	CreditsGump::run	u8		U8 gump
 gumps/credits_gump.cpp	CreditsGump::~CreditsGump	u8		U8 gump
 gumps/cru_ammo_gump.cpp	CruAmmoGump::CruAmmoGump	na		HUD drawing (Templar HUD work, hud.md)
 gumps/cru_ammo_gump.cpp	CruAmmoGump::InitGump	na		HUD drawing (Templar HUD work, hud.md)
-gumps/cru_ammo_gump.cpp	CruAmmoGump::PaintThis	todo	11b0:0192	box 1: ammo counts (clips via 10a0:0dbb); compare
+gumps/cru_ammo_gump.cpp	CruAmmoGump::PaintThis	checked	11b0:0192	box 1 only when obj 1 controlled with a weapon whose ammo type (1118:027e) is nonzero; bullets = weapon quality (10a0:0dbb), clips = 10e8:39b9 count; same
 gumps/cru_ammo_gump.cpp	CruAmmoGump::loadData	na		our save format
 gumps/cru_ammo_gump.cpp	CruAmmoGump::saveData	na		our save format
 gumps/cru_ammo_gump.cpp	CruAmmoGump::~CruAmmoGump	na		HUD drawing (Templar HUD work, hud.md)
@@ -615,7 +615,7 @@ gumps/cru_health_gump.cpp	CruHealthGump::saveData	na		our save format
 gumps/cru_health_gump.cpp	CruHealthGump::~CruHealthGump	na		HUD/desktop gump glue
 gumps/cru_inventory_gump.cpp	CruInventoryGump::CruInventoryGump	na		HUD/desktop gump glue
 gumps/cru_inventory_gump.cpp	CruInventoryGump::InitGump	na		HUD/desktop gump glue
-gumps/cru_inventory_gump.cpp	CruInventoryGump::PaintThis	todo	11b0:0192	box 2: item shape centred, keycard 0x4ed special frame, count when >1; compare
+gumps/cru_inventory_gump.cpp	CruInventoryGump::PaintThis	fixed	11b0:0192	box 2 background drawn whenever obj 1 is controlled, even with no item (ScummVM hid the box); icon gump shape 3 frame 13 for credits 0x4ed, shape 4 frame 1118:03a4 for family 12, else shape 5 frame 1118:0455; count when quality > 1. Not ported: shield generators 0x52e/f/30 swap to frames 18/17/19 when the item frame != 0 (ScummVM keeps shields as _shieldType, not items). Test hud-item-box
 gumps/cru_inventory_gump.cpp	CruInventoryGump::loadData	na		our save format
 gumps/cru_inventory_gump.cpp	CruInventoryGump::resetText	na		HUD/desktop gump glue
 gumps/cru_inventory_gump.cpp	CruInventoryGump::saveData	na		our save format
@@ -664,7 +664,7 @@ gumps/cru_status_gump.cpp	CruStatusGump::templarAnchor	na		HUD box layout (Templ
 gumps/cru_status_gump.cpp	CruStatusGump::~CruStatusGump	na		HUD box layout (Templar HUD, hud.md); boxes drawn by 11b0:0192
 gumps/cru_weapon_gump.cpp	CruWeaponGump::CruWeaponGump	na		HUD/desktop gump glue
 gumps/cru_weapon_gump.cpp	CruWeaponGump::InitGump	na		HUD/desktop gump glue
-gumps/cru_weapon_gump.cpp	CruWeaponGump::PaintThis	todo	11b0:0192	box 0: weapon shape (1118:030e) frame 3 at the box centre; compare
+gumps/cru_weapon_gump.cpp	CruWeaponGump::PaintThis	checked	11b0:0192	weapon gump shape 3 frame 1118:030e at the box centre, only when obj 1 is controlled. Difference left: original draws no box at all with no weapon (ScummVM draws the empty box; Templar's holster relies on it)
 gumps/cru_weapon_gump.cpp	CruWeaponGump::loadData	na		our save format
 gumps/cru_weapon_gump.cpp	CruWeaponGump::saveData	na		our save format
 gumps/cru_weapon_gump.cpp	CruWeaponGump::~CruWeaponGump	na		HUD/desktop gump glue
@@ -2043,7 +2043,7 @@ world/item.cpp	Item::I_getRootContainer	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_getShape	checked	10a0:068f	
 world/item.cpp	Item::I_getSliderInput	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_getStatus	checked	10a0:1038	
-world/item.cpp	Item::I_getSurfaceWeight	todo	10a0:0602	weight = own (10a0:0487) + contents (1088:0603) if container, like getTotalWeight; search 10c0:0f73 box: x/y from origin - dims*16+1 to origin + 0x100?, top z + zdim (1 if flat and not fixed): compare with surfaceSearch(above, recursive)
+world/item.cpp	Item::I_getSurfaceWeight	checked	10a0:0602	surface search (10c0:0f73) summing own weight (10a0:0487) + contents (1088:0603) for containers = getTotalWeight; same
 world/item.cpp	Item::I_getTypeFlag	checked	10a0:0fef	bit in typeinfo bytes
 world/item.cpp	Item::I_getUnkEggType	checked	10a0:0d31	family 4: quality & 0xff
 world/item.cpp	Item::I_getWeight	u8		Ultima 8 intrinsic table only

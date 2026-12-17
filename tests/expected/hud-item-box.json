@@ -1,0 +1,9 @@
+{
+  "01-no-item.png": "504b80f89bd46ca68dbc1d1e20f15646",
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "no item selected"
+  ]
+}
