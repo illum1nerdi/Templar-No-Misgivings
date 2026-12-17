@@ -26,6 +26,7 @@
 #include "ultima/ultima8/world/get_object.h"
 #include "ultima/ultima8/world/item.h"
 #include "ultima/ultima8/world/item_factory.h"
+#include "ultima/ultima8/ultima8.h"
 
 namespace Ultima {
 namespace Ultima8 {
@@ -45,9 +46,52 @@ SpriteProcess::SpriteProcess(int shape, int frame, int lastFrame,
 	_shape(shape), _frame(frame), _firstFrame(frame), _lastFrame(lastFrame),
 	_repeats(repeats), _delay(delay * 2), _x(x), _y(y), _z(z), _delayCounter(0),
 	_initialized(false) {
+#ifdef TEMPLAR
+	// The original sleeps `delay` ticks of its 60 Hz clock per frame; the
+	// kernel here runs Crusader processes every 60 Hz tick, so no doubling.
+	if (cruTiming(shape))
+		_delay = delay;
+#endif
 	if (!delayed_init)
 		init();
 }
+
+#ifdef TEMPLAR
+bool SpriteProcess::cruTiming(int shape) {
+	return GAME_IS_REMORSE && shape != 0x59a;
+}
+
+void SpriteProcess::runCru(Item *item) {
+	// 1138:04e2. _frame is the frame on show (the item starts at the first
+	// one). Each wake steps one frame (down when last < first), ends past
+	// the last (or below 0), otherwise shows it and sleeps `delay` ticks. A
+	// delay of 0 never shows a new frame. The first frame only lasts until
+	// the first run. The original also steps more than one frame when the
+	// game lags (1478:3a00); the kernel here never lags.
+	if (_delayCounter > 0) {
+		_delayCounter--;
+		return;
+	}
+	if (_lastFrame < _firstFrame)
+		_frame--;
+	else
+		_frame++;
+	if (_frame > _lastFrame || _frame < 0) {
+		if (_repeats > 1) {
+			// Not in the original (No Remorse has no repeat count).
+			_repeats--;
+			_frame = _firstFrame;
+		} else {
+			terminate();
+			return;
+		}
+	}
+	if (_delay != 0) {
+		item->setFrame(_frame);
+		_delayCounter = _delay - 1;
+	}
+}
+#endif
 
 void SpriteProcess::init() {
 	Item *item = ItemFactory::createItem(_shape, _frame, 0, Item::FLG_DISPOSABLE,
@@ -77,6 +121,12 @@ void SpriteProcess::run() {
 
 	Item *item = getItem(_itemNum);
 
+#ifdef TEMPLAR
+	if (item && cruTiming(_shape)) {
+		runCru(item);
+		return;
+	}
+#endif
 	if (!item || (_frame > _lastFrame && _repeats == 1 && !_delayCounter)) {
 		terminate();
 		return;
