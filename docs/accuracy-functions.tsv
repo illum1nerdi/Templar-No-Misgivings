@@ -1094,7 +1094,7 @@ kernel/kernel.cpp	Kernel::getProcess	na		process bookkeeping (port side)
 kernel/kernel.cpp	Kernel::indexProcess	na		process bookkeeping (port side)
 kernel/kernel.cpp	Kernel::kernelStats	na		process bookkeeping (port side)
 kernel/kernel.cpp	Kernel::killAllProcessesNotOfTypeExcludeCurrent	na		process bookkeeping (port side)
-kernel/kernel.cpp	Kernel::killProcesses	todo	11d0:0d0e	slots from 3; type 0xc = any type; item 0 = any item; skips +0x16 bits 2/0x4000 and +0x18 bit 0x200; third (varargs) arg tested per process by 11b8:0696 (e.g. 0x21 from setControlledNPCNum/leaveFastArea); 11d0:3eb4(item) gate; calls vtable +0xc (terminate/fail?). Map the flags
+kernel/kernel.cpp	Kernel::killProcesses	deviation	11d0:0d0e	original takes a third arg: a priority class byte (11b8:0668/0696: low 5 bits a level, 0x20 equal, 0x40 below, 0x80 above; callers pass e.g. 0x21) and skips processes with +0x16 bits 2/0x4000 or +0x18 bit 0x200; item 0 matches any process (ScummVM never kills item-0 processes); process type 0xc = any. ScummVM has no process priorities: kept
 kernel/kernel.cpp	Kernel::killProcessesNotOfType	na		process bookkeeping (port side)
 kernel/kernel.cpp	Kernel::load	na		our save format
 kernel/kernel.cpp	Kernel::loadProcess	na		our save format
@@ -1847,7 +1847,7 @@ world/camera_process.cpp	CameraProcess::I_getCameraY	checked	1180:1ccd	1478:8356
 world/camera_process.cpp	CameraProcess::I_getCameraZ	checked	1180:1cd5	1478:8358
 world/camera_process.cpp	CameraProcess::I_moveTo	todo	1180:0cba	big: stores point, caches in chunks (10a8:13dd), scroll limits; see cache-in item #102
 world/camera_process.cpp	CameraProcess::I_scrollTo	u8		Ultima 8 intrinsic table only
-world/camera_process.cpp	CameraProcess::I_setCenterOn	todo	1180:1aa5	orig only stores the followed item (1478:2bc6); ScummVM's new CameraProcess(item) also jumps the camera at once: check visible effect
+world/camera_process.cpp	CameraProcess::I_setCenterOn	deviation	1180:1aa5	original only stores the followed item (1478:2bc6); the camera then edge-scrolls inside Item::move (10a8:1df5) when the moved item is both the controlled (27d0) and followed NPC, and 1180:1c55 tests whether it moved. ScummVM/Templar use a follow camera process (Templar camera smoothing, camera.md): kept
 world/camera_process.cpp	CameraProcess::I_startQuake	u8		Ultima 8 intrinsic table only
 world/camera_process.cpp	CameraProcess::I_stopQuake	u8		Ultima 8 intrinsic table only
 world/camera_process.cpp	CameraProcess::ResetCameraProcess	na		glue
