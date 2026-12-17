@@ -1,0 +1,22 @@
+# Weapon shop layout vs the original (CRUSADER.EXE 13e0:005c, 07bb): the
+# 211x438 panel is centred and raised 15 px (214,6 on 640x480) so it clears
+# the HUD; buttons at the original spots; credits at (29,56), item lines at
+# x 25, y 163-193; the picture's offset point at (108,131); questions as two
+# fixed lines at (25,90) and (25,98).
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return
+f1200  key press return
++600   key press escape
++600   do give 0x4ed 300
++1     do weaselopen 5
++10    do weaselbtn skip
++20    screenshot 01-browse.png
++1     do weaselbtn 6                # ammo list
++1     do weaselbtn 5                # buy a clip
++1     do weaselbtn 8                # Exit: "Are you sure you want to buy this?"
++10    do weaselbtn skip
++20    screenshot 02-question.png
++1     quit
