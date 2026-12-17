@@ -2124,6 +2124,23 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		         egg ? (egg->hasCruSpawnData() ? ", spawn data set" : ", no spawn data") : "");
 		return true;
 	}
+	else if (!strcmp(what, "destroy")) {
+		// "destroy ID|last": usecode I_destroy (CRUSADER.EXE 10a0:1365) on an item.
+		const ObjId id = !strcmp(arg, "last") ? g_lastSpawned : static_cast<ObjId>(atoi(arg));
+		Item *it = dynamic_cast<Item *>(getObject(id));
+		if (!it)
+			return false;
+		const Point3 p = it->getLocation();
+		int32 dx, dy, dz;
+		it->getFootpadWorld(dx, dy, dz);
+		logEvent("destroy %u shape 0x%X at %d %d %d size %d %d %d", id, it->getShape(), p.x, p.y, p.z, dx, dy, dz);
+		uint8 args[4];
+		const uint32 ptr = UCMachine::objectToPtr(id);
+		for (int i = 0; i < 4; i++)
+			args[i] = static_cast<uint8>(ptr >> (8 * i));
+		Item::I_destroy(args, sizeof(args));
+		return true;
+	}
 	else if (!strcmp(what, "destroycontents")) {
 		// "destroycontents ID|last|egg": usecode I_destroyContents (CRUSADER.EXE
 		// 10a0:14af, families 6 and 7 only) on an item or NPC.

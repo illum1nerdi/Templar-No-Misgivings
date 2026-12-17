@@ -1,0 +1,16 @@
+# Usecode destroy vs the original (CRUSADER.EXE 10a0:1365): destroying one of
+# eight shapes (0x432, 0x5a0, 0x1fd, 0x1fe, 0x8f, 0x59f, 0x2b3, 0x2ca) makes
+# what stands on it fall (1038:1334) before it goes. ScummVM left it hanging.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return              # NEW GAME on the main menu
+f1200  key press return              # Loose Cannon
++600   key press escape              # skip the briefing
++300   do spawn 0x432 0 0 300 0 0    # a box (128x128x24) east of him
++1     do spawn 0x432 0 0 300 0 24   # a second box on top of it
++1     do item last
++1     do destroy 10686              # destroy the bottom one
++200   do item 10687                 # the top box has fallen to the floor
++1     quit

@@ -1435,8 +1435,8 @@ world/actors/actor.cpp	Actor::I_setStr	u8		Ultima 8 intrinsic table only (not in
 world/actors/actor.cpp	Actor::I_setTarget	checked	10e8:1e7e	same in effect (enemy-ai notes); demo address 10e8:1dfe is not a function
 world/actors/actor.cpp	Actor::I_setUnkByte	checked	10e8:3e10	+0x63
 world/actors/actor.cpp	Actor::I_setWithstandDeath	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
-world/actors/actor.cpp	Actor::I_teleport	todo	10e8:29f2	orig: leave fast area if map changes, camera moveTo if avatar is followed (2bc6), re-enter if on current map; compare with Actor::teleport
-world/actors/actor.cpp	Actor::I_turnToward	todo	10e8:3263	orig = 1148:009c(npc, dir, dir16, 0) (the turn routine of #165); ScummVM's adjacent-direction skip may not exist there
+world/actors/actor.cpp	Actor::I_teleport	todo	10e8:29f2	on current map: leave fast area (10a0:2dad) only if the map changes, 10a8:2680 (pop from list); set x,y,z,map; 1120:0066/0000 (target list refresh?); camera moveTo if obj 1 and the camera follows 1 (2bc6); re-add on current map (10a8:24a8). ScummVM: ethereal void then move
+world/actors/actor.cpp	Actor::I_turnToward	checked	10e8:3263	= 1148:009c(npc, dir, dir16, 0): same; skips when dir == current or (no dir16 and dir is one step either side in 16 dirs) like ScummVM; shapes without 16 dirs round odd dirs up before the compare (turn anim loop is turnTowardDir's row)
 world/actors/actor.cpp	Actor::activeWeaponIsSmall	na		unused
 world/actors/actor.cpp	Actor::addFireAnimOffsets	todo		fire origin from the attack frame of the fire/kneel-fire anim: compare with the original bullet spawn (1138:09c9 area, aim-spread notes)
 world/actors/actor.cpp	Actor::animDirMode	na		direction mode from anim data (data driven)
@@ -1994,7 +1994,7 @@ world/item.cpp	Item::I_canReach	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_cast	checked	10a0:2f3e	event 0x11 (mask 0x20000)
 world/item.cpp	Item::I_closeGump	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_create	checked	10a0:11e7	shape > 0x7ff fails (writes 0); damage points from damage info, weapon quality = weapon info clip (1118:0180), ammo/bomb quality 1 = ItemFactory Crusader init. Minor: original registers a snap egg (0x4fe) with the snap process at create (1058:02da), ScummVM on entering the fast area
-world/item.cpp	Item::I_destroy	todo	10a0:1365	orig: no main-actor refusal; stops item sounds; NPC cleanup 10e8:213d; shapes 0x432,0x5a0,0x1fd,0x1fe,0x8f,0x59f,0x2b3,0x2ca make items within 0x608 fall (1038:1334); compare
+world/item.cpp	Item::I_destroy	fixed	10a0:1365	shapes 0x432,0x5a0,0x1fd,0x1fe,0x8f,0x59f,0x2b3,0x2ca: items on top (search 10c0:0f73, vtable 0x608) get 1038:1334 (fall) first (Item::dropItemsOnDestroyCru, test destroy-drops); snap egg removal + sound stop as in Item::destroy; NPC cleanup 10e8:213d not compared; original has no main-actor refusal (kept)
 world/item.cpp	Item::I_enterFastArea	fixed	10a0:2b30	#188
 world/item.cpp	Item::I_equip	checked	10a0:2a35	event 0xA (mask 0x400)
 world/item.cpp	Item::I_explode	checked	1148:0859	= 1148:0891(item, type, destroy, 1) (#182)
@@ -2057,7 +2057,7 @@ world/item.cpp	Item::I_legalCreateInCont	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_legalMoveToContainer	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_legalMoveToPoint	todo	10a0:174d	sweep + partial move: compare
 world/item.cpp	Item::I_look	u8		Ultima 8 intrinsic table only
-world/item.cpp	Item::I_move	todo	10a0:1531	z > 0xfa asserts; moves, then 10a0:2f71; extra code when the moved item is the controlled NPC's target (27ff/2811): compare
+world/item.cpp	Item::I_move	todo	10a0:1531	z > 0xfa asserts; 10a8:1df5 move, 10a0:2f71; if 1478:27ff and item == 2811 (current target) and it is what the controlled NPC faces (1120:0158): recompute aim point from shape dims (10f8:0336) = target reticle update; compare with TargetReticleProcess
 world/item.cpp	Item::I_openGump	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_orStatus	checked	10a0:2572	
 world/item.cpp	Item::I_overlaps	checked	10a0:1cc5	neither contained; strict footpad overlap
@@ -2124,6 +2124,7 @@ world/item.cpp	Item::collideMove	todo	10e0:0b39	sweep/hit handling vs original s
 world/item.cpp	Item::countNearby	na		helper for intrinsics (checked via their own rows)
 world/item.cpp	Item::cruUseAllowed	fixed	10a0:2667	Templar helper for I_use NPC checks; test use-stasis-combat
 world/item.cpp	Item::destroy	todo		I_destroy makes items within 0x608 fall for 8 shapes (lead)
+world/item.cpp	Item::dropItemsOnDestroyCru	fixed	10a0:1365	Templar port of the I_destroy drop (see I_destroy)
 world/item.cpp	Item::dumpInfo	na		debug output
 world/item.cpp	Item::ensureGravityProcess	todo	1038:0395	gravity process start; compare with original setGravity
 world/item.cpp	Item::enterFastArea	fixed	10a0:2b30	NPC reset and restart, events for NPCs/noisy only (#188)

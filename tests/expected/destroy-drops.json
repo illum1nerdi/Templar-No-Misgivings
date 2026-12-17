@@ -1,0 +1,11 @@
+{
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "item 10687 shape 0x432 at 60956 59312 40 gravity 0",
+    "destroy 10686 shape 0x432 at 60956 59312 16 size 128 128 24",
+    "destroy 10686 shape 0x432: item 10687 shape 0x432 on it falls",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "item 10687 shape 0x432 at 60956 59312 8 gravity 0"
+  ]
+}
