@@ -156,6 +156,10 @@ int16 MainActor::addItemCru(Item *item, bool showtoast) {
 				pickupArea->addPickup(item, true);
 			item->destroy();
 		} else {
+#ifdef TEMPLAR
+			if (!cruSlotFree(item))
+				return 0;
+#endif
 			item->setFrame(0);
 			item->moveToContainer(this);
 #ifdef TEMPLAR
@@ -176,6 +180,10 @@ int16 MainActor::addItemCru(Item *item, bool showtoast) {
 	case ShapeInfo::SF_CRUWEAPON: {	// 0xa
 		Item *weapon = getFirstItemWithShape(shapeno, true);
 		if (!weapon) {
+#ifdef TEMPLAR
+			if (!cruSlotFree(item))
+				break;
+#endif
 			// New weapon. Add it.
 			const WeaponInfo *winfo = item->getShapeInfo()->_weaponInfo;
 			assert(winfo);
@@ -191,12 +199,20 @@ int16 MainActor::addItemCru(Item *item, bool showtoast) {
 				_activeWeapon = item->getObjId();
 			if (showtoast)
 				pickupArea->addPickup(item, false);
+#ifdef TEMPLAR
+			// 13e8:0330 reports a new weapon as taken (ScummVM returned 0).
+			return 1;
+#endif
 		}
 		break;
 	}
 	case ShapeInfo::SF_CRUAMMO:	{	// 0xb
 		Item *ammo = getFirstItemWithShape(shapeno, true);
 		if (!ammo) {
+#ifdef TEMPLAR
+			if (!cruSlotFree(item))
+				break;
+#endif
 			// don't have this ammo yet, add it
 			item->setQuality(1);
 			item->callUsecodeEvent_combine();
@@ -290,6 +306,10 @@ int16 MainActor::addItemCru(Item *item, bool showtoast) {
 					item->destroy();
 					return 1;
 				} else {
+#ifdef TEMPLAR
+					if (!cruSlotFree(item))
+						break;
+#endif
 					item->setFrame(0);
 					item->setQuality(1);
 					item->callUsecodeEvent_combine();
@@ -343,6 +363,40 @@ int16 MainActor::addItemCru(Item *item, bool showtoast) {
 
 	return 0;
 }
+
+#ifdef TEMPLAR
+static int cruSlotKind(const Item *item) {
+	// 0 weapon, 1 ammo, 2 other (bombs, inventory items, credits), -1 none
+	if (item->getShape() == 0x4ed)
+		return 2;
+	switch (item->getShapeInfo()->_family) {
+	case ShapeInfo::SF_CRUWEAPON:
+		return 0;
+	case ShapeInfo::SF_CRUAMMO:
+		return 1;
+	case ShapeInfo::SF_CRUBOMB:
+	case ShapeInfo::SF_CRUINVITEM:
+		return 2;
+	default:
+		return -1;
+	}
+}
+
+bool MainActor::cruSlotFree(const Item *item) const {
+	// 13e8:0330 finds a free NPC record slot (10e8:2afb weapons 1-5,
+	// 2b25 ammo 6-10, 2b5a the rest 11-25) and refuses the pickup when
+	// there is none. ScummVM had no limit (its TODO).
+	static const int kSlots[3] = { 5, 5, 15 };
+	const int kind = cruSlotKind(item);
+	if (kind < 0)
+		return true;
+	int used = 0;
+	for (const Item *i : _contents)
+		if (i != item && cruSlotKind(i) == kind)
+			used++;
+	return used < kSlots[kind];
+}
+#endif
 
 bool MainActor::removeItemCru(Item *item) {
 	warning("TODO: Implement MainActor::removeItemCru");

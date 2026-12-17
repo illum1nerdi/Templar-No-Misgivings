@@ -1,0 +1,13 @@
+{
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "slots weapons 1 ammo 1 other 3",
+    "slots weapons 5 ammo 1 other 3",
+    "give 0x333 refused",
+    "give 0x334 refused",
+    "slots weapons 5 ammo 1 other 3",
+    "slots weapons 5 ammo 2 other 3"
+  ]
+}

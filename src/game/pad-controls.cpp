@@ -2113,9 +2113,29 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 			Item *item = ItemFactory::createItem(shape, 0, 1, 0, 0, 0, 0, true);
 			if (!item)
 				return false;
-			if (!av->addItemCru(item, false))
+			if (!av->addItemCru(item, false)) {
+				logEvent("give 0x%X refused", shape);
 				item->destroy();
+			}
 		}
+		return true;
+	}
+	else if (!strcmp(what, "slots")) {
+		// "slots log": inventory items by original slot kind (weapons,
+		// ammo, everything else) and whether one more of SHAPE would fit.
+		MainActor *av = getMainActor();
+		if (!av)
+			return false;
+		int n[3] = {0, 0, 0};
+		static const uint16 kFamilies[4] = { ShapeInfo::SF_CRUWEAPON, ShapeInfo::SF_CRUAMMO, ShapeInfo::SF_CRUBOMB, ShapeInfo::SF_CRUINVITEM };
+		for (int k = 0; k < 4; k++) {
+			Common::Array<Item *> items;
+			av->getItemsWithShapeFamily(items, kFamilies[k], false);
+			n[k < 2 ? k : 2] += items.size();
+		}
+		if (av->getFirstItemWithShape(0x4ed, false))
+			n[2]++;
+		logEvent("slots weapons %d ammo %d other %d", n[0], n[1], n[2]);
 		return true;
 	}
 	else if (!strcmp(what, "keycard")) {
