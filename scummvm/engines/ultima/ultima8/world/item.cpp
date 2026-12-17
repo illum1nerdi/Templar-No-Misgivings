@@ -3934,10 +3934,43 @@ uint32 Item::I_destroy(const uint8 *args, unsigned int /*argsize*/) {
 	if (!item || item->getObjId() == kMainActorId)
 		return 0;
 
+#ifdef TEMPLAR
+	// CRUSADER.EXE 10a0:1365: destroying one of these eight shapes makes
+	// whatever stands on it fall (1038:1334, Item::fall) before it goes.
+	if (GAME_IS_CRUSADER)
+		item->dropItemsOnDestroyCru();
+#endif
 	item->destroy();
 
 	return 0;
 }
+
+#ifdef TEMPLAR
+int Item::dropItemsOnDestroyCru() {
+	static const uint32 kShapes[] = { 0x432, 0x5a0, 0x1fd, 0x1fe, 0x8f, 0x59f, 0x2b3, 0x2ca };
+	bool listed = false;
+	for (uint32 s : kShapes)
+		listed |= (getShape() == s);
+	if (!listed || _parent)
+		return 0;
+	UCList uclist(2);
+	LOOPSCRIPT(script, LS_TOKEN_TRUE);
+	World::get_instance()->getCurrentMap()->surfaceSearch(&uclist, script, sizeof(script), this, true, false, true);
+	int n = 0;
+	for (uint32 i = 0; i < uclist.getSize(); i++) {
+		Item *other = getItem(uclist.getuint16(i));
+		if (!other || other == this)
+			continue;
+		const bool wasFalling = other->getGravityPID() != 0;
+		other->fall();
+		if (!wasFalling && other->getGravityPID())
+			n++;
+		Templar::logEvent("destroy %u shape 0x%X: item %u shape 0x%X on it %s", _objId, getShape(), other->getObjId(),
+		                  other->getShape(), other->getGravityPID() ? "falls" : "stays");
+	}
+	return n;
+}
+#endif
 
 uint32 Item::I_getFootpadData(const uint8 *args, unsigned int /*argsize*/) {
 	ARG_ITEM_FROM_PTR(item);

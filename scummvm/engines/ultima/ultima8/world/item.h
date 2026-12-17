@@ -620,6 +620,10 @@ public:
 	INTRINSIC(I_popToCoords);
 	INTRINSIC(I_popToContainer);
 	INTRINSIC(I_popToEnd);
+#ifdef TEMPLAR
+	//! Crusader I_destroy (10a0:1365): items on one of eight shapes fall. Returns how many started falling.
+	int dropItemsOnDestroyCru();
+#endif
 	INTRINSIC(I_destroy);
 	INTRINSIC(I_move);
 	INTRINSIC(I_legalMoveToPoint);
