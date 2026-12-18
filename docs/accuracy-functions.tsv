@@ -1733,7 +1733,7 @@ world/actors/main_actor.cpp	MainActor::clearInCombat	checked	10e8:31a1	flag only
 world/actors/main_actor.cpp	MainActor::cruSlotFree	fixed	13e8:0330	Templar port: weapon 1-5 / ammo 6-10 / other 11-25 slots (10e8:2afb/2b25/2b5a)
 world/actors/main_actor.cpp	MainActor::cruWeaponPose	fixed	13e8:0c72	see nextWeapon
 world/actors/main_actor.cpp	MainActor::detonateBomb	fixed	13e8:1965	B key in the key handler 13e8:14b4: DETPAC (0x55F) search +-0x800 around x/y in the original's halved coordinates = +-0x1000 world (ScummVM 0x800); uses each top-level one (#252)
-world/actors/main_actor.cpp	MainActor::die	checked	1128:026b	original death branch makes DeathSilence (sfx 9, 181 ticks after the hit in DOS) and never opens the menu (Esc does); ScummVM: stasis, AvatarDeathProcess after anim + 150 ticks (sfx about 199 ticks after the hit). Menu kept automatic (deviation, see AvatarDeathProcess::run)
+world/actors/main_actor.cpp	MainActor::die	fixed	1128:026b	original death branch makes DeathSilence (1128:000e): sfx 9 181 ticks after the hit (DOS, two runs; 11e0:187e/19ba scheduling not traced), independent of the death anim; fixed (ScummVM: after anim + 150 ticks, about 199). Menu never opens by itself in DOS (Esc does); kept automatic (deviation, see AvatarDeathProcess::run). Test death-menu
 world/actors/main_actor.cpp	MainActor::dropWeapon	checked	13e8:14b4	key 0x420 in 13e8:14b4: controlled obj 1, active weapon; BA-40 0x32e only on difficulty >= 2; next weapon (13e8:0c72), remove from container (10a8:1ced), move to his x/y/z (10a8:1df5). Templar's empty-hands case kept
 world/actors/main_actor.cpp	MainActor::ensureGravityProcess	na		process glue
 world/actors/main_actor.cpp	MainActor::getArmourClass	u8		Ultima 8 stats/combat (not in the Crusader tables)
@@ -2305,7 +2305,7 @@ world/sprite_process.cpp	SpriteProcess::saveData	na		our save format
 world/sprite_process.cpp	SpriteProcess::~SpriteProcess	na		glue
 world/super_sprite_process.cpp	SuperSpriteProcess::SuperSpriteProcess	checked	1138:09c9	shot spread (see docs/accuracy.md)
 world/super_sprite_process.cpp	SuperSpriteProcess::advanceFrame	checked	1138:0f9e	1138:0f9e: next point = current (+0x45 -> +0x4a); shot item moved by its sweep state step (10e0:123a on +0x79; ScummVM collideMove to the point); sprite (+0x3c) moved, fire type 0xE frames +1 looping 0x48..0x4B back to 0x47; fire type 3 makes a 0x426 sparkle (frames 0-9, delay 3, 1138:00de) at the previous point, then previous = current. Same
-world/super_sprite_process.cpp	SuperSpriteProcess::areaSearch	todo		hit search used by hitAndFinish (1138:1098, fixed #185) and splash: own rules not compared
+world/super_sprite_process.cpp	SuperSpriteProcess::areaSearch	todo	1138:0ee8	1138:0ee8: reset search struct (10e0:0077); no sprite item (+4 == 0) -> sweep 10e0:0b39 with source +0x3e from the passed points, else item move sweep 10e0:1151 (flags 4); hit item = struct +0xa0 stored at +0x77. ScummVM: sweepTest from the item's location if any. Compare with the core sweep (10e0:0b39/1151) when that subsystem is done
 world/super_sprite_process.cpp	SuperSpriteProcess::bounceOff	fixed	1138:151d	fire type 5 roof bounce (#181)
 world/super_sprite_process.cpp	SuperSpriteProcess::destroyItemOrTerminate	na		port helper: destroys the shot's item or ends the process; 1138:1098 is the shot sweep/hit loop (10e0:0b39 per 16-unit step), see hitAndFinish
 world/super_sprite_process.cpp	SuperSpriteProcess::hitAndFinish	fixed	1138:1098	single sweep, clamp x32, NPC dir (#185)

@@ -665,10 +665,22 @@ ProcId MainActor::die(uint16 damageType, uint16 damagePts, Direction srcDir) {
 	Process *deathproc = new AvatarDeathProcess();
 	Kernel::get_instance()->addProcess(deathproc);
 
+#ifdef TEMPLAR
+	// Crusader: the original's DeathSilence process (1128:000e, made by the
+	// killing hit in 1128:026b) plays "Silencer terminated" 181 ticks after
+	// the hit (DOSBox-X), whatever the death animation does. ScummVM waited
+	// for the animation, then 150 ticks.
+	Process *delayproc = new DelayProcess(GAME_IS_CRUSADER ? AvatarDeathProcess::kCruDeathSoundDelay : 30 * 5);
+	Kernel::get_instance()->addProcess(delayproc);
+	Templar::logEvent("avatar dies tick %u", Kernel::get_instance()->getTickNum());
+
+	Process *animproc = GAME_IS_CRUSADER ? nullptr : Kernel::get_instance()->getProcess(animprocid);
+#else
 	Process *delayproc = new DelayProcess(30 * 5); // 5 seconds
 	Kernel::get_instance()->addProcess(delayproc);
 
 	Process *animproc = Kernel::get_instance()->getProcess(animprocid);
+#endif
 
 	if (animproc)
 		delayproc->waitFor(animproc);

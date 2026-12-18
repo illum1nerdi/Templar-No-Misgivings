@@ -5,10 +5,11 @@
     "tick 114: search auto 9263 shape 0x102 (nearest)",
     "rumble hit low 65535 high 65535 ms 280",
     "death npc 1 facing 4 hit from 16 falls backwards",
+    "avatar dies tick 250",
     "hit npc 1 hp 0 attack process 0 anim 1",
     "tick 251: search none (no control)",
-    "avatar death: sfx 9 tick 450, menu in 300 ticks",
+    "avatar death: sfx 9 tick 431, menu in 300 ticks",
     "alert on",
-    "death menu tick 749"
+    "death menu tick 730"
   ]
 }
