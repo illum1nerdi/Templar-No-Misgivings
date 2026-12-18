@@ -1394,7 +1394,7 @@ world/actors/actor.cpp	Actor::I_clrInCombat	fixed	10e8:31a1	via clearInCombat
 world/actors/actor.cpp	Actor::I_clrWithstandDeath	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
 world/actors/actor.cpp	Actor::I_createActor	fixed	10e8:25b1	see Actor::createActor; weapon fixed (#267)
 world/actors/actor.cpp	Actor::I_createActorCru	checked	10a0:3d3f	spawner path checked in #124 (10d8:0247)
-world/actors/actor.cpp	Actor::I_doAnim	fixed	10e8:0252	intrinsic = anim starter 10e8:0252 (demo 0245 + 13): dead (1fed) or +0x59 bit 6 (2322) -> 0; anim translation 1128:2105; shape has anim (1170:0944); priority 0 refuses if busy (0119), else refuses if priority < anim process count (11d0:0a07); kill arg -> 11d0:0c63 kills 0xF0 procs; then per-anim process + dodge window. Fixed dead/priority/kill (#PR); +0x59 bit 6 not ported
+world/actors/actor.cpp	Actor::I_doAnim	fixed	10e8:0252	intrinsic = anim starter 10e8:0252 (demo 0245 + 13): dead (1fed) or +0x59 bit 6 (2322) -> 0; anim translation 1128:2105; shape has anim (1170:0944); priority 0 refuses if busy (0119), else refuses if priority < anim process count (11d0:0a07); kill arg -> 11d0:0c63 kills 0xF0 procs; then per-anim process + dodge window. Fixed dead/priority/kill (#269); +0x59 bit 6 not ported
 world/actors/actor.cpp	Actor::I_getAirWalkEnabled	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
 world/actors/actor.cpp	Actor::I_getAlignment	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
 world/actors/actor.cpp	Actor::I_getCurrentActivityNo	checked	10e8:3305	+2
