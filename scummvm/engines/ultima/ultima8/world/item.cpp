@@ -2041,6 +2041,21 @@ uint32 Item::use() {
 }
 
 void Item::destroy(bool delnow) {
+#ifdef TEMPLAR
+	// CRUSADER.EXE 10a8:1b7f (item delete): a targetable item that isn't
+	// broken leaves the auto-aim target list (1120:00fe), and if the reticle
+	// was on it the reticle picks a new target at once (1130:03d0). ScummVM
+	// left the number in the list, where a new item given the same number
+	// became a target, and kept the reticle on it up to 2 seconds.
+	if (GAME_IS_CRUSADER) {
+		const ShapeInfo *si = getShapeInfo();
+		if (!hasFlags(FLG_BROKEN) && si && si->is_targetable())
+			World::get_instance()->getCurrentMap()->removeTargetItem(this);
+		TargetReticleProcess *reticle = TargetReticleProcess::get_instance();
+		if (reticle && reticle->getTargetItem() == _objId)
+			reticle->avatarMoved();
+	}
+#endif
 	if (_flags & FLG_ETHEREAL) {
 		// Remove us from the ether
 		World::get_instance()->etherealRemove(_objId);

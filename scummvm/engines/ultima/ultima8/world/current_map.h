@@ -93,6 +93,15 @@ public:
 	void addTargetItem(const Item *item);
 	//! Remove an item from the list of possible targets (in Crusader)
 	void removeTargetItem(const Item *item);
+#ifdef TEMPLAR
+	//! Whether an object number is in the target list (script command "targetlist").
+	bool isTargetItem(ObjId id) const {
+		for (int i = 0; i < MAP_NUM_TARGET_ITEMS; i++)
+			if (_targets[i] == id)
+				return true;
+		return false;
+	}
+#endif
 	//! Find the best target item in the given direction from the given start point.
 	Item *findBestTargetItem(int32 x, int32 y, int32 z, Direction dir, DirectionMode dirmode);
 

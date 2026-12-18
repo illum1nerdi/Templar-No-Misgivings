@@ -1,0 +1,17 @@
+# Item delete vs the original (CRUSADER.EXE 10a8:1b7f): a targetable item
+# that goes leaves the auto-aim target list (1120:00fe). ScummVM left its
+# number there, so the next item given that number was a target too.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return              # NEW GAME on the main menu
+f1200  key press return              # Loose Cannon
++600   key press escape              # skip the briefing
++300   do spawn 0x5a0 0 0 -300 0 0   # a targetable item north of him
++2     do targetlist last            # in the list
++1     do destroy last
++2     do targetlist last            # gone, and out of the list
++1     do spawn 0x351 0 0 -300 0 0   # a medikit takes the same number
++2     do targetlist last            # not a target
++1     quit
