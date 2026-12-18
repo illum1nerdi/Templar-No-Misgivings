@@ -1392,7 +1392,7 @@ world/actors/actor.cpp	Actor::I_clrFeignDeath	u8		Ultima 8 intrinsic table only 
 world/actors/actor.cpp	Actor::I_clrImmortal	checked	10e8:2192	+0x13 bit1
 world/actors/actor.cpp	Actor::I_clrInCombat	fixed	10e8:31a1	via clearInCombat
 world/actors/actor.cpp	Actor::I_clrWithstandDeath	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
-world/actors/actor.cpp	Actor::I_createActor	fixed	10e8:25b1	see Actor::createActor; weapon fixed (#PR)
+world/actors/actor.cpp	Actor::I_createActor	fixed	10e8:25b1	see Actor::createActor; weapon fixed (#267)
 world/actors/actor.cpp	Actor::I_createActorCru	checked	10a0:3d3f	spawner path checked in #124 (10d8:0247)
 world/actors/actor.cpp	Actor::I_doAnim	todo		demo address 10e8:0245 lands inside 10e8:0152 (NPC data load), not doAnim: find the real one
 world/actors/actor.cpp	Actor::I_getAirWalkEnabled	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
@@ -1461,7 +1461,7 @@ world/actors/actor.cpp	Actor::canSeeControlledActor	fixed	1100:00c2	(#120)
 world/actors/actor.cpp	Actor::canSeeControlledActorScummVM	u8		kept as the non-Crusader path; Crusader uses canSeeControlledActor (1100:00c2, fixed #120)
 world/actors/actor.cpp	Actor::clearInCombat	fixed	10e8:31a1	Remorse: weapon away (action 0xB) if not controlled, fast, ready; no early return
 world/actors/actor.cpp	Actor::collideMove	na		Item::collideMove plus reticle/selection refresh (Templar UI glue)
-world/actors/actor.cpp	Actor::createActor	fixed	10e8:25b1	usecode createActor: 10e8:2378 free NPC number (or reuse 2..255 not on screen and not shapes 0x3ac/0x4dc/0x524/0x4d9/0x4e0, destroying it), record cleared + HP = NPC data max (10e8:2608), 10e8:0152 weapon from NPC data +0x18 (table 1478:20c6 = WPNSHAPES) in a free weapon slot, active; default activities. Fixed the weapon (#PR); number reuse and current-map placement not ported
+world/actors/actor.cpp	Actor::createActor	fixed	10e8:25b1	usecode createActor: 10e8:2378 free NPC number (or reuse 2..255 not on screen and not shapes 0x3ac/0x4dc/0x524/0x4d9/0x4e0, destroying it), record cleared + HP = NPC data max (10e8:2608), 10e8:0152 weapon from NPC data +0x18 (table 1478:20c6 = WPNSHAPES) in a free weapon slot, active; default activities. Fixed the weapon (#267); number reuse and current-map placement not ported
 world/actors/actor.cpp	Actor::createActorCru	checked		see docs/accuracy.md
 world/actors/actor.cpp	Actor::die	checked	1128:026b	death branch of 1128:026b: HP 0 (10e8:3556), kill all its processes but type 0x21 (11d0:0d0e), dead flag +0x13 bit 0 (10e8:201d) last, with 10a0:25d0 = out of target list + item flag 0x8000 (broken) unless already broken. Matches ScummVM's common part except that the original leaves the in-combat flag (+0x59 bit 3) set
 world/actors/actor.cpp	Actor::dieCru	fixed	1128:0cc7	fall direction in sixteenths (#170)
