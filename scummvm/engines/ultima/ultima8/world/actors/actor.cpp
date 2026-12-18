@@ -2534,10 +2534,33 @@ uint32 Actor::I_doAnim(const uint8 *args, unsigned int /*argsize*/) {
 	ARG_ACTOR_FROM_PTR(actor);
 	ARG_UINT16(anim);
 	ARG_UINT16(dir); // seems to be 0-8
+#ifdef TEMPLAR
+	ARG_UINT16(priority);
+	ARG_UINT16(killAnims);
+#else
 	ARG_NULL16(); // uint16? almost always 10000 in U8. Seems to be "priority" or something?
 	ARG_NULL16(); // uint16? appears to be 0 or 1. Some flag?
+#endif
 
 	if (!actor) return 0;
+
+#ifdef TEMPLAR
+	// CRUSADER.EXE 10e8:0252 (the intrinsic is the NPC animation starter
+	// itself): a dead NPC plays nothing; priority 0 refuses while the NPC
+	// has an animation running, otherwise it refuses when the priority is
+	// below the number of its running animations; the last argument kills
+	// those animations first. ScummVM ignored both arguments and animated
+	// dead NPCs.
+	if (GAME_IS_CRUSADER) {
+		if (actor->isDead())
+			return 0;
+		const uint32 running = Kernel::get_instance()->getNumProcesses(actor->getObjId(), ActorAnimProcess::ACTOR_ANIM_PROC_TYPE);
+		if (priority < (priority == 0 ? (running ? 1u : 0u) : running))
+			return 0;
+		if (killAnims)
+			Kernel::get_instance()->killProcesses(actor->getObjId(), ActorAnimProcess::ACTOR_ANIM_PROC_TYPE, true);
+	}
+#endif
 
 	//
 	// HACK: In Crusader, we do translation on the animations so we want to remap

@@ -1,0 +1,14 @@
+{
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "doanim npc 4 anim 0x1F priority 10000 kill 0: started, 1 running",
+    "doanim npc 4 anim 0x1F priority 0 kill 0: refused, 1 running",
+    "doanim npc 4 anim 0x1F priority 1 kill 0: started, 2 running",
+    "doanim npc 4 anim 0x1F priority 1 kill 0: refused, 2 running",
+    "doanim npc 4 anim 0x1F priority 10000 kill 1: started, 1 running",
+    "death npc 4 facing 6 hit from 16 falls backwards",
+    "hit npc 4 hp 0 attack process 1 anim 1",
+    "doanim npc 4 anim 0x1F priority 10000 kill 1: refused, 1 running"
+  ]
+}

@@ -61,6 +61,7 @@
 #include "ultima/ultima8/world/actors/actor.h"
 #include "ultima/ultima8/kernel/kernel.h"
 #include "ultima/ultima8/world/actors/actor_anim_process.h"
+#include "ultima/ultima8/misc/direction_util.h"
 #include "ultima/ultima8/world/sprite_process.h"
 #include "ultima/ultima8/world/gravity_process.h"
 #include "ultima/ultima8/world/super_sprite_process.h"
@@ -2411,6 +2412,30 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		for (int t = 0; t < 16; t++)
 			if (counts[t])
 				logEvent("strongerweapon shape 0x%X type %d count %d", shape, t, counts[t]);
+		return true;
+	}
+	else if (!strcmp(what, "doanim")) {
+		// "doanim NPC ANIM PRIORITY KILL": usecode doAnim (CRUSADER.EXE
+		// 10e8:0252) in the NPC's own direction; logs the process it started
+		// (0 = refused) and how many animations the NPC then runs.
+		int npc = 0, anim = 0, prio = 0, kill = 0;
+		if (sscanf(arg, "%d %i %d %d", &npc, &anim, &prio, &kill) != 4)
+			return false;
+		Actor *a = getActor(static_cast<ObjId>(npc));
+		if (!a)
+			return false;
+		const uint32 ptr = UCMachine::objectToPtr(a->getObjId());
+		const uint16 dir = static_cast<uint16>(Direction_ToUsecodeDir(a->getDir()));
+		uint8 args[12] = {static_cast<uint8>(ptr), static_cast<uint8>(ptr >> 8),
+		                  static_cast<uint8>(ptr >> 16), static_cast<uint8>(ptr >> 24),
+		                  static_cast<uint8>(anim), static_cast<uint8>(anim >> 8),
+		                  static_cast<uint8>(dir), static_cast<uint8>(dir >> 8),
+		                  static_cast<uint8>(prio), static_cast<uint8>(prio >> 8),
+		                  static_cast<uint8>(kill), static_cast<uint8>(kill >> 8)};
+		const uint32 pid = Actor::I_doAnim(args, sizeof(args));
+		logEvent("doanim npc %d anim 0x%X priority %d kill %d: %s, %u running", npc, anim, prio, kill,
+		         pid ? "started" : "refused",
+		         Kernel::get_instance()->getNumProcesses(a->getObjId(), ActorAnimProcess::ACTOR_ANIM_PROC_TYPE));
 		return true;
 	}
 	else if (!strcmp(what, "targetlist")) {
