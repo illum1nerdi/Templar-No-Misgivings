@@ -57,6 +57,14 @@ void aspectBox(int index, int x, int y, int w, int h, int &bx, int &by, int &bw,
 /** True if the box for this index is no wider than w x h (worth offering on that display). */
 bool aspectFitsWidth(int index, int w, int h);
 
+/*
+ * The WINDOW SIZE choices on a display of maxW x maxH pixels: the common
+ * sizes that fit on it (both sides no bigger), then the display's own size
+ * if it isn't one of them, smallest first. maxW or maxH <= 0 (display not
+ * known): every common size. Returns the count written (at most maxOut).
+ */
+int windowSizeChoices(int maxW, int maxH, int *ws, int *hs, int maxOut);
+
 } // End of namespace Templar
 
 #endif

@@ -86,4 +86,39 @@ bool aspectFitsWidth(int index, int w, int h) {
 	return bh == h;
 }
 
+static const struct { int w, h; } kWindowSizes[] = {
+	{ 640, 480 }, { 800, 600 }, { 1024, 768 }, { 1280, 720 }, { 1280, 800 },
+	{ 1366, 768 }, { 1600, 900 }, { 1920, 1080 }, { 1920, 1200 }, { 2560, 1440 }, { 3840, 2160 }
+};
+
+int windowSizeChoices(int maxW, int maxH, int *ws, int *hs, int maxOut) {
+	const bool known = maxW > 0 && maxH > 0;
+	int n = 0;
+	bool haveDisplay = false;
+	for (unsigned i = 0; i < sizeof(kWindowSizes) / sizeof(kWindowSizes[0]) && n < maxOut; i++) {
+		const int w = kWindowSizes[i].w, h = kWindowSizes[i].h;
+		if (known && (w > maxW || h > maxH))
+			continue;
+		if (known && w == maxW && h == maxH)
+			haveDisplay = true;
+		ws[n] = w;
+		hs[n] = h;
+		n++;
+	}
+	if (known && !haveDisplay && n < maxOut) {
+		// The display's own size, in order by area.
+		int at = n;
+		while (at > 0 && (long)ws[at - 1] * hs[at - 1] > (long)maxW * maxH)
+			at--;
+		for (int j = n; j > at; j--) {
+			ws[j] = ws[j - 1];
+			hs[j] = hs[j - 1];
+		}
+		ws[at] = maxW;
+		hs[at] = maxH;
+		n++;
+	}
+	return n;
+}
+
 } // End of namespace Templar
