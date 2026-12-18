@@ -826,8 +826,17 @@ static uint16 getIdOfNextItemInList(const Common::Array<Item *> &items, uint16 c
 void MainActor::nextWeapon() {
 	Common::Array<Item *> weapons;
 	getItemsWithShapeFamily(weapons, ShapeInfo::SF_CRUWEAPON, true);
+#ifdef TEMPLAR
+	const uint32 rawLast = AnimDat::getActionNumberForSequence(_lastAnim, this);
+#endif
 	_activeWeapon = getIdOfNextItemInList(weapons, _activeWeapon);
 
+#ifdef TEMPLAR
+	if (GAME_IS_CRUSADER) {
+		cruWeaponPose(rawLast);
+		return;
+	}
+#endif
 	// Update combat stance in case we switched big/small weapon.
 	if (_lastAnim == Animation::combatStand) {
 		if (isBusy()) {
@@ -840,7 +849,34 @@ void MainActor::nextWeapon() {
 }
 
 #ifdef TEMPLAR
+// CRUSADER.EXE 13e8:0c72 (next weapon, W key): after the switch the
+// Silencer takes the new weapon's pose at once, first frame, no animation
+// process (1130:32af): kneeling -> kneeling with the weapon, otherwise the
+// combat stand, unless his last anim was stand, walk, unready, teleport-in,
+// electrocuted, jump or landing (1130:0014). Nothing while an anim process
+// runs (10e8:0119): ScummVM killed it, and only re-posed from combat stand.
+void MainActor::cruWeaponPose(uint32 rawLast) {
+	Animation::Sequence pose;
+	if (isKneeling())
+		pose = Animation::kneel;
+	else if (rawLast == Animation::standCru || rawLast == Animation::walkCru ||
+	         rawLast == Animation::unreadySmallWeapon || rawLast == Animation::unreadyLargeWeapon ||
+	         rawLast == Animation::teleportIn || rawLast == Animation::electrocuted ||
+	         rawLast == Animation::quickJumpCru || rawLast == Animation::jumpLanding)
+		return;
+	else
+		pose = Animation::combatStand;
+	if (!isBusy())
+		setToStartOfAnim(pose);
+}
+
 void MainActor::setActiveWeapon(uint16 id) {
+	if (GAME_IS_CRUSADER) {
+		const uint32 rawLast = AnimDat::getActionNumberForSequence(_lastAnim, this);
+		_activeWeapon = id;
+		cruWeaponPose(rawLast);
+		return;
+	}
 	_activeWeapon = id;
 	// Update combat stance in case we switched big/small weapon (as nextWeapon).
 	if (_lastAnim == Animation::combatStand) {

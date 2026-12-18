@@ -151,3 +151,4 @@ carry across a resync.
 | `engines/ultima/ultima8/world/actors/actor.cpp` | Crusader usecode doAnim uses its priority and kill arguments and refuses dead NPCs, as `10e8:0252`. |
 | `engines/ultima/ultima8/world/actors/attack_process.cpp/.h` | Crusader attack process waits on its pathfinder directly, without the extra 10-tick delay, as `1108:141b`. |
 | `engines/ultima/ultima8/world/current_map.cpp/.h` | Crusader auto-aim target picker as `1120:0158`: halved units, slope-ratio directions, NPC/occluding targets win over nearer others, none past 0x400. |
+| `engines/ultima/ultima8/world/actors/main_actor.cpp/.h`, `actor.cpp` | Crusader weapon switch sets the new weapon's kneeling/combat stand pose at once unless an anim runs, as `13e8:0c72`/`1130:32af`; setEquipCru only stores the weapon (`10e8:362d`). |
