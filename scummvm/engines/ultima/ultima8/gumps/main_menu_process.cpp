@@ -26,6 +26,11 @@
 #include "ultima/ultima8/audio/music_process.h"
 #include "ultima/ultima8/world/actors/main_actor.h"
 
+#ifdef TEMPLAR
+#include "game/templar-search.h"
+#include "ultima/ultima8/kernel/kernel.h"
+#endif
+
 namespace Ultima {
 namespace Ultima8 {
 
@@ -43,6 +48,10 @@ void MainMenuProcess::run() {
 		MusicProcess::get_instance()->playCombatMusic(0);
 	}
 
+#ifdef TEMPLAR
+	if (avatar && avatar->isDead())
+		Templar::logEvent("death menu tick %u", Kernel::get_instance()->getTickNum());
+#endif
 	MenuGump::showMenu();
 
 	terminate();
