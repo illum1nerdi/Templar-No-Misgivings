@@ -1487,8 +1487,8 @@ world/actors/actor.cpp	Actor::giveTreasure	u8		Ultima 8 combat path (Crusader da
 world/actors/actor.cpp	Actor::hasAnim	na		anim-data lookup helper
 world/actors/actor.cpp	Actor::isBusy	checked	10e8:0119	has anim process (0xF0)
 world/actors/actor.cpp	Actor::isFalling	checked	10e8:1f0e	original reads NPC +0x59 bit1, set by the gravity process (1038:0395) while it lives = ScummVM gravity pid active
-world/actors/actor.cpp	Actor::killAllButCombatProcesses	todo		type keep-list (F0,F2,208,21D,220,238,243): compare with the original kill calls (11d0:0d0e callers)
-world/actors/actor.cpp	Actor::killAllButFallAnims	todo		compare with the original death/hit kill sequence (1128:026b area)
+world/actors/actor.cpp	Actor::killAllButCombatProcesses	u8		only called from receiveHitU8 (via killAllButFallAnims); Crusader hits go through receiveHitCru
+world/actors/actor.cpp	Actor::killAllButFallAnims	u8		only called from receiveHitU8 and dieU8
 world/actors/actor.cpp	Actor::loadData	na		our save format
 world/actors/actor.cpp	Actor::loadMonsterStats	na		dispatcher (Crusader part: loadMonsterStatsCru)
 world/actors/actor.cpp	Actor::loadMonsterStatsCru	todo		ScummVM TODO: no default weapon; original NPC data load gives the weapon (10e8:0152); str = maxHp/2 (see getMaxHP note)
@@ -1513,7 +1513,7 @@ world/actors/actor.cpp	Actor::setToStartOfAnim	na		anim-data helper (frame + fli
 world/actors/actor.cpp	Actor::teleport	na		map move glue (I_teleport 10e8:29f2 checked separately)
 world/actors/actor.cpp	Actor::tookHitCru	todo		compare with hurt-frame handling (AFF_HURTY) in the original anim step 1150:1906
 world/actors/actor.cpp	Actor::tryAnim	checked		see docs/accuracy.md
-world/actors/actor.cpp	Actor::turnTowardDir	todo		turn anim sequence; compare with 10e8:3263 (turn toward) and 1148:009c
+world/actors/actor.cpp	Actor::turnTowardDir	todo	1148:009c	orig: anim kneeling 0x2e, else in combat and !arg4: obj 1 small/none 4, large 0x25, NPC 4; else surrender (+0x5a bit 0) 0x3c or 0. 8-dir anims round odd dirs up. No turn if same dir, or target is +-1 (16 dirs) unless arg3 (force). Steps doAnim(anim, cur +-i) for i = 0..diff by 2 (8-dir) or 1, starting AT the current dir, same anim throughout (ScummVM skips the current dir and ends on a stand anim, ignores kneeling and the +-1 skip). Callers: 10e8:3263 usecode (force from usecode, arg4 0), pace 1100:0708 (0,0), 1108:14f6 (1, first==0), 1110:0428 (per field 0x25, 1), 13e8:2dad (1,0), 13e8:307f (0,0), 1108:06b9 many; map to ScummVM callers before porting
 world/actors/actor.cpp	Actor::~Actor	na		process/object glue
 world/actors/actor_anim_process.cpp	ActorAnimProcess::ActorAnimProcess	na		process/object glue
 world/actors/actor_anim_process.cpp	ActorAnimProcess::doFireWeaponCru	todo		fire frame → fireWeapon (1128:11da fixed #184): compare the caller side in 1150:1906
@@ -1595,7 +1595,7 @@ world/actors/avatar_gravity_process.cpp	AvatarGravityProcess::loadData	na		our s
 world/actors/avatar_gravity_process.cpp	AvatarGravityProcess::run	todo		ledge hang via climb40 while a move key is held: compare with the original fall/hang (1038:06d2 area)
 world/actors/avatar_gravity_process.cpp	AvatarGravityProcess::saveData	na		our save format
 world/actors/avatar_mover_process.cpp	AvatarMoverProcess::AvatarMoverProcess	na		process glue
-world/actors/avatar_mover_process.cpp	AvatarMoverProcess::checkTurn	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
+world/actors/avatar_mover_process.cpp	AvatarMoverProcess::checkTurn	u8		only called from U8AvatarMoverProcess
 world/actors/avatar_mover_process.cpp	AvatarMoverProcess::getMovementFlagAxes	na		input mapping glue
 world/actors/avatar_mover_process.cpp	AvatarMoverProcess::getTurnDirForTurnFlags	na		input mapping glue
 world/actors/avatar_mover_process.cpp	AvatarMoverProcess::loadData	na		our save format
@@ -1603,11 +1603,11 @@ world/actors/avatar_mover_process.cpp	AvatarMoverProcess::onActionDown	na		input
 world/actors/avatar_mover_process.cpp	AvatarMoverProcess::onActionUp	na		input mapping glue
 world/actors/avatar_mover_process.cpp	AvatarMoverProcess::onMouseDown	na		mouse movement input (original moves by keyboard only)
 world/actors/avatar_mover_process.cpp	AvatarMoverProcess::onMouseUp	na		mouse movement input (original moves by keyboard only)
-world/actors/avatar_mover_process.cpp	AvatarMoverProcess::putAwayWeapon	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
+world/actors/avatar_mover_process.cpp	AvatarMoverProcess::putAwayWeapon	u8		only called from U8AvatarMoverProcess
 world/actors/avatar_mover_process.cpp	AvatarMoverProcess::run	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
 world/actors/avatar_mover_process.cpp	AvatarMoverProcess::saveData	na		our save format
-world/actors/avatar_mover_process.cpp	AvatarMoverProcess::slowFromRun	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
-world/actors/avatar_mover_process.cpp	AvatarMoverProcess::standUpIfNeeded	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
+world/actors/avatar_mover_process.cpp	AvatarMoverProcess::slowFromRun	u8		only called from U8AvatarMoverProcess
+world/actors/avatar_mover_process.cpp	AvatarMoverProcess::standUpIfNeeded	u8		only called from U8AvatarMoverProcess
 world/actors/avatar_mover_process.cpp	AvatarMoverProcess::turnToDirection	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
 world/actors/avatar_mover_process.cpp	AvatarMoverProcess::~AvatarMoverProcess	na		process glue
 world/actors/battery_charger_process.cpp	BatteryChargerProcess::BatteryChargerProcess	fixed	1128:1f1a	always object 1, sets stasis, target 10e8:3483, sfx 0xa4
@@ -1908,7 +1908,7 @@ world/current_map.cpp	CurrentMap::canExistAtCru	fixed	1148:0b67	(#133)
 world/current_map.cpp	CurrentMap::canExistAtPointCru	fixed	10a0:406b	(#138)
 world/current_map.cpp	CurrentMap::canWake	checked		see docs/accuracy.md
 world/current_map.cpp	CurrentMap::clear	na		item list / container bookkeeping
-world/current_map.cpp	CurrentMap::clipMapChunks	todo		core map query: compare with the original sweep/search (10e0 segment)
+world/current_map.cpp	CurrentMap::clipMapChunks	na		bounds helper for the map searches
 world/current_map.cpp	CurrentMap::countChunks	na		item list / container bookkeeping
 world/current_map.cpp	CurrentMap::createEggHatcher	na		item list / container bookkeeping
 world/current_map.cpp	CurrentMap::findBestTargetItem	todo		auto-aim target list: compare with the original target selection (fireWeapon 1128:11da)
@@ -1931,7 +1931,7 @@ world/current_map.cpp	CurrentMap::scanForValidPosition	todo	10e0:162f	DOS ground
 world/current_map.cpp	CurrentMap::setChunkFast	todo		fast area by chunk: original caches in per camera chunk (10a8:13dd, open item #102); compare
 world/current_map.cpp	CurrentMap::setChunkFastTemplar	deviation		owner rule: wake zone >= 1280x720 / whole view (enemy-ai notes)
 world/current_map.cpp	CurrentMap::setFastAtPoint	todo		fast area by chunk: original caches in per camera chunk (10a8:13dd, open item #102); compare
-world/current_map.cpp	CurrentMap::setWholeMapFast	todo		fast area by chunk: original caches in per camera chunk (10a8:13dd, open item #102); compare
+world/current_map.cpp	CurrentMap::setWholeMapFast	na		used by the minimap (Templar feature) and the debugger only
 world/current_map.cpp	CurrentMap::surfaceSearch	todo		core map query: compare with the original sweep/search (10e0 segment)
 world/current_map.cpp	CurrentMap::sweepTest	todo	10e0:0b39	DOS sweep 10e0:0b39 (+032e per item); flag 8 = support search depth 9 (+0x1c)
 world/current_map.cpp	CurrentMap::unsetChunkFast	todo		fast area by chunk: original caches in per camera chunk (10a8:13dd, open item #102); compare
@@ -2027,7 +2027,7 @@ world/item.cpp	Item::I_getDirFromItem	fixed	10a0:1a3f	(dir to item2 + 4) % 8 as 
 world/item.cpp	Item::I_getDirFromTo16	fixed	10d0:01c7	ratio vs 4, 4/3, 3/4, 1/4 (Direction_CruDirTo16); test dir16-intrinsics
 world/item.cpp	Item::I_getDirToCoords	fixed	10a0:19e9	10d0:0120 on halved points (Direction_CruDirTo); test dir-intrinsics
 world/item.cpp	Item::I_getDirToItem	fixed	10a0:1a74	as getDirToCoords to item2; test dir-intrinsics
-world/item.cpp	Item::I_getEtherealTop	todo		demo address lands in 10a8:2680 (pops the ethereal top, clears flag 0x800): find the peek routine
+world/item.cpp	Item::I_getEtherealTop	checked	10a8:26ee	returns the ethereal top word 1478:7de8 (no count check; 0 when empty in practice); 10a8:26c4 pops, 10a8:2680 pops and clears flag 0x800
 world/item.cpp	Item::I_getFamily	checked	10a0:0fc4	typeinfo byte 1 >> 4 & 0x1f
 world/item.cpp	Item::I_getFamilyOfType	checked	10f8:054d	same for a shape
 world/item.cpp	Item::I_getFootpadData	checked	10a0:1aa9	x/y swapped when flag 0x20 (FLIPPED), z
