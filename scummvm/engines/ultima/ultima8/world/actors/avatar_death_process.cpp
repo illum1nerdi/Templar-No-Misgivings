@@ -32,6 +32,9 @@
 #include "ultima/ultima8/gfx/palette_manager.h"
 #include "ultima/ultima8/audio/audio_process.h"
 #include "ultima/ultima8/world/get_object.h"
+#ifdef TEMPLAR
+#include "game/templar-search.h"
+#endif
 
 namespace Ultima {
 namespace Ultima8 {
@@ -79,7 +82,15 @@ void AvatarDeathProcess::run() {
 		// a couple of seconds before showing menu
 		AudioProcess *ap = AudioProcess::get_instance();
 		ap->playSFX(9, 0x10, 0, 1);
+#ifdef TEMPLAR
+		// The DOS original never opens the menu by itself (Esc does, batch 77);
+		// Illuminerdi chose to keep it automatic, 5 seconds after the sound.
+		DelayProcess *delayproc = new DelayProcess(kCruDeathMenuDelay);
+		Templar::logEvent("avatar death: sfx 9 tick %u, menu in %d ticks",
+		                  Kernel::get_instance()->getTickNum(), kCruDeathMenuDelay);
+#else
 		DelayProcess *delayproc = new DelayProcess(120);
+#endif
 		Kernel::get_instance()->addProcess(delayproc);
 		menuproc->waitFor(delayproc);
 	}

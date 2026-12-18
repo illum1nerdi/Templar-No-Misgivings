@@ -34,6 +34,10 @@ public:
 	ENABLE_RUNTIME_CLASSTYPE()
 
 	void run() override;
+#ifdef TEMPLAR
+	//! Kernel ticks (60 Hz) from the death sound to the main menu: 5 s (Illuminerdi).
+	static const int kCruDeathMenuDelay = 300;
+#endif
 
 	bool loadData(Common::ReadStream *rs, uint32 version);
 	void saveData(Common::WriteStream *ws) override;
