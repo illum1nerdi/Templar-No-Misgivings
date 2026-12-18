@@ -2,7 +2,7 @@
   "01-loadout.png": "f3b7395bae8f591bb00df602fef82f52",
   "02-dropped.png": "323cf0bb33a854db2f908ebe78bf0c04",
   "03-closed.png": "e60d04b22e2b38a9cbf9dac63bc28f67",
-  "04-fired.png": "502a9e4cc49fab0a8bfbeb0286ad8bf4",
+  "04-fired.png": "e68367a23b95a17ab805ea19b14fba13",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

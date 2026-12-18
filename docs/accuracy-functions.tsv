@@ -1452,7 +1452,7 @@ world/actors/actor.cpp	Actor::I_setWithstandDeath	u8		Ultima 8 intrinsic table o
 world/actors/actor.cpp	Actor::I_teleport	todo	10e8:29f2	10e8:29f2: on current map: leave fast area (10a0:2dad) only if the map changes, unlink 10a8:1ced + 10a8:2680; set x,y,z,map; then 1120:0066 frees the whole target list and 1120:0000 allocates an empty one (100 entries; ScummVM keeps 200 and never clears); camera moveTo 1180:0cba if obj 1 and the camera follows 1 (2bc6); relink on current map (10a8:24a8), no usecode justMoved event, no enter-fast-area. ScummVM: ethereal void then move (justMoved, leave/enter fast area). Before porting the target-list clear, check in DOS how the list refills (moveTo re-cache?). Batch 74: the target list only refills on enter fast area (10a0:2b30 adds targetable, not broken items via 1120:0098; also setShape 10a0:06a5 and unbreak 10a0:260f), so after a teleport only items that enter the fast area again are targets; check in DOS before porting
 world/actors/actor.cpp	Actor::I_turnToward	checked	10e8:3263	= 1148:009c(npc, dir, dir16, 0): same; skips when dir == current or (no dir16 and dir is one step either side in 16 dirs) like ScummVM; shapes without 16 dirs round odd dirs up before the compare (turn anim loop is turnTowardDir's row)
 world/actors/actor.cpp	Actor::activeWeaponIsSmall	na		unused
-world/actors/actor.cpp	Actor::addFireAnimOffsets	todo		fire origin from the attack frame of the fire/kneel-fire anim: compare with the original bullet spawn (1138:09c9 area, aim-spread notes)
+world/actors/actor.cpp	Actor::addFireAnimOffsets	checked	1148:065d	1148:065d: first frame of the fire anim (1128:2105 translation, kneeling 10e8:2208) with attack offsets (1178:002e): x ((v<<5)>>11)<<4, y (v>>11)<<4 halved, z (b&0xf)<<3; same decoding as AnimFrame::cru_attack*. The crosshair uses only z (see CrosshairProcess::run)
 world/actors/actor.cpp	Actor::animDirMode	na		direction mode from anim data (data driven)
 world/actors/actor.cpp	Actor::areEnemiesNear	u8		Ultima 8 combat path (Crusader damage is receiveHitCru, fixed #168)
 world/actors/actor.cpp	Actor::assignObjId	na		object glue (construction, ids, debug)
@@ -1897,7 +1897,7 @@ world/create_item_process.cpp	CreateItemProcess::saveData	na		our save format / 
 world/create_item_process.cpp	CreateItemProcess::~CreateItemProcess	na		object/process glue
 world/crosshair_process.cpp	CrosshairProcess::CrosshairProcess	na		object/process glue
 world/crosshair_process.cpp	CrosshairProcess::loadData	na		our save format / map loading glue
-world/crosshair_process.cpp	CrosshairProcess::run	todo		combat crosshair: compare with the original crosshair drawing/placement
+world/crosshair_process.cpp	CrosshairProcess::run	fixed	1130:0708	1130:0708 (callers 1130:0299 draw weapon, 1130:087f, 1130:10cf keyboard turn K/M +-up to 0x14 deg): 200 halved along angle 27d4 (1000 = reset: dir*22.5+270) from footprint middle 10a0:029a/02de, z + fire frame z (1148:065d; x/y offsets discarded). Fixed base point (ScummVM: corner + fire x/y offsets). Untargeted shots aim at the crosshair sprite (1138:0e88 -> 1138:09c9). Crosshair removed in 1130:0692. Test crosshair-centre
 world/crosshair_process.cpp	CrosshairProcess::saveData	na		our save format / map loading glue
 world/crosshair_process.cpp	CrosshairProcess::~CrosshairProcess	na		object/process glue
 world/current_map.cpp	CurrentMap::CurrentMap	na		object/process glue
