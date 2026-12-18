@@ -1415,16 +1415,16 @@ public:
 			z.value = displayZoomSetting() - kZoomMinQuarters;
 			z.desc = zoomHelp(ow, oh);
 			Widget &hz = row(kHudZoom, Widget::kChoice, "HUD ZOOM", "");
-			for (int i = kHudZoomMinHalves; i <= kHudZoomMaxHalves; i++) {
+			for (int i = kHudZoomMinQuarters; i <= kHudZoomMaxQuarters; i++) {
 				char buf[16];
 				formatHudZoom(i, buf, sizeof(buf));
 				hz.choices.push_back(Common::String(buf) + "X");
 			}
-			hz.value = hudZoomSetting() - kHudZoomMinHalves;
+			hz.value = hudZoomSetting() - kHudZoomMinQuarters;
 			hz.desc = hudZoomHelp();
 			Widget &mz = row(kMinimapZoom, Widget::kChoice, "MINIMAP ZOOM", "");
 			mz.choices = hz.choices;
-			mz.value = minimapZoomSetting() - kHudZoomMinHalves;
+			mz.value = minimapZoomSetting() - kHudZoomMinQuarters;
 			mz.desc = minimapZoomHelp();
 			{
 				// Scanlines and CRT only on screens 720 pixels tall or more.
@@ -1833,11 +1833,11 @@ public:
 			break;
 		}
 		case kHudZoom:
-			setHudZoomSetting(w.value + kHudZoomMinHalves);
+			setHudZoomSetting(w.value + kHudZoomMinQuarters);
 			w.desc = hudZoomHelp();
 			break;
 		case kMinimapZoom:
-			setMinimapZoomSetting(w.value + kHudZoomMinHalves);
+			setMinimapZoomSetting(w.value + kHudZoomMinQuarters);
 			w.desc = minimapZoomHelp();
 			break;
 		case kFiltering:

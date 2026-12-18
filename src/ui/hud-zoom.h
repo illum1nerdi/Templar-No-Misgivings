@@ -24,12 +24,12 @@
 
 namespace Templar {
 
-/** The hud_zoom setting in halves (1 = 0.5x ... 6 = 3x; default 2 = 1x). */
+/** The hud_zoom setting in quarters (2 = 0.5x, 3 = 0.75x ... 12 = 3x; default 4 = 1x). */
 int hudZoomSetting();
-void setHudZoomSetting(int halves);
+void setHudZoomSetting(int quarters);
 /** The minimap_zoom setting: the minimap's own scale, same steps and rules as the HUD's. */
 int minimapZoomSetting();
-void setMinimapZoomSetting(int halves);
+void setMinimapZoomSetting(int quarters);
 
 /** The HUD's scale right now (HUD pixels to game pixels). */
 HudScale currentHudScale();
