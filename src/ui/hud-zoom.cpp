@@ -33,23 +33,23 @@ using namespace Ultima::Ultima8;
 
 static int zoomSetting(const char *key) {
 	if (!ConfMan.hasKey(key))
-		return kHudZoomDefaultHalves;
-	const int halves = parseHudZoom(ConfMan.get(key).c_str());
-	return halves < 0 ? (int)kHudZoomDefaultHalves : halves;
+		return kHudZoomDefaultQuarters;
+	const int quarters = parseHudZoom(ConfMan.get(key).c_str());
+	return quarters < 0 ? (int)kHudZoomDefaultQuarters : quarters;
 }
 
-static void setZoomSetting(const char *key, int halves) {
+static void setZoomSetting(const char *key, int quarters) {
 	char buf[16];
-	formatHudZoom(CLIP<int>(halves, kHudZoomMinHalves, kHudZoomMaxHalves), buf, sizeof(buf));
+	formatHudZoom(CLIP<int>(quarters, kHudZoomMinQuarters, kHudZoomMaxQuarters), buf, sizeof(buf));
 	ConfMan.set(key, buf);
 }
 
 int hudZoomSetting() { return zoomSetting("hud_zoom"); }
-void setHudZoomSetting(int halves) { setZoomSetting("hud_zoom", halves); }
+void setHudZoomSetting(int quarters) { setZoomSetting("hud_zoom", quarters); }
 int minimapZoomSetting() { return zoomSetting("minimap_zoom"); }
-void setMinimapZoomSetting(int halves) { setZoomSetting("minimap_zoom", halves); }
+void setMinimapZoomSetting(int quarters) { setZoomSetting("minimap_zoom", quarters); }
 
-static HudScale scaleFor(int zoomHalves) {
+static HudScale scaleFor(int zoomQuarters) {
 	int w = 640, h = 480;
 	Ultima8Engine *engine = Ultima8Engine::get_instance();
 	if (engine && engine->getDesktopGump()) {
@@ -59,7 +59,7 @@ static HudScale scaleFor(int zoomHalves) {
 	} else {
 		displayGameViewSize(w, h);
 	}
-	return hudScaleFor(displayOriginalScale16(), displayZoomScale16(), zoomHalves, w, h);
+	return hudScaleFor(displayOriginalScale16(), displayZoomScale16(), zoomQuarters, w, h);
 }
 
 HudScale currentHudScale() { return scaleFor(hudZoomSetting()); }

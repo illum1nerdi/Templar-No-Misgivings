@@ -178,8 +178,8 @@ static const SettingKey kSettings[] = {
 	{ "view_zoom", "view_zoom", "text", "How big the game is drawn: 0.5 to 2 in steps of 0.25. 1 = the original's size: 480 game\n"
 	                                      "# lines top to bottom, as 640x480 filled the screen's height (3 screen pixels per game pixel\n"
 	                                      "# at 1440p, 2.25 at 1080p). A wider screen shows more at the sides; lower shows more, higher less." },
-	{ "minimap_zoom", "minimap_zoom", "text", "How big the minimap is drawn, separately from the HUD: 0.5 to 3 in steps of 0.5 (default 1)." },
-	{ "hud_zoom", "hud_zoom", "text", "How big the HUD (status bar, pickups) is drawn: 0.5 to 3 in steps of 0.5 (default 1).\n"
+	{ "minimap_zoom", "minimap_zoom", "text", "How big the minimap is drawn, separately from the HUD: 0.5 to 3 in steps of 0.25 (default 1)." },
+	{ "hud_zoom", "hud_zoom", "text", "How big the HUD (status bar, pickups) is drawn: 0.5 to 3 in steps of 0.25 (default 1).\n"
 	                                    "# 1 is the original's size on the screen (as at zoom 1), whatever the zoom." },
 	{ "music_volume", "music_volume", "int", "Music volume, 0-256." },
 	{ "sfx_volume", "sfx_volume", "int", "Sound effects volume, 0-256." },

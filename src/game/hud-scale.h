@@ -29,11 +29,11 @@
 
 namespace Templar {
 
-/** HUD zoom steps, in halves: 1 = 0.5x, 2 = 1x (default) ... 6 = 3x. */
+/** HUD zoom steps, in quarters: 2 = 0.5x, 3 = 0.75x, 4 = 1x (default) ... 12 = 3x. */
 enum {
-	kHudZoomMinHalves = 1,
-	kHudZoomMaxHalves = 6,
-	kHudZoomDefaultHalves = 2
+	kHudZoomMinQuarters = 2,
+	kHudZoomMaxQuarters = 12,
+	kHudZoomDefaultQuarters = 4
 };
 
 /**
@@ -53,22 +53,22 @@ struct HudScale {
 	bool isWhole() const { return num % den == 0; }
 };
 
-/** "0.5", "1", "1.5x" ... "3" -> halves. -1 if not a HUD zoom step. */
+/** "0.5", "0.75", "1", "1.25x" ... "3" -> quarters. -1 if not a HUD zoom step. */
 int parseHudZoom(const char *s);
-/** The ini spelling ("0.5", "1" ... "3") into buf. */
-void formatHudZoom(int halves, char *buf, size_t size);
+/** The ini spelling ("0.5", "0.75", "1" ... "3") into buf. */
+void formatHudZoom(int quarters, char *buf, size_t size);
 
 /**
  * The HUD's scale for a game view of viewW x viewH game pixels drawn at
  * zoom16 screen pixels per game pixel (sixteenths, platform/zoom-math.h),
  * where original16 is the original's size on this screen (the HUD's 1x)
- * and hudZoomHalves the HUD zoom setting. The HUD's 1x is the larger of the
+ * and hudZoomQuarters the HUD zoom setting. The HUD's 1x is the larger of the
  * original size and the zoom (so it is never under one game pixel at 1x);
- * one HUD pixel covers max(original, zoom) * hudZoom / (2 * zoom) game
- * pixels, lowered (to a half step, not below 1) when the HUD would not fit
+ * one HUD pixel covers max(original, zoom) * hudZoom / (4 * zoom) game
+ * pixels, lowered (to a quarter step, not below 1) when the HUD would not fit
  * kHudMinWidth x kHudMinHeight.
  */
-HudScale hudScaleFor(int original16, int zoom16, int hudZoomHalves, int viewW, int viewH);
+HudScale hudScaleFor(int original16, int zoom16, int hudZoomQuarters, int viewW, int viewH);
 
 /**
  * One axis of the HUD's sharp bilinear scale: for destination pixel u
