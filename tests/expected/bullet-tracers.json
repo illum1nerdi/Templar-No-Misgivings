@@ -1,15 +1,14 @@
 {
-  "01-leaving-gun.png": "51a8c6cd5181f43e0fece42b06f0ce59",
-  "02-in-flight.png": "5d0fc449f06bfe9db8e6b20e92363bc2",
-  "03-reaching-worker.png": "b7ef0ae6598499b56d82f75bf6d65732",
+  "01-leaving-gun.png": "77d55f90c4761dc1561608869b095238",
+  "02-in-flight.png": "57f06d4a2737ba86b63ccde7f56dc772",
+  "03-reaching-worker.png": "021b0241678bca9233e34e53cd52c2c1",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 114: search auto 9263 shape 0x102 (nearest)",
     "reticle on 4 shape 0x2F6 at 61464 59776 48",
     "reticle on 4 shape 0x2F6 at 61464 59776 48",
-    "reticle on 4 shape 0x2F6 at 61528 59776 48",
-    "reticle on 9284 shape 0xAA at 62012 60068 16",
-    "reticle on 3 shape 0x2FD at 61326 60290 48"
+    "reticle on 4 shape 0x2F6 at 61464 59776 48",
+    "reticle on 3 shape 0x2FD at 61294 60290 48"
   ]
 }

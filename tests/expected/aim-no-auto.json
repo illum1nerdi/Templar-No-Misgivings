@@ -1,7 +1,7 @@
 {
-  "01-leaving-gun.png": "09113f04f329563c07217b5063ae0383",
-  "02-through-crosshair.png": "20895189eb8087e966456324844f3652",
-  "03-past-crosshair.png": "f0b0299a664dd48323c9e434a3b3d5ba",
+  "01-leaving-gun.png": "85c6455097ccb4cae319238a246eb640",
+  "02-through-crosshair.png": "e352ffe54aa61adcf6ec9bae62b591a3",
+  "03-past-crosshair.png": "c8d13493843b502f35bffac07de487d7",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

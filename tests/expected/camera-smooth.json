@@ -1,7 +1,7 @@
 {
   "01-walking.png": "b51bf25a59393199db1f143c00d787f8",
-  "02-walking.png": "bd1a55be6667eb4830a1bd007651107e",
-  "03-settled.png": "eeb3576e6ff98c4d55c80bf49639dcc2",
+  "02-walking.png": "a3a8de53390cfa45f90026e313850bd7",
+  "03-settled.png": "fe7504e50c7062102728c6102980b4c0",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

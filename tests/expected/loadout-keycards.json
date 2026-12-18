@@ -1,7 +1,7 @@
 {
-  "01-none.png": "1f800a72312f1ceeccd1a36760fd6a4c",
-  "02-keycards.png": "f55c9e2efba22dc6c63ede09740b862e",
-  "03-still-open.png": "f55c9e2efba22dc6c63ede09740b862e",
+  "01-none.png": "f3b7395bae8f591bb00df602fef82f52",
+  "02-keycards.png": "9310f6a9743d1815c7fac5bda7f36059",
+  "03-still-open.png": "9310f6a9743d1815c7fac5bda7f36059",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

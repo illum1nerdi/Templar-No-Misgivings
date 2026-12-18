@@ -1,6 +1,6 @@
 {
   "01-standing.png": "b81faa18fded45060778e4dbc1c0c0df",
-  "02-crouched.png": "80e83e2343202d0372affafb2649410f",
+  "02-crouched.png": "84788f043741eb832bc441f0856f1370",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

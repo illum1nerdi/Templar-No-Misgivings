@@ -291,6 +291,12 @@ public:
 	//! do nothing. Returns an anim process or 0 if no move needed.
 	//! If a previous pid is specified, wait for that process.
 	uint16 turnTowardDir(Direction dir, ProcId prevpid = 0);
+#ifdef TEMPLAR
+	//! Crusader turn (CRUSADER.EXE 1148:009c): one animation, stepping from
+	//! the current direction, kneeling NPCs stay kneeling
+	uint16 turnTowardDirCru(Direction dir, ProcId prevpid);
+	static bool _cruTurnLog;
+#endif
 
 	//! create an actor, assign objid, make it ethereal and load monster stats.
 	static Actor *createActor(uint32 shape, uint32 frame);

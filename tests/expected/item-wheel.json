@@ -2,7 +2,7 @@
   "00-b-ring.png": "fab92f017e34345d3932eddd1eb3f13c",
   "01-wheel.png": "c733d77e29db1f1387a0d271cf28f6c2",
   "02-wheel-right.png": "61f10e6186769ed741d597a1a6481f0d",
-  "03-selected.png": "b98dee309739371e596f9de0ba69827f",
+  "03-selected.png": "d6e6a579e23156bc0ab679032b4a15bc",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

@@ -1715,6 +1715,21 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		         Item::I_getDirFromTo16(a, 8), v[4], v[5], v[6], Item::I_getClosestDirectionInRange(a, 14));
 		return true;
 	}
+	else if (!strcmp(what, "turn")) {
+		// "turn NPC DIR": Actor::turnTowardDir (CRUSADER.EXE 1148:009c),
+		// logging the animation and the direction of every step.
+		int npc = 0, dir = 0;
+		if (sscanf(arg, "%d %d", &npc, &dir) != 2)
+			return false;
+		Actor *a = getActor(static_cast<ObjId>(npc));
+		if (!a)
+			return false;
+		logEvent("turn npc %d from %d (kneeling %d)", npc, static_cast<int>(a->getDir()), a->isKneeling() ? 1 : 0);
+		Actor::_cruTurnLog = true;
+		a->turnTowardDir(static_cast<Direction>(dir & 15));
+		Actor::_cruTurnLog = false;
+		return true;
+	}
 	else if (!strcmp(what, "firedist")) {
 		// "firedist ID|last": Item::fireDistance (usecode I_fireDistance,
 		// CRUSADER.EXE 1128:1755) from the Silencer to that item, facing it.

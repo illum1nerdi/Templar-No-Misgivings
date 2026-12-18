@@ -1,6 +1,6 @@
 {
   "01-wheel.png": "5dedb05d3634773d57de5a60640f92ac",
-  "02-loadout.png": "016e4a8a339612823302e791860d1aaf",
+  "02-loadout.png": "be68cd582cd51f663a1eaf1cc2b704db",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

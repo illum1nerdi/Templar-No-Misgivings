@@ -1,7 +1,7 @@
 {
-  "01-typing.png": "3441479421230962b857ddccb424c3e8",
-  "02-page-full.png": "82c578983802559446da9d140c9afc62",
-  "03-last-page.png": "5ff874c37a3d4a750320c64f9977c82b",
+  "01-typing.png": "359bfe00333433464080235a7269e4ff",
+  "02-page-full.png": "c5265b3db43d3c3bb6d9e0a2010ff062",
+  "03-last-page.png": "2e8cc7ca900e36bf412433bb3b472099",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

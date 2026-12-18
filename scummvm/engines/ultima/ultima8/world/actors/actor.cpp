@@ -749,6 +749,14 @@ DirectionMode Actor::animDirMode(Animation::Sequence anim) const {
 }
 
 uint16 Actor::turnTowardDir(Direction targetdir, ProcId prevpid /* = 0 */) {
+#ifdef TEMPLAR
+	// The Silencer's own turns stay as they were (movement feel; his
+	// callers in 13e8 pass other force flags, not mapped yet).
+	// Combat turns too stay as they were: the attack process waits on them
+	// and stopped attacking with the original stepping (not traced yet).
+	if (GAME_IS_CRUSADER && _objId != kMainActorId && !(isInCombat() && !hasActorFlags(ACT_COMBATRUN) && !isKneeling()))
+		return turnTowardDirCru(targetdir, prevpid);
+#endif
 	bool combatRun = hasActorFlags(Actor::ACT_COMBATRUN);
 	Direction curdir = getDir();
 	bool combat = isInCombat() && !combatRun;
@@ -816,6 +824,65 @@ uint16 Actor::turnTowardDir(Direction targetdir, ProcId prevpid /* = 0 */) {
 
 	return animpid;
 }
+
+#ifdef TEMPLAR
+bool Actor::_cruTurnLog = false;
+
+// CRUSADER.EXE 1148:009c (via 10e8:3263 and the NPC processes): the turn
+// plays one animation for every step: kneel when kneeling, combat stand in
+// combat, surrender stand when surrendered, else stand. The steps start
+// at the current direction and go the shorter way to the target, inclusive.
+// ScummVM ignored kneeling (the NPC stood up), skipped the current direction
+// and ended on a separate stand animation.
+// Not ported: the original skips a turn of one 16-direction step unless the
+// caller forces it (callers differ, see the accuracy tracker note); the
+// Silencer and standing combat turns still go the ScummVM way.
+uint16 Actor::turnTowardDirCru(Direction targetdir, ProcId prevpid) {
+	if (targetdir == dir_current || targetdir == dir_invalid)
+		return 0;
+	Animation::Sequence anim = Animation::stand;
+	if (isKneeling())
+		anim = Animation::kneel;
+	else if (isInCombat() && !hasActorFlags(ACT_COMBATRUN))
+		anim = Animation::combatStand;
+	else if (hasActorFlags(ACT_SURRENDERED))
+		anim = Animation::surrenderStand;
+
+	int cur = static_cast<int>(getDir()) & 15;
+	int tgt = static_cast<int>(targetdir) & 15;
+	// The original rounds odd directions up for 8-direction animations, so
+	// such a turn to an odd direction ends one step past it. ScummVM's
+	// callers wait to face the exact direction (an attacking NPC would never
+	// fire), so like ScummVM a turn between odd and even goes in 16 steps.
+	const bool sixteen = animDirMode(anim) == dirmode_16dirs || ((cur ^ tgt) & 1);
+	if (cur == tgt)
+		return 0;
+	const int back = tgt < cur ? cur - tgt : cur + 16 - tgt;
+	const int fwd = 16 - back;
+	const bool up = back > fwd;
+	const int count = MIN(back, fwd) + 1;
+	const int step = sixteen ? 1 : 2;
+
+	Common::String dirs;
+	ProcId animpid = 0;
+	for (int i = 0; i < count; i += step) {
+		const int d = (up ? cur + i : cur - i) & 15;
+		animpid = doAnim(anim, static_cast<Direction>(d));
+		if (prevpid) {
+			Process *proc = Kernel::get_instance()->getProcess(animpid);
+			if (proc)
+				proc->waitFor(prevpid);
+		}
+		prevpid = animpid;
+		if (_cruTurnLog)
+			dirs += Common::String::format(" %d", d);
+	}
+	if (_cruTurnLog)
+		Templar::logEvent("turn npc %u to %d: anim %d dirs%s", getObjId(), static_cast<int>(targetdir),
+		                  static_cast<int>(anim), dirs.c_str());
+	return animpid;
+}
+#endif
 
 uint16 Actor::setActivity(int activity) {
 	if (GAME_IS_CRUSADER)
