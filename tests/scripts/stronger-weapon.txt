@@ -1,0 +1,14 @@
+# Spawn weapon on the hardest difficulty vs the original (CRUSADER.EXE v1.21
+# 10a0:3b10): shape 0x57A has no case there and takes the default type 7.
+# ScummVM gave it 0xD or 0xF (a No Regret weapon shape). Counts are from
+# the seeded random source, so only the types matter.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return              # NEW GAME on the main menu
+f1200  key press return              # Loose Cannon
++600   key press escape              # skip the briefing
++10    do strongerweapon 0x57A 20    # type 7 only
++1     do strongerweapon 0x2FD 20    # guard: 0xC or 3
++1     quit
