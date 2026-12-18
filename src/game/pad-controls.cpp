@@ -66,6 +66,7 @@
 #include "ultima/ultima8/world/gravity_process.h"
 #include "ultima/ultima8/world/super_sprite_process.h"
 #include "ultima/ultima8/world/actors/attack_process.h"
+#include "ultima/ultima8/world/actors/pathfinder_process.h"
 #include "ultima/ultima8/world/fire_type.h"
 #include "ultima/ultima8/world/current_map.h"
 #include "ultima/ultima8/world/camera_process.h"
@@ -2436,6 +2437,27 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		logEvent("doanim npc %d anim 0x%X priority %d kill %d: %s, %u running", npc, anim, prio, kill,
 		         pid ? "started" : "refused",
 		         Kernel::get_instance()->getNumProcesses(a->getObjId(), ActorAnimProcess::ACTOR_ANIM_PROC_TYPE));
+		return true;
+	}
+	else if (!strcmp(what, "attackpath")) {
+		// "attackpath NPC": the attack process walks to its target as its
+		// tactics do (AttackProcess::pathfindToItemInNPCData, CRUSADER.EXE
+		// 1108:141b), the pathfinder is ended at once, and the attack process
+		// is logged as waiting or not. "attackpath NPC state" logs it again.
+		int npc = 0;
+		char mode[16] = "";
+		if (sscanf(arg, "%d %15s", &npc, mode) < 1)
+			return false;
+		Actor *a = getActor(static_cast<ObjId>(npc));
+		AttackProcess *ap = a ? a->getAttackProcess() : nullptr;
+		if (!ap)
+			return false;
+		if (strcmp(mode, "state")) {
+			ap->pathfindForScript();
+			Kernel::get_instance()->killProcesses(a->getObjId(), PathfinderProcess::PATHFINDER_PROC_TYPE, true);
+		}
+		logEvent("attackpath npc %d tick %u: attack process %s", npc, Kernel::get_instance()->getTickNum(),
+		         ap->is_suspended() ? "waiting" : "running");
 		return true;
 	}
 	else if (!strcmp(what, "targetlist")) {

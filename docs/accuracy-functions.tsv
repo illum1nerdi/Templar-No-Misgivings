@@ -1567,7 +1567,7 @@ world/actors/attack_process.cpp	AttackProcess::genericAttack	fixed	1108:14f6	(#1
 world/actors/attack_process.cpp	AttackProcess::getAttackData	checked	1108:06b9	tactic interpreter data slots (#120); ScummVM bound check skips the last slot (harmless)
 world/actors/attack_process.cpp	AttackProcess::getRandomAttackSoundRegret	na		No Regret only
 world/actors/attack_process.cpp	AttackProcess::loadData	na		our save format
-world/actors/attack_process.cpp	AttackProcess::pathfindToItemInNPCData	todo		pathfind to target (range 12, 0x80) + delay 10: compare with the tactic op that starts it
+world/actors/attack_process.cpp	AttackProcess::pathfindToItemInNPCData	fixed	1108:141b	1108:141b: +0x7d/+0x7e cleared, +0x96 set, pathfinder 1110:01dc to NPC record +0x64 (target) with 12, 0, stop 0x40 halved, no turn; waits on it directly. Fixed: no 10-tick delay (#271)
 world/actors/attack_process.cpp	AttackProcess::randomTurnCru	fixed	1108:17a5	(#165)
 world/actors/attack_process.cpp	AttackProcess::readNextWordRaw	checked	1108:06b9	tactic interpreter (#120)
 world/actors/attack_process.cpp	AttackProcess::readNextWordWithData	checked	1108:06b9	tactic interpreter (#120)

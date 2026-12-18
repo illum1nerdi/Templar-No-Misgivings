@@ -1168,6 +1168,14 @@ void AttackProcess::pathfindToItemInNPCData() {
 	Actor *target = getActor(_target);
 
 	Process *pathproc = new CruPathfinderProcess(a, target, 12, 0x80, false);
+#ifdef TEMPLAR
+	// CRUSADER.EXE 1108:141b waits on the pathfinder itself (11e0:1018);
+	// ScummVM added a 10-tick delay after it, so NPCs that had walked to
+	// their target stood still a sixth of a second before acting. The
+	// kernel runs each process once a tick, so there is no tight loop.
+	Kernel::get_instance()->addProcess(pathproc);
+	waitFor(pathproc);
+#else
 	// In case pathfinding fails delay for a bit to ensure we don't get
 	// stuck in a tight loop using all the cpu
 	Process *delayproc = new DelayProcess(10);
@@ -1175,6 +1183,7 @@ void AttackProcess::pathfindToItemInNPCData() {
 	Kernel::get_instance()->addProcess(delayproc);
 	delayproc->waitFor(pathproc);
 	waitFor(delayproc);
+#endif
 }
 
 bool AttackProcess::timer4and5Update(int now) {

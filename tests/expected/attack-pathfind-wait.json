@@ -1,0 +1,9 @@
+{
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "npcact 3 5: activity 5 last 3 combat 1 ready 0 anim 2 procs 0xF0 0x259",
+    "attackpath npc 3 tick 102: attack process running",
+    "attackpath npc 3 tick 104: attack process running"
+  ]
+}

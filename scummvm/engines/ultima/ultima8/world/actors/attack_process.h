@@ -131,6 +131,8 @@ public:
 	static bool _logTurns;
 	//! The idle random turn toward a direction (original 1148:009c)
 	static ProcId randomTurnCru(Actor *a, Direction dir);
+	//! Pathfind to the target as the tactic code does (script do attackpath)
+	void pathfindForScript() { pathfindToItemInNPCData(); }
 private:
 #else
 	void checkRandomAttackSound(int now, uint32 shapeno);
