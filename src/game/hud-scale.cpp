@@ -45,17 +45,15 @@ int parseHudZoom(const char *in) {
 	const double v = strtod(s, &end);
 	if (!end || *end != '\0')
 		return -1;
-	const int halves = (int)floor(v * 2.0 + 0.5);
-	if (halves < kHudZoomMinHalves || halves > kHudZoomMaxHalves || (double)halves != v * 2.0)
+	const int quarters = (int)floor(v * 4.0 + 0.5);
+	if (quarters < kHudZoomMinQuarters || quarters > kHudZoomMaxQuarters || (double)quarters != v * 4.0)
 		return -1;
-	return halves;
+	return quarters;
 }
 
-void formatHudZoom(int halves, char *buf, size_t size) {
-	if (halves % 2)
-		snprintf(buf, size, "%d.5", halves / 2);
-	else
-		snprintf(buf, size, "%d", halves / 2);
+void formatHudZoom(int quarters, char *buf, size_t size) {
+	static const char *const kFractions[4] = { "", ".25", ".5", ".75" };
+	snprintf(buf, size, "%d%s", quarters / 4, kFractions[quarters % 4]);
 }
 
 static int gcd(int a, int b) {
@@ -73,29 +71,29 @@ static HudScale reduce(int num, int den) {
 	return s;
 }
 
-HudScale hudScaleFor(int original16, int zoom16, int hudZoomHalves, int viewW, int viewH) {
+HudScale hudScaleFor(int original16, int zoom16, int hudZoomQuarters, int viewW, int viewH) {
 	if (original16 < kScaleOne)
 		original16 = kScaleOne;
 	if (zoom16 < kScaleOne)
 		zoom16 = kScaleOne;
-	if (hudZoomHalves < kHudZoomMinHalves || hudZoomHalves > kHudZoomMaxHalves)
-		hudZoomHalves = kHudZoomDefaultHalves;
+	if (hudZoomQuarters < kHudZoomMinQuarters || hudZoomQuarters > kHudZoomMaxQuarters)
+		hudZoomQuarters = kHudZoomDefaultQuarters;
 	// The HUD's 1x: the original size, or the zoom when that's bigger (a
 	// zoom past the original size never shrinks the HUD under a game pixel).
 	const int base = original16 > zoom16 ? original16 : zoom16;
-	// Screen pixels per HUD pixel: base/16 * hudZoom/2; per game pixel: zoom/16.
-	int num = base * hudZoomHalves, den = 2 * zoom16;
-	// Fit: the largest half step that still leaves kHudMinWidth x kHudMinHeight.
+	// Screen pixels per HUD pixel: base/16 * hudZoom/4; per game pixel: zoom/16.
+	int num = base * hudZoomQuarters, den = 4 * zoom16;
+	// Fit: the largest quarter step that still leaves kHudMinWidth x kHudMinHeight.
 	if ((long)num * kHudMinWidth > (long)den * viewW || (long)num * kHudMinHeight > (long)den * viewH) {
-		int fit = 2 * viewW / kHudMinWidth;
-		if (2 * viewH / kHudMinHeight < fit)
-			fit = 2 * viewH / kHudMinHeight;
-		if (fit < 2)
-			fit = 2;
+		int fit = 4 * viewW / kHudMinWidth;
+		if (4 * viewH / kHudMinHeight < fit)
+			fit = 4 * viewH / kHudMinHeight;
+		if (fit < 4)
+			fit = 4;
 		// Never raise a small HUD zoom to fit: only lower a big one.
-		if ((long)fit * den < 2L * num) {
+		if ((long)fit * den < 4L * num) {
 			num = fit;
-			den = 2;
+			den = 4;
 		}
 	}
 	return reduce(num, den);
