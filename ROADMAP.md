@@ -206,6 +206,7 @@ that landed them.
 | Aim: **AIM** in Options > Gameplay (`aim_mode`, PRECISE by default): the Silencer's shots leave his gun's barrel (found in each weapon's own overlay picture for the facing and stance) and land very close to the aim crosshair (spread 20% of the original, shotgun pellets 50%: a narrow cone around it); ORIGINAL keeps the game's. **AUTO AIM** (`auto_aim`, on): off drops lock-on and the targeting reticle, shots go to the crosshair. Tracers start at the barrel and stay lit there for their first frames; tests aim-no-auto, bullet-tracers | #206 |
 | Tracers fade in over their first 20 game pixels from the barrel (the Silencer's 16 poses vs all-round aim) and are 30% shorter (tail 1.4 ticks, at most 224 units) | #210 |
 | Debug menu AIM page: TRACER FADE-IN (`tracer_fade_px`, 0-60 game px, default 20) and TRACER LENGTH (`tracer_length`, 20-200%, default 100%) | #212 |
+| Options > Video WINDOW SIZE offers only sizes that fit on the current display, plus the display's own size (e.g. 2400x1080 on a phone); `--display-size` stands in for the display in tests; test window-size-display | this PR |
 
 ## Phase 1: standalone port, parity with ScummVM
 
