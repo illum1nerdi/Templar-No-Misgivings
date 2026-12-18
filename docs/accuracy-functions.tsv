@@ -224,7 +224,7 @@ games/cru_game.cpp	CruGame::~CruGame	na
 games/game.cpp	Game::Game	na		
 games/game.cpp	Game::I_playCredits	checked	13e8:003f	starts the credits process (vtable 0x62d5); UI only
 games/game.cpp	Game::I_playDemoScreen	na		demo only (v1.21 address is another intrinsic)
-games/game.cpp	Game::I_playEndgame	todo		endgame sequence vs original not compared
+games/game.cpp	Game::I_playEndgame	na	-	Ultima 8 only: not in the No Remorse or No Regret intrinsic tables
 games/game.cpp	Game::createGame	na		port
 games/game.cpp	Game::~Game	na		
 games/game_data.cpp	GameData::GameData	na		data access/loading
@@ -1585,11 +1585,11 @@ world/actors/attack_process.cpp	AttackProcess::timer4and5Update	checked	1108:14f
 world/actors/attack_process.cpp	AttackProcess::~AttackProcess	na		process glue
 world/actors/auto_firer_process.cpp	AutoFirerProcess::AutoFirerProcess	na		process glue
 world/actors/auto_firer_process.cpp	AutoFirerProcess::loadData	na		our save format
-world/actors/auto_firer_process.cpp	AutoFirerProcess::run	todo	1130:30b7	original AutoFirer (ctor 1130:3002, type 0x260, ptr 1478:283f) is made by the fire handler 1158:005f for the Silencer with a damage-type-6 weapon while fire is held (1478:2843 set by 1130:2790), repeats every 6 ticks firing weapon 0x38d via 1158:005f (flag 2844) while it has shots (10e8:3a17), else ends; while it runs, ordinary fire frames do not shoot. ScummVM fires one extra shot 10 ticks after the fire frame: needs a DOS check of the weapon and rate
+world/actors/auto_firer_process.cpp	AutoFirerProcess::run	todo	1130:30b7	original AutoFirer (ctor 1130:3002, type 0x260, ptr 1478:283f) is made by the fire handler 1158:005f for the Silencer with a damage-type-6 weapon while fire is held (1478:2843 set by 1130:2790), repeats every 6 ticks firing weapon 0x38d via 1158:005f (flag 2844) while it has shots (10e8:3a17), else ends; while it runs, ordinary fire frames do not shoot. ScummVM fires one extra shot 10 ticks after the fire frame: needs a DOS check of the weapon and rate. Batch 75 detail: fire handler 1158:005f (obj 1, fire type 6 via 1118:0528): no AutoFirer and fire held (2843) -> make one (1130:3002: sleep period 6 via 11e0:187e) and shoot this frame; AutoFirer exists -> kill it if fire is up, and ordinary fire frames return without a shot. Run 1130:30b7: weapon 0x38d (PL-1) with energy (10e8:3a17) -> shot via 1158:005f with 2844 set; no energy -> nothing but keeps running; other weapon -> ends. Port needs a DOS run (state m1play + PL-1) to confirm the 6-tick rate
 world/actors/auto_firer_process.cpp	AutoFirerProcess::saveData	na		our save format
 world/actors/avatar_death_process.cpp	AvatarDeathProcess::AvatarDeathProcess	na		process glue
 world/actors/avatar_death_process.cpp	AvatarDeathProcess::loadData	na		our save format
-world/actors/avatar_death_process.cpp	AvatarDeathProcess::run	todo	1128:00b1	original DeathSilence process (ctor 1128:000e, type 0x261, made in 1128:026b when obj 1 dies) waits 1 tick, plays sfx 9 (12d8:0476: volume 0x40, priority 0xff) and ends; it does not open the menu (who does, and when, not found). ScummVM: sfx 9, menu after 120 ticks
+world/actors/avatar_death_process.cpp	AvatarDeathProcess::run	todo	1128:00b1	original DeathSilence process (ctor 1128:000e, type 0x261, made in 1128:026b when obj 1 dies) waits 1 tick, plays sfx 9 (12d8:0476: volume 0x40, priority 0xff) and ends; it does not open the menu (who does, and when, not found). ScummVM: sfx 9, menu after 120 ticks. Batch 75: the main menu gump 13c8:0000 is only made by new game 1020:0000 and the Esc menu 13e8:10c3 (key handler; when he is dead the key handler still runs with the in-control flag off), so no death code opens it directly
 world/actors/avatar_death_process.cpp	AvatarDeathProcess::saveData	na		our save format
 world/actors/avatar_gravity_process.cpp	AvatarGravityProcess::AvatarGravityProcess	na		process glue
 world/actors/avatar_gravity_process.cpp	AvatarGravityProcess::loadData	na		our save format
