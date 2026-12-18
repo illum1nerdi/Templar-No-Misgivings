@@ -2097,7 +2097,7 @@ world/item.cpp	Item::I_setQuality	fixed	10a0:0cee	family 1 only (ScummVM: any bu
 world/item.cpp	Item::I_setQuantity	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_setShape	checked	10a0:06a5	target list add/remove when the solid bit changes (1120:0098/00fe); ScummVM setShape handles targets
 world/item.cpp	Item::I_setUnkEggType	na		No Regret table only
-world/item.cpp	Item::I_shoot	fixed	10a0:38d1	Crusader via Item::cruShoot: halved target (ScummVM used it as world), speeds from 1040:00a6 (#PR)
+world/item.cpp	Item::I_shoot	fixed	10a0:38d1	Crusader via Item::cruShoot: halved target (ScummVM used it as world), speeds from 1040:00a6 (#264)
 world/item.cpp	Item::I_touch	checked	10a0:2514	repaint only (1198); nothing to do in our renderer
 world/item.cpp	Item::I_unequip	checked	10a0:2a68	event 0xB (mask 0x800)
 world/item.cpp	Item::I_use	fixed	10a0:2667	no use event for a dead NPC or an in-combat NPC other than object 1 (1f2d = isInCombat); test use-stasis-combat
@@ -2139,7 +2139,7 @@ world/item.cpp	Item::closeBark	u8		Ultima 8 barks
 world/item.cpp	Item::closeGump	u8		Ultima 8 container gumps
 world/item.cpp	Item::collideMove	todo	10e0:0b39	sweep/hit handling vs original sweep; large, needs a dedicated pass
 world/item.cpp	Item::countNearby	na		helper for intrinsics (checked via their own rows)
-world/item.cpp	Item::cruShoot	fixed	10a0:38d1	Templar: usecode shoot (#PR)
+world/item.cpp	Item::cruShoot	fixed	10a0:38d1	Templar: usecode shoot (#264)
 world/item.cpp	Item::cruUseAllowed	fixed	10a0:2667	Templar helper for I_use NPC checks; test use-stasis-combat
 world/item.cpp	Item::destroy	todo	10a8:1b7f	original delete: object 1 never deleted; drops it from the target list (1120:00fe) when 10a0:30a8/30d2 and not 264c; clears the reticle target (1130:03d0) if it was it; contents moved out (1088:0505); unlinks (10a8:1ced or ethereal 1b43), z = 0xfe (free), clears two bitsets (2cb7, 2cbb), kills its processes (11d0:0d0e item, 0xc, 0x21). Compare side effects with ScummVM's destroy
 world/item.cpp	Item::dropItemsOnDestroyCru	fixed	10a0:1365	Templar port of the I_destroy drop (see I_destroy)
@@ -2256,7 +2256,7 @@ world/minimap.cpp	MiniMap::save	na		our save format
 world/minimap.cpp	MiniMap::update	na		Templar minimap
 world/minimap.cpp	MiniMap::~MiniMap	na		Templar minimap
 world/missile_tracker.cpp	MissileTracker::MissileTracker	na		glue
-world/missile_tracker.cpp	MissileTracker::cruSpeeds	fixed	1040:00a6	Templar: range (max+|dx|+|dy|)/2 halved, steps, z cap speed/4, reach flag (#PR)
+world/missile_tracker.cpp	MissileTracker::cruSpeeds	fixed	1040:00a6	Templar: range (max+|dx|+|dy|)/2 halved, steps, z cap speed/4, reach flag (#264)
 world/missile_tracker.cpp	MissileTracker::init	checked	1040:00a6	U8 drag/throw path; Crusader shoot uses cruSpeeds (same z cap rules, range metric differs)
 world/missile_tracker.cpp	MissileTracker::isPathClear	u8		only used for Ultima 8 dragging/throwing
 world/missile_tracker.cpp	MissileTracker::launchItem	checked	1040:0290	hurl with the speeds (1038:12a6); Crusader shoot doubles x/y for world units in cruShoot
