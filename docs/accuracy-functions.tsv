@@ -1513,8 +1513,8 @@ world/actors/actor.cpp	Actor::setToStartOfAnim	na		anim-data helper (frame + fli
 world/actors/actor.cpp	Actor::teleport	na		map move glue (I_teleport 10e8:29f2 checked separately)
 world/actors/actor.cpp	Actor::tookHitCru	todo		compare with hurt-frame handling (AFF_HURTY) in the original anim step 1150:1906
 world/actors/actor.cpp	Actor::tryAnim	checked		see docs/accuracy.md
-world/actors/actor.cpp	Actor::turnTowardDir	fixed	1148:009c	NPCs out of combat via turnTowardDirCru (kneel anim, steps from current dir, one anim) (#PR). Not ported: 8-dir anims round odd dirs up; no turn for +-1 (16 dirs) unless arg3 force; Silencer (13e8:2dad/307f) and standing combat turns (attack process stopped attacking: trace before porting). Callers: 10e8:3263 usecode (force from usecode), pace 1100:0708 (0,0), 1108:14f6 (1, first==0), 1110:0428 (field 0x25, 1), 13e8:2dad (1,0), 13e8:307f (0,0), 1108:06b9
-world/actors/actor.cpp	Actor::turnTowardDirCru	fixed	1148:009c	Templar: NPC turns out of combat; see Actor::turnTowardDir (#PR)
+world/actors/actor.cpp	Actor::turnTowardDir	fixed	1148:009c	NPCs out of combat via turnTowardDirCru (kneel anim, steps from current dir, one anim) (#260). Not ported: 8-dir anims round odd dirs up; no turn for +-1 (16 dirs) unless arg3 force; Silencer (13e8:2dad/307f) and standing combat turns (attack process stopped attacking: trace before porting). Callers: 10e8:3263 usecode (force from usecode), pace 1100:0708 (0,0), 1108:14f6 (1, first==0), 1110:0428 (field 0x25, 1), 13e8:2dad (1,0), 13e8:307f (0,0), 1108:06b9
+world/actors/actor.cpp	Actor::turnTowardDirCru	fixed	1148:009c	Templar: NPC turns out of combat; see Actor::turnTowardDir (#260)
 world/actors/actor.cpp	Actor::~Actor	na		process/object glue
 world/actors/actor_anim_process.cpp	ActorAnimProcess::ActorAnimProcess	na		process/object glue
 world/actors/actor_anim_process.cpp	ActorAnimProcess::doFireWeaponCru	todo		fire frame → fireWeapon (1128:11da fixed #184): compare the caller side in 1150:1906
