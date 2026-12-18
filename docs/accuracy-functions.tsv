@@ -1956,7 +1956,7 @@ world/egg.cpp	Egg::I_setEggXRange	checked	1090:055b	high nibble of 7e09
 world/egg.cpp	Egg::I_setEggYRange	u8		Ultima 8 intrinsic table only
 world/egg.cpp	Egg::dumpInfo	na		object/process glue
 world/egg.cpp	Egg::hatch	checked	1090:05fd	event 7 / teleport process (#130)
-world/egg.cpp	Egg::leaveFastArea	todo	10a0:2dad	ScummVM resets the egg (un-hatches) on leave; the original leave routine 10a0:2dad has no egg reset (flags write 10a0:2545, target list 1120:00fe for typeflag 0x10 items unless flag 0x8000, kill procs type 0xc mask 0x21, snap egg 0x4fe remove). Find where the original keeps hatched state before changing
+world/egg.cpp	Egg::leaveFastArea	checked	10a0:2dad	equivalent: the original keeps hatched state in a per-egg hatcher process (ctor 1090:068b type 0x20f, +0x32 hatched, run 1090:0718) made on enter-fast-area (10a0:2b30: family 4, family 8 at frame 0, family 7 unless 1478:085f) and killed on leave (11d0:0d0e), so leaving resets it like ScummVM's reset(). Hatching also needs 1478:085f set
 world/egg.cpp	Egg::loadData	na		our save format
 world/egg.cpp	Egg::saveData	na		our save format
 world/egg.cpp	Egg::unhatch	checked	1090:065c	event 0x15 (#130)
@@ -1980,7 +1980,7 @@ world/fireball_process.cpp	FireballProcess::run	u8		Ultima 8 fireballs
 world/fireball_process.cpp	FireballProcess::saveData	na		our save format
 world/fireball_process.cpp	FireballProcess::terminate	u8		Ultima 8 fireballs
 world/glob_egg.cpp	GlobEgg::GlobEgg	na		object/process glue
-world/glob_egg.cpp	GlobEgg::enterFastArea	todo		glob expansion: compare with the original glob load (only expands in fast chunks, #39)
+world/glob_egg.cpp	GlobEgg::enterFastArea	todo	10a0:2b30	the original enter-fast-area (10a0:2b30) does not expand globs; find where globs are expanded (map load?) before comparing. Kept as is for the widescreen fast area (#39)
 world/glob_egg.cpp	GlobEgg::loadData	na		our save format
 world/glob_egg.cpp	GlobEgg::saveData	na		our save format
 world/glob_egg.cpp	GlobEgg::~GlobEgg	na		object/process glue
