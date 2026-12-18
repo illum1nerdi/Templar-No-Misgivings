@@ -1590,7 +1590,7 @@ world/actors/auto_firer_process.cpp	AutoFirerProcess::run	fixed	1130:30b7	ported
 world/actors/auto_firer_process.cpp	AutoFirerProcess::saveData	na		our save format
 world/actors/avatar_death_process.cpp	AvatarDeathProcess::AvatarDeathProcess	na		process glue
 world/actors/avatar_death_process.cpp	AvatarDeathProcess::loadData	na		our save format
-world/actors/avatar_death_process.cpp	AvatarDeathProcess::run	todo	1128:00b1	original DeathSilence process (ctor 1128:000e, type 0x261, made in 1128:026b when obj 1 dies) waits 1 tick, plays sfx 9 (12d8:0476: volume 0x40, priority 0xff) and ends; it does not open the menu (who does, and when, not found). ScummVM: sfx 9, menu after 120 ticks. Batch 75: the main menu gump 13c8:0000 is only made by new game 1020:0000 and the Esc menu 13e8:10c3 (key handler; when he is dead the key handler still runs with the in-control flag off), so no death code opens it directly
+world/actors/avatar_death_process.cpp	AvatarDeathProcess::run	todo	1128:00b1	DOS run (batch 77, m1play, Silencer killed by guards): DeathSilence ctor 1128:000e at the killing hit (1128:026b), its run 1128:00b1 (sfx 9) 181 ticks later in two runs (ctor asks 1 tick: 11e0:187e(1) + 11e0:19ba(1) delay it, not traced); then nothing: the world keeps running (guards walk) and no menu for 2000+ ticks; Enter, Space and A do nothing; Esc opens the main menu 13c8:0000 (key handler 13e8:14b4 still runs while dead). ScummVM: sfx 9 after the death anim + 150 ticks, then the main menu by itself 120 ticks later. Templar's menus refuse to open while dead (pauseGameWithMenu), so porting needs a UI decision (asked Illuminerdi)
 world/actors/avatar_death_process.cpp	AvatarDeathProcess::saveData	na		our save format
 world/actors/avatar_gravity_process.cpp	AvatarGravityProcess::AvatarGravityProcess	na		process glue
 world/actors/avatar_gravity_process.cpp	AvatarGravityProcess::loadData	na		our save format
@@ -1733,7 +1733,7 @@ world/actors/main_actor.cpp	MainActor::clearInCombat	checked	10e8:31a1	flag only
 world/actors/main_actor.cpp	MainActor::cruSlotFree	fixed	13e8:0330	Templar port: weapon 1-5 / ammo 6-10 / other 11-25 slots (10e8:2afb/2b25/2b5a)
 world/actors/main_actor.cpp	MainActor::cruWeaponPose	fixed	13e8:0c72	see nextWeapon
 world/actors/main_actor.cpp	MainActor::detonateBomb	fixed	13e8:1965	B key in the key handler 13e8:14b4: DETPAC (0x55F) search +-0x800 around x/y in the original's halved coordinates = +-0x1000 world (ScummVM 0x800); uses each top-level one (#252)
-world/actors/main_actor.cpp	MainActor::die	todo		Silencer death: stasis, death process after anim + 150-tick delay; compare with the original death path (1128:026b)
+world/actors/main_actor.cpp	MainActor::die	todo	1128:026b	see AvatarDeathProcess::run: original death branch makes DeathSilence (sfx 9, 181 ticks after the hit in DOS) and never opens the menu; Esc does. ScummVM: stasis, AvatarDeathProcess after anim + 150 ticks, menu 120 ticks later
 world/actors/main_actor.cpp	MainActor::dropWeapon	checked	13e8:14b4	key 0x420 in 13e8:14b4: controlled obj 1, active weapon; BA-40 0x32e only on difficulty >= 2; next weapon (13e8:0c72), remove from container (10a8:1ced), move to his x/y/z (10a8:1df5). Templar's empty-hands case kept
 world/actors/main_actor.cpp	MainActor::ensureGravityProcess	na		process glue
 world/actors/main_actor.cpp	MainActor::getArmourClass	u8		Ultima 8 stats/combat (not in the Crusader tables)
