@@ -2380,6 +2380,17 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		         egg ? (egg->hasCruSpawnData() ? ", spawn data set" : ", no spawn data") : "");
 		return true;
 	}
+	else if (!strcmp(what, "targetlist")) {
+		// "targetlist ID|last": whether an object number is in the auto-aim
+		// target list (CRUSADER.EXE 1120:00fe removes from it; Item::destroy).
+		const ObjId id = !strcmp(arg, "last") ? g_lastSpawned : static_cast<ObjId>(atoi(arg));
+		const Item *it = dynamic_cast<const Item *>(getObject(id));
+		const ShapeInfo *si = it ? it->getShapeInfo() : nullptr;
+		logEvent("targetlist %u %s item %s targetable %d", id,
+		         World::get_instance()->getCurrentMap()->isTargetItem(id) ? "in" : "out",
+		         it ? "yes" : "gone", si && si->is_targetable() ? 1 : 0);
+		return true;
+	}
 	else if (!strcmp(what, "destroy")) {
 		// "destroy ID|last": usecode I_destroy (CRUSADER.EXE 10a0:1365) on an item.
 		const ObjId id = !strcmp(arg, "last") ? g_lastSpawned : static_cast<ObjId>(atoi(arg));

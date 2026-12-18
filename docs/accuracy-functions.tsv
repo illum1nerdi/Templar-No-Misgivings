@@ -1463,7 +1463,7 @@ world/actors/actor.cpp	Actor::clearInCombat	fixed	10e8:31a1	Remorse: weapon away
 world/actors/actor.cpp	Actor::collideMove	na		Item::collideMove plus reticle/selection refresh (Templar UI glue)
 world/actors/actor.cpp	Actor::createActor	todo		used by I_createActor (10e8:25b1): compare together (create 10e8:2378, NPC data + weapon 10e8:0152)
 world/actors/actor.cpp	Actor::createActorCru	checked		see docs/accuracy.md
-world/actors/actor.cpp	Actor::die	todo		common part only (flags, HP 0); dieCru is the real check (callers 1128:026b)
+world/actors/actor.cpp	Actor::die	checked	1128:026b	death branch of 1128:026b: HP 0 (10e8:3556), kill all its processes but type 0x21 (11d0:0d0e), dead flag +0x13 bit 0 (10e8:201d) last, with 10a0:25d0 = out of target list + item flag 0x8000 (broken) unless already broken. Matches ScummVM's common part except that the original leaves the in-combat flag (+0x59 bit 3) set
 world/actors/actor.cpp	Actor::dieCru	fixed	1128:0cc7	fall direction in sixteenths (#170)
 world/actors/actor.cpp	Actor::dieU8	u8		
 world/actors/actor.cpp	Actor::doAnim	checked		see docs/accuracy.md
@@ -2141,7 +2141,7 @@ world/item.cpp	Item::collideMove	todo	10e0:0b39	sweep/hit handling vs original s
 world/item.cpp	Item::countNearby	na		helper for intrinsics (checked via their own rows)
 world/item.cpp	Item::cruShoot	fixed	10a0:38d1	Templar: usecode shoot (#264)
 world/item.cpp	Item::cruUseAllowed	fixed	10a0:2667	Templar helper for I_use NPC checks; test use-stasis-combat
-world/item.cpp	Item::destroy	todo	10a8:1b7f	original delete: object 1 never deleted; drops it from the target list (1120:00fe) when 10a0:30a8/30d2 and not 264c; clears the reticle target (1130:03d0) if it was it; contents moved out (1088:0505); unlinks (10a8:1ced or ethereal 1b43), z = 0xfe (free), clears two bitsets (2cb7, 2cbb), kills its processes (11d0:0d0e item, 0xc, 0x21). Compare side effects with ScummVM's destroy
+world/item.cpp	Item::destroy	fixed	10a8:1b7f	original delete: object 1 never deleted; targetable (typeflag byte 0/6 bit 4) and not broken -> out of the target list (1120:00fe); reticle on it -> re-pick now (1130:03d0); contents out (1088:0505); unlink (10a8:1ced or ethereal 1b43); z 0xfe; two bitsets cleared; its processes killed (11d0:0d0e). Fixed target list + reticle (#266); processes and object 1 left to ScummVM's DestroyItemProcess/MainActor
 world/item.cpp	Item::dropItemsOnDestroyCru	fixed	10a0:1365	Templar port of the I_destroy drop (see I_destroy)
 world/item.cpp	Item::dumpInfo	na		debug output
 world/item.cpp	Item::ensureGravityProcess	checked	1038:0395	new gravity process when none, as the original hurl/fall (1038:12a6, 1334)
