@@ -68,6 +68,8 @@ void displaySetZoomSetting(int quarters);
 void displaySetMenuOpen(bool open);
 /** Resize the window (ignored while full screen, which uses the whole display). */
 void displaySetWindowSize(int w, int h);
+/** The display's own size in pixels: WINDOW SIZE offers nothing bigger. 0, 0 if not known. */
+void displaySize(int &w, int &h);
 /** Full screen aspect ratio (platform/aspect.h index, 0 = the display's) and setting it now. */
 int displayAspectRatio();
 void displaySetAspectRatio(int index);

@@ -1,0 +1,16 @@
+{
+  "01-1280x720.png": "c1da2042620e254c2f91596047fe924f",
+  "02-2400x1080.png": "160e76ee5bd0fe1852ae1de69e88b988",
+  "03-640x480.png": "fcca2999a7d6b8d15e13f5a83763eefe",
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "window size 1280x800",
+    "window size 1366x768",
+    "window size 1600x900",
+    "window size 1920x1080",
+    "window size 2400x1080",
+    "window size 640x480"
+  ]
+}

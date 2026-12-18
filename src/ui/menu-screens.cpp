@@ -1316,11 +1316,6 @@ static MenuScreen *newRemapScreen() {
 // Options
 // ---------------------------------------------------------------------------
 
-struct Resolution { int w, h; };
-static const Resolution kResolutions[] = {
-	{ 640, 480 }, { 800, 600 }, { 1024, 768 }, { 1280, 720 }, { 1280, 800 },
-	{ 1366, 768 }, { 1600, 900 }, { 1920, 1080 }, { 1920, 1200 }, { 2560, 1440 }, { 3840, 2160 }
-};
 
 static Common::String audioQualityHelp() {
 	switch (Templar::audioSettings().quality) {
@@ -1393,16 +1388,7 @@ public:
 				full ? "The window's size when not full screen. Full screen always uses the whole display."
 				     : "The window's size. Zoom sets how big the game is drawn in it; the rest shows more of the map.");
 			const int cw = full ? confInt("width", 640) : ow, ch = full ? confInt("height", 480) : oh;
-			res.value = -1;
-			for (uint i = 0; i < ARRAYSIZE(kResolutions); i++) {
-				res.choices.push_back(Common::String::format("%d x %d", kResolutions[i].w, kResolutions[i].h));
-				if (kResolutions[i].w == cw && kResolutions[i].h == ch)
-					res.value = i;
-			}
-			if (res.value < 0) {
-				res.choices.push_back(Common::String::format("%d x %d", cw, ch));
-				res.value = res.choices.size() - 1;
-			}
+			fillWindowSizes(res, cw, ch);
 			{
 				Widget &a = row(kAspect, Widget::kChoice, "ASPECT RATIO", "");
 				fillAspectRatios(a);
@@ -1813,13 +1799,14 @@ public:
 			logEvent("refresh rate %d (display now %d Hz)", ConfMan.getInt("refresh_rate"), displayCurrentRefreshHz());
 			break;
 		case kResolution:
-			if (w.value < (int)ARRAYSIZE(kResolutions)) {
-				const Resolution &r = kResolutions[w.value];
+			if (w.value >= 0 && w.value < (int)_windowSizes.size()) {
+				const int rw = _windowSizes[w.value].x, rh = _windowSizes[w.value].y;
 				ConfMan.removeKey("width", Common::ConfigManager::kTransientDomain);
 				ConfMan.removeKey("height", Common::ConfigManager::kTransientDomain);
-				ConfMan.setInt("width", r.w);
-				ConfMan.setInt("height", r.h);
-				displaySetWindowSize(r.w, r.h); // the engine resizes on EVENT_SCREEN_CHANGED
+				ConfMan.setInt("width", rw);
+				ConfMan.setInt("height", rh);
+				displaySetWindowSize(rw, rh); // the engine resizes on EVENT_SCREEN_CHANGED
+				logEvent("window size %dx%d", rw, rh);
 			}
 			break;
 		case kZoom: {
@@ -2032,6 +2019,39 @@ private:
 		}
 	}
 
+	// Window sizes offered: the common ones that fit on this display, plus
+	// the display's own size; the size in use (cw x ch) too if it fits.
+	// A size bigger than the display (an ini from another screen) isn't
+	// offered: the display's own size stands for it.
+	void fillWindowSizes(Widget &res, int cw, int ch) {
+		int dw, dh;
+		displaySize(dw, dh);
+		int ws[24], hs[24];
+		const int n = windowSizeChoices(dw, dh, ws, hs, 24);
+		_windowSizes.clear();
+		for (int i = 0; i < n; i++)
+			_windowSizes.push_back(Common::Point(ws[i], hs[i]));
+		const bool fits = dw <= 0 || dh <= 0 || (cw <= dw && ch <= dh);
+		int value = -1;
+		for (uint i = 0; i < _windowSizes.size(); i++)
+			if (_windowSizes[i].x == cw && _windowSizes[i].y == ch)
+				value = i;
+		if (value < 0 && fits && cw > 0 && ch > 0) {
+			// The size in use, in order by area.
+			uint at = 0;
+			while (at < _windowSizes.size() && _windowSizes[at].x * _windowSizes[at].y <= cw * ch)
+				at++;
+			_windowSizes.insert_at(at, Common::Point(cw, ch));
+			value = at;
+		}
+		if (value < 0)
+			value = _windowSizes.size() - 1; // too big: the display's own size stands for it
+		res.choices.clear();
+		for (uint i = 0; i < _windowSizes.size(); i++)
+			res.choices.push_back(Common::String::format("%d x %d", _windowSizes[i].x, _windowSizes[i].y));
+		res.value = value;
+	}
+
 	// Aspect ratios offered: DISPLAY and those no wider than the display (a
 	// wider one would only add bars above and below), plus the one in use.
 	void fillAspectRatios(Widget &a) {
@@ -2177,6 +2197,7 @@ private:
 	int _focusAfter = -1;
 	Common::Array<int> _refreshRates; // the REFRESH RATE choices after DESKTOP, in Hz
 	Common::Array<int> _aspectChoices; // the ASPECT RATIO choices, as platform/aspect.h indexes
+	Common::Array<Common::Point> _windowSizes; // the WINDOW SIZE choices
 	Common::Rect _panel, _helpPanel;
 	int _rowX = 0, _rowY = 0, _rowW = 0, _titleX = 0, _rowStep = 26;
 	// The option rows (indexes into _widgets) and their scrolling.

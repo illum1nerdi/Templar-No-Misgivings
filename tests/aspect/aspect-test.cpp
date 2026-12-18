@@ -23,6 +23,7 @@
 #include "platform/zoom-math.h"
 
 #include <stdio.h>
+#include <string.h>
 
 using namespace Templar;
 
@@ -43,7 +44,28 @@ static void box(const char *ratio, int w, int h, int ex, int ey, int ew, int eh)
 	check(x == ex && y == ey && bw == ew && bh == eh, what);
 }
 
+static void sizes(int dw, int dh, const char *want) {
+	int ws[24], hs[24];
+	const int n = windowSizeChoices(dw, dh, ws, hs, 24);
+	char got[400] = "";
+	for (int i = 0; i < n; i++)
+		snprintf(got + strlen(got), sizeof(got) - strlen(got), "%s%dx%d", i ? " " : "", ws[i], hs[i]);
+	char what[600];
+	snprintf(what, sizeof(what), "window sizes on %dx%d: %s (want %s)", dw, dh, got, want);
+	check(strcmp(got, want) == 0, what);
+}
+
 int main() {
+	// WINDOW SIZE choices: none bigger than the display, plus its own size.
+	sizes(0, 0, "640x480 800x600 1024x768 1280x720 1280x800 1366x768 1600x900 1920x1080 1920x1200 2560x1440 3840x2160");
+	sizes(1920, 1080, "640x480 800x600 1024x768 1280x720 1280x800 1366x768 1600x900 1920x1080");
+	sizes(2400, 1080, "640x480 800x600 1024x768 1280x720 1280x800 1366x768 1600x900 1920x1080 2400x1080");
+	sizes(1280, 800, "640x480 800x600 1024x768 1280x720 1280x800");
+	sizes(1280, 720, "640x480 800x600 1280x720");
+	sizes(2560, 1600, "640x480 800x600 1024x768 1280x720 1280x800 1366x768 1600x900 1920x1080 1920x1200 2560x1440 2560x1600");
+	sizes(3840, 2160, "640x480 800x600 1024x768 1280x720 1280x800 1366x768 1600x900 1920x1080 1920x1200 2560x1440 3840x2160");
+	sizes(1024, 600, "640x480 800x600 1024x600");
+
 	// Parsing.
 	check(parseAspectRatio("") == kAspectDisplay, "empty is display");
 	check(parseAspectRatio("display") == kAspectDisplay, "display");

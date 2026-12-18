@@ -314,6 +314,37 @@ float OSystem_SDL3::getDisplayScale() const {
 	return s > 0.0f ? s : 1.0f;
 }
 
+void OSystem_SDL3::getDisplaySize(int &w, int &h) const {
+	w = h = 0;
+	if (_options.displayWidth > 0 && _options.displayHeight > 0) {
+		w = _options.displayWidth;
+		h = _options.displayHeight;
+		return;
+	}
+	if (_options.headless) {
+		// Full screen: --resolution stands in for the display. A window has none.
+		if (_fullscreen)
+			getOutputSize(w, h);
+		return;
+	}
+	SDL_DisplayID display = _window ? SDL_GetDisplayForWindow(_window) : SDL_GetPrimaryDisplay();
+	const SDL_DisplayMode *mode = display ? SDL_GetDesktopDisplayMode(display) : nullptr;
+	if (!mode || mode->w <= 0 || mode->h <= 0)
+		return;
+	const float density = mode->pixel_density > 0.0f ? mode->pixel_density : 1.0f;
+	w = (int)(mode->w * density + 0.5f);
+	h = (int)(mode->h * density + 0.5f);
+#ifdef __ANDROID__
+	// The game runs in landscape; a mode read while the phone was upright
+	// still names the same panel.
+	if (h > w) {
+		const int t = w;
+		w = h;
+		h = t;
+	}
+#endif
+}
+
 void OSystem_SDL3::setWindowResolution(int w, int h) {
 	// Headless runs have no display: their window size (--resolution) stands
 	// in for it, full screen too, so tests can see full screen layouts.
@@ -1954,6 +1985,7 @@ void displaySetScreenFilter(int filter) { sdlSystem()->setScreenFilter(filter); 
 bool displayScreenLinesAllowed() { int w, h; displayOutputSize(w, h); return screenLinesAllowed(h); }
 void displaySetZoomSetting(int halves) { sdlSystem()->setZoomSetting(halves); }
 void displaySetWindowSize(int w, int h) { sdlSystem()->setWindowResolution(w, h); }
+void displaySize(int &w, int &h) { sdlSystem()->getDisplaySize(w, h); }
 int displayAspectRatio() { return sdlSystem()->getAspectRatio(); }
 void displaySetAspectRatio(int index) { sdlSystem()->setAspectRatio(index); }
 bool displayFullscreen() { return sdlSystem()->getFeatureState(OSystem::kFeatureFullscreenMode); }
