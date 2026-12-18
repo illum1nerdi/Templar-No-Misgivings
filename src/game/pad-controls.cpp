@@ -92,6 +92,7 @@
 #include "ultima/ultima8/world/snap_process.h"
 
 #include <math.h>
+#include "ultima/ultima8/world/crosshair_process.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -2492,6 +2493,25 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		}
 		logEvent("attackpath npc %d tick %u: attack process %s", npc, Kernel::get_instance()->getTickNum(),
 		         ap->is_suspended() ? "waiting" : "running");
+		return true;
+	}
+	else if (!strcmp(what, "crosshair")) {
+		// "crosshair log": the combat crosshair relative to the Silencer's
+		// footprint middle (CRUSADER.EXE 1130:0708: centre + 400 along the aim).
+		CrosshairProcess *chp = CrosshairProcess::get_instance();
+		const Item *ch = chp ? getItem(chp->getItemNum()) : nullptr;
+		Actor *a = getControlledActor();
+		if (!a)
+			return false;
+		if (!ch) {
+			logEvent("crosshair none");
+			return true;
+		}
+		int32 fx, fy, fz;
+		a->getFootpadWorld(fx, fy, fz);
+		const Point3 p = a->getLocation(), c = ch->getLocation();
+		logEvent("crosshair dir %d from middle %d %d z %d", static_cast<int>(a->getDir()),
+		         c.x - (p.x - fx / 2), c.y - (p.y - fy / 2), c.z - p.z);
 		return true;
 	}
 	else if (!strcmp(what, "besttarget")) {

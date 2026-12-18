@@ -155,3 +155,4 @@ carry across a resync.
 | `engines/ultima/ultima8/gfx/palette_fader_process.cpp` | Crusader fade to colour takes VGA 0-63 levels and uses the step fade, as `1440:0ab2`. |
 | `engines/ultima/ultima8/world/actors/auto_firer_process.cpp/.h`, `actor_anim_process.cpp` | Crusader PL-1 auto-firer: one per fire hold, a shot every 10 ticks while fire is held, fire frames silent meanwhile, as `1158:005f`/`1130:30b7`. |
 | `engines/ultima/ultima8/world/actors/avatar_death_process.cpp/.h`, `gumps/main_menu_process.cpp` | Crusader death menu opens 5 s after "Silencer terminated" instead of 2 s (the original never opens it by itself; Illuminerdi chose 5 s). |
+| `engines/ultima/ultima8/world/crosshair_process.cpp` | Crusader combat crosshair measured from the middle of the footprint, only the fire frame z offset added, as `1130:0708`. |

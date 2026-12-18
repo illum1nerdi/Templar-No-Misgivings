@@ -1,7 +1,7 @@
 {
-  "01-lock-start.png": "88980c7501cfa37991cc4d67d95b96e3",
-  "02-lock-mid.png": "46b9af802e47170a2eb4c8ce7ad0c3ec",
-  "03-locked.png": "add057f0b8f06fef3416a9c1e3b10e83",
+  "01-lock-start.png": "be50073a50790ba20cc46fa895f59d69",
+  "02-lock-mid.png": "d2131adacde2e1c351082f539156ae05",
+  "03-locked.png": "d679aa4dc7f2aa602ffd0e946b2b6140",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

@@ -1,0 +1,21 @@
+# Combat crosshair vs the original (CRUSADER.EXE 1130:0708): 400 world units
+# from the middle of the Silencer's footprint along the aim, raised by the
+# fire frame's z offset. ScummVM started from the footprint's corner plus the
+# fire frame's x/y offsets, so the crosshair (and untargeted shots aimed at
+# it, 1138:0e88) sat off to one side.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   pad axis rx -1.0             # draw and aim (screen left)
++200   do crosshair log             # ScummVM: -234 330 (48 off on each axis)
++1     pad axis rx 0
++1     pad axis ry -1.0             # aim screen up
++200   do crosshair log
++1     pad axis ry 0
++1     pad axis rx 1.0              # aim screen right
++200   do crosshair log
++1     quit

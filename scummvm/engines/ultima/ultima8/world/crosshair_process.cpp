@@ -60,7 +60,23 @@ void CrosshairProcess::run() {
 		Kernel *kernel = Kernel::get_instance();
 		assert(kernel);
 		Point3 pt = actor->getLocation();
+#ifdef TEMPLAR
+		// As 1130:0708: from the middle of his footprint (10a0:029a/02de),
+		// raised by the fire frame's z offset only (1148:065d's x/y offsets
+		// go to a scratch variable). ScummVM started from the footprint's
+		// corner plus the fire frame's x/y offsets.
+		{
+			int32 fx, fy, fz;
+			actor->getFootpadWorld(fx, fy, fz);
+			pt.x -= fx / 2;
+			pt.y -= fy / 2;
+			int32 ox = 0, oy = 0, oz = 0;
+			actor->addFireAnimOffsets(ox, oy, oz);
+			pt.z += oz;
+		}
+#else
 		actor->addFireAnimOffsets(pt.x, pt.y, pt.z);
+#endif
 
 		const CruAvatarMoverProcess *mover = dynamic_cast<CruAvatarMoverProcess *>(Ultima8Engine::get_instance()->getAvatarMoverProcess());
 		if (!mover) {
