@@ -1715,6 +1715,20 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		         Item::I_getDirFromTo16(a, 8), v[4], v[5], v[6], Item::I_getClosestDirectionInRange(a, 14));
 		return true;
 	}
+	else if (!strcmp(what, "firedist")) {
+		// "firedist ID|last": Item::fireDistance (usecode I_fireDistance,
+		// CRUSADER.EXE 1128:1755) from the Silencer to that item, facing it.
+		const ObjId id = !strcmp(arg, "last") ? g_lastSpawned : static_cast<ObjId>(atoi(arg));
+		const Item *t = getItem(id);
+		MainActor *av = getMainActor();
+		if (!t || !av)
+			return false;
+		const Direction dir = av->getDirToItemCentre(*t);
+		const Point3 tp = t->getLocation(), ap = av->getLocation();
+		logEvent("firedist to %u (dx %d dy %d) facing %d: %u", id, tp.x - ap.x, tp.y - ap.y,
+		         static_cast<int>(dir), av->fireDistance(t, dir, 0, 0, 0));
+		return true;
+	}
 	else if (!strcmp(what, "dirs")) {
 		// "dirs ID|last": usecode direction intrinsics from the Silencer to an NPC:
 		// getDirToItem (CRUSADER.EXE 10a0:1a74), getDirFromItem (1a3f) and
