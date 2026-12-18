@@ -43,6 +43,7 @@
 #include "ultima/ultima8/gumps/weasel_gump.h"
 #include "ultima/ultima8/misc/point3.h"
 #include "ultima/ultima8/world/item_factory.h"
+#include "ultima/ultima8/world/missile_tracker.h"
 #include "ultima/ultima8/world/container.h"
 #include "ultima/ultima8/world/monster_egg.h"
 #include "ultima/ultima8/world/weapon_info.h"
@@ -1713,6 +1714,25 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		}
 		logEvent("dirs16 (%d,%d)->(%d,%d): from-to16 %u, closest in %d dirs [%d,%d] %u", v[0], v[1], v[2], v[3],
 		         Item::I_getDirFromTo16(a, 8), v[4], v[5], v[6], Item::I_getClosestDirectionInRange(a, 14));
+		return true;
+	}
+	else if (!strcmp(what, "shoot")) {
+		// "shoot ID|last DX DY DZ SPEED GRAVITY": usecode I_shoot (CRUSADER.EXE
+		// 10a0:38d1) on that item toward a point DX/DY/DZ world units away,
+		// logging the hurl speeds.
+		char who[16] = {0};
+		int dx = 0, dy = 0, dz = 0, speed = 0, grav = 0;
+		if (sscanf(arg, "%15s %d %d %d %d %d", who, &dx, &dy, &dz, &speed, &grav) != 6)
+			return false;
+		const ObjId id = !strcmp(who, "last") ? g_lastSpawned : static_cast<ObjId>(atoi(who));
+		Item *item = getItem(id);
+		if (!item)
+			return false;
+		const Point3 p = item->getLocation();
+		const uint16 tx = static_cast<uint16>((p.x + dx) / 2), ty = static_cast<uint16>((p.y + dy) / 2);
+		MissileTracker::_cruLog = true;
+		Item::cruShoot(item, tx, ty, static_cast<uint8>(p.z + dz), static_cast<uint16>(speed), static_cast<uint16>(grav));
+		MissileTracker::_cruLog = false;
 		return true;
 	}
 	else if (!strcmp(what, "turn")) {

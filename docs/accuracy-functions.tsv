@@ -2058,7 +2058,7 @@ world/item.cpp	Item::I_getZ	checked	10a0:0266
 world/item.cpp	Item::I_gotHit	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_grab	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_guardianBark	u8		Ultima 8 intrinsic table only
-world/item.cpp	Item::I_hurl	fixed	1038:12a6	existing gravity process (type 0x203) only gets the speeds added, gravity unchanged; new one with the given gravity, slept 0x14 (11e0:0320). Fixed in Item::hurl (test hurl-gravity); +0x3b = 200 on new processes, use unknown
+world/item.cpp	Item::I_hurl	fixed	1038:12a6	existing gravity process (type 0x203) only gets the speeds added, gravity unchanged; new one with the given gravity, slept 0x14 (11e0:0320). Fixed in Item::hurl (test hurl-gravity); +0x3b = 200 on new processes, use unknown; lead: usecode hurl speeds are halved units in the original (gravity moves the halved arrays), ScummVM uses them as world units (x/y half speed); spewer bomb_speed was tuned on that, so check with Illuminerdi before doubling
 world/item.cpp	Item::I_igniteChaos	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_inFastArea	checked	10a0:3af5	flag 0x2000
 world/item.cpp	Item::I_isCentreOn	checked	10a0:4371	centre inside other's footpad, z on top
@@ -2072,7 +2072,7 @@ world/item.cpp	Item::I_legalCreateAtCoords	fixed	10a0:10db	shape >= 0x800 fails,
 world/item.cpp	Item::I_legalCreateAtPoint	fixed	10a0:104e	as legalCreateAtCoords; test legal-create
 world/item.cpp	Item::I_legalCreateInCont	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_legalMoveToContainer	u8		Ultima 8 intrinsic table only
-world/item.cpp	Item::I_legalMoveToPoint	todo	10a0:174d	sweep + partial move: compare
+world/item.cpp	Item::I_legalMoveToPoint	checked	10a0:174d	sweep (10e0:1151, flags arg 0 -> 4) then move to the end (10e0:123a) and 1, or if blocked move as far as it got unless abort bit 0 set and 0: same as ScummVM
 world/item.cpp	Item::I_look	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_move	checked	10a0:1531	move 10a8:1df5 then 10a0:2f71 (typeflag lookup, result unused); reticle: only when 1478:27ff and item == target 2811 and controlled alive: if best target in his facing (1120:0158) is still it, move the sprite (height from footpad), else retarget 1130:0459. ScummVM moves/clears the reticle in Item::move for any move (TargetReticleProcess::itemMoved), no re-pick of the best target: minor
 world/item.cpp	Item::I_openGump	u8		Ultima 8 intrinsic table only
@@ -2097,7 +2097,7 @@ world/item.cpp	Item::I_setQuality	fixed	10a0:0cee	family 1 only (ScummVM: any bu
 world/item.cpp	Item::I_setQuantity	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_setShape	checked	10a0:06a5	target list add/remove when the solid bit changes (1120:0098/00fe); ScummVM setShape handles targets
 world/item.cpp	Item::I_setUnkEggType	na		No Regret table only
-world/item.cpp	Item::I_shoot	todo	10a0:38d1	orig launches via 1040:00a6/0290 (missile); compare with MissileTracker
+world/item.cpp	Item::I_shoot	fixed	10a0:38d1	Crusader via Item::cruShoot: halved target (ScummVM used it as world), speeds from 1040:00a6 (#PR)
 world/item.cpp	Item::I_touch	checked	10a0:2514	repaint only (1198); nothing to do in our renderer
 world/item.cpp	Item::I_unequip	checked	10a0:2a68	event 0xB (mask 0x800)
 world/item.cpp	Item::I_use	fixed	10a0:2667	no use event for a dead NPC or an in-combat NPC other than object 1 (1f2d = isInCombat); test use-stasis-combat
@@ -2139,6 +2139,7 @@ world/item.cpp	Item::closeBark	u8		Ultima 8 barks
 world/item.cpp	Item::closeGump	u8		Ultima 8 container gumps
 world/item.cpp	Item::collideMove	todo	10e0:0b39	sweep/hit handling vs original sweep; large, needs a dedicated pass
 world/item.cpp	Item::countNearby	na		helper for intrinsics (checked via their own rows)
+world/item.cpp	Item::cruShoot	fixed	10a0:38d1	Templar: usecode shoot (#PR)
 world/item.cpp	Item::cruUseAllowed	fixed	10a0:2667	Templar helper for I_use NPC checks; test use-stasis-combat
 world/item.cpp	Item::destroy	todo	10a8:1b7f	original delete: object 1 never deleted; drops it from the target list (1120:00fe) when 10a0:30a8/30d2 and not 264c; clears the reticle target (1130:03d0) if it was it; contents moved out (1088:0505); unlinks (10a8:1ced or ethereal 1b43), z = 0xfe (free), clears two bitsets (2cb7, 2cbb), kills its processes (11d0:0d0e item, 0xc, 0x21). Compare side effects with ScummVM's destroy
 world/item.cpp	Item::dropItemsOnDestroyCru	fixed	10a0:1365	Templar port of the I_destroy drop (see I_destroy)
@@ -2255,9 +2256,10 @@ world/minimap.cpp	MiniMap::save	na		our save format
 world/minimap.cpp	MiniMap::update	na		Templar minimap
 world/minimap.cpp	MiniMap::~MiniMap	na		Templar minimap
 world/missile_tracker.cpp	MissileTracker::MissileTracker	na		glue
-world/missile_tracker.cpp	MissileTracker::init	todo		I_shoot trajectory (speed/gravity) vs original not compared
+world/missile_tracker.cpp	MissileTracker::cruSpeeds	fixed	1040:00a6	Templar: range (max+|dx|+|dy|)/2 halved, steps, z cap speed/4, reach flag (#PR)
+world/missile_tracker.cpp	MissileTracker::init	checked	1040:00a6	U8 drag/throw path; Crusader shoot uses cruSpeeds (same z cap rules, range metric differs)
 world/missile_tracker.cpp	MissileTracker::isPathClear	u8		only used for Ultima 8 dragging/throwing
-world/missile_tracker.cpp	MissileTracker::launchItem	todo		I_shoot launch vs original not compared
+world/missile_tracker.cpp	MissileTracker::launchItem	checked	1040:0290	hurl with the speeds (1038:12a6); Crusader shoot doubles x/y for world units in cruShoot
 world/missile_tracker.cpp	MissileTracker::~MissileTracker	na		glue
 world/monster_egg.cpp	MonsterEgg::I_getMonId	u8		Ultima 8 intrinsic table only
 world/monster_egg.cpp	MonsterEgg::I_monsterEggHatch	u8		Ultima 8 intrinsic table only

@@ -144,3 +144,4 @@ carry across a resync.
 | `engines/ultima/ultima8/world/actors/guard_process.cpp/.h`, `actor.cpp` | Crusader activity 1 starts a Stand process (type 0x258, `1100:02ed`/`0359`) that switches an on-screen NPC to its default activity 1 when it sees the controlled NPC. |
 | `engines/ultima/ultima8/world/item.cpp` | Crusader `fireDistance` measures from the fire point to the target's aim point, world / 32 with 0 under 32, as `1128:1755`. |
 | `engines/ultima/ultima8/world/actors/actor.cpp/.h` | Crusader NPC turns out of combat as `1148:009c` (`turnTowardDirCru`): one animation per step from the current direction, kneeling NPCs keep kneeling. |
+| `engines/ultima/ultima8/world/item.cpp/.h`, `missile_tracker.cpp/.h` | Crusader usecode shoot: the target stays in halved units and the speeds come from `1040:00a6` in halved units (`MissileTracker::cruSpeeds`, `Item::cruShoot`). |
