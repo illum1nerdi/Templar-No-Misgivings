@@ -4587,12 +4587,35 @@ uint32 Item::I_hurl(const uint8 *args, unsigned int /*argsize*/) {
 	return item->_gravityPid;
 }
 
+#ifdef TEMPLAR
+// CRUSADER.EXE 10a0:38d1 (usecode shoot): the target is in usecode (halved)
+// x/y, which ScummVM passed on unconverted. The speeds are worked out in
+// halved units (1040:00a6) and hurled (1038:12a6) as such, so x/y speeds
+// double in world units.
+void Item::cruShoot(Item *item, uint16 x, uint16 y, uint8 z, uint16 speed, uint16 gravity) {
+	const Point3 p = item->getLocation();
+	int sx = 0, sy = 0, sz = 0;
+	const bool reach = MissileTracker::cruSpeeds(p.x / 2, p.y / 2, p.z, x, y, z, speed, gravity, sx, sy, sz);
+	if (MissileTracker::_cruLog)
+		Templar::logEvent("shoot %u to %u %u %u speed %u gravity %u: hurl %d %d %d (reach %d)", item->getObjId(),
+		                  x, y, z, speed, gravity, sx * 2, sy * 2, sz, reach ? 1 : 0);
+	item->hurl(sx * 2, sy * 2, sz, gravity);
+}
+
+#endif
 uint32 Item::I_shoot(const uint8 *args, unsigned int /*argsize*/) {
 	ARG_ITEM_FROM_PTR(item);
 	ARG_WORLDPOINT(point);
 	ARG_UINT16(speed); // either 0x20 (fish) or 0x40 (death disk, dart)
 	ARG_UINT16(gravity); // either 2 (fish) or 1 (death disk, dart)
 	if (!item) return 0;
+
+#ifdef TEMPLAR
+	if (GAME_IS_CRUSADER) {
+		cruShoot(item, point.getX(), point.getY(), point.getZ(), speed, gravity);
+		return 0;
+	}
+#endif
 
 	MissileTracker tracker(item, 0, point.getX(), point.getY(), point.getZ(),
 	                       speed, gravity);

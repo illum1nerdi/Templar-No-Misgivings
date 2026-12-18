@@ -169,6 +169,55 @@ bool MissileTracker::isPathClear() const {
 }
 
 
+#ifdef TEMPLAR
+bool MissileTracker::_cruLog = false;
+
+// CRUSADER.EXE 1040:00a6 (built by usecode I_shoot, 10a0:38d1): the range
+// is (max(|dx|, |dy|) + |dx| + |dy|) / 2 in halved units, not |dx| + |dy|,
+// and everything is in the original's halved x/y units, so a shot takes
+// half the steps ScummVM's world-unit tracker gave it. 16-bit int maths.
+bool MissileTracker::cruSpeeds(int x0, int y0, int z0, int x1, int y1, int z1,
+                               int speed, int gravity, int &sx, int &sy, int &sz) {
+	if (gravity < 0)
+		gravity = 0;
+	if (speed < 1)
+		speed = 1;
+	const int maxRange = gravity == 0 ? 3000 : speed * ((speed * 2) / gravity);
+	const int dx = static_cast<int16>(x1 - x0);
+	const int dy = static_cast<int16>(y1 - y0);
+	const int dz = z1 - z0;
+	const int adx = ABS(dx), ady = ABS(dy);
+	const int range = (MAX(adx, ady) + adx + ady) >> 1;
+	const int n = (range + (speed >> 1)) / speed;
+	const int q = speed >> 2;
+	if (n == 0) {
+		sx = sy = 0;
+		sz = dz < 0 ? -q : q;
+	} else {
+		sz = (dz + (gravity * n * (n - 1) >> 1)) / n;
+		int m = n;
+		if (q < sz) {
+			bool cond;
+			if (gravity == 0) {
+				cond = true;
+			} else {
+				m = q / gravity;
+				cond = m <= n;
+			}
+			if (cond) {
+				m = n;
+				if (speed > 3 && n < dz / q)
+					m = dz / q;
+			}
+			sz = (dz + (gravity * m * (m - 1) >> 1)) / m;
+		}
+		sx = (dx + (m >> 1)) / m;
+		sy = (dy + (m >> 1)) / m;
+	}
+	return !(q < sz || maxRange < range);
+}
+#endif
+
 void MissileTracker::launchItem() {
 	Item *item = getItem(_objId);
 	if (!item) return;

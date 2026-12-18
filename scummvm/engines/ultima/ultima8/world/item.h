@@ -630,6 +630,9 @@ public:
 	INTRINSIC(I_legalMoveToContainer);
 	INTRINSIC(I_hurl);
 	INTRINSIC(I_shoot);
+#ifdef TEMPLAR
+	static void cruShoot(Item *item, uint16 x, uint16 y, uint8 z, uint16 speed, uint16 gravity);
+#endif
 	INTRINSIC(I_fall);
 	INTRINSIC(I_grab);
 	INTRINSIC(I_igniteChaos);

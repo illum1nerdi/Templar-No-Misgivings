@@ -42,6 +42,15 @@ public:
 
 	void launchItem();
 
+#ifdef TEMPLAR
+	//! Crusader missile speeds (CRUSADER.EXE 1040:00a6) in the original's
+	//! halved x/y units: start and target halved, z as is. Returns false
+	//! when the target is out of reach (the original's flag at +0xc).
+	static bool cruSpeeds(int start_x, int start_y, int start_z, int dest_x, int dest_y, int dest_z,
+	                      int speed, int gravity, int &sx, int &sy, int &sz);
+	static bool _cruLog;
+#endif
+
 protected:
 	void init(int32 sx, int32 sy, int32 sz, int32 speed);
 
