@@ -2,7 +2,7 @@
   "01-smoothing-200.png": "53e24798226af144cf4ae5633dd4ef38",
   "02-smoothing-220.png": "57f95e32941bf58780ab21f6ce462a58",
   "03-smoothing-locked.png": "5a5af9433df211f6578c8394d9e41153",
-  "04-walking-locked.png": "72f99b871f64fde4160eff5c780568c8",
+  "04-walking-locked.png": "e1d4b93736e23c9018fdf921722f3363",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

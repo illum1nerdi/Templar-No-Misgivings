@@ -2,8 +2,8 @@
   "00-rb-ring.png": "7a63dc835d8c3eee95b5e53cf7d0d68a",
   "01-wheel.png": "bbe1eb466868203a3ae5d918343af3ed",
   "02-wheel-down.png": "d0ce3c727b3baffcf3ac3d097271a097",
-  "03-selected.png": "13b9ab59d48974238ccc404b32f21d5e",
-  "04-lt-rb-no-wheel.png": "4874d80c64b76c57d21fe2efba587dcf",
+  "03-selected.png": "2fd19f566aacee31962d78029fd34206",
+  "04-lt-rb-no-wheel.png": "68d351cf5b74bd6723e705fc786206d2",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

@@ -1,9 +1,9 @@
 {
-  "01-loadout.png": "1f800a72312f1ceeccd1a36760fd6a4c",
-  "02-equipment.png": "3abf242a4f55ef0a9a63f1bd42002ae7",
-  "02b-stats-hidden.png": "4600af688316babfff3645d09b9b3407",
-  "03-keyboard.png": "87d70f9e9b28e382415b26ff4fdd6f0d",
-  "04-closed.png": "5079622faa7083f41178dbd70e7e9f3c",
+  "01-loadout.png": "f3b7395bae8f591bb00df602fef82f52",
+  "02-equipment.png": "8ff5ee40b6da2ea859e76a34440c4a96",
+  "02b-stats-hidden.png": "6a38fad89fe4a7f0d3c4e96e2cc352ab",
+  "03-keyboard.png": "e4736f287b896fe825577cb110ad3e3f",
+  "04-closed.png": "beb44066be5d522acb3a2762134f893f",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

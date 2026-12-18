@@ -1,0 +1,16 @@
+# NPC turns vs the original (CRUSADER.EXE 1148:009c): one animation for
+# every step, starting at the current direction and going the shorter way
+# to the target inclusive.
+# ScummVM skipped the current direction and ended on a stand animation.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++2400  do npcact 2 1                # stand
++60    do turn 2 0
++300   do turn 2 5
++300   do turn 2 12
++1     quit

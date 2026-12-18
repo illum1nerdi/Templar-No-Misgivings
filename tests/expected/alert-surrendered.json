@@ -14,9 +14,9 @@
     "guard 2 shape 0x2FD at 61412 61692 0 dir 8 activity 8 (default 8 8 5) screen off sees 0",
     "guard 3 shape 0x2FD at 61638 59946 0 dir 14 activity 5 (default 3 3 9) screen full sees 1",
     "guard 4 shape 0x2F6 at 61992 59608 0 dir 12 activity 7 (default 1 1 7) screen full sees 0",
-    "guard 5 shape 0x2FD at 61680 61584 0 dir 0 activity 10 (default 10 5 5) screen off sees 0",
+    "guard 5 shape 0x2FD at 61680 61648 0 dir 0 activity 10 (default 10 5 5) screen off sees 0",
     "rumble hit low 23086 high 37846 ms 176",
-    "rumble hit low 28211 high 42106 ms 192",
+    "rumble hit low 24319 high 38911 ms 180",
     "rumble hit low 28211 high 42106 ms 192",
     "rumble hit low 23086 high 37846 ms 176",
     "rumble hit low 29572 high 43171 ms 196",
@@ -26,6 +26,6 @@
     "guard 2 shape 0x2FD at 61412 61692 0 dir 8 activity 8 (default 8 8 5) screen off sees 0",
     "guard 3 shape 0x2FD at 61638 59946 0 dir 14 activity 5 (default 3 3 9) screen full sees 1",
     "guard 4 shape 0x2F6 at 61992 59608 0 dir 12 activity 7 (default 1 1 7) screen full sees 0",
-    "guard 5 shape 0x2FD at 61368 60968 0 dir 14 activity 10 (default 10 5 5) screen part sees 0"
+    "guard 5 shape 0x2FD at 61392 60992 0 dir 14 activity 10 (default 10 5 5) screen part sees 0"
   ]
 }

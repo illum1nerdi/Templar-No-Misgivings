@@ -5,7 +5,7 @@
   "04-weapon.png": "a93d05056d9da7fed49d8521e9c0b54b",
   "05-still-ammo.png": "98769ac16c790ffc7889a692c27228ae",
   "06-auto-again.png": "7a9a4c09d1288196ec5b7a6c927440ce",
-  "07-picked-up.png": "0017f174e66dde8cf4055ee15281c71e",
+  "07-picked-up.png": "f48dc4af1c82d297bf5e9f80a3c635d5",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
