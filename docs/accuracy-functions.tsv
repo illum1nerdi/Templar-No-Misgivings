@@ -1449,7 +1449,7 @@ world/actors/actor.cpp	Actor::I_setStr	u8		Ultima 8 intrinsic table only (not in
 world/actors/actor.cpp	Actor::I_setTarget	checked	10e8:1e7e	same in effect (enemy-ai notes); demo address 10e8:1dfe is not a function
 world/actors/actor.cpp	Actor::I_setUnkByte	checked	10e8:3e10	+0x63
 world/actors/actor.cpp	Actor::I_setWithstandDeath	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
-world/actors/actor.cpp	Actor::I_teleport	todo	10e8:29f2	10e8:29f2: on current map: leave fast area (10a0:2dad) only if the map changes, unlink 10a8:1ced + 10a8:2680; set x,y,z,map; then 1120:0066 frees the whole target list and 1120:0000 allocates an empty one (100 entries; ScummVM keeps 200 and never clears); camera moveTo 1180:0cba if obj 1 and the camera follows 1 (2bc6); relink on current map (10a8:24a8), no usecode justMoved event, no enter-fast-area. ScummVM: ethereal void then move (justMoved, leave/enter fast area). Before porting the target-list clear, check in DOS how the list refills (moveTo re-cache?)
+world/actors/actor.cpp	Actor::I_teleport	todo	10e8:29f2	10e8:29f2: on current map: leave fast area (10a0:2dad) only if the map changes, unlink 10a8:1ced + 10a8:2680; set x,y,z,map; then 1120:0066 frees the whole target list and 1120:0000 allocates an empty one (100 entries; ScummVM keeps 200 and never clears); camera moveTo 1180:0cba if obj 1 and the camera follows 1 (2bc6); relink on current map (10a8:24a8), no usecode justMoved event, no enter-fast-area. ScummVM: ethereal void then move (justMoved, leave/enter fast area). Before porting the target-list clear, check in DOS how the list refills (moveTo re-cache?). Batch 74: the target list only refills on enter fast area (10a0:2b30 adds targetable, not broken items via 1120:0098; also setShape 10a0:06a5 and unbreak 10a0:260f), so after a teleport only items that enter the fast area again are targets; check in DOS before porting
 world/actors/actor.cpp	Actor::I_turnToward	checked	10e8:3263	= 1148:009c(npc, dir, dir16, 0): same; skips when dir == current or (no dir16 and dir is one step either side in 16 dirs) like ScummVM; shapes without 16 dirs round odd dirs up before the compare (turn anim loop is turnTowardDir's row)
 world/actors/actor.cpp	Actor::activeWeaponIsSmall	na		unused
 world/actors/actor.cpp	Actor::addFireAnimOffsets	todo		fire origin from the attack frame of the fire/kneel-fire anim: compare with the original bullet spawn (1138:09c9 area, aim-spread notes)
@@ -2216,7 +2216,7 @@ world/item_selection_process.cpp	ItemSelectionProcess::ItemSelectionProcess	na		
 world/item_selection_process.cpp	ItemSelectionProcess::avatarMoved	deviation		Templar auto search targeting (owner design)
 world/item_selection_process.cpp	ItemSelectionProcess::clearSelection	na		selection bookkeeping
 world/item_selection_process.cpp	ItemSelectionProcess::distanceTo	deviation		Templar auto search targeting (owner design)
-world/item_selection_process.cpp	ItemSelectionProcess::findCandidates	todo		search range/candidate rules: original search code not located yet
+world/item_selection_process.cpp	ItemSelectionProcess::findCandidates	checked	13e8:33d9	original selection list 13e8:33d9 (gump +0x3f list, +0x49 count): objects 0x100-0x27ff on the map, not contained (flag 8) or hanging (0x1000); shape 0x4ed, families 10-13 or typeflag selectable bit; reach max(|dx|,|dy|) < 0x80 between centres in halved units (10a0:029a/02de = location - size*8, 10d0:0098), item z in (az-0x18, az+0x50); sorted by that distance (stable bubble); empty -> sfx 0xb0. Same test here (world centres, <= 0x100). Order: Templar's auto-target sorts by 3D squared distance (Illuminerdi's search feature), kept
 world/item_selection_process.cpp	ItemSelectionProcess::loadData	na		our save format
 world/item_selection_process.cpp	ItemSelectionProcess::putItemSelectionOnItem	na		selector sprite/outline display
 world/item_selection_process.cpp	ItemSelectionProcess::run	deviation		Templar auto search targeting with stickiness (owner design)
@@ -2225,7 +2225,7 @@ world/item_selection_process.cpp	ItemSelectionProcess::searchAllowed	deviation		
 world/item_selection_process.cpp	ItemSelectionProcess::selectNextItem	deviation		Templar: search button steps through every item in reach (owner design)
 world/item_selection_process.cpp	ItemSelectionProcess::setSelection	na		selection bookkeeping
 world/item_selection_process.cpp	ItemSelectionProcess::syncHighlight	deviation		Templar outline highlight (owner design)
-world/item_selection_process.cpp	ItemSelectionProcess::useSelectedItem	todo		use of searched item: compare with original search/use key
+world/item_selection_process.cpp	ItemSelectionProcess::useSelectedItem	checked	13e8:14b4	selection keys in 13e8:14b4: Space/Enter/Insert: selectable typeflag -> I_use 10a0:2667, else pick up (13e8:3732 -> 13e8:0330); same here. Not ported: U on a selection uses it unless its shape is in the 12-entry table 1478:2244 at index > 0 (1118:0424); ',' '<' prev 13e8:388f, '.' '>' 's' next 13e8:37b4
 world/item_selection_process.cpp	ItemSelectionProcess::~ItemSelectionProcess	na		glue
 world/item_sorter.cpp	ItemSorter::AddItem	todo		draw order: original painter/sorter not compared (big)
 world/item_sorter.cpp	ItemSorter::BeginDisplayList	na		renderer glue
