@@ -146,3 +146,4 @@ carry across a resync.
 | `engines/ultima/ultima8/world/actors/actor.cpp/.h` | Crusader NPC turns out of combat as `1148:009c` (`turnTowardDirCru`): one animation per step from the current direction, kneeling NPCs keep kneeling. |
 | `engines/ultima/ultima8/world/item.cpp/.h`, `missile_tracker.cpp/.h` | Crusader usecode shoot: the target stays in halved units and the speeds come from `1040:00a6` in halved units (`MissileTracker::cruSpeeds`, `Item::cruShoot`). |
 | `engines/ultima/ultima8/world/item.cpp`, `current_map.h` | Crusader item delete removes a targetable item from the target list and re-picks the reticle at once, as `10a8:1b7f`. |
+| `engines/ultima/ultima8/world/actors/actor.cpp` | Crusader usecode createActor gives the NPC its NPC-data weapon (+0x18) as active weapon, as `10e8:0152`. |

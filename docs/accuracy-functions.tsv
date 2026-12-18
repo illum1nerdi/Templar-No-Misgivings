@@ -1392,7 +1392,7 @@ world/actors/actor.cpp	Actor::I_clrFeignDeath	u8		Ultima 8 intrinsic table only 
 world/actors/actor.cpp	Actor::I_clrImmortal	checked	10e8:2192	+0x13 bit1
 world/actors/actor.cpp	Actor::I_clrInCombat	fixed	10e8:31a1	via clearInCombat
 world/actors/actor.cpp	Actor::I_clrWithstandDeath	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
-world/actors/actor.cpp	Actor::I_createActor	todo	10e8:25b1	orig: create (10e8:2378), 10e8:2608, load NPC data + weapon (10e8:0152), then anim from shape via 1118:010a; compare
+world/actors/actor.cpp	Actor::I_createActor	fixed	10e8:25b1	see Actor::createActor; weapon fixed (#PR)
 world/actors/actor.cpp	Actor::I_createActorCru	checked	10a0:3d3f	spawner path checked in #124 (10d8:0247)
 world/actors/actor.cpp	Actor::I_doAnim	todo		demo address 10e8:0245 lands inside 10e8:0152 (NPC data load), not doAnim: find the real one
 world/actors/actor.cpp	Actor::I_getAirWalkEnabled	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
@@ -1449,7 +1449,7 @@ world/actors/actor.cpp	Actor::I_setStr	u8		Ultima 8 intrinsic table only (not in
 world/actors/actor.cpp	Actor::I_setTarget	checked	10e8:1e7e	same in effect (enemy-ai notes); demo address 10e8:1dfe is not a function
 world/actors/actor.cpp	Actor::I_setUnkByte	checked	10e8:3e10	+0x63
 world/actors/actor.cpp	Actor::I_setWithstandDeath	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
-world/actors/actor.cpp	Actor::I_teleport	todo	10e8:29f2	on current map: leave fast area (10a0:2dad) only if the map changes, 10a8:2680 (pop from list); set x,y,z,map; 1120:0066/0000 (target list refresh?); camera moveTo if obj 1 and the camera follows 1 (2bc6); re-add on current map (10a8:24a8). ScummVM: ethereal void then move
+world/actors/actor.cpp	Actor::I_teleport	todo	10e8:29f2	10e8:29f2: on current map: leave fast area (10a0:2dad) only if the map changes, unlink 10a8:1ced + 10a8:2680; set x,y,z,map; then 1120:0066 frees the whole target list and 1120:0000 allocates an empty one (100 entries; ScummVM keeps 200 and never clears); camera moveTo 1180:0cba if obj 1 and the camera follows 1 (2bc6); relink on current map (10a8:24a8), no usecode justMoved event, no enter-fast-area. ScummVM: ethereal void then move (justMoved, leave/enter fast area). Before porting the target-list clear, check in DOS how the list refills (moveTo re-cache?)
 world/actors/actor.cpp	Actor::I_turnToward	checked	10e8:3263	= 1148:009c(npc, dir, dir16, 0): same; skips when dir == current or (no dir16 and dir is one step either side in 16 dirs) like ScummVM; shapes without 16 dirs round odd dirs up before the compare (turn anim loop is turnTowardDir's row)
 world/actors/actor.cpp	Actor::activeWeaponIsSmall	na		unused
 world/actors/actor.cpp	Actor::addFireAnimOffsets	todo		fire origin from the attack frame of the fire/kneel-fire anim: compare with the original bullet spawn (1138:09c9 area, aim-spread notes)
@@ -1461,7 +1461,7 @@ world/actors/actor.cpp	Actor::canSeeControlledActor	fixed	1100:00c2	(#120)
 world/actors/actor.cpp	Actor::canSeeControlledActorScummVM	u8		kept as the non-Crusader path; Crusader uses canSeeControlledActor (1100:00c2, fixed #120)
 world/actors/actor.cpp	Actor::clearInCombat	fixed	10e8:31a1	Remorse: weapon away (action 0xB) if not controlled, fast, ready; no early return
 world/actors/actor.cpp	Actor::collideMove	na		Item::collideMove plus reticle/selection refresh (Templar UI glue)
-world/actors/actor.cpp	Actor::createActor	todo		used by I_createActor (10e8:25b1): compare together (create 10e8:2378, NPC data + weapon 10e8:0152)
+world/actors/actor.cpp	Actor::createActor	fixed	10e8:25b1	usecode createActor: 10e8:2378 free NPC number (or reuse 2..255 not on screen and not shapes 0x3ac/0x4dc/0x524/0x4d9/0x4e0, destroying it), record cleared + HP = NPC data max (10e8:2608), 10e8:0152 weapon from NPC data +0x18 (table 1478:20c6 = WPNSHAPES) in a free weapon slot, active; default activities. Fixed the weapon (#PR); number reuse and current-map placement not ported
 world/actors/actor.cpp	Actor::createActorCru	checked		see docs/accuracy.md
 world/actors/actor.cpp	Actor::die	checked	1128:026b	death branch of 1128:026b: HP 0 (10e8:3556), kill all its processes but type 0x21 (11d0:0d0e), dead flag +0x13 bit 0 (10e8:201d) last, with 10a0:25d0 = out of target list + item flag 0x8000 (broken) unless already broken. Matches ScummVM's common part except that the original leaves the in-combat flag (+0x59 bit 3) set
 world/actors/actor.cpp	Actor::dieCru	fixed	1128:0cc7	fall direction in sixteenths (#170)
@@ -1491,7 +1491,7 @@ world/actors/actor.cpp	Actor::killAllButCombatProcesses	u8		only called from rec
 world/actors/actor.cpp	Actor::killAllButFallAnims	u8		only called from receiveHitU8 and dieU8
 world/actors/actor.cpp	Actor::loadData	na		our save format
 world/actors/actor.cpp	Actor::loadMonsterStats	na		dispatcher (Crusader part: loadMonsterStatsCru)
-world/actors/actor.cpp	Actor::loadMonsterStatsCru	todo		ScummVM TODO: no default weapon; original NPC data load gives the weapon (10e8:0152); str = maxHp/2 (see getMaxHP note)
+world/actors/actor.cpp	Actor::loadMonsterStatsCru	checked	10e8:0152	NPC data load: default activities from +0x1e/+0x40/+0x42 match; HP = max set in 10e8:2608; the weapon is only given on the usecode createActor path (now in Actor::createActor), spawners give their own (createActorCru), so no weapon here is right
 world/actors/actor.cpp	Actor::loadMonsterStatsU8	u8		
 world/actors/actor.cpp	Actor::receiveHit	na		dispatcher (receiveHitCru fixed #168)
 world/actors/actor.cpp	Actor::receiveHitCru	fixed	1128:026b	(#168)
@@ -1542,7 +1542,7 @@ world/actors/anim_action.cpp	AnimAction::getAnimRange	na		anim data access
 world/actors/anim_action.cpp	AnimAction::getFrame	na		anim data access
 world/actors/anim_action.cpp	AnimAction::loadAnimActionFlags	na		anim data parsing
 world/actors/animation_tracker.cpp	AnimationTracker::AnimationTracker	na		process/object glue
-world/actors/animation_tracker.cpp	AnimationTracker::checkWeaponHit	todo		melee hit box from frame attack_range: check whether any Crusader anim uses it
+world/actors/animation_tracker.cpp	AnimationTracker::checkWeaponHit	na	-	never runs in Crusader: a scan of all 357 loaded Crusader anim actions (shapes 0-0x7ff) found none with AAF_ATTACK after loadAnimActionFlags and no frame with attack range bits (flags >> 2 & 7), so the melee hit box is U8 only
 world/actors/animation_tracker.cpp	AnimationTracker::evaluateMaxAnimTravel	todo		core animation stepping: compare with the anim step 1150:1906 / ANIMPRIM.C (support reach traced in #211)
 world/actors/animation_tracker.cpp	AnimationTracker::getAnimFrame	na		accessor
 world/actors/animation_tracker.cpp	AnimationTracker::getInterpolatedPosition	na		render interpolation
@@ -2209,7 +2209,7 @@ world/item.cpp	Item::setupLerp	na		render interpolation
 world/item.cpp	Item::use	na		dispatch; NPC checks live in I_use (fixed)
 world/item.cpp	Item::~Item	na		glue
 world/item_factory.cpp	ItemFactory::createActor	na		object creation glue (NPC data set by createActorCru rows)
-world/item_factory.cpp	ItemFactory::createItem	todo		Crusader init (damage points from damage info, weapon clip quality, ammo/bomb quality 1) not compared
+world/item_factory.cpp	ItemFactory::createItem	checked	10a0:11e7	Crusader init compared through usecode create 10a0:11e7 (see Item::I_create): damage points from damage info, weapon quality = clip size (1118:0180), ammo/bomb quality 1; matches
 world/item_selection_process.cpp	ItemSelectionProcess::ItemSelectionProcess	na		glue
 world/item_selection_process.cpp	ItemSelectionProcess::avatarMoved	deviation		Templar auto search targeting (owner design)
 world/item_selection_process.cpp	ItemSelectionProcess::clearSelection	na		selection bookkeeping

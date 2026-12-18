@@ -1,0 +1,9 @@
+{
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "createactor shape 0x2FD hp 35 weapon 0x32E",
+    "createactor shape 0x338 hp 250 weapon 0x334",
+    "createactor shape 0x2F6 hp 12 weapon 0x0"
+  ]
+}
