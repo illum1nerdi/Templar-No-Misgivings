@@ -2380,6 +2380,23 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		         egg ? (egg->hasCruSpawnData() ? ", spawn data set" : ", no spawn data") : "");
 		return true;
 	}
+	else if (!strcmp(what, "createactor")) {
+		// "createactor SHAPE": usecode createActor (CRUSADER.EXE 10e8:25b1);
+		// logs the new NPC's hit points and active weapon.
+		unsigned shape = 0;
+		if (sscanf(arg, "%i", &shape) != 1)
+			return false;
+		uint8 args[8] = {0, 0, 0, 0, static_cast<uint8>(shape), static_cast<uint8>(shape >> 8), 0, 0};
+		const ObjId id = static_cast<ObjId>(Actor::I_createActor(args, sizeof(args)));
+		const Actor *npc = getActor(id);
+		if (!npc) {
+			logEvent("createactor shape 0x%X failed", shape);
+			return true;
+		}
+		const Item *weapon = getItem(npc->getActiveWeapon());
+		logEvent("createactor shape 0x%X hp %d weapon 0x%X", shape, npc->getHP(), weapon ? weapon->getShape() : 0);
+		return true;
+	}
 	else if (!strcmp(what, "targetlist")) {
 		// "targetlist ID|last": whether an object number is in the auto-aim
 		// target list (CRUSADER.EXE 1120:00fe removes from it; Item::destroy).

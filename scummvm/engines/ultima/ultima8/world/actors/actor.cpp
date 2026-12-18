@@ -2369,6 +2369,26 @@ Actor *Actor::createActor(uint32 shape, uint32 frame) {
 	if (!newactor->loadMonsterStats()) {
 		warning("I_createActor failed to set stats for actor (%u).", shape);
 	}
+#ifdef TEMPLAR
+	// CRUSADER.EXE 10e8:25b1 (usecode createActor) loads the NPC data
+	// record in 10e8:0152, which also gives the new NPC the weapon at index
+	// +0x18 of the record (the weapon table at 1478:20c6, 0x12 bytes an
+	// entry, shape first: the same shapes as createActorCru's list) in a
+	// free weapon slot, made active. ScummVM's NPC came out unarmed.
+	if (GAME_IS_CRUSADER) {
+		const NPCDat *npcData = GameData::get_instance()->getNPCDataForShape(shape);
+		const uint16 wpntype = npcData ? npcData->getWpnType2() : 0;
+		static const int WPNSHAPES[] = {0, 0x032E, 0x032F, 0x0330, 0x038C, 0x0332, 0x0333,
+			0x0334, 0x038E, 0x0388, 0x038A, 0x038D, 0x038B, 0x0386};
+		if (wpntype && wpntype < ARRAYSIZE(WPNSHAPES)) {
+			Item *weapon = ItemFactory::createItem(WPNSHAPES[wpntype], 0, 0, 0, 0, newactor->getMapNum(), 0, true);
+			if (weapon) {
+				weapon->moveToContainer(newactor, false);
+				newactor->_activeWeapon = weapon->getObjId();
+			}
+		}
+	}
+#endif
 
 	const Actor *av = getMainActor();
 	newactor->setMapNum(av->getMapNum());
