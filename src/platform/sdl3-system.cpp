@@ -47,6 +47,7 @@
 #include "common/mutex.h"
 #include "common/textconsole.h"
 #include "common/algorithm.h"
+#include "common/array.h"
 #include "graphics/blit.h"
 #include "image/png.h"
 #include "image/bmp.h"
@@ -85,7 +86,7 @@ OSystem_SDL3::OSystem_SDL3(const LaunchOptions &options)
 	  _screenDirty(true), _fullscreen(false), _screenFilter(kFilterClean),
 	  _vsync(false), _bfiWanted(false), _bfiBoostWanted(true), _bfiActive(false), _bfiGameplay(false), _boostInTexture(false),
 	  _bfiCheckFrame(0), _bfiRetryAt(0),
-	  _scanTexture(nullptr), _scanKey(-1), _maskTexture(nullptr), _maskKey(-1), _bloomW(0), _bloomH(0),
+	  _scanTexture(nullptr), _scanKey(-1), _lineTexture(nullptr), _lineKey(-1), _maskTexture(nullptr), _maskKey(-1), _bloomW(0), _bloomH(0),
 	  _prescaleTexture(nullptr), _prescaleW(0), _prescaleH(0), _zoomSetting(kZoomDefaultQuarters), _aspect(0), _zoomScale16(kScaleOne), _menuOpen(false),
 	  _outW(640), _outH(480), _safe{0, 0, 640, 480}, _wantW(640), _wantH(480), _resizePending(false),
 	  _cursorFormat(Graphics::PixelFormat::createFormatCLUT8()), _cursorHasMask(false), _cursorKeyColor(0),
@@ -979,6 +980,8 @@ void OSystem_SDL3::presentHeld() {
 void OSystem_SDL3::destroyFilterTextures() {
 	if (_scanTexture)
 		SDL_DestroyTexture(_scanTexture);
+	if (_lineTexture)
+		SDL_DestroyTexture(_lineTexture);
 	if (_maskTexture)
 		SDL_DestroyTexture(_maskTexture);
 	for (int i = 0; i < 4; i++) {
@@ -986,8 +989,8 @@ void OSystem_SDL3::destroyFilterTextures() {
 			SDL_DestroyTexture(_bloomTextures[i]);
 		_bloomTextures[i] = nullptr;
 	}
-	_scanTexture = _maskTexture = nullptr;
-	_scanKey = _maskKey = -1;
+	_scanTexture = _lineTexture = _maskTexture = nullptr;
+	_scanKey = _lineKey = _maskKey = -1;
 	_bloomW = _bloomH = 0;
 }
 
@@ -1077,6 +1080,30 @@ void OSystem_SDL3::presentFiltered(const SDL_FRect &dst) {
 		SDL_RenderTexture(_renderer, _prescaleTexture, nullptr, &dst);
 		SDL_SetTextureBlendMode(_prescaleTexture, SDL_BLENDMODE_NONE);
 		SDL_SetTextureAlphaModFloat(_prescaleTexture, 1.0f);
+	}
+	if (look.screenRows) {
+		// Between whole zooms the scanlines are a wave worked out for each
+		// screen row, stretched across the game area (one texel per row).
+		const int rh = (int)dst.h;
+		const int key = (look.scale16 * 8192 + rh) * 256 + look.lineDepth;
+		if (!_lineTexture || _lineKey != key) {
+			if (_lineTexture)
+				SDL_DestroyTexture(_lineTexture);
+			_lineTexture = rh > 0 ? SDL_CreateTexture(_renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STATIC, 1, rh) : nullptr;
+			if (_lineTexture) {
+				Common::Array<uint32> rows(rh);
+				for (int y = 0; y < rh; y++) {
+					const uint32 v = (uint32)MIN(255, screenFilterRowLight(look, y) * 255 / 256);
+					rows[y] = 0xFF000000 | (v << 16) | (v << 8) | v;
+				}
+				SDL_UpdateTexture(_lineTexture, nullptr, rows.data(), 4);
+				SDL_SetTextureBlendMode(_lineTexture, SDL_BLENDMODE_MOD);
+				SDL_SetTextureScaleMode(_lineTexture, SDL_SCALEMODE_NEAREST);
+			}
+			_lineKey = key;
+		}
+		if (_lineTexture)
+			SDL_RenderTexture(_renderer, _lineTexture, nullptr, &dst);
 	}
 	if (look.grille) {
 		const int key = (int)(look.mask[0] & 0xFF);

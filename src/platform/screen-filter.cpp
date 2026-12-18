@@ -69,16 +69,37 @@ FilterLook screenFilterLook(int filter, int scale16) {
 	// above it a little dimmer at 4x and up, and the top row slightly dimmed
 	// at 3x and up so the line of light has rounded edges. A 31 kHz VGA
 	// monitor's gaps were thin: CRT's are lighter than plain Scanlines'.
-	look.scanlines = n >= 2;
+	look.scale16 = scale16;
+	const bool whole = scale16 % 16 == 0;
 	const int s = crt ? 115 : 140; // how much of the gap row's light goes (of 256)
+	int pattern[8];
 	for (int k = 0; k < 8; k++)
-		look.rows[k] = 256;
-	if (look.scanlines) {
-		look.rows[n - 1] = 256 - s;
+		pattern[k] = 256;
+	if (n >= 2) {
+		pattern[n - 1] = 256 - s;
 		if (n >= 4)
-			look.rows[n - 2] = 256 - s * 3 / 10;
+			pattern[n - 2] = 256 - s * 3 / 10;
 		if (n >= 3)
-			look.rows[0] = 256 - s * 3 / 20;
+			pattern[0] = 256 - s * 3 / 20;
+	}
+	look.scanlines = whole && n >= 2;
+	for (int k = 0; k < 8; k++)
+		look.rows[k] = look.scanlines ? pattern[k] : 256;
+
+	// Between whole zooms: a smooth wave per game row, on screen, that takes
+	// the same light on average as the pattern above. Just over 2 screen
+	// pixels per game pixel the wave is close to the finest a screen can
+	// show and still beats a little, so it starts faint and is at full
+	// strength from 2.375.
+	look.screenRows = !whole && scale16 > 32;
+	look.lineDepth = 0;
+	int fade = 256;
+	if (look.screenRows) {
+		int loss = 0;
+		for (int k = 0; k < n; k++)
+			loss += 256 - pattern[k];
+		fade = MIN(256, (scale16 - 32) * 256 / 6);
+		look.lineDepth = 2 * loss * fade / (n * 256);
 	}
 
 	// Aperture grille: vertical red, green and blue stripes one screen pixel
@@ -92,11 +113,21 @@ FilterLook screenFilterLook(int filter, int scale16) {
 
 	// Gain makes up for the light the gaps and grille take; bloom is the soft
 	// halo a bright pixel had on the glass.
-	look.gain = !look.scanlines ? 0 : crt ? 26 : 51;
+	look.gain = look.scanlines ? (crt ? 26 : 51) : look.screenRows ? (crt ? 26 : 51) * fade / 256 : 0;
 	if (crt && look.grille)
 		look.gain += scale16 >= 32 ? 26 : 13;
 	look.bloom = crt ? 32 : 0;
 	return look;
+}
+
+int screenFilterRowLight(const FilterLook &look, int y) {
+	if (!look.screenRows || look.scale16 <= 0)
+		return 256;
+	// Where the middle of screen row y falls in its game row: 0 and 1 are
+	// the edges between game rows, where the wave is darkest.
+	const double t = (y + 0.5) * 16.0 / look.scale16;
+	const double dip = 0.5 + 0.5 * cos(6.283185307179586 * (t - floor(t)));
+	return 256 - (int)(look.lineDepth * dip + 0.5);
 }
 
 // ---------------------------------------------------------------------------
@@ -213,6 +244,8 @@ void applyScreenFilter(const FilterLook &look, const Graphics::Surface &src,
 			continue;
 		uint32 *out = (uint32 *)dst.getBasePtr(0, ry + y);
 		const uint32 *b = base.row(y);
+		// The GPU draws the lines as bytes (light * 255 / 256) multiplied in.
+		const int line = look.screenRows ? MIN(255, screenFilterRowLight(look, y) * 255 / 256) : 255;
 		for (int x = 0; x < rw; x++) {
 			if (rx + x < 0 || rx + x >= dst.w)
 				continue;
@@ -222,6 +255,8 @@ void applyScreenFilter(const FilterLook &look, const Graphics::Surface &src,
 			for (int sh = 0; sh <= 16; sh += 8) {
 				const int c0 = chan(p, sh);
 				int c = MIN(255, c0 + ((c0 * look.gain) >> 8));          // added again at gain
+				if (line < 255)
+					c = (c * (line + (line >> 7))) >> 8;                    // MOD (x/255)
 				c = (c * (int)(chan(mk, sh) + (chan(mk, sh) >> 7))) >> 8; // MOD (x/255)
 				if (look.bloom > 0) {
 					const int half = look.bloom / 2;

@@ -265,6 +265,8 @@ private:
 	// and the game halved three times for the bloom.
 	SDL_Texture *_scanTexture;
 	int _scanKey;
+	SDL_Texture *_lineTexture; // between whole zooms: one texel per screen row of the game area
+	int _lineKey;
 	SDL_Texture *_maskTexture;
 	int _maskKey;
 	SDL_Texture *_bloomTextures[4];
