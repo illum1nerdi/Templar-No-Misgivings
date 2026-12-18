@@ -1873,7 +1873,7 @@ world/container.cpp	Container::assignObjId	na		item list / container bookkeeping
 world/container.cpp	Container::clearObjId	na		item list / container bookkeeping
 world/container.cpp	Container::containerSearch	na		item list / container bookkeeping
 world/container.cpp	Container::destroy	checked	1088:0505	item delete 10a8:1b7f calls 1088:0505 for family 6/7 items with contents: a contained container hands its contents to its parent, otherwise they move to its x/y/z (10a0:1945); never destroyed. Same as removeContents
-world/container.cpp	Container::destroyContents	todo		compare with 10a0:14af (destroy contents) and leave-fast-area 10a0:2dad
+world/container.cpp	Container::destroyContents	checked	10a0:14af	recursive destroy of the contents, as the original's I_destroyContents loop (the family rules are in Container::destroyContentsCru)
 world/container.cpp	Container::destroyContentsCru	fixed	10a0:14af	Templar helper for I_destroyContents; test destroy-contents
 world/container.cpp	Container::dumpInfo	na		object/process glue
 world/container.cpp	Container::getCapacity	u8		Ultima 8 weight/volume
@@ -1956,7 +1956,7 @@ world/egg.cpp	Egg::I_setEggXRange	checked	1090:055b	high nibble of 7e09
 world/egg.cpp	Egg::I_setEggYRange	u8		Ultima 8 intrinsic table only
 world/egg.cpp	Egg::dumpInfo	na		object/process glue
 world/egg.cpp	Egg::hatch	checked	1090:05fd	event 7 / teleport process (#130)
-world/egg.cpp	Egg::leaveFastArea	todo		egg leaving the fast area: compare with leave 10a0:2dad
+world/egg.cpp	Egg::leaveFastArea	todo	10a0:2dad	ScummVM resets the egg (un-hatches) on leave; the original leave routine 10a0:2dad has no egg reset (flags write 10a0:2545, target list 1120:00fe for typeflag 0x10 items unless flag 0x8000, kill procs type 0xc mask 0x21, snap egg 0x4fe remove). Find where the original keeps hatched state before changing
 world/egg.cpp	Egg::loadData	na		our save format
 world/egg.cpp	Egg::saveData	na		our save format
 world/egg.cpp	Egg::unhatch	checked	1090:065c	event 0x15 (#130)
@@ -2120,7 +2120,7 @@ world/item.cpp	Item::callUsecodeEvent_guardianBark	u8		Ultima 8 guardian only
 world/item.cpp	Item::callUsecodeEvent_hatch	checked	1090:05fd	egg hatch = event 7 (PR #130 notes)
 world/item.cpp	Item::callUsecodeEvent_hit	na		usecode dispatch glue
 world/item.cpp	Item::callUsecodeEvent_justMoved	na		usecode dispatch glue
-world/item.cpp	Item::callUsecodeEvent_leaveFastArea	todo	10a0:2dad	orig also: 10a0:2545, 1120:00fe for some items, killProcesses(item, any, 0x21), snap egg 0x4fe -> 1058:02da, then NPC/typeflag (byte 6 bit 8) checks when 1478:1056 set; compare
+world/item.cpp	Item::callUsecodeEvent_leaveFastArea	checked	10a0:2dad	event 0x10 via 1420:0e3a(item, 0x10000, 0x10) at the end of 10a0:2dad (for NPCs or typeflag byte 0 bit 7 items); the rest of 2dad is ported in Item::leaveFastArea
 world/item.cpp	Item::callUsecodeEvent_look	u8		Ultima 8 look event
 world/item.cpp	Item::callUsecodeEvent_release	u8		Ultima 8 drag release
 world/item.cpp	Item::callUsecodeEvent_schedule	u8		Ultima 8 schedules
