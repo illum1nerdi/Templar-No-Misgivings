@@ -1,0 +1,21 @@
+# Item::fireDistance (usecode I_fireDistance, CRUSADER.EXE 1128:1755): the
+# distance runs from the fire point to the target's aim point, world / 32,
+# and is 0 (can't fire) under 32 even when the shot would reach; ScummVM
+# measured from his feet to the hit point and never returned 0 for a hit.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return             # NEW GAME on the main menu
+f1200  key press return             # Loose Cannon
++600   key press escape             # skip the briefing
++900   do teleport 60780 59742 0
++30    do spawn 0x2F 0 0 600 0 0    # pillar far east
++5     do firedist last
++5     do spawn 0x2F 0 0 140 0 0    # pillar close east
++5     do firedist last
++5     do spawn 0x2F 0 0 1000 0 0   # behind the close one: blocked
++5     do firedist last
++5     do spawn 0x2F 0 0 40 -200 0  # north
++5     do firedist last
++30    quit

@@ -142,3 +142,4 @@ carry across a resync.
 | `engines/ultima/ultima8/audio/audio_mixer.cpp/.h` | Crusader sound voices as `12e8:0367`: 8 effects + 4 looping, free voice first, else the next in turn is stolen regardless of priority. |
 | `engines/ultima/ultima8/world/actors/loiter_process.cpp/.h` | Crusader loiter targets around the spot where the loiter started (`1100:0afb`/`0bfa`), +-0xa0 halved units. |
 | `engines/ultima/ultima8/world/actors/guard_process.cpp/.h`, `actor.cpp` | Crusader activity 1 starts a Stand process (type 0x258, `1100:02ed`/`0359`) that switches an on-screen NPC to its default activity 1 when it sees the controlled NPC. |
+| `engines/ultima/ultima8/world/item.cpp` | Crusader `fireDistance` measures from the fire point to the target's aim point, world / 32 with 0 under 32, as `1128:1755`. |

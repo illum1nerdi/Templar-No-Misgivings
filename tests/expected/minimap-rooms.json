@@ -17,7 +17,7 @@
     "rumble hit low 35336 high 47430 ms 212",
     "rumble hit low 38409 high 49560 ms 220",
     "rumble hit low 38409 high 49560 ms 220",
-    "sight 9909 shape 0x1B8 frame 7 range 20 fire 19",
+    "sight 9909 shape 0x1B8 frame 7 range 20 fire 20",
     "room map 1 at 59624 62776 0 (5890 cells, was unreachable) now shown",
     "room at 59590 62738 0: unreachable, shown",
     "room map 1 at 59590 62738 0 (5890 cells, was unreachable) now hidden",

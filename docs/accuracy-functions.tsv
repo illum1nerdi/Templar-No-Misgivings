@@ -2015,7 +2015,7 @@ world/item.cpp	Item::I_enterFastArea	fixed	10a0:2b30	#188
 world/item.cpp	Item::I_equip	checked	10a0:2a35	event 0xA (mask 0x400)
 world/item.cpp	Item::I_explode	checked	1148:0859	= 1148:0891(item, type, destroy, 1) (#182)
 world/item.cpp	Item::I_fall	checked	1038:1334	same routine as Item::fall
-world/item.cpp	Item::I_fireDistance	todo	1128:1755	shot-frame tables (0xd/8/0x2b/0x2a by kneel/avatar); compare loop
+world/item.cpp	Item::I_fireDistance	fixed	1128:1755	anim choice matches (kneel 0x2a/0x2b by small weapon, obj 1 8/0xd, others 8); distance now fire point to aim point /32, 0 under 32, first reaching offsets return, clear sweep reaches (#PR)
 world/item.cpp	Item::I_fireWeapon	fixed	1128:11da	#184
 world/item.cpp	Item::I_getCX	checked	10a0:029a	x - xdim*16 (halved: x/2 - xdim*8); the original ignores FLG_FLIPPED (Crusader items aren't flipped)
 world/item.cpp	Item::I_getCY	checked	10a0:02de	same with ydim
@@ -2147,7 +2147,7 @@ world/item.cpp	Item::enterFastArea	fixed	10a0:2b30	NPC reset and restart, events
 world/item.cpp	Item::explode	fixed	1148:0891	explodeCru, once per item (#182)
 world/item.cpp	Item::explodeCru	fixed	1148:0891	explosion (PR #182)
 world/item.cpp	Item::fall	checked	1038:1334	= hurl(0, 0, 0, 2) (dword pushes, disassembled) when typeinfo bit 0 (SI_FIXED) clear and weight byte 7 nonzero: same
-world/item.cpp	Item::fireDistance	todo		auto-aim/fire distance not compared yet
+world/item.cpp	Item::fireDistance	fixed	1128:1755	see I_fireDistance; ScummVM measured feet to hit point and returned 1 under 32; original 1st-branch target point is uninitialised on the first pass (used the aim point) (#PR)
 world/item.cpp	Item::fireWeapon	fixed	1128:11da	blocked-muzzle blast centre (#184); muzzle test excludes nobody in the original (left)
 world/item.cpp	Item::getCentre	checked		see docs/accuracy.md
 world/item.cpp	Item::getDamageType	na		accessor over shape info
@@ -2163,7 +2163,7 @@ world/item.cpp	Item::getScreenRect	na		render helper
 world/item.cpp	Item::getShapeInfoFromGameInstance	na		accessor
 world/item.cpp	Item::getShapeObject	na		accessor
 world/item.cpp	Item::getTargetPointForAttackerZ	checked		see docs/accuracy.md
-world/item.cpp	Item::getTargetZRelativeToAttackerZ	todo		aim height helper not compared yet
+world/item.cpp	Item::getTargetZRelativeToAttackerZ	fixed	1128:00ee	z = base + h*8 (-8 if h 1-2, -16 if h>=3, +8 if attacker 0x30+ below, -16/-24 for h 6/7+ if 0x30+ above); attacker z vs target base z; result stored as a byte
 world/item.cpp	Item::getThrowRange	u8		Ultima 8 throwing
 world/item.cpp	Item::getTopItem	na		accessor
 world/item.cpp	Item::getTotalWeight	u8		Ultima 8 weight

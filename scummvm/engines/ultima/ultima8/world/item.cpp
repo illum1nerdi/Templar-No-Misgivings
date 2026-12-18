@@ -1730,6 +1730,43 @@ uint16 Item::fireDistance(const Item *other, Direction dir, int16 xoff, int16 yo
 	if (!cm)
 		return 0;
 
+#ifdef TEMPLAR
+	// CRUSADER.EXE 1128:1755: the distance is measured from the fire point
+	// to the target's aim point (1128:00ee) in halved units >> 4, so world
+	// distance / 32 and 0 (can't fire) under 32. The first offsets that
+	// reach the target return at once, even with 0, and a sweep that hits
+	// nothing counts as reaching it.
+	const Point3 aim = other->getTargetPointForAttackerZ(getZ());
+	for (int i = 0; i < (other_offsets ? 2 : 1); i++) {
+		int32 cx = pt.x + (i == 0 ? xoff : xoff2);
+		int32 cy = pt.y + (i == 0 ? yoff : yoff2);
+		int32 cz = pt.z + (i == 0 ? zoff : zoff2);
+		const int32 reach = MAX(abs(cx - aim.x), abs(cy - aim.y)) / 32;
+		PositionInfo info = cm->getPositionInfo(cx, cy, cz, BULLET_SPLASH_SHAPE, getObjId());
+		if (!info.valid && info.blocker) {
+			if (info.blocker->getObjId() == other->getObjId())
+				return reach;
+			continue;
+		}
+		const Point3 start(cx, cy, cz);
+		const int32 dims[3] = {2, 2, 2};
+		Common::List<CurrentMap::SweepItem> collisions;
+		cm->sweepTest(start, aim, dims, ShapeInfo::SI_SOLID,
+					  _objId, true, &collisions);
+		ObjId first = 0;
+		for (const auto &collision : collisions) {
+			if (collision._item == getObjId() || collision._touching)
+				continue;
+			first = collision._item;
+			break;
+		}
+		if (first == 0 || first == other->getObjId())
+			return reach;
+	}
+	(void)pto;
+	return 0;
+#endif
+
 	for (int i = 0; i < (other_offsets ? 2 : 1) && dist == 0; i++) {
 		int32 cx = pt.x + (i == 0 ? xoff : xoff2);
 		int32 cy = pt.y + (i == 0 ? yoff : yoff2);
