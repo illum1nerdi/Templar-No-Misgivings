@@ -49,6 +49,7 @@
 #include "ultima/ultima8/world/weapon_info.h"
 #include "ultima/ultima8/games/game_data.h"
 #include "ultima/ultima8/gfx/main_shape_archive.h"
+#include "ultima/ultima8/world/actors/npc_dat.h"
 #include "ultima/ultima8/gfx/shape_info.h"
 #include "ultima/ultima8/world/damage_info.h"
 #include "ultima/ultima8/usecode/usecode.h"
@@ -2395,6 +2396,21 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		}
 		const Item *weapon = getItem(npc->getActiveWeapon());
 		logEvent("createactor shape 0x%X hp %d weapon 0x%X", shape, npc->getHP(), weapon ? weapon->getShape() : 0);
+		return true;
+	}
+	else if (!strcmp(what, "strongerweapon")) {
+		// "strongerweapon SHAPE N": N picks of the hardest-difficulty spawn
+		// weapon type for an NPC shape (CRUSADER.EXE 10a0:3b10), as counts.
+		unsigned shape = 0;
+		int n = 0;
+		if (sscanf(arg, "%i %d", &shape, &n) != 2 || n < 1)
+			return false;
+		int counts[16] = {};
+		for (int i = 0; i < n; i++)
+			counts[NPCDat::randomlyGetStrongerWeaponTypes(shape) & 15]++;
+		for (int t = 0; t < 16; t++)
+			if (counts[t])
+				logEvent("strongerweapon shape 0x%X type %d count %d", shape, t, counts[t]);
 		return true;
 	}
 	else if (!strcmp(what, "targetlist")) {

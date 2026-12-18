@@ -93,6 +93,14 @@ uint16 NPCDat::randomlyGetStrongerWeaponTypes(uint shapeno) {
 	Common::RandomSource &rs = Ultima8Engine::get_instance()->getRandomSource();
 	uint rnd = rs.getRandomNumber(UINT_MAX);
 
+#ifdef TEMPLAR
+	// CRUSADER.EXE v1.21 10a0:3b10 has no cases for 0x30c, 0x308, 0x57a and
+	// 0x5e2: they take the default 7. ScummVM gave 0x57a (which has NPC
+	// data) 0xd or 0xf, and 0xf is a No Regret weapon shape.
+	if (GAME_IS_REMORSE && (shapeno == 0x30c || shapeno == 0x308 || shapeno == 0x57a || shapeno == 0x5e2))
+		return 7;
+#endif
+
 	switch (shapeno) {
 	case 899:	/* shape 899 - android */
 		if (rnd % 3 == 0)

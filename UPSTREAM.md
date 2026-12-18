@@ -147,3 +147,4 @@ carry across a resync.
 | `engines/ultima/ultima8/world/item.cpp/.h`, `missile_tracker.cpp/.h` | Crusader usecode shoot: the target stays in halved units and the speeds come from `1040:00a6` in halved units (`MissileTracker::cruSpeeds`, `Item::cruShoot`). |
 | `engines/ultima/ultima8/world/item.cpp`, `current_map.h` | Crusader item delete removes a targetable item from the target list and re-picks the reticle at once, as `10a8:1b7f`. |
 | `engines/ultima/ultima8/world/actors/actor.cpp` | Crusader usecode createActor gives the NPC its NPC-data weapon (+0x18) as active weapon, as `10e8:0152`. |
+| `engines/ultima/ultima8/world/actors/npc_dat.cpp` | No Remorse: shapes 0x30c, 0x308, 0x57a, 0x5e2 take the default stronger weapon type 7, as v1.21 `10a0:3b10`. |

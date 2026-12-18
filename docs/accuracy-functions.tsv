@@ -1760,7 +1760,7 @@ world/actors/main_actor.cpp	MainActor::useInventoryItem	checked	13e8:241b	U key 
 world/actors/main_actor.cpp	MainActor::~MainActor	na		process/object glue
 world/actors/npc_dat.cpp	NPCDat::NPCDat	na		NPCDAT parsing (data)
 world/actors/npc_dat.cpp	NPCDat::load	na		NPCDAT parsing (data)
-world/actors/npc_dat.cpp	NPCDat::randomlyGetStrongerWeaponTypes	todo		spawned NPC weapon upgrade by difficulty: compare with the spawner path (10d8:0247, 10a0:3d3f)
+world/actors/npc_dat.cpp	NPCDat::randomlyGetStrongerWeaponTypes	fixed	10a0:3b10	10a0:3b10 (from spawner 10d8:0247 at difficulty 4, sets both weapon types): table matches ScummVM for the Remorse shapes; v1.21 has no cases for 0x30c/0x308/0x57a/0x5e2 (default 7): fixed (#268). Spawner weapon choice (+0x1a if spawner flag 4 and non-zero, else +0x18 if non-zero) differs from ScummVM only when +0x18 is 0 and +0x1a isn't, which no v1.21 NPC data has
 world/actors/pace_process.cpp	PaceProcess::PaceProcess	checked	10e8:2cfa	created by setActivity; pace run 1100:0708 (#120)
 world/actors/pace_process.cpp	PaceProcess::loadData	na		our save format
 world/actors/pace_process.cpp	PaceProcess::maybeStartDefaultActivity1	checked	1100:0708	part of the pace run (#120)
