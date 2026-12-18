@@ -103,6 +103,7 @@ static void printUsage() {
 	"  --fullscreen / --windowed\n"
 	"  --scale=N              Initial window size as a multiple of the game resolution\n"
 	"  --resolution=WxH       Window size for this run (e.g. 640x480, 1920x1080)\n"
+	"  --display-size=WxH     Pretend the display is WxH pixels (tests): caps the WINDOW SIZE list\n"
 	"  --safe-insets=L,T,R,B  Stand-in display cutouts in pixels (tests): the game stays inside\n"
 	"  --zoom=Z               Zoom for this run: 0.5 to 2 in steps of 0.25 (1 = the original's size)\n"
 	"  --display-scale=F      Pretend the display's scale is F (1.0 = 96 dpi) for the first window size\n"
@@ -185,6 +186,12 @@ static bool parseCommandLine(int argc, char **argv, CommandLine &cl) {
 		else if (takeValue(i, argc, argv, "--resolution", v)) {
 			if (sscanf(v.c_str(), "%dx%d", &o.width, &o.height) != 2 || o.width < 320 || o.height < 200) {
 				fprintf(stderr, "--resolution wants WIDTHxHEIGHT, e.g. 1920x1080\n");
+				return false;
+			}
+		}
+		else if (takeValue(i, argc, argv, "--display-size", v)) {
+			if (sscanf(v.c_str(), "%dx%d", &o.displayWidth, &o.displayHeight) != 2 || o.displayWidth < 320 || o.displayHeight < 200) {
+				fprintf(stderr, "--display-size wants WIDTHxHEIGHT, e.g. 2400x1080\n");
 				return false;
 			}
 		}

@@ -163,6 +163,8 @@ public:
 	void getGameViewSize(int &w, int &h) const { w = _wantW; h = _wantH; }
 	void getOutputSize(int &w, int &h) const { w = _outW; h = _outH; }
 	void setWindowResolution(int w, int h);
+	/** The display's own size in pixels (the largest window it shows); 0, 0 if not known. */
+	void getDisplaySize(int &w, int &h) const;
 	/** The display's scale (1.0 = 96 dpi), or --display-scale. */
 	float getDisplayScale() const;
 

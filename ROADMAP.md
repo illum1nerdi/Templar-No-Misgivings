@@ -207,6 +207,7 @@ that landed them.
 | Tracers fade in over their first 20 game pixels from the barrel (the Silencer's 16 poses vs all-round aim) and are 30% shorter (tail 1.4 ticks, at most 224 units) | #210 |
 | Debug menu AIM page: TRACER FADE-IN (`tracer_fade_px`, 0-60 game px, default 20) and TRACER LENGTH (`tracer_length`, 20-200%, default 100%) | #212 |
 | Scanlines and CRT between whole zooms (1.25x, 1x at 1080p ...): the lines are a smooth wave per screen row instead of a shrunk pattern, so no slow bands; whole zooms unchanged; unit test `tests/filter` | #281 |
+| Options > Video WINDOW SIZE offers only sizes that fit on the current display, plus the display's own size (e.g. 2400x1080 on a phone); `--display-size` stands in for the display in tests; test window-size-display | #280 |
 
 ## Phase 1: standalone port, parity with ScummVM
 

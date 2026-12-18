@@ -1,0 +1,31 @@
+# Options > Video > WINDOW SIZE on a 2400x1080 display (a phone; headless:
+# --display-size stands in for it): no size bigger than the display is
+# offered, and the display's own 2400x1080 is the last choice. From 1280x720
+# pressing right goes 1280x800, 1366x768, 1600x900, 1920x1080, 2400x1080, then
+# wraps to 640x480 (2560x1440 and 3840x2160 don't fit).
+#! --resolution=1280x720 --windowed --display-size=2400x1080 --display-scale=1.0 --zoom=1
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return               # NEW GAME on the main menu
+f1200  key press return               # Loose Cannon (the default)
++600   key press escape               # skip the briefing movie
++600   pad press start                 # game menu
++30    pad press down
++5     pad press down
++5     pad press down
++5     pad press down
++5     pad press down
++5     pad press a                    # options
++30    pad press down                 # window size
++20    screenshot 01-1280x720.png
++5     pad press right                # 1280x800
++20    pad press right                # 1366x768
++20    pad press right                # 1600x900
++20    pad press right                # 1920x1080
++20    pad press right                # 2400x1080, the display's own
++30    screenshot 02-2400x1080.png
++5     pad press right                # nothing bigger: back to 640x480
++30    screenshot 03-640x480.png
++1     quit
