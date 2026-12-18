@@ -1517,7 +1517,7 @@ world/actors/actor.cpp	Actor::turnTowardDir	fixed	1148:009c	NPCs out of combat v
 world/actors/actor.cpp	Actor::turnTowardDirCru	fixed	1148:009c	Templar: NPC turns out of combat; see Actor::turnTowardDir (#260)
 world/actors/actor.cpp	Actor::~Actor	na		process/object glue
 world/actors/actor_anim_process.cpp	ActorAnimProcess::ActorAnimProcess	na		process/object glue
-world/actors/actor_anim_process.cpp	ActorAnimProcess::doFireWeaponCru	todo		fire frame → fireWeapon (1128:11da fixed #184): compare the caller side in 1150:1906
+world/actors/actor_anim_process.cpp	ActorAnimProcess::doFireWeaponCru	checked	1158:005f	fire frame -> fire handler 1158:005f: PL-1 auto-firer rules ported (batch 76); otherwise fireWeapon 1128:11da (fixed #184)
 world/actors/actor_anim_process.cpp	ActorAnimProcess::doHitSpecial	u8		Ultima 8 magic weapon effects
 world/actors/actor_anim_process.cpp	ActorAnimProcess::doSpecial	u8		returns unless Ultima 8
 world/actors/actor_anim_process.cpp	ActorAnimProcess::dumpInfo	na		process/object glue
@@ -1584,8 +1584,9 @@ world/actors/attack_process.cpp	AttackProcess::timeNowToTimerVal2	checked	1108:1
 world/actors/attack_process.cpp	AttackProcess::timer4and5Update	checked	1108:14f6	firing timers matched (#126)
 world/actors/attack_process.cpp	AttackProcess::~AttackProcess	na		process glue
 world/actors/auto_firer_process.cpp	AutoFirerProcess::AutoFirerProcess	na		process glue
+world/actors/auto_firer_process.cpp	AutoFirerProcess::fireHeld	fixed	1130:30b7	Templar helper: fire held (original 1478:2843)
 world/actors/auto_firer_process.cpp	AutoFirerProcess::loadData	na		our save format
-world/actors/auto_firer_process.cpp	AutoFirerProcess::run	todo	1130:30b7	original AutoFirer (ctor 1130:3002, type 0x260, ptr 1478:283f) is made by the fire handler 1158:005f for the Silencer with a damage-type-6 weapon while fire is held (1478:2843 set by 1130:2790), repeats every 6 ticks firing weapon 0x38d via 1158:005f (flag 2844) while it has shots (10e8:3a17), else ends; while it runs, ordinary fire frames do not shoot. ScummVM fires one extra shot 10 ticks after the fire frame: needs a DOS check of the weapon and rate. Batch 75 detail: fire handler 1158:005f (obj 1, fire type 6 via 1118:0528): no AutoFirer and fire held (2843) -> make one (1130:3002: sleep period 6 via 11e0:187e) and shoot this frame; AutoFirer exists -> kill it if fire is up, and ordinary fire frames return without a shot. Run 1130:30b7: weapon 0x38d (PL-1) with energy (10e8:3a17) -> shot via 1158:005f with 2844 set; no energy -> nothing but keeps running; other weapon -> ends. Port needs a DOS run (state m1play + PL-1) to confirm the 6-tick rate
+world/actors/auto_firer_process.cpp	AutoFirerProcess::run	fixed	1130:30b7	ported: AutoFirer every 10 ticks (DOSBox-X: m1play, PL-1 swapped into item 8551, space held: runs at ticks 11,21,...), PL-1 0x38d shot when energy (10e8:3a17), ends after the shot once fire is up; other weapon ends. Fire handler 1158:005f in doFireWeaponCru (one AutoFirer per hold, fire frames silent while it runs). Test pl1-auto-fire (13 vs ScummVM 26). Probe: /mnt/project-files/slowdowns/dos-tools + afprobe
 world/actors/auto_firer_process.cpp	AutoFirerProcess::saveData	na		our save format
 world/actors/avatar_death_process.cpp	AvatarDeathProcess::AvatarDeathProcess	na		process glue
 world/actors/avatar_death_process.cpp	AvatarDeathProcess::loadData	na		our save format

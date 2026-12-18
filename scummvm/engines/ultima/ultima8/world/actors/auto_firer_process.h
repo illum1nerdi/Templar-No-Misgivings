@@ -43,6 +43,12 @@ public:
 
 private:
 	uint32 _startTicks;
+#ifdef TEMPLAR
+public:
+	static const uint16 kAutoFirerType = 0x260;
+	//! Whether the player holds fire (the original's 1478:2843).
+	static bool fireHeld();
+#endif
 };
 
 } // End of namespace Ultima8
