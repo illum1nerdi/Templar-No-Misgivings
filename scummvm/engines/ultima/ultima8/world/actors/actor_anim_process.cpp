@@ -570,10 +570,27 @@ void ActorAnimProcess::doFireWeaponCru(Actor *a, const AnimFrame *f) {
 	if (!wpninfo || !wpninfo->_weaponInfo)
 		return;
 
+#ifdef TEMPLAR
+	// CRUSADER.EXE 1158:005f (fire handler): for the Silencer with a fire
+	// type 6 weapon (PL-1) an AutoFirer is made on the first fire frame while
+	// fire is held, and this frame shoots. While it runs, fire frames don't
+	// shoot; one seeing fire released ends it. ScummVM made one per frame.
+	if (a->getObjId() == kMainActorId && wpninfo->_weaponInfo->_damageType == 6 && GAME_IS_CRUSADER) {
+		Process *existing = Kernel::get_instance()->findProcess(kMainActorId, AutoFirerProcess::kAutoFirerType);
+		if (existing) {
+			if (!AutoFirerProcess::fireHeld())
+				existing->terminate();
+			return;
+		}
+		if (AutoFirerProcess::fireHeld())
+			Kernel::get_instance()->addProcess(new AutoFirerProcess());
+	}
+#else
 	if (a->getObjId() == kMainActorId && wpninfo->_weaponInfo->_damageType == 6) {
 		Process *auto_firer = new AutoFirerProcess();
 		Kernel::get_instance()->addProcess(auto_firer);
 	}
+#endif
 
 	a->fireWeapon(f->cru_attackx(), f->cru_attacky(), f->cru_attackz(),
 				  a->getDir(), wpninfo->_weaponInfo->_damageType, true);

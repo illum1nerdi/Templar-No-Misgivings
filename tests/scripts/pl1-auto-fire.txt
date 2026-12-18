@@ -1,0 +1,19 @@
+# PL-1 plasma rifle auto-fire vs the original (CRUSADER.EXE 1158:005f,
+# 1130:30b7; measured in DOSBox-X): holding fire, the first fire frame
+# shoots and starts the auto-firer, which then shoots every 10 ticks while
+# fire is held, plus one shot after release. ScummVM shot once per fire
+# animation plus one shot 10 ticks later.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   pad axis rx -1.0             # draw and aim (screen left)
++200   do weapon 0x38D              # PL-1, energy full
++50    mark pl1
++1     pad axis rt 1.0
++600   pad axis rt 0
++150   expect rounds pl1 13              # ScummVM: 26
++1     quit

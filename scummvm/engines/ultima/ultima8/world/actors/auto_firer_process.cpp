@@ -26,6 +26,8 @@
 #include "ultima/ultima8/kernel/kernel.h"
 #include "ultima/ultima8/ultima8.h"
 #include "ultima/ultima8/world/get_object.h"
+#include "ultima/ultima8/world/actors/avatar_mover_process.h"
+#include "ultima/ultima8/world/actors/main_actor.h"
 
 namespace Ultima {
 namespace Ultima8 {
@@ -40,7 +42,49 @@ AutoFirerProcess::AutoFirerProcess() : Process() {
 	_startTicks = Kernel::get_instance()->getTickNum();
 }
 
+#ifdef TEMPLAR
+bool AutoFirerProcess::fireHeld() {
+	const AvatarMoverProcess *mover = Ultima8Engine::get_instance()->getAvatarMoverProcess();
+	return mover && mover->hasMovementFlags(AvatarMoverProcess::MOVE_ATTACKING);
+}
+#endif
+
 void AutoFirerProcess::run() {
+#ifdef TEMPLAR
+	// CRUSADER.EXE 1130:3002/30b7: the AutoFirer runs every 10 ticks
+	// (measured in DOSBox-X) while it lives. With the PL-1 (0x38d) in hand it
+	// fires through the fire handler when he has the energy (10e8:3a17), and
+	// that handler ends it once fire is released, after that last shot. With
+	// any other weapon it ends. ScummVM fired one shot 10 ticks after the
+	// fire frame and ended.
+	if (GAME_IS_CRUSADER) {
+		const uint32 now = Kernel::get_instance()->getTickNum();
+		if (now < _startTicks + 10)
+			return;
+		_startTicks = now;
+		Actor *a = getControlledActor();
+		const Item *wpn = a ? getItem(a->getActiveWeapon()) : nullptr;
+		if (!a || a->getObjId() != kMainActorId || !wpn || wpn->getShape() != 0x38d ||
+		    !wpn->getShapeInfo()->_weaponInfo) {
+			terminate();
+			return;
+		}
+		const WeaponInfo *info = wpn->getShapeInfo()->_weaponInfo;
+		const int shotsleft = info->_ammoShape ? wpn->getQuality()
+		                    : info->_energyUse ? a->getMana() / info->_energyUse : 1;
+		if (shotsleft <= 0)
+			return;
+		int32 x = 0, y = 0, z = 0;
+		a->addFireAnimOffsets(x, y, z);
+		a->fireWeapon(x, y, z, a->getDir(), info->_damageType, true);
+		AudioProcess *audioproc = AudioProcess::get_instance();
+		if (audioproc && info->_sound)
+			audioproc->playSFX(info->_sound, 0x80, a->getObjId(), 0, false);
+		if (!fireHeld())
+			terminate();
+		return;
+	}
+#endif
 	if (Kernel::get_instance()->getTickNum() > _startTicks + 10) {
 		Actor *a = getControlledActor();
 
