@@ -175,6 +175,7 @@ that landed them.
 | Accuracy batch 70 (1 settled, 1 fix): the attack process waits on its pathfinder directly, without ScummVM's extra 10-tick pause | #271 |
 | Accuracy batch 71 (3 settled, 1 fix): the auto-aim target picker is the original's (directions by slope ratios, NPCs win over nearer items, none past 0x400) | #272 |
 | Accuracy batch 72 (2 settled, 1 fix): a weapon switch sets the new weapon's kneeling or combat stand pose at once, as the original | #273 |
+| Accuracy batch 73 (1 settled, 1 fix): fade to a colour takes VGA 0-63 levels (full brightness) and uses the original's step fade | #PR |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
 | Briefing backdrop as in the original: black while the grey fade runs at a mission start (no glimpse of the map), then flat dark grey (8,8,8) around the movie over the whole window at any size; tests briefing-backdrop-640/-1080p | #109 |
 | Enemy spawners in missions 2 and later (shape 0x24F, 199 of them) hatch their NPC once when they come into view, as in the original (`10a0:2b30` → `10d8:0247`): difficulty check, template from the spawner's data item, default activity started; saves keep the data (save version 7); `do map N x y z` script command; test spawner-hatch | #124 |

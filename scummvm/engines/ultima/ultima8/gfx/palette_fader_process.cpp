@@ -339,7 +339,7 @@ unsigned int /*argsize*/) {
 }
 
 uint32 PaletteFaderProcess::I_fadeToGivenColor(const uint8 *args,
-		unsigned int /*argsize*/) {
+		unsigned int argsize) {
 	if (_fader && _fader->_priority > 0x7FFF) return 0;
 	else if (_fader) _fader->terminate();
 
@@ -347,6 +347,20 @@ uint32 PaletteFaderProcess::I_fadeToGivenColor(const uint8 *args,
 	ARG_UINT8(r);
 	ARG_UINT8(g);
 	ARG_UINT8(b);
+#ifdef TEMPLAR
+	// CRUSADER.EXE 1440:0ab2: r, g and b are VGA levels (0-63, asserted),
+	// made into a palette of that one colour (1260:0253) and faded to with
+	// the same step fade process and arguments as the fade to the game
+	// palette (1440:0000; 1440:0bc6). ScummVM read them as 0-255 levels, so
+	// the colour came out at a quarter of its brightness, and used a timed
+	// fade instead of the step fade.
+	if (GAME_IS_CRUSADER) {
+		const int16 to[12] = {0, 0, 0, static_cast<int16>(MIN<int>(r, 63) * 0x800 / 63),
+		                      0, 0, 0, static_cast<int16>(MIN<int>(g, 63) * 0x800 / 63),
+		                      0, 0, 0, static_cast<int16>(MIN<int>(b, 63) * 0x800 / 63)};
+		return startStepFade(to, argsize >= 6 ? argsize - 6 : 0, args);
+	}
+#endif
 	ARG_UINT16(nsteps);
 	ARG_UINT16(unk);
 
