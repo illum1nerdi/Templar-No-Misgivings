@@ -162,6 +162,7 @@ that landed them.
 | Accuracy batch 57 (3 settled, 1 fix): fire distance measured from the gun to the target as the original (usecode and NPC aim checks) | #258 |
 | Accuracy batch 58 (9 settled, tracker only): U8-only helpers marked, ethereal stack peek checked; the original turn routine (1148:009c) mapped for a later fix | #259 |
 | Accuracy batch 59 (2 settled, 1 fix): NPCs turn as the original out of combat (kneeling NPCs stay down, steps start at the current facing) | #260 |
+| Accuracy batch 60 (3 settled, tracker only): item animation loop (1190:162b) and usecode move checked, U8-only setEquip marked | #261 |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
 | Briefing backdrop as in the original: black while the grey fade runs at a mission start (no glimpse of the map), then flat dark grey (8,8,8) around the movie over the whole window at any size; tests briefing-backdrop-640/-1080p | #109 |
 | Enemy spawners in missions 2 and later (shape 0x24F, 199 of them) hatch their NPC once when they come into view, as in the original (`10a0:2b30` → `10d8:0247`): difficulty check, template from the spawner's data item, default activity started; saves keep the data (save version 7); `do map N x y z` script command; test spawner-hatch | #124 |

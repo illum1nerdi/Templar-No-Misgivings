@@ -1503,7 +1503,7 @@ world/actors/actor.cpp	Actor::setActivity	na		dispatcher (setActivityCru 10e8:2c
 world/actors/actor.cpp	Actor::setActivityCru	fixed	10e8:2cfa	no weapon-ready check (ScummVM refused), 0x70-0x72 mapped first, surrender always restarts; surrender refusal (#120); activity 1 = stand anim + Stand process 1100:02ed (#257)
 world/actors/actor.cpp	Actor::setActivityU8	u8		
 world/actors/actor.cpp	Actor::setDefaultActivity	checked	10e8:2be2	I_setDefaultActivity0-2 store NPC +6/+8/+0xa
-world/actors/actor.cpp	Actor::setEquip	todo		original I_setEquip (10e8:27f3) writes NPC record slots +0x1b; ScummVM checks equip types in contents: compare
+world/actors/actor.cpp	Actor::setEquip	u8		Crusader I_setEquip goes through setEquipCru (10e8:27f3); setEquip is only the U8 path and debugger
 world/actors/actor.cpp	Actor::setEquipCru	fixed	10e8:27f3	Templar helper; test set-equip
 world/actors/actor.cpp	Actor::setHomePosition	na		setter (used by the U8 attack/home logic)
 world/actors/actor.cpp	Actor::setInCombat	na		dispatcher
@@ -2074,7 +2074,7 @@ world/item.cpp	Item::I_legalCreateInCont	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_legalMoveToContainer	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_legalMoveToPoint	todo	10a0:174d	sweep + partial move: compare
 world/item.cpp	Item::I_look	u8		Ultima 8 intrinsic table only
-world/item.cpp	Item::I_move	todo	10a0:1531	z > 0xfa asserts; 10a8:1df5 move, 10a0:2f71; if 1478:27ff and item == 2811 (current target) and it is what the controlled NPC faces (1120:0158): recompute aim point from shape dims (10f8:0336) = target reticle update; compare with TargetReticleProcess
+world/item.cpp	Item::I_move	checked	10a0:1531	move 10a8:1df5 then 10a0:2f71 (typeflag lookup, result unused); reticle: only when 1478:27ff and item == target 2811 and controlled alive: if best target in his facing (1120:0158) is still it, move the sprite (height from footpad), else retarget 1130:0459. ScummVM moves/clears the reticle in Item::move for any move (TargetReticleProcess::itemMoved), no re-pick of the best target: minor
 world/item.cpp	Item::I_openGump	u8		Ultima 8 intrinsic table only
 world/item.cpp	Item::I_orStatus	checked	10a0:2572	
 world/item.cpp	Item::I_overlaps	checked	10a0:1cc5	neither contained; strict footpad overlap
@@ -2102,7 +2102,7 @@ world/item.cpp	Item::I_touch	checked	10a0:2514	repaint only (1198); nothing to d
 world/item.cpp	Item::I_unequip	checked	10a0:2a68	event 0xB (mask 0x800)
 world/item.cpp	Item::I_use	fixed	10a0:2667	no use event for a dead NPC or an in-combat NPC other than object 1 (1f2d = isInCombat); test use-stasis-combat
 world/item.cpp	Item::Item	na		object glue
-world/item.cpp	Item::animateItem	todo		anim types 1-6 by shape info: compare with the original item animation process
+world/item.cpp	Item::animateItem	checked	1190:162b	item anim loop over the area list (1190:1398): anim type = typeflag byte 4 >> 4, data = byte 5 & 0xf; cases 1/3, 2, 4, 5 (usecode anim 10a0:28e2), 6 same structure as ScummVM (frame args lost in the decompile, not verified); which items and how often (vs tick % speed) not checked
 world/item.cpp	Item::ascend	u8		used by Ultima 8 I_ascend
 world/item.cpp	Item::bark	u8		Ultima 8 barks
 world/item.cpp	Item::callUsecodeEvent	na		usecode event dispatch
