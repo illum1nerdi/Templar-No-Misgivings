@@ -179,7 +179,7 @@ that landed them.
 | Accuracy batch 74 (2 settled, tracker only): the search list and selection keys found in the original (13e8:33d9, 13e8:14b4) and match | #275 |
 | Accuracy batch 75 (1 settled, tracker only): endgame intrinsic is Ultima 8 only; PL-1 auto-firer and death menu traced (notes) | #276 |
 | Accuracy batch 76 (2 settled, 1 fix): the PL-1 auto-fires every 10 ticks while fire is held, as measured in the DOS original (ScummVM fired about twice as often) | #277 |
-| Accuracy batch 77 (tracker only): Silencer death traced in DOS: "Silencer terminated" 3 s after the hit, then the game runs on until Esc opens the menu (ScummVM opens it by itself; notes) | #PR |
+| Accuracy batch 77 (tracker only): Silencer death traced in DOS: "Silencer terminated" 3 s after the hit, then the game runs on until Esc opens the menu (ScummVM opens it by itself; notes) | #278 |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
 | Briefing backdrop as in the original: black while the grey fade runs at a mission start (no glimpse of the map), then flat dark grey (8,8,8) around the movie over the whole window at any size; tests briefing-backdrop-640/-1080p | #109 |
 | Enemy spawners in missions 2 and later (shape 0x24F, 199 of them) hatch their NPC once when they come into view, as in the original (`10a0:2b30` → `10d8:0247`): difficulty check, template from the spawner's data item, default activity started; saves keep the data (save version 7); `do map N x y z` script command; test spawner-hatch | #124 |
