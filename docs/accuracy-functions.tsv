@@ -1252,7 +1252,7 @@ ultima8.cpp	Ultima8Engine::I_clrCruStasis	checked	13e8:0077	1478:604b = 0
 ultima8.cpp	Ultima8Engine::I_clrCrusaderTeleporting	checked	13e8:0e21	1478:6050 = 0
 ultima8.cpp	Ultima8Engine::I_getAvatarInStasis	checked	10e8:368e	returns avatar-in-stasis flag 1478:7e24, same
 ultima8.cpp	Ultima8Engine::I_getCrusaderTeleporting	checked	13e8:0e27	1478:6050
-ultima8.cpp	Ultima8Engine::I_getCurrentTimerTick	todo		demo address 1030:03b8 is a timer setter (x 27000)
+ultima8.cpp	Ultima8Engine::I_getCurrentTimerTick	checked	1030:03b8	1030:03b8 (not a Ghidra function start; 0397 before it is the timer setter) returns the low word of the 60 Hz counter (1478:2de4 +0x40); ScummVM returns the 60 Hz kernel tick; same rate, usecode sees 16 bits
 ultima8.cpp	Ultima8Engine::I_getTimeInGameHours	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
 ultima8.cpp	Ultima8Engine::I_getTimeInMinutes	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
 ultima8.cpp	Ultima8Engine::I_getTimeInSeconds	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
@@ -1335,7 +1335,7 @@ usecode/uc_machine.cpp	UCMachine::I_false	na		No Regret intrinsic table only
 usecode/uc_machine.cpp	UCMachine::I_getName	u8		Ultima 8 intrinsic table only
 usecode/uc_machine.cpp	UCMachine::I_numToStr	checked	1418:0073	itoa + string
 usecode/uc_machine.cpp	UCMachine::I_rndRange	fixed	12d8:0293	either order: rand(|hi-lo|+1) + smaller end (test palette-jumps-rnd)
-usecode/uc_machine.cpp	UCMachine::I_true	todo		demo address 1048:00c1 is a config test, not "true"
+usecode/uc_machine.cpp	UCMachine::I_true	checked	1048:00a1, 1048:00c1	both v1.21 intrinsics in I_true's slots (02C 1048:00c1, 06D 1048:00a1) test a character of fixed data strings: 'GAME COMPILE=1'[13] and 'VIOLENCE=1'[9] (far ptrs 1478:0860/0864 -> 1478:089c/08ab), so both always return 1 in v1.21, as I_true. 1048:00a1 also gates gore in the damage handler 1128:026b
 usecode/uc_machine.cpp	UCMachine::I_urandom	u8		Ultima 8 intrinsic table only
 usecode/uc_machine.cpp	UCMachine::UCMachine	na		usecode VM bookkeeping (strings, lists, pointers; port side)
 usecode/uc_machine.cpp	UCMachine::assignList	na		usecode VM bookkeeping (strings, lists, pointers; port side)
@@ -2301,7 +2301,7 @@ world/sprite_process.cpp	SpriteProcess::runCru	fixed	1138:04e2	Templar port of t
 world/sprite_process.cpp	SpriteProcess::saveData	na		our save format
 world/sprite_process.cpp	SpriteProcess::~SpriteProcess	na		glue
 world/super_sprite_process.cpp	SuperSpriteProcess::SuperSpriteProcess	checked	1138:09c9	shot spread (see docs/accuracy.md)
-world/super_sprite_process.cpp	SuperSpriteProcess::advanceFrame	todo		shot sprite frame stepping not compared
+world/super_sprite_process.cpp	SuperSpriteProcess::advanceFrame	checked	1138:0f9e	1138:0f9e: next point = current (+0x45 -> +0x4a); shot item moved by its sweep state step (10e0:123a on +0x79; ScummVM collideMove to the point); sprite (+0x3c) moved, fire type 0xE frames +1 looping 0x48..0x4B back to 0x47; fire type 3 makes a 0x426 sparkle (frames 0-9, delay 3, 1138:00de) at the previous point, then previous = current. Same
 world/super_sprite_process.cpp	SuperSpriteProcess::areaSearch	todo		hit search used by hitAndFinish (1138:1098, fixed #185) and splash: own rules not compared
 world/super_sprite_process.cpp	SuperSpriteProcess::bounceOff	fixed	1138:151d	fire type 5 roof bounce (#181)
 world/super_sprite_process.cpp	SuperSpriteProcess::destroyItemOrTerminate	na		port helper: destroys the shot's item or ends the process; 1138:1098 is the shot sweep/hit loop (10e0:0b39 per 16-unit step), see hitAndFinish
