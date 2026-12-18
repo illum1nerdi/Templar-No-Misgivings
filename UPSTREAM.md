@@ -150,3 +150,4 @@ carry across a resync.
 | `engines/ultima/ultima8/world/actors/npc_dat.cpp` | No Remorse: shapes 0x30c, 0x308, 0x57a, 0x5e2 take the default stronger weapon type 7, as v1.21 `10a0:3b10`. |
 | `engines/ultima/ultima8/world/actors/actor.cpp` | Crusader usecode doAnim uses its priority and kill arguments and refuses dead NPCs, as `10e8:0252`. |
 | `engines/ultima/ultima8/world/actors/attack_process.cpp/.h` | Crusader attack process waits on its pathfinder directly, without the extra 10-tick delay, as `1108:141b`. |
+| `engines/ultima/ultima8/world/current_map.cpp/.h` | Crusader auto-aim target picker as `1120:0158`: halved units, slope-ratio directions, NPC/occluding targets win over nearer others, none past 0x400. |

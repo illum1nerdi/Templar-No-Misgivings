@@ -351,6 +351,16 @@ Item *CurrentMap::findBestTargetItem(int32 x, int32 y, int32 z, Direction dir, D
 	Item *bestitem = nullptr;
 	int bestdist = 0xffff;
 	const uint16 controllednpc = World::get_instance()->getControlledNPCNum();
+#ifdef TEMPLAR
+	// CRUSADER.EXE 1120:0158: the original's picker works in its own units
+	// (x and y halved). The direction to each target comes from 10d0:01c7
+	// (16 directions by slope ratios) or 10d0:0120 (8 directions), the
+	// distance is max(|dx|, |dy|, |dz|) in those units, an NPC or occluding
+	// target beats a non-NPC or non-occluding one even when it is further
+	// away, and nothing is picked when the best one is over 0x400 away.
+	if (GAME_IS_CRUSADER)
+		return findBestTargetItemCru(x, y, z, dir, dirmode);
+#endif
 
 	for (int i = 0; i < MAP_NUM_TARGET_ITEMS; i++) {
 		if (_targets[i] == 0 || _targets[i] == controllednpc)
@@ -400,6 +410,56 @@ Item *CurrentMap::findBestTargetItem(int32 x, int32 y, int32 z, Direction dir, D
 	return bestitem;
 }
 
+
+#ifdef TEMPLAR
+Item *CurrentMap::findBestTargetItemCru(int32 x, int32 y, int32 z, Direction dir, DirectionMode dirmode) {
+	bool bestisnpc = false;
+	bool bestisoccl = false;
+	Item *bestitem = nullptr;
+	int bestdist = 0xffff;
+	const uint16 controllednpc = World::get_instance()->getControlledNPCNum();
+	const int32 hx = x / 2, hy = y / 2;
+
+	for (int i = 0; i < MAP_NUM_TARGET_ITEMS; i++) {
+		if (_targets[i] == 0 || _targets[i] == controllednpc)
+			continue;
+		Item *item = getItem(_targets[i]);
+		if (!item) {
+			_targets[i] = 0;
+			continue;
+		}
+		if (item->hasFlags(Item::FLG_BROKEN))
+			continue;
+		// Templar: no reticle on the spewer's bombs (see above).
+		if (item->getShape() == (uint32)Templar::kSpewerBombShape)
+			continue;
+
+		const bool isnpc = dynamic_cast<const Actor *>(item) != nullptr;
+		const bool isoccl = item->getShapeInfo()->_flags & ShapeInfo::SI_OCCL;
+		if ((bestisnpc && !isnpc) || (bestisoccl && !isoccl) || !item->isPartlyOnScreen())
+			continue;
+
+		const Point3 pt = item->getLocation();
+		const int32 ix = pt.x / 2, iy = pt.y / 2;
+		// 10d0:0000 keeps the direction in 0..15, so the same spot reads 0.
+		Direction itemdir = dirmode == dirmode_16dirs ? Direction_CruDirTo16(hx, hy, ix, iy)
+		                                              : Direction_CruDirTo(hx, hy, ix, iy);
+		if (itemdir == dir_current)
+			itemdir = dir_north;
+		if (itemdir != dir)
+			continue;
+
+		const int dist = MAX(MAX(abs(hx - ix), abs(hy - iy)), abs(z - pt.z));
+		if (dist < bestdist || (isnpc && !bestisnpc) || (isoccl && !bestisoccl)) {
+			bestitem = item;
+			bestdist = dist;
+			bestisoccl = bestisoccl || isoccl;
+			bestisnpc = bestisnpc || isnpc;
+		}
+	}
+	return bestdist > 0x400 ? nullptr : bestitem;
+}
+#endif
 
 void CurrentMap::removeItemFromList(Item *item, int32 oldx, int32 oldy) {
 #ifdef TEMPLAR

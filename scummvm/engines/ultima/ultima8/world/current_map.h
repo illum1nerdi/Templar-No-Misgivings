@@ -104,6 +104,10 @@ public:
 #endif
 	//! Find the best target item in the given direction from the given start point.
 	Item *findBestTargetItem(int32 x, int32 y, int32 z, Direction dir, DirectionMode dirmode);
+#ifdef TEMPLAR
+	//! CRUSADER.EXE 1120:0158, the original's target picker.
+	Item *findBestTargetItemCru(int32 x, int32 y, int32 z, Direction dir, DirectionMode dirmode);
+#endif
 
 	//! Update the fast area for the cameras position
 	void updateFastArea(const Point3 &from, const Point3 &to);

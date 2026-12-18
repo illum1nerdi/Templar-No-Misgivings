@@ -1,0 +1,9 @@
+{
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "besttarget dir 4 16: 10686 shape 0x5A0",
+    "besttarget dir 3 16: 9101 shape 0xBD",
+    "besttarget dir 4 8: 10686 shape 0x5A0"
+  ]
+}
