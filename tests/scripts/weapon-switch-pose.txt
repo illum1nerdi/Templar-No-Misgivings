@@ -1,0 +1,22 @@
+# Weapon switch vs the original (CRUSADER.EXE 13e8:0c72): the Silencer takes
+# the new weapon's pose at once (1130:32af). Kneeling, he kneels with the
+# new weapon (raw anim 46 small, 47 large); standing idle, nothing changes.
+# ScummVM re-posed only from the combat stand, so he went on kneeling with
+# the pistol pose while holding the shotgun.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   do give 0x332 1              # an SG-A1 shotgun (large weapon)
++2     do nextweapon log
++1     do nextweapon switch         # standing idle: no new pose
++5     do nextweapon switch         # back to the pistol
++5     pad axis lt 1.0              # tactical mode
++5     pad press ls                 # L3 with LT: crouch
++200   expect kneeling on
++1     do nextweapon switch         # kneeling with the shotgun: raw anim 47
++5     do nextweapon switch         # kneeling with the pistol: raw anim 46
++1     quit

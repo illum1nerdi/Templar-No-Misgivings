@@ -1730,6 +1730,7 @@ world/actors/main_actor.cpp	MainActor::addItemCru	fixed	13e8:0330	slot limits (5
 world/actors/main_actor.cpp	MainActor::addKeycard	checked		keycard bits and list (#186)
 world/actors/main_actor.cpp	MainActor::clearInCombat	checked	10e8:31a1	flag only for the controlled Silencer (#195)
 world/actors/main_actor.cpp	MainActor::cruSlotFree	fixed	13e8:0330	Templar port: weapon 1-5 / ammo 6-10 / other 11-25 slots (10e8:2afb/2b25/2b5a)
+world/actors/main_actor.cpp	MainActor::cruWeaponPose	fixed	13e8:0c72	see nextWeapon
 world/actors/main_actor.cpp	MainActor::detonateBomb	fixed	13e8:1965	B key in the key handler 13e8:14b4: DETPAC (0x55F) search +-0x800 around x/y in the original's halved coordinates = +-0x1000 world (ScummVM 0x800); uses each top-level one (#252)
 world/actors/main_actor.cpp	MainActor::die	todo		Silencer death: stasis, death process after anim + 150-tick delay; compare with the original death path (1128:026b)
 world/actors/main_actor.cpp	MainActor::dropWeapon	checked	13e8:14b4	key 0x420 in 13e8:14b4: controlled obj 1, active weapon; BA-40 0x32e only on difficulty >= 2; next weapon (13e8:0c72), remove from container (10a8:1ced), move to his x/y/z (10a8:1df5). Templar's empty-hands case kept
@@ -1748,11 +1749,11 @@ world/actors/main_actor.cpp	MainActor::loadData	na		our save format
 world/actors/main_actor.cpp	MainActor::move	checked		see docs/accuracy.md
 world/actors/main_actor.cpp	MainActor::newGameSpareClips	deviation	13e8:0330	spare clips 3/3/2/1 by difficulty (#100, owner choice)
 world/actors/main_actor.cpp	MainActor::nextInvItem	todo	13e8:0dc0	original cycles NPC record slots 11..24 from active+1 (wraps >24 to 11, so slot 25 is never reached going forward); prev item 13e8:0d5f (I key) goes 25..11; does nothing when the active item slot is 0. ScummVM: inventory items, bombs, then credits in list order. Slot order not modelled in ScummVM (slots are counts only since #251)
-world/actors/main_actor.cpp	MainActor::nextWeapon	todo	13e8:0c72	original: only when controlled = obj 1 and active slot != 0; cycles weapon slots 1-5 from active+1 (prev 13e8:0c07 = Q key, next = W key); then if not busy (no anim process 0xf0) sets a pose instantly (1130:32af): kneeling flag (record+0x13 bit 2) -> 0x2e/0x2f, else unless last raw anim is 0,1,0xb,0x10,0x20,0x37,0x3a,0x3b -> 4/0x25 (small/large weapon). ScummVM: list order, only from combatStand, kills a busy anim. Not ported yet
+world/actors/main_actor.cpp	MainActor::nextWeapon	fixed	13e8:0c72	pose ported (MainActor::cruWeaponPose: kneeling -> kneel 46/47, else combat stand 4/0x25 unless last raw anim 0,1,0xb,0x10,0x20,0x37,0x3a,0x3b (1130:0014); first frame at once via 1130:32af; nothing while busy 10e8:0119). Not ported: slot order (weapon slots 1-5 from active+1) and the 'no active slot -> nothing' rule (Templar holster). do nextweapon log|switch, test weapon-switch-pose
 world/actors/main_actor.cpp	MainActor::receiveShieldHit	fixed	1128:026b	(#143, #151)
 world/actors/main_actor.cpp	MainActor::removeItemCru	na		No Regret only (unimplemented upstream)
 world/actors/main_actor.cpp	MainActor::saveData	na		our save format
-world/actors/main_actor.cpp	MainActor::setActiveWeapon	na		setter plus Templar stance refresh
+world/actors/main_actor.cpp	MainActor::setActiveWeapon	fixed	13e8:0c72	Templar (weapon wheel, loadout, pickup): pose as nextWeapon
 world/actors/main_actor.cpp	MainActor::setInCombat	na		flag only in Crusader
 world/actors/main_actor.cpp	MainActor::startedByEgg	na		Templar helper
 world/actors/main_actor.cpp	MainActor::teleport	na		map switch glue (I_teleportToEgg checked 1090:04ce)

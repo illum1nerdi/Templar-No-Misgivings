@@ -191,6 +191,8 @@ public:
 #ifdef TEMPLAR
 	//! Templar's loadout screen: make this weapon the active one (0 for none).
 	void setActiveWeapon(uint16 id);
+	//! CRUSADER.EXE 13e8:0c72: the pose after a weapon switch (rawLast = raw anim before it).
+	void cruWeaponPose(uint32 rawLast);
 	//! Templar's loadout screen: make this the active inventory item.
 	void setActiveInvItem(uint16 id) {
 		_activeInvItem = id;

@@ -463,11 +463,8 @@ bool Actor::setEquipCru(Item *item, uint16 slot) {
 	if (!item || item->getObjId() == getObjId() || getEquipCru(slot))
 		return false;
 	if (item->getFamily() == ShapeInfo::SF_CRUWEAPON && !getItem(_activeWeapon)) {
-		MainActor *av = dynamic_cast<MainActor *>(this);
-		if (av)
-			av->setActiveWeapon(item->getObjId());
-		else
-			_activeWeapon = item->getObjId();
+		// 10e8:362d only stores the slot: no pose change (13e8:0c72 poses).
+		_activeWeapon = item->getObjId();
 	}
 	if (!item->moveToContainer(this, false))
 		return false;

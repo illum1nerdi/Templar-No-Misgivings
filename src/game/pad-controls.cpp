@@ -76,6 +76,7 @@
 #include "ultima/ultima8/world/position_info.h"
 #include "ultima/ultima8/world/world.h"
 #include "ultima/ultima8/world/actors/main_actor.h"
+#include "ultima/ultima8/gfx/anim_dat.h"
 #include "ultima/ultima8/world/actors/battery_charger_process.h"
 #include "ultima/ultima8/world/actors/cru_healer_process.h"
 #include "ultima/ultima8/world/camera_process.h"
@@ -2078,6 +2079,19 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 	else if (!strcmp(what, "minimap")) {
 		// The height the minimap was last drawn for.
 		logEvent("minimap floor %d", minimapDrawnZ());
+		return true;
+	}
+	else if (!strcmp(what, "nextweapon")) {
+		// "nextweapon log|switch": the next weapon (W key, CRUSADER.EXE
+		// 13e8:0c72) and the pose it leaves; "log" only logs.
+		MainActor *av = getMainActor();
+		if (!av)
+			return false;
+		if (!strcmp(arg, "switch"))
+			av->nextWeapon();
+		const Item *wpn = getItem(av->getActiveWeapon());
+		logEvent("nextweapon %s weapon 0x%X raw anim %u frame %u busy %d", arg, wpn ? wpn->getShape() : 0,
+		         AnimDat::getActionNumberForSequence(av->getLastAnim(), av), av->getFrame(), av->isBusy() ? 1 : 0);
 		return true;
 	}
 	else if (!strcmp(what, "where")) {
