@@ -393,7 +393,7 @@ gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeFromBlack	na		French ta
 gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeFromWhite	u8		U8 intrinsic only
 gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeToBlack	fixed	1440:06e6	#176 (1440:04ea 0x28 steps)
 gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeToGamePal	fixed	1440:07cc	#176 (1440:06f4)
-gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeToGivenColor	todo	1440:0ab2	1440:0ab2 asserts r/g/b 0..63, builds a transform with 1260:0253 and starts fade process 1440:0000 (vtable 0x51e); the decompile loses which arguments reach the matrix: needs disassembly of the call
+gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeToGivenColor	fixed	1440:0ab2	r,g,b VGA 0-63 (asserted) -> one-colour palette (1260:0253: 256 entries of rgb) -> step fade proc 1440:0000 with the two usecode args as 1440:0bc6 (fade to game pal). Ported via startStepFade; do fadecolor R G B N|log, test fade-to-colour
 gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeToGreyScale	u8		U8 intrinsic only
 gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeToPaletteTransform	u8		U8 intrinsic only
 gfx/palette_fader_process.cpp	PaletteFaderProcess::I_fadeToWhite	u8		U8 intrinsic only

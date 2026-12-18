@@ -84,6 +84,8 @@
 #include "ultima/ultima8/world/target_reticle_process.h"
 #include "ultima/ultima8/world/item_selection_process.h"
 #include "ultima/ultima8/gfx/palette_fader_process.h"
+#include "ultima/ultima8/gfx/palette.h"
+#include "ultima/ultima8/gfx/palette_manager.h"
 #include "ultima/ultima8/gfx/cycle_process.h"
 #include "ultima/ultima8/usecode/uc_machine.h"
 #include "ultima/ultima8/audio/cru_music_process.h"
@@ -1226,6 +1228,24 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		fn(nullptr, 0);
 		CycleProcess *cp = CycleProcess::get_instance();
 		logEvent("palette %s: cycler %s", arg, !cp ? "none" : cp->isCycleRunning() ? "running" : "paused");
+		return true;
+	}
+	else if (!strcmp(what, "fadecolor")) {
+		// "fadecolor R G B N": the fade-to-colour intrinsic (CRUSADER.EXE
+		// 1440:0ab2, VGA levels 0-63); "fadecolor log": the game palette's
+		// transform now (red scale and the r/g/b offsets, 0x800 = full).
+		if (!strcmp(arg, "log")) {
+			const Ultima::Ultima8::Palette *pal = Ultima::Ultima8::PaletteManager::get_instance()->getPalette(Ultima::Ultima8::PaletteManager::Pal_Game);
+			logEvent("fadecolor scale %d offsets %d %d %d", pal->_matrix[0], pal->_matrix[3], pal->_matrix[7],
+			         pal->_matrix[11]);
+			return true;
+		}
+		int r = 0, g = 0, b = 0, n = 0;
+		if (sscanf(arg, "%d %d %d %d", &r, &g, &b, &n) != 4)
+			return false;
+		const uint8 args[10] = {static_cast<uint8>(r), 0, static_cast<uint8>(g), 0, static_cast<uint8>(b), 0,
+		                        static_cast<uint8>(n), static_cast<uint8>(n >> 8), 0, 0};
+		PaletteFaderProcess::I_fadeToGivenColor(args, sizeof(args));
 		return true;
 	}
 	else if (!strcmp(what, "rnd")) {
