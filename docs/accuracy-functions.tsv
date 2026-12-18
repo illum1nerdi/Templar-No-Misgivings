@@ -1649,7 +1649,7 @@ world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::facingCentidegr
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::handleCombatMode	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::handleHangingMode	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::handleNormalMode	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::keyboardTurning	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::keyboardTurning	na	-	Templar helper (turn keys held without the pad's tank mode); the original's combat turning is in CruAvatarMoverProcess::run notes
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::loadData	na		our save format
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::modernInterrupt	na		Templar controller/modern movement feature (no original counterpart)
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::modernStartAnim	na		Templar controller/modern movement feature (no original counterpart)
@@ -1660,7 +1660,7 @@ world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::padJump	na		Tem
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::padRoll	na		Templar controller/modern movement feature (no original counterpart)
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::padRollSide	na		Templar controller/modern movement feature (no original counterpart)
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::padRunning	na		Templar controller/modern movement feature (no original counterpart)
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::run	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::run	todo	1130:10cf	combat key turn 1130:10cf (left/right arrow scan codes 0x4b/0x4d) with the crosshair up (27d9): crosshair angle 27d4 -= or += 2 degrees per key event (5 with the fast flag arg, or 6048/2 capped at 20 when 6046 is set), then facing = 16-dir 10d0:01c7 from his middle to the crosshair, anim 4 (0x2e kneeling); with reticle mode (27ff) a facing change re-picks the target (1120:0158). DOSBox-X (batch 80, turnprobe.py): holding left arrow gives a key event every 4/3 ticks (3 per 4 ticks), 2 degrees each = 1.5 degrees per tick, the same as ScummVM's 150 centidegrees per tick (fast 375 = 5 per event); the angle is not wrapped (went to -125). Without the crosshair (27da): one 16th per key event unless busy (10e8:0119). Walking/running/combat moves still to compare
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::runAnalog	na		Templar controller/modern movement feature (no original counterpart)
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::runPad	na		Templar controller/modern movement feature (no original counterpart)
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::runPadJump	na		Templar controller/modern movement feature (no original counterpart)
