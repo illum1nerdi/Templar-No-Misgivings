@@ -2460,6 +2460,24 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		         ap->is_suspended() ? "waiting" : "running");
 		return true;
 	}
+	else if (!strcmp(what, "besttarget")) {
+		// "besttarget DIR [8]": the auto-aim pick from the Silencer facing
+		// DIR (0-15; 8 = eight-direction mode), CRUSADER.EXE 1120:0158.
+		int dir = 0, mode = 16;
+		if (sscanf(arg, "%d %d", &dir, &mode) < 1 || dir < 0 || dir > 15)
+			return false;
+		const Actor *av = getControlledActor();
+		if (!av)
+			return false;
+		const Point3 p = av->getLocation();
+		const Item *it = World::get_instance()->getCurrentMap()->findBestTargetItem(p.x, p.y, p.z,
+			static_cast<Direction>(dir), mode == 8 ? dirmode_8dirs : dirmode_16dirs);
+		if (it)
+			logEvent("besttarget dir %d %d: %u shape 0x%X", dir, mode, it->getObjId(), it->getShape());
+		else
+			logEvent("besttarget dir %d %d: none", dir, mode);
+		return true;
+	}
 	else if (!strcmp(what, "targetlist")) {
 		// "targetlist ID|last": whether an object number is in the auto-aim
 		// target list (CRUSADER.EXE 1120:00fe removes from it; Item::destroy).

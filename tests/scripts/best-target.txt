@@ -1,0 +1,17 @@
+# Auto-aim target picker vs the original (CRUSADER.EXE 1120:0158): the
+# direction to a target comes from slope ratios (10d0:01c7), not even
+# 22.5 degree sectors. A target 12 degrees off east reads east in the
+# original; ScummVM put it in the next sector (east-north-east), so
+# facing east found nothing.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return              # NEW GAME on the main menu
+f1200  key press return              # Loose Cannon
++600   key press escape              # skip the briefing
++300   do spawn 0x5a0 0 0 400 -88 0  # a targetable item 12 degrees north of east
++2     do besttarget 4               # facing east: the item
++1     do besttarget 3               # facing east-north-east: another target, not the item
++1     do besttarget 4 8             # eight-direction mode, east: the item
++1     quit
