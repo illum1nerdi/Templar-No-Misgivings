@@ -1507,7 +1507,7 @@ world/actors/actor.cpp	Actor::setEquip	u8		Crusader I_setEquip goes through setE
 world/actors/actor.cpp	Actor::setEquipCru	fixed	10e8:27f3	Templar helper; test set-equip
 world/actors/actor.cpp	Actor::setHomePosition	na		setter (used by the U8 attack/home logic)
 world/actors/actor.cpp	Actor::setInCombat	na		dispatcher
-world/actors/actor.cpp	Actor::setInCombatCru	todo		compare with the combat start in 10e8:2cfa (activities 9-0xc: ready anim, timer3, field97 from guard)
+world/actors/actor.cpp	Actor::setInCombatCru	checked	10e8:2cfa	combat start in setActivity 10e8:2cfa: 10e8:317b sets +0x59 bit 3, AttackProcess ctor 1108:0000, field97 after activity 8, timer3 (1108:1485) for 0xc, 9/0xb ready anim dir 0x10 + flag, else stand; waits on anim; 0xa/0xb flag. Matches. Small lead: the stand branch also clears the NPC record ready bit (+0x5a bit 2); ScummVM leaves ACT_WEAPONREADY as it was
 world/actors/actor.cpp	Actor::setInCombatU8	u8		
 world/actors/actor.cpp	Actor::setToStartOfAnim	na		anim-data helper (frame + flip of first frame)
 world/actors/actor.cpp	Actor::teleport	na		map move glue (I_teleport 10e8:29f2 checked separately)
@@ -2201,7 +2201,7 @@ world/item.cpp	Item::receiveHitU8	u8
 world/item.cpp	Item::receiveShotCru	fixed	1138:135e	PR #179/#185
 world/item.cpp	Item::returnFromEtherealVoid	na		engine bookkeeping
 world/item.cpp	Item::saveData	na		our save format
-world/item.cpp	Item::scaleReceivedDamageCru	todo		10a0:275f is the item hit handler (damage tables 10b8:01dc/022d/025d/030c, 1128:1090, killProcesses on destroy), not the difficulty scaling; scaling routine not located
+world/item.cpp	Item::scaleReceivedDamageCru	checked	1128:026b	start of the damage handler 1128:026b: x5/3 for NPCs other than obj 1/controlled at difficulty 1-2, else divided by difficulty; robots (1128:01f7 = 0) take a third for damage types 1, 2, 0xb, 0xd; matches (original does not clamp below 1, trivial)
 world/item.cpp	Item::setGumpLocation	u8		Ultima 8 container gumps
 world/item.cpp	Item::setLocation	na		accessor
 world/item.cpp	Item::setShape	checked	10a0:06a5	I_setShape
