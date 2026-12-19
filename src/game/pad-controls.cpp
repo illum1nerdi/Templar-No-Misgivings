@@ -2139,6 +2139,29 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		if (!strcmp(arg, "switch"))
 			av->nextWeapon();
 		const Item *wpn = getItem(av->getActiveWeapon());
+		if (!strcmp(arg, "slots") || !strcmp(arg, "next") || !strcmp(arg, "drop")) {
+			// "nextweapon slots|next|drop": the original's weapon slots 1-5
+			// (next switches first, drop drops the active weapon first).
+			if (!strcmp(arg, "next") || !strcmp(arg, "drop")) {
+				if (!strcmp(arg, "next"))
+					av->nextWeapon();
+				else
+					av->dropWeapon();
+				wpn = getItem(av->getActiveWeapon());
+			}
+			Common::String slots;
+			for (int s = 1; s <= 5; s++)
+				for (uint32 id = 2; id < 0x10000; id++) {
+					const Item *it = getItem(id);
+					if (it && it->getParent() == kMainActorId && av->cruWeaponSlotOf(id) == s) {
+						slots += Common::String::format(" %d:0x%X", s, it->getShape());
+						break;
+					}
+				}
+			logEvent("nextweapon %s active slot %d weapon 0x%X slots%s", arg, av->cruWeaponSlotOf(av->getActiveWeapon()),
+			         wpn ? wpn->getShape() : 0, slots.c_str());
+			return true;
+		}
 		logEvent("nextweapon %s weapon 0x%X raw anim %u frame %u busy %d", arg, wpn ? wpn->getShape() : 0,
 		         AnimDat::getActionNumberForSequence(av->getLastAnim(), av), av->getFrame(), av->isBusy() ? 1 : 0);
 		return true;

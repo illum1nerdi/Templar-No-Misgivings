@@ -397,30 +397,45 @@ bool MainActor::cruSlotFree(const Item *item) const {
 	return used < kSlots[kind];
 }
 
-void MainActor::cruSyncInvSlots() {
-	// The original keeps each item of the "other" kind in an NPC record
-	// slot 11-25 (13e8:0330 takes the first free one, 10e8:2b5a). Free the
+void MainActor::cruSyncSlots(uint16 *slots, int n, int kind) {
+	// The original keeps each carried weapon in an NPC record slot 1-5 and
+	// each item of the "other" kind in a slot 11-25 (13e8:0330 takes the
+	// first free one: 10e8:2afb weapons, 10e8:2b5a the rest). Free the
 	// slots of items he no longer carries, then give new items the first
 	// free slot, in the order he picked them up.
-	for (int s = 0; s < 15; s++) {
-		const Item *it = _cruInvSlots[s] ? getItem(_cruInvSlots[s]) : nullptr;
-		if (!it || it->getParent() != getObjId() || cruSlotKind(it) != 2)
-			_cruInvSlots[s] = 0;
+	for (int s = 0; s < n; s++) {
+		const Item *it = slots[s] ? getItem(slots[s]) : nullptr;
+		if (!it || it->getParent() != getObjId() || cruSlotKind(it) != kind)
+			slots[s] = 0;
 	}
 	for (const Item *i : _contents) {
-		if (cruSlotKind(i) != 2)
+		if (cruSlotKind(i) != kind)
 			continue;
 		const uint16 id = i->getObjId();
 		bool slotted = false;
-		for (int s = 0; s < 15 && !slotted; s++)
-			slotted = _cruInvSlots[s] == id;
-		for (int s = 0; s < 15 && !slotted; s++) {
-			if (!_cruInvSlots[s]) {
-				_cruInvSlots[s] = id;
+		for (int s = 0; s < n && !slotted; s++)
+			slotted = slots[s] == id;
+		for (int s = 0; s < n && !slotted; s++) {
+			if (!slots[s]) {
+				slots[s] = id;
 				slotted = true;
 			}
 		}
 	}
+}
+
+void MainActor::cruSyncInvSlots() {
+	cruSyncSlots(_cruInvSlots, 15, 2);
+}
+
+int MainActor::cruWeaponSlotOf(uint16 id) {
+	if (!id)
+		return 0;
+	cruSyncSlots(_cruWpnSlots, 5, 0);
+	for (int s = 0; s < 5; s++)
+		if (_cruWpnSlots[s] == id)
+			return s + 1;
+	return 0;
 }
 
 int MainActor::cruInvSlotOf(uint16 id) {
@@ -881,6 +896,20 @@ void MainActor::nextWeapon() {
 	getItemsWithShapeFamily(weapons, ShapeInfo::SF_CRUWEAPON, true);
 #ifdef TEMPLAR
 	const uint32 rawLast = AnimDat::getActionNumberForSequence(_lastAnim, this);
+#endif
+#ifdef TEMPLAR
+	// CRUSADER.EXE 13e8:0c72: the next filled weapon slot after the active
+	// one, 1-5 wrapping. (With no active slot the original does nothing;
+	// ScummVM's pick of the first weapon is kept for that case.)
+	const int cur = GAME_IS_REMORSE ? cruWeaponSlotOf(_activeWeapon) : 0;
+	if (cur) {
+		int s = cur;
+		do {
+			if (++s > 5)
+				s = 1;
+		} while (!_cruWpnSlots[s - 1] && s != cur);
+		_activeWeapon = _cruWpnSlots[s - 1];
+	} else
 #endif
 	_activeWeapon = getIdOfNextItemInList(weapons, _activeWeapon);
 
