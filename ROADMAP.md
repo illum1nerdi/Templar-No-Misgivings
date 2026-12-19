@@ -189,6 +189,7 @@ that landed them.
 | Accuracy batch 84: next inventory item goes by the original's inventory slots (pickup order, first free slot), not by item kind | #288 |
 | Accuracy batch 85: next weapon goes by the original's weapon slots 1-5 (a new weapon fills the first free slot) | #289 |
 | Accuracy batch 86 (tracker only): animation frame timing checked against a DOS run (a frame every repeat-byte ticks, as in the port); the original's off-screen frame skip noted | #291 |
+| Accuracy batch 87 (tracker only): the original process scheduler checked in a DOS run (run levels for modal loops, no time slots; same effect as the port) | #292 |
 | HUD ZOOM and MINIMAP ZOOM step by 0.25 (0.5x-3x in quarters; too big a zoom is lowered to the largest quarter step that fits) | #279 |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
 | Briefing backdrop as in the original: black while the grey fade runs at a mission start (no glimpse of the map), then flat dark grey (8,8,8) around the movie over the whole window at any size; tests briefing-backdrop-640/-1080p | #109 |
