@@ -1863,8 +1863,9 @@ world/camera_process.cpp	CameraProcess::I_startQuake	u8		Ultima 8 intrinsic tabl
 world/camera_process.cpp	CameraProcess::I_stopQuake	u8		Ultima 8 intrinsic table only
 world/camera_process.cpp	CameraProcess::ResetCameraProcess	na		glue
 world/camera_process.cpp	CameraProcess::SetCameraProcess	todo		with CameraProcess ctors (1180:0cba, 1180:1aa5)
+world/camera_process.cpp	CameraProcess::cruMoveToPoint	fixed	1180:0cba	Templar: classic camera moveTo framing, point at view y 300 of 480 (see docs/accuracy.md); test camera-classic-framing
 world/camera_process.cpp	CameraProcess::findRoof	todo		roof above the camera target: check whether Crusader uses it (black-roof rooms handled separately, #131)
-world/camera_process.cpp	CameraProcess::itemMoved	checked	10a8:1df5	ScummVM's follow-item update (camera on an item); the original's follow scroll lives in the item move 10a8:1df5 and is ported as Item::cruCameraFollow (batch 95) for the classic camera. Seen: the original's moveTo 1180:0cba puts the camera point at view y 300 of 480 (60 px below the middle), ScummVM centres it: affects snap egg views, unverified on screen
+world/camera_process.cpp	CameraProcess::itemMoved	checked	10a8:1df5	ScummVM's follow-item update (camera on an item); the original's follow scroll lives in the item move 10a8:1df5 and is ported as Item::cruCameraFollow (batch 95) for the classic camera; framing 60 px below the middle ported as CameraProcess::cruMoveToPoint (batch 96)
 world/camera_process.cpp	CameraProcess::loadData	na		our save format / map loading glue
 world/camera_process.cpp	CameraProcess::moveToLocation	todo		camera jump: compare with moveTo 1180:0cba
 world/camera_process.cpp	CameraProcess::run	todo		camera follow per tick: compare with the original camera process (render spring is Templar-only, camera.md)

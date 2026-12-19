@@ -90,6 +90,12 @@ public:
 	 */
 	static uint16           SetCameraProcess(CameraProcess *);
 	static void             ResetCameraProcess();
+#ifdef TEMPLAR
+	//! Templar: the camera point for the original's moveTo (CRUSADER.EXE
+	//! 1180:0cba) to p with the classic camera: the original draws p 60 px
+	//! below the middle of its view (y 300 of 480), ScummVM in the middle.
+	static Point3           cruMoveToPoint(const Point3 &p);
+#endif
 
 	static void             SetEarthquake(int32 e) {
 		_earthquake = e;

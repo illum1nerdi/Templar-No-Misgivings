@@ -107,7 +107,9 @@ void SnapProcess::updateCurrentEgg() {
 			if (cruInSnapRange(r, egg->getZ(), a)) {
 				_currentSnapEgg = eggId;
 				_currentSnapEggRange = r;
-				CameraProcess::SetCameraProcess(new CameraProcess(_currentSnapEgg));
+				// 1058:04c6 moves the camera to the egg's screen point
+				// (moveTo at z 0); ScummVM followed the egg 20 above it.
+				CameraProcess::SetCameraProcess(new CameraProcess(CameraProcess::cruMoveToPoint(egg->getLocation())));
 				return;
 			}
 	}

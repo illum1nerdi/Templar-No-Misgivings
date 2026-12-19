@@ -20,6 +20,10 @@
  */
 
 #include "ultima/ultima8/world/camera_process.h"
+#ifdef TEMPLAR
+#include "common/config-manager.h"
+#include "game/smooth-camera.h"
+#endif
 #include "ultima/ultima8/world/world.h"
 #include "ultima/ultima8/world/current_map.h"
 #include "ultima/ultima8/world/coord_utils.h"
@@ -348,6 +352,18 @@ bool CameraProcess::loadData(Common::ReadStream *rs, uint32 version) {
 }
 
 //	"Camera::move_to(uword, uword, ubyte, word)",
+#ifdef TEMPLAR
+Point3 CameraProcess::cruMoveToPoint(const Point3 &p) {
+	if (!GAME_IS_REMORSE || ConfMan.getBool("camera_on_player"))
+		return p;
+	// 1180:0cba: scroll = (x/2 - y/2 - 0x140, x/4 + y/4 - z - 300) in the
+	// original's halved units, so p lands at (320, 300). Same screen point
+	// moved up 60 px, as a camera at z 0.
+	const Templar::CamPoint c = Templar::camFromScreen((p.x - p.y) / 4, (p.x + p.y) / 8 - p.z - 60, 0);
+	return Point3((int32)c.x, (int32)c.y, 0);
+}
+#endif
+
 uint32 CameraProcess::I_moveTo(const uint8 *args, unsigned int argsize) {
 	ARG_UINT16(x);
 	ARG_UINT16(y);
@@ -358,6 +374,9 @@ uint32 CameraProcess::I_moveTo(const uint8 *args, unsigned int argsize) {
 
 	World_FromUsecodeXY(x, y);
 	Point3 pt(x, y, z);
+#ifdef TEMPLAR
+	pt = cruMoveToPoint(pt);
+#endif
 	CameraProcess::SetCameraProcess(new CameraProcess(pt));
 	return 0;
 }

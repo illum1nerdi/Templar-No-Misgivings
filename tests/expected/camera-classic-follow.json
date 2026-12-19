@@ -5,14 +5,14 @@
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 114: search auto 9263 shape 0x102 (nearest)",
-    "tick 169: search auto 10359 shape 0x30 (previous out of reach)",
+    "tick 169: search auto 10406 shape 0x30 (previous out of reach)",
     "snap current none",
     "tick 203: search none (out of reach)",
-    "tick 205: search auto 10213 shape 0x30 (nearest)",
+    "tick 205: search auto 10260 shape 0x30 (nearest)",
     "camera follow case 5: screen 272 134, camera 61400 58440 0 -> 60720 57952 0",
-    "tick 244: search nearer 10216 shape 0x30, waiting",
+    "tick 244: search nearer 10263 shape 0x30, waiting",
     "tick 251: search none (out of reach)",
-    "tick 255: search auto 10216 shape 0x30 (nearest)",
+    "tick 255: search auto 10263 shape 0x30 (nearest)",
     "where 60800 57648 0 dir 14 anim 2 gravity 0 supported land 0x62 procs"
   ]
 }

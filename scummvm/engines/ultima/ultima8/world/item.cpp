@@ -337,7 +337,7 @@ void Item::move(int32 X, int32 Y, int32 Z) {
 #ifdef TEMPLAR
 		else if (GAME_IS_CRUSADER && this == getControlledActor() && (X || Y)) {
 			if (!cruScrolled)
-				CameraProcess::GetCameraProcess()->moveToLocation(X, Y, Z);
+				CameraProcess::GetCameraProcess()->moveToLocation(CameraProcess::cruMoveToPoint(Point3(X, Y, Z)));
 		}
 #else
 		else if (GAME_IS_CRUSADER && this == getControlledActor() && (X || Y))
