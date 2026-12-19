@@ -43,8 +43,8 @@ class EggHatcherProcess;
 #define MAP_NUM_TARGET_ITEMS 200
 
 #ifdef TEMPLAR
-//! Templar: the smallest wake (activation) area, in game pixels: things
-//! inside it wake up even when the view is wider (CurrentMap::updateFastArea).
+//! Templar: the sight area, in game pixels: guards, cameras and turrets see
+//! what lies inside it even when the view is wider (Item::logicViewRect).
 static const int kWakeWidth = 1280;
 static const int kWakeHeight = 720;
 #endif
@@ -248,6 +248,10 @@ public:
 	bool canWake(const Item *item, int32 cx, int32 cy) const;
 	//! Templar: is the chunk inside the original's 640x480 activation area?
 	bool isChunkInOriginalArea(int32 cx, int32 cy) const;
+	//! The original fast area's chunk sum (cx+cy) and difference (cx-cy) ranges.
+	void getOriginalArea(int32 &smin, int32 &smax, int32 &dmin, int32 &dmax) const {
+		smin = _origSMin; smax = _origSMax; dmin = _origDMin; dmax = _origDMax;
+	}
 #endif
 
 	// Set the entire map as being 'fast'
@@ -281,11 +285,11 @@ private:
 	uint32 _fast[MAP_NUM_CHUNKS][MAP_NUM_CHUNKS / 32];
 	int32 _fastXMin, _fastYMin, _fastXMax, _fastYMax;
 #ifdef TEMPLAR
-	// Screen-space limits of the activation area; _actAll: no limit.
-	int32 _actXMin = 0, _actYMin = 0, _actXMax = 0, _actYMax = 0;
+	// The original's fast area (10a8:0048) in chunk sums (cx+cy) and
+	// differences (cx-cy); _actAll: no limit (wide activation, or U8).
+	int32 _origSMin = 0, _origSMax = -1, _origDMin = 0, _origDMax = -1;
+	int32 _lastSMin = 0, _lastSMax = -1, _lastDMin = 0, _lastDMax = -1;
 	bool _actAll = true;
-	// Screen-space limits of the original's 640x480 activation area.
-	int32 _dosXMin = 0, _dosYMin = 0, _dosXMax = 0, _dosYMax = 0;
 	void setChunkFastTemplar(int32 cx, int32 cy, bool active);
 #endif
 

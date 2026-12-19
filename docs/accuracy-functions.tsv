@@ -1946,7 +1946,7 @@ world/current_map.cpp	CurrentMap::setWholeMapFast	na		used by the minimap (Templ
 world/current_map.cpp	CurrentMap::surfaceSearch	todo		core map query: compare with the original sweep/search (10e0 segment)
 world/current_map.cpp	CurrentMap::sweepTest	todo	10e0:0b39	DOS sweep 10e0:0b39 (+032e per item); flag 8 = support search depth 9 (+0x1c)
 world/current_map.cpp	CurrentMap::unsetChunkFast	todo	10a8:0386	leave: first kills gravity procs (0x203, 1038:11fd) of every item in the chunk, then 10a0:2dad for normal items; FLG_FAST_ONLY items: 2dad only if typeflag byte0 bit7 and in fast area, then destroyContents 10a0:14af + destroy 10a0:1365
-world/current_map.cpp	CurrentMap::updateFastArea	todo	10a8:13dd	original fast area = chunks (1024 world) with cx+cy in S-5..S+5 and cx-cy in D-3..D+3, S/D = camera point (halved >>9) sums/diffs, z ignored (10a8:0048, test 10a8:0000); DOS m1play: s 112-122, d -2..4 at camera 30606,29902 (fastprobe.py). About 1800x1400 px, bigger than ScummVM's view + half chunk; Templar wake zone 1280x720 is an owner rule: ask before changing
+world/current_map.cpp	CurrentMap::updateFastArea	fixed	10a8:13dd	awake area = original fast area: chunks with cx+cy within 5 and cx-cy within 3 of the camera point (10a8:0048, z ignored); DOS m1play s 112-122 d -2..4 = Templar (test fast-area-original). View chunks beyond it stay fast (drawn) but asleep; wide_activation wakes all. Sight stays 1280x720 (Item::logicViewRect, owner rule)
 world/current_map.cpp	CurrentMap::wakesWithView	deviation		owner rule: whole view wakes with wide_activation
 world/current_map.cpp	CurrentMap::writeback	na		our save format / map loading glue
 world/current_map.cpp	CurrentMap::~CurrentMap	na		object/process glue

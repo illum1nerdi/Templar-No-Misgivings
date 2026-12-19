@@ -2,10 +2,10 @@
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
-    "targetlist 10686 in item yes targetable 1",
-    "destroy 10686 shape 0x5A0 at 60356 59312 16 size 128 128 24",
-    "destroy 10686 shape 0x5A0: item 10279 shape 0x3D on it stays",
-    "targetlist 10686 out item gone targetable 0",
-    "targetlist 10687 out item yes targetable 0"
+    "targetlist 10836 in item yes targetable 1",
+    "destroy 10836 shape 0x5A0 at 60356 59312 16 size 128 128 24",
+    "destroy 10836 shape 0x5A0: item 10429 shape 0x3D on it stays",
+    "targetlist 10836 out item gone targetable 0",
+    "targetlist 10837 out item yes targetable 0"
   ]
 }

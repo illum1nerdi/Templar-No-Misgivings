@@ -581,26 +581,34 @@ void CurrentMap::updateFastArea(const Point3 &from, const Point3 &to) {
 	int32 sbot   = ((x_max + y_max) / 8 - z_min) + (dims.height() / 2 + _mapChunkSize / 8);
 
 #ifdef TEMPLAR
-	// Templar: the activation (wake) area is 1280x720 game pixels around the
-	// same point (Illuminerdi's minimum, 2026-12-14; the original woke only its
-	// 640x480 view), the whole view when it is no bigger or wide activation
-	// is on.
+	// Templar: the awake (activation) area is the original's fast area
+	// (CRUSADER.EXE 10a8:13dd/0048, Illuminerdi 2026-12-19): the chunks
+	// whose cx+cy lies within 5 and cx-cy within 3 of the camera point's
+	// (world x/1024 + y/1024 and x/1024 - y/1024; z plays no part), about
+	// 1800x1400 game pixels. Measured in DOS: mission 1 start, camera
+	// (61212, 59804), cx+cy 112-122 and cx-cy -2..4. The whole view stays fast
+	// (drawn, floors expanded) when it reaches further, but what lies outside
+	// the original area sleeps unless wide activation is on.
 	{
 		const bool wide = ConfMan.hasKey("wide_activation") && ConfMan.getBool("wide_activation");
-		const int aw = MIN<int>(dims.width(), kWakeWidth);
-		const int ah = MIN<int>(dims.height(), kWakeHeight);
-		_actAll = wide || !GAME_IS_CRUSADER || (aw == dims.width() && ah == dims.height());
-		_actXMin = ((x_min - y_min) / 4)         - (aw / 2 + _mapChunkSize / 4);
-		_actYMin = ((x_min + y_min) / 8 - z_max) - (ah / 2 + _mapChunkSize / 8);
-		_actXMax = ((x_max - y_max) / 4)         + (aw / 2 + _mapChunkSize / 4);
-		_actYMax = ((x_max + y_max) / 8 - z_min) + (ah / 2 + _mapChunkSize / 8);
-		const int dw = MIN<int>(dims.width(), 640);
-		const int dh = MIN<int>(dims.height(), 480);
-		_dosXMin = ((x_min - y_min) / 4)         - (dw / 2 + _mapChunkSize / 4);
-		_dosYMin = ((x_min + y_min) / 8 - z_max) - (dh / 2 + _mapChunkSize / 8);
-		_dosXMax = ((x_max - y_max) / 4)         + (dw / 2 + _mapChunkSize / 4);
-		_dosYMax = ((x_max + y_max) / 8 - z_min) + (dh / 2 + _mapChunkSize / 8);
+		_actAll = wide || !GAME_IS_CRUSADER;
+		const int32 fs = from.x / _mapChunkSize + from.y / _mapChunkSize;
+		const int32 ts = to.x / _mapChunkSize + to.y / _mapChunkSize;
+		const int32 fd = from.x / _mapChunkSize - from.y / _mapChunkSize;
+		const int32 td = to.x / _mapChunkSize - to.y / _mapChunkSize;
+		_origSMin = MIN(fs, ts) - 5;
+		_origSMax = MAX(fs, ts) + 5;
+		_origDMin = MIN(fd, td) - 3;
+		_origDMax = MAX(fd, td) + 3;
 	}
+	// The original area moving counts as a change even if the view did not.
+	const bool origMoved = _origSMin != _lastSMin || _origSMax != _lastSMax ||
+	                       _origDMin != _lastDMin || _origDMax != _lastDMax;
+	_lastSMin = _origSMin;
+	_lastSMax = _origSMax;
+	_lastDMin = _origDMin;
+	_lastDMax = _origDMax;
+	if (!origMoved)
 #endif
 	// Don't do anything IF the regions are the same
 	if (_fastXMin == sleft && _fastYMin == stop &&
@@ -633,6 +641,9 @@ void CurrentMap::updateFastArea(const Point3 &from, const Point3 &to) {
 
 			// Fine
 			if (want_fast) want_fast = ChunkOnScreen(cx, cy, sleft, stop, sright, sbot, _mapChunkSize);
+#ifdef TEMPLAR
+			if (!want_fast && !_actAll) want_fast = isChunkInOriginalArea(cx, cy);
+#endif
 
 			bool currently_fast = isChunkFast(cx, cy);
 
@@ -665,7 +676,7 @@ void CurrentMap::updateFastArea(const Point3 &from, const Point3 &to) {
 bool CurrentMap::isChunkActive(int32 cx, int32 cy) const {
 	if (_actAll)
 		return true;
-	return ChunkOnScreen(cx, cy, _actXMin, _actYMin, _actXMax, _actYMax, _mapChunkSize);
+	return isChunkInOriginalArea(cx, cy);
 }
 
 bool CurrentMap::wakesWithView(const Item *item) {
@@ -724,7 +735,8 @@ bool CurrentMap::canWake(const Item *item, int32 cx, int32 cy) const {
 }
 
 bool CurrentMap::isChunkInOriginalArea(int32 cx, int32 cy) const {
-	return ChunkOnScreen(cx, cy, _dosXMin, _dosYMin, _dosXMax, _dosYMax, _mapChunkSize);
+	const int32 cs = cx + cy, cd = cx - cy;
+	return cs >= _origSMin && cs <= _origSMax && cd >= _origDMin && cd <= _origDMax;
 }
 
 void CurrentMap::countChunks(int &fast, int &active) const {

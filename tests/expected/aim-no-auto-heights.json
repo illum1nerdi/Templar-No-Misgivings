@@ -10,10 +10,10 @@
     "line aim at item 9436 shape 0x108 z 64 from 59252 61608 80",
     "shot type 11 hits item 9436 shape 0x108 dir 0 at 59202 61406 66",
     "shot type 11 ends at 59202 61406 66",
-    "line aim at item 11009 shape 0x2A1 z 72 from 59252 61608 80",
+    "line aim at item 11551 shape 0x2A1 z 72 from 59252 61608 80",
     "shot type 11 hits item 9436 shape 0x108 dir 0 at 59206 61406 72",
     "shot type 11 ends at 59206 61406 72",
-    "line aim at item 11009 shape 0x2A1 z 78 from 59252 61608 80",
+    "line aim at item 11551 shape 0x2A1 z 78 from 59252 61608 80",
     "shot type 11 hits item 9436 shape 0x108 dir 4 at 59202 61406 79",
     "shot type 11 ends at 59202 61406 79"
   ]

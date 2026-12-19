@@ -3,17 +3,17 @@
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "rumble explosion low 44412 high 22206 ms 538",
-    "explode item 10685 shape 0x343 type 0 sprite 0x31C at 60880 59280 16 (item at 60912 59312 16)",
-    "explode item 10685 after the blast: kept",
-    "explode item 10685 shape 0x343 again: ignored",
+    "explode item 10835 shape 0x343 type 0 sprite 0x31C at 60880 59280 16 (item at 60912 59312 16)",
+    "explode item 10835 after the blast: kept",
+    "explode item 10835 shape 0x343 again: ignored",
     "rumble explosion low 44412 high 22206 ms 538",
-    "explode item 10687 shape 0x343 type 2 sprite 0x325 at 60880 59280 16 (item at 60912 59312 16)",
+    "explode item 10837 shape 0x343 type 2 sprite 0x325 at 60880 59280 16 (item at 60912 59312 16)",
     "rumble hit low 65535 high 65535 ms 280",
     "explode item 9101 shape 0xBD type 1 sprite 0x321 at 60862 59166 96 (item at 60990 59134 96)",
     "explode item 9101 after the blast: kept",
     "explode item 9262 shape 0x19D type 0 sprite 0x31C at 60750 59570 24 (item at 60830 59614 24)",
     "explode item 9262 after the blast: kept",
-    "explode item 10687 after the blast: destroyed",
-    "explode item 10687 shape 0x343 again: ignored"
+    "explode item 10837 after the blast: destroyed",
+    "explode item 10837 shape 0x343 again: ignored"
   ]
 }

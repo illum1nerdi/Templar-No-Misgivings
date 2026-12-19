@@ -5,6 +5,6 @@
     "tick 114: search auto 9263 shape 0x102 (nearest)",
     "legal create shape 0x343 at 60656 59312 16: 0",
     "legal create shape 0x343 at 60656 59312 96: 1",
-    "find 0x343: 10687 at +0 +0 96"
+    "find 0x343: 10837 at +0 +0 96"
   ]
 }

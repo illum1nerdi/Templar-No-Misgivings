@@ -1,7 +1,8 @@
 #! --resolution=1920x1080 --zoom=0.25 --set wide_activation=false
 # Widescreen activation area: at 1920x1080 and zoom 0.25 (1 screen pixel per game pixel) the view shows about
-# three times the original 640x480. With wide_activation off the fast (awake)
-# area is 1280x720 (the original woke 640x480) while the whole view is drawn and stays fast (floors expanded).
+# three times the original 640x480. With wide_activation off the awake area is
+# the original's fast area (chunks within 5 deep and 3 across of the camera
+# point) while the whole view is drawn and stays fast (floors expanded).
 f100   key press escape
 f200   key press escape
 f300   key press escape

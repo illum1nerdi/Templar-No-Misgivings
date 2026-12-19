@@ -1,0 +1,15 @@
+#! --set camera_on_player=false
+# The awake area is the original's fast area (CRUSADER.EXE 10a8:13dd/0048):
+# chunks whose cx+cy lies within 5 and cx-cy within 3 of the camera point's.
+# At the start of mission 1 the DOS original (camera 61212 59804, classic
+# camera) has cx+cy 112..122 and cx-cy -2..4; Templar's area is the same.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return             # NEW GAME on the main menu
+f1200  key press return             # Loose Cannon
++600   key press escape             # skip the briefing
++300   do fastarea
++1     screenshot 01-start.png
++5     quit

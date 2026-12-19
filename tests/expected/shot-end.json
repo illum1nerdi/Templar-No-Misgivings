@@ -2,8 +2,8 @@
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
-    "shootat item 10685 shape 0x3C at 60816 59312 16",
-    "shot type 1 hits item 10685 shape 0x3C dir 4 at 60752 59312 33",
+    "shootat item 10835 shape 0x3C at 60816 59312 16",
+    "shot type 1 hits item 10835 shape 0x3C dir 4 at 60752 59312 33",
     "shot type 1 ends at 60752 59312 33"
   ]
 }

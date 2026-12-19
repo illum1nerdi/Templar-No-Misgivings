@@ -8,12 +8,12 @@
     "movie starts after the grey fade (40 frames)",
     "tick 114: search auto 9263 shape 0x102 (nearest)",
     "tick 169: search auto 8529 shape 0x31d (previous out of reach)",
-    "tick 203: search nearer 11285 shape 0x111, waiting",
-    "tick 233: search auto 11285 shape 0x111 (nearer)",
+    "tick 203: search nearer 11569 shape 0x111, waiting",
+    "tick 233: search auto 11569 shape 0x111 (nearer)",
     "tick 256: search none (cleared)",
     "tick 257: search auto 8529 shape 0x31d (nearest)",
-    "tick 299: search nearer 11295 shape 0x111, waiting",
-    "tick 329: search auto 11295 shape 0x111 (nearer)",
+    "tick 299: search nearer 11579 shape 0x111, waiting",
+    "tick 329: search auto 11579 shape 0x111 (nearer)",
     "tick 338: search none (cleared)",
     "tick 339: search auto 8529 shape 0x31d (nearest)"
   ]

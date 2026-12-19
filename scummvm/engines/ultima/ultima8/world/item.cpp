@@ -736,8 +736,10 @@ Common::Rect32 Item::logicViewRect() {
 	const bool wide = ConfMan.hasKey("wide_activation") && ConfMan.getBool("wide_activation");
 	if (wide || !GAME_IS_CRUSADER)
 		return dims;
-	// The wake area (CurrentMap::updateFastArea): the original used its whole
-	// 640x480 view, Templar wakes at least 1280x720, and what is awake can see.
+	// The original tests its 640x480 view; Templar lets guards, cameras and
+	// turrets see within 1280x720 game pixels (Illuminerdi's rule,
+	// 2026-12-14), less when the view is smaller. (The awake area is the
+	// original's bigger fast area: CurrentMap::updateFastArea.)
 	const int32 w = MIN<int32>(dims.width(), kWakeWidth);
 	const int32 h = MIN<int32>(dims.height(), kWakeHeight);
 	return Common::Rect32(-w / 2, -h / 2, w - w / 2, h - h / 2);
@@ -2491,8 +2493,18 @@ void Item::leaveFastArea() {
 				ActorAnimProcess::ACTOR_ANIM_PROC_TYPE, PathfinderProcess::PATHFINDER_PROC_TYPE,
 				0x255, 0x257, AttackProcess::ATTACK_PROC_TYPE, 0x25e, 0x25f
 			};
-			for (uint16 t : activityProcs)
-				Kernel::get_instance()->killProcesses(_objId, t, true);
+			// The process running now (an animation whose move took the
+			// NPC out of the fast area) ends itself once the move returns:
+			// failing it here would free its tracker under it.
+			Kernel *kernel = Kernel::get_instance();
+			Process *running = kernel->getRunningProcess();
+			for (uint16 t : activityProcs) {
+				if (running && running->getItemNum() == _objId && running->getType() == t) {
+					running->terminateDeferred();
+					continue;
+				}
+				kernel->killProcesses(_objId, t, true);
+			}
 		}
 		bool call = (_flags & FLG_FASTAREA) && (actor ? !actor->isDead() : getShapeInfo()->is_noisy());
 		if (_logFastArea && call)

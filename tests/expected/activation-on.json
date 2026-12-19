@@ -3,6 +3,7 @@
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
-    "chunks in view 86 active 86"
+    "chunks in view 86 active 86",
+    "original area cx+cy 111..121 cx-cy -1..5 camera 60656 59312 16"
   ]
 }
