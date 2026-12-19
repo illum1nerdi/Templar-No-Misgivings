@@ -1102,7 +1102,7 @@ kernel/kernel.cpp	Kernel::loadProcess	na		our save format
 kernel/kernel.cpp	Kernel::processTypes	na		process bookkeeping (port side)
 kernel/kernel.cpp	Kernel::reindexItem	na		process bookkeeping (port side)
 kernel/kernel.cpp	Kernel::reset	na		process bookkeeping (port side)
-kernel/kernel.cpp	Kernel::runProcesses	todo	11d0:0255	orig runs process slots by type&0x1f against a tick slot ([39c9]); gravity is on a 5-tick slot (PR #187); compare the per-type schedule
+kernel/kernel.cpp	Kernel::runProcesses	checked	11d0:0255	not a time-slot scheduler: byte +8 & 0x1f is a run level; a pass runs every ready process (not terminated +0x16 bit 3, not suspended bit 0, no wait +0x24, no +0x18 bit 0x1000) whose level = current level 1478:39c9, or level 0x1e/0x1f, or flag +0x16 bit 1 (any level); +0x16 bit 6 skips one pass (11d0:19cd). When the current level empties, 11d0:0445 picks the highest level present (modal loops). DOS run (schedprobe.py, m1play): level 1 all the time, 37 procs at 1 and 4 at 31; many passes per 60 Hz tick, so timing comes from each process's own sleeps/waits (gravity's 5-tick rate is its own). Same effect as ScummVM's loop (pausing by modal gumps instead of levels)
 kernel/kernel.cpp	Kernel::save	na		our save format
 kernel/kernel.cpp	Kernel::setNextProcess	na		process bookkeeping (port side)
 kernel/kernel.cpp	Kernel::unindexProcess	na		process bookkeeping (port side)
