@@ -185,7 +185,7 @@ that landed them.
 | Accuracy batch 80 (1 settled, tracker only): combat keyboard turning measured in DOS (2 degrees per key event, 1.5 degrees per tick: same as ScummVM) | #284 |
 | Accuracy batch 81 (1 settled, tracker only): the NPC hit reaction (look-around anims, robot explosion, pain sounds) matches the original 1158:01f0 | #285 |
 | Accuracy batch 82 (tracker only): "move key down recently" traced in DOS: the original counts keys held right now (keyboard interrupt), not a 2 s window (notes) | #286 |
-| Accuracy batch 83 (tracker only): only the wall security cameras' scripts use "move key down recently" (a camera cut held until a key is pressed; notes) | #PR |
+| Accuracy batch 83 (tracker only): only the wall security cameras' scripts use "move key down recently" (a camera cut held until a key is pressed; notes) | #287 |
 | HUD ZOOM and MINIMAP ZOOM step by 0.25 (0.5x-3x in quarters; too big a zoom is lowered to the largest quarter step that fits) | #279 |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
 | Briefing backdrop as in the original: black while the grey fade runs at a mission start (no glimpse of the map), then flat dark grey (8,8,8) around the movie over the whole window at any size; tests briefing-backdrop-640/-1080p | #109 |
