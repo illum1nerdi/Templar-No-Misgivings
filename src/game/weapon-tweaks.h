@@ -43,7 +43,8 @@ inline bool preciseAim() {
 /**
  * Options > Gameplay > AUTO AIM (auto_aim, default on as the original): the
  * Silencer's shots go to the best target ahead, which the targeting reticle
- * marks. Off: no lock-on and no reticle; shots go to the aim crosshair.
+ * marks. Off: no lock-on and no reticle; shots go along the aim crosshair's
+ * line, at the height of the first target it crosses (Item::fireWeapon).
  */
 inline bool autoAim() {
 	return !ConfMan.hasKey("auto_aim") || ConfMan.getBool("auto_aim");

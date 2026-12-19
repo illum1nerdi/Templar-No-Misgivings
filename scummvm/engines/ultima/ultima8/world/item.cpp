@@ -85,6 +85,14 @@ static const uint32 SNAP_EGG_SHAPE = 0x4fe;
 // Shape for small spark where a bullet hits.  Same in Remorse and Regret.
 static const uint32 BULLET_SPLASH_SHAPE = 0x1d9;
 
+#ifdef TEMPLAR
+// AUTO AIM off (Item::fireWeapon): how far along the aim line a target can be
+// (the auto aim's own limit, 0x400 in the original's halved units) and how far
+// beside the line its footprint may lie (world units) to set the shot's height.
+static const int32 kLineAimRange = 0x800;
+static const int32 kLineAimMargin = 16;
+#endif
+
 DEFINE_RUNTIME_CLASSTYPE_CODE(Item)
 
 Item::Item()
@@ -1592,6 +1600,42 @@ uint16 Item::fireWeapon(int32 x, int32 y, int32 z, Direction dir, int firetype, 
 			}
 		}
 	}
+
+	// AUTO AIM off: the shot still goes where the Silencer aims on the floor
+	// plan, but takes the height of what that line crosses first (the same
+	// targets the auto aim picks from, an NPC before anything else), aiming
+	// at the height the auto aim would. Fired level at the barrel's height,
+	// it flew over short robots and wall turrets and under tall ones.
+	Point3 lineAim(-1, 0, 0);
+	if (this == getControlledActor() && !target && !Templar::autoAim()) {
+		const Item *ch = getItem(CrosshairProcess::get_instance() ? CrosshairProcess::get_instance()->getItemNum() : 0);
+		if (ch) {
+			const Point3 c = ch->getLocation();
+			const double hx = c.x - shotFrom.x, hy = c.y - shotFrom.y;
+			const double hl = sqrt(hx * hx + hy * hy);
+			int32 along = 0;
+			const Item *hit = hl < 1 ? nullptr : currentmap->findTargetAlongLineCru(shotFrom.x, shotFrom.y, hx / hl, hy / hl,
+			                                                                       kLineAimMargin, kLineAimRange, along);
+			if (hit) {
+				// Aim at the point of the line nearest the target's middle.
+				const Point3 mid = hit->getCentre();
+				double tc = ((mid.x - shotFrom.x) * hx + (mid.y - shotFrom.y) * hy) / hl;
+				if (tc < along)
+					tc = along;
+				if (tc < 1)
+					tc = 1;
+				lineAim.set(shotFrom.x + (int32)lround(hx / hl * tc), shotFrom.y + (int32)lround(hy / hl * tc),
+				            hit->getTargetPointForAttackerZ(getZ()).z);
+			}
+			if (SuperSpriteProcess::_logBounce) {
+				if (hit)
+					Templar::logEvent("line aim at item %u shape 0x%X z %d from %d %d %d", hit->getObjId(), hit->getShape(),
+					                  lineAim.z, shotFrom.x, shotFrom.y, shotFrom.z);
+				else
+					Templar::logEvent("line aim none from %d %d %d", shotFrom.x, shotFrom.y, shotFrom.z);
+			}
+		}
+	}
 #endif
 
 	int numshots = firetypedat->getNumShots();
@@ -1606,6 +1650,11 @@ uint16 Item::fireWeapon(int32 x, int32 y, int32 z, Direction dir, int firetype, 
 			// Shoot toward the target
 			ss = t;
 			findtarget = true;
+#ifdef TEMPLAR
+		} else if (lineAim.x != -1) {
+			// AUTO AIM off: along the aim line, at the height of what it crosses
+			ss = lineAim;
+#endif
 		} else if (this == getControlledActor() && crosshair) {
 			// Shoot toward the crosshair
 			ss = crosshair->getLocation();
