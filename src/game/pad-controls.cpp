@@ -981,6 +981,11 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		int fast = 0, active = 0;
 		World::get_instance()->getCurrentMap()->countChunks(fast, active);
 		logEvent("chunks in view %d active %d", fast, active);
+		// The original's fast area (10a8:0048) around the camera point.
+		int32 smin, smax, dmin, dmax;
+		World::get_instance()->getCurrentMap()->getOriginalArea(smin, smax, dmin, dmax);
+		const Point3 cam = CameraProcess::GetCameraLocation();
+		logEvent("original area cx+cy %d..%d cx-cy %d..%d camera %d %d %d", smin, smax, dmin, dmax, cam.x, cam.y, cam.z);
 		return true;
 	}
 	else if (!strcmp(what, "targets")) {

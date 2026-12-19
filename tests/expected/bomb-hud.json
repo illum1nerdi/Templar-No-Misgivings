@@ -5,8 +5,8 @@
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 114: search auto 9263 shape 0x102 (nearest)",
-    "detonate 10803 at 60208 59312 (-400 0 from him)",
-    "detonate 10804 at 60608 58912 (0 -400 from him)",
+    "detonate 10953 at 60208 59312 (-400 0 from him)",
+    "detonate 10954 at 60608 58912 (0 -400 from him)",
     "rumble explosion low 30114 high 15057 ms 487"
   ]
 }

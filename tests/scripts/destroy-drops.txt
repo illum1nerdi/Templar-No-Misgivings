@@ -11,6 +11,6 @@ f1200  key press return              # Loose Cannon
 +300   do spawn 0x432 0 0 300 0 0    # a box (128x128x24) east of him
 +1     do spawn 0x432 0 0 300 0 24   # a second box on top of it
 +1     do item last
-+1     do destroy 10686              # destroy the bottom one
-+200   do item 10687                 # the top box has fallen to the floor
++1     do destroy 10836              # destroy the bottom one
++200   do item 10837                 # the top box has fallen to the floor
 +1     quit

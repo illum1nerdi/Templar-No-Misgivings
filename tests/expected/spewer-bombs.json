@@ -1,17 +1,17 @@
 {
   "01-no-reticle.png": "97f2f71b36c0160a58ab404c62ccb0d7",
-  "02-flying.png": "a66a1588facfc9cd99ecec528ffea5de",
-  "03-landed.png": "0db420f819fd36e59b311aa543451545",
+  "02-flying.png": "59a8f14e455c90c299db045cba2e55ba",
+  "03-landed.png": "44a26b5d483c5863c1c11bf5d6bd2d0a",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
-    "hurl 11204 shape 0x29E 0 25 32 g8 as 0 25 32 g8",
-    "hurl 0x29E: 11204 gravity 8",
-    "find 0x29E: 11204 at +304 +0 0 flying",
-    "find 0x29E: 11204 at +304 +0 0 flying",
-    "find 0x29E: 11204 at +304 +25 32 flying",
-    "find 0x29E: 11204 at +304 +25 32 flying",
-    "find 0x29E: 11204 at +304 +50 56 flying",
-    "find 0x29E: 11204 at +304 +50 56 flying"
+    "hurl 11454 shape 0x29E 0 25 32 g8 as 0 25 32 g8",
+    "hurl 0x29E: 11454 gravity 8",
+    "find 0x29E: 11454 at +304 +0 0 flying",
+    "find 0x29E: 11454 at +304 +0 0 flying",
+    "find 0x29E: 11454 at +304 +25 32 flying",
+    "find 0x29E: 11454 at +304 +25 32 flying",
+    "find 0x29E: 11454 at +304 +50 56 flying",
+    "find 0x29E: 11454 at +304 +50 56 flying"
   ]
 }

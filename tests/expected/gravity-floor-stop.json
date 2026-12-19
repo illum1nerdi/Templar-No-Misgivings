@@ -5,9 +5,9 @@
     "tick 114: search auto 9263 shape 0x102 (nearest)",
     "tick 251: search nearer 9203 shape 0x550, waiting",
     "find 0x550: 9203 at -78 +64 0",
-    "hurl 0x550: 10802 gravity 2",
-    "tick 281: search auto 10802 shape 0x550 (nearer)",
-    "gravity floor stop 10802 dirs 4",
-    "find 0x550: 10802 at -8 +64 24"
+    "hurl 0x550: 10981 gravity 2",
+    "tick 281: search auto 10981 shape 0x550 (nearer)",
+    "gravity floor stop 10981 dirs 4",
+    "find 0x550: 10981 at -8 +64 24"
   ]
 }

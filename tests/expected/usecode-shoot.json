@@ -4,9 +4,9 @@
     "movie starts after the grey fade (40 frames)",
     "tick 114: search auto 9263 shape 0x102 (nearest)",
     "tick 251: search nearer 9203 shape 0x550, waiting",
-    "shoot 10802 to 30390 29571 48 speed 64 gravity 1: hurl 0 -132 14 (reach 1)",
+    "shoot 10981 to 30390 29571 48 speed 64 gravity 1: hurl 0 -132 14 (reach 1)",
     "tick 281: search auto 9203 shape 0x550 (nearer)",
-    "item 10802 shape 0x351 at 60780 59410 22 gravity 38",
-    "item 10802 shape 0x351 at 60780 59198 42 gravity 38"
+    "item 10981 shape 0x351 at 60780 59410 22 gravity 177",
+    "item 10981 shape 0x351 at 60780 59198 42 gravity 177"
   ]
 }
