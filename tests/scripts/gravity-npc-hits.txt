@@ -1,0 +1,21 @@
+# NPCs other than the controlled one, falling or thrown (CRUSADER.EXE
+# 1038:06d2): a wall hit stops them on that axis (x/y first cut to a quarter)
+# instead of bouncing back at half speed, and any floor hit ends the fall, even
+# partly over an edge (ScummVM slid them off at 16 per run). The Silencer
+# keeps ScummVM's handling (the edge-slide fixes rely on it).
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return
+f1200  key press return
++600   key press escape
++900   do teleport 60780 59742 0
++30    do landing on
++1     do createactor 0x2FD -8 64 60 # a guard above the green chest's east edge
++1     do hurl 0x2FD 0 0 0 2         # dropped: stays on the edge at z 24
++300   do item last
++1     do createactor 0x2FD 30 0 30  # another east of the Silencer
++1     do hurl 0x2FD -60 0 10 2      # thrown west into the chest: x speed 0
++300   do item last
++1     quit
