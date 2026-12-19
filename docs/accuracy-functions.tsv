@@ -2111,7 +2111,7 @@ world/item.cpp	Item::I_touch	checked	10a0:2514	repaint only (1198); nothing to d
 world/item.cpp	Item::I_unequip	checked	10a0:2a68	event 0xB (mask 0x800)
 world/item.cpp	Item::I_use	fixed	10a0:2667	no use event for a dead NPC or an in-combat NPC other than object 1 (1f2d = isInCombat); test use-stasis-combat
 world/item.cpp	Item::Item	na		object glue
-world/item.cpp	Item::animateItem	checked	1190:162b	item anim loop over the area list (1190:1398): anim type = typeflag byte 4 >> 4, data = byte 5 & 0xf; cases 1/3, 2, 4, 5 (usecode anim 10a0:28e2), 6 same structure as ScummVM (frame args lost in the decompile, not verified); which items and how often (vs tick % speed) not checked
+world/item.cpp	Item::animateItem	checked	1190:162b	item anim loop over the area list (1190:1398): anim type = typeflag byte 4 >> 4, data = byte 5 & 0xf; cases 1/3, 2, 4, 5 (usecode anim 10a0:28e2), 6 same structure as ScummVM. Timing (DOS run, animflagprobe.py): the paint (1180:1719) runs the loop when flag 1478:2bc8 is set, every 2 ticks; 1190:1398 takes an item when speed (byte 5 >> 4) < 2 or frame counter (far 058a +0x44, +1 every 2 ticks)/speed changed since the last pass (1478:2cb3) = ScummVM's frameNum % speed. Difference not ported: only items inside the 640x480 view animate in the original (ScummVM: the whole fast area; invisible)
 world/item.cpp	Item::ascend	u8		used by Ultima 8 I_ascend
 world/item.cpp	Item::bark	u8		Ultima 8 barks
 world/item.cpp	Item::callUsecodeEvent	na		usecode event dispatch
