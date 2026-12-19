@@ -1,0 +1,22 @@
+# Next weapon (CRUSADER.EXE 13e8:0c72) goes by the original's NPC record
+# weapon slots 1-5: a new weapon takes the first free slot, so one picked up
+# after a drop fills the dropped one's slot. ScummVM went by pickup order.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return              # NEW GAME on the main menu
+f1200  key press return              # Loose Cannon
++600   key press escape              # skip the briefing
++600   do give 0x32F 1
++1     do give 0x330 1
++1     do give 0x38C 1
++1     do nextweapon slots           # pistol 1, then slots 2-4
++1     do nextweapon next            # pistol -> slot 2
++1     do nextweapon drop            # drop it: slot 3 active, slot 2 free
++1     do give 0x332 1               # the shotgun takes the free slot 2
++1     do nextweapon slots
++1     do nextweapon next            # slot 3 -> 4
++1     do nextweapon next            # 4 -> pistol (wraps past 5 to 1)
++1     do nextweapon next            # pistol -> shotgun in slot 2 (ScummVM: slot 3's gun)
++1     quit
