@@ -2102,6 +2102,28 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		logEvent("minimap floor %d", minimapDrawnZ());
 		return true;
 	}
+	else if (!strcmp(what, "nextitem")) {
+		// "nextitem log|next": the next inventory item (CRUSADER.EXE 13e8:0dc0,
+		// slot order 11-24) and the original's slots 11-25; "log" only logs.
+		MainActor *av = getMainActor();
+		if (!av)
+			return false;
+		if (!strcmp(arg, "next"))
+			av->nextInvItem();
+		const Item *cur = getItem(av->getActiveInvItem());
+		Common::String slots;
+		for (int s = 11; s <= 25; s++)
+			for (uint32 id = 2; id < 0x10000; id++) {
+				const Item *it = getItem(id);
+				if (it && it->getParent() == kMainActorId && av->cruInvSlotOf(id) == s) {
+					slots += Common::String::format(" %d:0x%X/%u", s, it->getShape(), it->getShapeInfo()->_family);
+					break;
+				}
+			}
+		logEvent("nextitem %s active slot %d shape 0x%X slots%s", arg, av->cruActiveInvSlot(),
+		         cur ? cur->getShape() : 0, slots.c_str());
+		return true;
+	}
 	else if (!strcmp(what, "nextweapon")) {
 		// "nextweapon log|switch": the next weapon (W key, CRUSADER.EXE
 		// 13e8:0c72) and the pose it leaves; "log" only logs.

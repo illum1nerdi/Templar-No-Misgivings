@@ -1,0 +1,14 @@
+{
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "no item selected",
+    "nextitem next active slot 0 shape 0x0 slots 11:0x4D4/13 12:0x39B/12 13:0x582/13",
+    "nextitem log active slot 14 shape 0x351 slots 11:0x4D4/13 12:0x39B/12 13:0x582/13 14:0x351/13",
+    "nextitem next active slot 11 shape 0x4D4 slots 11:0x4D4/13 12:0x39B/12 13:0x582/13 14:0x351/13",
+    "nextitem next active slot 12 shape 0x39B slots 11:0x4D4/13 12:0x39B/12 13:0x582/13 14:0x351/13",
+    "nextitem next active slot 13 shape 0x582 slots 11:0x4D4/13 12:0x39B/12 13:0x582/13 14:0x351/13",
+    "nextitem next active slot 14 shape 0x351 slots 11:0x4D4/13 12:0x39B/12 13:0x582/13 14:0x351/13"
+  ]
+}

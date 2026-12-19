@@ -1,0 +1,19 @@
+# Next inventory item (CRUSADER.EXE 13e8:0dc0) goes by the original's NPC
+# record slots 11-24, which items take in pickup order (first free slot),
+# not by family as ScummVM did (items, then bombs, then credits).
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return              # NEW GAME on the main menu
+f1200  key press return              # Loose Cannon
++600   key press escape              # skip the briefing
++600   do noitem
++1     do nextitem next              # no active slot: nothing happens
++1     do give 0x351 1               # a medikit: slot 14, selected on pickup
++1     do nextitem log               # he starts with slots 11-13 filled
++1     do nextitem next              # medikit -> datalink (wraps past 24 to 11)
++1     do nextitem next              # datalink -> slot 12's bomb (ScummVM: the cube)
++1     do nextitem next              # bomb -> energy cube
++1     do nextitem next              # cube -> medikit
++1     quit

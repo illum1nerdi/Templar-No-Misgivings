@@ -165,7 +165,7 @@ int16 MainActor::addItemCru(Item *item, bool showtoast) {
 #ifdef TEMPLAR
 			// Templar: the original selects every newly added inventory item
 			// (13e8:0330 calls 10e8:3671, the active item setter, unconditionally).
-			_activeInvItem = item->getObjId();
+			setActiveInvItem(item->getObjId());
 #else
 			if (!_activeInvItem)
 				_activeInvItem = item->getObjId();
@@ -318,7 +318,7 @@ int16 MainActor::addItemCru(Item *item, bool showtoast) {
 						pickupArea->addPickup(item, true);
 #ifdef TEMPLAR
 					// Templar: as in the original, a new inventory item becomes the selected one.
-					_activeInvItem = item->getObjId();
+					setActiveInvItem(item->getObjId());
 #else
 					if (!_activeInvItem)
 						_activeInvItem = item->getObjId();
@@ -395,6 +395,47 @@ bool MainActor::cruSlotFree(const Item *item) const {
 		if (i != item && cruSlotKind(i) == kind)
 			used++;
 	return used < kSlots[kind];
+}
+
+void MainActor::cruSyncInvSlots() {
+	// The original keeps each item of the "other" kind in an NPC record
+	// slot 11-25 (13e8:0330 takes the first free one, 10e8:2b5a). Free the
+	// slots of items he no longer carries, then give new items the first
+	// free slot, in the order he picked them up.
+	for (int s = 0; s < 15; s++) {
+		const Item *it = _cruInvSlots[s] ? getItem(_cruInvSlots[s]) : nullptr;
+		if (!it || it->getParent() != getObjId() || cruSlotKind(it) != 2)
+			_cruInvSlots[s] = 0;
+	}
+	for (const Item *i : _contents) {
+		if (cruSlotKind(i) != 2)
+			continue;
+		const uint16 id = i->getObjId();
+		bool slotted = false;
+		for (int s = 0; s < 15 && !slotted; s++)
+			slotted = _cruInvSlots[s] == id;
+		for (int s = 0; s < 15 && !slotted; s++) {
+			if (!_cruInvSlots[s]) {
+				_cruInvSlots[s] = id;
+				slotted = true;
+			}
+		}
+	}
+}
+
+int MainActor::cruInvSlotOf(uint16 id) {
+	if (!id)
+		return 0;
+	cruSyncInvSlots();
+	for (int s = 0; s < 15; s++)
+		if (_cruInvSlots[s] == id)
+			return s + 11;
+	return 0;
+}
+
+void MainActor::setActiveInvItem(uint16 id) {
+	_activeInvItem = id;
+	_cruActiveInvSlot = static_cast<uint8>(cruInvSlotOf(id));
 }
 #endif
 
@@ -917,6 +958,34 @@ void MainActor::dropWeapon() {
 }
 
 void MainActor::nextInvItem() {
+#ifdef TEMPLAR
+	if (GAME_IS_REMORSE) {
+		// CRUSADER.EXE 13e8:0dc0: from the active slot on through slots
+		// 11-24 (past 24 it wraps to 11, so slot 25 is never reached going
+		// forward); nothing at all while no slot is active (before the
+		// first pickup). ScummVM went by family (items, bombs, credits).
+		const int cur = cruInvSlotOf(_activeInvItem);
+		if (cur)
+			_cruActiveInvSlot = static_cast<uint8>(cur);
+		if (!_cruActiveInvSlot)
+			return;
+		cruSyncInvSlots();
+		int s = _cruActiveInvSlot + 1;
+		if (s > 24)
+			s = 11;
+		const int first = s;
+		do {
+			if (_cruInvSlots[s - 11]) {
+				_cruActiveInvSlot = static_cast<uint8>(s);
+				_activeInvItem = _cruInvSlots[s - 11];
+				return;
+			}
+			if (++s > 24)
+				s = 11;
+		} while (s != first);
+		return;
+	}
+#endif
 	Common::Array<Item *> items;
 	getItemsWithShapeFamily(items, ShapeInfo::SF_CRUINVITEM, true);
 	getItemsWithShapeFamily(items, ShapeInfo::SF_CRUBOMB, true);
