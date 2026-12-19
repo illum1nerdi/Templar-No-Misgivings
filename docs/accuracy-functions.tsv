@@ -1864,7 +1864,7 @@ world/camera_process.cpp	CameraProcess::I_stopQuake	u8		Ultima 8 intrinsic table
 world/camera_process.cpp	CameraProcess::ResetCameraProcess	na		glue
 world/camera_process.cpp	CameraProcess::SetCameraProcess	todo		with CameraProcess ctors (1180:0cba, 1180:1aa5)
 world/camera_process.cpp	CameraProcess::findRoof	todo		roof above the camera target: check whether Crusader uses it (black-roof rooms handled separately, #131)
-world/camera_process.cpp	CameraProcess::itemMoved	todo		follow-item update: compare with the original camera follow
+world/camera_process.cpp	CameraProcess::itemMoved	todo	10a8:1df5	the original's follow scroll is inside the item move 10a8:1df5: if 1478:0c76+200 == 0 and the moved item is the controlled NPC (27d0) that the camera follows (2bc6): screen pos via 1088:07bd (minus z), view rect far 4018 (+6/+0xa/+0xe/+0x12 = l/t/r/b, 32-bit), game window far 4014 (+0x16 bit 1 = mode). Mode 0: outside the margins (top +0x8c, bottom -0x46, left +100, right -100) pick a recentre case (2: x near left, 4: x near right, 5: centre; y < 0xa0 / > h-0x59 decide) and shift by (w-0x77) / 0x78 / half w and half h + 0x28; mode 1: keep 0xa0 x / 100 and 0x96 y margins. Then 1180:0467 (world point from screen) + moveTo 1180:0cba. ScummVM Crusader: camera static, moved on leaving the fast area (moveToLocation) or by snap eggs; Templar has camera_on_player (camera.md). Port only with Illuminerdi's go: it changes how the view moves
 world/camera_process.cpp	CameraProcess::loadData	na		our save format / map loading glue
 world/camera_process.cpp	CameraProcess::moveToLocation	todo		camera jump: compare with moveTo 1180:0cba
 world/camera_process.cpp	CameraProcess::run	todo		camera follow per tick: compare with the original camera process (render spring is Templar-only, camera.md)
@@ -2197,7 +2197,7 @@ world/item.cpp	Item::isRobotCru	checked	1128:01f7	robot test
 world/item.cpp	Item::leaveFastArea	fixed	10a0:2dad	events for living NPCs/noisy only; ends activity processes, not all (#188)
 world/item.cpp	Item::loadData	na		our save format
 world/item.cpp	Item::logicViewRect	deviation		owner wake-zone rule (>= 1280x720, widened to view)
-world/item.cpp	Item::move	todo	10a8:1df5	item move; compare side effects (shield sprite move etc.)
+world/item.cpp	Item::move	checked	10a8:1df5	10a8:1df5 = relink at x,y (chunk list 1478:1058 by x>>9,y>>9, halved units): side effects compared: shield zap sprite follows obj 1 by the move delta (ported in MainActor::move), z stored as min(z, 0xfa) (ScummVM no clamp; unported, items above 250 don't occur in maps), enter/leave fast area by the chunk's fast bit (10a8:1cc1 -> 10a0:2b30/2dad, as ScummVM), clears flags 0x808, sorter add 1198:13be for fast items on screen (1180:1cdd roof height test), dirty bit 1478:2cbb. No justMoved usecode event here (callers send it). Camera: when the item is the controlled NPC (27d0) and the camera follows it (2bc6), the original scrolls the camera from here (see CameraProcess::itemMoved note), ScummVM moves it only on leaving the fast area
 world/item.cpp	Item::moveToContainer	na		container bookkeeping
 world/item.cpp	Item::moveToEtherealVoid	na		engine bookkeeping
 world/item.cpp	Item::movedByPlayer	u8		Ultima 8 dragging
