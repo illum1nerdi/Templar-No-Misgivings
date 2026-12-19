@@ -1850,25 +1850,25 @@ world/bobo_boomer_process.cpp	BoboBoomerProcess::BoboBoomerProcess	na		No Regret
 world/bobo_boomer_process.cpp	BoboBoomerProcess::loadData	na		our save format
 world/bobo_boomer_process.cpp	BoboBoomerProcess::run	na		No Regret only
 world/bobo_boomer_process.cpp	BoboBoomerProcess::saveData	na		our save format
-world/camera_process.cpp	CameraProcess::CameraProcess	todo		camera ctors by moveTo 1180:0cba / setCenterOn 1180:1aa5 (setCenterOn only stores the follow id: earlier lead)
+world/camera_process.cpp	CameraProcess::CameraProcess	deviation	1180:0cba	the original has no camera process: moveTo stores the point (8354/6/8) and scroll (2bb7/9), setCenterOn stores the follow id (2bc6). Templar keeps ScummVM's process (follow camera, smoothing)
 world/camera_process.cpp	CameraProcess::GetCameraLocation	checked	1180:1cc5	camera point (getCameraX/Y/Z read 1478:8354..)
 world/camera_process.cpp	CameraProcess::GetLerped	na		render interpolation
 world/camera_process.cpp	CameraProcess::I_getCameraX	checked	1180:1cc5	returns the camera point stored by moveTo (1478:8354)
 world/camera_process.cpp	CameraProcess::I_getCameraY	checked	1180:1ccd	1478:8356
 world/camera_process.cpp	CameraProcess::I_getCameraZ	checked	1180:1cd5	1478:8358
-world/camera_process.cpp	CameraProcess::I_moveTo	todo	1180:0cba	big: stores point, caches in chunks (10a8:13dd), scroll limits; see cache-in item #102
+world/camera_process.cpp	CameraProcess::I_moveTo	fixed	1180:0cba	framing ported (cruMoveToPoint, #301). Rest: fast-area update 10a8:13dd (see CurrentMap::updateFastArea), render tile cache of 6x5 blocks of 128 px (1180:0c29/06dd, renderer: na), map change 1180:1ad3
 world/camera_process.cpp	CameraProcess::I_scrollTo	u8		Ultima 8 intrinsic table only
 world/camera_process.cpp	CameraProcess::I_setCenterOn	deviation	1180:1aa5	original only stores the followed item (1478:2bc6); the camera then edge-scrolls inside Item::move (10a8:1df5) when the moved item is both the controlled (27d0) and followed NPC, and 1180:1c55 tests whether it moved. ScummVM/Templar use a follow camera process (Templar camera smoothing, camera.md): kept
 world/camera_process.cpp	CameraProcess::I_startQuake	u8		Ultima 8 intrinsic table only
 world/camera_process.cpp	CameraProcess::I_stopQuake	u8		Ultima 8 intrinsic table only
 world/camera_process.cpp	CameraProcess::ResetCameraProcess	na		glue
-world/camera_process.cpp	CameraProcess::SetCameraProcess	todo		with CameraProcess ctors (1180:0cba, 1180:1aa5)
+world/camera_process.cpp	CameraProcess::SetCameraProcess	deviation	1180:0cba	no camera process in the original (see ctor note); kept
 world/camera_process.cpp	CameraProcess::cruMoveToPoint	fixed	1180:0cba	Templar: classic camera moveTo framing, point at view y 300 of 480 (see docs/accuracy.md); test camera-classic-framing
-world/camera_process.cpp	CameraProcess::findRoof	todo		roof above the camera target: check whether Crusader uses it (black-roof rooms handled separately, #131)
+world/camera_process.cpp	CameraProcess::findRoof	fixed	1180:06dd	original painter adds every fast-area item with no height limit: no roof cut; Crusader findRoof returns 0 (test roof-cut-none)
 world/camera_process.cpp	CameraProcess::itemMoved	checked	10a8:1df5	ScummVM's follow-item update (camera on an item); the original's follow scroll lives in the item move 10a8:1df5 and is ported as Item::cruCameraFollow (batch 95) for the classic camera; framing 60 px below the middle ported as CameraProcess::cruMoveToPoint (batch 96)
 world/camera_process.cpp	CameraProcess::loadData	na		our save format / map loading glue
-world/camera_process.cpp	CameraProcess::moveToLocation	todo		camera jump: compare with moveTo 1180:0cba
-world/camera_process.cpp	CameraProcess::run	todo		camera follow per tick: compare with the original camera process (render spring is Templar-only, camera.md)
+world/camera_process.cpp	CameraProcess::moveToLocation	checked	1180:0cba	jump to a point = moveTo; classic camera passes cruMoveToPoint points (#301)
+world/camera_process.cpp	CameraProcess::run	na	1180:0cba	no per-tick camera process in the original; run only times U8 scrolls/quakes. Follow scroll = Item::cruCameraFollow
 world/camera_process.cpp	CameraProcess::saveData	na		our save format / map loading glue
 world/camera_process.cpp	CameraProcess::terminate	na		object/process glue
 world/camera_process.cpp	CameraProcess::~CameraProcess	na		object/process glue
@@ -1939,14 +1939,14 @@ world/current_map.cpp	CurrentMap::removeItemFromList	na		item list / container b
 world/current_map.cpp	CurrentMap::removeTargetItem	checked	1120:00fe	first matching slot cleared, count decremented
 world/current_map.cpp	CurrentMap::save	na		our save format / map loading glue
 world/current_map.cpp	CurrentMap::scanForValidPosition	todo	10e0:162f	DOS ground step 10e0:162f (from anim step 1150:1906, flag 0x10): try move with sweep flag 8 = solid top up to 9 below steps down; else step up +8 then +9. ScummVM scans +-10 (Crusader scansize): steps up to 10
-world/current_map.cpp	CurrentMap::setChunkFast	todo		fast area by chunk: original caches in per camera chunk (10a8:13dd, open item #102); compare
+world/current_map.cpp	CurrentMap::setChunkFast	todo	10a8:02c7	enter: skips items with 10a0:0266 == -2, NPCs where 10a0:3af5 is set, and FLG_FAST_ONLY (0x80) items; then 10a0:2b30. Also 10a8:01e7 (family 3 shapes, 1478:1068) on entering chunks
 world/current_map.cpp	CurrentMap::setChunkFastTemplar	deviation		owner rule: wake zone >= 1280x720 / whole view (enemy-ai notes)
 world/current_map.cpp	CurrentMap::setFastAtPoint	todo		fast area by chunk: original caches in per camera chunk (10a8:13dd, open item #102); compare
 world/current_map.cpp	CurrentMap::setWholeMapFast	na		used by the minimap (Templar feature) and the debugger only
 world/current_map.cpp	CurrentMap::surfaceSearch	todo		core map query: compare with the original sweep/search (10e0 segment)
 world/current_map.cpp	CurrentMap::sweepTest	todo	10e0:0b39	DOS sweep 10e0:0b39 (+032e per item); flag 8 = support search depth 9 (+0x1c)
-world/current_map.cpp	CurrentMap::unsetChunkFast	todo		fast area by chunk: original caches in per camera chunk (10a8:13dd, open item #102); compare
-world/current_map.cpp	CurrentMap::updateFastArea	todo		fast area by chunk: original caches in per camera chunk (10a8:13dd, open item #102); compare
+world/current_map.cpp	CurrentMap::unsetChunkFast	todo	10a8:0386	leave: first kills gravity procs (0x203, 1038:11fd) of every item in the chunk, then 10a0:2dad for normal items; FLG_FAST_ONLY items: 2dad only if typeflag byte0 bit7 and in fast area, then destroyContents 10a0:14af + destroy 10a0:1365
+world/current_map.cpp	CurrentMap::updateFastArea	todo	10a8:13dd	original fast area = chunks (1024 world) with cx+cy in S-5..S+5 and cx-cy in D-3..D+3, S/D = camera point (halved >>9) sums/diffs, z ignored (10a8:0048, test 10a8:0000); DOS m1play: s 112-122, d -2..4 at camera 30606,29902 (fastprobe.py). About 1800x1400 px, bigger than ScummVM's view + half chunk; Templar wake zone 1280x720 is an owner rule: ask before changing
 world/current_map.cpp	CurrentMap::wakesWithView	deviation		owner rule: whole view wakes with wide_activation
 world/current_map.cpp	CurrentMap::writeback	na		our save format / map loading glue
 world/current_map.cpp	CurrentMap::~CurrentMap	na		object/process glue
