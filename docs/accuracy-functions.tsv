@@ -1939,13 +1939,13 @@ world/current_map.cpp	CurrentMap::removeItemFromList	na		item list / container b
 world/current_map.cpp	CurrentMap::removeTargetItem	checked	1120:00fe	first matching slot cleared, count decremented
 world/current_map.cpp	CurrentMap::save	na		our save format / map loading glue
 world/current_map.cpp	CurrentMap::scanForValidPosition	todo	10e0:162f	DOS ground step 10e0:162f (from anim step 1150:1906, flag 0x10): try move with sweep flag 8 = solid top up to 9 below steps down; else step up +8 then +9. ScummVM scans +-10 (Crusader scansize): steps up to 10
-world/current_map.cpp	CurrentMap::setChunkFast	todo	10a8:02c7	enter: skips items with 10a0:0266 == -2, NPCs where 10a0:3af5 is set, and FLG_FAST_ONLY (0x80) items; then 10a0:2b30. Also 10a8:01e7 (family 3 shapes, 1478:1068) on entering chunks
+world/current_map.cpp	CurrentMap::setChunkFast	checked	10a8:02c7	enter: every item but fast-only (0x80) ones, NPCs already in the fast area and items whose top container z is 0xFE, gets 10a0:2b30 (globs expanded first, 10a8:01e7). Templar's setChunkFastTemplar skips anything already in the fast area; fast-only glob contents already entered when moved into place: same in effect
 world/current_map.cpp	CurrentMap::setChunkFastTemplar	deviation		owner rule: wake zone >= 1280x720 / whole view (enemy-ai notes)
-world/current_map.cpp	CurrentMap::setFastAtPoint	todo		fast area by chunk: original caches in per camera chunk (10a8:13dd, open item #102); compare
+world/current_map.cpp	CurrentMap::setFastAtPoint	todo		only used by usecode legalCreateAtPoint/AtCoords to make the target chunk fast (globs expanded) before the fit test; check whether the original's legalCreate does that (original fast chunks change only in 10a8:13dd)
 world/current_map.cpp	CurrentMap::setWholeMapFast	na		used by the minimap (Templar feature) and the debugger only
 world/current_map.cpp	CurrentMap::surfaceSearch	todo		core map query: compare with the original sweep/search (10e0 segment)
 world/current_map.cpp	CurrentMap::sweepTest	todo	10e0:0b39	DOS sweep 10e0:0b39 (+032e per item); flag 8 = support search depth 9 (+0x1c)
-world/current_map.cpp	CurrentMap::unsetChunkFast	todo	10a8:0386	leave: first kills gravity procs (0x203, 1038:11fd) of every item in the chunk, then 10a0:2dad for normal items; FLG_FAST_ONLY items: 2dad only if typeflag byte0 bit7 and in fast area, then destroyContents 10a0:14af + destroy 10a0:1365
+world/current_map.cpp	CurrentMap::unsetChunkFast	checked	10a8:0386	leave: gravity procs (0x203) of every item ended first, then 10a0:2dad for normal items; fast-only items: 2dad only if noisy and in the fast area, then destroyContents + destroy = Item::leaveFastArea. Open (Item::leaveFastArea): 2dad ends ALL the item's procs (11d0:0d0e any type, except 0x21), Templar only the NPC activity ones
 world/current_map.cpp	CurrentMap::updateFastArea	fixed	10a8:13dd	awake area = original fast area: chunks with cx+cy within 5 and cx-cy within 3 of the camera point (10a8:0048, z ignored); DOS m1play s 112-122 d -2..4 = Templar (test fast-area-original). View chunks beyond it stay fast (drawn) but asleep; wide_activation wakes all. Sight stays 1280x720 (Item::logicViewRect, owner rule)
 world/current_map.cpp	CurrentMap::wakesWithView	deviation		owner rule: whole view wakes with wide_activation
 world/current_map.cpp	CurrentMap::writeback	na		our save format / map loading glue
@@ -1990,7 +1990,7 @@ world/fireball_process.cpp	FireballProcess::run	u8		Ultima 8 fireballs
 world/fireball_process.cpp	FireballProcess::saveData	na		our save format
 world/fireball_process.cpp	FireballProcess::terminate	u8		Ultima 8 fireballs
 world/glob_egg.cpp	GlobEgg::GlobEgg	na		object/process glue
-world/glob_egg.cpp	GlobEgg::enterFastArea	todo	10a0:2b30	the original enter-fast-area (10a0:2b30) does not expand globs; find where globs are expanded (map load?) before comparing. Kept as is for the widescreen fast area (#39)
+world/glob_egg.cpp	GlobEgg::enterFastArea	checked	10a8:01e7	globs expand when their chunk enters the fast area (10a8:01e7, family 3, quality = glob, while 1478:1068 set) via 1098:0339 -> 039c: items at (x & ~0x3ff) + gx*4 + 2, z + gz, flags 0x82 (fast-only | disposable), placed with Item::move = ScummVM
 world/glob_egg.cpp	GlobEgg::loadData	na		our save format
 world/glob_egg.cpp	GlobEgg::saveData	na		our save format
 world/glob_egg.cpp	GlobEgg::~GlobEgg	na		object/process glue
