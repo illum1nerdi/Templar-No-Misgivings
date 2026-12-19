@@ -2574,6 +2574,12 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		         c.x - (p.x - fx / 2), c.y - (p.y - fy / 2), c.z - p.z);
 		return true;
 	}
+	else if (!strcmp(what, "camfollow")) {
+		// "camfollow log": log the classic camera's follow jumps
+		// (Item::cruCameraFollow, CRUSADER.EXE 10a8:1df5).
+		Item::s_logCameraFollow = true;
+		return true;
+	}
 	else if (!strcmp(what, "keyheld")) {
 		// "keyheld log": the usecode key check I_moveKeyDownRecently
 		// (CRUSADER.EXE 10a0:433a = a key held now) and how many are held.

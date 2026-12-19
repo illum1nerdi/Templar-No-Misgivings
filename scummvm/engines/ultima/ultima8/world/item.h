@@ -404,6 +404,12 @@ public:
 	//! and whether to cause splash damage.
 	void explode(int explosion_type, bool destroy_item, bool cause_damage = true);
 #ifdef TEMPLAR
+	//! Templar: the original's camera follow (CRUSADER.EXE 10a8:1df5) for
+	//! the classic camera: when the controlled NPC moved near an edge of the
+	//! view, jump the camera so he lands further in. True if it moved.
+	bool cruCameraFollow(int32 x, int32 y, int32 z);
+	static bool s_logCameraFollow;
+
 	//! No Remorse explosion as CRUSADER.EXE 1148:0891 (see item.cpp)
 	void explodeCru(int explosion_type, bool destroy_item, bool cause_damage);
 #endif

@@ -1,0 +1,23 @@
+#! --set camera_on_player=false --set camera_smoothing_ms=0
+# The classic camera (CAMERA FOLLOWS SILENCER off) follows as the original
+# (CRUSADER.EXE 10a8:1df5): it holds still while he walks, and when his feet
+# come within 100 px of a side (0x8c of the top, 0x46 of the bottom) it jumps
+# so he lands 120 px in from the other side, 40 px below the middle.
+# ScummVM moved it only when he left the fast area.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return              # NEW GAME on the main menu
+f1200  key press return              # Loose Cannon
++600   key press escape              # skip the briefing
++600   do teleport 61400 58440 0     # open floor, away from snap eggs
++30    do camfollow log
++30    do snap log
++1     screenshot 01-start.png
++1     pad axis lx 0                 # run up the screen
++0     pad axis ly -1
++300   pad axis ly 0
++30    screenshot 02-jumped.png      # the camera jumped: he is lower down
++5     do where
++5     quit
