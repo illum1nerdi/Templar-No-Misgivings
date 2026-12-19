@@ -13,6 +13,7 @@
     "item 9272 shape 0x476 on a moving item: falls",
     "item 9274 shape 0x476 on a moving item: falls",
     "item 9275 shape 0x476 on a moving item: falls",
+    "gravity wall hit 9203 dirs 2 speed 0 160 0 -> 0 -40 0",
     "tick 300: search nearer 10802 shape 0x339, waiting",
     "tick 330: search auto 10802 shape 0x339 (nearer)",
     "inventory difficulty 3 weapon 0x32E item 0x582",

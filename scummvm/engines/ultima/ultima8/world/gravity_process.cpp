@@ -344,12 +344,22 @@ void GravityProcess::run() {
 		int zspeedold = _zSpeed;
 #endif
 
+#ifdef TEMPLAR
+		// Items only: actors keep ScummVM's bounce, which the Templar
+		// edge-slide fixes (#84, #207) are built on.
+		if (GAME_IS_REMORSE && !actor) {
+			cruWallHit(item, false, dirs);
+		} else {
+#endif
 		if (dirs & 1)
 			_xSpeed = -_xSpeed / 2;
 		if (dirs & 2)
 			_ySpeed = -_ySpeed / 2;
 		if (dirs & 4)
 			_zSpeed = -_zSpeed / 2;
+#ifdef TEMPLAR
+		}
+#endif
 
 #ifdef BOUNCE_DIAG
 		debugC(kDebugObject, "item %u bounce [%u]: speed was (%d, %d, %d) new speed (%d, %d, %d)",
@@ -613,6 +623,57 @@ Common::String GravityProcess::dumpInfo() const {
 
 
 #ifdef TEMPLAR
+// CRUSADER.EXE 1038:06d2 divides speeds by 4 as ((v < 0 ? v + 1 : v) >> 2).
+static int32 cruQuarter(int32 v) {
+	return (v < 0 ? v + 1 : v) >> 2;
+}
+
+void GravityProcess::cruWallHit(Item *item, bool isNpc, uint8 dirs) {
+	// CRUSADER.EXE 1038:06d2, a hit that is not only the floor: a
+	// low-friction item gets a random nudge (and, until it has bounced once,
+	// no reversal off walls); the others lose 3/4 of their x/y speed; z
+	// keeps a quarter when z itself was not blocked; a wall reverses the
+	// speed on its axis, but an NPC just stops there. ScummVM halved and
+	// reversed the speed on each blocked axis.
+	const int32 oldx = _xSpeed, oldy = _ySpeed, oldz = _zSpeed;
+	const bool sliding = _slipCount > 0;
+	if (!sliding) {
+		if (item->hasFlags(Item::FLG_LOW_FRICTION)) {
+			Common::RandomSource &rs = Ultima8Engine::get_instance()->getRandomSource();
+			const int r = rs.getRandomNumber(11);
+			if (r < 4)
+				_xSpeed += (_xSpeed < 0) ? 1 : (_xSpeed > 0 ? -1 : 0);
+			else if (r < 8)
+				_ySpeed += (_ySpeed < 0) ? 1 : (_ySpeed > 0 ? -1 : 0);
+			else if (r == 8)
+				_xSpeed++;
+			else if (r == 9)
+				_xSpeed--;
+			else if (r == 10)
+				_ySpeed++;
+			else
+				_ySpeed--;
+			if (!item->hasFlags(Item::FLG_BOUNCING))
+				dirs &= ~3;
+		}
+		if (!item->hasFlags(Item::FLG_LOW_FRICTION) || (dirs & 3)) {
+			_xSpeed = cruQuarter(_xSpeed);
+			_ySpeed = cruQuarter(_ySpeed);
+		}
+	}
+	if (!(dirs & 4))
+		_zSpeed = cruQuarter(_zSpeed);
+	else
+		_zSpeed = -_zSpeed / 2; // the original's floor branch is not ported yet
+	if (dirs & 1)
+		_xSpeed = (isNpc && !sliding) ? 0 : -_xSpeed;
+	if (dirs & 2)
+		_ySpeed = (isNpc && !sliding) ? 0 : -_ySpeed;
+	if (_logLanding)
+		Templar::logEvent("gravity wall hit %u dirs %u speed %d %d %d -> %d %d %d", item->getObjId(), dirs,
+		         oldx, oldy, oldz, _xSpeed, _ySpeed, _zSpeed);
+}
+
 void GravityProcess::restOnEdge(Item *item) {
 	if (_itemNum == World::get_instance()->getControlledNPCNum()) {
 		const Point3 at = item->getLocation();
