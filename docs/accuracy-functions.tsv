@@ -1511,7 +1511,7 @@ world/actors/actor.cpp	Actor::setInCombatCru	checked	10e8:2cfa	combat start in s
 world/actors/actor.cpp	Actor::setInCombatU8	u8		
 world/actors/actor.cpp	Actor::setToStartOfAnim	na		anim-data helper (frame + flip of first frame)
 world/actors/actor.cpp	Actor::teleport	na		map move glue (I_teleport 10e8:29f2 checked separately)
-world/actors/actor.cpp	Actor::tookHitCru	todo		compare with hurt-frame handling (AFF_HURTY) in the original anim step 1150:1906
+world/actors/actor.cpp	Actor::tookHitCru	checked	1158:01f0	1158:01f0 (called from the anim step 1150:1906 hurt frames and 1128:026b): raw anim (+0xd, 10e8:3726) 0x1e/0x1f and sees the controlled NPC (1100:00c2 arg 1) -> setActivity 10 one time in 4 (12d0:04ff(4) == 0), else 5; robots 0x385/0x4e6 explode (1148:0859 -> 0891 type 2) and clear flags 0x40 and 0x100; 0x576/0x596 with violence (1048:00a1): female (+0x5a bit 2) table 1478:2a90 {0xb, 0xa}, male 2a88 {0x65, 0x66, 0x67}, random one unless any is playing (10a0:39eb), played by 10a0:3934. Same
 world/actors/actor.cpp	Actor::tryAnim	checked		see docs/accuracy.md
 world/actors/actor.cpp	Actor::turnTowardDir	fixed	1148:009c	NPCs out of combat via turnTowardDirCru (kneel anim, steps from current dir, one anim) (#260). Not ported: 8-dir anims round odd dirs up; no turn for +-1 (16 dirs) unless arg3 force; Silencer (13e8:2dad/307f) and standing combat turns (attack process stopped attacking: trace before porting). Callers: 10e8:3263 usecode (force from usecode), pace 1100:0708 (0,0), 1108:14f6 (1, first==0), 1110:0428 (field 0x25, 1), 13e8:2dad (1,0), 13e8:307f (0,0), 1108:06b9
 world/actors/actor.cpp	Actor::turnTowardDirCru	fixed	1148:009c	Templar: NPC turns out of combat; see Actor::turnTowardDir (#260)
