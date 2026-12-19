@@ -158,3 +158,4 @@ carry across a resync.
 | `engines/ultima/ultima8/world/crosshair_process.cpp` | Crusader combat crosshair measured from the middle of the footprint, only the fire frame z offset added, as `1130:0708`. |
 | `engines/ultima/ultima8/world/actors/main_actor.cpp`, `avatar_death_process.h` | Crusader "Silencer terminated" 181 ticks after the killing hit, not after the death animation + 150 ticks, as DeathSilence `1128:000e`. |
 | `engines/ultima/ultima8/world/actors/main_actor.cpp/.h` | Crusader next inventory item goes through the NPC record slots 11-24 (first free slot on pickup; nothing while no slot is active), as `13e8:0dc0`. |
+| `engines/ultima/ultima8/world/actors/main_actor.cpp/.h` | Crusader next weapon goes through the NPC record weapon slots 1-5 (first free slot on pickup), as `13e8:0c72`. |

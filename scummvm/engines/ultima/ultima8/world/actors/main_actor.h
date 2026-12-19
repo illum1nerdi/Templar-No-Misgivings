@@ -197,6 +197,8 @@ public:
 	void setActiveInvItem(uint16 id);
 	//! CRUSADER.EXE: the NPC record slot (11-25) holding this item, 0 if none.
 	int cruInvSlotOf(uint16 id);
+	//! CRUSADER.EXE: the NPC record weapon slot (1-5) holding this weapon, 0 if none.
+	int cruWeaponSlotOf(uint16 id);
 	//! The active item's slot (NPC record +0x19): it stays on an emptied slot.
 	int cruActiveInvSlot() const {
 		return _cruActiveInvSlot;
@@ -261,6 +263,9 @@ protected:
 	//! Templar: the objects in the original's "other" NPC record slots
 	//! 11-25 (index 0 = slot 11), 0 = free. Kept in step by cruSyncInvSlots.
 	uint16 _cruInvSlots[15] = {};
+	//! The same for the weapon slots 1-5 (index 0 = slot 1).
+	uint16 _cruWpnSlots[5] = {};
+	void cruSyncSlots(uint16 *slots, int n, int kind);
 	uint8 _cruActiveInvSlot = 0;
 	void cruSyncInvSlots();
 #endif

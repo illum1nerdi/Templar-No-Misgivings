@@ -1,0 +1,15 @@
+{
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "nextweapon slots active slot 1 weapon 0x32E slots 1:0x32E 2:0x32F 3:0x330 4:0x38C",
+    "nextweapon next active slot 2 weapon 0x32F slots 1:0x32E 2:0x32F 3:0x330 4:0x38C",
+    "nextweapon drop active slot 3 weapon 0x330 slots 1:0x32E 3:0x330 4:0x38C",
+    "nextweapon slots active slot 3 weapon 0x330 slots 1:0x32E 2:0x332 3:0x330 4:0x38C",
+    "nextweapon next active slot 4 weapon 0x38C slots 1:0x32E 2:0x332 3:0x330 4:0x38C",
+    "nextweapon next active slot 1 weapon 0x32E slots 1:0x32E 2:0x332 3:0x330 4:0x38C",
+    "nextweapon next active slot 2 weapon 0x332 slots 1:0x32E 2:0x332 3:0x330 4:0x38C",
+    "tick 171: search nearer 10687 shape 0x32f, waiting"
+  ]
+}
