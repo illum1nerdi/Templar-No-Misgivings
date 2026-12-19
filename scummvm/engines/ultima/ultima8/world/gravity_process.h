@@ -92,6 +92,8 @@ protected:
 	int _slipCount = 0;
 	int _slipBlocked = 0;
 	//! Stop a slide that can't get off the edge: the item rests there.
+	//! CRUSADER.EXE 1038:06d2: speeds after a hit that is not only the floor.
+	void cruWallHit(Item *item, bool isNpc, uint8 dirs);
 	void restOnEdge(Item *item);
 #endif
 };

@@ -1,0 +1,16 @@
+{
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "tick 251: search nearer 9203 shape 0x550, waiting",
+    "hurl 0x550: 9203 gravity 2",
+    "gravity wall hit 9203 dirs 1 speed -60 0 20 -> 15 0 5",
+    "tick 281: search auto 9203 shape 0x550 (nearer)",
+    "item 9272 shape 0x476 on a moving item: falls",
+    "item 9274 shape 0x476 on a moving item: falls",
+    "item 9275 shape 0x476 on a moving item: falls",
+    "hurl 0x550: 9203 gravity 2",
+    "gravity wall hit 9203 dirs 2 speed 0 -60 18 -> 0 15 4"
+  ]
+}
