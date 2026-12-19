@@ -18,6 +18,7 @@
 
 #define FORBIDDEN_SYMBOL_ALLOW_ALL
 
+#include "platform/held-input.h"
 #include "game/pad-controls.h"
 #include "ui/stance-hud.h"
 #include "game/frame-profile.h"
@@ -2571,6 +2572,13 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		const Point3 p = a->getLocation(), c = ch->getLocation();
 		logEvent("crosshair dir %d from middle %d %d z %d", static_cast<int>(a->getDir()),
 		         c.x - (p.x - fx / 2), c.y - (p.y - fy / 2), c.z - p.z);
+		return true;
+	}
+	else if (!strcmp(what, "keyheld")) {
+		// "keyheld log": the usecode key check I_moveKeyDownRecently
+		// (CRUSADER.EXE 10a0:433a = a key held now) and how many are held.
+		Ultima8Engine *engine = Ultima8Engine::get_instance();
+		logEvent("keyheld %u (held %u)", engine->moveKeyDownRecently() ? 1u : 0u, Templar::heldInputCount());
 		return true;
 	}
 	else if (!strcmp(what, "besttarget")) {

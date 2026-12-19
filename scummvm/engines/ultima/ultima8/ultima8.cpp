@@ -26,6 +26,7 @@
 #include "game/templar-stats.h"
 #include "game/templar-search.h"
 #include "game/autosave.h"
+#include "platform/held-input.h"
 #include "game/loadout.h"
 #include "ui/minimap-hud.h"
 #include "ui/map-rooms.h"
@@ -1908,7 +1909,16 @@ void Ultima8Engine::moveKeyEvent() {
 	_moveKeyFrame = Kernel::get_instance()->getFrameNum();
 }
 
+
 bool Ultima8Engine::moveKeyDownRecently() {
+#ifdef TEMPLAR
+	// CRUSADER.EXE 10a0:433a returns 1478:31a2: a key is held right now
+	// (Templar: or a pad button).
+	// ScummVM: a mover action (or Esc in stasis) in the last 2 seconds,
+	// which ended a camera view at once when he had just walked.
+	if (GAME_IS_REMORSE)
+		return Templar::heldInputCount() != 0;
+#endif
 	uint32 nowframe = Kernel::get_instance()->getFrameNum();
 	return (nowframe - _moveKeyFrame) < 2 * Kernel::FRAMES_PER_SECOND;
 }

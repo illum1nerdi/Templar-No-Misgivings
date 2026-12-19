@@ -24,6 +24,7 @@
 #include "platform/zoom.h"
 #include "platform/aspect.h"
 #include "platform/screen-filter.h"
+#include "platform/held-input.h"
 #include "platform/bfi.h"
 #include "platform/frame-queue.h"
 #include "platform/android.h"
@@ -1659,6 +1660,47 @@ static void noteInputDevice(const Common::Event &event) {
 	}
 }
 
+// ---------------------------------------------------------------------------
+// Held keys and pad buttons (the usecode key check, CRUSADER.EXE 1478:31a2)
+// ---------------------------------------------------------------------------
+
+static Common::Array<uint32> g_held;
+
+void noteHeldInput(const Common::Event &event) {
+	uint32 id;
+	bool down;
+	switch (event.type) {
+	case Common::EVENT_KEYDOWN:
+	case Common::EVENT_KEYUP:
+		id = 0x10000 | (event.kbd.keycode & 0xffff);
+		down = event.type == Common::EVENT_KEYDOWN;
+		break;
+	case Common::EVENT_JOYBUTTON_DOWN:
+	case Common::EVENT_JOYBUTTON_UP:
+		id = 0x20000 | event.joystick.button;
+		down = event.type == Common::EVENT_JOYBUTTON_DOWN;
+		break;
+	case Common::EVENT_FOCUS_LOST:
+		g_held.clear(); // the key ups go elsewhere now
+		return;
+	default:
+		return;
+	}
+	for (uint i = 0; i < g_held.size(); i++) {
+		if (g_held[i] == id) {
+			if (!down)
+				g_held.remove_at(i);
+			return;
+		}
+	}
+	if (down)
+		g_held.push_back(id);
+}
+
+unsigned heldInputCount() {
+	return g_held.size();
+}
+
 bool OSystem_SDL3::pollEvent(Common::Event &event) {
 	((DefaultTimerManager *)_timerManager)->checkTimers();
 
@@ -1667,6 +1709,7 @@ bool OSystem_SDL3::pollEvent(Common::Event &event) {
 
 	if (!_pendingEvents.empty()) {
 		event = _pendingEvents.pop();
+		Templar::noteHeldInput(event);
 		noteInputDevice(event);
 		noteMouseActivity(event, false);
 		noteUserInput(event);
@@ -1691,6 +1734,7 @@ bool OSystem_SDL3::pollEvent(Common::Event &event) {
 				continue;
 			if (_script)
 				_script->record(_frameCount, event);
+			Templar::noteHeldInput(event);
 			noteInputDevice(event);
 			noteMouseActivity(event, _lastEventFromTouch);
 			noteUserInput(event);
