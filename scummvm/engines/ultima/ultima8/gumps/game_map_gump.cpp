@@ -453,7 +453,12 @@ void GameMapGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled)
 	if (camera) {
 		uint16 roofid = camera->findRoof(lerp_factor);
 		roof = getItem(roofid);
-	} else {
+	} else
+#ifdef TEMPLAR
+	// Templar: no roof cut in Crusader (CameraProcess::findRoof).
+	if (!GAME_IS_CRUSADER)
+#endif
+	{
 		const Actor *av = getMainActor();
 		Box b = av->getWorldBox();
 		PositionInfo info = map->getPositionInfo(b, b, 0, 1);
