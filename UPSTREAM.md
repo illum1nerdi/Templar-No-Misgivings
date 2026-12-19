@@ -160,3 +160,4 @@ carry across a resync.
 | `engines/ultima/ultima8/world/actors/main_actor.cpp/.h` | Crusader next inventory item goes through the NPC record slots 11-24 (first free slot on pickup; nothing while no slot is active), as `13e8:0dc0`. |
 | `engines/ultima/ultima8/world/actors/main_actor.cpp/.h` | Crusader next weapon goes through the NPC record weapon slots 1-5 (first free slot on pickup), as `13e8:0c72`. |
 | `engines/ultima/ultima8/world/gravity_process.cpp/.h` | Crusader items hitting a wall: x/y speed to a quarter then reversed, z to a quarter, low-friction jitter, as `1038:06d2` (actors unchanged). |
+| `engines/ultima/ultima8/world/gravity_process.cpp` | Crusader items (not the controlled NPC) stop on any floor hit, with no slip off an edge, as `1038:06d2`; the low-friction "no reversal before bouncing" rule removed (dead code in the original). |

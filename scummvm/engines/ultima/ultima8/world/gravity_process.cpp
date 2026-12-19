@@ -172,6 +172,22 @@ void GravityProcess::run() {
 	// the blocked directions
 
 
+#ifdef TEMPLAR
+	// CRUSADER.EXE 1038:06d2: an item (anything but the controlled NPC)
+	// that hits the floor stops there, after any wall on the same hit has
+	// changed its speeds. It neither bounces nor slips off an edge it only
+	// partly rests on (ScummVM slid it off at 16 per run).
+	if (GAME_IS_REMORSE && !actor && (dirs & 4) && _zSpeed < 0) {
+		if (dirs & 3)
+			cruWallHit(item, false, dirs);
+		if (_logLanding)
+			Templar::logEvent("gravity floor stop %u dirs %u", item->getObjId(), dirs);
+		item->clearFlag(Item::FLG_BOUNCING);
+		terminateDeferred();
+		fallStopped();
+		return;
+	}
+#endif
 	// only blocked going down?
 	if (dirs == 4 && _zSpeed < 0) {
 
@@ -630,8 +646,9 @@ static int32 cruQuarter(int32 v) {
 
 void GravityProcess::cruWallHit(Item *item, bool isNpc, uint8 dirs) {
 	// CRUSADER.EXE 1038:06d2, a hit that is not only the floor: a
-	// low-friction item gets a random nudge (and, until it has bounced once,
-	// no reversal off walls); the others lose 3/4 of their x/y speed; z
+	// low-friction item gets a random nudge (the original's "drop the wall
+	// bits unless 0x400" is dead code: 0x400 is set on every hit just
+	// before it); the others lose 3/4 of their x/y speed; z
 	// keeps a quarter when z itself was not blocked; a wall reverses the
 	// speed on its axis, but an NPC just stops there. ScummVM halved and
 	// reversed the speed on each blocked axis.
@@ -653,8 +670,6 @@ void GravityProcess::cruWallHit(Item *item, bool isNpc, uint8 dirs) {
 				_ySpeed++;
 			else
 				_ySpeed--;
-			if (!item->hasFlags(Item::FLG_BOUNCING))
-				dirs &= ~3;
 		}
 		if (!item->hasFlags(Item::FLG_LOW_FRICTION) || (dirs & 3)) {
 			_xSpeed = cruQuarter(_xSpeed);
@@ -664,7 +679,7 @@ void GravityProcess::cruWallHit(Item *item, bool isNpc, uint8 dirs) {
 	if (!(dirs & 4))
 		_zSpeed = cruQuarter(_zSpeed);
 	else
-		_zSpeed = -_zSpeed / 2; // the original's floor branch is not ported yet
+		_zSpeed = -_zSpeed / 2; // upward hits only: floor hits stop in run()
 	if (dirs & 1)
 		_xSpeed = (isNpc && !sliding) ? 0 : -_xSpeed;
 	if (dirs & 2)
