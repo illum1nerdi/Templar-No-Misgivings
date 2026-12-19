@@ -1,0 +1,28 @@
+# The usecode key check (I_moveKeyDownRecently, CRUSADER.EXE 10a0:433a) is
+# "a key is held right now" (1478:31a2, counted by the INT 9 handler
+# 11d0:3574); the security camera views run until it is true. ScummVM: a move
+# within the last 2 seconds, so a camera view he walked into ended at once.
+# Any key counts, bound or not, and pad buttons count too.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return              # NEW GAME on the main menu
+f1200  key press return              # Loose Cannon
++600   key press escape              # skip the briefing
++900   do keyheld log                # nothing held: 0
++5     key down up                   # walking (a bound key)
++30    do keyheld log                # 1
++1     key up up
++5     do keyheld log                # released: 0 (ScummVM: 1 for 2 s)
++1     key down j                    # an unbound key
++5     key down k                    # and another
++5     key up j
++5     do keyheld log                # k still held: 1
++1     key up k
++5     do keyheld log                # 0
++1     pad down x                    # a pad button
++5     do keyheld log                # 1
++1     pad up x
++5     do keyheld log                # 0
++5     quit
