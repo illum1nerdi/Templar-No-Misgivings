@@ -111,6 +111,33 @@ int preciseAimSpread(int spread, int fireType) {
 	return spread * pct / 100;
 }
 
+bool lineEntersBox2D(double ox, double oy, double ux, double uy, double x0, double y0, double x1, double y1,
+                     double maxDist, double &t) {
+	double tmin = 0, tmax = maxDist;
+	const double o[2] = {ox, oy}, u[2] = {ux, uy}, lo[2] = {x0, y0}, hi[2] = {x1, y1};
+	for (int a = 0; a < 2; a++) {
+		if (fabs(u[a]) < 1e-9) {
+			if (o[a] < lo[a] || o[a] > hi[a])
+				return false;
+			continue;
+		}
+		double t1 = (lo[a] - o[a]) / u[a], t2 = (hi[a] - o[a]) / u[a];
+		if (t1 > t2) {
+			const double sw = t1;
+			t1 = t2;
+			t2 = sw;
+		}
+		if (t1 > tmin)
+			tmin = t1;
+		if (t2 < tmax)
+			tmax = t2;
+		if (tmin > tmax)
+			return false;
+	}
+	t = tmin;
+	return true;
+}
+
 bool muzzleWorldMove(double gx, double gy, double hx, double hy, double &forward, double &rise) {
 	const double len = sqrt(hx * hx + hy * hy);
 	forward = rise = 0;

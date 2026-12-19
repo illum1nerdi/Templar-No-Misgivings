@@ -108,7 +108,27 @@ static double guardChance(int dist, int rxy, int rz, int aimDy = 0) {
 	return shotHitChance(start, aim, rxy, rz, lo, hi);
 }
 
+static void expectLine(double ox, double oy, double ux, double uy, double x0, double y0, double x1, double y1,
+                       double maxDist, bool hit, double want) {
+	double t = -1;
+	const bool got = lineEntersBox2D(ox, oy, ux, uy, x0, y0, x1, y1, maxDist, t);
+	if (got != hit || (hit && fabs(t - want) > 1e-6)) {
+		printf("FAIL line from %g,%g dir %g,%g into box %g,%g-%g,%g: got %d t=%g, want %d t=%g\n",
+		       ox, oy, ux, uy, x0, y0, x1, y1, got, t, hit, want);
+		g_fails++;
+	}
+}
+
 int main() {
+	// AUTO AIM off: where the aim line enters a target's footprint.
+	expectLine(0, 0, 1, 0, 100, -10, 140, 10, 2048, true, 100);   // straight east
+	expectLine(0, 0, -1, 0, 100, -10, 140, 10, 2048, false, 0);   // behind him
+	expectLine(0, 0, 1, 0, 100, 20, 140, 40, 2048, false, 0);     // beside the line
+	expectLine(0, 0, 1, 0, 3000, -10, 3040, 10, 2048, false, 0);  // too far
+	expectLine(120, 0, 1, 0, 100, -10, 140, 10, 2048, true, 0);   // starts inside
+	expectLine(0, 0, 0.6, 0.8, 50, 70, 90, 200, 2048, true, 87.5); // diagonal, enters through y = 70
+	expectLine(0, 0, 0, 1, -5, 300, 5, 320, 2048, true, 300);     // straight south
+
 	// The full table from 10e8:0252; every other action opens no window.
 	const int f3long[] = { 0x01, 0x02 };
 	const int f2long[] = { 0x03, 0x17, 0x18, 0x19, 0x22, 0x23, 0x26, 0x27, 0x38, 0x3a, 0x3d, 0x3e };

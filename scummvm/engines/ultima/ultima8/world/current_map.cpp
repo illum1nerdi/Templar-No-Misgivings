@@ -459,6 +459,42 @@ Item *CurrentMap::findBestTargetItemCru(int32 x, int32 y, int32 z, Direction dir
 	}
 	return bestdist > 0x400 ? nullptr : bestitem;
 }
+
+Item *CurrentMap::findTargetAlongLineCru(int32 x, int32 y, double ux, double uy, int32 margin, int32 maxDist, int32 &along) {
+	const uint16 controllednpc = World::get_instance()->getControlledNPCNum();
+	Item *best = nullptr;
+	bool bestisnpc = false;
+	double bestt = 0;
+	for (int i = 0; i < MAP_NUM_TARGET_ITEMS; i++) {
+		if (_targets[i] == 0 || _targets[i] == controllednpc)
+			continue;
+		Item *item = getItem(_targets[i]);
+		// The same items the auto aim picks from (findBestTargetItemCru).
+		if (!item || item->hasFlags(Item::FLG_BROKEN) || item->getShape() == (uint32)Templar::kSpewerBombShape ||
+		        !item->isPartlyOnScreen())
+			continue;
+		const Actor *actor = dynamic_cast<const Actor *>(item);
+		if (actor && actor->isDead())
+			continue;
+		const bool isnpc = actor != nullptr;
+		if (bestisnpc && !isnpc)
+			continue;
+		const Point3 p = item->getLocation();
+		int32 fx, fy, fz;
+		item->getFootpadWorld(fx, fy, fz);
+		double t;
+		if (!Templar::lineEntersBox2D(x, y, ux, uy, p.x - fx - margin, p.y - fy - margin, p.x + margin, p.y + margin,
+		                              maxDist, t))
+			continue;
+		if (!best || (isnpc && !bestisnpc) || t < bestt) {
+			best = item;
+			bestt = t;
+			bestisnpc = isnpc;
+		}
+	}
+	along = static_cast<int32>(bestt);
+	return best;
+}
 #endif
 
 void CurrentMap::removeItemFromList(Item *item, int32 oldx, int32 oldy) {

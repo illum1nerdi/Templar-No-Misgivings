@@ -1466,6 +1466,12 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		report("after");
 		return true;
 	}
+	else if (!strcmp(what, "shotlog")) {
+		// "shotlog on|off": log what each shot hits (SuperSpriteProcess) and,
+		// with AUTO AIM off, where the Silencer's shots aim (Item::fireWeapon).
+		SuperSpriteProcess::_logBounce = !strcmp(arg, "on");
+		return true;
+	}
 	else if (!strcmp(what, "shootat")) {
 		// "shootat SHAPE TYPE": a new item of SHAPE 160 units east of the
 		// Silencer (none for 0) and a shot of fire type TYPE from him toward

@@ -1922,6 +1922,7 @@ world/current_map.cpp	CurrentMap::createEggHatcher	na		item list / container boo
 world/current_map.cpp	CurrentMap::findBestTargetItem	fixed	1120:0158	Crusader: findBestTargetItemCru = 1120:0158 (halved units; dir 10d0:01c7 for 16 dirs, 10d0:0120 for 8; NPC (10a0:2486) / occl (10a0:30a8 = typeflag byte 0 bit 4) beat nearer others; on screen 10a0:40c8; skips the caller's NPC; none if best > 0x400). Not ported: 8-dir mode clamps 0-15 into 0-7 via 10d0:0000 then doubles (original quirk). do besttarget DIR [8], test best-target
 world/current_map.cpp	CurrentMap::findBestTargetItemCru	fixed	1120:0158	see findBestTargetItem
 world/current_map.cpp	CurrentMap::findDestination	todo		core map query: compare with the original sweep/search (10e0 segment)
+world/current_map.cpp	CurrentMap::findTargetAlongLineCru	na		Templar only (AUTO AIM off): the shot height from the first target on the aim line; same targets as 1120:0158
 world/current_map.cpp	CurrentMap::getItemList	na		item list / container bookkeeping
 world/current_map.cpp	CurrentMap::getNum	na		item list / container bookkeeping
 world/current_map.cpp	CurrentMap::getPositionInfo	todo		core map query: compare with the original sweep/search (10e0 segment)

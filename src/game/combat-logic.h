@@ -126,6 +126,17 @@ bool muzzleWorldMove(double gx, double gy, double hx, double hy, double &forward
 int shotSpreadZ(int uncappedSpread);
 
 /**
+ * AUTO AIM off: where a level line on the floor plan, from (ox, oy) along
+ * the unit direction (ux, uy), first enters the box x0..x1, y0..y1 (world
+ * units). Returns false when it misses the box or enters it only past
+ * maxDist; otherwise sets t, the distance along the line (0 when it starts
+ * inside). The Silencer's shots then take the height of the target the line
+ * crosses, so a short robot or a turret is hit the same as a tall guard.
+ */
+bool lineEntersBox2D(double ox, double oy, double ux, double uy, double x0, double y0, double x1, double y1,
+                     double maxDist, double &t);
+
+/**
  * Chance (0..1) that one shot fired from start at aim, its end point moved by
  * an even random offset in [-rxy, rxy] on x and y and [-rz, rz] on z (as the
  * game does), flies through the box lo..hi. The shot keeps going past its end

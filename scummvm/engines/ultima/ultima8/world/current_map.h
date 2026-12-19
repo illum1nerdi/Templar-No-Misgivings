@@ -107,6 +107,11 @@ public:
 #ifdef TEMPLAR
 	//! CRUSADER.EXE 1120:0158, the original's target picker.
 	Item *findBestTargetItemCru(int32 x, int32 y, int32 z, Direction dir, DirectionMode dirmode);
+	//! Templar, AUTO AIM off: the target-list item that a level line from
+	//! (x, y) along the unit direction (ux, uy) crosses (its footprint grown
+	//! by margin), within maxDist: an NPC before anything else, then the
+	//! nearest. Sets along to where the line enters it.
+	Item *findTargetAlongLineCru(int32 x, int32 y, double ux, double uy, int32 margin, int32 maxDist, int32 &along);
 #endif
 
 	//! Update the fast area for the cameras position

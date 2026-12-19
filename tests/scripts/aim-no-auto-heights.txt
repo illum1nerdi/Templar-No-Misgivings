@@ -1,0 +1,26 @@
+# AUTO AIM off: the Silencer's shots keep the line he aims along on the floor
+# plan but take the height of the first target that line crosses (the auto
+# aim's own targets, aimed at the height it would use), so short robots and
+# wall turrets are hit like guards. Fired level at the gun's height (z 80),
+# they flew just over the mission 1 wall turret (z 40-80) into the wall.
+# "do shotlog on" logs the line aim and what each shot hits.
+#! --set auto_aim=false --set aim_mode=precise
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++300   do teleport 60256 61908 0 12    # the first camera sees him: alarm
++400   do teleport 59440 61908 0 12    # the second camera: panels drop, turrets out
++600   do teleport 59258 61686 0 0     # facing the turret
++1     do hp 999
++5     pad axis rx 0.85
++1     pad axis ry -0.5
++200   do shotlog on
++1     screenshot 01-aiming.png
++5     pad axis rt 1.0
++120   pad axis rt 0
++5     screenshot 02-turret-hit.png
++5     quit

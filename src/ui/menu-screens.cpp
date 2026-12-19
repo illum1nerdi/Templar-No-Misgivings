@@ -1581,7 +1581,7 @@ public:
 			}
 			row(kAutoAim, Widget::kToggle, "AUTO AIM",
 				"On: as the original, shots go to the best target ahead, marked with the targeting reticle. "
-				"Off: no lock-on and no reticle; shots go where the aim crosshair points.").value = confBool("auto_aim", true);
+				"Off: no lock-on and no reticle; shots go where the aim crosshair points, at the height of the first target in line.").value = confBool("auto_aim", true);
 			row(kUpdateCheck, Widget::kToggle, "CHECK FOR UPDATES",
 				"When the game starts, look for a newer version on the project's GitHub page and offer it here. "
 				"Updating downloads it and restarts the game by itself, back where you were.").value = confBool("update_check", true);

@@ -196,7 +196,7 @@ static const SettingKey kSettings[] = {
 	                                             "# (the original skips the pump crouched and fires about twice as fast). Off: every weapon as the original." },
 	{ "aim_mode", "aim_mode", "text", "precise (default: the Silencer's shots leave his gun's barrel and land very close to the aim crosshair,\n"
 	                                   "# shotgun blasts in a narrow cone around it) or original (from near his feet, the original's wide spread)." },
-	{ "auto_aim", "auto_aim", "bool", "Shots go to the best target ahead, marked by the targeting reticle (the original). Off: no lock-on, no reticle; shots go to the aim crosshair." },
+	{ "auto_aim", "auto_aim", "bool", "Shots go to the best target ahead, marked by the targeting reticle (the original). Off: no lock-on, no reticle; shots go along the aim crosshair's line, at the height of the first target on it (so short robots and wall turrets can be hit)." },
 	{ "bullet_tracers", "bullet_tracers", "bool", "A glowing streak along each bullet the Silencer fires (drawing only). Off: as the original, only the splash where it lands." },
 	{ "search_auto_target", "search_auto_target", "bool", "Always mark the nearest item you can search or use. The search button steps through the rest in reach." },
 	{ "search_highlight", "search_highlight", "text", "How the search marks an item: outline (traced around the item, the default) or triangles (the game's own marker)." },
