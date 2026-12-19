@@ -120,9 +120,11 @@ static const SettingKey kSettings[] = {
 	{ "full_battery_start", "full_battery_start", "bool", "Start a new game with the battery full (2500). Off keeps the original's 2400 from mission 1's start." },
 	{ "frame_limiting", "frameLimit", "bool", "Limit the game's speed so it doesn't run too fast." },
 	{ "frame_skipping", "frameSkip", "bool", "Skip animation frames when the computer is too slow." },
-	{ "camera_with_silencer", "camera_on_player", "bool", "The camera follows the Silencer instead of snapping between areas." },
-	{ "camera_smoothing_ms", "camera_smoothing_ms", "int", "How softly the camera follows the Silencer, in ms (0-1000; about how far behind him it runs).\n"
-	                                                    "# It scrolls evenly at the display's rate instead of jumping with his steps. 0 = locked to him." },
+	{ "camera_with_silencer", "camera_on_player", "bool", "The camera follows the Silencer. Off: the original's camera (holds still, snaps to set\n"
+	                                                    "# views in some areas, jumps ahead when he nears the edge of the screen)." },
+	{ "camera_smoothing_ms", "camera_smoothing_ms", "int", "How softly the camera moves, in ms (0-1000; about how far behind him it runs).\n"
+	                                                    "# It scrolls evenly at the display's rate instead of jumping with his steps, and glides the\n"
+	                                                    "# original camera's jumps. 0 = locked to him, or the original camera jumps at once." },
 	{ "camera_keep_in_level", "camera_keep_in_level", "bool", "Mothballed experiment, off: keep the camera in the level (it stops scrolling where it\n"
 	                                                    "# would show more of what's behind the walls round the Silencer). The camera_edge_ settings tune it." },
 	{ "camera_edge_margin", "camera_edge_margin", "int", "Debug, with camera_keep_in_level: how far past what he can see (the floor and walls round him)\n"
