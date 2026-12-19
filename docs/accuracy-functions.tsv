@@ -1526,7 +1526,7 @@ world/actors/actor_anim_process.cpp	ActorAnimProcess::getCurrentAnimFrame	na		ac
 world/actors/actor_anim_process.cpp	ActorAnimProcess::init	todo		anim start checks: compare with the original anim process ctor
 world/actors/actor_anim_process.cpp	ActorAnimProcess::loadData	na		our save format
 world/actors/actor_anim_process.cpp	ActorAnimProcess::run	checked		see docs/accuracy.md
-world/actors/actor_anim_process.cpp	ActorAnimProcess::runTick	todo		per-frame anim step: compare with 1150:1906 (step reach traced #211)
+world/actors/actor_anim_process.cpp	ActorAnimProcess::runTick	checked	1150:1906	DOS run (animprobe.py, m1play): a frame every raw repeat-byte ticks (anim proc +0x4c & 0xf; after a frame 1150:1906 makes a delay process 11c0:0177 of that many 60 Hz ticks and waits on it): action 8 rep 5 -> 5 ticks, action 0 rep 4 -> 4, 0x1e rep 0xc -> 12 = ScummVM (repeat-1 counter). Not ported: off-screen frame skip (below)
 world/actors/actor_anim_process.cpp	ActorAnimProcess::saveData	na		our save format
 world/actors/actor_anim_process.cpp	ActorAnimProcess::terminate	na		process/object glue
 world/actors/actor_bark_notify_process.cpp	ActorBarkNotifyProcess::ActorBarkNotifyProcess	na		process/object glue
@@ -1546,7 +1546,7 @@ world/actors/animation_tracker.cpp	AnimationTracker::checkWeaponHit	na	-	never r
 world/actors/animation_tracker.cpp	AnimationTracker::evaluateMaxAnimTravel	todo		core animation stepping: compare with the anim step 1150:1906 / ANIMPRIM.C (support reach traced in #211)
 world/actors/animation_tracker.cpp	AnimationTracker::getAnimFrame	na		accessor
 world/actors/animation_tracker.cpp	AnimationTracker::getInterpolatedPosition	na		render interpolation
-world/actors/animation_tracker.cpp	AnimationTracker::getNextFrame	todo		core animation stepping: compare with the anim step 1150:1906 / ANIMPRIM.C (support reach traced in #211)
+world/actors/animation_tracker.cpp	AnimationTracker::getNextFrame	todo		1150:1906 frame skip: an NPC that is not the controlled one steps 2 frames at once with a doubled delay when frameskip cfg (1478:27fd) > 1 or it is off screen (10a0:40c8); the controlled NPC only when frameskip = 3. Same speed, half the collision steps, frame events still checked for the skipped frame (DOS run: off-screen NPC 4 action 0x1e frames 0,2,4.. every 24 ticks). ScummVM always steps 1 frame: not ported (no visible effect)
 world/actors/animation_tracker.cpp	AnimationTracker::getSpeed	todo		core animation stepping: compare with the anim step 1150:1906 / ANIMPRIM.C (support reach traced in #211)
 world/actors/animation_tracker.cpp	AnimationTracker::init	todo		core animation stepping: compare with the anim step 1150:1906 / ANIMPRIM.C (support reach traced in #211)
 world/actors/animation_tracker.cpp	AnimationTracker::load	na		our save format
