@@ -173,13 +173,17 @@ void GravityProcess::run() {
 
 
 #ifdef TEMPLAR
-	// CRUSADER.EXE 1038:06d2: an item (anything but the controlled NPC)
+	// CRUSADER.EXE 1038:06d2: anything but the controlled NPC (10a0:00c1)
 	// that hits the floor stops there, after any wall on the same hit has
 	// changed its speeds. It neither bounces nor slips off an edge it only
-	// partly rests on (ScummVM slid it off at 16 per run).
-	if (GAME_IS_REMORSE && !actor && (dirs & 4) && _zSpeed < 0) {
+	// partly rests on (ScummVM slid it off at 16 per run). The controlled
+	// NPC keeps ScummVM's handling, which the Templar edge-slide fixes
+	// (#84, #207) are built on.
+	const bool cruOriginal = GAME_IS_REMORSE &&
+		(!actor || actor->getObjId() != World::get_instance()->getControlledNPCNum());
+	if (cruOriginal && (dirs & 4) && _zSpeed < 0) {
 		if (dirs & 3)
-			cruWallHit(item, false, dirs);
+			cruWallHit(item, actor != nullptr, dirs);
 		if (_logLanding)
 			Templar::logEvent("gravity floor stop %u dirs %u", item->getObjId(), dirs);
 		item->clearFlag(Item::FLG_BOUNCING);
@@ -361,10 +365,9 @@ void GravityProcess::run() {
 #endif
 
 #ifdef TEMPLAR
-		// Items only: actors keep ScummVM's bounce, which the Templar
-		// edge-slide fixes (#84, #207) are built on.
-		if (GAME_IS_REMORSE && !actor) {
-			cruWallHit(item, false, dirs);
+		// Not the controlled NPC: he keeps ScummVM's bounce (see above).
+		if (cruOriginal) {
+			cruWallHit(item, actor != nullptr, dirs);
 		} else {
 #endif
 		if (dirs & 1)

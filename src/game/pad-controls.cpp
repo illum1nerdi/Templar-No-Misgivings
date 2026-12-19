@@ -2470,10 +2470,13 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		return true;
 	}
 	else if (!strcmp(what, "createactor")) {
-		// "createactor SHAPE": usecode createActor (CRUSADER.EXE 10e8:25b1);
-		// logs the new NPC's hit points and active weapon.
+		// "createactor SHAPE [DX DY DZ]": usecode createActor (CRUSADER.EXE
+		// 10e8:25b1); logs the new NPC's hit points and active weapon. With
+		// an offset, it is also put there from the Silencer ("item last").
 		unsigned shape = 0;
-		if (sscanf(arg, "%i", &shape) != 1)
+		int dx = 0, dy = 0, dz = 0;
+		const int nargs = sscanf(arg, "%i %d %d %d", &shape, &dx, &dy, &dz);
+		if (nargs != 1 && nargs != 4)
 			return false;
 		uint8 args[8] = {0, 0, 0, 0, static_cast<uint8>(shape), static_cast<uint8>(shape >> 8), 0, 0};
 		const ObjId id = static_cast<ObjId>(Actor::I_createActor(args, sizeof(args)));
@@ -2481,6 +2484,11 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		if (!npc) {
 			logEvent("createactor shape 0x%X failed", shape);
 			return true;
+		}
+		if (nargs == 4) {
+			const Point3 p = getControlledActor()->getLocation();
+			getActor(id)->move(p.x + dx, p.y + dy, p.z + dz);
+			g_lastSpawned = id;
 		}
 		const Item *weapon = getItem(npc->getActiveWeapon());
 		logEvent("createactor shape 0x%X hp %d weapon 0x%X", shape, npc->getHP(), weapon ? weapon->getShape() : 0);
