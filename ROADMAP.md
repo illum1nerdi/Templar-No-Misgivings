@@ -183,6 +183,7 @@ that landed them.
 | Accuracy batch 78 (2 settled, 1 fix): the combat crosshair (and untargeted shots aimed at it) is measured from the middle of the Silencer, as the original (ScummVM was 48 units off to one side) | #282 |
 | Accuracy batch 79 (1 settled, 1 fix): "Silencer terminated" plays 181 ticks after the killing hit, as measured in the DOS original (ScummVM waited for the death animation, then 150 ticks) | #283 |
 | Accuracy batch 80 (1 settled, tracker only): combat keyboard turning measured in DOS (2 degrees per key event, 1.5 degrees per tick: same as ScummVM) | #284 |
+| Accuracy batch 81 (1 settled, tracker only): the NPC hit reaction (look-around anims, robot explosion, pain sounds) matches the original 1158:01f0 | #PR |
 | HUD ZOOM and MINIMAP ZOOM step by 0.25 (0.5x-3x in quarters; too big a zoom is lowered to the largest quarter step that fits) | #279 |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
 | Briefing backdrop as in the original: black while the grey fade runs at a mission start (no glimpse of the map), then flat dark grey (8,8,8) around the movie over the whole window at any size; tests briefing-backdrop-640/-1080p | #109 |
