@@ -9,6 +9,7 @@
     "item 4 shape 0x2F6 at 61464 59912 0 gravity 0",
     "pathfinder npc 4 to 61464 59612: pid made, in combat 1, ready 0",
     "pathfinder npc 4: old pathfinder killed",
-    "pathfinder npc 4 to 61464 59612: pid made, in combat 1, ready 0"
+    "pathfinder npc 4 to 61464 59612: pid made, in combat 1, ready 0",
+    "item 4 shape 0x2F6 at 61464 59800 0 gravity 0"
   ]
 }

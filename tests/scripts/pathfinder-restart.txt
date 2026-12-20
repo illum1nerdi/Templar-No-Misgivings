@@ -2,7 +2,9 @@
 # in combat takes the combat stand only with its weapon ready, else it
 # stands (1110:072e; ScummVM took combat stand for any NPC in combat), and a
 # new pathfinder on an NPC that is already pathfinding kills the old one
-# first (1110:0000 / 01dc; ScummVM asserted, or ran both).
+# first (1110:0000 / 01dc; ScummVM asserted, or ran both). The new one's
+# walk queues behind the step still playing (1150:0000 -> 11d0:17db), so the
+# worker walks back north; ScummVM skipped its animations and it stood still.
 f100   key press escape
 f200   key press escape
 f300   key press escape
@@ -16,4 +18,5 @@ f1200  key press return              # Loose Cannon
 +300   do item 4
 +1     do pathfinder 4 0 -300
 +10    do pathfinder 4 0 -300        # kills the first one
++600   do item 4                     # back north of 59912
 +1     quit
