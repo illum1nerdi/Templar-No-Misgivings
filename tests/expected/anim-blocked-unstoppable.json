@@ -1,0 +1,18 @@
+{
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "tick 251: search nearer 9203 shape 0x550, waiting",
+    "animblock log on",
+    "createactor shape 0x2FD hp 35 weapon 0x32E",
+    "actors from 60780 59742 0",
+    "actor 3 shape 0x2FD at 61182 60290 0 alive anim 0 gravity 0 supported",
+    "actor 5 shape 0x2FD at 60580 59742 0 alive anim 2 gravity 0 supported",
+    "doanim npc 5 anim 0x12 priority 0 kill 0: started, 1 running",
+    "tick 281: search auto 9203 shape 0x550 (nearer)",
+    "anim npc 5 action 0x1012 blocked: no more movement",
+    "actors from 60780 59742 0",
+    "actor 5 shape 0x2FD at 60604 59742 0 alive anim 4114 gravity 0 supported"
+  ]
+}

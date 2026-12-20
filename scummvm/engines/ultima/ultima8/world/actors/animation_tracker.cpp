@@ -255,6 +255,15 @@ bool AnimationTracker::step() {
 	int32 dy = 4 * Direction_YFactor(movedir) * f._deltaDir;
 	int32 dz = f._deltaZ;
 #ifdef TEMPLAR
+	// CRUSADER.EXE 1150:1906: once a blocked unstoppable animation stopped
+	// moving (+0x3b), its remaining frames play in place with no move,
+	// support check or sweep.
+	if (_cruNoMove) {
+		_prev = _curr;
+		if (f.is_callusecode())
+			getActor(_actor)->callUsecodeEvent_calledFromAnim();
+		return true;
+	}
 	if (_distPct != 100) {
 		_distFx += dx * _distPct;
 		_distFy += dy * _distPct;

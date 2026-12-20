@@ -44,6 +44,10 @@ public:
 	ENABLE_RUNTIME_CLASSTYPE()
 
 	static const uint16 ACTOR_ANIM_PROC_TYPE = 0x00F0;
+#ifdef TEMPLAR
+	//! `do animblock log`: log blocked unstoppable animations (1150:1906)
+	static bool _cruNoMoveLog;
+#endif
 
 	void run() override;
 
