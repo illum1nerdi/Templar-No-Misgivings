@@ -153,6 +153,10 @@ private:
 	Mode _mode;
 
 #ifdef TEMPLAR
+public:
+	//! `do heightnudge log`: log the in-combat height nudge (1150:1906)
+	static bool _cruHeightLog;
+private:
 	// Templar: Modern movement's side and back step distance (percent), with
 	// the fractions of a world unit carried between frames.
 	int _distPct = 100;

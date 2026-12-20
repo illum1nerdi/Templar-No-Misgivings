@@ -61,6 +61,7 @@
 #include "ultima/ultima8/world/actors/cru_avatar_mover_process.h"
 #include "ultima/ultima8/world/get_object.h"
 #include "ultima/ultima8/world/actors/actor.h"
+#include "ultima/ultima8/world/actors/animation_tracker.h"
 #include "ultima/ultima8/kernel/kernel.h"
 #include "ultima/ultima8/world/actors/actor_anim_process.h"
 #include "ultima/ultima8/misc/direction_util.h"
@@ -2496,6 +2497,15 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		         (item->getFlags() & Item::FLG_ETHEREAL) ? " (still ethereal)" : "",
 		         p.x == tp.x && p.y == tp.y && p.z == tp.z ? 1 : 0,
 		         egg ? (egg->hasCruSpawnData() ? ", spawn data set" : ", no spawn data") : "");
+		return true;
+	}
+	else if (!strcmp(what, "heightnudge")) {
+		// "heightnudge log": log the in-combat height nudge of actions with
+		// raw flag 0x80 (CRUSADER.EXE 1150:1906, shape 0x33C).
+		if (strcmp(arg, "log"))
+			return false;
+		AnimationTracker::_cruHeightLog = true;
+		logEvent("heightnudge log on");
 		return true;
 	}
 	else if (!strcmp(what, "createactor")) {
