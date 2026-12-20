@@ -851,13 +851,13 @@ bool Actor::_cruTurnLog = false;
 // Not ported: the original skips a turn of one 16-direction step unless the
 // caller forces it (callers differ, see the accuracy tracker note); the
 // Silencer and standing combat turns still go the ScummVM way.
-uint16 Actor::turnTowardDirCru(Direction targetdir, ProcId prevpid) {
+uint16 Actor::turnTowardDirCru(Direction targetdir, ProcId prevpid, bool noCombat, bool force) {
 	if (targetdir == dir_current || targetdir == dir_invalid)
 		return 0;
 	Animation::Sequence anim = Animation::stand;
 	if (isKneeling())
 		anim = Animation::kneel;
-	else if (isInCombat() && !hasActorFlags(ACT_COMBATRUN))
+	else if (!noCombat && isInCombat() && !hasActorFlags(ACT_COMBATRUN))
 		anim = Animation::combatStand;
 	else if (hasActorFlags(ACT_SURRENDERED))
 		anim = Animation::surrenderStand;
@@ -870,6 +870,10 @@ uint16 Actor::turnTowardDirCru(Direction targetdir, ProcId prevpid) {
 	// fire), so like ScummVM a turn between odd and even goes in 16 steps.
 	const bool sixteen = animDirMode(anim) == dirmode_16dirs || ((cur ^ tgt) & 1);
 	if (cur == tgt)
+		return 0;
+	// 1148:009c: unless forced, a turn to either neighbour (one step of 16)
+	// is skipped.
+	if (!force && (tgt == ((cur + 1) & 15) || tgt == ((cur + 15) & 15)))
 		return 0;
 	const int back = tgt < cur ? cur - tgt : cur + 16 - tgt;
 	const int fwd = 16 - back;

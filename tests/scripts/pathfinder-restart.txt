@@ -5,6 +5,8 @@
 # first (1110:0000 / 01dc; ScummVM asserted, or ran both). The new one's
 # walk queues behind the step still playing (1150:0000 -> 11d0:17db), so the
 # worker walks back north; ScummVM skipped its animations and it stood still.
+# Its turns use plain stand steps even in combat (1148:009c called with
+# noCombat 1; ScummVM turned in combat stand).
 f100   key press escape
 f200   key press escape
 f300   key press escape

@@ -2355,6 +2355,7 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		// turn at end, as the attack tactics do) to a point DX/DY from the NPC.
 		if (!strncmp(arg, "log", 3)) {
 			CruPathfinderProcess::_logStarts = true;
+			Actor::_cruTurnLog = true; // and its turns
 			return true;
 		}
 		int npc = 0, dx = 0, dy = 0;
