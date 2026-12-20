@@ -10,7 +10,8 @@
     "landing npc 1 anim 0x0 height 24: land",
     "landing npc 1 anim 0x0 height 23: none",
     "landing npc 2 anim 0x0 height 40: none",
-    "tick 71: search auto 9263 shape 0x102 (nearest)",
+    "tick 69: search auto 9263 shape 0x102 (nearest)",
+    "fall rests 1 dirs 4 support 0x1F",
     "landing npc 1 anim 0x1020 height 84: land"
   ]
 }
