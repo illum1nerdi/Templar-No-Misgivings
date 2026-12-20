@@ -206,7 +206,7 @@ that landed them.
 | Accuracy batch 100 (tracker only): no ledge hang in Crusader, as in DOS (the Silencer has no climb animation, so the hang check never fires) | #306 |
 | Accuracy batch 101 (tracker only): the original map sweep (10e0:0b39 with its per-item face test and hit recorder) compared with ScummVM's sweep and collideMove; port plan in the tracker | #307 |
 | Collision sweep step 1: a move's blocked directions come from every blocker it crosses, as in DOS (10e0:032e); test sweep-dirs-all | #308 |
-| Accuracy batch 103 (tracker only): sweep notes corrected (the support search counts solid items; the original's blocker choice equals ScummVM's earliest hit in effect; the flat-item height rule showed no effect in tests) | #PR |
+| Accuracy batch 103 (tracker only): sweep notes corrected (the support search counts solid items; the original's blocker choice equals ScummVM's earliest hit in effect; the flat-item height rule showed no effect in tests) | #309 |
 | HUD ZOOM and MINIMAP ZOOM step by 0.25 (0.5x-3x in quarters; too big a zoom is lowered to the largest quarter step that fits) | #279 |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
 | Briefing backdrop as in the original: black while the grey fade runs at a mission start (no glimpse of the map), then flat dark grey (8,8,8) around the movie over the whole window at any size; tests briefing-backdrop-640/-1080p | #109 |
