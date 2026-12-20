@@ -7,6 +7,9 @@
     "find 0x550: 9203 at -78 +64 0",
     "hurl 0x550: 10981 gravity 2",
     "tick 281: search auto 10981 shape 0x550 (nearer)",
+    "hit force 10981 on 9203: 12",
+    "hit force 10981 on 9272: 12",
+    "hit force 10981 on 9274: 12",
     "gravity floor stop 10981 dirs 4",
     "find 0x550: 10981 at -8 +64 24"
   ]

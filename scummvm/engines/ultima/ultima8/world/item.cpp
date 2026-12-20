@@ -1294,6 +1294,17 @@ int32 Item::collideMove(int32 dx, int32 dy, int32 dz, bool teleport, bool force,
 	if (deltay > maxdirdelta) maxdirdelta = deltay;
 	if (deltaz > maxdirdelta) maxdirdelta = deltaz;
 	int hitforce = (deltax + deltay + deltaz + maxdirdelta) / 2;
+#ifdef TEMPLAR
+	if (GAME_IS_CRUSADER) {
+		// CRUSADER.EXE 10e0:123a: x/y in halved units, each >> 2 before
+		// taking its size, and the largest of all three axes (ScummVM's
+		// world units doubled x/y, and its largest left x out).
+		deltax = ABS(((end.x - start.x) / 2) >> 2);
+		deltay = ABS(((end.y - start.y) / 2) >> 2);
+		maxdirdelta = MAX(MAX(deltax, deltay), deltaz);
+		hitforce = (deltax + deltay + deltaz + maxdirdelta) >> 1;
+	}
+#endif
 
 	// if we are contained, we always teleport
 	if (teleport || _parent) {
@@ -1412,6 +1423,10 @@ int32 Item::collideMove(int32 dx, int32 dy, int32 dz, bool teleport, bool force,
 				if (_objId == kMainActorId && guiapp->isShowTouchingItems())
 					item->setExtFlag(Item::EXT_HIGHLIGHT);
 
+#ifdef TEMPLAR
+				if (GravityProcess::_logLanding && _gravityPid)
+					Templar::logEvent("hit force %u on %u: %d", _objId, item->getObjId(), hitforce);
+#endif
 				proc_gothit = item->callUsecodeEvent_gotHit(_objId, hitforce);
 				callUsecodeEvent_hit(item->getObjId(), hitforce);
 			}
