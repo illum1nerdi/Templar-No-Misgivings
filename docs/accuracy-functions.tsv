@@ -1594,7 +1594,7 @@ world/actors/avatar_death_process.cpp	AvatarDeathProcess::run	deviation	1128:00b
 world/actors/avatar_death_process.cpp	AvatarDeathProcess::saveData	na		our save format
 world/actors/avatar_gravity_process.cpp	AvatarGravityProcess::AvatarGravityProcess	na		process glue
 world/actors/avatar_gravity_process.cpp	AvatarGravityProcess::loadData	na		our save format
-world/actors/avatar_gravity_process.cpp	AvatarGravityProcess::run	todo		ledge hang via climb40 while a move key is held: compare with the original fall/hang (1038:06d2 area)
+world/actors/avatar_gravity_process.cpp	AvatarGravityProcess::run	checked	1038:06d2	no ledge hang in Crusader: climb40 maps to action 22, which the Silencer (shape 1) has no frames for, so tryAnim fails and it always falls through to GravityProcess::run (checked at runtime); the original has one gravity process (ctor 1038:0395, type 0x203) with no hang either
 world/actors/avatar_gravity_process.cpp	AvatarGravityProcess::saveData	na		our save format
 world/actors/avatar_mover_process.cpp	AvatarMoverProcess::AvatarMoverProcess	na		process glue
 world/actors/avatar_mover_process.cpp	AvatarMoverProcess::checkTurn	u8		only called from U8AvatarMoverProcess
@@ -1647,7 +1647,7 @@ world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::checkOneShotMov
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::clearMovementFlag	na		input flag glue
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::facingCentidegrees	na		Templar render/aim helper
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::handleCombatMode	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::handleHangingMode	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::handleHangingMode	na	-	unreachable in Crusader (no hang: see AvatarGravityProcess::run); ScummVM asserts
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::handleNormalMode	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::keyboardTurning	na	-	Templar helper (turn keys held without the pad's tank mode); the original's combat turning is in CruAvatarMoverProcess::run notes
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::loadData	na		our save format
