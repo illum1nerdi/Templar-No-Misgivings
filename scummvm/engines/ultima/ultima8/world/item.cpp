@@ -1368,6 +1368,19 @@ int32 Item::collideMove(int32 dx, int32 dy, int32 dz, bool teleport, bool force,
 			}
 			if (hit < 0)
 				hit = 0;
+#ifdef TEMPLAR
+			// CRUSADER.EXE 10e0:032e sets the blocked-axis bit of every
+			// blocking item whose face the move crosses (one axis each: x,
+			// then y, then z), not only the bits of the item it stops at.
+			if (dirs && hit != 0x4000 && GAME_IS_CRUSADER) {
+				uint8 all = 0;
+				for (const auto &c : collisions) {
+					if (c._blocking && !c._touching && c._dirs)
+						all |= c._dirs & -c._dirs;
+				}
+				*dirs = all;
+			}
+#endif
 
 			if (hit != 0x4000) {
 				debugC(kDebugCollision, "Hit time: %d; Start: %d, %d, %d; End: %d, %d, %d",

@@ -2151,7 +2151,7 @@ world/item.cpp	Item::clearBark	u8		Ultima 8 barks
 world/item.cpp	Item::clearGump	na		gump bookkeeping
 world/item.cpp	Item::closeBark	u8		Ultima 8 barks
 world/item.cpp	Item::closeGump	u8		Ultima 8 container gumps
-world/item.cpp	Item::collideMove	todo	10e0:0b39	see CurrentMap::sweepTest note (batch 101): the original has no separate collideMove; the sweep itself picks the stop (any-axis-shorter rule) and the hit list; callers move the item to +0xf..0x11 and run hit events from the +0x29 list. ScummVM: first blocking non-touching item by hit time, its dirs only, interpolated end
+world/item.cpp	Item::collideMove	todo	10e0:0b39	see CurrentMap::sweepTest note (batch 101): the original has no separate collideMove; the sweep picks the stop (any-axis-shorter rule) and the hit list; callers move the item to +0xf..0x11 and run hit events from the +0x29 list. Ported (batch 102): blocked dirs = OR of one axis (x, y, z order) per crossed blocker (test sweep-dirs-all). Left: stop rule, stop rounding (1 halved unit short), hit list
 world/item.cpp	Item::countNearby	na		helper for intrinsics (checked via their own rows)
 world/item.cpp	Item::cruCameraFollow	fixed	10a8:1df5	Templar: the original's camera follow jump for the classic camera (see docs/accuracy.md); tests camera-classic-follow/-smooth
 world/item.cpp	Item::cruShoot	fixed	10a0:38d1	Templar: usecode shoot (#264)
