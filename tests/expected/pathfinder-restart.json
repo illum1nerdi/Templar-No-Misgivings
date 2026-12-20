@@ -4,12 +4,19 @@
     "movie starts after the grey fade (40 frames)",
     "incombat npc 4: 1",
     "pathfinder npc 4 to 61464 59936: pid made, in combat 1, ready 0",
+    "turn npc 4 to 8: anim 2 dirs 6 8",
     "tick 114: search auto 9263 shape 0x102 (nearest)",
     "pathfinder npc 4 end: stand",
+    "turn npc 3 to 4: anim 2 dirs 12 10 8 6 4",
     "item 4 shape 0x2F6 at 61464 59912 0 gravity 0",
     "pathfinder npc 4 to 61464 59612: pid made, in combat 1, ready 0",
+    "turn npc 4 to 0: anim 2 dirs 8 6 4 2 0",
+    "turn npc 4 to 0: anim 2 dirs 8 6 4 2 0",
     "pathfinder npc 4: old pathfinder killed",
     "pathfinder npc 4 to 61464 59612: pid made, in combat 1, ready 0",
-    "item 4 shape 0x2F6 at 61464 59800 0 gravity 0"
+    "turn npc 4 to 0: anim 2 dirs 8 6 4 2 0",
+    "turn npc 4 to 0: anim 2 dirs 14 0",
+    "pathfinder npc 4 end: stand",
+    "item 4 shape 0x2F6 at 61464 59712 0 gravity 0"
   ]
 }

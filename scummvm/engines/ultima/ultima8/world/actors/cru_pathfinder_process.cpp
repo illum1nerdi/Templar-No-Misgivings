@@ -164,8 +164,14 @@ void CruPathfinderProcess::terminate() {
 					destdir = Direction_GetWorldDir(t.y - i.y, t.x - i.x, dirmode_8dirs);
 				}
 			}
+#ifdef TEMPLAR
+			// 1110:072e: 1148:009c(npc, dir, force 1, noCombat 1).
+			if (destdir != dir_current)
+				turnproc = actor->turnTowardDirCru(destdir, 0, true, true);
+#else
 			if (destdir != dir_current)
 				turnproc = actor->turnTowardDir(destdir);
+#endif
 		}
 		if (!turnproc && _noShotAvailable) {
 #ifdef TEMPLAR
@@ -370,7 +376,14 @@ void CruPathfinderProcess::run() {
 		newdir = _nextDir2;
 	}
 
+#ifdef TEMPLAR
+	// CRUSADER.EXE 1110:0428 turns with 1148:009c(npc, dir, force = dir16
+	// flag, noCombat = 1): stand steps even in combat (ScummVM: combat stand),
+	// and a one-step turn skipped unless on the 16-direction fallback.
+	uint16 turnpid = npc->turnTowardDirCru(newdir, 0, true, _dir16Flag);
+#else
 	uint16 turnpid = npc->turnTowardDir(newdir);
+#endif
 	Animation::Sequence anim = npc->isInCombat() ? Animation::advanceSmallWeapon : Animation::walk;
 	uint16 animpid = npc->doAnim(anim, newdir);
 	if (turnpid)

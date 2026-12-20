@@ -294,7 +294,9 @@ public:
 #ifdef TEMPLAR
 	//! Crusader turn (CRUSADER.EXE 1148:009c): one animation, stepping from
 	//! the current direction, kneeling NPCs stay kneeling
-	uint16 turnTowardDirCru(Direction dir, ProcId prevpid);
+	//! noCombat: never the combat stand (1148:009c arg 4); force = false
+	//! skips a turn of one 16-direction step (arg 3)
+	uint16 turnTowardDirCru(Direction dir, ProcId prevpid, bool noCombat = false, bool force = true);
 	static bool _cruTurnLog;
 #endif
 
