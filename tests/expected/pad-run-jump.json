@@ -6,7 +6,7 @@
     "tick 169: search none (out of reach)",
     "tick 446: search auto 9985 shape 0x477 (nearest)",
     "alert on",
-    "tick 525: search none (out of reach)",
-    "tick 529: search auto 9985 shape 0x477 (nearest)"
+    "tick 520: search none (out of reach)",
+    "tick 524: search auto 9985 shape 0x477 (nearest)"
   ]
 }

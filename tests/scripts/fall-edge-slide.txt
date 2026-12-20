@@ -1,0 +1,28 @@
+# The Silencer landing on a ledge, as in the DOS original (CRUSADER.EXE
+# 1038:06d2, the controlled NPC's branch): the first hit takes 3/4 of his x/y
+# speed, the quarters of his footprint that rest on something push him 4 away
+# from them, and speeds under 16 grow by 4 off the ledge while he slides; two
+# opposite quarters resting ends the fall. ScummVM slid him off at speed 16
+# at once, and only when his middle was unsupported. The jump north onto the
+# green chest by the console in mission 1 ends with his middle past the far
+# edge against the desk: he slides, the desk sends him back and he comes to rest
+# on the chest.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return             # NEW GAME on the main menu
+f1200  key press return             # Loose Cannon
++600   key press escape             # skip the briefing
++900   do teleport 60690 59900 0
++5     pad axis lx 0.7              # face north (up and right on screen)
++0     pad axis ly -0.7
++6     pad axis lx 0
++0     pad axis ly 0
++5     do landing on
++15    pad down a   (hold A: long jump)
++50    pad up a
++400   expect z 24                  # resting on the chest
++1     do where
++1     screenshot 01-rest.png
++5     quit
