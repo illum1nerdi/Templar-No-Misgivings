@@ -209,6 +209,7 @@ that landed them.
 | Accuracy batch 103 (tracker only): sweep notes corrected (the support search counts solid items; the original's blocker choice equals ScummVM's earliest hit in effect; the flat-item height rule showed no effect in tests) | #309 |
 | Accuracy batch 104 (tracker only): where a blocked move stops matches the original (touching on the hit axis, other axes within 2 units of rounding); CurrentMap::sweepTest settled | #310 |
 | Accuracy batch 105 (tracker only): map searches settled (surfaceSearch and areaSearch match the original's search structs; getPositionInfo is a ScummVM helper compared at its callers) | #311 |
+| Accuracy batch 106 (tracker only): the original ground step (10e0:162f) read: steps down onto support up to 9 below or up 8/9, with no sideways nudge round corners; port left for later (walking feel) | #312 |
 | HUD ZOOM and MINIMAP ZOOM step by 0.25 (0.5x-3x in quarters; too big a zoom is lowered to the largest quarter step that fits) | #279 |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
 | Briefing backdrop as in the original: black while the grey fade runs at a mission start (no glimpse of the map), then flat dark grey (8,8,8) around the movie over the whole window at any size; tests briefing-backdrop-640/-1080p | #109 |
