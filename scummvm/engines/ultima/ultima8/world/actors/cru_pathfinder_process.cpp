@@ -94,6 +94,11 @@ CruPathfinderProcess::CruPathfinderProcess(Actor *actor, Item *target, int maxst
 	// TODO: check if flag already set? kill other pathfinders?
 	assert(!actor->hasActorFlags(Actor::ACT_PATHFINDING));
 #endif
+#ifdef TEMPLAR
+	if (_logStarts)
+		Templar::logEvent("pathfinder npc %u to item %u: follows %d", static_cast<unsigned>(actor->getObjId()),
+		                  static_cast<unsigned>(target->getObjId()), _solidObject ? 1 : 0);
+#endif
 	actor->setActorFlag(Actor::ACT_PATHFINDING);
 
 	if (actor->isInCombat() && actor->hasActorFlags(Actor::ACT_WEAPONREADY))

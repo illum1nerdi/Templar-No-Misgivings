@@ -1,0 +1,14 @@
+{
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "npcact 3 5: activity 5 last 3 combat 1 ready 0 anim 2 procs 0xF0 0x259",
+    "pathfinder npc 3 to item 1: follows 1",
+    "turn npc 3 to 14: anim 2 dirs 12 14",
+    "pathfinder npc 3 end: stand",
+    "pathfinder npc 3: old pathfinder killed",
+    "pathfinder npc 3 to item 1: follows 1",
+    "attackpath npc 3 tick 102: attack process waiting",
+    "turn npc 3 to 12: anim 2 dirs 14 12"
+  ]
+}

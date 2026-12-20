@@ -1568,6 +1568,7 @@ world/actors/attack_process.cpp	AttackProcess::getAttackData	checked	1108:06b9	t
 world/actors/attack_process.cpp	AttackProcess::getRandomAttackSoundRegret	na		No Regret only
 world/actors/attack_process.cpp	AttackProcess::loadData	na		our save format
 world/actors/attack_process.cpp	AttackProcess::pathfindToItemInNPCData	fixed	1108:141b	1108:141b: +0x7d/+0x7e cleared, +0x96 set, pathfinder 1110:01dc to NPC record +0x64 (target) with 12, 0, stop 0x40 halved, no turn; waits on it directly. Fixed: no 10-tick delay (#271)
+world/actors/attack_process.cpp	AttackProcess::pathfindToTargetTactic	fixed	1108:09a1	batch 113: tactic opcode 0x8E = item pathfinder 1110:01dc on the target (12 steps, stop 0x40 halved, turn 1), following a solid target; ScummVM pathfound to its old point. Other tactic pathfinds match: 0x8D home (1110:0000, 100 steps, turn 1), 0x8F halfway (12, turn 1), item search (01dc, 100), wander 1108:16ce (12, turn 1), 1108:141b (01dc, 12, turn 0), loiter 1100:0cf1 (12, turn 0). Test attack-tactic-follow.
 world/actors/attack_process.cpp	AttackProcess::randomTurnCru	fixed	1108:17a5	(#165)
 world/actors/attack_process.cpp	AttackProcess::readNextWordRaw	checked	1108:06b9	tactic interpreter (#120)
 world/actors/attack_process.cpp	AttackProcess::readNextWordWithData	checked	1108:06b9	tactic interpreter (#120)
