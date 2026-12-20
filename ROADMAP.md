@@ -202,7 +202,7 @@ that landed them.
 | Accuracy batch 97: no roof cut in Crusader (the original draws everything over the Silencer's head); camera and fast-area rows settled, the original's fast area measured in DOS | #302 |
 | The awake area is the original's fast area (about 1800x1400 around the camera, matched to DOS), as Illuminerdi asked | #303 |
 | Accuracy batch 98 (tracker only): chunks entering and leaving the fast area and glob expansion compared with the original (10a8:02c7/0386/01e7) | #304 |
-| The Silencer lands on ledges as in DOS: slows on the first hit, is pushed off by the edge he hangs over and slides off slowly, or comes to rest when two opposite corners are supported (`1038:06d2`); test fall-edge-slide | #PR |
+| The Silencer lands on ledges as in DOS: slows on the first hit, is pushed off by the edge he hangs over and slides off slowly, or comes to rest when two opposite corners are supported (`1038:06d2`); test fall-edge-slide | #305 |
 | HUD ZOOM and MINIMAP ZOOM step by 0.25 (0.5x-3x in quarters; too big a zoom is lowered to the largest quarter step that fits) | #279 |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
 | Briefing backdrop as in the original: black while the grey fade runs at a mission start (no glimpse of the map), then flat dark grey (8,8,8) around the movie over the whole window at any size; tests briefing-backdrop-640/-1080p | #109 |
