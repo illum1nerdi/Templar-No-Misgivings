@@ -2499,6 +2499,15 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		         egg ? (egg->hasCruSpawnData() ? ", spawn data set" : ", no spawn data") : "");
 		return true;
 	}
+	else if (!strcmp(what, "animblock")) {
+		// "animblock log": log NPC unstoppable animations that got blocked
+		// and play on in place (CRUSADER.EXE 1150:1906 +0x3b).
+		if (strcmp(arg, "log"))
+			return false;
+		ActorAnimProcess::_cruNoMoveLog = true;
+		logEvent("animblock log on");
+		return true;
+	}
 	else if (!strcmp(what, "heightnudge")) {
 		// "heightnudge log": log the in-combat height nudge of actions with
 		// raw flag 0x80 (CRUSADER.EXE 1150:1906, shape 0x33C).
