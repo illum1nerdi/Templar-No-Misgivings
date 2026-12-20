@@ -31,6 +31,9 @@
 #include "ultima/ultima8/world/actors/pathfinder.h"
 #include "ultima/ultima8/misc/direction_util.h"
 #include "ultima/ultima8/kernel/kernel.h"
+#ifdef TEMPLAR
+#include "game/templar-search.h"
+#endif
 
 namespace Ultima {
 namespace Ultima8 {
@@ -39,6 +42,10 @@ static const int8 PATHFIND_DIR_OFFSETS_1[8] = {0,  2, -2,  4, -4,  6, -6, -8};
 static const int8 PATHFIND_DIR_OFFSETS_2[8] = {0, -2,  2, -4,  4, -6,  6, -8};
 
 DEFINE_RUNTIME_CLASSTYPE_CODE(CruPathfinderProcess)
+
+#ifdef TEMPLAR
+bool CruPathfinderProcess::_logStarts = false;
+#endif
 
 CruPathfinderProcess::CruPathfinderProcess() : Process(),
 		_currentStep(0), _targetItem(0), _currentDistance(0),
@@ -75,8 +82,18 @@ CruPathfinderProcess::CruPathfinderProcess(Actor *actor, Item *target, int maxst
 #endif
 	_solidObject = (si->_flags & ShapeInfo::SI_SOLID) && si->_z > 0;
 
+#ifdef TEMPLAR
+	// CRUSADER.EXE 1110:0000 / 01dc: an NPC already pathfinding has its
+	// other pathfinders (type 0x204) killed first; ScummVM asserted.
+	if (actor->hasActorFlags(Actor::ACT_PATHFINDING)) {
+		Kernel::get_instance()->killProcesses(actor->getObjId(), PathfinderProcess::PATHFINDER_PROC_TYPE, true);
+		if (_logStarts)
+			Templar::logEvent("pathfinder npc %u: old pathfinder killed", static_cast<unsigned>(actor->getObjId()));
+	}
+#else
 	// TODO: check if flag already set? kill other pathfinders?
 	assert(!actor->hasActorFlags(Actor::ACT_PATHFINDING));
+#endif
 	actor->setActorFlag(Actor::ACT_PATHFINDING);
 
 	if (actor->isInCombat() && actor->hasActorFlags(Actor::ACT_WEAPONREADY))
@@ -105,8 +122,18 @@ CruPathfinderProcess::CruPathfinderProcess(Actor *actor, const Point3 &target, i
 	_solidObject = (si->_flags & ShapeInfo::SI_SOLID) && si->_z > 0;
 #endif
 
+#ifdef TEMPLAR
+	// CRUSADER.EXE 1110:0000 / 01dc: an NPC already pathfinding has its
+	// other pathfinders (type 0x204) killed first; ScummVM asserted.
+	if (actor->hasActorFlags(Actor::ACT_PATHFINDING)) {
+		Kernel::get_instance()->killProcesses(actor->getObjId(), PathfinderProcess::PATHFINDER_PROC_TYPE, true);
+		if (_logStarts)
+			Templar::logEvent("pathfinder npc %u: old pathfinder killed", static_cast<unsigned>(actor->getObjId()));
+	}
+#else
 	// TODO: check if flag already set? kill other pathfinders?
 	assert(!actor->hasActorFlags(Actor::ACT_PATHFINDING));
+#endif
 	actor->setActorFlag(Actor::ACT_PATHFINDING);
 
 	if (actor->isInCombat() && actor->hasActorFlags(Actor::ACT_WEAPONREADY))
@@ -141,7 +168,17 @@ void CruPathfinderProcess::terminate() {
 				turnproc = actor->turnTowardDir(destdir);
 		}
 		if (!turnproc && _noShotAvailable) {
+#ifdef TEMPLAR
+			// CRUSADER.EXE 1110:072e: raw anim 4 (combat stand) only when in
+			// combat with the weapon ready (+0x5a bit 1), else stand; ScummVM
+			// took combat stand for any NPC in combat (the pathfinder lowers
+			// the weapon when it starts).
+			Animation::Sequence standanim = (actor->isInCombat() && actor->hasActorFlags(Actor::ACT_WEAPONREADY)) ? Animation::combatStandSmallWeapon : Animation::stand;
+			if (_logStarts)
+				Templar::logEvent("pathfinder npc %u end: %s", static_cast<unsigned>(actor->getObjId()), standanim == Animation::stand ? "stand" : "combat stand");
+#else
 			Animation::Sequence standanim = (actor->isInCombat() ? Animation::combatStandSmallWeapon : Animation::stand);
+#endif
 			actor->doAnim(standanim, dir_current);
 		}
 	}

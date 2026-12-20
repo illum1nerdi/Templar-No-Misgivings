@@ -52,6 +52,7 @@
 #include "ultima/ultima8/gfx/main_shape_archive.h"
 #include "ultima/ultima8/world/actors/npc_dat.h"
 #include "ultima/ultima8/gfx/shape_info.h"
+#include "ultima/ultima8/world/actors/cru_pathfinder_process.h"
 #include "ultima/ultima8/world/damage_info.h"
 #include "ultima/ultima8/usecode/usecode.h"
 #include "ultima/ultima8/gumps/modal_gump.h"
@@ -2345,6 +2346,27 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		if (!a)
 			return false;
 		logEvent("maxhp npc %d shape 0x%X: %d", atoi(arg), a->getShape(), a->getMaxHP());
+		return true;
+	}
+	else if (!strcmp(what, "pathfinder")) {
+		// "pathfinder log": log the pathfinder's kills of older pathfinders
+		// and its end pose (CruPathfinderProcess, CRUSADER.EXE 1110).
+		// "pathfinder NPC DX DY": start a pathfinder (12 steps, stop 0x40,
+		// turn at end, as the attack tactics do) to a point DX/DY from the NPC.
+		if (!strncmp(arg, "log", 3)) {
+			CruPathfinderProcess::_logStarts = true;
+			return true;
+		}
+		int npc = 0, dx = 0, dy = 0;
+		if (sscanf(arg, "%d %d %d", &npc, &dx, &dy) != 3)
+			return false;
+		Actor *a = getActor(static_cast<ObjId>(npc));
+		if (!a)
+			return false;
+		const Point3 p = a->getLocation();
+		const ProcId pid = Kernel::get_instance()->addProcess(new CruPathfinderProcess(a, Point3(p.x + dx, p.y + dy, p.z), 12, 0x80, true));
+		logEvent("pathfinder npc %d to %d %d: pid %s, in combat %d, ready %d", npc, p.x + dx, p.y + dy, pid ? "made" : "none",
+		         a->isInCombat() ? 1 : 0, a->hasActorFlags(Actor::ACT_WEAPONREADY) ? 1 : 0);
 		return true;
 	}
 	else if (!strcmp(what, "incombat")) {
