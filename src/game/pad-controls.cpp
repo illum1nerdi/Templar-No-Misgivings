@@ -2575,7 +2575,11 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		AttackProcess *ap = a ? a->getAttackProcess() : nullptr;
 		if (!ap)
 			return false;
-		if (strcmp(mode, "state")) {
+		if (!strcmp(mode, "tactic")) {
+			// "attackpath NPC tactic": tactic opcode 0x8E (1108:09a1), the
+			// pathfinder after the target itself; left running.
+			ap->pathfindToTargetTactic();
+		} else if (strcmp(mode, "state")) {
 			ap->pathfindForScript();
 			Kernel::get_instance()->killProcesses(a->getObjId(), PathfinderProcess::PATHFINDER_PROC_TYPE, true);
 		}

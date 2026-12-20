@@ -299,11 +299,15 @@ void AttackProcess::run() {
 		}
 		case 0x8e:
 		{
+#ifdef TEMPLAR
+			pathfindToTargetTactic();
+#else
 			// Pathfind to target
 			Point3 pt = target->getLocation();
 			ProcId pid = Kernel::get_instance()->addProcess(
 					   new CruPathfinderProcess(a, pt, 12, 0x80, true));
 			waitFor(pid);
+#endif
 			return;
 		}
 		case 0x8f:
@@ -1154,6 +1158,22 @@ uint16 AttackProcess::getAttackData(uint16 off) const {
 	warning("Invalid offset to getAttackDataArray: %d", off);
 	return 0;
 }
+
+#ifdef TEMPLAR
+// CRUSADER.EXE 1108:06b9 tactic opcode 0x8E (1108:09a1): the item
+// pathfinder 1110:01dc on the target (12 steps, stop 0x40 halved, turn at
+// the end), so the NPC follows a solid target as it moves (1110:0428
+// refreshes the point every step). ScummVM walked to the point where the
+// target stood when the opcode ran.
+void AttackProcess::pathfindToTargetTactic() {
+	Actor *a = getActor(_itemNum);
+	Actor *target = getActor(_target);
+	if (!a || !target)
+		return;
+	ProcId pid = Kernel::get_instance()->addProcess(new CruPathfinderProcess(a, target, 12, 0x80, true));
+	waitFor(pid);
+}
+#endif
 
 void AttackProcess::pathfindToItemInNPCData() {
 #ifdef WATCHACTOR
