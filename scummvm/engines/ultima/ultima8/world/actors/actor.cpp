@@ -633,6 +633,23 @@ uint16 Actor::doAnim(Animation::Sequence anim, Direction dir, unsigned int steps
 
 	Process *p = new ActorAnimProcess(this, anim, dir, steps);
 
+#ifdef TEMPLAR
+	// CRUSADER.EXE 1150:0000 -> 11e0:1201 -> 11d0:17db: a new animation
+	// process (type 0xF0) is queued behind the item's last one, so an NPC's
+	// animations play in order. ScummVM started each at once and skipped
+	// it while another held the animation lock. The Silencer is left as
+	// it was (movement feel).
+	if (GAME_IS_CRUSADER && _objId != kMainActorId) {
+		Kernel *kernel = Kernel::get_instance();
+		const ProcId pid = kernel->addProcess(p);
+		Process *last = _cruLastAnimPid ? kernel->getProcess(_cruLastAnimPid) : nullptr;
+		if (last && last != p && last->getItemNum() == _objId && last->getType() == ActorAnimProcess::ACTOR_ANIM_PROC_TYPE &&
+		        !last->is_terminated())
+			p->waitFor(last);
+		_cruLastAnimPid = pid;
+		return pid;
+	}
+#endif
 	return Kernel::get_instance()->addProcess(p);
 }
 

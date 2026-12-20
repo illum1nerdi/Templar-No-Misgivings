@@ -21,7 +21,8 @@
     "rumble hit low 24319 high 38911 ms 180",
     "rumble hit low 25584 high 39976 ms 184",
     "rumble hit low 25584 high 39976 ms 184",
-    "loiter npc 2 to 61466 61454 (home 61412 61692)",
+    "loiter npc 2 to 61158 61418 (home 61412 61692)",
+    "rumble hit low 30965 high 44236 ms 200",
     "rumble hit low 29572 high 43171 ms 196",
     "rumble hit low 30965 high 44236 ms 200",
     "rumble hit low 24319 high 38911 ms 180",
@@ -37,12 +38,13 @@
     "rumble hit low 26882 high 41041 ms 188",
     "rumble hit low 28211 high 42106 ms 192",
     "rumble hit low 24319 high 38911 ms 180",
-    "rumble hit low 30965 high 44236 ms 200",
+    "loiter npc 2 to 61260 61598 (home 61412 61692)",
+    "rumble hit low 25584 high 39976 ms 184",
     "rumble hit low 29572 high 43171 ms 196",
-    "rumble hit low 30965 high 44236 ms 200",
     "rumble hit low 23086 high 37846 ms 176",
-    "rumble hit low 29572 high 43171 ms 196",
-    "loiter npc 2 to 61186 61606 (home 61412 61692)",
+    "rumble hit low 28211 high 42106 ms 192",
+    "rumble hit low 24319 high 38911 ms 180",
+    "rumble hit low 28211 high 42106 ms 192",
     "rumble hit low 25584 high 39976 ms 184"
   ]
 }

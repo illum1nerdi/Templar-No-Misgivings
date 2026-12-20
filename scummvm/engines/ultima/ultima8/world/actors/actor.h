@@ -497,6 +497,10 @@ protected:
 	//! A spread divisor used by shots targeting the controlled actor when they
 	//! are within the above timeout.
 	uint16 _attackMoveDodgeFactor;
+#ifdef TEMPLAR
+	//! The last animation process doAnim made (Crusader NPCs queue theirs).
+	ProcId _cruLastAnimPid = 0;
+#endif
 
 	//! A flag used in Crusader attack process which adjusts the aim accuracy.
 	bool _attackAimFlag;

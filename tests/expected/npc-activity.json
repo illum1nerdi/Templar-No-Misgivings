@@ -17,7 +17,6 @@
     "npcact 2 5: activity 5 last 8 combat 1 ready 0 anim 2 procs 0xF0 0x259",
     "rumble hit low 26882 high 41041 ms 188",
     "npcact 2 ready: activity 5 last 8 combat 1 ready 1 anim 36 procs 0xF0 0x259",
-    "npcact 2 clear: activity 5 last 8 combat 0 ready 0 anim 11 procs 0xF0",
-    "rumble hit low 24319 high 38911 ms 180"
+    "npcact 2 clear: activity 5 last 8 combat 0 ready 0 anim 11 procs 0xF0"
   ]
 }

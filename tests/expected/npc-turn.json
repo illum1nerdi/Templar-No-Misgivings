@@ -18,13 +18,12 @@
     "rumble hit low 28211 high 42106 ms 192",
     "rumble hit low 29572 high 43171 ms 196",
     "rumble hit low 30965 high 44236 ms 200",
-    "rumble hit low 29572 high 43171 ms 196",
     "turn npc 2 from 0 (kneeling 0)",
     "turn npc 2 to 5: anim 2 dirs 0 1 2 3 4 5",
+    "rumble hit low 29572 high 43171 ms 196",
     "rumble hit low 25584 high 39976 ms 184",
     "rumble hit low 28211 high 42106 ms 192",
     "rumble hit low 24319 high 38911 ms 180",
-    "rumble hit low 23086 high 37846 ms 176",
     "turn npc 2 from 4 (kneeling 0)",
     "turn npc 2 to 12: anim 2 dirs 4 2 0 14 12"
   ]

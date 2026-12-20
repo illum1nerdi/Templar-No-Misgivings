@@ -1466,7 +1466,7 @@ world/actors/actor.cpp	Actor::createActorCru	checked		see docs/accuracy.md
 world/actors/actor.cpp	Actor::die	checked	1128:026b	death branch of 1128:026b: HP 0 (10e8:3556), kill all its processes but type 0x21 (11d0:0d0e), dead flag +0x13 bit 0 (10e8:201d) last, with 10a0:25d0 = out of target list + item flag 0x8000 (broken) unless already broken. Matches ScummVM's common part except that the original leaves the in-combat flag (+0x59 bit 3) set
 world/actors/actor.cpp	Actor::dieCru	fixed	1128:0cc7	fall direction in sixteenths (#170)
 world/actors/actor.cpp	Actor::dieU8	u8		
-world/actors/actor.cpp	Actor::doAnim	checked		see docs/accuracy.md
+world/actors/actor.cpp	Actor::doAnim	fixed	1150:0000	see docs/accuracy.md; batch 110: the anim process ctor 1150:0000 queues itself (11e0:1201 sets process flag 0x800 unless 0x1000, then 11d0:17db finds the last process of the same item and type and waits on it), so an NPC's animations play in order. Fixed for NPCs (Actor::_cruLastAnimPid): ScummVM started each at once and skipped one while another held ACT_ANIMLOCK, so a pathfinder restarted mid-step burned all its steps in one tick. The Silencer keeps ScummVM's (movement feel). Test pathfinder-restart.
 world/actors/actor.cpp	Actor::doAnimAfter	na		process wait helper
 world/actors/actor.cpp	Actor::dumpInfo	na		object glue (construction, ids, debug)
 world/actors/actor.cpp	Actor::getArmourClass	u8		Ultima 8 combat path (Crusader damage is receiveHitCru, fixed #168)
@@ -1523,7 +1523,7 @@ world/actors/actor_anim_process.cpp	ActorAnimProcess::doSpecial	u8		returns unle
 world/actors/actor_anim_process.cpp	ActorAnimProcess::dumpInfo	na		process/object glue
 world/actors/actor_anim_process.cpp	ActorAnimProcess::getAnimAction	na		accessor
 world/actors/actor_anim_process.cpp	ActorAnimProcess::getCurrentAnimFrame	na		accessor
-world/actors/actor_anim_process.cpp	ActorAnimProcess::init	todo		anim start checks: compare with the original anim process ctor
+world/actors/actor_anim_process.cpp	ActorAnimProcess::init	todo		anim start checks: compare with the original anim process ctor; batch 110: the ANIMLOCK skip has no counterpart in the ctor 1150:0000 (anims queue per item instead, see Actor::doAnim); still reached for the Silencer and for anims made outside doAnim
 world/actors/actor_anim_process.cpp	ActorAnimProcess::loadData	na		our save format
 world/actors/actor_anim_process.cpp	ActorAnimProcess::run	checked		see docs/accuracy.md
 world/actors/actor_anim_process.cpp	ActorAnimProcess::runTick	checked	1150:1906	DOS run (animprobe.py, m1play): a frame every raw repeat-byte ticks (anim proc +0x4c & 0xf; after a frame 1150:1906 makes a delay process 11c0:0177 of that many 60 Hz ticks and waits on it): action 8 rep 5 -> 5 ticks, action 0 rep 4 -> 4, 0x1e rep 0xc -> 12 = ScummVM (repeat-1 counter). Not ported: off-screen frame skip (below)

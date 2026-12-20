@@ -4,7 +4,7 @@
     "movie starts after the grey fade (40 frames)",
     "tick 114: search auto 9263 shape 0x102 (nearest)",
     "alert on",
-    "tick 533: npc 3 attack sound 0x78, rest of the tick skipped",
+    "tick 537: npc 3 attack sound 0x78, rest of the tick skipped",
     "rumble hit low 26882 high 41041 ms 188",
     "rumble hit low 26882 high 41041 ms 188",
     "rumble hit low 24319 high 38911 ms 180",
