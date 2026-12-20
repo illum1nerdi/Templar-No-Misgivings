@@ -40,6 +40,10 @@ class Item;
  */
 class CruPathfinderProcess : public Process {
 public:
+#ifdef TEMPLAR
+	// "do pathfinder log": log old pathfinders killed and the end pose.
+	static bool _logStarts;
+#endif
 	CruPathfinderProcess();
 	CruPathfinderProcess(Actor *actor, Item *item, int maxsteps, int stopdistance, bool turnatend);
 	CruPathfinderProcess(Actor *actor, const Point3 &target, int maxsteps, int stopdistance, bool turnatend);
