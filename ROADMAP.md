@@ -236,7 +236,7 @@ that landed them.
 | Accuracy tracker: map switch leads (teleport-to-egg process 1090:011f/022d) noted on World::switchMap and MainActor::I_switchMap | #337 |
 | Map switch compared with the original (10a8:13dd unload 04c9 / load 05e3): NPCs are added to a new map and sent their cachein event from 255 down to 1, like DOS; keeping dropped items for a return visit stays a noted deviation | #338 |
 | Script interpreter compared opcode by opcode with the original (1418:038b): "process exclude" (0x78) counts other processes like DOS (type 0xC = any, item 0 literal), and reading past the end of a list pushes 0 instead of unbalancing the stack | #339 |
-| Script spawns like the original (usecode 0x57, 1418:038b): a spawned function that already finished hands back its result at once, so the script that spawned it carries on in the same tick instead of one tick late | #PRNUM |
+| Script spawns like the original (usecode 0x57, 1418:038b): a spawned function that already finished hands back its result at once, so the script that spawned it carries on in the same tick instead of one tick late | #340 |
 | HUD ZOOM and MINIMAP ZOOM step by 0.25 (0.5x-3x in quarters; too big a zoom is lowered to the largest quarter step that fits) | #279 |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
 | Briefing backdrop as in the original: black while the grey fade runs at a mission start (no glimpse of the map), then flat dark grey (8,8,8) around the movie over the whole window at any size; tests briefing-backdrop-640/-1080p | #109 |
