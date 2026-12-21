@@ -224,6 +224,7 @@ that landed them.
 | Walk/run two-step animations checked in a DOS run: each walk process plays one half, as in Templar; ground step = the checked scanForValidPosition (tracker only) | #324 |
 | Animation step move checked against DOS (1150:1906): fixes in #321/#322; off-ground sweep and z-only retry noted (only the hover robot and Silencer jumps use them); animation stepping focus done (tracker only) | #325 |
 | Draw order: the DOS painter (1180:06dd) and its pair test (1198:0000) read and noted; port planned as an option (tracker only) | #326 |
+| Draw order: the DOS pair test (1198:0000) ported as the option draw_order_original (off by default); test draw-order-original | #PR |
 | HUD ZOOM and MINIMAP ZOOM step by 0.25 (0.5x-3x in quarters; too big a zoom is lowered to the largest quarter step that fits) | #279 |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
 | Briefing backdrop as in the original: black while the grey fade runs at a mission start (no glimpse of the map), then flat dark grey (8,8,8) around the movie over the whole window at any size; tests briefing-backdrop-640/-1080p | #109 |
