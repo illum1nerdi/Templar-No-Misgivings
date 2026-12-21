@@ -43,6 +43,7 @@
 
 #ifdef TEMPLAR
 bool Ultima::Ultima8::AnimationTracker::_cruHeightLog = false;
+bool Ultima::Ultima8::AnimationTracker::_cruLedgeLog = false;
 #endif
 
 namespace Ultima {
@@ -458,6 +459,9 @@ bool AnimationTracker::step() {
 	}
 #endif
 
+#ifdef TEMPLAR
+	const Point3 cruPrev = _curr;
+#endif
 	_curr.x = tx;
 	_curr.y = ty;
 	_curr.z = tz;
@@ -475,6 +479,29 @@ bool AnimationTracker::step() {
 		info = cm->getPositionInfo(target, start, a->getShapeInfo()->_flags, _actor);
 
 		if (!info.supported) {
+#ifdef TEMPLAR
+			// Templar (Illuminerdi): the Silencer stops at the very edge of
+			// a ledge rather than walking off it (the original refused to
+			// start such a step at all, 1150:016f, stopping him well short).
+			// Only a real drop: floor within 40 below (a crate top, a step) he
+			// still steps down from; the probe ignores what blocks the lower box,
+			// since his feet still overlap the thing he is stepping off.
+			bool cruDrop = _cruLedgeStop;
+			for (int32 dz = 8; cruDrop && dz <= 40 && tz - dz >= 0; dz += 8) {
+				const Box lower(tx, ty, tz - dz, xd, yd, zd);
+				const PositionInfo li = cm->getPositionInfo(lower, start, a->getShapeInfo()->_flags, _actor);
+				if (li.supported)
+					cruDrop = false;
+			}
+			if (cruDrop) {
+				_curr = cruPrev;
+				_blocked = true;
+				if (_cruLedgeLog)
+					Templar::logEvent("ledge stop at %d %d %d", static_cast<int>(_curr.x),
+						static_cast<int>(_curr.y), static_cast<int>(_curr.z));
+				return false;
+			}
+#endif
 			_unsupported = true;
 			return false;
 		}
