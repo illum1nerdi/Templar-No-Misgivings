@@ -1723,7 +1723,7 @@ world/actors/main_actor.cpp	MainActor::I_hasKeycard	checked	10e8:3ce0	bit test o
 world/actors/main_actor.cpp	MainActor::I_isAvatarInCombat	u8		Ultima 8 stats/combat (not in the Crusader tables)
 world/actors/main_actor.cpp	MainActor::I_removeItemCru	na		No Regret table only
 world/actors/main_actor.cpp	MainActor::I_setAvatarInCombat	u8		Ultima 8 stats/combat (not in the Crusader tables)
-world/actors/main_actor.cpp	MainActor::I_switchMap	todo		in the Crusader table: find and compare the original
+world/actors/main_actor.cpp	MainActor::I_switchMap	todo	-	intrinsic 0CB; the demo table slot holds playDemoScreen 1020:049c (different intrinsic in v1.21), so the v1.21 address is unknown. ScummVM: teleport(mapnum, 0x1e) = the teleport-to-egg process with egg 0x1e (see World::switchMap leads)
 world/actors/main_actor.cpp	MainActor::I_teleportToEgg	fixed	1090:04ce	creates the teleport process 1090:011f(map, id, stasis): ctor 1090:01f4 kills his anim processes (11d0:0c63 type 0xf0) and, with stasis, starts a stasis process (7e24 = 1, old state restored when it ends); 011f (map argument) also stops sfx/music (1450:0122, 12d8:0539, 12e8:0095, 12f0:0a3e) before 1288:0fc3; 019c/04f7 = current-map variant. Stasis argument and anim stop ported (#254), test teleport-stasis
 world/actors/main_actor.cpp	MainActor::MainActor	na		process/object glue
 world/actors/main_actor.cpp	MainActor::accumulateDex	u8		Ultima 8 stats/combat (not in the Crusader tables)
@@ -2376,6 +2376,6 @@ world/world.cpp	World::setAlertActiveRegret	na		No Regret only
 world/world.cpp	World::setAlertActiveRemorse	checked	10d8:0000	alarm item frames (0x477 +2 below 2, others 0->1; clear 10d8:0121)
 world/world.cpp	World::setControlledNPCNum	fixed	1130:2c09	same NPC = no-op (ScummVM cleared the combat flag again; test control-same-npc). Left: orig sets 27d4=1000, 27da by shape test 1170:0944, calls 1130:0692 for the old NPC, setCenterOn(num) (follow) + camera moveTo the item location instead of a static camera at its centre; 1358:0b92 at the end
 world/world.cpp	World::setGameDifficulty	deviation		starting spare clips 3/3/2/1 by difficulty (owner, PR 100); ammo data per difficulty
-world/world.cpp	World::switchMap	todo		compare with the original map switch (I_switchMap lead)
+world/world.cpp	World::switchMap	todo	-	leads (no compare yet): teleport-to-egg process ctor 1090:011f (vtable 0xf3a; also kills the Silencer's 0xF0 anims 11d0:0c63 and waits on a stasis process 1090:0000), run 1090:022d: if the egg's map != current map 1478:1056, 10e8:29f2 (teleport) to 0,0,0 on the new map first (camera moveTo 1180:0cba while 085f is clear), then egg search 10c0:0771 kind 0x600 for the egg number; found -> teleport onto it, footing check 1038:0072 (fall 1038:1334 if unsupported); not found -> back to the old spot + 12d0:0342. The map load itself is reached from 10e8:29f2 with a new map (not traced). 1020:03f6 stashes the Silencer's inventory (0x26f buffer) and 1020:0621 likely restores it
 world/world.cpp	World::worldStats	na		debug output
 world/world.cpp	World::~World	na		glue
