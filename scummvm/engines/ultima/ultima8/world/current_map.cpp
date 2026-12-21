@@ -220,7 +220,14 @@ void CurrentMap::loadMap(Map *map) {
 
 	// load relevant NPCs to the item lists
 	// !constant
+#ifdef TEMPLAR
+	// The DOS original (10a8:05e3) adds NPCs and sends their cachein
+	// events from 255 down to 1, after all map items.
+	for (int idx = 255; idx >= 0; --idx) {
+		const uint16 i = GAME_IS_CRUSADER ? idx : 255 - idx;
+#else
 	for (uint16 i = 0; i < 256; ++i) {
+#endif
 		Actor *actor = getActor(i);
 		if (!actor) continue;
 
