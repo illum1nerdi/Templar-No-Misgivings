@@ -222,7 +222,7 @@ that landed them.
 | NPC unstoppable animations (death falls, attacks) stop moving for the rest once blocked, as DOS (1150:1906 +0x3b); test anim-blocked-unstoppable | #322 |
 | Animation tracker start frame, next frame, actor flags checked against DOS (1150:17b2, 1150:1906): same in effect; U8-only and glue rows settled (tracker only) | #323 |
 | Walk/run two-step animations checked in a DOS run: each walk process plays one half, as in Templar; ground step = the checked scanForValidPosition (tracker only) | #324 |
-| Animation step move checked against DOS (1150:1906): fixes in #321/#322; off-ground sweep and z-only retry noted (only the hover robot and Silencer jumps use them); animation stepping focus done (tracker only) | #PR |
+| Animation step move checked against DOS (1150:1906): fixes in #321/#322; off-ground sweep and z-only retry noted (only the hover robot and Silencer jumps use them); animation stepping focus done (tracker only) | #325 |
 | HUD ZOOM and MINIMAP ZOOM step by 0.25 (0.5x-3x in quarters; too big a zoom is lowered to the largest quarter step that fits) | #279 |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
 | Briefing backdrop as in the original: black while the grey fade runs at a mission start (no glimpse of the map), then flat dark grey (8,8,8) around the movie over the whole window at any size; tests briefing-backdrop-640/-1080p | #109 |
