@@ -177,6 +177,26 @@ void CruAvatarMoverProcess::run() {
 			&& (hasMovementFlags(MOVE_TURN_LEFT) || hasMovementFlags(MOVE_TURN_RIGHT) ||
 				hasMovementFlags(MOVE_PENDING_TURN_LEFT) || hasMovementFlags(MOVE_PENDING_TURN_RIGHT))) {
 			Kernel *kernel = Kernel::get_instance();
+#ifdef TEMPLAR
+			// The original (1130:12d6 -> 1150:31d9) re-aims the walk or run
+			// already playing: the stride goes on the new way, no restart.
+			if (Templar::moveTuning().turnInStride) {
+				for (auto *p : kernel->getProcesses()) {
+					ActorAnimProcess *ap = dynamic_cast<ActorAnimProcess *>(p);
+					if (!ap || ap->getItemNum() != avatar->getObjId() || ap->is_terminated() ||
+						!_isAnimRunningWalking(ap->getAction()))
+						continue;
+					Animation::Sequence anim = ap->getAction();
+					Direction dir = getTurnDirForTurnFlags(avatar->getDir(), avatar->animDirMode(anim));
+					clearMovementFlag(MOVE_TURN_LEFT | MOVE_TURN_RIGHT |
+									  MOVE_PENDING_TURN_LEFT | MOVE_PENDING_TURN_RIGHT);
+					ap->cruSetDir(dir);
+					if (_cruSideLog)
+						Templar::logEvent("turn in stride: anim %d to dir %d", static_cast<int>(anim), static_cast<int>(dir));
+					return;
+				}
+			}
+#endif
 			// Stop the current animation and turn now.
 			kernel->killProcesses(avatar->getObjId(), ActorAnimProcess::ACTOR_ANIM_PROC_TYPE, true);
 

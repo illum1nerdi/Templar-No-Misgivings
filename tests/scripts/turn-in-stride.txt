@@ -1,0 +1,19 @@
+# Turning with the keyboard while walking or running: the original
+# (1130:12d6 -> 1150:31d9) re-aims the walk or run already playing, so the
+# stride goes on the new way; ScummVM killed it and started the walk again
+# from its first frame. Debug switch TURN WITHOUT BREAKING STRIDE
+# (move_turn_in_stride, on).
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing movie
++900   do sidestep log
++1     key down up                  # walk
++60    key down left                # turn left mid-stride
++3     key up left
++60    key up up
++40    do where
++1     quit

@@ -115,6 +115,9 @@ static const MoveSetting kSettings[] = {
 	{ "move_backstep_distance", "BACK STEP DISTANCE",
 	  "How far a step back with the weapon out carries him. 100% is the original's.",
 	  kMoveChoice, 100, CHOICES(kDistance), "%", 2 },
+	{ "move_turn_in_stride", "TURN WITHOUT BREAKING STRIDE",
+	  "On: turning with the keyboard while walking or running bends the stride already under way onto the new heading, as in the original. Off: the walk or run starts again from its first frame on each turn (ScummVM). Applies in both movement modes.",
+	  kMoveToggle, 1, nullptr, 0, "", 2 },
 	{ "move_side_order_original", "SIDE TRIES LEFT FIRST",
 	  "When a step is blocked he slides sideways to get round. On: he tries his left side first at each distance, as in the original. Off: right first (ScummVM). Applies in both movement modes.",
 	  kMoveToggle, 1, nullptr, 0, "", 2 },
@@ -202,6 +205,7 @@ const MoveTuning &moveTuning() {
 	Common::String mode = ConfMan.hasKey("movement") ? ConfMan.get("movement") : Common::String("modern");
 	mode.toLowercase();
 	g_tuning.sideOrderOriginal = value("move_side_order_original") != 0;
+	g_tuning.turnInStride = value("move_turn_in_stride") != 0;
 	if (mode == "classic")
 		return g_tuning;
 	MoveTuning &t = g_tuning;
