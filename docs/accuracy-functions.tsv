@@ -217,8 +217,8 @@ games/cru_game.cpp	CruGame::playDemoScreen	na		demo only
 games/cru_game.cpp	CruGame::playEndgameMovie	na		movie glue (O01)
 games/cru_game.cpp	CruGame::playIntroMovie	checked		T01 intro (audio.md); port shows its own missing-file dialog
 games/cru_game.cpp	CruGame::playIntroMovie2	na		movie glue (T02)
-games/cru_game.cpp	CruGame::startGame	todo	1020:0000	new game: Silencer set up in 10e8:3854 (str/hp/int/mana here: 75, NPC data hp, 5000, 2500); difficulty 1478:0852 -> 7e2d; first items via 13e8:0330 (#88). Needs its own slice
-games/cru_game.cpp	CruGame::startInitialUsecode	todo	1020:0000	StartCrusaderProcess vs the rest of 1020:0000 (intro movies 0x4ae/0x4b2, difficulty gump 13c8:0000, palette jumps): compare
+games/cru_game.cpp	CruGame::startGame	checked	1020:0000	new-game branch of 1020:0000 calls 10e8:3854 for obj 1: keycards cleared (3d43, 7e2f = 0), stasis flag 7e24 = 0, 7e26 (dword) / 7e2a / 7e33 = 0, difficulty 7e2d forced to 3 unless 1..4 (then 0852 from the gump if > 0), hp (NPC rec +0) = 0x96 = 150, unbreak (10a0:260f) + clear NPC +0x13 bit0, frame 0 (10a0:0810). ScummVM: str 75, hp = NPCDAT max hp (150 at runtime, checked with a state dump), int 5000, mana 2500, location 0, switchMap 0. Same in effect (energy start not set in 3854: comes with the NPC record; not traced)
+games/cru_game.cpp	CruGame::startInitialUsecode	checked	1020:0000	starts StartCrusaderProcess (the 1020:0000 sequence, see StartCrusaderProcess::run); a save slot loads instead, as the original's gump result 1 path (1050:02f1). Same in effect
 games/cru_game.cpp	CruGame::writeSaveInfo	na		our save format
 games/cru_game.cpp	CruGame::~CruGame	na		
 games/game.cpp	Game::Game	na		
@@ -259,7 +259,7 @@ games/game_info.cpp	GameInfo::match	na		port game detection
 games/game_info.cpp	GameInfo::save	na		port game detection
 games/start_crusader_process.cpp	StartCrusaderProcess::StartCrusaderProcess	na		port
 games/start_crusader_process.cpp	StartCrusaderProcess::loadData	na		our save format
-games/start_crusader_process.cpp	StartCrusaderProcess::run	todo	1020:0000	game start order (intro movies, difficulty gump, palette, first items): compare with 1020:0000 together with CruGame::startGame
+games/start_crusader_process.cpp	StartCrusaderProcess::run	checked	1020:0000	1020:0000 order: palette black (1440:07da), intro movies 0x4ae/0x4b2 (looped while 0858 attract flag), target list alloc 1120:0000, difficulty gump 13c8:0000 run modally (1320:1588; result 0 = new game, 1 = load/other), then new game: Silencer setup 10e8:3854, datalink 0x4D4 created at his location and picked up (13e8:0330, flag 0), smiley 0x598 created into him (10a0:1328), camera moveTo 1180:0cba, teleport to egg 0x1e on map 1 (1090:04ce(1,0x1e,1)), gumps 1278:0616/083a, stasis off (10e8:36e1 -> 3696(0)), unpause 13e8:0ef9. ScummVM: same items, teleport(1, 0x1e), stasis off; Templar palette black (PR #176). setShieldType(1) has no counterpart in 1020:0000 (shield comes with the NPC record, not traced). Same in effect
 games/start_crusader_process.cpp	StartCrusaderProcess::saveData	na		our save format
 games/start_u8_process.cpp	StartU8Process::StartU8Process	u8		
 games/start_u8_process.cpp	StartU8Process::loadData	u8		
@@ -1285,7 +1285,7 @@ ultima8.cpp	Ultima8Engine::loadGameState	na		our save format
 ultima8.cpp	Ultima8Engine::loadGameStream	na		our save format
 ultima8.cpp	Ultima8Engine::moveKeyDownRecently	fixed	10a0:433a	batch 93: Crusader returns Templar::heldInputCount() != 0 = keys and pad buttons held now, tracked from raw events in OSystem_SDL3::pollEvent before the keymapper (1478:31a2 = held key count, INT 9 11d0:3574); ScummVM: a mover action in the last 2 s. Callers: SURCAMNS/SURCAMEW camera views (until held, polls every 0x32 ticks) and class 865 EVENT. Test key-held-check
 ultima8.cpp	Ultima8Engine::moveKeyEvent	na	11d0:3574	Crusader no longer reads it (moveKeyDownRecently uses held input, batch 93); the original's INT 9 handler 11d0:3574 is replaced by Templar::noteHeldInput
-ultima8.cpp	Ultima8Engine::newGame	todo		compare with new game 1020:0127 and game start 1020:0000
+ultima8.cpp	Ultima8Engine::newGame	na	1020:0000	engine glue (reset kernel/world, CruGame::startGame, startInitialUsecode); 1020:0127 lies inside 1020:0000 (its new-game branch), compared under CruGame::startGame / StartCrusaderProcess::run
 ultima8.cpp	Ultima8Engine::openConfigDialog	na		engine/port glue (startup, paths, events, paint, settings)
 ultima8.cpp	Ultima8Engine::paint	na		engine/port glue (startup, paths, events, paint, settings)
 ultima8.cpp	Ultima8Engine::pauseEngineIntern	na		engine/port glue (startup, paths, events, paint, settings)
