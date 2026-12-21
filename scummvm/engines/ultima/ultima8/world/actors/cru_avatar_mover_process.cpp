@@ -34,6 +34,7 @@
 #include "game/combat-logic.h"
 #include "game/weapon-tweaks.h"
 #include "game/falling.h"
+#include "ultima/ultima8/world/actors/animation_tracker.h"
 #include "game/movement.h"
 #include "game/templar-search.h"
 #include "game/movement-logic.h"
@@ -347,6 +348,15 @@ void CruAvatarMoverProcess::handleCombatMode() {
 				nextanim = modernStartAnim(nextanim, Animation::combatRunSmallWeapon);
 #endif
 		} else if (hasMovementFlags(MOVE_JUMP) && avatar->hasAnim(Animation::jumpForward)) {
+#ifdef TEMPLAR
+			// Running toward a ledge: keep running and jump from the edge
+			// (jump_at_edge, Illuminerdi).
+			if ((lastanim == Animation::run || lastanim == Animation::combatRunSmallWeapon) &&
+				cruJumpWait(direction)) {
+				step(lastanim, direction);
+				return;
+			}
+#endif
 			if (lastanim == Animation::walk || lastanim == Animation::run || lastanim == Animation::combatRunSmallWeapon)
 				nextanim = Animation::jumpForward;
 			else
@@ -746,6 +756,23 @@ void CruAvatarMoverProcess::step(Animation::Sequence action, Direction direction
 		}
 	}
 
+#ifdef TEMPLAR
+	// Ledge stop (Illuminerdi): at the very edge, where even the first frames
+	// would leave the floor, don't start the step at all (the walk itself
+	// stops at the edge, AnimationTracker::_cruLedgeStop).
+	// A small step down (a crate top) still starts: the tracker's ledge
+	// stop only blocks real drops.
+	if (res == Animation::END_OFF_LAND && Templar::ledgeStop()) {
+		AnimationTracker first;
+		if (first.init(avatar, testaction, direction, nullptr)) {
+			first._cruLedgeStop = true;
+			for (int n = 0; n < 2 && first.step(); n++) {
+			}
+			if (first.isBlocked())
+				res = Animation::FAILURE;
+		}
+	}
+#endif
 	if ((action == Animation::step || action == Animation::run ||
 		 action == Animation::startRun || action == Animation::walk)
 		&& res == Animation::FAILURE) {
@@ -1131,6 +1158,37 @@ bool CruAvatarMoverProcess::padRunning() const {
 	return avatar && isRunAnim(avatar->getLastAnim());
 }
 
+bool CruAvatarMoverProcess::cruJumpWait(Direction dir) {
+	if (!Templar::jumpAtEdge())
+		return false;
+	Actor *avatar = getControlledActor();
+	if (!avatar)
+		return false;
+	// Is there a ledge ahead within the reach (default one floor tile)?
+	// Probe his footprint along the way he faces: a wall first means no.
+	const int32 reach = Templar::jumpAtEdgeReach();
+	const Point3 pt = avatar->getLocation();
+	int32 xd, yd, zd;
+	avatar->getFootpadWorld(xd, yd, zd);
+	const Box start(pt.x, pt.y, pt.z, xd, yd, zd);
+	const CurrentMap *cm = World::get_instance()->getCurrentMap();
+	bool ledge = false;
+	for (int32 d = 16; d <= reach && !ledge; d += 16) {
+		const Box target(pt.x + Direction_XFactor(dir) * d, pt.y + Direction_YFactor(dir) * d, pt.z, xd, yd, zd);
+		const PositionInfo info = cm->getPositionInfo(target, start, avatar->getShapeInfo()->_flags, avatar->getObjId());
+		if (!info.valid)
+			return false;
+		ledge = !info.supported;
+	}
+	if (!ledge)
+		return false;
+	// Still floor under the next frames: keep running, jump at the edge.
+	const bool wait = avatar->tryAnim(Animation::run, dir, 2) == Animation::SUCCESS;
+	if (wait && AnimationTracker::_cruLedgeLog)
+		Templar::logEvent("jump waits for the edge at %d %d", static_cast<int>(pt.x), static_cast<int>(pt.y));
+	return wait;
+}
+
 bool CruAvatarMoverProcess::runPadJump() {
 	if (!_padJumpUntil)
 		return false;
@@ -1141,6 +1199,13 @@ bool CruAvatarMoverProcess::runPadJump() {
 	Actor *avatar = getControlledActor();
 	if (avatar->getMapNum() == REBEL_BASE_MAP || Ultima8Engine::get_instance()->isAvatarInStasis()) {
 		_padJumpUntil = 0;
+		return false;
+	}
+	// A long jump out of a run toward a ledge waits for the edge
+	// (jump_at_edge, Illuminerdi): an early press still jumps from the edge.
+	if (_padJumpLong && isRunAnim(avatar->getLastAnim()) && !avatar->getGravityPID() &&
+		cruJumpWait(avatar->getDir())) {
+		_padJumpUntil = Kernel::get_instance()->getTickNum() + 20;
 		return false;
 	}
 	// A long jump out of a run cuts the running step short: no waiting for it.

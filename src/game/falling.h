@@ -31,6 +31,29 @@ inline bool instantFalling() {
 }
 
 /**
+ * "ledge_stop" (default on, Illuminerdi): the Silencer's walks and runs stop
+ * at the very edge of a ledge instead of stepping off it. Off: he walks off
+ * and falls (ScummVM).
+ */
+inline bool ledgeStop() {
+	return !ConfMan.hasKey("ledge_stop") || ConfMan.getBool("ledge_stop");
+}
+
+/**
+ * "jump_at_edge" (default on, Illuminerdi): a jump pressed while running
+ * toward a ledge waits until he reaches the edge, so an early press still
+ * makes the longest jump. Off: the jump starts at once.
+ */
+inline bool jumpAtEdge() {
+	return !ConfMan.hasKey("jump_at_edge") || ConfMan.getBool("jump_at_edge");
+}
+
+/** How far ahead (world units) a ledge makes the jump wait: "jump_at_edge_reach", default 256 = one floor tile. */
+inline int32 jumpAtEdgeReach() {
+	return ConfMan.hasKey("jump_at_edge_reach") ? ConfMan.getInt("jump_at_edge_reach") : 256;
+}
+
+/**
  * Where a fall of the Silencer gave up sliding off an edge it couldn't leave
  * (walls on the open side). He rests there: the footing check leaves him alone
  * until he moves, instead of starting the same endless slide again.

@@ -1,4 +1,4 @@
-#! --set instant_falling=false
+#! --set instant_falling=false --set ledge_stop=false
 # Holes left by fallen floor panels: the Silencer walks into the hole and falls,
 # as in the original. He used to rest on the thin beams around the hole (his
 # footprint is much wider than they are) and the step code slid him around it.

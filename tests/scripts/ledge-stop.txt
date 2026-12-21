@@ -1,0 +1,27 @@
+#! --set instant_falling=false
+# Ledge stop (ledge_stop, on; Illuminerdi): walking at a hole left by fallen
+# floor panels, the Silencer stops at the very edge instead of stepping off,
+# so he is right at the edge for a jump. (The original refused to start a step
+# that would leave the floor at all, 1150:016f, stopping him well short.)
+# fall-hole walks him in with ledge_stop off.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return             # NEW GAME on the main menu
+f1200  key press return             # Loose Cannon
++600   key press escape             # skip the briefing
++600   do teleport 59870 28350 96
++60    do barrels 1 -128 128
++300   do teleport 59700 28440 88
++30    pad axis lx -1.0             # touch the damaged grating: its panels drop...
++12    pad axis lx 0
++200   do teleport 59900 28420 88   # ...but he gets back onto solid grating first
++100   do ledgestop log
++1     pad axis lx -0.7             # walk west (up and left on screen) toward the hole
++0     pad axis ly -0.7
++300   pad axis lx 0
++0     pad axis ly 0
++60    do where
++5     screenshot 01-edge.png
++1     quit

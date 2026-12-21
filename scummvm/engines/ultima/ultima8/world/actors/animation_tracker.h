@@ -159,9 +159,12 @@ private:
 public:
 	//! `do heightnudge log`: log the in-combat height nudge (1150:1906)
 	static bool _cruHeightLog;
+	static bool _cruLedgeLog; //!< "do ledgestop log"
 	//! Crusader: a blocked unstoppable animation plays its remaining frames
 	//! in place (CRUSADER.EXE 1150:1906, anim process +0x3b). Not saved.
 	bool _cruNoMove = false;
+	//! Templar: stop at a ledge's edge instead of stepping off (controlled NPC's walks and runs)
+	bool _cruLedgeStop = false;
 private:
 	// Templar: Modern movement's side and back step distance (percent), with
 	// the fractions of a world unit carried between frames.

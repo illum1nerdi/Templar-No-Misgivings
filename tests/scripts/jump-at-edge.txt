@@ -1,0 +1,27 @@
+#! --set instant_falling=false
+# Jump at the edge (jump_at_edge, on; Illuminerdi): running toward a ledge
+# (here a hole left by fallen floor panels) with the jump pressed early, the
+# Silencer keeps running and jumps from the edge, as long as the edge is within
+# jump_at_edge_reach (256, one floor tile) of him when the jump is pressed.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return             # NEW GAME on the main menu
+f1200  key press return             # Loose Cannon
++600   key press escape             # skip the briefing
++600   do teleport 59870 28350 96
++60    do barrels 1 -128 128
++300   do teleport 59700 28440 88
++30    pad axis lx -1.0             # touch the damaged grating: its panels drop...
++12    pad axis lx 0
++200   do teleport 60000 28420 88   # ...he waits on solid grating east of the hole
++100   do ledgestop log
++1     do landing on
++1     pad axis lx -0.9             # run west toward the hole
++0     pad axis ly -0.9
++15    pad press a                  # jump, far too early
++200   pad axis lx 0
++0     pad axis ly 0
++200   do where                     # over the hole on the far side
++1     quit

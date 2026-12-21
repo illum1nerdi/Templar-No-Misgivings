@@ -38,6 +38,9 @@
 #include "ultima/ultima8/world/get_object.h"
 #include "ultima/ultima8/world/sprite_process.h"
 #include "ultima/ultima8/world/world.h"
+#ifdef TEMPLAR
+#include "game/falling.h"
+#endif
 
 #ifdef TEMPLAR
 #include "game/movement.h"
@@ -133,6 +136,23 @@ bool ActorAnimProcess::init() {
 
 		return false;
 	}
+#ifdef TEMPLAR
+	if (GAME_IS_CRUSADER && Templar::ledgeStop() &&
+		_itemNum == World::get_instance()->getControlledNPCNum()) {
+		switch (_action) {
+		case Animation::walk: case Animation::run: case Animation::advance: case Animation::retreat:
+		case Animation::retreatSmallWeapon: case Animation::startRunSmallWeapon:
+		case Animation::startRunLargeWeapon: case Animation::advanceSmallWeapon:
+		case Animation::startRun: case Animation::advanceLargeWeapon: case Animation::retreatLargeWeapon:
+		case Animation::combatRunSmallWeapon: case Animation::combatRunLargeWeapon:
+		case Animation::stopRunningAndDrawSmallWeapon: case Animation::stopRunningAndDrawLargeWeapon:
+			_tracker->_cruLedgeStop = true;
+			break;
+		default:
+			break;
+		}
+	}
+#endif
 
 	actor->setActorFlag(Actor::ACT_ANIMLOCK);
 
