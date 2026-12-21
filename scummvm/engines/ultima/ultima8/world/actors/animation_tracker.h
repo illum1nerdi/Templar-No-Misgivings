@@ -42,6 +42,9 @@ public:
 	//! initialize the AnimationTracker for the given actor, action, dir
 	//! if state is non-zero, start from that state instead of the Actor's
 	//! current state
+#ifdef TEMPLAR
+	void cruSetDir(Direction dir) { _dir = dir; }
+#endif
 	bool init(const Actor *actor, Animation::Sequence action, Direction dir,
 	          const PathfindingState *state = 0);
 

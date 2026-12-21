@@ -41,6 +41,9 @@ namespace Ultima8 {
  */
 class CruAvatarMoverProcess : public AvatarMoverProcess {
 public:
+#ifdef TEMPLAR
+	static bool _cruSideLog; //!< "do sidestep log"
+#endif
 	CruAvatarMoverProcess();
 	~CruAvatarMoverProcess() override;
 

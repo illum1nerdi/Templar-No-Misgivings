@@ -175,6 +175,17 @@ void ActorAnimProcess::run() {
 	}
 }
 
+#ifdef TEMPLAR
+void ActorAnimProcess::cruSetDir(Direction dir) {
+	_dir = dir;
+	if (_tracker)
+		_tracker->cruSetDir(dir);
+	Actor *actor = getActor(_itemNum);
+	if (actor)
+		actor->setDir(dir);
+}
+#endif
+
 int ActorAnimProcess::getCurrentAnimFrame() const {
 	return _tracker && !_firstFrame ? _tracker->getCurrentFrame() : -1;
 }

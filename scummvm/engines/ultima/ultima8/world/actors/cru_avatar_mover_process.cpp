@@ -35,6 +35,7 @@
 #include "game/weapon-tweaks.h"
 #include "game/falling.h"
 #include "game/movement.h"
+#include "game/templar-search.h"
 #include "game/movement-logic.h"
 #include "game/pad-controls.h"
 #include "ultima/ultima8/games/game_data.h"
@@ -57,6 +58,10 @@ _avatarAngle(-1), _SGA1Loaded(false), _nextFireTick(0), _lastNPCAlertTick(0) {
 
 CruAvatarMoverProcess::~CruAvatarMoverProcess() {
 }
+
+#ifdef TEMPLAR
+bool CruAvatarMoverProcess::_cruSideLog = false;
+#endif
 
 static bool _isAnimRunningWalking(Animation::Sequence anim) {
 	return (anim == Animation::run || anim == Animation::combatRunSmallWeapon ||
@@ -172,6 +177,26 @@ void CruAvatarMoverProcess::run() {
 			&& (hasMovementFlags(MOVE_TURN_LEFT) || hasMovementFlags(MOVE_TURN_RIGHT) ||
 				hasMovementFlags(MOVE_PENDING_TURN_LEFT) || hasMovementFlags(MOVE_PENDING_TURN_RIGHT))) {
 			Kernel *kernel = Kernel::get_instance();
+#ifdef TEMPLAR
+			// The original (1130:12d6 -> 1150:31d9) re-aims the walk or run
+			// already playing: the stride goes on the new way, no restart.
+			if (Templar::moveTuning().turnInStride) {
+				for (auto *p : kernel->getProcesses()) {
+					ActorAnimProcess *ap = dynamic_cast<ActorAnimProcess *>(p);
+					if (!ap || ap->getItemNum() != avatar->getObjId() || ap->is_terminated() ||
+						!_isAnimRunningWalking(ap->getAction()))
+						continue;
+					Animation::Sequence anim = ap->getAction();
+					Direction dir = getTurnDirForTurnFlags(avatar->getDir(), avatar->animDirMode(anim));
+					clearMovementFlag(MOVE_TURN_LEFT | MOVE_TURN_RIGHT |
+									  MOVE_PENDING_TURN_LEFT | MOVE_PENDING_TURN_RIGHT);
+					ap->cruSetDir(dir);
+					if (_cruSideLog)
+						Templar::logEvent("turn in stride: anim %d to dir %d", static_cast<int>(anim), static_cast<int>(dir));
+					return;
+				}
+			}
+#endif
 			// Stop the current animation and turn now.
 			kernel->killProcesses(avatar->getObjId(), ActorAnimProcess::ACTOR_ANIM_PROC_TYPE, true);
 
@@ -664,7 +689,14 @@ void CruAvatarMoverProcess::step(Animation::Sequence action, Direction direction
 			0x80, 0x80, 0xA0, 0xA0};
 
 		for (int i = 0; i < ARRAYSIZE(ADJUSTMENTS); i++) {
+#ifdef TEMPLAR
+			// The original (1150:016f) tries the left side (dir - 4) first on
+			// each distance, then the right; ScummVM tried the right first.
+			Direction testdir = Templar::moveTuning().sideOrderOriginal ? (i % 2 ? dir_right : dir_left)
+				: (i % 2 ? dir_left : dir_right);
+#else
 			Direction testdir = (i % 2 ? dir_left : dir_right);
+#endif
 			int32 x = origpt.x + Direction_XFactor(testdir) * ADJUSTMENTS[i];
 			int32 y = origpt.y + Direction_YFactor(testdir) * ADJUSTMENTS[i];
 			int32 z = origpt.z;
@@ -692,6 +724,12 @@ void CruAvatarMoverProcess::step(Animation::Sequence action, Direction direction
 				avatar->setLocation(x, y, z);
 				res = avatar->tryAnim(testaction, direction);
 				if (res == Animation::SUCCESS) {
+#ifdef TEMPLAR
+					if (CruAvatarMoverProcess::_cruSideLog)
+						Templar::logEvent("side step: dir %d try %d to dir %d (%d,%d)",
+							static_cast<int>(direction), i, static_cast<int>(testdir),
+							static_cast<int>(x - origpt.x), static_cast<int>(y - origpt.y));
+#endif
 					// move to starting point for real (trigger fast area updates etc)
 					avatar->setLocation(origpt);
 					avatar->move(x, y, z);

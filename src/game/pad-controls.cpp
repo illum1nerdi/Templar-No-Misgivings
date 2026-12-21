@@ -2509,6 +2509,15 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		logEvent("animblock log on");
 		return true;
 	}
+	else if (!strcmp(what, "sidestep")) {
+		// "sidestep log": log the side tries of a blocked Silencer step
+		// (CRUSADER.EXE 1150:016f).
+		if (strcmp(arg, "log"))
+			return false;
+		CruAvatarMoverProcess::_cruSideLog = true;
+		logEvent("sidestep log on");
+		return true;
+	}
 	else if (!strcmp(what, "overlaybox")) {
 		// "overlaybox log": log the Silencer's screen box when his weapon
 		// overlay widens it (CRUSADER.EXE 1198:095d).
