@@ -61,11 +61,73 @@ void SortItem::setBoxBounds(const Box& box, int32 sx, int32 sy) {
 	_flat = box._zd == 0;
 }
 
+#ifdef TEMPLAR
+bool SortItem::_cruOriginalOrder = false;
+
+int SortItem::cruOrder(const SortItem &b) const {
+	// CRUSADER.EXE 1198:0000. x/y in quarter world units (the object arrays
+	// hold x/2, the painter halves again), sizes = typeinfo footpad * 8 in
+	// those units, z whole; a flat non-fixed shape counts 1 high.
+	const SortItem &a = *this;
+	const int32 ax = a._x >> 2, ay = a._y >> 2, az = a._z;
+	const int32 bx = b._x >> 2, by = b._y >> 2, bz = b._z;
+	const int32 axd = (a._x - a._xLeft) >> 2, ayd = (a._y - a._yFar) >> 2;
+	const int32 bxd = (b._x - b._xLeft) >> 2, byd = (b._y - b._yFar) >> 2;
+	int32 azd = a._zTop - a._z, bzd = b._zTop - b._z;
+	if (azd == 0 && !a._fixed)
+		azd = 1;
+	if (bzd == 0 && !b._fixed)
+		bzd = 1;
+
+	// Screen outlines (x-z, y-z and x-y ranges) must meet.
+	if (!(ax - az - axd - azd < bx - bz && bx - bz - bxd - bzd < ax - az))
+		return 0;
+	if (!(ay - az - ayd - azd < by - bz && by - bz - byd - bzd < ay - az))
+		return 0;
+	const int32 asx = ax - ay, bsx = bx - by;
+	if (!(asx - axd < bsx + byd && bsx - bxd < asx + ayd))
+		return 0;
+
+	// Clearly apart in x, then y, then z.
+	if (bx <= ax - axd)
+		return 1;
+	if (ax <= bx - bxd)
+		return 2;
+	if (by <= ay - ayd)
+		return 1;
+	if (ay <= by - byd)
+		return 2;
+	if (bz + bzd <= az && bz < az + azd)
+		return 1;
+	if (az + azd <= bz && az < bz + bzd)
+		return 2;
+
+	// Otherwise the far corner plus twice the height: smaller is drawn first.
+	const int32 sa = (ax - axd) + (ay - ayd) + 2 * az;
+	const int32 sb = (bx - bxd) + (by - byd) + 2 * bz;
+	if (sb < sa)
+		return 1;
+	if (sa < sb)
+		return 2;
+	return 0;
+}
+#endif
+
 bool SortItem::below(const SortItem &si2) const {
 	const SortItem &si1 = *this;
 
 	if (si1._sprite != si2._sprite)
 		return si1._sprite < si2._sprite;
+
+#ifdef TEMPLAR
+	// Templar (draw_order_original): the DOS painter's order where its pair
+	// test gives one; ScummVM's rules only where it gives none.
+	if (_cruOriginalOrder && si1._invitem == si2._invitem) {
+		const int r = cruOrder(si2);
+		if (r)
+			return r == 2;
+	}
+#endif
 
 	// Check clearly in Z
 	if (si1._flat && si2._flat) {

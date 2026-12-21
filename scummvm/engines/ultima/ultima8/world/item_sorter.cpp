@@ -20,6 +20,7 @@
  */
 
 #include "ultima/ultima.h"
+#include "common/config-manager.h"
 #include "ultima/ultima8/misc/common_types.h"
 #include "ultima/ultima8/world/item_sorter.h"
 #include "ultima/ultima8/world/item.h"
@@ -84,6 +85,10 @@ void ItemSorter::BeginDisplayList(const Common::Rect32 &clipWindow, const Point3
 
 	// Set the clip window, and reset the item list
 	_clipWindow = clipWindow;
+#ifdef TEMPLAR
+	SortItem::_cruOriginalOrder = GAME_IS_CRUSADER && ConfMan.hasKey("draw_order_original") &&
+		ConfMan.getBool("draw_order_original");
+#endif
 
 	if (_itemsTail) {
 		_itemsTail->_next = _itemsUnused;
