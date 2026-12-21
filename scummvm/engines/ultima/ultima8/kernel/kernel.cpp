@@ -422,6 +422,21 @@ uint32 Kernel::getNumProcesses(ObjId objid, uint16 processtype) {
 	return count;
 }
 
+#ifdef TEMPLAR
+uint32 Kernel::getNumProcessesCruExclude(ObjId objid, uint16 processtype) {
+	// The DOS original's count for usecode opcode 0x78 (11d0:0977): the item
+	// must match exactly (item 0 is not a wildcard) and type 0xC matches any
+	// type; every other type, 6 included, must match exactly.
+	uint32 count = 0;
+	for (const auto *p : _processes) {
+		if (p->is_terminated()) continue;
+		if (p->_itemNum == objid && (processtype == CRU_PROC_TYPE_ALL || processtype == p->_type))
+			count++;
+	}
+	return count;
+}
+#endif
+
 Process *Kernel::findProcess(ObjId objid, uint16 processtype) {
 	for (auto *p : _processes) {
 		// Don't count us, we are not really here
