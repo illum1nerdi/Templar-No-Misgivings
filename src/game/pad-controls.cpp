@@ -2046,6 +2046,32 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		logEvent("item %u shape 0x%X at %d %d %d gravity %u", it->getObjId(), it->getShape(), p.x, p.y, p.z, it->getGravityPID());
 		return true;
 	}
+	else if (!strcmp(what, "switchmap")) {
+		// "switchmap N": usecode I_switchMap (intrinsic 0CB, CRUSADER.EXE
+		// 1020:0861), the mission change to map N, egg 0x1e.
+		const unsigned map = atoi(arg);
+		const uint8 args[2] = {static_cast<uint8>(map & 0xff), static_cast<uint8>(map >> 8)};
+		MainActor::I_switchMap(args, 2);
+		logEvent("switchmap %u", map);
+		return true;
+	}
+	else if (!strcmp(what, "npcs")) {
+		// Every NPC record 1..255 that exists: map, place, alive or dead.
+		const MainActor *av = getMainActor();
+		logEvent("npcs on map %u", av ? av->getMapNum() : 0);
+		int n = 0;
+		for (uint16 id = 1; id < 256; id++) {
+			const Actor *ac = getActor(id);
+			if (!ac)
+				continue;
+			n++;
+			const Point3 p = ac->getLocation();
+			logEvent("npc %u shape 0x%X map %u at %d %d %d %s hp %d", id, ac->getShape(), ac->getMapNum(), p.x, p.y, p.z,
+			         ac->isDead() ? "dead" : "alive", ac->getHP());
+		}
+		logEvent("npcs: %d", n);
+		return true;
+	}
 	else if (!strcmp(what, "actors")) {
 		// Log the actors (NPCs, alive or dead) within the given range: where
 		// they are, whether something holds them up, and their gravity.
