@@ -1,20 +1,22 @@
 {
-  "01-aiming.png": "01699a1d998ff9158da1385f9ad488bc",
-  "02-turret-hit.png": "730f16bb8096c77b8d6f4289b1f61c87",
+  "01-aiming.png": "debbd0497d753630487857dcb65e219c",
+  "02-turret-hit.png": "a8449dbb50672dd031056cbc8946eb71",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "tick 114: search auto 9985 shape 0x477 (nearest)",
     "alert on",
     "tick 197: search none (out of reach)",
+    "rumble hit low 38409 high 49560 ms 220",
+    "rumble hit low 38409 high 49560 ms 220",
     "line aim at item 9436 shape 0x108 z 64 from 59252 61608 80",
-    "shot type 11 hits item 9436 shape 0x108 dir 0 at 59202 61406 66",
-    "shot type 11 ends at 59202 61406 66",
-    "line aim at item 11551 shape 0x2A1 z 72 from 59252 61608 80",
-    "shot type 11 hits item 9436 shape 0x108 dir 0 at 59206 61406 72",
-    "shot type 11 ends at 59206 61406 72",
-    "line aim at item 11551 shape 0x2A1 z 78 from 59252 61608 80",
-    "shot type 11 hits item 9436 shape 0x108 dir 4 at 59202 61406 79",
-    "shot type 11 ends at 59202 61406 79"
+    "shot type 11 hits item 9436 shape 0x108 dir 0 at 59205 61406 68",
+    "shot type 11 ends at 59205 61406 68",
+    "line aim at item 11553 shape 0x2A1 z 72 from 59252 61608 80",
+    "shot type 11 hits item 9436 shape 0x108 dir 0 at 59205 61406 73",
+    "shot type 11 ends at 59205 61406 73",
+    "line aim at item 11553 shape 0x2A1 z 78 from 59252 61608 80",
+    "shot type 11 hits item 9436 shape 0x108 dir 4 at 59203 61406 79",
+    "shot type 11 ends at 59203 61406 79"
   ]
 }

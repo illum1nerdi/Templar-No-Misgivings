@@ -1342,7 +1342,9 @@ void UCMachine::execProcess(UCProcess *p) {
 				// until we hit a suspend or return.
 				go_until_cede = true;
 			} else {
-				if (!proc && !proc2) {
+				if (GAME_IS_CRUSADER && ui16a == 0 && proc) {
+					// spawn of a child that already finished (see 0x57)
+				} else if (!proc && !proc2) {
 					warning("Non-existent process PID (%u, %u) in implies.", ui16a, ui16b);
 				} else if (!proc) {
 					warning("Non-existent process PID (%u) in implies.", ui16b);
@@ -1393,7 +1395,25 @@ void UCMachine::execProcess(UCProcess *p) {
 			// Note: order of execution of this process and the new one is
 			// relevant. Currently, the spawned processes is executed once
 			// immediately, after which the current process resumes
+#ifdef TEMPLAR
+			{
+				const ProcId newpid = Kernel::get_instance()->addProcessExec(newproc);
+				// The DOS original (1418:2157): a child that already returned
+				// in its first run hands its result to the spawner and leaves
+				// temp 0, so a following implies doesn't wait for it and the
+				// spawner carries on this tick. Here it would wait for the
+				// deferred cleanup at the end of the tick and resume a tick late.
+				if (GAME_IS_CRUSADER && (newproc->getProcessFlags() &
+				        (Process::PROC_TERMINATED | Process::PROC_TERM_DEFERRED))) {
+					p->_result = newproc->_result;
+					p->_temp32 = 0;
+				} else {
+					p->_temp32 = newpid;
+				}
+			}
+#else
 			p->_temp32 = Kernel::get_instance()->addProcessExec(newproc);
+#endif
 
 			if (trace) {
 				debug("tick %u (still) running process %u, item %u, type %u, class %u, offset %u",
