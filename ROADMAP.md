@@ -226,7 +226,7 @@ that landed them.
 | Draw order: the DOS painter (1180:06dd) and its pair test (1198:0000) read and noted; port planned as an option (tracker only) | #326 |
 | Draw order: the DOS pair test (1198:0000) ported as the option draw_order_original (off by default); test draw-order-original | #327 |
 | Draw order: the Silencer's screen box takes in his weapon overlay as the DOS box 1198:095d (occlusion and clipping keep a protruding gun); test overlay-box | #328 |
-| Draw order: the DOS paint (persistent sort graph, dirty-rect repaint 1198:13d5) compared with PaintDisplayList: same picture for the same pair order; draw order focus done (tracker only) | #PR |
+| Draw order: the DOS paint (persistent sort graph, dirty-rect repaint 1198:13d5) compared with PaintDisplayList: same picture for the same pair order; draw order focus done (tracker only) | #329 |
 | HUD ZOOM and MINIMAP ZOOM step by 0.25 (0.5x-3x in quarters; too big a zoom is lowered to the largest quarter step that fits) | #279 |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
 | Briefing backdrop as in the original: black while the grey fade runs at a mission start (no glimpse of the map), then flat dark grey (8,8,8) around the movie over the whole window at any size; tests briefing-backdrop-640/-1080p | #109 |
