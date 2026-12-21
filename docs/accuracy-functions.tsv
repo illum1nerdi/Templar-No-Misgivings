@@ -1329,7 +1329,9 @@ usecode/uc_list.cpp	UCList::load	na		our save format
 usecode/uc_list.cpp	UCList::removeString	na		usecode VM data container (port side)
 usecode/uc_list.cpp	UCList::save	na		our save format
 usecode/uc_list.cpp	UCList::stringInList	na		usecode VM data container (port side)
+usecode/uc_list.cpp	UCList::subtractListFirstCru	fixed	1428:0a9a	Templar helper for usecode 0x1B: first match per element (DOS 1428:0a9a)
 usecode/uc_list.cpp	UCList::subtractStringList	na		usecode VM data container (port side)
+usecode/uc_list.cpp	UCList::subtractStringListFirstCru	fixed	1428:0a9a	Templar helper for usecode 0x1A: first equal string per element, freed (DOS 1428:0a9a)
 usecode/uc_list.cpp	UCList::unionStringList	na		usecode VM data container (port side)
 usecode/uc_machine.cpp	UCMachine::I_dummyProcess	u8		Ultima 8 intrinsic table only
 usecode/uc_machine.cpp	UCMachine::I_false	na		No Regret intrinsic table only
