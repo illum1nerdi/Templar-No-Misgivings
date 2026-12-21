@@ -2245,7 +2245,7 @@ world/item_sorter.cpp	ItemSorter::AddItem	fixed	1180:06dd	add pass 1180:06dd: ch
 world/item_sorter.cpp	ItemSorter::BeginDisplayList	na		renderer glue
 world/item_sorter.cpp	ItemSorter::IncSortLimit	na		debug sort limit
 world/item_sorter.cpp	ItemSorter::ItemSorter	na		glue
-world/item_sorter.cpp	ItemSorter::PaintDisplayList	todo		draw order: original painter/sorter not compared (big)
+world/item_sorter.cpp	ItemSorter::PaintDisplayList	checked	1198:13d5	batch 123: the original keeps a persistent sort graph across frames: the add pass 1180:06dd builds it, 1198:13d5 updates only changed items (remove 1190:059f/05ca/0112, re-box 1198:095d, re-insert 1190:069c) and repaints dirty rects (1190:006d lists 84ae/84a6); edges via 1190:053d (1190:1b7f alloc, +10 of the front item, +8 of the back one); a translucent front item sets bit 0x80 in the back item's +0x14 (redraw-under flag). ScummVM rebuilds the list each frame and paints dependencies first: same picture for the same pair order (pair rule: SortItem::below / draw_order_original). The paint walk over the edge lists was not decompiled (assumed topological).
 world/item_sorter.cpp	ItemSorter::PaintSortItem	na		renderer glue (Templar outline/smoothing)
 world/item_sorter.cpp	ItemSorter::Trace	na		mouse picking (no original equivalent needed)
 world/item_sorter.cpp	ItemSorter::~ItemSorter	na		glue
