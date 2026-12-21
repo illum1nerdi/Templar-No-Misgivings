@@ -163,6 +163,12 @@ public:
 	void copyStringList(const UCList &l) ;
 	void unionStringList(UCList &l);
 	void subtractStringList(const UCList &l);
+#ifdef TEMPLAR
+	//! Crusader (DOS 1428:0a9a): each element of l removes only the first
+	//! equal element here (strings compared by text, freed when removed).
+	void subtractListFirstCru(const UCList &l);
+	void subtractStringListFirstCru(const UCList &l);
+#endif
 	bool stringInList(uint16 str) const;
 	void assignString(uint32 index, uint16 str);
 	void removeString(uint16 str, bool nodel = false);

@@ -77,6 +77,41 @@ void UCList::subtractStringList(const UCList &l) {
 		removeString(l.getStringIndex(i));
 }
 
+#ifdef TEMPLAR
+void UCList::subtractListFirstCru(const UCList &l) {
+	assert(_elementSize == l.getElementSize());
+	for (unsigned int k = 0; k < l._size; k++) {
+		const uint8 *e = l[k];
+		for (unsigned int i = 0; i < _size; i++) {
+			bool equal = true;
+			for (unsigned int j = 0; j < _elementSize && equal; j++)
+				equal = (_elements[i * _elementSize + j] == e[j]);
+			if (equal) {
+				_elements.erase(_elements.begin() + i * _elementSize,
+				               _elements.begin() + (i + 1) * _elementSize);
+				_size--;
+				break;
+			}
+		}
+	}
+}
+
+void UCList::subtractStringListFirstCru(const UCList &l) {
+	for (unsigned int k = 0; k < l._size; k++) {
+		const Common::String str = UCMachine::get_instance()->getString(l.getStringIndex(k));
+		for (unsigned int i = 0; i < _size; i++) {
+			if (getString(i) == str) {
+				UCMachine::get_instance()->freeString(getStringIndex(i));
+				_elements.erase(_elements.begin() + i * _elementSize,
+				               _elements.begin() + (i + 1) * _elementSize);
+				_size--;
+				break;
+			}
+		}
+	}
+}
+#endif
+
 bool UCList::stringInList(uint16 s) const {
 	Common::String str = UCMachine::get_instance()->getString(s);
 	for (unsigned int i = 0; i < _size; i++)
