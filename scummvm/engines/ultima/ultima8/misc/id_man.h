@@ -56,7 +56,17 @@ class idMan {
 	Common::Array<uint16> _ids;    //!< the 'next' field in a list of free IDs
 	uint16      _first;          //!< the first ID in the free list
 	uint16      _last;           //!< the last ID in the last list
+#ifdef TEMPLAR
+	bool        _lifo = false;   //!< freed IDs go to the front of the list
+#endif
 public:
+#ifdef TEMPLAR
+	//! Crusader NPC slots (DOS 10a8:1aef): a freed ID is handed out next.
+	void        setLifo(bool lifo) { _lifo = lifo; }
+	//! Relink the free IDs lowest first, as the original's NPC table after
+	//! a mission change (10e8:000c, free list built 255..2 in 10a8:05e3).
+	void        sortFree();
+#endif
 	//! \param begin start of the range of available IDs
 	//! \param max_end end of the range of available IDs
 	//! \param startcount number of IDs to make available initially (0 = all)

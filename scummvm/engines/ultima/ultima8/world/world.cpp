@@ -21,6 +21,7 @@
 
 #include "ultima/ultima8/misc/debugger.h"
 #include "ultima/ultima8/world/world.h"
+#include "ultima/ultima8/misc/id_man.h"
 #include "ultima/ultima8/world/map.h"
 #include "ultima/ultima8/world/current_map.h"
 #include "ultima/ultima8/filesys/flex_file.h"
@@ -190,6 +191,12 @@ bool World::switchMap(uint32 newmap) {
 	delete items;
 
 	_currentMap->loadMap(_maps[newmap]);
+#ifdef TEMPLAR
+	// The DOS map load (10a8:05e3) rebuilds the free NPC slot list from 255
+	// down to 2, so the next NPCs created take the lowest free numbers.
+	if (GAME_IS_CRUSADER)
+		ObjectManager::get_instance()->_actorIDs->sortFree();
+#endif
 
 	// Update camera
 	if (GAME_IS_U8) {

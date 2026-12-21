@@ -161,6 +161,10 @@ uint16 ObjectManager::assignObjId(Object *obj, ObjId new_objid) {
 }
 
 uint16 ObjectManager::assignActorObjId(Actor *actor, ObjId new_objid) {
+#ifdef TEMPLAR
+	// Crusader NPC slots are a LIFO free list (DOS 10a8:1aef / 2759).
+	_actorIDs->setLifo(GAME_IS_CRUSADER);
+#endif
 	if (new_objid == 0xFFFF)
 		new_objid = _actorIDs->getNewID();
 	else

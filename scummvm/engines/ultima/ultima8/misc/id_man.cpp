@@ -22,6 +22,7 @@
 #include "ultima/ultima8/misc/id_man.h"
 
 #include "common/stream.h"
+#include "common/algorithm.h"
 #include "ultima/ultima8/misc/debugger.h"
 
 namespace Ultima {
@@ -162,6 +163,17 @@ void idMan::clearID(uint16 id) {
 	// Only clear IF it is used. We don't want to screw up the linked list
 	// if an id gets cleared twice
 	if (isIDUsed(id)) {
+#ifdef TEMPLAR
+		if (_lifo) {
+			_ids[id] = _first;
+			if (!_first)
+				_last = id;
+			_first = id;
+			_usedCount--;
+			assert(!_first || _last);
+			return;
+		}
+#endif
 		// If there is a _last, then set the _last's next to us
 		// or if there isn't a _last, obviously no list exists,
 		// so set the _first to us
@@ -180,6 +192,25 @@ void idMan::clearID(uint16 id) {
 	// double-check we didn't break the list
 	assert(!_first || _last);
 }
+
+#ifdef TEMPLAR
+void idMan::sortFree() {
+	Common::Array<uint16> freeIds;
+	for (uint16 cur = _first; cur; cur = _ids[cur])
+		freeIds.push_back(cur);
+	Common::sort(freeIds.begin(), freeIds.end());
+	_first = _last = 0;
+	for (uint i = 0; i < freeIds.size(); ++i) {
+		const uint16 id = freeIds[i];
+		_ids[id] = 0;
+		if (_last)
+			_ids[_last] = id;
+		else
+			_first = id;
+		_last = id;
+	}
+}
+#endif
 
 void idMan::save(Common::WriteStream *ws) const {
 	ws->writeUint16LE(_begin);
