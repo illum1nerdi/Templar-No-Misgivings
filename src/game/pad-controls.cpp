@@ -2535,6 +2535,14 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		logEvent("ledgestop log on");
 		return true;
 	}
+	else if (!strcmp(what, "rollsearch")) {
+		// "rollsearch log": log the original's search for room before a roll.
+		if (strcmp(arg, "log"))
+			return false;
+		ActorAnimProcess::_cruRollLog = true;
+		logEvent("rollsearch log on");
+		return true;
+	}
 	else if (!strcmp(what, "heightnudge")) {
 		// "heightnudge log": log the in-combat height nudge of actions with
 		// raw flag 0x80 (CRUSADER.EXE 1150:1906, shape 0x33C).

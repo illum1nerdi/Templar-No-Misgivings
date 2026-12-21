@@ -53,6 +53,7 @@ namespace Ultima8 {
 
 #ifdef TEMPLAR
 bool ActorAnimProcess::_cruNoMoveLog = false;
+bool ActorAnimProcess::_cruRollLog = false;
 #endif
 
 //#define WATCHACTOR 1
@@ -84,6 +85,99 @@ ActorAnimProcess::ActorAnimProcess(Actor *actor, Animation::Sequence action,
 			  Kernel::get_instance()->getFrameNum(), _itemNum, _action, _dir, _steps);
 #endif
 }
+
+#ifdef TEMPLAR
+// Simulate the whole animation from where the actor stands now: true when it
+// runs to its last frame without being blocked; end = where it would stop.
+static bool cruSimAnim(Actor *actor, Animation::Sequence action, Direction dir, Point3 &end) {
+	AnimationTracker tracker;
+	if (!tracker.init(actor, action, dir))
+		return false;
+	while (tracker.step()) {
+	}
+	end = tracker.getPosition();
+	return !tracker.isBlocked();
+}
+
+// CRUSADER.EXE 1150:016f, rolls (actions 0x17/0x18 kneeling, 0x3d/0x3e) of
+// the controlled NPC: simulate the roll from where he stands; if it doesn't
+// finish, try starting it 16, 32 and 48 (halved) units ahead of him and
+// behind him (ahead first). The first start that finishes wins; else the
+// first that moved more than 0x30 (halved) from where he stood; else he
+// kneels (0x2e) instead. ScummVM rolled straight away, into the wall.
+void ActorAnimProcess::cruRollSearch(Actor *actor) {
+	const Point3 orig = actor->getLocation();
+	Point3 end;
+	if (cruSimAnim(actor, _action, _dir, end)) {
+		if (_cruRollLog)
+			Templar::logEvent("roll search: action 0x%X dir %d room to roll (to %d %d)", static_cast<int>(_action),
+				static_cast<int>(_dir), static_cast<int>(end.x), static_cast<int>(end.y));
+		return;
+	}
+
+	const CurrentMap *map = World::get_instance()->getCurrentMap();
+	int32 dims[3];
+	actor->getFootpadWorld(dims[0], dims[1], dims[2]);
+	int moved[7] = {0, 0, 0, 0, 0, 0, 0};
+	Point3 starts[7];
+	bool valid[7] = {false, false, false, false, false, false, false};
+	int found = -1;
+	for (int i = 1; i < 7 && found < 0; i++) {
+		const Direction d = (i & 1) ? _dir : Direction_Invert(_dir);
+		const int32 dist = ((i + 1) / 2) * 32;	// 16 halved units per try
+		const Point3 pt(orig.x + Direction_XFactor(d) * dist, orig.y + Direction_YFactor(d) * dist, orig.z);
+		// The new start must be reachable from where he stands (as the
+		// side tries of a blocked step) and stand on something.
+		Common::List<CurrentMap::SweepItem> hits;
+		map->sweepTest(orig, pt, dims, actor->getShapeInfo()->_flags, actor->getObjId(), true, &hits);
+		bool clear = true;
+		for (const auto &hit : hits) {
+			if (!hit._touching && hit._blocking) {
+				clear = false;
+				break;
+			}
+		}
+		if (!clear)
+			continue;
+		const Box target(pt.x, pt.y, pt.z, dims[0], dims[1], dims[2]);
+		const PositionInfo info = map->getPositionInfo(target, actor->getWorldBox(), actor->getShapeInfo()->_flags, actor->getObjId());
+		if (!info.valid || !info.supported)
+			continue;
+		actor->setLocation(pt);
+		const bool finished = cruSimAnim(actor, _action, _dir, end);
+		actor->setLocation(orig);
+		starts[i] = pt;
+		valid[i] = true;
+		if (finished)
+			found = i;
+		else
+			moved[i] = MAX(ABS(end.x - orig.x), ABS(end.y - orig.y)) / 2;
+	}
+	if (found < 0) {
+		for (int i = 1; i < 7; i++) {
+			if (valid[i] && moved[i] > 0x30) {
+				found = i;
+				break;
+			}
+		}
+	}
+	if (found < 0) {
+		if (_cruRollLog)
+			Templar::logEvent("roll search: action 0x%X dir %d no room, kneels", static_cast<int>(_action),
+				static_cast<int>(_dir));
+		// He kneels, weapon ready (the original sets the combat flags with
+		// the swapped stand, 10e8:317b), as after a finished roll.
+		_action = Animation::kneel;	// 0x2e (0x2f with a large weapon)
+		actor->setActorFlag(Actor::ACT_WEAPONREADY | Actor::ACT_KNEELING);
+		return;
+	}
+	if (_cruRollLog)
+		Templar::logEvent("roll search: action 0x%X dir %d starts from try %d (%d,%d)", static_cast<int>(_action),
+			static_cast<int>(_dir), found, static_cast<int>(starts[found].x - orig.x),
+			static_cast<int>(starts[found].y - orig.y));
+	actor->move(starts[found]);
+}
+#endif
 
 bool ActorAnimProcess::init() {
 	_repeatCounter = 0;
@@ -123,6 +217,13 @@ bool ActorAnimProcess::init() {
 		return false;
 	}
 
+#ifdef TEMPLAR
+	if (GAME_IS_CRUSADER && Templar::moveTuning().rollSearch &&
+		_itemNum == World::get_instance()->getControlledNPCNum() &&
+		(_action == Animation::combatRollLeft || _action == Animation::combatRollRight ||
+		 _action == Animation::kneelCombatRollLeft || _action == Animation::kneelCombatRollRight))
+		cruRollSearch(actor);
+#endif
 	_tracker = new AnimationTracker();
 	if (!_tracker->init(actor, _action, _dir)) {
 		delete _tracker;
