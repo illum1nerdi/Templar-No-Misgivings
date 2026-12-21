@@ -1138,6 +1138,15 @@ void UCMachine::execProcess(UCProcess *p) {
 					if (ui16a < l->getSize()) {
 						p->_stack.push((*l)[ui16a], ui32a);
 					} else {
+#ifdef TEMPLAR
+						// The DOS original (1418:0ea5) has already reserved
+						// the element's slot and leaves it zero: push 0 so
+						// the stack stays balanced.
+						if (GAME_IS_CRUSADER) {
+							p->_stack.push0(ui32a);
+							debug(1, "usecode 0x44: index %d past list len %d, pushed 0", ui16a, l->getSize());
+						} else
+#endif
 						// WORKAROUND
 						warning("ignore 0x44 request to push %d from list len %d", ui16a, l->getSize());
 					}
@@ -1955,8 +1964,16 @@ void UCMachine::execProcess(UCProcess *p) {
 			// Check if any other processes have the same (object,type) info
 			// set. If so, return from process.
 
+#ifdef TEMPLAR
+			// Crusader: the original's count (11d0:0977) takes type 0xC
+			// as "any type" and item 0 literally.
+			if ((GAME_IS_CRUSADER
+			        ? Kernel::get_instance()->getNumProcessesCruExclude(p->_itemNum, p->_type)
+			        : Kernel::get_instance()->getNumProcesses(p->_itemNum, p->_type)) > 1) {
+#else
 			if (Kernel::get_instance()->
 			        getNumProcesses(p->_itemNum, p->_type) > 1) {
+#endif
 				// another process with this (object,type) is already running
 				p->terminateDeferred();
 				TRACE_OP("%s\tprocess exclude\t(terminating)", op_info);
