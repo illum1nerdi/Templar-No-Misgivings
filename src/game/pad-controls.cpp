@@ -80,6 +80,7 @@
 #include "ultima/ultima8/world/world.h"
 #include "ultima/ultima8/world/actors/main_actor.h"
 #include "ultima/ultima8/gfx/anim_dat.h"
+#include "ultima/ultima8/world/item_sorter.h"
 #include "ultima/ultima8/world/actors/battery_charger_process.h"
 #include "ultima/ultima8/world/actors/cru_healer_process.h"
 #include "ultima/ultima8/world/camera_process.h"
@@ -2506,6 +2507,15 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 			return false;
 		ActorAnimProcess::_cruNoMoveLog = true;
 		logEvent("animblock log on");
+		return true;
+	}
+	else if (!strcmp(what, "overlaybox")) {
+		// "overlaybox log": log the Silencer's screen box when his weapon
+		// overlay widens it (CRUSADER.EXE 1198:095d).
+		if (strcmp(arg, "log"))
+			return false;
+		ItemSorter::_cruOverlayBoxLog = true;
+		logEvent("overlaybox log on");
 		return true;
 	}
 	else if (!strcmp(what, "heightnudge")) {

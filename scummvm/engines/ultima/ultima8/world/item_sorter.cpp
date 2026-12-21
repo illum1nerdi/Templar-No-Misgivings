@@ -40,6 +40,7 @@
 #include "ultima/ultima8/world/target_reticle_process.h"
 #include "ui/reticle-hud.h"
 #include "game/combat-logic.h"
+#include "game/templar-search.h"
 static const uint32 kReticleShape = 0x59A;
 #endif
 // --
@@ -51,6 +52,11 @@ namespace Ultima8 {
 
 static const uint32 TRANSPARENT_COLOR = TEX32_PACK_RGBA(0x7F, 0x00, 0x00, 0x7F);
 static const uint32 HIGHLIGHT_COLOR = TEX32_PACK_RGBA(0xFF, 0xFF, 0x00, 0x1F);
+
+#ifdef TEMPLAR
+bool ItemSorter::_cruOverlayBoxLog = false;
+Common::Rect32 ItemSorter::_cruOverlayBoxLast;
+#endif
 
 ItemSorter::ItemSorter(int capacity) :
 	_shapes(nullptr), _clipWindow(0, 0, 0, 0), _items(nullptr), _itemsTail(nullptr),
@@ -175,6 +181,35 @@ void ItemSorter::AddItem(const Point3 &pt, uint32 shapeNum, uint32 frame_num, ui
 
 #ifdef TEMPLAR
 	si->_sr.translate(si->_drawDx, si->_drawDy);
+
+	// Crusader: the Silencer's screen box takes in his weapon overlay frame
+	// as in the original's box 1198:095d (in combat or unready anim, via
+	// 1158:0643), so clipping and occlusion keep a gun that sticks out of
+	// the body frame (ScummVM boxed the body frame only).
+	if (GAME_IS_CRUSADER && shapeNum == 1 && itemNum == kMainActorId && !si->_noOverlay) {
+		MainActor *av = getMainActor();
+		const WeaponOverlayFrame *wo = nullptr;
+		uint32 woShape = 0;
+		if (av)
+			av->getWeaponOverlay(wo, woShape);
+		const Shape *ws = wo ? GameData::get_instance()->getMainShapes()->getShape(woShape) : nullptr;
+		const ShapeFrame *wf = ws ? ws->getFrame(wo->_frame) : nullptr;
+		if (wf) {
+			Common::Rect32 wr;
+			wr.left = si->_sxBot + si->_drawDx + wo->_xOff - wf->_xoff;
+			wr.top = si->_syBot + si->_drawDy + wo->_yOff - wf->_yoff;
+			wr.right = wr.left + wf->_width;
+			wr.bottom = wr.top + wf->_height;
+			const Common::Rect32 body = si->_sr;
+			si->_sr.extend(wr);
+			if (_cruOverlayBoxLog && (si->_sr.width() != body.width() || si->_sr.height() != body.height()) &&
+				(si->_sr.width() != _cruOverlayBoxLast.width() || si->_sr.height() != _cruOverlayBoxLast.height())) {
+				_cruOverlayBoxLast = si->_sr;
+				Templar::logEvent("overlay box: body %dx%d, with weapon %dx%d",
+					body.width(), body.height(), si->_sr.width(), si->_sr.height());
+			}
+		}
+	}
 #endif
 
 	// Do Clipping here

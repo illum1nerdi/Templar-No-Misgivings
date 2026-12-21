@@ -1,0 +1,16 @@
+{
+  "01-combat.png": "f081c2154599b2636d2cc7e074eed158",
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "overlaybox log on",
+    "incombat npc 1: 1",
+    "overlay box: body 27x85, with weapon 27x105",
+    "overlay box: body 32x84, with weapon 43x107",
+    "overlay box: body 33x83, with weapon 52x102",
+    "overlay box: body 44x81, with weapon 47x81",
+    "overlay box: body 44x81, with weapon 45x81",
+    "overlay box: body 44x82, with weapon 47x82"
+  ]
+}
