@@ -1,0 +1,20 @@
+# Blocked steps slide round the obstacle by trying side starts at growing
+# distances. The original (1150:016f) tries the left side (dir - 4) first at
+# each distance, then the right; ScummVM tried the right first. Walking east
+# into a pillar a little to his right, the clear side (+y, dir 8) is now found
+# on try 3 (left 32 was tried first) instead of try 2.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing movie
++900   do spawn 0x2F 0 0 300 -30 0  # pillar ahead, a little to his right
++5     do sidestep log
++1     pad axis lx 0.7              # walk east (down and right on screen)
++0     pad axis ly 0.7
++400   pad axis lx 0
++0     pad axis ly 0
++30    do where
++1     quit

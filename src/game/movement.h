@@ -64,6 +64,7 @@ struct MoveTuning {
 	bool analog = false;       // free analog movement (mothballed: always off)
 	int analogWalk = 8, analogRun = 17; // world units per tick
 	bool analogProportional = true;
+	bool sideOrderOriginal = true; // blocked step: try the left side first, as the original (both modes)
 };
 
 /** The current tuning; cheap, call it every tick. */
