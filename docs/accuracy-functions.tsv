@@ -2241,7 +2241,7 @@ world/item_selection_process.cpp	ItemSelectionProcess::setSelection	na		selectio
 world/item_selection_process.cpp	ItemSelectionProcess::syncHighlight	deviation		Templar outline highlight (owner design)
 world/item_selection_process.cpp	ItemSelectionProcess::useSelectedItem	checked	13e8:14b4	selection keys in 13e8:14b4: Space/Enter/Insert: selectable typeflag -> I_use 10a0:2667, else pick up (13e8:3732 -> 13e8:0330); same here. Not ported: U on a selection uses it unless its shape is in the 12-entry table 1478:2244 at index > 0 (1118:0424); ',' '<' prev 13e8:388f, '.' '>' 's' next 13e8:37b4
 world/item_selection_process.cpp	ItemSelectionProcess::~ItemSelectionProcess	na		glue
-world/item_sorter.cpp	ItemSorter::AddItem	todo		draw order: original painter/sorter not compared (big)
+world/item_sorter.cpp	ItemSorter::AddItem	todo	1180:06dd	add pass 1180:06dd: chunks in view (diagonal walk over 7dd4..7dda), skips item flag 0x1, editor shapes (typeinfo byte 6 bit 0), invisible (0x10) unless id 1 or 1478:085f clear; translucent = invisible or SI_TRANSL (+0x17); box 1198:095d from the shape frame (+ the Silencer's weapon overlay frame when in combat or raw anim 0xb, 1158:0643/0738); occlusion/dependency insert 1190:069c over 128 px screen cells (6x5) calling 1190:08a0 -> 1198:0000 for each overlapping item
 world/item_sorter.cpp	ItemSorter::BeginDisplayList	na		renderer glue
 world/item_sorter.cpp	ItemSorter::IncSortLimit	na		debug sort limit
 world/item_sorter.cpp	ItemSorter::ItemSorter	na		glue
@@ -2299,7 +2299,7 @@ world/snap_process.cpp	SnapProcess::run	deviation	1058:00d3	same flow when snapp
 world/snap_process.cpp	SnapProcess::saveData	na		our save format
 world/snap_process.cpp	SnapProcess::updateCurrentEgg	fixed	1058:04c6	first egg in range wins, current egg cleared first; camera moves to the egg point at z 0 (same as centring on it). Open: +0xc4 pending egg not ported
 world/snap_process.cpp	SnapProcess::~SnapProcess	na		glue
-world/sort_item.cpp	SortItem::below	todo		draw order: original painter/sorter not compared (big)
+world/sort_item.cpp	SortItem::below	todo	1198:0000	original pair test 1198:0000 (called from 1190:08a0, after layer +0x15: items 2): coords in quarter world units (x/2 array >>1), sizes typeinfo x/y/z *8 (flat non-fixed z -> 1), flipped swaps x/y. Returns 0 unless the screen hexagons overlap (x-z, y-z and x-y ranges); then X clearly apart (A.x-A.xd >= B.x -> 1, B.x-B.xd >= A.x -> 2), then Y, then Z (B.z+B.zd <= A.z && B.z < A.z+A.zd -> 1, mirror -> 2), else (x-xd)+(y-yd)+2z sums (smaller drawn first). No flat/land/roof/trans/anim/shape rules (ScummVM has many, and tests Z first). Which side 1/2 draws first: read 1190:053d calls in 1190:08a0 (disassemble). Next: port as an option and compare screenshots
 world/sort_item.cpp	SortItem::dumpInfo	na		debug output
 world/sort_item.cpp	SortItem::setBoxBounds	na		screen box geometry for the sorter
 world/split_item_process.cpp	SplitItemProcess::SplitItemProcess	u8		Ultima 8 stack splitting (drag)
