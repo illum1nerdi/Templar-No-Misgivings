@@ -234,7 +234,7 @@ that landed them.
 | Accuracy tracker: animation step start (stepFrom, 1150:1906) checked, teleport target-list clear (10e8:29f2) recorded as a deviation | #335 |
 | Accuracy tracker: new-game start (1020:0000, 10e8:3854) compared with CruGame::startGame, StartCrusaderProcess and newGame: same in effect | #336 |
 | Accuracy tracker: map switch leads (teleport-to-egg process 1090:011f/022d) noted on World::switchMap and MainActor::I_switchMap | #337 |
-| Map switch compared with the original (10a8:13dd unload 04c9 / load 05e3): NPCs are added to a new map and sent their cachein event from 255 down to 1, like DOS; keeping dropped items for a return visit stays a noted deviation | #PRNUM |
+| Map switch compared with the original (10a8:13dd unload 04c9 / load 05e3): NPCs are added to a new map and sent their cachein event from 255 down to 1, like DOS; keeping dropped items for a return visit stays a noted deviation | #338 |
 | HUD ZOOM and MINIMAP ZOOM step by 0.25 (0.5x-3x in quarters; too big a zoom is lowered to the largest quarter step that fits) | #279 |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
 | Briefing backdrop as in the original: black while the grey fade runs at a mission start (no glimpse of the map), then flat dark grey (8,8,8) around the movie over the whole window at any size; tests briefing-backdrop-640/-1080p | #109 |
