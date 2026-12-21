@@ -232,6 +232,7 @@ that landed them.
 | The Silencer stops at the very edge of a real drop instead of walking off (ledge_stop), and an early jump while running at a ledge waits for the edge (jump_at_edge, reach one floor tile); tests ledge-stop, jump-at-edge | #332 |
 | Accuracy tracker: super sprite shot sweep (1138:0ee8) checked, legal-create fast chunk (setFastAtPoint) recorded as a deviation | #333 |
 | Accuracy tracker: animation step start (stepFrom, 1150:1906) checked, teleport target-list clear (10e8:29f2) recorded as a deviation | #335 |
+| Accuracy tracker: new-game start (1020:0000, 10e8:3854) compared with CruGame::startGame, StartCrusaderProcess and newGame: same in effect | #336 |
 | Silencer rolls look for room first as DOS 1150:016f (start ahead/behind, else kneel; debug switch move_roll_search); test roll-search | #334 |
 | HUD ZOOM and MINIMAP ZOOM step by 0.25 (0.5x-3x in quarters; too big a zoom is lowered to the largest quarter step that fits) | #279 |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
