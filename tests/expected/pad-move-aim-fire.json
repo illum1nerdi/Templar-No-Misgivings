@@ -1,7 +1,11 @@
 {
   "01-moved.png": "385198cd630a20357166062665c4d367",
   "02-firing.png": "8b87385606b839d9bc12dff27fd9fc03",
+<<<<<<< HEAD
   "03-map.png": "0c3e4438aefe1f86cd73ed92893b5590",
+=======
+  "03-map.png": "b13bda006e3b68d2cb4177b8e7038639",
+>>>>>>> origin/master
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
@@ -10,7 +14,6 @@
     "reticle on 3 shape 0x2FD at 61550 60290 48",
     "alert on",
     "rumble hit low 30965 high 44236 ms 200",
-    "rumble hit low 23086 high 37846 ms 176",
     "rumble hit low 30965 high 44236 ms 200",
     "rumble hit low 28211 high 42106 ms 192",
     "rumble hit low 26882 high 41041 ms 188",
