@@ -2527,6 +2527,14 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		logEvent("overlaybox log on");
 		return true;
 	}
+	else if (!strcmp(what, "ledgestop")) {
+		// "ledgestop log": log where the Silencer's walk or run stops at a ledge.
+		if (strcmp(arg, "log"))
+			return false;
+		AnimationTracker::_cruLedgeLog = true;
+		logEvent("ledgestop log on");
+		return true;
+	}
 	else if (!strcmp(what, "heightnudge")) {
 		// "heightnudge log": log the in-combat height nudge of actions with
 		// raw flag 0x80 (CRUSADER.EXE 1150:1906, shape 0x33C).

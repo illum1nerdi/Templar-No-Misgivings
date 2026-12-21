@@ -229,6 +229,7 @@ that landed them.
 | Draw order: the DOS paint (persistent sort graph, dirty-rect repaint 1198:13d5) compared with PaintDisplayList: same picture for the same pair order; draw order focus done (tracker only) | #329 |
 | Silencer movement vs DOS: key handler 1130:12d6, anim start 1150:016f and fall starts read; differences noted on 8 mover functions (tracker only) | #330 |
 | A blocked Silencer step tries the left side first, as DOS 1150:016f (debug switch move_side_order_original), and keyboard turns while walking or running re-aim the stride instead of restarting it (1150:31d9, move_turn_in_stride); tests side-step-order, turn-in-stride | #331 |
+| The Silencer stops at the very edge of a real drop instead of walking off (ledge_stop), and an early jump while running at a ledge waits for the edge (jump_at_edge, reach one floor tile); tests ledge-stop, jump-at-edge | #PR |
 | HUD ZOOM and MINIMAP ZOOM step by 0.25 (0.5x-3x in quarters; too big a zoom is lowered to the largest quarter step that fits) | #279 |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
 | Briefing backdrop as in the original: black while the grey fade runs at a mission start (no glimpse of the map), then flat dark grey (8,8,8) around the movie over the whole window at any size; tests briefing-backdrop-640/-1080p | #109 |
