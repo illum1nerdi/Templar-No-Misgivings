@@ -1,0 +1,32 @@
+{
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "npcs on map 1",
+    "npc 1 shape 0x1 map 1 at 60656 59312 16 alive hp 150",
+    "npc 2 shape 0x2FD map 0 at 61412 61692 0 alive hp 35",
+    "npc 3 shape 0x2FD map 0 at 61278 60290 0 alive hp 35",
+    "npc 4 shape 0x2F6 map 0 at 61464 59776 0 alive hp 12",
+    "npcs: 4",
+    "switchmap 3",
+    "npcs on map 3",
+    "npc 1 shape 0x1 map 3 at 59582 48318 8 alive hp 150",
+    "npcs: 1",
+    "alert on",
+    "rumble hit low 30965 high 44236 ms 200",
+    "rumble hit low 29572 high 43171 ms 196",
+    "rumble hit low 26882 high 41041 ms 188",
+    "rumble hit low 28211 high 42106 ms 192",
+    "rumble hit low 25584 high 39976 ms 184",
+    "rumble hit low 23086 high 37846 ms 176",
+    "rumble hit low 24319 high 38911 ms 180",
+    "rumble hit low 30965 high 44236 ms 200",
+    "rumble hit low 30965 high 44236 ms 200",
+    "npcs on map 3",
+    "npc 1 shape 0x1 map 3 at 59582 48318 8 alive hp 150",
+    "npc 2 shape 0x2FD map 0 at 60222 49238 0 alive hp 35",
+    "npc 3 shape 0x2FD map 0 at 59986 49198 0 alive hp 35",
+    "npcs: 3",
+    "where 59582 48318 8 dir 4 anim 4128 gravity 0 supported land 0x18E procs"
+  ]
+}
