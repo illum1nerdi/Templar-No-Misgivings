@@ -16,7 +16,8 @@ Game data: --game-dir, or $TEMPLAR_GAME_DIR, or a folder imported with
 `templar --prepare` (--data / $TEMPLAR_DATA), or game-data/ (imported on first use).
 Screenshots of the last run are kept in build/test-output/<script>/.
 A script can add command line options for its run with lines starting "#!",
-e.g. "#! --resolution=1920x1080 --zoom=2".
+e.g. "#! --resolution=1920x1080 --zoom=2", and environment variables with
+"#= env NAME=VALUE" lines.
 A line "#= first NAME" runs tests/scripts/setup/NAME.txt before the script, in its
 own game process but with the same data folder, so a script can load a save that
 an earlier run of the game made (as after restarting the game). Its screenshots
@@ -75,9 +76,12 @@ def md5(path):
     return hashlib.md5(path.read_bytes()).hexdigest()
 
 
-def run(cmd, timeout):
+def run(cmd, timeout, extra_env=None):
     env = dict(os.environ)
     env.pop("RECOMPLAUNCHER", None)
+    env.pop("RECOMPLAUNCHER_PAD", None)
+    env.pop("RECOMPLAUNCHER_MODE", None)
+    env.update(extra_env or {})
     # The kernel checks its process index against a walk of the process list and
     # logs an Event on any difference, which fails the script's event check.
     env.setdefault("TEMPLAR_CHECK_PROCESS_INDEX", "1")
@@ -324,6 +328,10 @@ def _run_script(exe, game_args, script, update, timeout, print):
     extra = [f"--profile={profile}" if a == "--profile" else a for a in extra]
     firsts = [line.split()[2] for line in script.read_text().splitlines()
               if line.startswith("#= first ")]
+    # "#= env NAME=VALUE" sets an environment variable for the run (e.g. what
+    # RecompLauncher passes).
+    script_env = dict(line.split(None, 2)[2].split("=", 1) for line in script.read_text().splitlines()
+                      if line.startswith("#= env "))
     with tempfile.TemporaryDirectory() as data:
         for first in firsts:
             setup_out = out / "setup" / first
@@ -337,7 +345,7 @@ def _run_script(exe, game_args, script, update, timeout, print):
                 return False
         cmd = [str(exe), f"--data={data}", *game_args, "--headless", "--virtual-time",
                f"--play-input={script}", f"--screenshot-dir={out}", "--log-events", *DEFAULT_SETS, *extra]
-        r = run(cmd, timeout)
+        r = run(cmd, timeout, script_env)
     (out / "log.txt").write_text(r.stdout + r.stderr)
     shots = {p.name: md5(p) for p in sorted(list(out.glob("*.png")) + list(out.glob("*.state")))}
     events = [line[len("Event: "):] for line in r.stdout.splitlines() if line.startswith("Event: ")]
