@@ -44,8 +44,8 @@ players don't get (docs, CI): each one is a download and a new run of the setup 
 
 ## The program's contract
 
-The manifest describes a program that doesn't exist yet. The engine port must provide exactly this,
-or the manifest must change with it (and the test with it).
+The engine port provides exactly this; if it changes, the manifest must change with it (and the test
+with it).
 
 **One program**, `templar` (`templar.exe` on Windows, `Templar.app` on macOS), at the top of every
 release. It is both the game and the setup step; never a separate builder or installer.
@@ -92,7 +92,7 @@ release. It is both the game and the setup step; never a separate builder or ins
 
 **Environment the launcher sets**: `RECOMPLAUNCHER=1`, `RECOMPLAUNCHER_DATA`,
 `RECOMPLAUNCHER_MODE` (`bigpicture` → start full screen and fully usable on a controller) and
-`RECOMPLAUNCHER_PAD` (`xbox`/`playstation` → button prompts). With `RECOMPLAUNCHER=1` there must be
+`RECOMPLAUNCHER_PAD` (`xbox`/`playstation` → button prompts: used while the game's button prompts setting is `auto`, before the connected pad's own look; test `launcher-pad-prompts`). With `RECOMPLAUNCHER=1` there must be
 **no self-update or update check** of any kind, on any system.
 
 **Never** ship game data: no ISO, no `GAME.GOG`, no files extracted from it, in the repo or a release.
