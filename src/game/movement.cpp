@@ -51,7 +51,7 @@ static const MoveSetting kSettings[] = {
 	  "On: stopping a run leaves the weapon holstered (no stop-and-draw at all; drawing it later takes its own animation). Off: he stops with the weapon out, as in the original.",
 	  kMoveToggle, 0, nullptr, 0, "", 0 },
 	{ "move_kneel_to_walk", "WALK OFF FROM KNEELING",
-	  "Classic movement. On: pressing forward while kneeling walks off at once, as in the original. Off: he stands up first, then walks (ScummVM).",
+	  "Classic movement. On: pressing forward while kneeling walks off at once, and jump (Ctrl+Up) while kneeling stands him up, as in the original. Off: he stands up first, then walks, and jump jumps (ScummVM).",
 	  kMoveToggle, 1, nullptr, 0, "", 0 },
 	{ "move_stop_cancel", "MOVING CANCELS STOP",
 	  "On: moving again cuts the stop-and-draw short. Off: it always plays to the end.",

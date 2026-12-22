@@ -347,6 +347,15 @@ void CruAvatarMoverProcess::handleCombatMode() {
 			if (nextanim == Animation::startRunSmallWeapon)
 				nextanim = modernStartAnim(nextanim, Animation::combatRunSmallWeapon);
 #endif
+#ifdef TEMPLAR
+		} else if (hasMovementFlags(MOVE_JUMP) && avatar->isKneeling() &&
+				   !Templar::modernMovement() && Templar::moveTuning().kneelToWalk) {
+			// Classic: Ctrl+Up while kneeling stands him up (0x29) in the
+			// original's key handler (1130:12d6), no jump.
+			avatar->doAnim(Animation::kneelEndCru, direction);
+			avatar->clearActorFlag(Actor::ACT_KNEELING);
+			return;
+#endif
 		} else if (hasMovementFlags(MOVE_JUMP) && avatar->hasAnim(Animation::jumpForward)) {
 #ifdef TEMPLAR
 			// Running toward a ledge: keep running and jump from the edge
