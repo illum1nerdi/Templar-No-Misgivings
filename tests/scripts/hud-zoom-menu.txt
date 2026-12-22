@@ -23,7 +23,10 @@ f1200  key press return               # Loose Cannon (the default)
 +20    screenshot 01-hud-zoom-1x.png
 +5     pad press right
 +5     pad press right
-+5     pad press right                # 2.5X
++5     pad press right
++5     pad press right
++5     pad press right
++5     pad press right                # 2.5X (quarter steps: 1.25, 1.5 ... 2.5)
 +30    screenshot 02-hud-zoom-2.5x.png
 +5     pad press b
 +10    pad press start                # back to the game
