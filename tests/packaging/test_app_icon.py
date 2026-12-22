@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""The Windows program icon: packaging/windows/templar.ico is what scripts/app_icon.py makes
-from packaging/linux/templar.svg, its frames decode, and (given an exe) templar.exe carries it.
+"""The program icons: packaging/windows/templar.ico and packaging/macos/templar.icns are what
+scripts/app_icon.py makes from packaging/linux/templar.svg, their frames decode, the macOS bundle
+names the .icns (Info.plist, stage_release.py), and (given an exe) templar.exe carries the .ico.
 
   python tests/packaging/test_app_icon.py               # offline checks
   python tests/packaging/test_app_icon.py build/templar.exe
@@ -81,6 +82,36 @@ def check_ico():
     print(f"ok templar.ico: {len(fr)} sizes, current with templar.svg")
 
 
+def check_icns():
+    view, shapes = app_icon.load_svg()
+    have = app_icon.ICNS.read_bytes()
+    if have != app_icon.build_icns(view, shapes):
+        fail("packaging/macos/templar.icns is stale: run python scripts/app_icon.py")
+    magic, total = struct.unpack_from(">4sI", have)
+    if magic != b"icns" or total != len(have):
+        fail(f"templar.icns header {magic} {total} (file {len(have)} bytes)")
+    pos, kinds = 8, {}
+    while pos < len(have):
+        kind, n = struct.unpack_from(">4sI", have, pos)
+        rows = png_pixels(have[pos + 8:pos + n])
+        kinds[kind.decode()] = len(rows)
+        pos += n
+    if kinds != dict(app_icon.ICNS_TYPES):
+        fail(f"templar.icns elements {kinds}, expected {dict(app_icon.ICNS_TYPES)}")
+    # Same artwork as the .ico's 256 px frame.
+    pos = 8
+    while have[pos:pos + 4] != b"ic08":
+        pos += struct.unpack_from(">I", have, pos + 4)[0]
+    if png_pixels(have[pos + 8:pos + struct.unpack_from(">I", have, pos + 4)[0]]) != png_pixels(frames(app_icon.ICO.read_bytes())[256][1]):
+        fail("templar.icns 256 px differs from templar.ico's")
+    plist = (ROOT / "packaging" / "macos" / "Info.plist").read_text()
+    if "<key>CFBundleIconFile</key>\n\t<string>templar</string>" not in plist:
+        fail("Info.plist doesn't name the icon (CFBundleIconFile templar)")
+    if "templar.icns" not in (ROOT / "scripts" / "stage_release.py").read_text():
+        fail("stage_release.py doesn't put templar.icns in Templar.app/Contents/Resources")
+    print(f"ok templar.icns: {len(kinds)} PNG elements, current with templar.svg, named by Info.plist")
+
+
 def stripe_y(view):
     # Middle of the visor stripe (SVG y 37-41) in 256 px frame rows.
     vx, vy, vw, vh = view
@@ -115,6 +146,7 @@ def check_exe(exe):
 
 def main():
     check_ico()
+    check_icns()
     if len(sys.argv) > 1:
         check_exe(sys.argv[1])
 

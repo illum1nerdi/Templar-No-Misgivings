@@ -8,6 +8,8 @@
 	<string>Templar: No Misgivings</string>
 	<key>CFBundleExecutable</key>
 	<string>templar</string>
+	<key>CFBundleIconFile</key>
+	<string>templar</string>
 	<key>CFBundleIdentifier</key>
 	<string>io.github.illum1nerdi.templar</string>
 	<key>CFBundleInfoDictionaryVersion</key>

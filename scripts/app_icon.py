@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Windows program icon (templar.ico), drawn from packaging/linux/templar.svg.
+"""Program icons: Windows templar.ico and macOS templar.icns, drawn from packaging/linux/templar.svg.
 
 The SVG holds the same red visor-shaped "T" as the Android launcher icon. This script reads its
 rounded rectangle and straight-line paths (M/L/Z only), rasterises them with antialiasing (16
 sample rows per pixel, exact coverage across each row) and writes a multi-size .ico: 32-bit BMP
-frames for 16-128 px and a PNG frame for 256 px. Standard library only, so the output is the same
+frames for 16-128 px and a PNG frame for 256 px, and a macOS .icns of PNG frames for 16-1024 px
+(Retina sizes included). Standard library only, so the output is the same
 on every machine, and tests/packaging/test_app_icon.py checks that the committed file is current.
 
-  python scripts/app_icon.py              # rewrite packaging/windows/templar.ico
-  python scripts/app_icon.py --out x.ico  # write somewhere else
+  python scripts/app_icon.py              # rewrite templar.ico and templar.icns
+  python scripts/app_icon.py --out x.ico  # write the .ico somewhere else (--icns-out for the .icns)
 """
 
 import argparse
@@ -20,6 +21,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SVG = ROOT / "packaging" / "linux" / "templar.svg"
 ICO = ROOT / "packaging" / "windows" / "templar.ico"
+ICNS = ROOT / "packaging" / "macos" / "templar.icns"
+# .icns PNG element types and their pixel sizes (ic11-ic14 are the Retina "@2x" ones).
+ICNS_TYPES = (("icp4", 16), ("icp5", 32), ("icp6", 64), ("ic07", 128), ("ic08", 256), ("ic09", 512),
+              ("ic10", 1024), ("ic11", 32), ("ic12", 64), ("ic13", 256), ("ic14", 512))
 SIZES = (16, 20, 24, 32, 40, 48, 64, 128, 256)
 ROWS = 16  # sample rows per pixel
 
@@ -146,15 +151,26 @@ def build_ico(view, shapes, sizes=SIZES):
     return head + entries + data
 
 
+def build_icns(view, shapes, types=ICNS_TYPES):
+    pngs, body = {}, b""
+    for kind, size in types:
+        if size not in pngs:
+            pngs[size] = _png(size, render(size, view, shapes))
+        body += kind.encode() + struct.pack(">I", 8 + len(pngs[size])) + pngs[size]
+    return b"icns" + struct.pack(">I", 8 + len(body)) + body
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, default=ICO)
+    ap.add_argument("--icns-out", type=Path, default=ICNS)
     ap.add_argument("--svg", type=Path, default=SVG)
     args = ap.parse_args()
     view, shapes = load_svg(args.svg)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_bytes(build_ico(view, shapes))
-    print(f"wrote {args.out}")
+    for out, data in ((args.out, build_ico(view, shapes)), (args.icns_out, build_icns(view, shapes))):
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_bytes(data)
+        print(f"wrote {out}")
 
 
 if __name__ == "__main__":
