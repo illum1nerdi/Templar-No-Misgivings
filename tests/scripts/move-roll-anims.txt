@@ -1,0 +1,18 @@
+#! --set movement=classic
+# Classic movement: the roll keys. In DOS (m1play, teleported to this spot),
+# grey PgUp from standing plays action 0x18: he rolls sideways and comes up
+# kneeling. ScummVM played 0x3e there and 0x18 only when kneeling. Debug
+# switch ROLLS LIKE THE ORIGINAL (move_roll_anims_original, on).
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   do teleport 60900 59742 0    # room to roll to his right
++100   key press c                  # draw the weapon
++100   key press pageup             # roll right
++10    expect anim 24               # the original's standing roll
++200   expect kneeling on           # comes up kneeling
++60    quit

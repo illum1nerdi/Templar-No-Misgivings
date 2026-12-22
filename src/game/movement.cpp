@@ -121,6 +121,9 @@ static const MoveSetting kSettings[] = {
 	{ "move_side_order_original", "SIDE TRIES LEFT FIRST",
 	  "When a step is blocked he slides sideways to get round. On: he tries his left side first at each distance, as in the original. Off: right first (ScummVM). Applies in both movement modes.",
 	  kMoveToggle, 1, nullptr, 0, "", 2 },
+	{ "move_roll_anims_original", "ROLLS LIKE THE ORIGINAL",
+	  "Classic movement. On: the roll keys play the original's rolls: standing he rolls sideways and comes up kneeling (checked in DOS), kneeling he plays the other roll. Off: ScummVM's choice, the other way round.",
+	  kMoveToggle, 1, nullptr, 0, "", 2 },
 	{ nullptr, nullptr, nullptr, kMoveToggle, 0, nullptr, 0, nullptr, 0 }
 };
 
@@ -206,6 +209,7 @@ const MoveTuning &moveTuning() {
 	mode.toLowercase();
 	g_tuning.sideOrderOriginal = value("move_side_order_original") != 0;
 	g_tuning.turnInStride = value("move_turn_in_stride") != 0;
+	g_tuning.rollAnimsOriginal = value("move_roll_anims_original") != 0;
 	if (mode == "classic")
 		return g_tuning;
 	MoveTuning &t = g_tuning;

@@ -66,6 +66,7 @@ struct MoveTuning {
 	bool analogProportional = true;
 	bool turnInStride = true;      // turning while walking/running re-aims the stride, as the original (both modes)
 	bool sideOrderOriginal = true; // blocked step: try the left side first, as the original (both modes)
+	bool rollAnimsOriginal = true; // Classic: the roll keys play the original's rolls (0x17/0x18 standing)
 };
 
 /** The current tuning; cheap, call it every tick. */
