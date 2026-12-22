@@ -1283,6 +1283,10 @@ uint32 MainActor::I_switchMap(const uint8 *args,
 	ARG_UINT16(mapnum);
 	MainActor *av = getMainActor();
 	if (av) {
+#ifdef TEMPLAR
+		if (GAME_IS_CRUSADER)
+			World::get_instance()->setCruMissionReset();
+#endif
 		av->teleport(mapnum, 0x1e); // CONSTANT
 	}
 	return 0;

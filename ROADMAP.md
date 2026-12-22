@@ -241,6 +241,7 @@ that landed them.
 | NPCs are numbered like the original: a freed NPC number is reused first, and each map load hands out the lowest free numbers again, so a new mission's guards start at 2 (10a8:05e3/1aef/2759); `do switchmap N`, `do npcs`, test mission-switch-npcs | #342 |
 | Script interpreter list edge cases like the original: an empty (0) list is an empty list for subtract, "in list" and foreach instead of an error or a crash, subtract removes only the first match per element, and the popped temp word is sign-extended | #343 |
 | Tracker notes: Silencer Down-while-walking, jump keys and blocked-run stance checked in DOS | #348 |
+| Mission change rebuilds the item cache like the original: items created or dropped in a mission are gone afterwards, and a mission change to the current map reloads it | #PRNUM |
 | HUD ZOOM and MINIMAP ZOOM step by 0.25 (0.5x-3x in quarters; too big a zoom is lowered to the largest quarter step that fits) | #279 |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
 | Briefing backdrop as in the original: black while the grey fade runs at a mission start (no glimpse of the map), then flat dark grey (8,8,8) around the movie over the whole window at any size; tests briefing-backdrop-640/-1080p | #109 |

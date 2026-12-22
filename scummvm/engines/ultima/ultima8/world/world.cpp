@@ -111,8 +111,17 @@ void World::initMaps() {
 bool World::switchMap(uint32 newmap) {
 	assert(_currentMap);
 
+#ifdef TEMPLAR
+	// A Crusader mission change reloads even the current map (10a8:163a sets
+	// the loaded map 1478:1056 to 0xffff first).
+	const bool missionReset = _cruMissionReset;
+	_cruMissionReset = false;
+	if (_currentMap->getNum() == newmap && !missionReset)
+		return true;
+#else
 	if (_currentMap->getNum() == newmap)
 		return true;
+#endif
 
 	if (newmap >= _maps.size() || _maps[newmap] == nullptr)
 		return false; // no such map
@@ -171,6 +180,16 @@ bool World::switchMap(uint32 newmap) {
 
 		_maps[oldmap]->unloadFixed();
 	}
+#ifdef TEMPLAR
+	// The original rebuilds its whole item cache on a mission change
+	// (1020:0820 -> 10a8:17d5/163a): only the Silencer and what he carries
+	// survive, so nothing created or dropped on any map is kept.
+	if (missionReset) {
+		for (auto *map : _maps)
+			if (map)
+				map->clearDynamic();
+	}
+#endif
 
 	// Kill any processes that need killing
 	if (GAME_IS_U8) {
