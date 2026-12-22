@@ -44,7 +44,9 @@ namespace Templar {
  * Scanlines need at least two screen pixels per game pixel, and the grille
  * at least 1.5, so they are off on 480p-class screens (see below), and when
  * a small zoom leaves under 2 screen pixels per game pixel Scanlines looks
- * like Clean and CRT only adds its bloom.
+ * like Clean and CRT only adds its bloom. Between whole zooms the lines
+ * follow the zoom smoothly (see FilterLook), fainter just above 2 screen
+ * pixels per game pixel, where any line pattern starts to beat.
  */
 enum ScreenFilter {
 	kFilterClean = 0,
@@ -77,16 +79,29 @@ const char *screenFilterHelp(int filter);
  * and the screenshot path (applyScreenFilter) so they draw the same picture.
  *
  * The game is drawn at prescale x its size with hard pixels, each pixel row
- * multiplied by rows[row % prescale] (0-256), then scaled to the zoom with
- * linear sampling. On screen it is brightened by gain (draw it again added
- * at gain/256), multiplied by the grille (mask[x % 3], ARGB, from the game
- * area's left edge) and gets bloom/256 of a blurred copy (the game at 1/4 and
- * 1/8 size, half each) added.
+ * multiplied by rows[row % prescale] (0-256) when scanlines is set, then
+ * scaled to the zoom with linear sampling. On screen it is brightened by gain
+ * (draw it again added at gain/256), multiplied by the screen row's light
+ * when screenRows is set (screenFilterRowLight), multiplied by the grille
+ * (mask[x % 3], ARGB, from the game area's left edge) and gets bloom/256 of a
+ * blurred copy (the game at 1/4 and 1/8 size, half each) added.
+ *
+ * Whole zooms (2x, 3x ...) put the scanlines in the prescale: every game row
+ * covers the same screen rows, so the lines are crisp and even. In between
+ * (2.25, 2.8125 screen pixels per game pixel ...) a fixed pattern shrunk by a
+ * fraction lands on the screen rows a little differently each game row, and
+ * the lines come and go in slow bands down the screen. There the lines are
+ * made on screen instead, as a smooth wave with exactly one dip per game row
+ * (at the edge between rows): a wave that slow has nothing finer than a
+ * screen pixel in it, so it looks the same all the way down.
  */
 struct FilterLook {
 	int prescale;
 	int rows[8];
-	bool scanlines;
+	bool scanlines;   // rows[] is multiplied into the prescale (whole zooms)
+	bool screenRows;  // lines are multiplied per screen row (in-between zooms)
+	int scale16;      // screen pixels per game pixel, in sixteenths
+	int lineDepth;    // screenRows: the darkest point of the wave takes this much light (of 256)
 	bool grille;
 	uint32 mask[3];
 	int gain;
@@ -95,6 +110,12 @@ struct FilterLook {
 
 /** The look of filter at a pixel scale (screen pixels per game pixel, in sixteenths). Only for Scanlines and CRT. */
 FilterLook screenFilterLook(int filter, int scale16);
+
+/**
+ * screenRows: the light (0-256) of screen row y of the game area (y = 0 is
+ * its top row, which starts a game row).
+ */
+int screenFilterRowLight(const FilterLook &look, int y);
 
 /**
  * The screenshot path: draw src (the game, ARGB8888) into the rect

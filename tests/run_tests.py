@@ -187,6 +187,15 @@ def smoke(exe):
         ok &= r.returncode == 0
     else:
         print("aspect: templar-aspect-test not built, skipped")
+    # Scanlines and CRT: crisp at whole zooms, no bands in between.
+    filt = exe.parent / ("templar-filter-test.exe" if exe.suffix == ".exe" else "templar-filter-test")
+    if filt.exists():
+        r = run([str(filt)], 60)
+        fails = [l for l in r.stdout.splitlines() if l.startswith("FAIL")]
+        print(f"filter: exit {r.returncode}" + ("" if not fails else ": " + "; ".join(fails)))
+        ok &= r.returncode == 0
+    else:
+        print("filter: templar-filter-test not built, skipped")
     # Modern movement: animation speeds, start skipping, free analog movement.
     movement = exe.parent / ("templar-movement-test.exe" if exe.suffix == ".exe" else "templar-movement-test")
     if movement.exists():

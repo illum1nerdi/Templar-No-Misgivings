@@ -262,6 +262,11 @@ if(NOT ANDROID)
 	add_executable(templar-bfi-test tests/bfi/bfi-test.cpp src/platform/bfi.cpp)
 	set_target_properties(templar-bfi-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 	target_include_directories(templar-bfi-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+	# Scanlines and CRT at whole and in-between zooms (tests/filter): no bands, no engine.
+	add_executable(templar-filter-test tests/filter/filter-test.cpp src/platform/screen-filter.cpp)
+	set_target_properties(templar-filter-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
+	target_include_directories(templar-filter-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+	target_link_libraries(templar-filter-test PRIVATE scummvm_framework)
 	# Full screen aspect ratio box (tests/aspect): pillarboxes, letterboxes, no engine.
 	add_executable(templar-aspect-test tests/aspect/aspect-test.cpp src/platform/aspect.cpp src/platform/zoom-math.cpp)
 	set_target_properties(templar-aspect-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
