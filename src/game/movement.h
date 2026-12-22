@@ -66,6 +66,7 @@ struct MoveTuning {
 	bool analogProportional = true;
 	bool turnInStride = true;      // turning while walking/running re-aims the stride, as the original (both modes)
 	bool sideOrderOriginal = true; // blocked step: try the left side first, as the original (both modes)
+	bool rebelBaseNoOneShots = true; // no rolls, slides, steps or hops in the rebel base, as the original (both modes)
 };
 
 /** The current tuning; cheap, call it every tick. */

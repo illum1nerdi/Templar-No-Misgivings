@@ -1,0 +1,11 @@
+{
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "switchmap 40",
+    "tick 169: search none (item gone)",
+    "tick 169: search auto 11136 shape 0x43d (nearest)",
+    "where 30508 34076 24 dir 4 anim 2 gravity 0 supported land 0x43D procs"
+  ]
+}

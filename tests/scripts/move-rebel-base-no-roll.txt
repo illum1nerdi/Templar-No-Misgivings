@@ -1,0 +1,17 @@
+# The rebel base (map 40): the original's key handler (1130:12d6) offers only
+# walk, run and turn there, so a roll key does nothing; ScummVM rolled.
+# Switch NO ROLLS IN THE REBEL BASE (move_rebel_base_no_oneshots, on).
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   do switchmap 40              # the rebel base
++400   mark base
++1     do where
++5     key press pageup             # roll right
++40    expect busy off              # nothing started
++1     expect still base
++100   quit

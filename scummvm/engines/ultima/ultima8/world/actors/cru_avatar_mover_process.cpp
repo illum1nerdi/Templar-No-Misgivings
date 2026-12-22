@@ -270,6 +270,17 @@ bool CruAvatarMoverProcess::checkOneShotMove(Direction direction) {
 		Animation::jumpForward, Animation::kneelEndCru
 	};
 
+#ifdef TEMPLAR
+	// The original's key handler (1130:12d6) offers only walk, run and turn
+	// in the rebel base (map 40): no rolls, slides, steps or hops
+	// (move_rebel_base_no_oneshots).
+	if (avatar && avatar->getMapNum() == REBEL_BASE_MAP && Templar::moveTuning().rebelBaseNoOneShots) {
+		for (int i = 0; i < ARRAYSIZE(oneShotFlags); i++)
+			clearMovementFlag(oneShotFlags[i]);
+		return false;
+	}
+#endif
+
 	for (int i = 0; i < ARRAYSIZE(oneShotFlags); i++) {
 		if (hasMovementFlags(oneShotFlags[i])) {
 			Animation::Sequence anim = (avatar->isKneeling() ?
