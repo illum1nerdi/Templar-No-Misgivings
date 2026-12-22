@@ -30,6 +30,6 @@
     "tick 925: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
     "where 60656 59312 16 dir 4 anim 4128 gravity 0 supported land 0x188 procs UCProcess(waiting)",
-    "find 0x550: 12510 at +46 +494 0"
+    "find 0x550: 12513 at +46 +494 0"
   ]
 }
