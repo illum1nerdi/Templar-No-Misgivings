@@ -79,6 +79,19 @@ PadStyle padStyle() {
 		return kPadPlayStation;
 	if (s == "nintendo" || s == "switch")
 		return kPadNintendo;
+	// "auto" under RecompLauncher: its RECOMPLAUNCHER_PAD (the player's
+	// choice there) names the prompts, before the connected pad's own look.
+	static const char *const launcherPad = getenv("RECOMPLAUNCHER_PAD");
+	if (launcherPad) {
+		Common::String l(launcherPad);
+		l.toLowercase();
+		if (l == "xbox")
+			return kPadXbox;
+		if (l == "playstation")
+			return kPadPlayStation;
+		if (l == "nintendo")
+			return kPadNintendo;
+	}
 	return g_detectedPadStyle;
 }
 
