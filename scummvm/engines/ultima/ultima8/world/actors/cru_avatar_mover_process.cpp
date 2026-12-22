@@ -363,6 +363,16 @@ void CruAvatarMoverProcess::handleCombatMode() {
 				nextanim = Animation::jump;
 			// Jump always ends out of combat
 			avatar->clearInCombat();
+#ifdef TEMPLAR
+		} else if (avatar->isKneeling() && !Templar::modernMovement() && Templar::moveTuning().kneelToWalk) {
+			// Classic: the original's key handler (1130:12d6) starts the
+			// walk straight from kneeling, with no kneel-end first
+			// (move_kneel_to_walk).
+			avatar->clearActorFlag(Actor::ACT_KNEELING);
+			nextanim = Animation::walk;
+			if (mainactor)
+				mainactor->toggleInCombat();
+#endif
 		} else if (avatar->isKneeling()) {
 			avatar->doAnim(Animation::kneelEndCru, direction);
 			avatar->clearActorFlag(Actor::ACT_KNEELING);
