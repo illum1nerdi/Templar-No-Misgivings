@@ -1,0 +1,22 @@
+# A weapon the usecode hands the Silencer from the map (MainActor::addItemCru) used
+# to stay in the map's item lists while he carried it: ScummVM set its location to
+# his before moving it into his inventory, so it was looked for in the wrong map
+# chunk. A mission change then put the carried pistol back into the map (and since
+# the mission reset, freed it: a crash). The pistol stays in his weapon slots.
+#! --set reticle_accuracy=false --set reticle_modern_shape=false
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++5     do nextweapon slots
++5     pad axis rx 0.7              # aim (weapon out)
++1     pad axis ry 0.7
++400   pad axis rx 0
++5     pad axis ry 0
++5     do switchmap 3
++20    do nextweapon slots
++600   do where
++10    quit
