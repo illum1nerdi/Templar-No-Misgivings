@@ -122,7 +122,7 @@ static const MoveSetting kSettings[] = {
 	  "When a step is blocked he slides sideways to get round. On: he tries his left side first at each distance, as in the original. Off: right first (ScummVM). Applies in both movement modes.",
 	  kMoveToggle, 1, nullptr, 0, "", 2 },
 	{ "move_roll_anims_original", "ROLLS LIKE THE ORIGINAL",
-	  "Classic movement. On: the roll keys play the original's rolls: standing he rolls sideways and comes up kneeling (checked in DOS), kneeling he plays the other roll. Off: ScummVM's choice, the other way round.",
+	  "Classic movement. On: the roll keys play the original's rolls: standing he rolls sideways and comes up kneeling, kneeling he plays the other roll (both checked in DOS). Off: ScummVM's choice, the other way round.",
 	  kMoveToggle, 1, nullptr, 0, "", 2 },
 	{ nullptr, nullptr, nullptr, kMoveToggle, 0, nullptr, 0, nullptr, 0 }
 };

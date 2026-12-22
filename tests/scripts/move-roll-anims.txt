@@ -1,7 +1,7 @@
 #! --set movement=classic
 # Classic movement: the roll keys. In DOS (m1play, teleported to this spot),
 # grey PgUp from standing plays action 0x18: he rolls sideways and comes up
-# kneeling. ScummVM played 0x3e there and 0x18 only when kneeling. Debug
+# kneeling; kneeling, grey Ins plays 0x3d. ScummVM had them the other way round. Debug
 # switch ROLLS LIKE THE ORIGINAL (move_roll_anims_original, on).
 f100   pad press b
 f200   pad press b
