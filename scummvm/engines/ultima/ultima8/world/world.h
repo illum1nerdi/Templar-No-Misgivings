@@ -73,6 +73,9 @@ class Flex;
 class Item;
 
 class World {
+#ifdef TEMPLAR
+	bool _cruMissionReset = false;
+#endif
 public:
 	World();
 	~World();
@@ -105,6 +108,13 @@ public:
 	//! processes, and loads a new Map into the CurrentMap.
 	//! \return true if successful
 	bool switchMap(uint32 newmap);
+
+#ifdef TEMPLAR
+	//! Crusader mission change (I_switchMap, CRUSADER.EXE 1020:0820): the
+	//! next switchMap also forgets every map's created/dropped items and
+	//! reloads the map even if it is the current one.
+	void setCruMissionReset() { _cruMissionReset = true; }
+#endif
 
 	//! push an item onto the ethereal void
 	void etherealPush(ObjId objid) {

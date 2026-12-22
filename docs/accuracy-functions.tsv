@@ -1726,7 +1726,7 @@ world/actors/main_actor.cpp	MainActor::I_hasKeycard	checked	10e8:3ce0	bit test o
 world/actors/main_actor.cpp	MainActor::I_isAvatarInCombat	u8		Ultima 8 stats/combat (not in the Crusader tables)
 world/actors/main_actor.cpp	MainActor::I_removeItemCru	na		No Regret table only
 world/actors/main_actor.cpp	MainActor::I_setAvatarInCombat	u8		Ultima 8 stats/combat (not in the Crusader tables)
-world/actors/main_actor.cpp	MainActor::I_switchMap	fixed	1020:0861	v1.21 intrinsic 0CB = 1020:0861 (runtime table DGROUP 8c84): mission-switch process (vtable 1478:04b6, run 1020:0820): stop everything (1020:0792), stash the Silencer + inventory (03f6), re-init item cache and NPC table (10a8:17d5/163a, 10e8:00aa/000c), restore the Silencer (0621), teleport-to-egg 1090:04ce(map, 0x1e, 1). Templar: the old mission's NPCs are already destroyed by the map switch; their numbers now restart at 2 (free list rebuilt lowest first, see assignActorObjId). Not ported: the one-process delay before the teleport. Test mission-switch-npcs (do switchmap / do npcs)
+world/actors/main_actor.cpp	MainActor::I_switchMap	fixed	1020:0861	v1.21 intrinsic 0CB = 1020:0861 (runtime table DGROUP 8c84): mission-switch process (vtable 1478:04b6, run 1020:0820): stop everything (1020:0792: processes, sfx, target lists), stash the Silencer's NPC record + equip slots + carried items (03f6, 10b0:0330), re-init item cache and NPC table (10a8:17d5/163a sets loaded map 1056 = 0xffff, 10e8:00aa/000c), restore the Silencer (0621; carried items recreated with new ids), teleport-to-egg 1090:04ce(map, 0x1e, 1). Templar: World::setCruMissionReset makes the next switchMap drop every map's dynamic items and reload even the current map; old NPCs destroyed, numbers restart at 2 (assignActorObjId). Not ported: carried items' new ids, the one-process delay before the teleport. Tests mission-switch-npcs, mission-switch-reset
 world/actors/main_actor.cpp	MainActor::I_teleportToEgg	fixed	1090:04ce	creates the teleport process 1090:011f(map, id, stasis): ctor 1090:01f4 kills his anim processes (11d0:0c63 type 0xf0) and, with stasis, starts a stasis process (7e24 = 1, old state restored when it ends); 011f (map argument) also stops sfx/music (1450:0122, 12d8:0539, 12e8:0095, 12f0:0a3e) before 1288:0fc3; 019c/04f7 = current-map variant. Stasis argument and anim stop ported (#254), test teleport-stasis
 world/actors/main_actor.cpp	MainActor::MainActor	na		process/object glue
 world/actors/main_actor.cpp	MainActor::accumulateDex	u8		Ultima 8 stats/combat (not in the Crusader tables)
@@ -2257,6 +2257,7 @@ world/item_sorter.cpp	ItemSorter::~ItemSorter	na		glue
 world/map.cpp	Map::Map	na		glue
 world/map.cpp	Map::addMapFix	u8		Ultima 8 map patches only
 world/map.cpp	Map::clear	na		glue
+world/map.cpp	Map::clearDynamic	fixed	1020:0820	Templar: drops a map's created/dropped items on a mission change (original rebuilds its item cache, 10a8:17d5/163a)
 world/map.cpp	Map::load	na		our save format
 world/map.cpp	Map::loadFixed	u8		FIXED.DAT read; workarounds are Ultima 8 maps only
 world/map.cpp	Map::loadFixedFormatObjects	checked		FIXED.DAT 16-byte records (spawner data items, PR #124)
