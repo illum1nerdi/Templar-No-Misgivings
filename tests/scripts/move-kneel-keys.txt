@@ -1,0 +1,53 @@
+#! --set movement=classic
+# Classic movement: the other keys while kneeling, as the original's key
+# handler (1130:12d6): Ctrl+Down and the grey step keys stand him up (0x29),
+# Alt+Up is the standing advance (0x24), Alt+Left/Right slide. ScummVM did
+# nothing, stepped kneeling or stood up instead. Debug switch WALK OFF FROM
+# KNEELING (move_kneel_to_walk, on).
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   do teleport 61328 60808 0    # a long corridor
++100   key press c                  # draw the weapon
++100   pad axis lt 1.0
++5     pad press ls                 # crouch
++200   pad axis lt 0
++100   expect kneeling on
++1     key down lctrl
++1     key down down                # Ctrl+Down: stand up
++20    expect anim 41
++1     key up down
++1     key up lctrl
++100   expect kneeling off
++1     pad axis lt 1.0
++5     pad press ls                 # crouch
++200   pad axis lt 0
++100   expect kneeling on
++1     key press delete             # grey Del: stand up
++20    expect anim 41
++100   expect kneeling off
++1     pad axis lt 1.0
++5     pad press ls                 # crouch
++200   pad axis lt 0
++100   expect kneeling on
++1     key down lalt
++1     key down up                  # Alt+Up: standing advance
++20    expect anim 8
++1     key up up
++1     key up lalt
++100   expect kneeling off
++1     pad axis lt 1.0
++5     pad press ls                 # crouch
++200   pad axis lt 0
++100   expect kneeling on
++1     key down lalt
++1     key down left                # Alt+Left: slide
++20    expect anim 28
++1     key up left
++1     key up lalt
++100   expect kneeling off
++60    quit
