@@ -121,6 +121,9 @@ static const MoveSetting kSettings[] = {
 	{ "move_side_order_original", "SIDE TRIES LEFT FIRST",
 	  "When a step is blocked he slides sideways to get round. On: he tries his left side first at each distance, as in the original. Off: right first (ScummVM). Applies in both movement modes.",
 	  kMoveToggle, 1, nullptr, 0, "", 2 },
+	{ "move_armed_run", "RUN WITH THE GUN IN HAND",
+	  "Classic movement. On: with a weapon selected he runs holding it even when it is put away, as in the original. Off: he runs empty-handed until he draws it (ScummVM).",
+	  kMoveToggle, 1, nullptr, 0, "", 0 },
 	{ nullptr, nullptr, nullptr, kMoveToggle, 0, nullptr, 0, nullptr, 0 }
 };
 
@@ -206,6 +209,7 @@ const MoveTuning &moveTuning() {
 	mode.toLowercase();
 	g_tuning.sideOrderOriginal = value("move_side_order_original") != 0;
 	g_tuning.turnInStride = value("move_turn_in_stride") != 0;
+	g_tuning.armedRun = value("move_armed_run") != 0;
 	if (mode == "classic")
 		return g_tuning;
 	MoveTuning &t = g_tuning;
