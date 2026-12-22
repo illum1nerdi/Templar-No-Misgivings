@@ -17,7 +17,7 @@ player's PC may not have:
   templar.exe. They are read from the PE import tables (scripts/windows_dlls.py) and taken from the
   MinGW bin folder (--dll-dir, default: where gcc is). A DLL found nowhere is an error. Then
   `windows_dlls.py check` confirms the folder is complete.
-- macOS: the folder holds Templar.app (Contents/MacOS/templar, Contents/Resources/ultima8.dat, where
+- macOS: the folder holds Templar.app (Contents/MacOS/templar, Contents/Resources/ultima8.dat and templar.icns, where
   SDL_GetBasePath points inside a bundle, and Info.plist from packaging/macos/). The program must
   hold both arm64 and x86_64 code and link only macOS's own libraries (the CI build leaves libpng
   and FreeType out); the bundle gets an ad-hoc signature, which Apple silicon requires.
@@ -118,6 +118,7 @@ def stage_mac(program: Path, data: Path, out: Path):
     (app / "Resources").mkdir()
     shutil.copy2(program, app / "MacOS" / "templar")
     shutil.copy2(data, app / "Resources" / data.name)
+    shutil.copy2(ROOT / "packaging" / "macos" / "templar.icns", app / "Resources" / "templar.icns")
     version = re.search(r"project\(\w+ VERSION ([0-9.]+)", (ROOT / "CMakeLists.txt").read_text()).group(1)
     plist = (ROOT / "packaging" / "macos" / "Info.plist").read_text().replace("@VERSION@", version)
     (app / "Info.plist").write_text(plist)
