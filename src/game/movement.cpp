@@ -50,6 +50,9 @@ static const MoveSetting kSettings[] = {
 	{ "move_stop_holstered", "STOP HOLSTERED",
 	  "On: stopping a run leaves the weapon holstered (no stop-and-draw at all; drawing it later takes its own animation). Off: he stops with the weapon out, as in the original.",
 	  kMoveToggle, 0, nullptr, 0, "", 0 },
+	{ "move_run_start_stop", "STOP AFTER A CUT RUN START",
+	  "Classic movement. On: letting go while he winds up to run plays the stop-and-draw, as in the original. Off: he takes a walking step and stands (ScummVM). Modern has its own stop rules.",
+	  kMoveToggle, 1, nullptr, 0, "", 0 },
 	{ "move_stop_cancel", "MOVING CANCELS STOP",
 	  "On: moving again cuts the stop-and-draw short. Off: it always plays to the end.",
 	  kMoveToggle, 1, nullptr, 0, "", 0 },
@@ -206,6 +209,7 @@ const MoveTuning &moveTuning() {
 	mode.toLowercase();
 	g_tuning.sideOrderOriginal = value("move_side_order_original") != 0;
 	g_tuning.turnInStride = value("move_turn_in_stride") != 0;
+	g_tuning.runStartStop = value("move_run_start_stop") != 0;
 	if (mode == "classic")
 		return g_tuning;
 	MoveTuning &t = g_tuning;

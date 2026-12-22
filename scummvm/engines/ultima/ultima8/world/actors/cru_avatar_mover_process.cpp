@@ -527,9 +527,14 @@ void CruAvatarMoverProcess::handleNormalMode() {
 	// step for a moment as the stick passed through the walk zone on its way
 	// back to the centre, still stops with the weapon out, as a run does; only
 	// walking stops holstered (see modernInterrupt).
+	// Classic: the original (1130:12d6) plays the stop-and-draw 0x27 when the
+	// keys are let go during the run start (0x26/0x22) too, not only while
+	// running (move_run_start_stop).
 	const bool ranLast = lastanim == Animation::run ||
 		(Templar::modernMovement() && _modernRan &&
-		 (lastanim == Animation::startRun || lastanim == Animation::stand || lastanim == Animation::walk));
+		 (lastanim == Animation::startRun || lastanim == Animation::stand || lastanim == Animation::walk)) ||
+		(!Templar::modernMovement() && Templar::moveTuning().runStartStop &&
+		 (lastanim == Animation::startRun || lastanim == Animation::startRunSmallWeapon));
 	if (!hasMovementFlags(MOVE_ANY_DIRECTION) && ranLast) {
 		_modernRan = false;
 #else

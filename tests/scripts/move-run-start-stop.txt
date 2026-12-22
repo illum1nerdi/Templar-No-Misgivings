@@ -1,0 +1,23 @@
+#! --set movement=classic
+# Classic movement: letting go of the run during its wind-up (start run,
+# action 0x26). The original's key handler (1130:12d6) plays
+# the stop-and-draw 0x27 then, as it does when a run is let go; ScummVM stood
+# him up (off: a walking step, then standing). Debug switch STOP AFTER A CUT RUN START
+# (move_run_start_stop, on).
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   do teleport 61328 60808 0    # a long corridor
++100   key press c                  # draw the weapon
++100   pad axis lx -1.0             # run screen-left (turns to face it first)
++250   pad axis lx 0
++200   pad axis lx -1.0             # off again, already facing the way
++20    expect anim 38               # winding up (start run)
++1     pad axis lx 0                # let go during the wind-up
++60    expect anim 39               # then the stop-and-draw, as the original
++1     expect combat on
++60    quit
