@@ -193,7 +193,16 @@ int16 MainActor::addItemCru(Item *item, bool showtoast) {
 			} else {
 				item->setQuality(winfo->_clipSize);
 			}
+#ifdef TEMPLAR
+			// Only for an item outside the map: setting the location of one
+			// still in a map chunk list made moveToContainer look for it in
+			// the wrong chunk, so it stayed in the list while carried (and a
+			// map change then wrote the carried weapon back into the map).
+			if (!item->hasExtFlags(Item::EXT_INCURMAP))
+				item->setLocation(pt);
+#else
 			item->setLocation(pt);
+#endif
 			item->moveToContainer(this);
 			if (!_activeWeapon)
 				_activeWeapon = item->getObjId();
@@ -1283,6 +1292,10 @@ uint32 MainActor::I_switchMap(const uint8 *args,
 	ARG_UINT16(mapnum);
 	MainActor *av = getMainActor();
 	if (av) {
+#ifdef TEMPLAR
+		if (GAME_IS_CRUSADER)
+			World::get_instance()->setCruMissionReset();
+#endif
 		av->teleport(mapnum, 0x1e); // CONSTANT
 	}
 	return 0;

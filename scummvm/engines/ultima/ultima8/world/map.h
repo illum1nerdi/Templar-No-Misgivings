@@ -42,6 +42,10 @@ public:
 	~Map();
 
 	void clear();
+#ifdef TEMPLAR
+	//! Delete the items that are not from FIXED.DAT (created or dropped).
+	void clearDynamic();
+#endif
 
 	void loadNonFixed(Common::SeekableReadStream *rs);
 	void loadFixed(Common::SeekableReadStream *rs);

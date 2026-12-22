@@ -59,6 +59,15 @@ void Map::clear() {
 	_dynamicItems.clear();
 }
 
+#ifdef TEMPLAR
+void Map::clearDynamic() {
+	for (auto *item : _dynamicItems) {
+		delete item;
+	}
+	_dynamicItems.clear();
+}
+#endif
+
 void Map::loadNonFixed(Common::SeekableReadStream *rs) {
 	loadFixedFormatObjects(_dynamicItems, rs, 0);
 }
