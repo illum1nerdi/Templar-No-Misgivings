@@ -120,9 +120,11 @@ static const SettingKey kSettings[] = {
 	{ "full_battery_start", "full_battery_start", "bool", "Start a new game with the battery full (2500). Off keeps the original's 2400 from mission 1's start." },
 	{ "frame_limiting", "frameLimit", "bool", "Limit the game's speed so it doesn't run too fast." },
 	{ "frame_skipping", "frameSkip", "bool", "Skip animation frames when the computer is too slow." },
-	{ "camera_with_silencer", "camera_on_player", "bool", "The camera follows the Silencer instead of snapping between areas." },
-	{ "camera_smoothing_ms", "camera_smoothing_ms", "int", "How softly the camera follows the Silencer, in ms (0-1000; about how far behind him it runs).\n"
-	                                                    "# It scrolls evenly at the display's rate instead of jumping with his steps. 0 = locked to him." },
+	{ "camera_with_silencer", "camera_on_player", "bool", "The camera follows the Silencer. Off: the original's camera (holds still, snaps to set\n"
+	                                                    "# views in some areas, jumps ahead when he nears the edge of the screen)." },
+	{ "camera_smoothing_ms", "camera_smoothing_ms", "int", "How softly the camera moves, in ms (0-1000; about how far behind him it runs).\n"
+	                                                    "# It scrolls evenly at the display's rate instead of jumping with his steps, and glides the\n"
+	                                                    "# original camera's jumps. 0 = locked to him, or the original camera jumps at once." },
 	{ "camera_keep_in_level", "camera_keep_in_level", "bool", "Mothballed experiment, off: keep the camera in the level (it stops scrolling where it\n"
 	                                                    "# would show more of what's behind the walls round the Silencer). The camera_edge_ settings tune it." },
 	{ "camera_edge_margin", "camera_edge_margin", "int", "Debug, with camera_keep_in_level: how far past what he can see (the floor and walls round him)\n"
@@ -196,7 +198,7 @@ static const SettingKey kSettings[] = {
 	                                             "# (the original skips the pump crouched and fires about twice as fast). Off: every weapon as the original." },
 	{ "aim_mode", "aim_mode", "text", "precise (default: the Silencer's shots leave his gun's barrel and land very close to the aim crosshair,\n"
 	                                   "# shotgun blasts in a narrow cone around it) or original (from near his feet, the original's wide spread)." },
-	{ "auto_aim", "auto_aim", "bool", "Shots go to the best target ahead, marked by the targeting reticle (the original). Off: no lock-on, no reticle; shots go to the aim crosshair." },
+	{ "auto_aim", "auto_aim", "bool", "Shots go to the best target ahead, marked by the targeting reticle (the original). Off: no lock-on, no reticle; shots go along the aim crosshair's line, at the height of the first target on it (so short robots and wall turrets can be hit)." },
 	{ "bullet_tracers", "bullet_tracers", "bool", "A glowing streak along each bullet the Silencer fires (drawing only). Off: as the original, only the splash where it lands." },
 	{ "search_auto_target", "search_auto_target", "bool", "Always mark the nearest item you can search or use. The search button steps through the rest in reach." },
 	{ "search_highlight", "search_highlight", "text", "How the search marks an item: outline (traced around the item, the default) or triangles (the game's own marker)." },

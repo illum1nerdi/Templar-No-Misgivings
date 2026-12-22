@@ -4,9 +4,9 @@
     "movie starts after the grey fade (40 frames)",
     "tick 114: search auto 9263 shape 0x102 (nearest)",
     "tick 251: search nearer 9203 shape 0x550, waiting",
-    "firedist to 10802 (dx 600 dy 0) facing 4: 18",
-    "firedist to 10803 (dx 140 dy 0) facing 4: 3",
-    "firedist to 10804 (dx 1000 dy 0) facing 4: 0",
-    "firedist to 10805 (dx 40 dy -200) facing 0: 5"
+    "firedist to 10981 (dx 600 dy 0) facing 4: 18",
+    "firedist to 10982 (dx 140 dy 0) facing 4: 3",
+    "firedist to 10983 (dx 1000 dy 0) facing 4: 0",
+    "firedist to 10984 (dx 40 dy -200) facing 0: 5"
   ]
 }

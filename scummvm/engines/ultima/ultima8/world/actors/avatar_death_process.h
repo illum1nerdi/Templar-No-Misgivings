@@ -37,6 +37,8 @@ public:
 #ifdef TEMPLAR
 	//! Kernel ticks (60 Hz) from the death sound to the main menu: 5 s (Illuminerdi).
 	static const int kCruDeathMenuDelay = 300;
+	//! Kernel ticks from the killing hit to "Silencer terminated" (DOS: 181).
+	static const int kCruDeathSoundDelay = 181;
 #endif
 
 	bool loadData(Common::ReadStream *rs, uint32 version);

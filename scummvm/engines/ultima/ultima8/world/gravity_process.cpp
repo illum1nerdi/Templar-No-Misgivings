@@ -26,6 +26,7 @@
 #include "ultima/ultima8/usecode/uc_list.h"
 #include "ultima/ultima8/world/loop_script.h"
 #ifdef TEMPLAR
+#include "common/config-manager.h"
 #include "game/falling.h"
 #include "game/templar-search.h"
 #endif
@@ -128,6 +129,13 @@ void GravityProcess::run() {
 		return;
 	}
 
+#ifdef TEMPLAR
+	// CRUSADER.EXE 1038:06d2 (the controlled NPC's branch, see cruFall):
+	// gravity is taken off before the move and given back on a floor hit.
+	const bool cruFallNow = cruFall(actor);
+	if (cruFallNow)
+		_zSpeed -= _gravity;
+#endif
 	int32 tx, ty, tz;
 	tx = pt.x + _xSpeed;
 	ty = pt.y + _ySpeed;
@@ -155,9 +163,18 @@ void GravityProcess::run() {
 #endif
 	if (dist == 0x4000 && !hititemid) {
 		// didn't hit anything.
+#ifdef TEMPLAR
+		if (!cruFallNow)
+#endif
 		_zSpeed -= _gravity;
 		return;
 	}
+#ifdef TEMPLAR
+	if (cruFallNow) {
+		cruFallHit(actor, dirs);
+		return;
+	}
+#endif
 
 	// TODO: after doing a partial move we may still want to do another
 	// partial move in this ::run() call to move the full speed this frame.
@@ -172,6 +189,26 @@ void GravityProcess::run() {
 	// the blocked directions
 
 
+#ifdef TEMPLAR
+	// CRUSADER.EXE 1038:06d2: anything but the controlled NPC (10a0:00c1)
+	// that hits the floor stops there, after any wall on the same hit has
+	// changed its speeds. It neither bounces nor slips off an edge it only
+	// partly rests on (ScummVM slid it off at 16 per run). The controlled
+	// NPC keeps ScummVM's handling, which the Templar edge-slide fixes
+	// (#84, #207) are built on.
+	const bool cruOriginal = GAME_IS_REMORSE &&
+		(!actor || actor->getObjId() != World::get_instance()->getControlledNPCNum());
+	if (cruOriginal && (dirs & 4) && _zSpeed < 0) {
+		if (dirs & 3)
+			cruWallHit(item, actor != nullptr, dirs);
+		if (_logLanding)
+			Templar::logEvent("gravity floor stop %u dirs %u", item->getObjId(), dirs);
+		item->clearFlag(Item::FLG_BOUNCING);
+		terminateDeferred();
+		fallStopped();
+		return;
+	}
+#endif
 	// only blocked going down?
 	if (dirs == 4 && _zSpeed < 0) {
 
@@ -344,12 +381,21 @@ void GravityProcess::run() {
 		int zspeedold = _zSpeed;
 #endif
 
+#ifdef TEMPLAR
+		// Not the controlled NPC: he keeps ScummVM's bounce (see above).
+		if (cruOriginal) {
+			cruWallHit(item, actor != nullptr, dirs);
+		} else {
+#endif
 		if (dirs & 1)
 			_xSpeed = -_xSpeed / 2;
 		if (dirs & 2)
 			_ySpeed = -_ySpeed / 2;
 		if (dirs & 4)
 			_zSpeed = -_zSpeed / 2;
+#ifdef TEMPLAR
+		}
+#endif
 
 #ifdef BOUNCE_DIAG
 		debugC(kDebugObject, "item %u bounce [%u]: speed was (%d, %d, %d) new speed (%d, %d, %d)",
@@ -613,6 +659,184 @@ Common::String GravityProcess::dumpInfo() const {
 
 
 #ifdef TEMPLAR
+// CRUSADER.EXE 1038:06d2 divides speeds by 4 as ((v < 0 ? v + 1 : v) >> 2).
+static int32 cruQuarter(int32 v) {
+	return (v < 0 ? v + 1 : v) >> 2;
+}
+
+void GravityProcess::cruWallHit(Item *item, bool isNpc, uint8 dirs) {
+	// CRUSADER.EXE 1038:06d2, a hit that is not only the floor: a
+	// low-friction item gets a random nudge (the original's "drop the wall
+	// bits unless 0x400" is dead code: 0x400 is set on every hit just
+	// before it); the others lose 3/4 of their x/y speed; z
+	// keeps a quarter when z itself was not blocked; a wall reverses the
+	// speed on its axis, but an NPC just stops there. ScummVM halved and
+	// reversed the speed on each blocked axis.
+	const int32 oldx = _xSpeed, oldy = _ySpeed, oldz = _zSpeed;
+	const bool sliding = _slipCount > 0;
+	if (!sliding) {
+		if (item->hasFlags(Item::FLG_LOW_FRICTION)) {
+			Common::RandomSource &rs = Ultima8Engine::get_instance()->getRandomSource();
+			const int r = rs.getRandomNumber(11);
+			if (r < 4)
+				_xSpeed += (_xSpeed < 0) ? 1 : (_xSpeed > 0 ? -1 : 0);
+			else if (r < 8)
+				_ySpeed += (_ySpeed < 0) ? 1 : (_ySpeed > 0 ? -1 : 0);
+			else if (r == 8)
+				_xSpeed++;
+			else if (r == 9)
+				_xSpeed--;
+			else if (r == 10)
+				_ySpeed++;
+			else
+				_ySpeed--;
+		}
+		if (!item->hasFlags(Item::FLG_LOW_FRICTION) || (dirs & 3)) {
+			_xSpeed = cruQuarter(_xSpeed);
+			_ySpeed = cruQuarter(_ySpeed);
+		}
+	}
+	if (!(dirs & 4))
+		_zSpeed = cruQuarter(_zSpeed);
+	else
+		_zSpeed = -_zSpeed / 2; // upward hits only: floor hits stop in run()
+	if (dirs & 1)
+		_xSpeed = (isNpc && !sliding) ? 0 : -_xSpeed;
+	if (dirs & 2)
+		_ySpeed = (isNpc && !sliding) ? 0 : -_ySpeed;
+	if (_logLanding)
+		Templar::logEvent("gravity wall hit %u dirs %u speed %d %d %d -> %d %d %d", item->getObjId(), dirs,
+		         oldx, oldy, oldz, _xSpeed, _ySpeed, _zSpeed);
+}
+
+bool GravityProcess::cruFall(const Actor *actor) const {
+	if (!GAME_IS_REMORSE || !actor || actor->getObjId() != World::get_instance()->getControlledNPCNum())
+		return false;
+	return !ConfMan.hasKey("fall_original") || ConfMan.getBool("fall_original");
+}
+
+uint8 GravityProcess::cruCornerSupport(const Item *item) {
+	// CRUSADER.EXE 1038:0072 (via 1038:0000): which quarters of the item's
+	// footprint rest on something solid whose top is exactly at the item's
+	// feet: 8 = low x low y, 4 = low x high y, 1 = high x low y, 2 = high x
+	// high y; 0x10 when two opposite quarters do (fully supported). Support
+	// needs the solid bit on both (or the damaging bit on both: 1010:0000).
+	LOOPSCRIPT(script, LS_TOKEN_TRUE);
+	UCList list(2);
+	World::get_instance()->getCurrentMap()->surfaceSearch(&list, script, sizeof(script), item, false, true, false);
+	const Box b = item->getWorldBox();
+	const int32 x0 = b._x - b._xd + 1, y0 = b._y - b._yd + 1;
+	const int32 loX = (x0 + b._x) >> 1, hiX = (x0 + b._x + 1) >> 1;
+	const int32 loY = (y0 + b._y) >> 1, hiY = (y0 + b._y + 1) >> 1;
+	const uint32 mask = ShapeInfo::SI_SOLID | ShapeInfo::SI_DAMAGING;
+	const uint32 mine = item->getShapeInfo()->_flags & mask;
+	uint8 c = 0;
+	for (unsigned int i = 0; i < list.getSize(); i++) {
+		const Item *s = getItem(list.getuint16(i));
+		if (!s || !(s->getShapeInfo()->_flags & mine))
+			continue;
+		const Box sb = s->getWorldBox();
+		const int32 sx0 = sb._x - sb._xd + 1, sy0 = sb._y - sb._yd + 1;
+		if (sx0 <= loX) {
+			if (sy0 <= loY)
+				c |= 8;
+			if (hiY <= sb._y)
+				c |= 4;
+		}
+		if (hiX <= sb._x) {
+			if (sy0 <= loY)
+				c |= 1;
+			if (hiY <= sb._y)
+				c |= 2;
+		}
+	}
+	if (((c & 8) && (c & 2)) || ((c & 4) && (c & 1)))
+		c |= 0x10;
+	return c;
+}
+
+// CRUSADER.EXE 1038:06d2 nudges a speed under 16 on a ledge 4 further on
+// (a still one to 0 or -4 at random).
+static int32 cruEdgeNudge(int32 v) {
+	if (ABS(v) >= 16)
+		return v;
+	if (v > 0)
+		return v + 4;
+	if (v < 0)
+		return v - 4;
+	return Ultima8Engine::get_instance()->getRandomSource().getRandomNumber(1) ? 0 : -4;
+}
+
+void GravityProcess::cruFallHit(Actor *actor, uint8 dirs) {
+	// CRUSADER.EXE 1038:06d2, the controlled NPC (10a0:00c1) hitting
+	// something: before he starts sliding (+0x3a), x/y lose 3/4; z keeps a
+	// quarter unless z itself was blocked; a wall stops him on its axis
+	// (while sliding it sends him back). On the floor, the gravity taken
+	// this run is given back and, falling, the quarters of his footprint
+	// that rest on something push him 4 away from it; resting on two
+	// opposite quarters ends the fall, else speeds under 16 grow 4 off the
+	// ledge, z is 0 and he slides on until he drops. ScummVM slipped him
+	// off at 16 at once, and only when his middle (Templar) was unsupported.
+	const int32 oldx = _xSpeed, oldy = _ySpeed, oldz = _zSpeed;
+	// The original's sweep blocks each axis on its own: when only the fall
+	// was stopped, he still moves this run's x/y (ScummVM's move stops
+	// whole at the first hit).
+	if ((dirs & 4) && !(dirs & 3) && (oldx || oldy)) {
+		const Point3 at = actor->getLocation();
+		uint8 more = 0;
+		ObjId hit = 0;
+		actor->collideMove(at.x + oldx, at.y + oldy, at.z, false, false, &hit, &more);
+		dirs |= more & 3;
+	}
+	const bool sliding = _slipCount > 0;
+	if (!sliding) {
+		_xSpeed = cruQuarter(_xSpeed);
+		_ySpeed = cruQuarter(_ySpeed);
+	}
+	if (!(dirs & 4))
+		_zSpeed = cruQuarter(_zSpeed);
+	if (dirs & 1)
+		_xSpeed = sliding ? -_xSpeed : 0;
+	if (dirs & 2)
+		_ySpeed = sliding ? -_ySpeed : 0;
+	actor->setFlag(Item::FLG_BOUNCING);
+	uint8 c = 0;
+	if (dirs & 4) {
+		_zSpeed += _gravity;
+		if (_zSpeed < 1) {
+			c = cruCornerSupport(actor);
+			if ((c & 9) && !(c & 6))
+				_ySpeed += 4;
+			if ((c & 3) && !(c & 0xc))
+				_xSpeed -= 4;
+			if ((c & 6) && !(c & 9))
+				_ySpeed -= 4;
+			if ((c & 0xc) && !(c & 3))
+				_xSpeed += 4;
+		}
+		if (c & 0x10) {
+			if (_logLanding)
+				Templar::logEvent("fall rests %u dirs %u support 0x%X", actor->getObjId(), dirs, c);
+			actor->clearFlag(Item::FLG_BOUNCING);
+			terminateDeferred();
+			fallStopped();
+			return;
+		}
+		_xSpeed = cruEdgeNudge(_xSpeed);
+		_ySpeed = cruEdgeNudge(_ySpeed);
+		_zSpeed = 0;
+		// Templar safety (as before): a slide that never gets him off,
+		// boxed in on a ledge, ends after 30 runs where he stands.
+		if (++_slipCount >= 30) {
+			restOnEdge(actor);
+			return;
+		}
+	}
+	if (_logLanding)
+		Templar::logEvent("fall hit %u dirs %u support 0x%X speed %d %d %d -> %d %d %d", actor->getObjId(), dirs, c,
+		         oldx, oldy, oldz, _xSpeed, _ySpeed, _zSpeed);
+}
+
 void GravityProcess::restOnEdge(Item *item) {
 	if (_itemNum == World::get_instance()->getControlledNPCNum()) {
 		const Point3 at = item->getLocation();

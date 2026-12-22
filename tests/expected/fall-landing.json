@@ -10,7 +10,21 @@
     "landing npc 1 anim 0x0 height 24: land",
     "landing npc 1 anim 0x0 height 23: none",
     "landing npc 2 anim 0x0 height 40: none",
-    "tick 71: search auto 9263 shape 0x102 (nearest)",
-    "landing npc 1 anim 0x1020 height 84: land"
+    "tick 69: search auto 9263 shape 0x102 (nearest)",
+    "hit force 1 on 9119: 16",
+    "hit force 1 on 9097: 18",
+    "hit force 1 on 9098: 18",
+    "hit force 1 on 9116: 18",
+    "hit force 1 on 9122: 18",
+    "hit force 1 on 9123: 18",
+    "hit force 1 on 9124: 18",
+    "fall rests 1 dirs 4 support 0x1F",
+    "landing npc 1 anim 0x1020 height 84: land",
+    "hit force 1 on 9097: 0",
+    "hit force 1 on 9098: 0",
+    "hit force 1 on 9116: 0",
+    "hit force 1 on 9122: 0",
+    "hit force 1 on 9123: 0",
+    "hit force 1 on 9124: 0"
   ]
 }

@@ -217,8 +217,8 @@ games/cru_game.cpp	CruGame::playDemoScreen	na		demo only
 games/cru_game.cpp	CruGame::playEndgameMovie	na		movie glue (O01)
 games/cru_game.cpp	CruGame::playIntroMovie	checked		T01 intro (audio.md); port shows its own missing-file dialog
 games/cru_game.cpp	CruGame::playIntroMovie2	na		movie glue (T02)
-games/cru_game.cpp	CruGame::startGame	todo	1020:0000	new game: Silencer set up in 10e8:3854 (str/hp/int/mana here: 75, NPC data hp, 5000, 2500); difficulty 1478:0852 -> 7e2d; first items via 13e8:0330 (#88). Needs its own slice
-games/cru_game.cpp	CruGame::startInitialUsecode	todo	1020:0000	StartCrusaderProcess vs the rest of 1020:0000 (intro movies 0x4ae/0x4b2, difficulty gump 13c8:0000, palette jumps): compare
+games/cru_game.cpp	CruGame::startGame	checked	1020:0000	new-game branch of 1020:0000 calls 10e8:3854 for obj 1: keycards cleared (3d43, 7e2f = 0), stasis flag 7e24 = 0, 7e26 (dword) / 7e2a / 7e33 = 0, difficulty 7e2d forced to 3 unless 1..4 (then 0852 from the gump if > 0), hp (NPC rec +0) = 0x96 = 150, unbreak (10a0:260f) + clear NPC +0x13 bit0, frame 0 (10a0:0810). ScummVM: str 75, hp = NPCDAT max hp (150 at runtime, checked with a state dump), int 5000, mana 2500, location 0, switchMap 0. Same in effect (energy start not set in 3854: comes with the NPC record; not traced)
+games/cru_game.cpp	CruGame::startInitialUsecode	checked	1020:0000	starts StartCrusaderProcess (the 1020:0000 sequence, see StartCrusaderProcess::run); a save slot loads instead, as the original's gump result 1 path (1050:02f1). Same in effect
 games/cru_game.cpp	CruGame::writeSaveInfo	na		our save format
 games/cru_game.cpp	CruGame::~CruGame	na		
 games/game.cpp	Game::Game	na		
@@ -259,7 +259,7 @@ games/game_info.cpp	GameInfo::match	na		port game detection
 games/game_info.cpp	GameInfo::save	na		port game detection
 games/start_crusader_process.cpp	StartCrusaderProcess::StartCrusaderProcess	na		port
 games/start_crusader_process.cpp	StartCrusaderProcess::loadData	na		our save format
-games/start_crusader_process.cpp	StartCrusaderProcess::run	todo	1020:0000	game start order (intro movies, difficulty gump, palette, first items): compare with 1020:0000 together with CruGame::startGame
+games/start_crusader_process.cpp	StartCrusaderProcess::run	checked	1020:0000	1020:0000 order: palette black (1440:07da), intro movies 0x4ae/0x4b2 (looped while 0858 attract flag), target list alloc 1120:0000, difficulty gump 13c8:0000 run modally (1320:1588; result 0 = new game, 1 = load/other), then new game: Silencer setup 10e8:3854, datalink 0x4D4 created at his location and picked up (13e8:0330, flag 0), smiley 0x598 created into him (10a0:1328), camera moveTo 1180:0cba, teleport to egg 0x1e on map 1 (1090:04ce(1,0x1e,1)), gumps 1278:0616/083a, stasis off (10e8:36e1 -> 3696(0)), unpause 13e8:0ef9. ScummVM: same items, teleport(1, 0x1e), stasis off; Templar palette black (PR #176). setShieldType(1) has no counterpart in 1020:0000 (shield comes with the NPC record, not traced). Same in effect
 games/start_crusader_process.cpp	StartCrusaderProcess::saveData	na		our save format
 games/start_u8_process.cpp	StartU8Process::StartU8Process	u8		
 games/start_u8_process.cpp	StartU8Process::loadData	u8		
@@ -1091,6 +1091,7 @@ kernel/kernel.cpp	Kernel::assignPID	na		process bookkeeping (port side)
 kernel/kernel.cpp	Kernel::canSave	na		our save format
 kernel/kernel.cpp	Kernel::findProcess	na		process bookkeeping (port side)
 kernel/kernel.cpp	Kernel::getNumProcesses	na		process bookkeeping (port side)
+kernel/kernel.cpp	Kernel::getNumProcessesCruExclude	fixed	11d0:0977	usecode 0x78 count: item exact, type 0xC = any
 kernel/kernel.cpp	Kernel::getProcess	na		process bookkeeping (port side)
 kernel/kernel.cpp	Kernel::indexProcess	na		process bookkeeping (port side)
 kernel/kernel.cpp	Kernel::kernelStats	na		process bookkeeping (port side)
@@ -1102,7 +1103,7 @@ kernel/kernel.cpp	Kernel::loadProcess	na		our save format
 kernel/kernel.cpp	Kernel::processTypes	na		process bookkeeping (port side)
 kernel/kernel.cpp	Kernel::reindexItem	na		process bookkeeping (port side)
 kernel/kernel.cpp	Kernel::reset	na		process bookkeeping (port side)
-kernel/kernel.cpp	Kernel::runProcesses	todo	11d0:0255	orig runs process slots by type&0x1f against a tick slot ([39c9]); gravity is on a 5-tick slot (PR #187); compare the per-type schedule
+kernel/kernel.cpp	Kernel::runProcesses	checked	11d0:0255	not a time-slot scheduler: byte +8 & 0x1f is a run level; a pass runs every ready process (not terminated +0x16 bit 3, not suspended bit 0, no wait +0x24, no +0x18 bit 0x1000) whose level = current level 1478:39c9, or level 0x1e/0x1f, or flag +0x16 bit 1 (any level); +0x16 bit 6 skips one pass (11d0:19cd). When the current level empties, 11d0:0445 picks the highest level present (modal loops). DOS run (schedprobe.py, m1play): level 1 all the time, 37 procs at 1 and 4 at 31; many passes per 60 Hz tick, so timing comes from each process's own sleeps/waits (gravity's 5-tick rate is its own). Same effect as ScummVM's loop (pausing by modal gumps instead of levels)
 kernel/kernel.cpp	Kernel::save	na		our save format
 kernel/kernel.cpp	Kernel::setNextProcess	na		process bookkeeping (port side)
 kernel/kernel.cpp	Kernel::unindexProcess	na		process bookkeeping (port side)
@@ -1139,7 +1140,7 @@ kernel/object.cpp	Object::saveData	na		our save format
 kernel/object.cpp	Object::~Object	na		object id bookkeeping (port side; original uses fixed object arrays)
 kernel/object_manager.cpp	ObjectManager::ObjectManager	na		object id bookkeeping (port side; original uses fixed object arrays)
 kernel/object_manager.cpp	ObjectManager::allow64kObjects	na		object id bookkeeping (port side; original uses fixed object arrays)
-kernel/object_manager.cpp	ObjectManager::assignActorObjId	na		object id bookkeeping (port side; original uses fixed object arrays)
+kernel/object_manager.cpp	ObjectManager::assignActorObjId	fixed	10e8:2378	Crusader NPC slot: 10e8:2378 pops the free NPC list 10a8:2759 (head 7dde); freed slots are pushed to the front (10a8:1aef), so the last freed is reused first (Templar idMan LIFO for actors); every map load rebuilds the free list lowest first (10a8:05e3 loop 255..2: World::switchMap -> idMan::sortFree). List empty: steals a dead NPC's slot except shapes 0x3ac/0x4dc/0x524/0x4d9/0x4e0 (not ported, needs 254 NPCs)
 kernel/object_manager.cpp	ObjectManager::assignObjId	na		object id bookkeeping (port side; original uses fixed object arrays)
 kernel/object_manager.cpp	ObjectManager::clearObjId	na		object id bookkeeping (port side; original uses fixed object arrays)
 kernel/object_manager.cpp	ObjectManager::getObject	na		object id bookkeeping (port side; original uses fixed object arrays)
@@ -1283,9 +1284,9 @@ ultima8.cpp	Ultima8Engine::isAvatarControlled	na		engine/port glue (startup, pat
 ultima8.cpp	Ultima8Engine::load	na		our save format
 ultima8.cpp	Ultima8Engine::loadGameState	na		our save format
 ultima8.cpp	Ultima8Engine::loadGameStream	na		our save format
-ultima8.cpp	Ultima8Engine::moveKeyDownRecently	todo		lead: original I_moveKeyDownRecently (10a0:433a) returns 1478:31a2, which looks like a key-is-down flag (cleared in keyboard reset 11d0:1fc1, polled by press-any-key loops 1400:0a99, 13f0:03f4), not a 2 s window; writer not found (likely keyboard ISR outside a Ghidra function). Needs a DOS run
-ultima8.cpp	Ultima8Engine::moveKeyEvent	todo		lead: original I_moveKeyDownRecently (10a0:433a) returns 1478:31a2, which looks like a key-is-down flag (cleared in keyboard reset 11d0:1fc1, polled by press-any-key loops 1400:0a99, 13f0:03f4), not a 2 s window; writer not found (likely keyboard ISR outside a Ghidra function). Needs a DOS run
-ultima8.cpp	Ultima8Engine::newGame	todo		compare with new game 1020:0127 and game start 1020:0000
+ultima8.cpp	Ultima8Engine::moveKeyDownRecently	fixed	10a0:433a	batch 93: Crusader returns Templar::heldInputCount() != 0 = keys and pad buttons held now, tracked from raw events in OSystem_SDL3::pollEvent before the keymapper (1478:31a2 = held key count, INT 9 11d0:3574); ScummVM: a mover action in the last 2 s. Callers: SURCAMNS/SURCAMEW camera views (until held, polls every 0x32 ticks) and class 865 EVENT. Test key-held-check
+ultima8.cpp	Ultima8Engine::moveKeyEvent	na	11d0:3574	Crusader no longer reads it (moveKeyDownRecently uses held input, batch 93); the original's INT 9 handler 11d0:3574 is replaced by Templar::noteHeldInput
+ultima8.cpp	Ultima8Engine::newGame	na	1020:0000	engine glue (reset kernel/world, CruGame::startGame, startInitialUsecode); 1020:0127 lies inside 1020:0000 (its new-game branch), compared under CruGame::startGame / StartCrusaderProcess::run
 ultima8.cpp	Ultima8Engine::openConfigDialog	na		engine/port glue (startup, paths, events, paint, settings)
 ultima8.cpp	Ultima8Engine::paint	na		engine/port glue (startup, paths, events, paint, settings)
 ultima8.cpp	Ultima8Engine::pauseEngineIntern	na		engine/port glue (startup, paths, events, paint, settings)
@@ -1328,7 +1329,9 @@ usecode/uc_list.cpp	UCList::load	na		our save format
 usecode/uc_list.cpp	UCList::removeString	na		usecode VM data container (port side)
 usecode/uc_list.cpp	UCList::save	na		our save format
 usecode/uc_list.cpp	UCList::stringInList	na		usecode VM data container (port side)
+usecode/uc_list.cpp	UCList::subtractListFirstCru	fixed	1428:0a9a	Templar helper for usecode 0x1B: first match per element (DOS 1428:0a9a)
 usecode/uc_list.cpp	UCList::subtractStringList	na		usecode VM data container (port side)
+usecode/uc_list.cpp	UCList::subtractStringListFirstCru	fixed	1428:0a9a	Templar helper for usecode 0x1A: first equal string per element, freed (DOS 1428:0a9a)
 usecode/uc_list.cpp	UCList::unionStringList	na		usecode VM data container (port side)
 usecode/uc_machine.cpp	UCMachine::I_dummyProcess	u8		Ultima 8 intrinsic table only
 usecode/uc_machine.cpp	UCMachine::I_false	na		No Regret intrinsic table only
@@ -1343,7 +1346,7 @@ usecode/uc_machine.cpp	UCMachine::assignPointer	na		usecode VM bookkeeping (stri
 usecode/uc_machine.cpp	UCMachine::assignString	na		usecode VM bookkeeping (strings, lists, pointers; port side)
 usecode/uc_machine.cpp	UCMachine::dereferencePointer	na		usecode VM bookkeeping (strings, lists, pointers; port side)
 usecode/uc_machine.cpp	UCMachine::duplicateString	na		usecode VM bookkeeping (strings, lists, pointers; port side)
-usecode/uc_machine.cpp	UCMachine::execProcess	todo		usecode interpreter: per-opcode check vs the original not done (opcode table likely 1478:4ce8, 125 entries)
+usecode/uc_machine.cpp	UCMachine::execProcess	fixed	1418:038b	interpreter 1418:038b (switch on opcode, jump table 1418:3d9f; INTER.C 'Undefined token' halts the game). Fixed: 0x78 process exclude counts like 11d0:0977 (item exact, 0xC = any type, 6 exact; Kernel::getNumProcessesCruExclude); 0x44 index past the list end pushes 0; 0x57 spawn of a child already done after its first run: result to spawner, temp 0 (no tick-late wait). 0x70/0x73 area search box = item origin +- range, no footprint (10c0:0771/0a46): ScummVM's usecode path passes no check item, same. Also fixed: 0x12 sign-extends the word into temp (1418:3d09); 0x1A/0x1B remove only the first match per source element (1428:0a9a) and list 0 is an empty list; 0x38 with list 0 pops the element and pushes 0; 0x75/0x76 with list 0 loop zero times (port crashed). Left (not reached by shipped EUSECODE.FLX or no gameplay effect): 0x03 pop huge keeps SP, 0x09 doesn't pop the value, 0x10 near call, 0x18/0x27/0x55/0x56/0x58/0x68/0x6a unimplemented (0 uses), 0x70/0x73 lazy iterator vs snapshot list. Opcode usage scan of EUSECODE.FLX v1.21 by subagents
 usecode/uc_machine.cpp	UCMachine::freeList	na		usecode VM bookkeeping (strings, lists, pointers; port side)
 usecode/uc_machine.cpp	UCMachine::freeString	na		usecode VM bookkeeping (strings, lists, pointers; port side)
 usecode/uc_machine.cpp	UCMachine::freeStringList	na		usecode VM bookkeeping (strings, lists, pointers; port side)
@@ -1449,10 +1452,10 @@ world/actors/actor.cpp	Actor::I_setStr	u8		Ultima 8 intrinsic table only (not in
 world/actors/actor.cpp	Actor::I_setTarget	checked	10e8:1e7e	same in effect (enemy-ai notes); demo address 10e8:1dfe is not a function
 world/actors/actor.cpp	Actor::I_setUnkByte	checked	10e8:3e10	+0x63
 world/actors/actor.cpp	Actor::I_setWithstandDeath	u8		Ultima 8 intrinsic table only (not in the Crusader tables)
-world/actors/actor.cpp	Actor::I_teleport	todo	10e8:29f2	10e8:29f2: on current map: leave fast area (10a0:2dad) only if the map changes, unlink 10a8:1ced + 10a8:2680; set x,y,z,map; then 1120:0066 frees the whole target list and 1120:0000 allocates an empty one (100 entries; ScummVM keeps 200 and never clears); camera moveTo 1180:0cba if obj 1 and the camera follows 1 (2bc6); relink on current map (10a8:24a8), no usecode justMoved event, no enter-fast-area. ScummVM: ethereal void then move (justMoved, leave/enter fast area). Before porting the target-list clear, check in DOS how the list refills (moveTo re-cache?). Batch 74: the target list only refills on enter fast area (10a0:2b30 adds targetable, not broken items via 1120:0098; also setShape 10a0:06a5 and unbreak 10a0:260f), so after a teleport only items that enter the fast area again are targets; check in DOS before porting
+world/actors/actor.cpp	Actor::I_teleport	deviation	10e8:29f2	10e8:29f2: on current map: leave fast area (10a0:2dad) only if the map changes, unlink 10a8:1ced + 10a8:2680; set x,y,z,map; then 1120:0066 frees the whole target list and 1120:0000 allocates an empty one (100 entries); camera moveTo 1180:0cba if obj 1 and the camera follows 1; relink (10a8:24a8), no justMoved event. The list only refills on enter fast area (10a0:2b30, setShape 06a5, unbreak 260f), so after a short teleport items that stay in the fast area can't be targeted until they leave and come back. Kept ScummVM (list kept, ethereal void + move): porting would only hide targets
 world/actors/actor.cpp	Actor::I_turnToward	checked	10e8:3263	= 1148:009c(npc, dir, dir16, 0): same; skips when dir == current or (no dir16 and dir is one step either side in 16 dirs) like ScummVM; shapes without 16 dirs round odd dirs up before the compare (turn anim loop is turnTowardDir's row)
 world/actors/actor.cpp	Actor::activeWeaponIsSmall	na		unused
-world/actors/actor.cpp	Actor::addFireAnimOffsets	todo		fire origin from the attack frame of the fire/kneel-fire anim: compare with the original bullet spawn (1138:09c9 area, aim-spread notes)
+world/actors/actor.cpp	Actor::addFireAnimOffsets	checked	1148:065d	1148:065d: first frame of the fire anim (1128:2105 translation, kneeling 10e8:2208) with attack offsets (1178:002e): x ((v<<5)>>11)<<4, y (v>>11)<<4 halved, z (b&0xf)<<3; same decoding as AnimFrame::cru_attack*. The crosshair uses only z (see CrosshairProcess::run)
 world/actors/actor.cpp	Actor::animDirMode	na		direction mode from anim data (data driven)
 world/actors/actor.cpp	Actor::areEnemiesNear	u8		Ultima 8 combat path (Crusader damage is receiveHitCru, fixed #168)
 world/actors/actor.cpp	Actor::assignObjId	na		object glue (construction, ids, debug)
@@ -1466,7 +1469,7 @@ world/actors/actor.cpp	Actor::createActorCru	checked		see docs/accuracy.md
 world/actors/actor.cpp	Actor::die	checked	1128:026b	death branch of 1128:026b: HP 0 (10e8:3556), kill all its processes but type 0x21 (11d0:0d0e), dead flag +0x13 bit 0 (10e8:201d) last, with 10a0:25d0 = out of target list + item flag 0x8000 (broken) unless already broken. Matches ScummVM's common part except that the original leaves the in-combat flag (+0x59 bit 3) set
 world/actors/actor.cpp	Actor::dieCru	fixed	1128:0cc7	fall direction in sixteenths (#170)
 world/actors/actor.cpp	Actor::dieU8	u8		
-world/actors/actor.cpp	Actor::doAnim	checked		see docs/accuracy.md
+world/actors/actor.cpp	Actor::doAnim	fixed	1150:0000	see docs/accuracy.md; batch 110: the anim process ctor 1150:0000 queues itself (11e0:1201 sets process flag 0x800 unless 0x1000, then 11d0:17db finds the last process of the same item and type and waits on it), so an NPC's animations play in order. Fixed for NPCs (Actor::_cruLastAnimPid): ScummVM started each at once and skipped one while another held ACT_ANIMLOCK, so a pathfinder restarted mid-step burned all its steps in one tick. The Silencer keeps ScummVM's (movement feel). Test pathfinder-restart.
 world/actors/actor.cpp	Actor::doAnimAfter	na		process wait helper
 world/actors/actor.cpp	Actor::dumpInfo	na		object glue (construction, ids, debug)
 world/actors/actor.cpp	Actor::getArmourClass	u8		Ultima 8 combat path (Crusader damage is receiveHitCru, fixed #168)
@@ -1511,22 +1514,23 @@ world/actors/actor.cpp	Actor::setInCombatCru	checked	10e8:2cfa	combat start in s
 world/actors/actor.cpp	Actor::setInCombatU8	u8		
 world/actors/actor.cpp	Actor::setToStartOfAnim	na		anim-data helper (frame + flip of first frame)
 world/actors/actor.cpp	Actor::teleport	na		map move glue (I_teleport 10e8:29f2 checked separately)
-world/actors/actor.cpp	Actor::tookHitCru	todo		compare with hurt-frame handling (AFF_HURTY) in the original anim step 1150:1906
+world/actors/actor.cpp	Actor::tookHitCru	checked	1158:01f0	1158:01f0 (called from the anim step 1150:1906 hurt frames and 1128:026b): raw anim (+0xd, 10e8:3726) 0x1e/0x1f and sees the controlled NPC (1100:00c2 arg 1) -> setActivity 10 one time in 4 (12d0:04ff(4) == 0), else 5; robots 0x385/0x4e6 explode (1148:0859 -> 0891 type 2) and clear flags 0x40 and 0x100; 0x576/0x596 with violence (1048:00a1): female (+0x5a bit 2) table 1478:2a90 {0xb, 0xa}, male 2a88 {0x65, 0x66, 0x67}, random one unless any is playing (10a0:39eb), played by 10a0:3934. Same
 world/actors/actor.cpp	Actor::tryAnim	checked		see docs/accuracy.md
 world/actors/actor.cpp	Actor::turnTowardDir	fixed	1148:009c	NPCs out of combat via turnTowardDirCru (kneel anim, steps from current dir, one anim) (#260). Not ported: 8-dir anims round odd dirs up; no turn for +-1 (16 dirs) unless arg3 force; Silencer (13e8:2dad/307f) and standing combat turns (attack process stopped attacking: trace before porting). Callers: 10e8:3263 usecode (force from usecode), pace 1100:0708 (0,0), 1108:14f6 (1, first==0), 1110:0428 (field 0x25, 1), 13e8:2dad (1,0), 13e8:307f (0,0), 1108:06b9
 world/actors/actor.cpp	Actor::turnTowardDirCru	fixed	1148:009c	Templar: NPC turns out of combat; see Actor::turnTowardDir (#260)
 world/actors/actor.cpp	Actor::~Actor	na		process/object glue
 world/actors/actor_anim_process.cpp	ActorAnimProcess::ActorAnimProcess	na		process/object glue
+world/actors/actor_anim_process.cpp	ActorAnimProcess::cruSetDir	fixed	1150:31d9	Templar helper = 1150:31d9 (set the anim process dir +0x38 and the NPC's dir; 16-dir pseudo turns 0x11/0x12: +-2 for 8-dir anims, +-1 with anim flag 0x40; odd dirs rounded down for 8-dir anims). Used by CruAvatarMoverProcess::run (move_turn_in_stride)
 world/actors/actor_anim_process.cpp	ActorAnimProcess::doFireWeaponCru	checked	1158:005f	fire frame -> fire handler 1158:005f: PL-1 auto-firer rules ported (batch 76); otherwise fireWeapon 1128:11da (fixed #184)
 world/actors/actor_anim_process.cpp	ActorAnimProcess::doHitSpecial	u8		Ultima 8 magic weapon effects
 world/actors/actor_anim_process.cpp	ActorAnimProcess::doSpecial	u8		returns unless Ultima 8
 world/actors/actor_anim_process.cpp	ActorAnimProcess::dumpInfo	na		process/object glue
 world/actors/actor_anim_process.cpp	ActorAnimProcess::getAnimAction	na		accessor
 world/actors/actor_anim_process.cpp	ActorAnimProcess::getCurrentAnimFrame	na		accessor
-world/actors/actor_anim_process.cpp	ActorAnimProcess::init	todo		anim start checks: compare with the original anim process ctor
+world/actors/actor_anim_process.cpp	ActorAnimProcess::init	todo	1150:0000	ctor 1150:0000 + first frame 1150:016f (run when +0x3a is 0). No ANIMLOCK skip in the original (anims queue per item, see Actor::doAnim). For NPCs other than the controlled one 016f only sets the dir (1150:31d9), clears +0x59 bit 4 and stores last anim +0xd = same in effect. Controlled NPC (not pathfinding), actions 1,2,3,0x17,0x18,0x22-0x24,0x26,0x2c,0x2d,0x30,0x31,0x3d,0x3e: simulates the anim; if blocked tries sideways starts (offsets table 1478:2a10, 10 tries at dir+-4, rolls 0x17/0x18/0x3d/0x3e try 6 back/forward spots >0x30 away) via 10e0:162f, else swaps to a stand (0x40 burning 0x576, 0x2e kneel, 4 combat, 0) and sets combat flags 10e8:317b/31a1. That is Silencer movement core (feel: needs Illuminerdi)
 world/actors/actor_anim_process.cpp	ActorAnimProcess::loadData	na		our save format
 world/actors/actor_anim_process.cpp	ActorAnimProcess::run	checked		see docs/accuracy.md
-world/actors/actor_anim_process.cpp	ActorAnimProcess::runTick	todo		per-frame anim step: compare with 1150:1906 (step reach traced #211)
+world/actors/actor_anim_process.cpp	ActorAnimProcess::runTick	deviation	1150:1906	DOS run (animprobe.py, m1play): a frame every raw repeat-byte ticks (delay process 11c0:0177) = ScummVM. Deviation (Illuminerdi 2026-12-20: skip only if it changes gameplay): NPCs that are off the 640x480 screen (10a0:40c8) or any non-controlled NPC when frameskip 1478:27fd > 1 step 2 frames at 2x delay (not near the last 2 frames, action 0x3a or stasis). Not ported: no events are dropped (the skipped frame's sound, usecode 0x4000, hit 0x1000 and fire bits all run, its dx/dz is added to one move) and the anim length is the same; only the skipped frame's events come one frame period (4-12 ticks) late and two frames move in one sweep. Frame events in the original are independent (sound, usecode event 0xe 10a0:2b01, tookHit 1158:01f0, fire 1158:005f), ScummVM's hit/fire are else-if and usecode runs on the tracker step: same in effect (no frame has both)
 world/actors/actor_anim_process.cpp	ActorAnimProcess::saveData	na		our save format
 world/actors/actor_anim_process.cpp	ActorAnimProcess::terminate	na		process/object glue
 world/actors/actor_bark_notify_process.cpp	ActorBarkNotifyProcess::ActorBarkNotifyProcess	na		process/object glue
@@ -1543,19 +1547,19 @@ world/actors/anim_action.cpp	AnimAction::getFrame	na		anim data access
 world/actors/anim_action.cpp	AnimAction::loadAnimActionFlags	na		anim data parsing
 world/actors/animation_tracker.cpp	AnimationTracker::AnimationTracker	na		process/object glue
 world/actors/animation_tracker.cpp	AnimationTracker::checkWeaponHit	na	-	never runs in Crusader: a scan of all 357 loaded Crusader anim actions (shapes 0-0x7ff) found none with AAF_ATTACK after loadAnimActionFlags and no frame with attack range bits (flags >> 2 & 7), so the melee hit box is U8 only
-world/actors/animation_tracker.cpp	AnimationTracker::evaluateMaxAnimTravel	todo		core animation stepping: compare with the anim step 1150:1906 / ANIMPRIM.C (support reach traced in #211)
+world/actors/animation_tracker.cpp	AnimationTracker::evaluateMaxAnimTravel	u8		only the Ultima 8 Pathfinder uses it
 world/actors/animation_tracker.cpp	AnimationTracker::getAnimFrame	na		accessor
 world/actors/animation_tracker.cpp	AnimationTracker::getInterpolatedPosition	na		render interpolation
-world/actors/animation_tracker.cpp	AnimationTracker::getNextFrame	todo		core animation stepping: compare with the anim step 1150:1906 / ANIMPRIM.C (support reach traced in #211)
-world/actors/animation_tracker.cpp	AnimationTracker::getSpeed	todo		core animation stepping: compare with the anim step 1150:1906 / ANIMPRIM.C (support reach traced in #211)
-world/actors/animation_tracker.cpp	AnimationTracker::init	todo		core animation stepping: compare with the anim step 1150:1906 / ANIMPRIM.C (support reach traced in #211)
+world/actors/animation_tracker.cpp	AnimationTracker::getNextFrame	checked	1150:1906	frame +1; at n: looping -> 1 (0 + next frame's events with the off-screen skip), else 0 = ScummVM
+world/actors/animation_tracker.cpp	AnimationTracker::getSpeed	na	1150:3090	accessor (last step); its use, the fall at the end of an unsupported anim, is the original's 1150:3090, not compared yet
+world/actors/animation_tracker.cpp	AnimationTracker::init	checked	1150:17b2	start frame 1150:17b2 (via first frame 1150:016f): two-step = n/2 if +0x59 bit 2 (ACT_FIRSTSTEP) clear, else n-1 looping / 0 = getAnimRange; one-step = 0, or 1 (2 with the off-screen frame skip) when looping and the last raw action +0xd (10e8:3726) is the same, any direction. ScummVM skips frame 0 of any repeat in the same direction, but compares the Sequence (often with 0x1000) to the raw action: a trial port changed no test and no start frame in a 3000-tick mission 1 fight (guard one-step actions are not looping): same in effect
 world/actors/animation_tracker.cpp	AnimationTracker::load	na		our save format
 world/actors/animation_tracker.cpp	AnimationTracker::save	na		our save format
-world/actors/animation_tracker.cpp	AnimationTracker::setTargetedMode	todo		core animation stepping: compare with the anim step 1150:1906 / ANIMPRIM.C (support reach traced in #211)
-world/actors/animation_tracker.cpp	AnimationTracker::step	todo	1150:1906	DOS anim step (ANIMPRIM.C) 1150:1906: on-ground frames use flags 0x11 (step-up), others 4; ground move via 10a0:1841 -> 10e0:15b4 -> 162f
-world/actors/animation_tracker.cpp	AnimationTracker::stepFrom	todo		core animation stepping: compare with the anim step 1150:1906 / ANIMPRIM.C (support reach traced in #211)
-world/actors/animation_tracker.cpp	AnimationTracker::updateActorFlags	todo		core animation stepping: compare with the anim step 1150:1906 / ANIMPRIM.C (support reach traced in #211)
-world/actors/animation_tracker.cpp	AnimationTracker::updateState	todo		core animation stepping: compare with the anim step 1150:1906 / ANIMPRIM.C (support reach traced in #211)
+world/actors/animation_tracker.cpp	AnimationTracker::setTargetedMode	u8		only TargetedAnimProcess (Ultima 8 jumps)
+world/actors/animation_tracker.cpp	AnimationTracker::step	checked	1150:1906	move part of 1150:1906 read (batch 114): dx/dy = frame delta*2 halved along dir (+4 if rotated), dz clamped so z stays >= 0 (ScummVM no clamp, not ported: no test reaches it). Fixed: in combat with a target and raw action flag 0x80 (only shape 0x33C), z +-1 per frame toward the target's z (batch 115); blocked unstoppable (raw flag 8) = no more movement for the rest of the anim (+0x3b, batch 116; NPCs only, Silencer left for feel). Not on ground: sweep 10e0:0b39 flags 4, retried z-only; on ground: ground step 10a0:1841 -> 10e0:15b4 (depth 0x14), not compared yet; two-step looping (walk/run): the second step ends at frame n-1 unless the process queued behind it (11d0:15f2) is the same action; DOS run (animprobe.py, m1play, 1000 ticks, pacer 5 and guard 2 action 0x24): every walk process played exactly one half (first n-1,1..n/2-1, second n/2..n-1), none played on, since the pathfinder waits for each step: same in effect for walks. Ground step 10a0:1841 -> 10e0:15b4 -> 10e0:162f (= scanForValidPosition, checked, nudge kept by choice). Off-ground frames (no frame flag 2) always sweep 10e0:0b39 and, if blocked by an item, retry a z-only move (keep going if it fits); ScummVM checks the position (sweeps only large steps) and ends the anim when blocked. Moving off-ground frames exist only in shape 0x33C walk/run (1, 0x24) and Silencer jumps 0x38/0x3a (ANIM.DAT scan), so the difference is a hover robot walking into a wall (ScummVM ends that step; DOS rises/sinks in place) and Silencer jump feel (needs Illuminerdi): not ported
+world/actors/animation_tracker.cpp	AnimationTracker::stepFrom	checked	1150:1906	1150:1906: each frame starts from the NPC's current location (10a0:03fa) unless the process has a sim point (+0x50, only from 1150:016f's simulations), then adds the frame's deltas = stepFrom(actor location). Same
+world/actors/animation_tracker.cpp	AnimationTracker::updateActorFlags	checked	1150:1906	flip flag set/cleared per frame (10a0:2545 0x1e/0x1f on the frame's top bit), first-step bit +0x59 bit 2 toggled at two-step ends, current frame +0x10 = ScummVM (Crusader has no hanging flag)
+world/actors/animation_tracker.cpp	AnimationTracker::updateState	na		copies tracker state for tryAnim / the U8 pathfinder
 world/actors/animation_tracker.cpp	AnimationTracker::~AnimationTracker	na		process/object glue
 world/actors/attack_process.cpp	AttackProcess::AttackProcess	na		process/object glue
 world/actors/attack_process.cpp	AttackProcess::checkRandomAttackSound	fixed	1108:14f6	(#160)
@@ -1568,6 +1572,7 @@ world/actors/attack_process.cpp	AttackProcess::getAttackData	checked	1108:06b9	t
 world/actors/attack_process.cpp	AttackProcess::getRandomAttackSoundRegret	na		No Regret only
 world/actors/attack_process.cpp	AttackProcess::loadData	na		our save format
 world/actors/attack_process.cpp	AttackProcess::pathfindToItemInNPCData	fixed	1108:141b	1108:141b: +0x7d/+0x7e cleared, +0x96 set, pathfinder 1110:01dc to NPC record +0x64 (target) with 12, 0, stop 0x40 halved, no turn; waits on it directly. Fixed: no 10-tick delay (#271)
+world/actors/attack_process.cpp	AttackProcess::pathfindToTargetTactic	fixed	1108:09a1	batch 113: tactic opcode 0x8E = item pathfinder 1110:01dc on the target (12 steps, stop 0x40 halved, turn 1), following a solid target; ScummVM pathfound to its old point. Other tactic pathfinds match: 0x8D home (1110:0000, 100 steps, turn 1), 0x8F halfway (12, turn 1), item search (01dc, 100), wander 1108:16ce (12, turn 1), 1108:141b (01dc, 12, turn 0), loiter 1100:0cf1 (12, turn 0). Test attack-tactic-follow.
 world/actors/attack_process.cpp	AttackProcess::randomTurnCru	fixed	1108:17a5	(#165)
 world/actors/attack_process.cpp	AttackProcess::readNextWordRaw	checked	1108:06b9	tactic interpreter (#120)
 world/actors/attack_process.cpp	AttackProcess::readNextWordWithData	checked	1108:06b9	tactic interpreter (#120)
@@ -1594,7 +1599,7 @@ world/actors/avatar_death_process.cpp	AvatarDeathProcess::run	deviation	1128:00b
 world/actors/avatar_death_process.cpp	AvatarDeathProcess::saveData	na		our save format
 world/actors/avatar_gravity_process.cpp	AvatarGravityProcess::AvatarGravityProcess	na		process glue
 world/actors/avatar_gravity_process.cpp	AvatarGravityProcess::loadData	na		our save format
-world/actors/avatar_gravity_process.cpp	AvatarGravityProcess::run	todo		ledge hang via climb40 while a move key is held: compare with the original fall/hang (1038:06d2 area)
+world/actors/avatar_gravity_process.cpp	AvatarGravityProcess::run	checked	1038:06d2	no ledge hang in Crusader: climb40 maps to action 22, which the Silencer (shape 1) has no frames for, so tryAnim fails and it always falls through to GravityProcess::run (checked at runtime); the original has one gravity process (ctor 1038:0395, type 0x203) with no hang either
 world/actors/avatar_gravity_process.cpp	AvatarGravityProcess::saveData	na		our save format
 world/actors/avatar_mover_process.cpp	AvatarMoverProcess::AvatarMoverProcess	na		process glue
 world/actors/avatar_mover_process.cpp	AvatarMoverProcess::checkTurn	u8		only called from U8AvatarMoverProcess
@@ -1606,11 +1611,11 @@ world/actors/avatar_mover_process.cpp	AvatarMoverProcess::onActionUp	na		input m
 world/actors/avatar_mover_process.cpp	AvatarMoverProcess::onMouseDown	na		mouse movement input (original moves by keyboard only)
 world/actors/avatar_mover_process.cpp	AvatarMoverProcess::onMouseUp	na		mouse movement input (original moves by keyboard only)
 world/actors/avatar_mover_process.cpp	AvatarMoverProcess::putAwayWeapon	u8		only called from U8AvatarMoverProcess
-world/actors/avatar_mover_process.cpp	AvatarMoverProcess::run	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
+world/actors/avatar_mover_process.cpp	AvatarMoverProcess::run	na	1130:12d6	base glue; Crusader's mover is CruAvatarMoverProcess::run (original 1130:12d6 event-driven, see its note)
 world/actors/avatar_mover_process.cpp	AvatarMoverProcess::saveData	na		our save format
 world/actors/avatar_mover_process.cpp	AvatarMoverProcess::slowFromRun	u8		only called from U8AvatarMoverProcess
 world/actors/avatar_mover_process.cpp	AvatarMoverProcess::standUpIfNeeded	u8		only called from U8AvatarMoverProcess
-world/actors/avatar_mover_process.cpp	AvatarMoverProcess::turnToDirection	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
+world/actors/avatar_mover_process.cpp	AvatarMoverProcess::turnToDirection	checked	1130:10cf	keyboard turning never calls 1148:009c (its Silencer callers are 13e8:2dad/307f); turning in place = one combat stand anim (4 / 0x2e) aimed a 16th further per key event or at the crosshair (1130:10cf), same as ScummVM's usual one-step turn; larger chained turns only via checkTurn. 1150:31d9 rounds odd dirs down for 8-dir anims (1148:009c rounds up).
 world/actors/avatar_mover_process.cpp	AvatarMoverProcess::~AvatarMoverProcess	na		process glue
 world/actors/battery_charger_process.cpp	BatteryChargerProcess::BatteryChargerProcess	fixed	1128:1f1a	always object 1, sets stasis, target 10e8:3483, sfx 0xa4
 world/actors/battery_charger_process.cpp	BatteryChargerProcess::I_create	checked	1128:20c5	creates the process (ctor 1128:1f1a), returns pid; process itself unchecked
@@ -1641,15 +1646,16 @@ world/actors/combat_process.cpp	CombatProcess::turnToDirection	u8		Ultima 8 Comb
 world/actors/combat_process.cpp	CombatProcess::waitForTarget	u8		Ultima 8 CombatProcess (Crusader uses AttackProcess)
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::CruAvatarMoverProcess	na		process glue
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::analogStep	na		Templar controller/modern movement feature (no original counterpart)
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::checkFooting	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::checkFooting	todo	1150:3090	no polled check in the original: falls start (a) after each on-ground anim frame in 1150:3090 (corner support 1038:0072; unsupported -> fall anim via 10e8:0252 except 0x3a/0x3b/0x3d/0x3e/0x17/0x18, hurl 1038:12a6 with a 0x14 sleep gravity proc); (b) when the supporting item moves: 10a0:2970 from move commits (10a0:1841 etc.) drops items on top via 1038:1334, also 10a0:2156; (c) support destroyed (8 shapes, 10a0:1365), teleport to egg (1090:022d). Templar uses getPositionInfo().supported (not the corner rule) and instant_falling (faster than DOS).
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::checkForAlertingNPCs	fixed	1130:2db6	(#120)
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::checkOneShotMove	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::checkOneShotMove	todo	1130:12d6	keys in 1130:12d6 (+1 scan code, +2 BIOS shift flags: 0x20 NumLock, 0x40 CapsLock, Ctrl 0x100/0x400 via 11c8:01a8, Alt 0x200/0x800 via 11c8:018a; +9 extended key, +10 repeat count). Rolls 0x3d/0x3e (kneeling 0x17/0x18) get their own search in 1150:016f: start, then fwd/back 16, 32, 48 along facing; first that finishes, else first that moved > 0x30, else becomes 0x2e (kneel). ScummVM rolls straight away. Kneeling differences: Ctrl+Up kneeling = stand up 0x29 (ScummVM jumps), Ctrl+Down kneeling stands up, Alt+Left/Right kneeling slides, Alt+Up kneeling = standing advance, grey Home/End/Del/PgDn kneeling = stand up 0x29. Jump = quick jump 0x3a only, unready 0xb first when weapon out or moving. Rebel base (map 40): no one-shot moves (ScummVM allows them). Feel changes: need Illuminerdi
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::clearMovementFlag	na		input flag glue
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::cruJumpWait	na	-	Templar feature (Illuminerdi): early jump while running at a ledge waits for the edge (jump_at_edge); no original counterpart
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::facingCentidegrees	na		Templar render/aim helper
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::handleCombatMode	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::handleHangingMode	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::handleNormalMode	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::keyboardTurning	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::handleCombatMode	todo	1130:12d6	combat (weapon out) keys in 1130:12d6: Left/Right = pseudo dirs 0x12/0x11 (+-1 if the chosen anim has 16 dirs, else +-2), turn = combat stand 4 (0x2e kneeling) via 1130:10cf or crosshair angle; NumLock-off numpad dir in combat = combat stand 4 facing it, crosshair dropped (1130:0692). Grey PgUp/Ins kneel test looks inverted (standing 0x18/0x17, kneeling 0x3e/0x3d): check in DOS. Alt: Up advance 0x24, Down retreat 2, Left/Right slides 0x1c/0x1d (no kneel check). See handleNormalMode/checkOneShotMove notes
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::handleHangingMode	na	-	unreachable in Crusader (no hang: see AvatarGravityProcess::run); ScummVM asserts
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::handleNormalMode	todo	1130:12d6	1130:12d6 no-modifier table: walking/running keeps walking (1)/running toward any key's direction (Down, grey specials and '/' too; ScummVM retreats / one-shots); walk = Shift XOR CapsLock (CapsLock = run lock, right Shift too; ScummVM LSHIFT only); run start 0x22 and run 0x30 when a weapon slot is active (10e8:33b0), else 0x26/3 (needs DOS check: ScummVM holstered runs 0x26/3); NumLock-off numpad = 8 fixed screen directions, Alt = slide toward, Ctrl = roll toward; release during run start plays 0x27 (ScummVM stand); up from kneeling goes straight to walk/run (ScummVM kneelEnd first). Rebel base: walk/run/turn only.
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::keyboardTurning	na	-	Templar helper (turn keys held without the pad's tank mode); the original's combat turning is in CruAvatarMoverProcess::run notes
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::loadData	na		our save format
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::modernInterrupt	na		Templar controller/modern movement feature (no original counterpart)
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::modernStartAnim	na		Templar controller/modern movement feature (no original counterpart)
@@ -1660,7 +1666,7 @@ world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::padJump	na		Tem
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::padRoll	na		Templar controller/modern movement feature (no original counterpart)
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::padRollSide	na		Templar controller/modern movement feature (no original counterpart)
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::padRunning	na		Templar controller/modern movement feature (no original counterpart)
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::run	todo		Silencer movement core: compare with the original keyboard movement (no single anchor yet; movement.md Classic mode)
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::run	todo	1130:12d6	event-driven key handler 1130:12d6 (bails if 1478:085f clear, no controlled NPC, 10e8:1fed, or obj 1 in stasis 7e24). With an anim running (type 0xf0, 11d0:151d) a new direction re-aims the running anim in place (1150:31d9, +-2 for 8-dir anims, +-1 with flag 0x40; 1130:0f94 rate-limits walk/run turns when 1478:6046 set: one per 60/(3*[6051]+3) ticks): no restart. ScummVM killed the anim and stepped again: turn in place ported behind move_turn_in_stride (PR 331, test turn-in-stride; rate limit not ported). No movement key held -> stop anim at once: 0x2e kneeling, 0x27 from run start/run, nothing while sliding, 0 stand-like, else 4. Combat key turn 1130:10cf (see earlier note: crosshair 27d4 +-2 deg per key event, etc.). Feel changes: need Illuminerdi
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::runAnalog	na		Templar controller/modern movement feature (no original counterpart)
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::runPad	na		Templar controller/modern movement feature (no original counterpart)
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::runPadJump	na		Templar controller/modern movement feature (no original counterpart)
@@ -1668,7 +1674,7 @@ world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::runPadTactical	
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::saveData	na		our save format
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::setPadTankFlags	na		Templar controller feature
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::shotgunPumpTicks	na		Templar feel helper (debug menu)
-world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::step	todo		Silencer step: compare with the anim step 1150:1906 (support reach traced #211)
+world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::step	fixed	1150:016f	batch 124: controlled NPC's anim start 1150:016f simulates the anim (result bits +0x42: 4 finished (2d09), 0x10 off land (3090), 2 hit); start accepted only with bit 4. Side tries (table 1478:2a10 = 16,16..80,80 halved = ScummVM's doubled list; dir factors 1478:129b/12ac = _x/_y_fact16) on even tries dir+12 (left) then dir+4: ported behind move_side_order_original (default on; test side-step-order). Candidate starts swept from the real spot (10e0:162f flags 1), commit 10e0:123a; only object 1-controlled, +0x59 bit 5 clear, actions 1,2,3,0x22-0x24,0x26,0x2c,0x2d,0x30,0x31 (= ScummVM set). Open: original also tries sides for off-land results and, if all fail, swaps the anim for a stand (0x40 shape 0x576, 0x2e kneel, 4 combat, else 0, via 1128:2105) so he refuses to walk off ledges; Templar's #ifdef (FAILURE only) lets him walk into holes (needs a DOS check at a pit edge: 10e0:162f may settle small drops). Original simulates the real start anim (0x26/0x22/0x23), ScummVM tests run.
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::tryAttack	checked		see docs/accuracy.md
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::turnAngleToward	na		Templar analog aim helper
 world/actors/cru_avatar_mover_process.cpp	CruAvatarMoverProcess::~CruAvatarMoverProcess	na		process/object glue
@@ -1678,12 +1684,12 @@ world/actors/cru_healer_process.cpp	CruHealerProcess::loadData	na		our save form
 world/actors/cru_healer_process.cpp	CruHealerProcess::run	checked	1128:1e7b	+1 HP per tick to target, sfx 0xba looping; stasis now cleared in terminate
 world/actors/cru_healer_process.cpp	CruHealerProcess::saveData	na		our save format
 world/actors/cru_healer_process.cpp	CruHealerProcess::terminate	fixed	1128:1e14	dtor: stop sfx 0xdb, clear stasis however it ends
-world/actors/cru_pathfinder_process.cpp	CruPathfinderProcess::CruPathfinderProcess	fixed	1110:0000	solid stop flag from the TARGET shape (#154)
+world/actors/cru_pathfinder_process.cpp	CruPathfinderProcess::CruPathfinderProcess	fixed	1110:0000	solid stop flag from the TARGET shape (#154); batch 109: an NPC already pathfinding (10e8:22cc) gets its type 0x204 processes killed (11d0:0d0e) before the flag is set again (10e8:22ec); ScummVM asserted (fixed, test pathfinder-restart). Weapon unready at start = 1110:03cc. Random byte +0x4f = rand*2/0x1000 (0..15).
 world/actors/cru_pathfinder_process.cpp	CruPathfinderProcess::loadData	na		our save format
 world/actors/cru_pathfinder_process.cpp	CruPathfinderProcess::nextDirFromPoint	checked	1110:08e4	next direction matches (#96)
-world/actors/cru_pathfinder_process.cpp	CruPathfinderProcess::run	todo		step loop: compare with 1110 segment run (solid stop part fixed #154)
+world/actors/cru_pathfinder_process.cpp	CruPathfinderProcess::run	fixed	1110:0428	batch 109: 1110:0428 compared: fast-area check (10a0:3af5), dir16 flag -> end, target item location refresh when the solid flag is set, then end at the target x/y, nextDir (1110:08e4) 0x10 -> end, -1 -> dir16 flag, steps == max -> end; turn 1148:009c(npc, dir, force = dir16 flag, 1) and walk (1, or 0x24 in combat via 10e8:1f2d), pathfinder waits on the walk (11e0:1018) = ScummVM in effect. The walk not waiting on the turn is equivalent (anims queue per NPC, batch 110). Fixed (batch 112): the turn is 1148:009c(npc, dir, force = dir16 flag, noCombat = 1): plain stand steps even in combat, a one-step turn skipped unless forced (Actor::turnTowardDirCru noCombat/force args; the end turn in 1110:072e passes force 1, noCombat 1). The batch 111 "stall" was the 1-in-3 start attack sound roll landing differently (attack-sound-tick now spends 3 randoms); test pathfinder-restart logs the turns. end results 0/1 (no caller reads them); a "simulate" flag +0x49 runs the whole path at once without anims, but every caller passes 0; no dead check (death kills the NPC's processes anyway).
 world/actors/cru_pathfinder_process.cpp	CruPathfinderProcess::saveData	na		our save format
-world/actors/cru_pathfinder_process.cpp	CruPathfinderProcess::terminate	na		process/object glue
+world/actors/cru_pathfinder_process.cpp	CruPathfinderProcess::terminate	fixed	1110:072e	1110:072e (vtable 1478:2012 +8/+0xc): clears the pathfinding flag (10e8:2307); unless simulating, dead, or z == -2: turn at end via 1148:009c (force 1) toward the point or item; if no turn and +0x4c: raw anim 4 when in combat with the weapon ready, else raw 0 (stand), dir current. Fixed batch 109: ScummVM took combat stand for any NPC in combat (test pathfinder-restart).
 world/actors/cru_pathfinder_process.cpp	CruPathfinderProcess::~CruPathfinderProcess	na		process/object glue
 world/actors/grant_peace_process.cpp	GrantPeaceProcess::GrantPeaceProcess	na		process/object glue
 world/actors/grant_peace_process.cpp	GrantPeaceProcess::I_castGrantPeace	u8		Ultima 8 spell
@@ -1720,7 +1726,7 @@ world/actors/main_actor.cpp	MainActor::I_hasKeycard	checked	10e8:3ce0	bit test o
 world/actors/main_actor.cpp	MainActor::I_isAvatarInCombat	u8		Ultima 8 stats/combat (not in the Crusader tables)
 world/actors/main_actor.cpp	MainActor::I_removeItemCru	na		No Regret table only
 world/actors/main_actor.cpp	MainActor::I_setAvatarInCombat	u8		Ultima 8 stats/combat (not in the Crusader tables)
-world/actors/main_actor.cpp	MainActor::I_switchMap	todo		in the Crusader table: find and compare the original
+world/actors/main_actor.cpp	MainActor::I_switchMap	fixed	1020:0861	v1.21 intrinsic 0CB = 1020:0861 (runtime table DGROUP 8c84): mission-switch process (vtable 1478:04b6, run 1020:0820): stop everything (1020:0792), stash the Silencer + inventory (03f6), re-init item cache and NPC table (10a8:17d5/163a, 10e8:00aa/000c), restore the Silencer (0621), teleport-to-egg 1090:04ce(map, 0x1e, 1). Templar: the old mission's NPCs are already destroyed by the map switch; their numbers now restart at 2 (free list rebuilt lowest first, see assignActorObjId). Not ported: the one-process delay before the teleport. Test mission-switch-npcs (do switchmap / do npcs)
 world/actors/main_actor.cpp	MainActor::I_teleportToEgg	fixed	1090:04ce	creates the teleport process 1090:011f(map, id, stasis): ctor 1090:01f4 kills his anim processes (11d0:0c63 type 0xf0) and, with stasis, starts a stasis process (7e24 = 1, old state restored when it ends); 011f (map argument) also stops sfx/music (1450:0122, 12d8:0539, 12e8:0095, 12f0:0a3e) before 1288:0fc3; 019c/04f7 = current-map variant. Stasis argument and anim stop ported (#254), test teleport-stasis
 world/actors/main_actor.cpp	MainActor::MainActor	na		process/object glue
 world/actors/main_actor.cpp	MainActor::accumulateDex	u8		Ultima 8 stats/combat (not in the Crusader tables)
@@ -1730,10 +1736,14 @@ world/actors/main_actor.cpp	MainActor::addItem	na		generic container add; Crusad
 world/actors/main_actor.cpp	MainActor::addItemCru	fixed	13e8:0330	slot limits (5/5/15) and 1 for a new weapon (#251); see docs/accuracy.md
 world/actors/main_actor.cpp	MainActor::addKeycard	checked		keycard bits and list (#186)
 world/actors/main_actor.cpp	MainActor::clearInCombat	checked	10e8:31a1	flag only for the controlled Silencer (#195)
+world/actors/main_actor.cpp	MainActor::cruInvSlotOf	fixed	10e8:27c0	Templar helper: slot of an item (slot read 10e8:27c0)
 world/actors/main_actor.cpp	MainActor::cruSlotFree	fixed	13e8:0330	Templar port: weapon 1-5 / ammo 6-10 / other 11-25 slots (10e8:2afb/2b25/2b5a)
+world/actors/main_actor.cpp	MainActor::cruSyncInvSlots	fixed	13e8:0330	Templar helper: other slots 11-25 via cruSyncSlots
+world/actors/main_actor.cpp	MainActor::cruSyncSlots	fixed	13e8:0330	Templar helper: NPC record slots (weapons 1-5 via 10e8:2afb, other 11-25 via 2b5a), first free on pickup
 world/actors/main_actor.cpp	MainActor::cruWeaponPose	fixed	13e8:0c72	see nextWeapon
+world/actors/main_actor.cpp	MainActor::cruWeaponSlotOf	fixed	10e8:27c0	Templar helper: weapon slot 1-5 of a weapon
 world/actors/main_actor.cpp	MainActor::detonateBomb	fixed	13e8:1965	B key in the key handler 13e8:14b4: DETPAC (0x55F) search +-0x800 around x/y in the original's halved coordinates = +-0x1000 world (ScummVM 0x800); uses each top-level one (#252)
-world/actors/main_actor.cpp	MainActor::die	checked	1128:026b	original death branch makes DeathSilence (sfx 9, 181 ticks after the hit in DOS) and never opens the menu (Esc does); ScummVM: stasis, AvatarDeathProcess after anim + 150 ticks (sfx about 199 ticks after the hit). Menu kept automatic (deviation, see AvatarDeathProcess::run)
+world/actors/main_actor.cpp	MainActor::die	fixed	1128:026b	original death branch makes DeathSilence (1128:000e): sfx 9 181 ticks after the hit (DOS, two runs; 11e0:187e/19ba scheduling not traced), independent of the death anim; fixed (ScummVM: after anim + 150 ticks, about 199). Menu never opens by itself in DOS (Esc does); kept automatic (deviation, see AvatarDeathProcess::run). Test death-menu
 world/actors/main_actor.cpp	MainActor::dropWeapon	checked	13e8:14b4	key 0x420 in 13e8:14b4: controlled obj 1, active weapon; BA-40 0x32e only on difficulty >= 2; next weapon (13e8:0c72), remove from container (10a8:1ced), move to his x/y/z (10a8:1df5). Templar's empty-hands case kept
 world/actors/main_actor.cpp	MainActor::ensureGravityProcess	na		process glue
 world/actors/main_actor.cpp	MainActor::getArmourClass	u8		Ultima 8 stats/combat (not in the Crusader tables)
@@ -1749,11 +1759,12 @@ world/actors/main_actor.cpp	MainActor::hasKeycard	checked	10e8:3ce0	bit test on 
 world/actors/main_actor.cpp	MainActor::loadData	na		our save format
 world/actors/main_actor.cpp	MainActor::move	checked		see docs/accuracy.md
 world/actors/main_actor.cpp	MainActor::newGameSpareClips	deviation	13e8:0330	spare clips 3/3/2/1 by difficulty (#100, owner choice)
-world/actors/main_actor.cpp	MainActor::nextInvItem	todo	13e8:0dc0	original cycles NPC record slots 11..24 from active+1 (wraps >24 to 11, so slot 25 is never reached going forward); prev item 13e8:0d5f (I key) goes 25..11; does nothing when the active item slot is 0. ScummVM: inventory items, bombs, then credits in list order. Slot order not modelled in ScummVM (slots are counts only since #251)
-world/actors/main_actor.cpp	MainActor::nextWeapon	fixed	13e8:0c72	pose ported (MainActor::cruWeaponPose: kneeling -> kneel 46/47, else combat stand 4/0x25 unless last raw anim 0,1,0xb,0x10,0x20,0x37,0x3a,0x3b (1130:0014); first frame at once via 1130:32af; nothing while busy 10e8:0119). Not ported: slot order (weapon slots 1-5 from active+1) and the 'no active slot -> nothing' rule (Templar holster). do nextweapon log|switch, test weapon-switch-pose
+world/actors/main_actor.cpp	MainActor::nextInvItem	fixed	13e8:0dc0	fixed: slot order 11-24 from the active slot (wrap >24 to 11, slot 25 never reached forward), nothing while no slot active; slots = first free 11-25 on pickup (13e8:0330/10e8:2b5a), MainActor::cruSyncInvSlots/cruInvSlotOf. Not ported: prev item 13e8:0d5f (I key, 25..11; ScummVM has no such action), active slot left on an emptied slot after use-up (ScummVM moves on), slots not saved. do nextitem log|next, test next-item-slots
+world/actors/main_actor.cpp	MainActor::nextWeapon	fixed	13e8:0c72	pose ported (MainActor::cruWeaponPose: kneeling -> kneel 46/47, else combat stand 4/0x25 unless last raw anim 0,1,0xb,0x10,0x20,0x37,0x3a,0x3b (1130:0014); first frame at once via 1130:32af; nothing while busy 10e8:0119). Slot order ported: next filled weapon slot 1-5 after the active one, new weapons take the first free slot (cruWeaponSlotOf). Not ported: 'no active slot -> nothing' (ScummVM picks the first weapon), prev weapon 13e8:0c07 (Q, 5..1; no such action). do nextweapon log|switch|slots|next|drop, tests weapon-switch-pose, next-weapon-slots
 world/actors/main_actor.cpp	MainActor::receiveShieldHit	fixed	1128:026b	(#143, #151)
 world/actors/main_actor.cpp	MainActor::removeItemCru	na		No Regret only (unimplemented upstream)
 world/actors/main_actor.cpp	MainActor::saveData	na		our save format
+world/actors/main_actor.cpp	MainActor::setActiveInvItem	fixed	10e8:3671	Templar: sets the active item and its slot (NPC record +0x19, setter 10e8:3671)
 world/actors/main_actor.cpp	MainActor::setActiveWeapon	fixed	13e8:0c72	Templar (weapon wheel, loadout, pickup): pose as nextWeapon
 world/actors/main_actor.cpp	MainActor::setInCombat	na		flag only in Crusader
 world/actors/main_actor.cpp	MainActor::startedByEgg	na		Templar helper
@@ -1845,24 +1856,25 @@ world/bobo_boomer_process.cpp	BoboBoomerProcess::BoboBoomerProcess	na		No Regret
 world/bobo_boomer_process.cpp	BoboBoomerProcess::loadData	na		our save format
 world/bobo_boomer_process.cpp	BoboBoomerProcess::run	na		No Regret only
 world/bobo_boomer_process.cpp	BoboBoomerProcess::saveData	na		our save format
-world/camera_process.cpp	CameraProcess::CameraProcess	todo		camera ctors by moveTo 1180:0cba / setCenterOn 1180:1aa5 (setCenterOn only stores the follow id: earlier lead)
+world/camera_process.cpp	CameraProcess::CameraProcess	deviation	1180:0cba	the original has no camera process: moveTo stores the point (8354/6/8) and scroll (2bb7/9), setCenterOn stores the follow id (2bc6). Templar keeps ScummVM's process (follow camera, smoothing)
 world/camera_process.cpp	CameraProcess::GetCameraLocation	checked	1180:1cc5	camera point (getCameraX/Y/Z read 1478:8354..)
 world/camera_process.cpp	CameraProcess::GetLerped	na		render interpolation
 world/camera_process.cpp	CameraProcess::I_getCameraX	checked	1180:1cc5	returns the camera point stored by moveTo (1478:8354)
 world/camera_process.cpp	CameraProcess::I_getCameraY	checked	1180:1ccd	1478:8356
 world/camera_process.cpp	CameraProcess::I_getCameraZ	checked	1180:1cd5	1478:8358
-world/camera_process.cpp	CameraProcess::I_moveTo	todo	1180:0cba	big: stores point, caches in chunks (10a8:13dd), scroll limits; see cache-in item #102
+world/camera_process.cpp	CameraProcess::I_moveTo	fixed	1180:0cba	framing ported (cruMoveToPoint, #301). Rest: fast-area update 10a8:13dd (see CurrentMap::updateFastArea), render tile cache of 6x5 blocks of 128 px (1180:0c29/06dd, renderer: na), map change 1180:1ad3
 world/camera_process.cpp	CameraProcess::I_scrollTo	u8		Ultima 8 intrinsic table only
 world/camera_process.cpp	CameraProcess::I_setCenterOn	deviation	1180:1aa5	original only stores the followed item (1478:2bc6); the camera then edge-scrolls inside Item::move (10a8:1df5) when the moved item is both the controlled (27d0) and followed NPC, and 1180:1c55 tests whether it moved. ScummVM/Templar use a follow camera process (Templar camera smoothing, camera.md): kept
 world/camera_process.cpp	CameraProcess::I_startQuake	u8		Ultima 8 intrinsic table only
 world/camera_process.cpp	CameraProcess::I_stopQuake	u8		Ultima 8 intrinsic table only
 world/camera_process.cpp	CameraProcess::ResetCameraProcess	na		glue
-world/camera_process.cpp	CameraProcess::SetCameraProcess	todo		with CameraProcess ctors (1180:0cba, 1180:1aa5)
-world/camera_process.cpp	CameraProcess::findRoof	todo		roof above the camera target: check whether Crusader uses it (black-roof rooms handled separately, #131)
-world/camera_process.cpp	CameraProcess::itemMoved	todo		follow-item update: compare with the original camera follow
+world/camera_process.cpp	CameraProcess::SetCameraProcess	deviation	1180:0cba	no camera process in the original (see ctor note); kept
+world/camera_process.cpp	CameraProcess::cruMoveToPoint	fixed	1180:0cba	Templar: classic camera moveTo framing, point at view y 300 of 480 (see docs/accuracy.md); test camera-classic-framing
+world/camera_process.cpp	CameraProcess::findRoof	fixed	1180:06dd	original painter adds every fast-area item with no height limit: no roof cut; Crusader findRoof returns 0 (test roof-cut-none)
+world/camera_process.cpp	CameraProcess::itemMoved	checked	10a8:1df5	ScummVM's follow-item update (camera on an item); the original's follow scroll lives in the item move 10a8:1df5 and is ported as Item::cruCameraFollow (batch 95) for the classic camera; framing 60 px below the middle ported as CameraProcess::cruMoveToPoint (batch 96)
 world/camera_process.cpp	CameraProcess::loadData	na		our save format / map loading glue
-world/camera_process.cpp	CameraProcess::moveToLocation	todo		camera jump: compare with moveTo 1180:0cba
-world/camera_process.cpp	CameraProcess::run	todo		camera follow per tick: compare with the original camera process (render spring is Templar-only, camera.md)
+world/camera_process.cpp	CameraProcess::moveToLocation	checked	1180:0cba	jump to a point = moveTo; classic camera passes cruMoveToPoint points (#301)
+world/camera_process.cpp	CameraProcess::run	na	1180:0cba	no per-tick camera process in the original; run only times U8 scrolls/quakes. Follow scroll = Item::cruCameraFollow
 world/camera_process.cpp	CameraProcess::saveData	na		our save format / map loading glue
 world/camera_process.cpp	CameraProcess::terminate	na		object/process glue
 world/camera_process.cpp	CameraProcess::~CameraProcess	na		object/process glue
@@ -1897,7 +1909,7 @@ world/create_item_process.cpp	CreateItemProcess::saveData	na		our save format / 
 world/create_item_process.cpp	CreateItemProcess::~CreateItemProcess	na		object/process glue
 world/crosshair_process.cpp	CrosshairProcess::CrosshairProcess	na		object/process glue
 world/crosshair_process.cpp	CrosshairProcess::loadData	na		our save format / map loading glue
-world/crosshair_process.cpp	CrosshairProcess::run	todo		combat crosshair: compare with the original crosshair drawing/placement
+world/crosshair_process.cpp	CrosshairProcess::run	fixed	1130:0708	1130:0708 (callers 1130:0299 draw weapon, 1130:087f, 1130:10cf keyboard turn K/M +-up to 0x14 deg): 200 halved along angle 27d4 (1000 = reset: dir*22.5+270) from footprint middle 10a0:029a/02de, z + fire frame z (1148:065d; x/y offsets discarded). Fixed base point (ScummVM: corner + fire x/y offsets). Untargeted shots aim at the crosshair sprite (1138:0e88 -> 1138:09c9). Crosshair removed in 1130:0692. Test crosshair-centre
 world/crosshair_process.cpp	CrosshairProcess::saveData	na		our save format / map loading glue
 world/crosshair_process.cpp	CrosshairProcess::~CrosshairProcess	na		object/process glue
 world/current_map.cpp	CurrentMap::CurrentMap	na		object/process glue
@@ -1906,7 +1918,7 @@ world/current_map.cpp	CurrentMap::I_canExistAtPoint	fixed	10a0:406b	#138 (shape 
 world/current_map.cpp	CurrentMap::addItem	na		item list / container bookkeeping
 world/current_map.cpp	CurrentMap::addItemToEnd	na		item list / container bookkeeping
 world/current_map.cpp	CurrentMap::addTargetItem	checked	1120:0098	first free slot, also counts entries (count only bounds the picker loop). Original list has 100 slots (1120:0000 allocs 200 bytes), ScummVM 200: not changed (the original would drop targets past 100)
-world/current_map.cpp	CurrentMap::areaSearch	todo		core map query: compare with the original sweep/search (10e0 segment)
+world/current_map.cpp	CurrentMap::areaSearch	checked		original item searches are the 10c0:0f73/1099 search structs (kinds by +2, e.g. 0x608 on-top, 0x600 eggs in 1090:022d); the area searches that matter were compared and fixed at their callers: detonate 13e8:1965 (range, batch 51), blast damage 1120:039c and explode 1148:0891 (PRs #180/#182)
 world/current_map.cpp	CurrentMap::canExistAtCru	fixed	1148:0b67	(#133)
 world/current_map.cpp	CurrentMap::canExistAtPointCru	fixed	10a0:406b	(#138)
 world/current_map.cpp	CurrentMap::canWake	checked		see docs/accuracy.md
@@ -1916,30 +1928,31 @@ world/current_map.cpp	CurrentMap::countChunks	na		item list / container bookkeep
 world/current_map.cpp	CurrentMap::createEggHatcher	na		item list / container bookkeeping
 world/current_map.cpp	CurrentMap::findBestTargetItem	fixed	1120:0158	Crusader: findBestTargetItemCru = 1120:0158 (halved units; dir 10d0:01c7 for 16 dirs, 10d0:0120 for 8; NPC (10a0:2486) / occl (10a0:30a8 = typeflag byte 0 bit 4) beat nearer others; on screen 10a0:40c8; skips the caller's NPC; none if best > 0x400). Not ported: 8-dir mode clamps 0-15 into 0-7 via 10d0:0000 then doubles (original quirk). do besttarget DIR [8], test best-target
 world/current_map.cpp	CurrentMap::findBestTargetItemCru	fixed	1120:0158	see findBestTargetItem
-world/current_map.cpp	CurrentMap::findDestination	todo		core map query: compare with the original sweep/search (10e0 segment)
+world/current_map.cpp	CurrentMap::findDestination	checked	1090:022d	teleport-to-egg run 1090:022d builds the loop script family == 8 && frame == 1 && (q & 0xff) == id (tokens pushed at 1090:02d4..030d) and takes the first match over the whole map (10c0:0771) = ScummVM's TeleportEgg !isTeleporter() (frame 1) && getTeleportId() (q & 0xff)
+world/current_map.cpp	CurrentMap::findTargetAlongLineCru	na		Templar only (AUTO AIM off): the shot height from the first target on the aim line; same targets as 1120:0158
 world/current_map.cpp	CurrentMap::getItemList	na		item list / container bookkeeping
 world/current_map.cpp	CurrentMap::getNum	na		item list / container bookkeeping
-world/current_map.cpp	CurrentMap::getPositionInfo	todo		core map query: compare with the original sweep/search (10e0 segment)
+world/current_map.cpp	CurrentMap::getPositionInfo	na		ScummVM helper with no single original: its uses are compared at the callers (support search = sweep flag 8 in 10e0:0b39, ground step 10e0:162f / scanForValidPosition, corner support 1038:0072, hit handler 1128:026b, anim step 1150:1906)
 world/current_map.cpp	CurrentMap::isChunkActive	na		item list / container bookkeeping
 world/current_map.cpp	CurrentMap::isChunkInOriginalArea	deviation		Templar: original 640x480 activation area kept for roofed rooms/scenery (#131, #39)
 world/current_map.cpp	CurrentMap::isUnderBlackRoof	checked		black roof shape 0x21A hides unopened rooms (#131)
 world/current_map.cpp	CurrentMap::load	na		our save format / map loading glue
 world/current_map.cpp	CurrentMap::loadItems	na		our save format / map loading glue
-world/current_map.cpp	CurrentMap::loadMap	checked		see docs/accuracy.md
+world/current_map.cpp	CurrentMap::loadMap	fixed	10a8:05e3	10a8:05e3: cachein (event 4, 10a0:2a9b = 1420:0e3a mask 0x10) for each loaded item with typeflag byte0 bit7, in record order, only if the old map (1056, set at the end) != 0 and new map != 0; then NPCs whose map (7e0d) = new map from 255 DOWN to 1 (re-added + cachein): ported the descending NPC order (Templar, no suite change). Family 6/7 records get quality 0 on load: FIXED.DAT has no such record with quality (only shape 1 in map 244): same in effect. Then 10f0:0255(map) (per-shape 0x800x0x100 table pass) and 1056 = new map
 world/current_map.cpp	CurrentMap::placementFreeCru	fixed	10e0:00d9	(#138)
 world/current_map.cpp	CurrentMap::removeItem	na		item list / container bookkeeping
 world/current_map.cpp	CurrentMap::removeItemFromList	na		item list / container bookkeeping
 world/current_map.cpp	CurrentMap::removeTargetItem	checked	1120:00fe	first matching slot cleared, count decremented
 world/current_map.cpp	CurrentMap::save	na		our save format / map loading glue
-world/current_map.cpp	CurrentMap::scanForValidPosition	todo	10e0:162f	DOS ground step 10e0:162f (from anim step 1150:1906, flag 0x10): try move with sweep flag 8 = solid top up to 9 below steps down; else step up +8 then +9. ScummVM scans +-10 (Crusader scansize): steps up to 10
-world/current_map.cpp	CurrentMap::setChunkFast	todo		fast area by chunk: original caches in per camera chunk (10a8:13dd, open item #102); compare
+world/current_map.cpp	CurrentMap::scanForValidPosition	deviation	10e0:162f	batch 106 read 10e0:162f: if the target z differs from the start, a plain sweep (10e0:11c5); else a sweep with flag 8 (support up to 9 below): clear -> step down by the support depth (+0x1c) after a second sweep down; blocked and flag 0x10 -> unless the blocker is the given item (+0x2d/+0x31), retry the move raised 8 (end z = z + 8 - depth) then 9. No sideways nudge (ScummVM tries 0,±1..±5 across the move and -9..9 up/down). Tried nhoriz 1 for Crusader: 4 tests moved slightly (loiter-home, pad-tactical, pad-jump, hud-glyphs-remap), a corner walk past the chest didn't change, so not ported yet: it changes walking feel (ask Illuminerdi), and the unsupported-target case (0b39 return needs support unless flag 4) must be traced first Illuminerdi (2026-12-20) chose to keep the sideways nudge: deliberate difference from the original, not ported.
+world/current_map.cpp	CurrentMap::setChunkFast	checked	10a8:02c7	enter: every item but fast-only (0x80) ones, NPCs already in the fast area and items whose top container z is 0xFE, gets 10a0:2b30 (globs expanded first, 10a8:01e7). Templar's setChunkFastTemplar skips anything already in the fast area; fast-only glob contents already entered when moved into place: same in effect
 world/current_map.cpp	CurrentMap::setChunkFastTemplar	deviation		owner rule: wake zone >= 1280x720 / whole view (enemy-ai notes)
-world/current_map.cpp	CurrentMap::setFastAtPoint	todo		fast area by chunk: original caches in per camera chunk (10a8:13dd, open item #102); compare
+world/current_map.cpp	CurrentMap::setFastAtPoint	deviation	10a0:10db	original legalCreateAtCoords 10a0:10db / AtPoint 104e do not touch fast chunks: the fit test 10e0:00d9 checks the occupancy grid 1010:00fd directly. ScummVM makes the target chunk fast first (setChunkFast: globs expanded, items get enter-fast-area) because its fit test only sees expanded globs. Kept: a temporary log showed no suite script ever creating outside the fast area (0 of 249), so the only effect is a transient wake for far-away usecode creates
 world/current_map.cpp	CurrentMap::setWholeMapFast	na		used by the minimap (Templar feature) and the debugger only
-world/current_map.cpp	CurrentMap::surfaceSearch	todo		core map query: compare with the original sweep/search (10e0 segment)
-world/current_map.cpp	CurrentMap::sweepTest	todo	10e0:0b39	DOS sweep 10e0:0b39 (+032e per item); flag 8 = support search depth 9 (+0x1c)
-world/current_map.cpp	CurrentMap::unsetChunkFast	todo		fast area by chunk: original caches in per camera chunk (10a8:13dd, open item #102); compare
-world/current_map.cpp	CurrentMap::updateFastArea	todo		fast area by chunk: original caches in per camera chunk (10a8:13dd, open item #102); compare
+world/current_map.cpp	CurrentMap::surfaceSearch	checked	10c0:0f73	original "on top of" search = item search kind 0x608 (10c0:0f73 -> 10c0:1099: area from the item's min corner to max+0x100 halved, top = z + height) and the corner support 1038:0072 (tops exactly at the feet, or within 9 below with param_4 if one is exact): same as ScummVM's exact-top test, except that a flat (height 0) non-fixed item counts as 1 high in the original (its top is z+1). Not ported: flat non-fixed items are weapons/pickups, no visible effect found (batch 103 tried the same rule in the sweep). Callers: I_getSurfaceWeight 10a0:0602, dropItemsOnDestroyCru 10a0:1365, gravity corner support
+world/current_map.cpp	CurrentMap::sweepTest	checked	10e0:0b39	batch 103-104 compared in full with 10e0:0b39 (per item 10e0:032e, recorder 10e0:0228): same in effect. Stop point: the original stops 1 halved unit before the crossed face = touching in world units, as ScummVM's hit time does on the hit axis; the other axes differ only by rounding (original truncates v*gap/v_axis in halved units, ScummVM rounds in world units: at most 2 world units). Blocker = any-axis-shorter stop vector = earliest hit (vectors are scaled v). Touching/overlapping at start skipped in both. Not ported (no effect seen or never reached): mover height 0 -> 1 unless fixed (tried, no change), start z > 250 -> no move and end z clamped 0..250, an end corner in an invalid chunk (10a8:1cc1/10a8:0000) -> no move, end x/y < 0 clamped. Support search (flag 8): solid items 0..9 below his feet (see scanForValidPosition). Blocked dirs ported in Item::collideMove (batch 102)
+world/current_map.cpp	CurrentMap::unsetChunkFast	checked	10a8:0386	leave: gravity procs (0x203) of every item ended first, then 10a0:2dad for normal items; fast-only items: 2dad only if noisy and in the fast area, then destroyContents + destroy = Item::leaveFastArea. Open (Item::leaveFastArea): 2dad ends ALL the item's procs (11d0:0d0e any type, except 0x21), Templar only the NPC activity ones
+world/current_map.cpp	CurrentMap::updateFastArea	fixed	10a8:13dd	awake area = original fast area: chunks with cx+cy within 5 and cx-cy within 3 of the camera point (10a8:0048, z ignored); DOS m1play s 112-122 d -2..4 = Templar (test fast-area-original). View chunks beyond it stay fast (drawn) but asleep; wide_activation wakes all. Sight stays 1280x720 (Item::logicViewRect, owner rule)
 world/current_map.cpp	CurrentMap::wakesWithView	deviation		owner rule: whole view wakes with wide_activation
 world/current_map.cpp	CurrentMap::writeback	na		our save format / map loading glue
 world/current_map.cpp	CurrentMap::~CurrentMap	na		object/process glue
@@ -1983,14 +1996,18 @@ world/fireball_process.cpp	FireballProcess::run	u8		Ultima 8 fireballs
 world/fireball_process.cpp	FireballProcess::saveData	na		our save format
 world/fireball_process.cpp	FireballProcess::terminate	u8		Ultima 8 fireballs
 world/glob_egg.cpp	GlobEgg::GlobEgg	na		object/process glue
-world/glob_egg.cpp	GlobEgg::enterFastArea	todo	10a0:2b30	the original enter-fast-area (10a0:2b30) does not expand globs; find where globs are expanded (map load?) before comparing. Kept as is for the widescreen fast area (#39)
+world/glob_egg.cpp	GlobEgg::enterFastArea	checked	10a8:01e7	globs expand when their chunk enters the fast area (10a8:01e7, family 3, quality = glob, while 1478:1068 set) via 1098:0339 -> 039c: items at (x & ~0x3ff) + gx*4 + 2, z + gz, flags 0x82 (fast-only | disposable), placed with Item::move = ScummVM
 world/glob_egg.cpp	GlobEgg::loadData	na		our save format
 world/glob_egg.cpp	GlobEgg::saveData	na		our save format
 world/glob_egg.cpp	GlobEgg::~GlobEgg	na		object/process glue
 world/gravity_process.cpp	GravityProcess::GravityProcess	na		object/process glue
 world/gravity_process.cpp	GravityProcess::actorFallStoppedCru	checked		see docs/accuracy.md
 world/gravity_process.cpp	GravityProcess::actorFallStoppedU8	u8		
+world/gravity_process.cpp	GravityProcess::cruCornerSupport	fixed	1038:0072	Templar port of the corner support test (1038:0000 solid/damaging mask): quarter bits 8/4/1/2, 0x10 = two opposite quarters
+world/gravity_process.cpp	GravityProcess::cruFall	deviation	1038:06d2	Templar: the controlled NPC takes the original branch unless the ini key fall_original is false (old ScummVM/Templar slide)
+world/gravity_process.cpp	GravityProcess::cruFallHit	fixed	1038:06d2	the controlled NPC's hit branch: x/y quarter before sliding (+0x3a), wall axis 0 (reversed while sliding), z quarter unless z hit, gravity given back on a floor hit, corner pushes of 4, full support ends, else |v|<16 nudged 4 (0 -> 0 or -4), z 0, slide; one extra x/y move when only z blocked (ScummVM's sweep stops whole); Templar keeps a 30-run cap (restOnEdge). Test fall-edge-slide
 world/gravity_process.cpp	GravityProcess::cruLandsWithAnim	fixed	1038:04bc	(#183)
+world/gravity_process.cpp	GravityProcess::cruWallHit	fixed	1038:06d2	Templar: the original's speeds after a non-floor hit for items (see GravityProcess::move); batch 91 dropped the dead low-friction wall-bit rule
 world/gravity_process.cpp	GravityProcess::dropFloatingBodies	na	-	Templar addition (PR #207): bodies/items fall when support goes; keycard failsafe
 world/gravity_process.cpp	GravityProcess::dropItemsOnTop	na	-	Templar addition (PR #207): bodies/items fall when support goes; keycard failsafe
 world/gravity_process.cpp	GravityProcess::dumpInfo	na		object/process glue
@@ -1998,9 +2015,9 @@ world/gravity_process.cpp	GravityProcess::fallStopped	checked	1038:04bc	dtor: NP
 world/gravity_process.cpp	GravityProcess::init	checked	1038:0395	ctor sets the NPC falling flag (+0x59 bit 1) and fall start z (+0x11) = setFallStart; same
 world/gravity_process.cpp	GravityProcess::itemsOnTop	na	-	Templar addition (PR #207): bodies/items fall when support goes; keycard failsafe
 world/gravity_process.cpp	GravityProcess::loadData	na		our save format
-world/gravity_process.cpp	GravityProcess::move	todo	1038:06d2	move part of 06d2: speeds x run rate (1478:3a00 clamped 1-4), sweep 10e0:1151; on hit: type 0x4000 items random jitter (rand 12: x/y +-1), x/y /4 unless 0x4000 bounce, z /4, x/y reversed on wall hit (NPCs stop), floor hit: support corners 1038:0072 (flags 1/2/4/8, 0x10 both diagonals) push x/y by 4 off an edge, then land or bounce once (+0x3a). Items over 0x608 search fall (1038:1334) when gravity starts at zero speed. Compare with ScummVM move/run in a dedicated pass
+world/gravity_process.cpp	GravityProcess::move	checked	1038:06d2	all branches now ported: items/other NPCs batches 90-92 (cruWallHit, cruOriginal), the controlled NPC in cruFallHit (PR for batch 99). Ceiling hits going up end the gravity in the original: not ported (unverified). 1038:1131 can-rise check not compared
 world/gravity_process.cpp	GravityProcess::rescueKeycards	na	-	Templar addition (PR #207): bodies/items fall when support goes; keycard failsafe
-world/gravity_process.cpp	GravityProcess::restOnEdge	na		Templar fix for the chest-jump freeze (#84)
+world/gravity_process.cpp	GravityProcess::restOnEdge	na	-	Templar fix for the chest-jump freeze (#84); with the original slide it only caps a slide after 30 runs
 world/gravity_process.cpp	GravityProcess::run	fixed	1038:06d2	every 5 ticks = 12 Hz (#187)
 world/gravity_process.cpp	GravityProcess::saveData	na		our save format
 world/gravity_process.cpp	GravityProcess::setGravity	fixed	1038:12a6	only a new gravity process takes the hurl gravity (1038:0395 param); ScummVM's raise-if-stronger no longer used for Crusader hurls (test hurl-gravity)
@@ -2105,7 +2122,7 @@ world/item.cpp	Item::I_touch	checked	10a0:2514	repaint only (1198); nothing to d
 world/item.cpp	Item::I_unequip	checked	10a0:2a68	event 0xB (mask 0x800)
 world/item.cpp	Item::I_use	fixed	10a0:2667	no use event for a dead NPC or an in-combat NPC other than object 1 (1f2d = isInCombat); test use-stasis-combat
 world/item.cpp	Item::Item	na		object glue
-world/item.cpp	Item::animateItem	checked	1190:162b	item anim loop over the area list (1190:1398): anim type = typeflag byte 4 >> 4, data = byte 5 & 0xf; cases 1/3, 2, 4, 5 (usecode anim 10a0:28e2), 6 same structure as ScummVM (frame args lost in the decompile, not verified); which items and how often (vs tick % speed) not checked
+world/item.cpp	Item::animateItem	checked	1190:162b	item anim loop over the area list (1190:1398): anim type = typeflag byte 4 >> 4, data = byte 5 & 0xf; cases 1/3, 2, 4, 5 (usecode anim 10a0:28e2), 6 same structure as ScummVM. Timing (DOS run, animflagprobe.py): the paint (1180:1719) runs the loop when flag 1478:2bc8 is set, every 2 ticks; 1190:1398 takes an item when speed (byte 5 >> 4) < 2 or frame counter (far 058a +0x44, +1 every 2 ticks)/speed changed since the last pass (1478:2cb3) = ScummVM's frameNum % speed. Difference not ported: only items inside the 640x480 view animate in the original (ScummVM: the whole fast area; invisible)
 world/item.cpp	Item::ascend	u8		used by Ultima 8 I_ascend
 world/item.cpp	Item::bark	u8		Ultima 8 barks
 world/item.cpp	Item::callUsecodeEvent	na		usecode event dispatch
@@ -2140,8 +2157,9 @@ world/item.cpp	Item::clearBark	u8		Ultima 8 barks
 world/item.cpp	Item::clearGump	na		gump bookkeeping
 world/item.cpp	Item::closeBark	u8		Ultima 8 barks
 world/item.cpp	Item::closeGump	u8		Ultima 8 container gumps
-world/item.cpp	Item::collideMove	todo	10e0:0b39	sweep/hit handling vs original sweep; large, needs a dedicated pass
+world/item.cpp	Item::collideMove	checked	10e0:0b39	no separate function in the original: the sweep 10e0:0b39 picks the stop, then 10e0:123a moves the item (10a0:1531) and runs events: blocker first (same-shape family 2/9 items combine via 1080:0000 instead), then every hit-list item other than the blocker whose stop vector is within the move's on any axis (= ScummVM's hit time <= hit). Fixed: blocked dirs (batch 102, test sweep-dirs-all) and hit force (batch 107: x/y halved >> 2, max of all three axes; test gravity-wall-hit). Stop point same in effect (see CurrentMap::sweepTest). Same-shape combine 1080:0000 (batch 108): mover of family 2/9 (9: same frame) landing on its own shape takes the sum of both qualities and the blocker is destroyed (sum > 666: mover 666, blocker the rest), no hit events for that blocker; ScummVM merges only in drag and drop, but no Crusader shape is family 2 or 9 (runtime scan), so it never fires: same in effect
 world/item.cpp	Item::countNearby	na		helper for intrinsics (checked via their own rows)
+world/item.cpp	Item::cruCameraFollow	fixed	10a8:1df5	Templar: the original's camera follow jump for the classic camera (see docs/accuracy.md); tests camera-classic-follow/-smooth
 world/item.cpp	Item::cruShoot	fixed	10a0:38d1	Templar: usecode shoot (#264)
 world/item.cpp	Item::cruUseAllowed	fixed	10a0:2667	Templar helper for I_use NPC checks; test use-stasis-combat
 world/item.cpp	Item::destroy	fixed	10a8:1b7f	original delete: object 1 never deleted; targetable (typeflag byte 0/6 bit 4) and not broken -> out of the target list (1120:00fe); reticle on it -> re-pick now (1130:03d0); contents out (1088:0505); unlink (10a8:1ced or ethereal 1b43); z 0xfe; two bitsets cleared; its processes killed (11d0:0d0e). Fixed target list + reticle (#266); processes and object 1 left to ScummVM's DestroyItemProcess/MainActor
@@ -2190,7 +2208,7 @@ world/item.cpp	Item::isRobotCru	checked	1128:01f7	robot test
 world/item.cpp	Item::leaveFastArea	fixed	10a0:2dad	events for living NPCs/noisy only; ends activity processes, not all (#188)
 world/item.cpp	Item::loadData	na		our save format
 world/item.cpp	Item::logicViewRect	deviation		owner wake-zone rule (>= 1280x720, widened to view)
-world/item.cpp	Item::move	todo	10a8:1df5	item move; compare side effects (shield sprite move etc.)
+world/item.cpp	Item::move	checked	10a8:1df5	10a8:1df5 = relink at x,y (chunk list 1478:1058 by x>>9,y>>9, halved units): side effects compared: shield zap sprite follows obj 1 by the move delta (ported in MainActor::move), z stored as min(z, 0xfa) (ScummVM no clamp; unported, items above 250 don't occur in maps), enter/leave fast area by the chunk's fast bit (10a8:1cc1 -> 10a0:2b30/2dad, as ScummVM), clears flags 0x808, sorter add 1198:13be for fast items on screen (1180:1cdd roof height test), dirty bit 1478:2cbb. No justMoved usecode event here (callers send it). Camera: when the item is the controlled NPC (27d0) and the camera follows it (2bc6), the original scrolls the camera from here (see CameraProcess::itemMoved note), ScummVM moves it only on leaving the fast area
 world/item.cpp	Item::moveToContainer	na		container bookkeeping
 world/item.cpp	Item::moveToEtherealVoid	na		engine bookkeeping
 world/item.cpp	Item::movedByPlayer	u8		Ultima 8 dragging
@@ -2228,11 +2246,11 @@ world/item_selection_process.cpp	ItemSelectionProcess::setSelection	na		selectio
 world/item_selection_process.cpp	ItemSelectionProcess::syncHighlight	deviation		Templar outline highlight (owner design)
 world/item_selection_process.cpp	ItemSelectionProcess::useSelectedItem	checked	13e8:14b4	selection keys in 13e8:14b4: Space/Enter/Insert: selectable typeflag -> I_use 10a0:2667, else pick up (13e8:3732 -> 13e8:0330); same here. Not ported: U on a selection uses it unless its shape is in the 12-entry table 1478:2244 at index > 0 (1118:0424); ',' '<' prev 13e8:388f, '.' '>' 's' next 13e8:37b4
 world/item_selection_process.cpp	ItemSelectionProcess::~ItemSelectionProcess	na		glue
-world/item_sorter.cpp	ItemSorter::AddItem	todo		draw order: original painter/sorter not compared (big)
+world/item_sorter.cpp	ItemSorter::AddItem	fixed	1180:06dd	add pass 1180:06dd: chunks in view, skips item flag 0x1, editor shapes (typeinfo byte 6 bit 0), invisible (0x10) unless id 1 or 1478:085f clear; translucent = invisible or SI_TRANSL; insert 1190:069c over 128 px screen cells (6x5) calling 1190:08a0 -> 1198:0000 per overlapping item. Box 1198:095d = shape frame rect, plus for the Silencer in combat or raw anim 0xb his weapon overlay frame (1158:0738 has overlay, 1158:0643 frame + x/y offsets): ported (batch 122; ScummVM boxed the body only, so occlusion/clipping could drop a protruding gun). do overlaybox log, test overlay-box
 world/item_sorter.cpp	ItemSorter::BeginDisplayList	na		renderer glue
 world/item_sorter.cpp	ItemSorter::IncSortLimit	na		debug sort limit
 world/item_sorter.cpp	ItemSorter::ItemSorter	na		glue
-world/item_sorter.cpp	ItemSorter::PaintDisplayList	todo		draw order: original painter/sorter not compared (big)
+world/item_sorter.cpp	ItemSorter::PaintDisplayList	checked	1198:13d5	batch 123: the original keeps a persistent sort graph across frames: the add pass 1180:06dd builds it, 1198:13d5 updates only changed items (remove 1190:059f/05ca/0112, re-box 1198:095d, re-insert 1190:069c) and repaints dirty rects (1190:006d lists 84ae/84a6); edges via 1190:053d (1190:1b7f alloc, +10 of the front item, +8 of the back one); a translucent front item sets bit 0x80 in the back item's +0x14 (redraw-under flag). ScummVM rebuilds the list each frame and paints dependencies first: same picture for the same pair order (pair rule: SortItem::below / draw_order_original). The paint walk over the edge lists was not decompiled (assumed topological).
 world/item_sorter.cpp	ItemSorter::PaintSortItem	na		renderer glue (Templar outline/smoothing)
 world/item_sorter.cpp	ItemSorter::Trace	na		mouse picking (no original equivalent needed)
 world/item_sorter.cpp	ItemSorter::~ItemSorter	na		glue
@@ -2286,7 +2304,8 @@ world/snap_process.cpp	SnapProcess::run	deviation	1058:00d3	same flow when snapp
 world/snap_process.cpp	SnapProcess::saveData	na		our save format
 world/snap_process.cpp	SnapProcess::updateCurrentEgg	fixed	1058:04c6	first egg in range wins, current egg cleared first; camera moves to the egg point at z 0 (same as centring on it). Open: +0xc4 pending egg not ported
 world/snap_process.cpp	SnapProcess::~SnapProcess	na		glue
-world/sort_item.cpp	SortItem::below	todo		draw order: original painter/sorter not compared (big)
+world/sort_item.cpp	SortItem::below	fixed	1198:0000	original pair test 1198:0000 (called from 1190:08a0, after layer +0x15: items 2; result 1 -> 1190:053d puts A after B = in front, 2 -> B in front): coords in quarter world units, sizes typeinfo x/y/z *8 (flat non-fixed z -> 1). Returns 0 unless the x-z, y-z and x-y ranges overlap; then X clearly apart, then Y, then Z, else (x-xd)+(y-yd)+2z sums (smaller drawn first). No flat/land/roof/trans/anim/shape rules (ScummVM has many, and tests Z first). Ported as SortItem::cruOrder behind ini draw_order_original (off by default until Illuminerdi picks; 104 screenshot tests change with it on: edge overlaps only, no glitches seen); ScummVM rules still decide sprites, inventory items and pairs the original calls 0. Test draw-order-original
+world/sort_item.cpp	SortItem::cruOrder	na		Templar helper: the DOS pair test 1198:0000 (see SortItem::below)
 world/sort_item.cpp	SortItem::dumpInfo	na		debug output
 world/sort_item.cpp	SortItem::setBoxBounds	na		screen box geometry for the sorter
 world/split_item_process.cpp	SplitItemProcess::SplitItemProcess	u8		Ultima 8 stack splitting (drag)
@@ -2305,7 +2324,7 @@ world/sprite_process.cpp	SpriteProcess::saveData	na		our save format
 world/sprite_process.cpp	SpriteProcess::~SpriteProcess	na		glue
 world/super_sprite_process.cpp	SuperSpriteProcess::SuperSpriteProcess	checked	1138:09c9	shot spread (see docs/accuracy.md)
 world/super_sprite_process.cpp	SuperSpriteProcess::advanceFrame	checked	1138:0f9e	1138:0f9e: next point = current (+0x45 -> +0x4a); shot item moved by its sweep state step (10e0:123a on +0x79; ScummVM collideMove to the point); sprite (+0x3c) moved, fire type 0xE frames +1 looping 0x48..0x4B back to 0x47; fire type 3 makes a 0x426 sparkle (frames 0-9, delay 3, 1138:00de) at the previous point, then previous = current. Same
-world/super_sprite_process.cpp	SuperSpriteProcess::areaSearch	todo		hit search used by hitAndFinish (1138:1098, fixed #185) and splash: own rules not compared
+world/super_sprite_process.cpp	SuperSpriteProcess::areaSearch	checked	1138:0ee8	1138:0ee8: process item +4 is never set for super sprites (ctor 1138:06ce, only creator 1128:11da via 08c2/089b, which set source +0x3e, points +0x45/+0x4f and sprite frame +0xbe), so only the no-item branch runs: sweep 10e0:0b39 from the now point (+0x40 = copy of +0x45 at the top of 1138:151d) to the next point +0x4a, skipping the source; hit item = first blocker (+0xa0 -> +0x77); returns nonzero when clear (caller then 0f9e advances). ScummVM _itemNum is likewise always 0; sweeps _nowpt -> _pt3 skipping _source, blocking hits only. Same in effect (ScummVM box 1x1x1 at z+1 vs original 0-size box made 1 high at z, see sweepTest)
 world/super_sprite_process.cpp	SuperSpriteProcess::bounceOff	fixed	1138:151d	fire type 5 roof bounce (#181)
 world/super_sprite_process.cpp	SuperSpriteProcess::destroyItemOrTerminate	na		port helper: destroys the shot's item or ends the process; 1138:1098 is the shot sweep/hit loop (10e0:0b39 per 16-unit step), see hitAndFinish
 world/super_sprite_process.cpp	SuperSpriteProcess::hitAndFinish	fixed	1138:1098	single sweep, clamp x32, NPC dir (#185)
@@ -2360,6 +2379,6 @@ world/world.cpp	World::setAlertActiveRegret	na		No Regret only
 world/world.cpp	World::setAlertActiveRemorse	checked	10d8:0000	alarm item frames (0x477 +2 below 2, others 0->1; clear 10d8:0121)
 world/world.cpp	World::setControlledNPCNum	fixed	1130:2c09	same NPC = no-op (ScummVM cleared the combat flag again; test control-same-npc). Left: orig sets 27d4=1000, 27da by shape test 1170:0944, calls 1130:0692 for the old NPC, setCenterOn(num) (follow) + camera moveTo the item location instead of a static camera at its centre; 1358:0b92 at the end
 world/world.cpp	World::setGameDifficulty	deviation		starting spare clips 3/3/2/1 by difficulty (owner, PR 100); ammo data per difficulty
-world/world.cpp	World::switchMap	todo		compare with the original map switch (I_switchMap lead)
+world/world.cpp	World::switchMap	checked	10a8:13dd	map change in 10a8:13dd (from camera moveTo 1180:0cba): if new map != 1478:1056: 1180:1cb1 (clear 2bbb/2bbc, 1198:13d5), if old map != 0 unload 10a8:04c9 (every chunk item: kill all its procs 10a0:2dad, non-NPCs closed if open (1088:05cb) and destroyed 10a0:1365, NPCs taken off the map 1ced/2680; skipped while 085f), then load 10a8:05e3 (records from static/fixed.dat 1478:1064, else 1060), then fast area leave/glob/enter. Original never writes items back: everything not an NPC is rebuilt from FIXED.DAT on every visit; ScummVM keeps non-fixed (created/dropped) items in Map::_dynamicItems for a return visit: deviation kept (Crusader rarely revisits a map within a mission). ScummVM's global process kill (all not of type 1) vs per-item kills: not traced for item-0 procs. 05e3(0) = new-game reset (NPCs 2..255 destroyed). 0b32/0abf (no static refs) reload the map with 1056 = 0, so cachein is skipped there
 world/world.cpp	World::worldStats	na		debug output
 world/world.cpp	World::~World	na		glue

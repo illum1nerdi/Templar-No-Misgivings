@@ -165,7 +165,7 @@ int16 MainActor::addItemCru(Item *item, bool showtoast) {
 #ifdef TEMPLAR
 			// Templar: the original selects every newly added inventory item
 			// (13e8:0330 calls 10e8:3671, the active item setter, unconditionally).
-			_activeInvItem = item->getObjId();
+			setActiveInvItem(item->getObjId());
 #else
 			if (!_activeInvItem)
 				_activeInvItem = item->getObjId();
@@ -318,7 +318,7 @@ int16 MainActor::addItemCru(Item *item, bool showtoast) {
 						pickupArea->addPickup(item, true);
 #ifdef TEMPLAR
 					// Templar: as in the original, a new inventory item becomes the selected one.
-					_activeInvItem = item->getObjId();
+					setActiveInvItem(item->getObjId());
 #else
 					if (!_activeInvItem)
 						_activeInvItem = item->getObjId();
@@ -395,6 +395,62 @@ bool MainActor::cruSlotFree(const Item *item) const {
 		if (i != item && cruSlotKind(i) == kind)
 			used++;
 	return used < kSlots[kind];
+}
+
+void MainActor::cruSyncSlots(uint16 *slots, int n, int kind) {
+	// The original keeps each carried weapon in an NPC record slot 1-5 and
+	// each item of the "other" kind in a slot 11-25 (13e8:0330 takes the
+	// first free one: 10e8:2afb weapons, 10e8:2b5a the rest). Free the
+	// slots of items he no longer carries, then give new items the first
+	// free slot, in the order he picked them up.
+	for (int s = 0; s < n; s++) {
+		const Item *it = slots[s] ? getItem(slots[s]) : nullptr;
+		if (!it || it->getParent() != getObjId() || cruSlotKind(it) != kind)
+			slots[s] = 0;
+	}
+	for (const Item *i : _contents) {
+		if (cruSlotKind(i) != kind)
+			continue;
+		const uint16 id = i->getObjId();
+		bool slotted = false;
+		for (int s = 0; s < n && !slotted; s++)
+			slotted = slots[s] == id;
+		for (int s = 0; s < n && !slotted; s++) {
+			if (!slots[s]) {
+				slots[s] = id;
+				slotted = true;
+			}
+		}
+	}
+}
+
+void MainActor::cruSyncInvSlots() {
+	cruSyncSlots(_cruInvSlots, 15, 2);
+}
+
+int MainActor::cruWeaponSlotOf(uint16 id) {
+	if (!id)
+		return 0;
+	cruSyncSlots(_cruWpnSlots, 5, 0);
+	for (int s = 0; s < 5; s++)
+		if (_cruWpnSlots[s] == id)
+			return s + 1;
+	return 0;
+}
+
+int MainActor::cruInvSlotOf(uint16 id) {
+	if (!id)
+		return 0;
+	cruSyncInvSlots();
+	for (int s = 0; s < 15; s++)
+		if (_cruInvSlots[s] == id)
+			return s + 11;
+	return 0;
+}
+
+void MainActor::setActiveInvItem(uint16 id) {
+	_activeInvItem = id;
+	_cruActiveInvSlot = static_cast<uint8>(cruInvSlotOf(id));
 }
 #endif
 
@@ -665,10 +721,22 @@ ProcId MainActor::die(uint16 damageType, uint16 damagePts, Direction srcDir) {
 	Process *deathproc = new AvatarDeathProcess();
 	Kernel::get_instance()->addProcess(deathproc);
 
+#ifdef TEMPLAR
+	// Crusader: the original's DeathSilence process (1128:000e, made by the
+	// killing hit in 1128:026b) plays "Silencer terminated" 181 ticks after
+	// the hit (DOSBox-X), whatever the death animation does. ScummVM waited
+	// for the animation, then 150 ticks.
+	Process *delayproc = new DelayProcess(GAME_IS_CRUSADER ? AvatarDeathProcess::kCruDeathSoundDelay : 30 * 5);
+	Kernel::get_instance()->addProcess(delayproc);
+	Templar::logEvent("avatar dies tick %u", Kernel::get_instance()->getTickNum());
+
+	Process *animproc = GAME_IS_CRUSADER ? nullptr : Kernel::get_instance()->getProcess(animprocid);
+#else
 	Process *delayproc = new DelayProcess(30 * 5); // 5 seconds
 	Kernel::get_instance()->addProcess(delayproc);
 
 	Process *animproc = Kernel::get_instance()->getProcess(animprocid);
+#endif
 
 	if (animproc)
 		delayproc->waitFor(animproc);
@@ -829,6 +897,20 @@ void MainActor::nextWeapon() {
 #ifdef TEMPLAR
 	const uint32 rawLast = AnimDat::getActionNumberForSequence(_lastAnim, this);
 #endif
+#ifdef TEMPLAR
+	// CRUSADER.EXE 13e8:0c72: the next filled weapon slot after the active
+	// one, 1-5 wrapping. (With no active slot the original does nothing;
+	// ScummVM's pick of the first weapon is kept for that case.)
+	const int cur = GAME_IS_REMORSE ? cruWeaponSlotOf(_activeWeapon) : 0;
+	if (cur) {
+		int s = cur;
+		do {
+			if (++s > 5)
+				s = 1;
+		} while (!_cruWpnSlots[s - 1] && s != cur);
+		_activeWeapon = _cruWpnSlots[s - 1];
+	} else
+#endif
 	_activeWeapon = getIdOfNextItemInList(weapons, _activeWeapon);
 
 #ifdef TEMPLAR
@@ -905,6 +987,34 @@ void MainActor::dropWeapon() {
 }
 
 void MainActor::nextInvItem() {
+#ifdef TEMPLAR
+	if (GAME_IS_REMORSE) {
+		// CRUSADER.EXE 13e8:0dc0: from the active slot on through slots
+		// 11-24 (past 24 it wraps to 11, so slot 25 is never reached going
+		// forward); nothing at all while no slot is active (before the
+		// first pickup). ScummVM went by family (items, bombs, credits).
+		const int cur = cruInvSlotOf(_activeInvItem);
+		if (cur)
+			_cruActiveInvSlot = static_cast<uint8>(cur);
+		if (!_cruActiveInvSlot)
+			return;
+		cruSyncInvSlots();
+		int s = _cruActiveInvSlot + 1;
+		if (s > 24)
+			s = 11;
+		const int first = s;
+		do {
+			if (_cruInvSlots[s - 11]) {
+				_cruActiveInvSlot = static_cast<uint8>(s);
+				_activeInvItem = _cruInvSlots[s - 11];
+				return;
+			}
+			if (++s > 24)
+				s = 11;
+		} while (s != first);
+		return;
+	}
+#endif
 	Common::Array<Item *> items;
 	getItemsWithShapeFamily(items, ShapeInfo::SF_CRUINVITEM, true);
 	getItemsWithShapeFamily(items, ShapeInfo::SF_CRUBOMB, true);

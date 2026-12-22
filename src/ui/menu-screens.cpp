@@ -1469,16 +1469,18 @@ public:
 			break;
 		}
 		case 2:
-			row(kCamera, Widget::kToggle, "CAMERA FOLLOWS SILENCER", "Keep the camera on the Silencer instead of snapping between areas.").value =
+			row(kCamera, Widget::kToggle, "CAMERA FOLLOWS SILENCER",
+				"On: the camera stays on the Silencer. Off: the original's camera, which holds still, snaps to set views in some areas, "
+				"and jumps ahead when he nears the edge of the screen.").value =
 				confBool("camera_on_player", true);
 			{
 				Widget &cs = row(kCameraSmoothing, Widget::kSlider, "CAMERA SMOOTHING",
-					"How softly the camera follows the Silencer. Higher scrolls more gently but trails further behind. LOCKED keeps it on him.");
+					"How softly the camera moves. Higher scrolls more gently but trails further behind. LOCKED keeps it on him, "
+					"or makes the original camera jump at once.");
 				cs.max = kCameraSmoothingMax; cs.step = 20;
 				cs.value = CLIP(ConfMan.hasKey("camera_smoothing_ms") ? ConfMan.getInt("camera_smoothing_ms") : 200, 0, kCameraSmoothingMax);
 				cs.detail = cameraSmoothingLabel(cs.value);
 				cs.widestDetail = Painter::textWidth(kFontItem, "LOCKED") > Painter::textWidth(kFontItem, "300 MS") ? "LOCKED" : "300 MS";
-				cs.enabled = confBool("camera_on_player", true);
 			}
 			row(kWideActivation, Widget::kToggle, "WAKE THE WHOLE VIEW",
 				"Off: enemies and traps wake up when they come within a 1280x720 area around the centre of the view, even if you see further "
@@ -1581,7 +1583,7 @@ public:
 			}
 			row(kAutoAim, Widget::kToggle, "AUTO AIM",
 				"On: as the original, shots go to the best target ahead, marked with the targeting reticle. "
-				"Off: no lock-on and no reticle; shots go where the aim crosshair points.").value = confBool("auto_aim", true);
+				"Off: no lock-on and no reticle; shots go where the aim crosshair points, at the height of the first target in line.").value = confBool("auto_aim", true);
 			row(kUpdateCheck, Widget::kToggle, "CHECK FOR UPDATES",
 				"When the game starts, look for a newer version on the project's GitHub page and offer it here. "
 				"Updating downloads it and restarts the game by itself, back where you were.").value = confBool("update_check", true);
@@ -1873,8 +1875,6 @@ public:
 		case kCamera:
 			ConfMan.setBool("camera_on_player", w.value != 0);
 			engine->applyGameSettings();
-			if (Widget *cs = findWidget(kCameraSmoothing))
-				cs->enabled = w.value != 0;
 			break;
 		case kCameraSmoothing:
 			// Read by the map every frame: takes effect at once.

@@ -1,0 +1,16 @@
+# Original draw order (draw_order_original): pairs of world items are
+# ordered by the DOS pair test 1198:0000 (quarter-unit x/y boxes, whole z,
+# x then y then z separation, then the (x-xd)+(y-yd)+2z tie-break). The
+# crates and floor stripes beside the mission 1 red reader overlap
+# differently from ScummVM's rules (compare keycard-readers 01-reader.png).
+#! --set search_icon=false --set draw_order_original=true
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing movie
++600   do teleport 58078 52560 60   # beside a red reader in mission 1
++120   screenshot 01-reader.png
++1     quit

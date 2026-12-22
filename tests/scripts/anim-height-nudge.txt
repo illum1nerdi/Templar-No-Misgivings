@@ -1,0 +1,18 @@
+# In-combat height nudge vs the original (CRUSADER.EXE 1150:1906): an NPC in
+# combat with a target, playing an action with raw flag 0x80 (only shape
+# 0x33C has it), moves one unit per animation frame toward the target's
+# height. ScummVM ignored the flag in Crusader, so the hovering robot kept
+# its height.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return
+f1200  key press return
++600   key press escape
++300   do heightnudge log
++1     do createactor 0x33C 256 0 48 # hovering robot, 48 above him
++1     do actors 400
++1     do npcact 5 5                 # attack: target the Silencer (z 16)
++300   do actors 400
++1     quit

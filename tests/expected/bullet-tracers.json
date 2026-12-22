@@ -1,7 +1,7 @@
 {
-  "01-leaving-gun.png": "77d55f90c4761dc1561608869b095238",
-  "02-in-flight.png": "57f06d4a2737ba86b63ccde7f56dc772",
-  "03-reaching-worker.png": "021b0241678bca9233e34e53cd52c2c1",
+  "01-leaving-gun.png": "61c1363b6c4bdd8dbcb4de5957bb18fa",
+  "02-in-flight.png": "d96d0e1700eef5a44ae0f1c4111a83f4",
+  "03-reaching-worker.png": "45fa7603fa19d51e9428e33d26d1a387",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

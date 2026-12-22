@@ -41,6 +41,9 @@ namespace Ultima8 {
  */
 class CruAvatarMoverProcess : public AvatarMoverProcess {
 public:
+#ifdef TEMPLAR
+	static bool _cruSideLog; //!< "do sidestep log"
+#endif
 	CruAvatarMoverProcess();
 	~CruAvatarMoverProcess() override;
 
@@ -165,6 +168,9 @@ private:
 	bool padFaceAim(Animation::Sequence idleanim);
 	/** Do a pending padJump() when he can. True when it took this tick. */
 	bool runPadJump();
+#ifdef TEMPLAR
+	bool cruJumpWait(Direction dir);
+#endif
 	uint32 _padJumpUntil = 0; // kernel tick; 0 = no jump pending
 	bool _padJumpLong = false;
 	int32 _padRollFace = -1; // facing (centidegrees) for a pending controller roll; -1 = his own

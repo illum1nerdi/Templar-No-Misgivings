@@ -1,5 +1,7 @@
 # Menu after the Silencer dies. The DOS original plays "Silencer terminated"
-# (sfx 9) and never opens the menu by itself (Esc does); ScummVM opened it
+# (sfx 9) 181 ticks after the killing hit and never opens the menu by itself
+# (Esc does); ScummVM played the sound after the death animation + 150
+# ticks and opened the menu
 # 2 s after the sound. Illuminerdi chose an automatic menu 5 s (300 ticks)
 # after the sound.
 f100   pad press b

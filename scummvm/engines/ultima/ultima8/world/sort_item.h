@@ -272,6 +272,14 @@ struct SortItem {
 
 	// Screenspace check to see if this is below si2. Assumes this overlaps si2
 	bool below(const SortItem &si2) const;
+#ifdef TEMPLAR
+	//! Templar: the DOS painter's pair test (CRUSADER.EXE 1198:0000) for
+	//! this item (A) against si2 (B): 1 = A in front, 2 = B in front,
+	//! 0 = no order (their screen outlines don't meet).
+	int cruOrder(const SortItem &si2) const;
+	//! Templar: ini draw_order_original (set per frame by the sorter).
+	static bool _cruOriginalOrder;
+#endif
 
 	// Comparison for the sorted lists
 	inline bool listLessThan(const SortItem &si2) const {

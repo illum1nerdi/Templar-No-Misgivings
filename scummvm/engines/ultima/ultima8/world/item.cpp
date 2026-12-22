@@ -70,6 +70,7 @@
 #include "game/weapon-tweaks.h"
 #include "ultima/ultima8/world/actors/weapon_overlay.h"
 #include "game/falling.h"
+#include "game/smooth-camera.h"
 #include "game/pad-rumble.h"
 #include "game/templar-search.h"
 #include "game/templar-stats.h"
@@ -84,6 +85,14 @@ static const uint32 SNAP_EGG_SHAPE = 0x4fe;
 
 // Shape for small spark where a bullet hits.  Same in Remorse and Regret.
 static const uint32 BULLET_SPLASH_SHAPE = 0x1d9;
+
+#ifdef TEMPLAR
+// AUTO AIM off (Item::fireWeapon): how far along the aim line a target can be
+// (the auto aim's own limit, 0x400 in the original's halved units) and how far
+// beside the line its footprint may lie (world units) to set the shot's height.
+static const int32 kLineAimRange = 0x800;
+static const int32 kLineAimMargin = 16;
+#endif
 
 DEFINE_RUNTIME_CLASSTYPE_CODE(Item)
 
@@ -176,6 +185,66 @@ void Item::move(const Point3 &pt) {
 	move(pt.x, pt.y, pt.z);
 }
 
+#ifdef TEMPLAR
+bool Item::s_logCameraFollow = false;
+
+bool Item::cruCameraFollow(int32 X, int32 Y, int32 Z) {
+	// CRUSADER.EXE 10a8:1df5 (the item move): when the controlled NPC moves,
+	// the camera follows him (1478:2bc6) and no snap egg holds the camera
+	// (snap process +200), his screen point (feet) is tested against the
+	// view: within 0x8c of the top, 0x46 of the bottom or 100 of a side, the
+	// camera jumps so he lands 0x28 below the middle, and across the view
+	// from the side he neared (120 px in) or in the middle (1180:0467 +
+	// moveTo 1180:0cba, at camera z 0). Only the classic camera (camera
+	// follows Silencer off); ScummVM moved it only as he left the fast area.
+	if (!GAME_IS_REMORSE || ConfMan.getBool("camera_on_player") || this != getControlledActor())
+		return false;
+	SnapProcess *snap = SnapProcess::get_instance();
+	if (snap && snap->getCurrentSnapEgg())
+		return false;
+	// The camera must be his: a camera that usecode centred on something
+	// else (setCenterOn) stays there. A snap egg's camera (ScummVM keeps the
+	// egg as the camera's item) was only a moveTo in the original.
+	CameraProcess *cam = CameraProcess::GetCameraProcess();
+	if (cam && cam->getItemNum() && cam->getItemNum() != getObjId()) {
+		const Item *on = getItem(cam->getItemNum());
+		if (!on || on->getShape() != 0x4FE)
+			return false;
+	}
+	GameMapGump *gmg = Ultima8Engine::get_instance()->getGameMapGump();
+	if (!gmg)
+		return false;
+	// The original's view rect is 0..639 x 0..479 (r - l = 639).
+	const int32 w = gmg->getDims().width() - 1, h = gmg->getDims().height() - 1;
+	const Point3 c = CameraProcess::GetCameraLocation();
+	const int32 camSx = (c.x - c.y) / 4, camSy = (c.x + c.y) / 8 - c.z;
+	const int32 sx = (X - Y) / 4 - camSx + (w + 1) / 2;
+	const int32 sy = (X + Y) / 8 - Z - camSy + (h + 1) / 2;
+	if (sy >= 0x8c && sy <= h - 0x46 && sx <= w - 100 && sx >= 100)
+		return false;
+	int which; // the original's cases 2, 4 and 5
+	if (sy < 0xa0)
+		which = sx < 0x78 ? 2 : (sx > w - 0x77 ? 4 : 5);
+	else if (sy > h - 0x59)
+		which = sx > w - 0x77 ? 4 : 5;
+	else
+		which = sx < 0x78 ? 2 : (sx > w - 0x77 ? 4 : 5); // 5: can't happen (assert in the original)
+	const int32 dy = sy - ((h + 1) / 2 + 0x28);
+	const int32 dx = which == 2 ? sx - (w - 0x77) : (which == 4 ? sx - 0x78 : sx - (w + 1) / 2);
+	if (!dx && !dy)
+		return false;
+	const Templar::CamPoint np = Templar::camFromScreen(camSx + dx, camSy + dy, 0);
+	const Point3 to((int32)np.x, (int32)np.y, 0);
+	if (s_logCameraFollow)
+		Templar::logEvent("camera follow case %d: screen %d %d, camera %d %d %d -> %d %d 0", which, sx, sy, c.x, c.y, c.z, to.x, to.y);
+	if (cam)
+		cam->moveToLocation(to);
+	else
+		CameraProcess::SetCameraProcess(new CameraProcess(to));
+	return true;
+}
+#endif
+
 void Item::move(int32 X, int32 Y, int32 Z) {
 	bool no_lerping = false;
 	CurrentMap *map = World::get_instance()->getCurrentMap();
@@ -258,12 +327,22 @@ void Item::move(int32 X, int32 Y, int32 Z) {
 	// it uses SnapProcess), so manually move the camera here when moving
 	// the controlled actor.
 	//
+#ifdef TEMPLAR
+	const bool cruScrolled = cruCameraFollow(X, Y, Z);
+#endif
 	if (!dest_fast && (_flags & Item::FLG_FASTAREA)) {
 		_extendedFlags |= EXT_LERP_NOPREV;
 		if (_extendedFlags & EXT_CAMERA)
 			CameraProcess::GetCameraProcess()->itemMoved();
+#ifdef TEMPLAR
+		else if (GAME_IS_CRUSADER && this == getControlledActor() && (X || Y)) {
+			if (!cruScrolled)
+				CameraProcess::GetCameraProcess()->moveToLocation(CameraProcess::cruMoveToPoint(Point3(X, Y, Z)));
+		}
+#else
 		else if (GAME_IS_CRUSADER && this == getControlledActor() && (X || Y))
 			CameraProcess::GetCameraProcess()->moveToLocation(X, Y, Z);
+#endif
 		else
 			leaveFastArea();
 
@@ -657,8 +736,10 @@ Common::Rect32 Item::logicViewRect() {
 	const bool wide = ConfMan.hasKey("wide_activation") && ConfMan.getBool("wide_activation");
 	if (wide || !GAME_IS_CRUSADER)
 		return dims;
-	// The wake area (CurrentMap::updateFastArea): the original used its whole
-	// 640x480 view, Templar wakes at least 1280x720, and what is awake can see.
+	// The original tests its 640x480 view; Templar lets guards, cameras and
+	// turrets see within 1280x720 game pixels (Illuminerdi's rule,
+	// 2026-12-14), less when the view is smaller. (The awake area is the
+	// original's bigger fast area: CurrentMap::updateFastArea.)
 	const int32 w = MIN<int32>(dims.width(), kWakeWidth);
 	const int32 h = MIN<int32>(dims.height(), kWakeHeight);
 	return Common::Rect32(-w / 2, -h / 2, w - w / 2, h - h / 2);
@@ -1213,6 +1294,17 @@ int32 Item::collideMove(int32 dx, int32 dy, int32 dz, bool teleport, bool force,
 	if (deltay > maxdirdelta) maxdirdelta = deltay;
 	if (deltaz > maxdirdelta) maxdirdelta = deltaz;
 	int hitforce = (deltax + deltay + deltaz + maxdirdelta) / 2;
+#ifdef TEMPLAR
+	if (GAME_IS_CRUSADER) {
+		// CRUSADER.EXE 10e0:123a: x/y in halved units, each >> 2 before
+		// taking its size, and the largest of all three axes (ScummVM's
+		// world units doubled x/y, and its largest left x out).
+		deltax = ABS(((end.x - start.x) / 2) >> 2);
+		deltay = ABS(((end.y - start.y) / 2) >> 2);
+		maxdirdelta = MAX(MAX(deltax, deltay), deltaz);
+		hitforce = (deltax + deltay + deltaz + maxdirdelta) >> 1;
+	}
+#endif
 
 	// if we are contained, we always teleport
 	if (teleport || _parent) {
@@ -1287,6 +1379,19 @@ int32 Item::collideMove(int32 dx, int32 dy, int32 dz, bool teleport, bool force,
 			}
 			if (hit < 0)
 				hit = 0;
+#ifdef TEMPLAR
+			// CRUSADER.EXE 10e0:032e sets the blocked-axis bit of every
+			// blocking item whose face the move crosses (one axis each: x,
+			// then y, then z), not only the bits of the item it stops at.
+			if (dirs && hit != 0x4000 && GAME_IS_CRUSADER) {
+				uint8 all = 0;
+				for (const auto &c : collisions) {
+					if (c._blocking && !c._touching && c._dirs)
+						all |= c._dirs & -c._dirs;
+				}
+				*dirs = all;
+			}
+#endif
 
 			if (hit != 0x4000) {
 				debugC(kDebugCollision, "Hit time: %d; Start: %d, %d, %d; End: %d, %d, %d",
@@ -1318,6 +1423,10 @@ int32 Item::collideMove(int32 dx, int32 dy, int32 dz, bool teleport, bool force,
 				if (_objId == kMainActorId && guiapp->isShowTouchingItems())
 					item->setExtFlag(Item::EXT_HIGHLIGHT);
 
+#ifdef TEMPLAR
+				if (GravityProcess::_logLanding && _gravityPid)
+					Templar::logEvent("hit force %u on %u: %d", _objId, item->getObjId(), hitforce);
+#endif
 				proc_gothit = item->callUsecodeEvent_gotHit(_objId, hitforce);
 				callUsecodeEvent_hit(item->getObjId(), hitforce);
 			}
@@ -1592,6 +1701,42 @@ uint16 Item::fireWeapon(int32 x, int32 y, int32 z, Direction dir, int firetype, 
 			}
 		}
 	}
+
+	// AUTO AIM off: the shot still goes where the Silencer aims on the floor
+	// plan, but takes the height of what that line crosses first (the same
+	// targets the auto aim picks from, an NPC before anything else), aiming
+	// at the height the auto aim would. Fired level at the barrel's height,
+	// it flew over short robots and wall turrets and under tall ones.
+	Point3 lineAim(-1, 0, 0);
+	if (this == getControlledActor() && !target && !Templar::autoAim()) {
+		const Item *ch = getItem(CrosshairProcess::get_instance() ? CrosshairProcess::get_instance()->getItemNum() : 0);
+		if (ch) {
+			const Point3 c = ch->getLocation();
+			const double hx = c.x - shotFrom.x, hy = c.y - shotFrom.y;
+			const double hl = sqrt(hx * hx + hy * hy);
+			int32 along = 0;
+			const Item *hit = hl < 1 ? nullptr : currentmap->findTargetAlongLineCru(shotFrom.x, shotFrom.y, hx / hl, hy / hl,
+			                                                                       kLineAimMargin, kLineAimRange, along);
+			if (hit) {
+				// Aim at the point of the line nearest the target's middle.
+				const Point3 mid = hit->getCentre();
+				double tc = ((mid.x - shotFrom.x) * hx + (mid.y - shotFrom.y) * hy) / hl;
+				if (tc < along)
+					tc = along;
+				if (tc < 1)
+					tc = 1;
+				lineAim.set(shotFrom.x + (int32)lround(hx / hl * tc), shotFrom.y + (int32)lround(hy / hl * tc),
+				            hit->getTargetPointForAttackerZ(getZ()).z);
+			}
+			if (SuperSpriteProcess::_logBounce) {
+				if (hit)
+					Templar::logEvent("line aim at item %u shape 0x%X z %d from %d %d %d", hit->getObjId(), hit->getShape(),
+					                  lineAim.z, shotFrom.x, shotFrom.y, shotFrom.z);
+				else
+					Templar::logEvent("line aim none from %d %d %d", shotFrom.x, shotFrom.y, shotFrom.z);
+			}
+		}
+	}
 #endif
 
 	int numshots = firetypedat->getNumShots();
@@ -1606,6 +1751,11 @@ uint16 Item::fireWeapon(int32 x, int32 y, int32 z, Direction dir, int firetype, 
 			// Shoot toward the target
 			ss = t;
 			findtarget = true;
+#ifdef TEMPLAR
+		} else if (lineAim.x != -1) {
+			// AUTO AIM off: along the aim line, at the height of what it crosses
+			ss = lineAim;
+#endif
 		} else if (this == getControlledActor() && crosshair) {
 			// Shoot toward the crosshair
 			ss = crosshair->getLocation();
@@ -2371,8 +2521,18 @@ void Item::leaveFastArea() {
 				ActorAnimProcess::ACTOR_ANIM_PROC_TYPE, PathfinderProcess::PATHFINDER_PROC_TYPE,
 				0x255, 0x257, AttackProcess::ATTACK_PROC_TYPE, 0x25e, 0x25f
 			};
-			for (uint16 t : activityProcs)
-				Kernel::get_instance()->killProcesses(_objId, t, true);
+			// The process running now (an animation whose move took the
+			// NPC out of the fast area) ends itself once the move returns:
+			// failing it here would free its tracker under it.
+			Kernel *kernel = Kernel::get_instance();
+			Process *running = kernel->getRunningProcess();
+			for (uint16 t : activityProcs) {
+				if (running && running->getItemNum() == _objId && running->getType() == t) {
+					running->terminateDeferred();
+					continue;
+				}
+				kernel->killProcesses(_objId, t, true);
+			}
 		}
 		bool call = (_flags & FLG_FASTAREA) && (actor ? !actor->isDead() : getShapeInfo()->is_noisy());
 		if (_logFastArea && call)
@@ -4903,3 +5063,4 @@ uint32 Item::I_fireDistance(const uint8 *args, unsigned int /*argsize*/) {
 
 } // End of namespace Ultima8
 } // End of namespace Ultima
+

@@ -63,6 +63,7 @@ public:
 		_smoothMs(smoothMs), _snapPixels(snapPixels) {}
 
 	void setSmoothMs(double ms) { _smoothMs = ms; }
+	void setSnapPixels(double px) { _snapPixels = px; }
 	double smoothMs() const { return _smoothMs; }
 
 	/** Forget the state: the next update starts exactly on its target. */

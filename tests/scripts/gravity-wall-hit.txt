@@ -1,0 +1,17 @@
+# A thrown item hitting a wall (CRUSADER.EXE 1038:06d2): x/y speed drops to a
+# quarter, then reverses on the blocked axis, and z keeps a quarter (ScummVM:
+# half, reversed, z unchanged). -60 -> (-60 + 1) >> 2 = -15 -> 15.
+# The hit force passed to the hit/gotHit events (10e0:123a) takes x/y in
+# halved units >> 2: speed -60 20 -> (8 + 0 + 20 + max 20) / 2 = 24 (ScummVM 27).
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return              # NEW GAME on the main menu
+f1200  key press return              # Loose Cannon
++600   key press escape              # skip the briefing
++900   do teleport 60780 59742 0     # east of the green chest
++30    do landing on                 # log gravity hits
++1     do hurl 0x550 -60 0 20 2      # chest thrown west into a wall
++300   do hurl 0x550 0 -60 20 2      # and north
++300   quit

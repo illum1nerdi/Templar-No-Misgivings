@@ -1,0 +1,8 @@
+{
+  "01-start-room.png": "3b421a0f7817412a8eaf9f82d8f2fbc8",
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "snap current other egg"
+  ]
+}

@@ -1,7 +1,8 @@
 # Unopened rooms are covered by black roof pieces (shape 0x21A) that the
-# door's usecode removes, as in the original. The original woke everything in
-# its 640x480 view, roofed or not; Templar's wider wake area (1280x720) leaves
-# what is under a black roof asleep outside that original area. Flipping the
+# door's usecode removes, as in the original. The original wakes everything in
+# its fast area (10a8:0048, about 1800x1400 around the camera), roofed or not,
+# and so does Templar; at 1920x1080 what is drawn beyond it, roofed or not,
+# sleeps. Flipping the
 # switch by the door removes the roof over the room behind it: the room
 # appears (as in DOS, owner's save 1) and what was under that roof wakes.
 #! --resolution=1920x1080

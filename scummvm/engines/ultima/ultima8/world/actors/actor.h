@@ -294,7 +294,9 @@ public:
 #ifdef TEMPLAR
 	//! Crusader turn (CRUSADER.EXE 1148:009c): one animation, stepping from
 	//! the current direction, kneeling NPCs stay kneeling
-	uint16 turnTowardDirCru(Direction dir, ProcId prevpid);
+	//! noCombat: never the combat stand (1148:009c arg 4); force = false
+	//! skips a turn of one 16-direction step (arg 3)
+	uint16 turnTowardDirCru(Direction dir, ProcId prevpid, bool noCombat = false, bool force = true);
 	static bool _cruTurnLog;
 #endif
 
@@ -497,6 +499,10 @@ protected:
 	//! A spread divisor used by shots targeting the controlled actor when they
 	//! are within the above timeout.
 	uint16 _attackMoveDodgeFactor;
+#ifdef TEMPLAR
+	//! The last animation process doAnim made (Crusader NPCs queue theirs).
+	ProcId _cruLastAnimPid = 0;
+#endif
 
 	//! A flag used in Crusader attack process which adjusts the aim accuracy.
 	bool _attackAimFlag;

@@ -34,7 +34,9 @@
 #include "game/combat-logic.h"
 #include "game/weapon-tweaks.h"
 #include "game/falling.h"
+#include "ultima/ultima8/world/actors/animation_tracker.h"
 #include "game/movement.h"
+#include "game/templar-search.h"
 #include "game/movement-logic.h"
 #include "game/pad-controls.h"
 #include "ultima/ultima8/games/game_data.h"
@@ -57,6 +59,10 @@ _avatarAngle(-1), _SGA1Loaded(false), _nextFireTick(0), _lastNPCAlertTick(0) {
 
 CruAvatarMoverProcess::~CruAvatarMoverProcess() {
 }
+
+#ifdef TEMPLAR
+bool CruAvatarMoverProcess::_cruSideLog = false;
+#endif
 
 static bool _isAnimRunningWalking(Animation::Sequence anim) {
 	return (anim == Animation::run || anim == Animation::combatRunSmallWeapon ||
@@ -172,6 +178,26 @@ void CruAvatarMoverProcess::run() {
 			&& (hasMovementFlags(MOVE_TURN_LEFT) || hasMovementFlags(MOVE_TURN_RIGHT) ||
 				hasMovementFlags(MOVE_PENDING_TURN_LEFT) || hasMovementFlags(MOVE_PENDING_TURN_RIGHT))) {
 			Kernel *kernel = Kernel::get_instance();
+#ifdef TEMPLAR
+			// The original (1130:12d6 -> 1150:31d9) re-aims the walk or run
+			// already playing: the stride goes on the new way, no restart.
+			if (Templar::moveTuning().turnInStride) {
+				for (auto *p : kernel->getProcesses()) {
+					ActorAnimProcess *ap = dynamic_cast<ActorAnimProcess *>(p);
+					if (!ap || ap->getItemNum() != avatar->getObjId() || ap->is_terminated() ||
+						!_isAnimRunningWalking(ap->getAction()))
+						continue;
+					Animation::Sequence anim = ap->getAction();
+					Direction dir = getTurnDirForTurnFlags(avatar->getDir(), avatar->animDirMode(anim));
+					clearMovementFlag(MOVE_TURN_LEFT | MOVE_TURN_RIGHT |
+									  MOVE_PENDING_TURN_LEFT | MOVE_PENDING_TURN_RIGHT);
+					ap->cruSetDir(dir);
+					if (_cruSideLog)
+						Templar::logEvent("turn in stride: anim %d to dir %d", static_cast<int>(anim), static_cast<int>(dir));
+					return;
+				}
+			}
+#endif
 			// Stop the current animation and turn now.
 			kernel->killProcesses(avatar->getObjId(), ActorAnimProcess::ACTOR_ANIM_PROC_TYPE, true);
 
@@ -322,6 +348,15 @@ void CruAvatarMoverProcess::handleCombatMode() {
 				nextanim = modernStartAnim(nextanim, Animation::combatRunSmallWeapon);
 #endif
 		} else if (hasMovementFlags(MOVE_JUMP) && avatar->hasAnim(Animation::jumpForward)) {
+#ifdef TEMPLAR
+			// Running toward a ledge: keep running and jump from the edge
+			// (jump_at_edge, Illuminerdi).
+			if ((lastanim == Animation::run || lastanim == Animation::combatRunSmallWeapon) &&
+				cruJumpWait(direction)) {
+				step(lastanim, direction);
+				return;
+			}
+#endif
 			if (lastanim == Animation::walk || lastanim == Animation::run || lastanim == Animation::combatRunSmallWeapon)
 				nextanim = Animation::jumpForward;
 			else
@@ -664,7 +699,14 @@ void CruAvatarMoverProcess::step(Animation::Sequence action, Direction direction
 			0x80, 0x80, 0xA0, 0xA0};
 
 		for (int i = 0; i < ARRAYSIZE(ADJUSTMENTS); i++) {
+#ifdef TEMPLAR
+			// The original (1150:016f) tries the left side (dir - 4) first on
+			// each distance, then the right; ScummVM tried the right first.
+			Direction testdir = Templar::moveTuning().sideOrderOriginal ? (i % 2 ? dir_right : dir_left)
+				: (i % 2 ? dir_left : dir_right);
+#else
 			Direction testdir = (i % 2 ? dir_left : dir_right);
+#endif
 			int32 x = origpt.x + Direction_XFactor(testdir) * ADJUSTMENTS[i];
 			int32 y = origpt.y + Direction_YFactor(testdir) * ADJUSTMENTS[i];
 			int32 z = origpt.z;
@@ -692,6 +734,12 @@ void CruAvatarMoverProcess::step(Animation::Sequence action, Direction direction
 				avatar->setLocation(x, y, z);
 				res = avatar->tryAnim(testaction, direction);
 				if (res == Animation::SUCCESS) {
+#ifdef TEMPLAR
+					if (CruAvatarMoverProcess::_cruSideLog)
+						Templar::logEvent("side step: dir %d try %d to dir %d (%d,%d)",
+							static_cast<int>(direction), i, static_cast<int>(testdir),
+							static_cast<int>(x - origpt.x), static_cast<int>(y - origpt.y));
+#endif
 					// move to starting point for real (trigger fast area updates etc)
 					avatar->setLocation(origpt);
 					avatar->move(x, y, z);
@@ -708,6 +756,23 @@ void CruAvatarMoverProcess::step(Animation::Sequence action, Direction direction
 		}
 	}
 
+#ifdef TEMPLAR
+	// Ledge stop (Illuminerdi): at the very edge, where even the first frames
+	// would leave the floor, don't start the step at all (the walk itself
+	// stops at the edge, AnimationTracker::_cruLedgeStop).
+	// A small step down (a crate top) still starts: the tracker's ledge
+	// stop only blocks real drops.
+	if (res == Animation::END_OFF_LAND && Templar::ledgeStop()) {
+		AnimationTracker first;
+		if (first.init(avatar, testaction, direction, nullptr)) {
+			first._cruLedgeStop = true;
+			for (int n = 0; n < 2 && first.step(); n++) {
+			}
+			if (first.isBlocked())
+				res = Animation::FAILURE;
+		}
+	}
+#endif
 	if ((action == Animation::step || action == Animation::run ||
 		 action == Animation::startRun || action == Animation::walk)
 		&& res == Animation::FAILURE) {
@@ -1093,6 +1158,37 @@ bool CruAvatarMoverProcess::padRunning() const {
 	return avatar && isRunAnim(avatar->getLastAnim());
 }
 
+bool CruAvatarMoverProcess::cruJumpWait(Direction dir) {
+	if (!Templar::jumpAtEdge())
+		return false;
+	Actor *avatar = getControlledActor();
+	if (!avatar)
+		return false;
+	// Is there a ledge ahead within the reach (default one floor tile)?
+	// Probe his footprint along the way he faces: a wall first means no.
+	const int32 reach = Templar::jumpAtEdgeReach();
+	const Point3 pt = avatar->getLocation();
+	int32 xd, yd, zd;
+	avatar->getFootpadWorld(xd, yd, zd);
+	const Box start(pt.x, pt.y, pt.z, xd, yd, zd);
+	const CurrentMap *cm = World::get_instance()->getCurrentMap();
+	bool ledge = false;
+	for (int32 d = 16; d <= reach && !ledge; d += 16) {
+		const Box target(pt.x + Direction_XFactor(dir) * d, pt.y + Direction_YFactor(dir) * d, pt.z, xd, yd, zd);
+		const PositionInfo info = cm->getPositionInfo(target, start, avatar->getShapeInfo()->_flags, avatar->getObjId());
+		if (!info.valid)
+			return false;
+		ledge = !info.supported;
+	}
+	if (!ledge)
+		return false;
+	// Still floor under the next frames: keep running, jump at the edge.
+	const bool wait = avatar->tryAnim(Animation::run, dir, 2) == Animation::SUCCESS;
+	if (wait && AnimationTracker::_cruLedgeLog)
+		Templar::logEvent("jump waits for the edge at %d %d", static_cast<int>(pt.x), static_cast<int>(pt.y));
+	return wait;
+}
+
 bool CruAvatarMoverProcess::runPadJump() {
 	if (!_padJumpUntil)
 		return false;
@@ -1103,6 +1199,13 @@ bool CruAvatarMoverProcess::runPadJump() {
 	Actor *avatar = getControlledActor();
 	if (avatar->getMapNum() == REBEL_BASE_MAP || Ultima8Engine::get_instance()->isAvatarInStasis()) {
 		_padJumpUntil = 0;
+		return false;
+	}
+	// A long jump out of a run toward a ledge waits for the edge
+	// (jump_at_edge, Illuminerdi): an early press still jumps from the edge.
+	if (_padJumpLong && isRunAnim(avatar->getLastAnim()) && !avatar->getGravityPID() &&
+		cruJumpWait(avatar->getDir())) {
+		_padJumpUntil = Kernel::get_instance()->getTickNum() + 20;
 		return false;
 	}
 	// A long jump out of a run cuts the running step short: no waiting for it.

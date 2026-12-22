@@ -17,5 +17,5 @@ f1200  key press return              # Loose Cannon
 +1     do map 2 38000 26300 0        # map 2, away from its spawners
 +60    do destroycontents spawner    # the nearest one loses its data item
 +1     do teleport 37790 29200 0     # beside it: it stays empty
-+120   do destroycontents 11147   # still frame 0, no data, nothing hatched
++120   do destroycontents 11297   # still frame 0, no data, nothing hatched
 +5     quit

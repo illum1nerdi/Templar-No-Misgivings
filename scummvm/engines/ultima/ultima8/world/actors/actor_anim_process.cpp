@@ -38,14 +38,22 @@
 #include "ultima/ultima8/world/get_object.h"
 #include "ultima/ultima8/world/sprite_process.h"
 #include "ultima/ultima8/world/world.h"
+#ifdef TEMPLAR
+#include "game/falling.h"
+#endif
 
 #ifdef TEMPLAR
 #include "game/movement.h"
 #include "game/movement-logic.h"
+#include "game/templar-search.h"
 #endif
 
 namespace Ultima {
 namespace Ultima8 {
+
+#ifdef TEMPLAR
+bool ActorAnimProcess::_cruNoMoveLog = false;
+#endif
 
 //#define WATCHACTOR 1
 
@@ -128,6 +136,23 @@ bool ActorAnimProcess::init() {
 
 		return false;
 	}
+#ifdef TEMPLAR
+	if (GAME_IS_CRUSADER && Templar::ledgeStop() &&
+		_itemNum == World::get_instance()->getControlledNPCNum()) {
+		switch (_action) {
+		case Animation::walk: case Animation::run: case Animation::advance: case Animation::retreat:
+		case Animation::retreatSmallWeapon: case Animation::startRunSmallWeapon:
+		case Animation::startRunLargeWeapon: case Animation::advanceSmallWeapon:
+		case Animation::startRun: case Animation::advanceLargeWeapon: case Animation::retreatLargeWeapon:
+		case Animation::combatRunSmallWeapon: case Animation::combatRunLargeWeapon:
+		case Animation::stopRunningAndDrawSmallWeapon: case Animation::stopRunningAndDrawLargeWeapon:
+			_tracker->_cruLedgeStop = true;
+			break;
+		default:
+			break;
+		}
+	}
+#endif
 
 	actor->setActorFlag(Actor::ACT_ANIMLOCK);
 
@@ -169,6 +194,17 @@ void ActorAnimProcess::run() {
 			break; // falling: the gravity process takes over
 	}
 }
+
+#ifdef TEMPLAR
+void ActorAnimProcess::cruSetDir(Direction dir) {
+	_dir = dir;
+	if (_tracker)
+		_tracker->cruSetDir(dir);
+	Actor *actor = getActor(_itemNum);
+	if (actor)
+		actor->setDir(dir);
+}
+#endif
 
 int ActorAnimProcess::getCurrentAnimFrame() const {
 	return _tracker && !_firstFrame ? _tracker->getCurrentFrame() : -1;
@@ -265,6 +301,18 @@ void ActorAnimProcess::run() {
 				return;
 			}
 
+#ifdef TEMPLAR
+			// CRUSADER.EXE 1150:1906: a blocked unstoppable animation stops
+			// moving for the rest of it (+0x3b); ScummVM tried to move again
+			// every frame. Not for the Silencer (movement feel).
+			if (GAME_IS_CRUSADER && _tracker->isBlocked() && _itemNum != kMainActorId &&
+				_tracker->getAnimAction()->hasFlags(AnimAction::AAF_UNSTOPPABLE)) {
+				_tracker->_cruNoMove = true;
+				if (_cruNoMoveLog)
+					Templar::logEvent("anim npc %u action 0x%X blocked: no more movement",
+					                  static_cast<unsigned>(_itemNum), static_cast<int>(_action));
+			}
+#endif
 			if (_tracker->isBlocked() &&
 				!_tracker->getAnimAction()->hasFlags(AnimAction::AAF_UNSTOPPABLE)) {
 				// FIXME: For blocked large steps we may still want to do

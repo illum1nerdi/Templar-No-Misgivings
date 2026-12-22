@@ -51,9 +51,14 @@ class ItemSorter {
 	int32       _nextDx = 0, _nextDy = 0, _nextFadeFrame = -1;
 	uint32      _nextFadeAlpha = 0;
 	bool        _nextNoOverlay = false;
+	static Common::Rect32 _cruOverlayBoxLast;
 #endif
 
 public:
+#ifdef TEMPLAR
+	static bool _cruOverlayBoxLog; //!< "do overlaybox log"
+#endif
+
 	ItemSorter(int capacity);
 	~ItemSorter();
 

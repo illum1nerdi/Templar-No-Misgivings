@@ -1,0 +1,29 @@
+{
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "tick 251: search nearer 9203 shape 0x550, waiting",
+    "createactor shape 0x2FD hp 35 weapon 0x32E",
+    "hurl 0x2FD: 5 gravity 2",
+    "tick 281: search auto 9203 shape 0x550 (nearer)",
+    "hit force 5 on 9203: 12",
+    "hit force 5 on 9272: 12",
+    "hit force 5 on 9274: 12",
+    "gravity floor stop 5 dirs 4",
+    "landing npc 5 anim 0x2 height 36: none",
+    "item 5 shape 0x2FD at 60772 59806 24 gravity 0",
+    "createactor shape 0x2FD hp 35 weapon 0x32E",
+    "hurl 0x2FD: 6 gravity 2",
+    "hit force 6 on 9211: 12",
+    "gravity wall hit 6 dirs 1 speed -60 0 8 -> 0 0 2",
+    "hit force 6 on 9211: 0",
+    "hit force 6 on 9203: 10",
+    "hit force 6 on 9272: 10",
+    "hit force 6 on 9274: 10",
+    "hit force 6 on 9275: 10",
+    "gravity floor stop 6 dirs 4",
+    "landing npc 6 anim 0x2 height 24: none",
+    "item 6 shape 0x2FD at 60702 59742 24 gravity 0"
+  ]
+}

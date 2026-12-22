@@ -1,0 +1,11 @@
+{
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "sidestep log on",
+    "turn in stride: anim 0 to dir 2",
+    "side step: dir 2 try 1 to dir 6 (32,32)",
+    "where 60918 59262 8 dir 2 anim 2 gravity 0 supported land 0x2B procs"
+  ]
+}

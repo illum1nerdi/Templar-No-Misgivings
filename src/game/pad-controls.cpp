@@ -18,6 +18,7 @@
 
 #define FORBIDDEN_SYMBOL_ALLOW_ALL
 
+#include "platform/held-input.h"
 #include "game/pad-controls.h"
 #include "ui/stance-hud.h"
 #include "game/frame-profile.h"
@@ -51,6 +52,7 @@
 #include "ultima/ultima8/gfx/main_shape_archive.h"
 #include "ultima/ultima8/world/actors/npc_dat.h"
 #include "ultima/ultima8/gfx/shape_info.h"
+#include "ultima/ultima8/world/actors/cru_pathfinder_process.h"
 #include "ultima/ultima8/world/damage_info.h"
 #include "ultima/ultima8/usecode/usecode.h"
 #include "ultima/ultima8/gumps/modal_gump.h"
@@ -59,6 +61,7 @@
 #include "ultima/ultima8/world/actors/cru_avatar_mover_process.h"
 #include "ultima/ultima8/world/get_object.h"
 #include "ultima/ultima8/world/actors/actor.h"
+#include "ultima/ultima8/world/actors/animation_tracker.h"
 #include "ultima/ultima8/kernel/kernel.h"
 #include "ultima/ultima8/world/actors/actor_anim_process.h"
 #include "ultima/ultima8/misc/direction_util.h"
@@ -77,6 +80,7 @@
 #include "ultima/ultima8/world/world.h"
 #include "ultima/ultima8/world/actors/main_actor.h"
 #include "ultima/ultima8/gfx/anim_dat.h"
+#include "ultima/ultima8/world/item_sorter.h"
 #include "ultima/ultima8/world/actors/battery_charger_process.h"
 #include "ultima/ultima8/world/actors/cru_healer_process.h"
 #include "ultima/ultima8/world/camera_process.h"
@@ -92,6 +96,7 @@
 #include "ultima/ultima8/world/snap_process.h"
 
 #include <math.h>
+#include "ultima/ultima8/world/crosshair_process.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -979,6 +984,11 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		int fast = 0, active = 0;
 		World::get_instance()->getCurrentMap()->countChunks(fast, active);
 		logEvent("chunks in view %d active %d", fast, active);
+		// The original's fast area (10a8:0048) around the camera point.
+		int32 smin, smax, dmin, dmax;
+		World::get_instance()->getCurrentMap()->getOriginalArea(smin, smax, dmin, dmax);
+		const Point3 cam = CameraProcess::GetCameraLocation();
+		logEvent("original area cx+cy %d..%d cx-cy %d..%d camera %d %d %d", smin, smax, dmin, dmax, cam.x, cam.y, cam.z);
 		return true;
 	}
 	else if (!strcmp(what, "targets")) {
@@ -1463,6 +1473,12 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		a->enterFastArea();
 		Item::_logFastArea = false;
 		report("after");
+		return true;
+	}
+	else if (!strcmp(what, "shotlog")) {
+		// "shotlog on|off": log what each shot hits (SuperSpriteProcess) and,
+		// with AUTO AIM off, where the Silencer's shots aim (Item::fireWeapon).
+		SuperSpriteProcess::_logBounce = !strcmp(arg, "on");
 		return true;
 	}
 	else if (!strcmp(what, "shootat")) {
@@ -2030,6 +2046,32 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		logEvent("item %u shape 0x%X at %d %d %d gravity %u", it->getObjId(), it->getShape(), p.x, p.y, p.z, it->getGravityPID());
 		return true;
 	}
+	else if (!strcmp(what, "switchmap")) {
+		// "switchmap N": usecode I_switchMap (intrinsic 0CB, CRUSADER.EXE
+		// 1020:0861), the mission change to map N, egg 0x1e.
+		const unsigned map = atoi(arg);
+		const uint8 args[2] = {static_cast<uint8>(map & 0xff), static_cast<uint8>(map >> 8)};
+		MainActor::I_switchMap(args, 2);
+		logEvent("switchmap %u", map);
+		return true;
+	}
+	else if (!strcmp(what, "npcs")) {
+		// Every NPC record 1..255 that exists: map, place, alive or dead.
+		const MainActor *av = getMainActor();
+		logEvent("npcs on map %u", av ? av->getMapNum() : 0);
+		int n = 0;
+		for (uint16 id = 1; id < 256; id++) {
+			const Actor *ac = getActor(id);
+			if (!ac)
+				continue;
+			n++;
+			const Point3 p = ac->getLocation();
+			logEvent("npc %u shape 0x%X map %u at %d %d %d %s hp %d", id, ac->getShape(), ac->getMapNum(), p.x, p.y, p.z,
+			         ac->isDead() ? "dead" : "alive", ac->getHP());
+		}
+		logEvent("npcs: %d", n);
+		return true;
+	}
 	else if (!strcmp(what, "actors")) {
 		// Log the actors (NPCs, alive or dead) within the given range: where
 		// they are, whether something holds them up, and their gravity.
@@ -2101,6 +2143,28 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		logEvent("minimap floor %d", minimapDrawnZ());
 		return true;
 	}
+	else if (!strcmp(what, "nextitem")) {
+		// "nextitem log|next": the next inventory item (CRUSADER.EXE 13e8:0dc0,
+		// slot order 11-24) and the original's slots 11-25; "log" only logs.
+		MainActor *av = getMainActor();
+		if (!av)
+			return false;
+		if (!strcmp(arg, "next"))
+			av->nextInvItem();
+		const Item *cur = getItem(av->getActiveInvItem());
+		Common::String slots;
+		for (int s = 11; s <= 25; s++)
+			for (uint32 id = 2; id < 0x10000; id++) {
+				const Item *it = getItem(id);
+				if (it && it->getParent() == kMainActorId && av->cruInvSlotOf(id) == s) {
+					slots += Common::String::format(" %d:0x%X/%u", s, it->getShape(), it->getShapeInfo()->_family);
+					break;
+				}
+			}
+		logEvent("nextitem %s active slot %d shape 0x%X slots%s", arg, av->cruActiveInvSlot(),
+		         cur ? cur->getShape() : 0, slots.c_str());
+		return true;
+	}
 	else if (!strcmp(what, "nextweapon")) {
 		// "nextweapon log|switch": the next weapon (W key, CRUSADER.EXE
 		// 13e8:0c72) and the pose it leaves; "log" only logs.
@@ -2110,6 +2174,29 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		if (!strcmp(arg, "switch"))
 			av->nextWeapon();
 		const Item *wpn = getItem(av->getActiveWeapon());
+		if (!strcmp(arg, "slots") || !strcmp(arg, "next") || !strcmp(arg, "drop")) {
+			// "nextweapon slots|next|drop": the original's weapon slots 1-5
+			// (next switches first, drop drops the active weapon first).
+			if (!strcmp(arg, "next") || !strcmp(arg, "drop")) {
+				if (!strcmp(arg, "next"))
+					av->nextWeapon();
+				else
+					av->dropWeapon();
+				wpn = getItem(av->getActiveWeapon());
+			}
+			Common::String slots;
+			for (int s = 1; s <= 5; s++)
+				for (uint32 id = 2; id < 0x10000; id++) {
+					const Item *it = getItem(id);
+					if (it && it->getParent() == kMainActorId && av->cruWeaponSlotOf(id) == s) {
+						slots += Common::String::format(" %d:0x%X", s, it->getShape());
+						break;
+					}
+				}
+			logEvent("nextweapon %s active slot %d weapon 0x%X slots%s", arg, av->cruWeaponSlotOf(av->getActiveWeapon()),
+			         wpn ? wpn->getShape() : 0, slots.c_str());
+			return true;
+		}
 		logEvent("nextweapon %s weapon 0x%X raw anim %u frame %u busy %d", arg, wpn ? wpn->getShape() : 0,
 		         AnimDat::getActionNumberForSequence(av->getLastAnim(), av), av->getFrame(), av->isBusy() ? 1 : 0);
 		return true;
@@ -2289,6 +2376,28 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		logEvent("maxhp npc %d shape 0x%X: %d", atoi(arg), a->getShape(), a->getMaxHP());
 		return true;
 	}
+	else if (!strcmp(what, "pathfinder")) {
+		// "pathfinder log": log the pathfinder's kills of older pathfinders
+		// and its end pose (CruPathfinderProcess, CRUSADER.EXE 1110).
+		// "pathfinder NPC DX DY": start a pathfinder (12 steps, stop 0x40,
+		// turn at end, as the attack tactics do) to a point DX/DY from the NPC.
+		if (!strncmp(arg, "log", 3)) {
+			CruPathfinderProcess::_logStarts = true;
+			Actor::_cruTurnLog = true; // and its turns
+			return true;
+		}
+		int npc = 0, dx = 0, dy = 0;
+		if (sscanf(arg, "%d %d %d", &npc, &dx, &dy) != 3)
+			return false;
+		Actor *a = getActor(static_cast<ObjId>(npc));
+		if (!a)
+			return false;
+		const Point3 p = a->getLocation();
+		const ProcId pid = Kernel::get_instance()->addProcess(new CruPathfinderProcess(a, Point3(p.x + dx, p.y + dy, p.z), 12, 0x80, true));
+		logEvent("pathfinder npc %d to %d %d: pid %s, in combat %d, ready %d", npc, p.x + dx, p.y + dy, pid ? "made" : "none",
+		         a->isInCombat() ? 1 : 0, a->hasActorFlags(Actor::ACT_WEAPONREADY) ? 1 : 0);
+		return true;
+	}
 	else if (!strcmp(what, "incombat")) {
 		// "incombat NPC 0|1": set or clear the NPC's in-combat flag directly.
 		int npc = 0, on = 0;
@@ -2417,11 +2526,58 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		         egg ? (egg->hasCruSpawnData() ? ", spawn data set" : ", no spawn data") : "");
 		return true;
 	}
+	else if (!strcmp(what, "animblock")) {
+		// "animblock log": log NPC unstoppable animations that got blocked
+		// and play on in place (CRUSADER.EXE 1150:1906 +0x3b).
+		if (strcmp(arg, "log"))
+			return false;
+		ActorAnimProcess::_cruNoMoveLog = true;
+		logEvent("animblock log on");
+		return true;
+	}
+	else if (!strcmp(what, "sidestep")) {
+		// "sidestep log": log the side tries of a blocked Silencer step
+		// (CRUSADER.EXE 1150:016f).
+		if (strcmp(arg, "log"))
+			return false;
+		CruAvatarMoverProcess::_cruSideLog = true;
+		logEvent("sidestep log on");
+		return true;
+	}
+	else if (!strcmp(what, "overlaybox")) {
+		// "overlaybox log": log the Silencer's screen box when his weapon
+		// overlay widens it (CRUSADER.EXE 1198:095d).
+		if (strcmp(arg, "log"))
+			return false;
+		ItemSorter::_cruOverlayBoxLog = true;
+		logEvent("overlaybox log on");
+		return true;
+	}
+	else if (!strcmp(what, "ledgestop")) {
+		// "ledgestop log": log where the Silencer's walk or run stops at a ledge.
+		if (strcmp(arg, "log"))
+			return false;
+		AnimationTracker::_cruLedgeLog = true;
+		logEvent("ledgestop log on");
+		return true;
+	}
+	else if (!strcmp(what, "heightnudge")) {
+		// "heightnudge log": log the in-combat height nudge of actions with
+		// raw flag 0x80 (CRUSADER.EXE 1150:1906, shape 0x33C).
+		if (strcmp(arg, "log"))
+			return false;
+		AnimationTracker::_cruHeightLog = true;
+		logEvent("heightnudge log on");
+		return true;
+	}
 	else if (!strcmp(what, "createactor")) {
-		// "createactor SHAPE": usecode createActor (CRUSADER.EXE 10e8:25b1);
-		// logs the new NPC's hit points and active weapon.
+		// "createactor SHAPE [DX DY DZ]": usecode createActor (CRUSADER.EXE
+		// 10e8:25b1); logs the new NPC's hit points and active weapon. With
+		// an offset, it is also put there from the Silencer ("item last").
 		unsigned shape = 0;
-		if (sscanf(arg, "%i", &shape) != 1)
+		int dx = 0, dy = 0, dz = 0;
+		const int nargs = sscanf(arg, "%i %d %d %d", &shape, &dx, &dy, &dz);
+		if (nargs != 1 && nargs != 4)
 			return false;
 		uint8 args[8] = {0, 0, 0, 0, static_cast<uint8>(shape), static_cast<uint8>(shape >> 8), 0, 0};
 		const ObjId id = static_cast<ObjId>(Actor::I_createActor(args, sizeof(args)));
@@ -2429,6 +2585,11 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		if (!npc) {
 			logEvent("createactor shape 0x%X failed", shape);
 			return true;
+		}
+		if (nargs == 4) {
+			const Point3 p = getControlledActor()->getLocation();
+			getActor(id)->move(p.x + dx, p.y + dy, p.z + dz);
+			g_lastSpawned = id;
 		}
 		const Item *weapon = getItem(npc->getActiveWeapon());
 		logEvent("createactor shape 0x%X hp %d weapon 0x%X", shape, npc->getHP(), weapon ? weapon->getShape() : 0);
@@ -2486,12 +2647,48 @@ bool scriptOpenDialog(const char *what, const char *arg) {
 		AttackProcess *ap = a ? a->getAttackProcess() : nullptr;
 		if (!ap)
 			return false;
-		if (strcmp(mode, "state")) {
+		if (!strcmp(mode, "tactic")) {
+			// "attackpath NPC tactic": tactic opcode 0x8E (1108:09a1), the
+			// pathfinder after the target itself; left running.
+			ap->pathfindToTargetTactic();
+		} else if (strcmp(mode, "state")) {
 			ap->pathfindForScript();
 			Kernel::get_instance()->killProcesses(a->getObjId(), PathfinderProcess::PATHFINDER_PROC_TYPE, true);
 		}
 		logEvent("attackpath npc %d tick %u: attack process %s", npc, Kernel::get_instance()->getTickNum(),
 		         ap->is_suspended() ? "waiting" : "running");
+		return true;
+	}
+	else if (!strcmp(what, "crosshair")) {
+		// "crosshair log": the combat crosshair relative to the Silencer's
+		// footprint middle (CRUSADER.EXE 1130:0708: centre + 400 along the aim).
+		CrosshairProcess *chp = CrosshairProcess::get_instance();
+		const Item *ch = chp ? getItem(chp->getItemNum()) : nullptr;
+		Actor *a = getControlledActor();
+		if (!a)
+			return false;
+		if (!ch) {
+			logEvent("crosshair none");
+			return true;
+		}
+		int32 fx, fy, fz;
+		a->getFootpadWorld(fx, fy, fz);
+		const Point3 p = a->getLocation(), c = ch->getLocation();
+		logEvent("crosshair dir %d from middle %d %d z %d", static_cast<int>(a->getDir()),
+		         c.x - (p.x - fx / 2), c.y - (p.y - fy / 2), c.z - p.z);
+		return true;
+	}
+	else if (!strcmp(what, "camfollow")) {
+		// "camfollow log": log the classic camera's follow jumps
+		// (Item::cruCameraFollow, CRUSADER.EXE 10a8:1df5).
+		Item::s_logCameraFollow = true;
+		return true;
+	}
+	else if (!strcmp(what, "keyheld")) {
+		// "keyheld log": the usecode key check I_moveKeyDownRecently
+		// (CRUSADER.EXE 10a0:433a = a key held now) and how many are held.
+		Ultima8Engine *engine = Ultima8Engine::get_instance();
+		logEvent("keyheld %u (held %u)", engine->moveKeyDownRecently() ? 1u : 0u, Templar::heldInputCount());
 		return true;
 	}
 	else if (!strcmp(what, "besttarget")) {

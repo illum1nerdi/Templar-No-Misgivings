@@ -1,0 +1,9 @@
+{
+  "01-reader.png": "edae51222177cd78a424b6c90f5aad48",
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "tick 169: search auto 8529 shape 0x31d (previous out of reach)"
+  ]
+}

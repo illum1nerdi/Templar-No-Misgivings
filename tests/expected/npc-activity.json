@@ -4,20 +4,15 @@
     "movie starts after the grey fade (40 frames)",
     "tick 114: search auto 9263 shape 0x102 (nearest)",
     "alert on",
-    "rumble hit low 26882 high 41041 ms 188",
-    "rumble hit low 26882 high 41041 ms 188",
     "rumble hit low 24319 high 38911 ms 180",
-    "rumble hit low 23086 high 37846 ms 176",
-    "rumble hit low 24319 high 38911 ms 180",
-    "rumble hit low 26882 high 41041 ms 188",
+    "rumble hit low 25584 high 39976 ms 184",
+    "rumble hit low 29572 high 43171 ms 196",
+    "rumble hit low 30965 high 44236 ms 200",
     "npcact 2 ready: activity 8 last 0 combat 0 ready 1 anim 2 procs 0xF0 0x25E",
     "npcact 2 3: activity 3 last 8 combat 0 ready 1 anim -1 procs 0x255",
-    "rumble hit low 23086 high 37846 ms 176",
     "npcact 2 112: activity 8 last 3 combat 0 ready 0 anim -1 procs 0x25E",
     "npcact 2 5: activity 5 last 8 combat 1 ready 0 anim 2 procs 0xF0 0x259",
-    "rumble hit low 26882 high 41041 ms 188",
     "npcact 2 ready: activity 5 last 8 combat 1 ready 1 anim 36 procs 0xF0 0x259",
-    "npcact 2 clear: activity 5 last 8 combat 0 ready 0 anim 11 procs 0xF0",
-    "rumble hit low 24319 high 38911 ms 180"
+    "npcact 2 clear: activity 5 last 8 combat 0 ready 0 anim 11 procs 0xF0"
   ]
 }

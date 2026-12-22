@@ -44,6 +44,10 @@ public:
 	ENABLE_RUNTIME_CLASSTYPE()
 
 	static const uint16 ACTOR_ANIM_PROC_TYPE = 0x00F0;
+#ifdef TEMPLAR
+	//! `do animblock log`: log blocked unstoppable animations (1150:1906)
+	static bool _cruNoMoveLog;
+#endif
 
 	void run() override;
 
@@ -59,6 +63,11 @@ public:
 	//! Templar: the animation frame shown now (for keeping the stride when a
 	//! step is cut short), or -1 before the first frame.
 	int getCurrentAnimFrame() const;
+#ifdef TEMPLAR
+	//! Crusader: turn the running animation to a new direction in place, as
+	//! the original's 1150:31d9 (the next frames go the new way).
+	void cruSetDir(Direction dir);
+#endif
 	//! Templar: the animation being played (drawing a turn's in-between
 	//! facings, src/game/actor-smoothing.h), or null.
 	const AnimAction *getAnimAction() const;

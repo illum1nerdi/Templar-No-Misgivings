@@ -73,6 +73,9 @@ public:
 
 	// objid = 0 means any object, type = 6 means any type
 	uint32 getNumProcesses(ObjId objid, uint16 processtype);
+#ifdef TEMPLAR
+	uint32 getNumProcessesCruExclude(ObjId objid, uint16 processtype);
+#endif
 
 	//! find a (any) process of the given objid, processtype
 	Process *findProcess(ObjId objid, uint16 processtype);

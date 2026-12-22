@@ -447,6 +447,12 @@ void UCMachine::execProcess(UCProcess *p) {
 		case 0x12:
 			// 12
 			// pop 16bits into temp register
+#ifdef TEMPLAR
+			// DOS (1418:3d09) sign-extends the word into the 32-bit temp.
+			if (GAME_IS_CRUSADER)
+				p->_temp32 = static_cast<uint32>(static_cast<int32>(static_cast<int16>(p->_stack.pop2())));
+			else
+#endif
 			p->_temp32 = p->_stack.pop2();
 			TRACE_OP("%s\tpop\t\ttemp = %04X", op_info, (p->_temp32 & 0xFFFF));
 			break;
@@ -566,6 +572,16 @@ void UCMachine::execProcess(UCProcess *p) {
 			ui16b = p->_stack.pop2();
 			UCList *srclist = getList(ui16a);
 			UCList *dstlist = getList(ui16b);
+#ifdef TEMPLAR
+			// DOS (1428:0a9a): list 0 is an empty list, and each source
+			// string removes only the first equal one.
+			if (GAME_IS_CRUSADER) {
+				if (srclist && dstlist)
+					dstlist->subtractStringListFirstCru(*srclist);
+				if (srclist)
+					freeStringList(ui16a);
+			} else
+#endif
 			if (!srclist || !dstlist) {
 				warning("Invalid list param to subtract slist");
 				error = true;
@@ -587,6 +603,16 @@ void UCMachine::execProcess(UCProcess *p) {
 			ui16b = p->_stack.pop2();
 			UCList *srclist = getList(ui16a);
 			UCList *dstlist = getList(ui16b);
+#ifdef TEMPLAR
+			// DOS: list 0 is an empty list, and each source element removes
+			// only the first equal one.
+			if (GAME_IS_CRUSADER) {
+				if (srclist && dstlist && srclist->getElementSize() == dstlist->getElementSize())
+					dstlist->subtractListFirstCru(*srclist);
+				if (srclist)
+					freeList(ui16a);
+			} else
+#endif
 			if (!srclist || !dstlist) {
 				warning("Invalid list param to remove from slist");
 				error = true;
@@ -949,6 +975,16 @@ void UCMachine::execProcess(UCProcess *p) {
 			ui32a = cs->readByte();
 			ui16b = p->_stack.pop2();
 			UCList *l = getList(ui16b);
+#ifdef TEMPLAR
+			if (!l && GAME_IS_CRUSADER) {
+				// DOS: list 0 is an empty list: pop the element, not found.
+				if (ui32a)
+					freeString(p->_stack.pop2());
+				else
+					p->_stack.addSP(ui16a);
+				p->_stack.push2(0);
+			} else
+#endif
 			if (!l) {
 				warning("Invalid list id %u", ui16b);
 				error = true;
@@ -1138,6 +1174,15 @@ void UCMachine::execProcess(UCProcess *p) {
 					if (ui16a < l->getSize()) {
 						p->_stack.push((*l)[ui16a], ui32a);
 					} else {
+#ifdef TEMPLAR
+						// The DOS original (1418:0ea5) has already reserved
+						// the element's slot and leaves it zero: push 0 so
+						// the stack stays balanced.
+						if (GAME_IS_CRUSADER) {
+							p->_stack.push0(ui32a);
+							debug(1, "usecode 0x44: index %d past list len %d, pushed 0", ui16a, l->getSize());
+						} else
+#endif
 						// WORKAROUND
 						warning("ignore 0x44 request to push %d from list len %d", ui16a, l->getSize());
 					}
@@ -1333,7 +1378,9 @@ void UCMachine::execProcess(UCProcess *p) {
 				// until we hit a suspend or return.
 				go_until_cede = true;
 			} else {
-				if (!proc && !proc2) {
+				if (GAME_IS_CRUSADER && ui16a == 0 && proc) {
+					// spawn of a child that already finished (see 0x57)
+				} else if (!proc && !proc2) {
 					warning("Non-existent process PID (%u, %u) in implies.", ui16a, ui16b);
 				} else if (!proc) {
 					warning("Non-existent process PID (%u) in implies.", ui16b);
@@ -1384,7 +1431,25 @@ void UCMachine::execProcess(UCProcess *p) {
 			// Note: order of execution of this process and the new one is
 			// relevant. Currently, the spawned processes is executed once
 			// immediately, after which the current process resumes
+#ifdef TEMPLAR
+			{
+				const ProcId newpid = Kernel::get_instance()->addProcessExec(newproc);
+				// The DOS original (1418:2157): a child that already returned
+				// in its first run hands its result to the spawner and leaves
+				// temp 0, so a following implies doesn't wait for it and the
+				// spawner carries on this tick. Here it would wait for the
+				// deferred cleanup at the end of the tick and resume a tick late.
+				if (GAME_IS_CRUSADER && (newproc->getProcessFlags() &
+				        (Process::PROC_TERMINATED | Process::PROC_TERM_DEFERRED))) {
+					p->_result = newproc->_result;
+					p->_temp32 = 0;
+				} else {
+					p->_temp32 = newpid;
+				}
+			}
+#else
 			p->_temp32 = Kernel::get_instance()->addProcessExec(newproc);
+#endif
 
 			if (trace) {
 				debug("tick %u (still) running process %u, item %u, type %u, class %u, offset %u",
@@ -1910,7 +1975,12 @@ void UCMachine::execProcess(UCProcess *p) {
 			if (ui16a == 0xFFFF) ui16a = 0;
 			else ui16a++;
 
+#ifdef TEMPLAR
+			// DOS walks a linked list: list 0 (or a missing one) loops zero times.
+			if (!getList(ui16b) || ui16a >= getList(ui16b)->getSize()) {
+#else
 			if (ui16a >= getList(ui16b)->getSize()) {
+#endif
 				// loop done
 
 				// free loop list
@@ -1955,8 +2025,16 @@ void UCMachine::execProcess(UCProcess *p) {
 			// Check if any other processes have the same (object,type) info
 			// set. If so, return from process.
 
+#ifdef TEMPLAR
+			// Crusader: the original's count (11d0:0977) takes type 0xC
+			// as "any type" and item 0 literally.
+			if ((GAME_IS_CRUSADER
+			        ? Kernel::get_instance()->getNumProcessesCruExclude(p->_itemNum, p->_type)
+			        : Kernel::get_instance()->getNumProcesses(p->_itemNum, p->_type)) > 1) {
+#else
 			if (Kernel::get_instance()->
 			        getNumProcesses(p->_itemNum, p->_type) > 1) {
+#endif
 				// another process with this (object,type) is already running
 				p->terminateDeferred();
 				TRACE_OP("%s\tprocess exclude\t(terminating)", op_info);

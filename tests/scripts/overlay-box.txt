@@ -1,0 +1,14 @@
+# The Silencer's screen box takes in his weapon overlay frame while his
+# weapon is out, as the original's box 1198:095d: clipping and occlusion
+# keep a gun that sticks out of the body frame (ScummVM boxed the body only).
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing movie
++600   do overlaybox log
++5     do incombat 1 1              # weapon out
++120   screenshot 01-combat.png
++1     quit

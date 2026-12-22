@@ -1,7 +1,7 @@
 {
   "01-hud-zoom-1x.png": "d892a4b0e7ff3fad732b0aea32bc9e82",
-  "02-hud-zoom-2.5x.png": "46c20af67d1ab3eb58a8b34150a8a78a",
-  "03-game-hud-2.5x.png": "2ebe0abe3f4c5439b4b28e74d1083b89",
+  "02-hud-zoom-2.5x.png": "a370842ec925d44a9159df30a951702e",
+  "03-game-hud-2.5x.png": "117a1e114c72131217928d5ea487cbf8",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",

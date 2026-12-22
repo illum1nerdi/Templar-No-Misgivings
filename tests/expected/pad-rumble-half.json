@@ -1,5 +1,5 @@
 {
-  "after.png": "30b77fafc2a35ade1417d8a9494a229a",
+  "after.png": "999a44e8d7911900945f491fc277199a",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
     "movie starts after the grey fade (40 frames)",
@@ -9,7 +9,6 @@
     "rumble explosion low 27974 high 13987 ms 573",
     "rumble explosion low 5364 high 2682 ms 391",
     "alert on",
-    "rumble hit low 13441 high 20520 ms 188",
     "rumble hit low 32767 high 32767 ms 280"
   ]
 }

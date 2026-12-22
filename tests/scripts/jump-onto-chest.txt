@@ -30,7 +30,8 @@ f1200  key press return             # Loose Cannon
 +1     expect fell top
 +1     do where
 # From the south side: the jump north ends with his middle just past the far
-# edge, against the desk behind it. He rests on the edge, then walks away.
+# edge, against the desk behind it. He slides back onto the chest (the
+# original's ledge slide, see fall-edge-slide), then walks away.
 +5     do teleport 60690 59900 0
 +5     pad axis lx 0.7              # face north (up and right on screen)
 +0     pad axis ly -0.7

@@ -1,0 +1,16 @@
+# Attack tactic opcode 0x8E vs the original (CRUSADER.EXE 1108:06b9 at
+# 1108:09a1): the guard walks after its target with the ITEM pathfinder
+# (1110:01dc: 12 steps, stop 0x40 halved, turn at the end), which follows a
+# solid target as it moves. ScummVM pathfound to the point where the target
+# stood when the opcode ran.
+f100   key press escape
+f200   key press escape
+f300   key press escape
+f400   key press escape
+f1100  key press return              # NEW GAME on the main menu
+f1200  key press return              # Loose Cannon
++600   key press escape              # skip the briefing
++300   do npcact 3 5                 # guard 3 attacks: an attack process
++1     do pathfinder log
++60    do attackpath 3 tactic        # pathfinder to item 1 (the Silencer), follows 1
++1     quit

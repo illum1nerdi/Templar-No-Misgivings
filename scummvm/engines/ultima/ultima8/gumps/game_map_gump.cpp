@@ -356,15 +356,21 @@ uint32 prepareActorDraw(ItemSorter *list, const Actor *actor) {
 
 } // namespace
 
-// Templar: the camera the map is drawn from. With "Camera follows Silencer"
-// on, it trails the logic camera through a spring so the screen scrolls
-// evenly (src/game/smooth-camera.h); otherwise it is the logic camera. With
+// Templar: the camera the map is drawn from. It trails the logic camera
+// through a spring so the screen scrolls evenly (src/game/smooth-camera.h):
+// following the Silencer, and with the classic camera's jumps too. With
 // "Keep camera in the level" on (camera_keep_in_level), the camera also
 // stops where the view would show more of what he can't get to.
 Point3 GameMapGump::smoothViewCamera(const Point3 &logic) {
 	int ms = 0;
-	if (ConfMan.getBool("camera_on_player") && ConfMan.hasKey("camera_smoothing_ms"))
+	if (ConfMan.hasKey("camera_smoothing_ms"))
 		ms = CLIP(ConfMan.getInt("camera_smoothing_ms"), 0, 1000);
+	// Following him, any jump of more than 160 px is a cut (a teleport). The
+	// classic camera jumps by most of the view when he nears an edge (the
+	// original's follow, Item::cruCameraFollow) or moves to a snap egg: glide
+	// those too, and cut only what is further than the view is wide.
+	const bool classic = !ConfMan.getBool("camera_on_player");
+	g_smoothCamera.setSnapPixels(classic ? MAX(_dims.width(), _dims.height()) : 160);
 	const bool stopAtEdges = ConfMan.getBool("camera_keep_in_level");
 	if (ms <= 0 && !stopAtEdges) {
 		g_smoothCamera.reset();
@@ -447,7 +453,12 @@ void GameMapGump::PaintThis(RenderSurface *surf, int32 lerp_factor, bool scaled)
 	if (camera) {
 		uint16 roofid = camera->findRoof(lerp_factor);
 		roof = getItem(roofid);
-	} else {
+	} else
+#ifdef TEMPLAR
+	// Templar: no roof cut in Crusader (CameraProcess::findRoof).
+	if (!GAME_IS_CRUSADER)
+#endif
+	{
 		const Actor *av = getMainActor();
 		Box b = av->getWorldBox();
 		PositionInfo info = map->getPositionInfo(b, b, 0, 1);

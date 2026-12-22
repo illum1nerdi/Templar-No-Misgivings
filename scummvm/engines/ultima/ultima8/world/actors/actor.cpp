@@ -633,6 +633,23 @@ uint16 Actor::doAnim(Animation::Sequence anim, Direction dir, unsigned int steps
 
 	Process *p = new ActorAnimProcess(this, anim, dir, steps);
 
+#ifdef TEMPLAR
+	// CRUSADER.EXE 1150:0000 -> 11e0:1201 -> 11d0:17db: a new animation
+	// process (type 0xF0) is queued behind the item's last one, so an NPC's
+	// animations play in order. ScummVM started each at once and skipped
+	// it while another held the animation lock. The Silencer is left as
+	// it was (movement feel).
+	if (GAME_IS_CRUSADER && _objId != kMainActorId) {
+		Kernel *kernel = Kernel::get_instance();
+		const ProcId pid = kernel->addProcess(p);
+		Process *last = _cruLastAnimPid ? kernel->getProcess(_cruLastAnimPid) : nullptr;
+		if (last && last != p && last->getItemNum() == _objId && last->getType() == ActorAnimProcess::ACTOR_ANIM_PROC_TYPE &&
+		        !last->is_terminated())
+			p->waitFor(last);
+		_cruLastAnimPid = pid;
+		return pid;
+	}
+#endif
 	return Kernel::get_instance()->addProcess(p);
 }
 
@@ -834,13 +851,13 @@ bool Actor::_cruTurnLog = false;
 // Not ported: the original skips a turn of one 16-direction step unless the
 // caller forces it (callers differ, see the accuracy tracker note); the
 // Silencer and standing combat turns still go the ScummVM way.
-uint16 Actor::turnTowardDirCru(Direction targetdir, ProcId prevpid) {
+uint16 Actor::turnTowardDirCru(Direction targetdir, ProcId prevpid, bool noCombat, bool force) {
 	if (targetdir == dir_current || targetdir == dir_invalid)
 		return 0;
 	Animation::Sequence anim = Animation::stand;
 	if (isKneeling())
 		anim = Animation::kneel;
-	else if (isInCombat() && !hasActorFlags(ACT_COMBATRUN))
+	else if (!noCombat && isInCombat() && !hasActorFlags(ACT_COMBATRUN))
 		anim = Animation::combatStand;
 	else if (hasActorFlags(ACT_SURRENDERED))
 		anim = Animation::surrenderStand;
@@ -853,6 +870,10 @@ uint16 Actor::turnTowardDirCru(Direction targetdir, ProcId prevpid) {
 	// fire), so like ScummVM a turn between odd and even goes in 16 steps.
 	const bool sixteen = animDirMode(anim) == dirmode_16dirs || ((cur ^ tgt) & 1);
 	if (cur == tgt)
+		return 0;
+	// 1148:009c: unless forced, a turn to either neighbour (one step of 16)
+	// is skipped.
+	if (!force && (tgt == ((cur + 1) & 15) || tgt == ((cur + 15) & 15)))
 		return 0;
 	const int back = tgt < cur ? cur - tgt : cur + 16 - tgt;
 	const int fwd = 16 - back;

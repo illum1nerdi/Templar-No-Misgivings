@@ -1,7 +1,7 @@
 {
-  "01-smoothing-200.png": "53e24798226af144cf4ae5633dd4ef38",
-  "02-smoothing-220.png": "57f95e32941bf58780ab21f6ce462a58",
-  "03-smoothing-locked.png": "5a5af9433df211f6578c8394d9e41153",
+  "01-smoothing-200.png": "e65d04d0da5611376e4b710824480b7d",
+  "02-smoothing-220.png": "0a34fe7fa7110824e55eeeb9bf5de842",
+  "03-smoothing-locked.png": "6ee6fa7c6007a824bac7dfcb7fe7d060",
   "04-walking-locked.png": "e1d4b93736e23c9018fdf921722f3363",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",

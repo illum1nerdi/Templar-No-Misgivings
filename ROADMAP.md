@@ -180,6 +180,66 @@ that landed them.
 | Accuracy batch 75 (1 settled, tracker only): endgame intrinsic is Ultima 8 only; PL-1 auto-firer and death menu traced (notes) | #276 |
 | Accuracy batch 76 (2 settled, 1 fix): the PL-1 auto-fires every 10 ticks while fire is held, as measured in the DOS original (ScummVM fired about twice as often) | #277 |
 | Accuracy batch 77 (1 settled, 1 change): Silencer death traced in DOS ("Silencer terminated" 3 s after the hit, then only Esc opens the menu); by Illuminerdi's choice the menu still opens by itself, now 5 s after the sound (ScummVM 2 s) | #278 |
+| Accuracy batch 78 (2 settled, 1 fix): the combat crosshair (and untargeted shots aimed at it) is measured from the middle of the Silencer, as the original (ScummVM was 48 units off to one side) | #282 |
+| Accuracy batch 79 (1 settled, 1 fix): "Silencer terminated" plays 181 ticks after the killing hit, as measured in the DOS original (ScummVM waited for the death animation, then 150 ticks) | #283 |
+| Accuracy batch 80 (1 settled, tracker only): combat keyboard turning measured in DOS (2 degrees per key event, 1.5 degrees per tick: same as ScummVM) | #284 |
+| Accuracy batch 81 (1 settled, tracker only): the NPC hit reaction (look-around anims, robot explosion, pain sounds) matches the original 1158:01f0 | #285 |
+| Accuracy batch 82 (tracker only): "move key down recently" traced in DOS: the original counts keys held right now (keyboard interrupt), not a 2 s window (notes) | #286 |
+| Accuracy batch 83 (tracker only): only the wall security cameras' scripts use "move key down recently" (a camera cut held until a key is pressed; notes) | #287 |
+| Accuracy batch 84: next inventory item goes by the original's inventory slots (pickup order, first free slot), not by item kind | #288 |
+| Accuracy batch 85: next weapon goes by the original's weapon slots 1-5 (a new weapon fills the first free slot) | #289 |
+| Accuracy batch 86 (tracker only): animation frame timing checked against a DOS run (a frame every repeat-byte ticks, as in the port); the original's off-screen frame skip noted | #291 |
+| Accuracy batch 87 (tracker only): the original process scheduler checked in a DOS run (run levels for modal loops, no time slots; same effect as the port) | #292 |
+| Accuracy batch 88 (tracker only): animated scenery timing checked in a DOS run (a step every typeflag-speed frames at 30 Hz, as in the port) | #293 |
+| Accuracy batch 89 (tracker only): falling/thrown item physics compared line by line with the original (wall and floor bounces differ; port plan in the tracker) | #294 |
+| Accuracy batch 90: thrown and falling items hitting a wall lose speed and rebound as in the original (a quarter, not half) | #295 |
+| Accuracy batch 91: falling and thrown items stop where they land, as in the original, instead of sliding off an edge they only partly rest on | #296 |
+| Accuracy batch 92: NPCs other than the one you control stop against walls and where they land when falling or thrown, as in the original | #297 |
+| Accuracy batch 93: the game's "is a key held" check (security camera views) works as in the original: a key or pad button held right now, not a move in the last 2 seconds | #298 |
+| Accuracy batch 94 (tracker only): the item move's side effects checked; the original's camera follow scroll (inside the item move) mapped for a later port | #299 |
+| Accuracy batch 95: the classic camera (CAMERA FOLLOWS SILENCER off) follows as the original: it jumps ahead when he nears the edge of the screen, and camera smoothing glides those jumps | #300 |
+| Accuracy batch 96: the classic camera frames snap egg and scripted views as the original (the camera point 60 px below the middle), matching a DOS screenshot | #301 |
+| Accuracy batch 97: no roof cut in Crusader (the original draws everything over the Silencer's head); camera and fast-area rows settled, the original's fast area measured in DOS | #302 |
+| The awake area is the original's fast area (about 1800x1400 around the camera, matched to DOS), as Illuminerdi asked | #303 |
+| Accuracy batch 98 (tracker only): chunks entering and leaving the fast area and glob expansion compared with the original (10a8:02c7/0386/01e7) | #304 |
+| The Silencer lands on ledges as in DOS: slows on the first hit, is pushed off by the edge he hangs over and slides off slowly, or comes to rest when two opposite corners are supported (`1038:06d2`); test fall-edge-slide | #305 |
+| Accuracy batch 100 (tracker only): no ledge hang in Crusader, as in DOS (the Silencer has no climb animation, so the hang check never fires) | #306 |
+| Accuracy batch 101 (tracker only): the original map sweep (10e0:0b39 with its per-item face test and hit recorder) compared with ScummVM's sweep and collideMove; port plan in the tracker | #307 |
+| Collision sweep step 1: a move's blocked directions come from every blocker it crosses, as in DOS (10e0:032e); test sweep-dirs-all | #308 |
+| Accuracy batch 103 (tracker only): sweep notes corrected (the support search counts solid items; the original's blocker choice equals ScummVM's earliest hit in effect; the flat-item height rule showed no effect in tests) | #309 |
+| Accuracy batch 104 (tracker only): where a blocked move stops matches the original (touching on the hit axis, other axes within 2 units of rounding); CurrentMap::sweepTest settled | #310 |
+| Accuracy batch 105 (tracker only): map searches settled (surfaceSearch and areaSearch match the original's search structs; getPositionInfo is a ScummVM helper compared at its callers) | #311 |
+| Accuracy batch 106 (tracker only): the original ground step (10e0:162f) read: steps down onto support up to 9 below or up 8/9, with no sideways nudge round corners; port left for later (walking feel) | #312 |
+| Collision sweep: the hit force passed to hit events matches DOS (10e0:123a); the teleport-egg search checked; test gravity-wall-hit logs the force | #313 |
+| Collision sweep: the same-shape item combine after a blocked move (1080:0000) checked; no Crusader shape uses it (tracker only) | #314 |
+| Enemy pathfinder: a new pathfinder replaces a running one and the end pose needs the weapon ready for combat stand, as DOS (1110:0000, 1110:072e); step loop checked; corner nudge kept by choice; test pathfinder-restart | #315 |
+| NPC animations queue behind each other as in DOS (1150:0000 -> 11d0:17db), so a replaced guard route walks; test pathfinder-restart | #316 |
+| Enemy pathfinder turns: original stand-step turn (1148:009c noCombat) traced; held back, it stalls a mission 1 guard attack (tracker only) | #317 |
+| Enemy pathfinder turns as DOS: stand steps even in combat, one-step turns skipped unless forced (1148:009c noCombat); test pathfinder-restart | #318 |
+| Attack tactic "pathfind to target" follows the moving target as DOS (1108:09a1 item pathfinder); other route starts checked; test attack-tactic-follow | #319 |
+| Animation stepping: off-screen guards skipping frames (1150:1906) checked; it drops no shots, hits or sounds and keeps the anim length, so it stays out by choice; anim start and frame move noted (tracker only) | #320 |
+| Hovering robot (shape 0x33C) drifts toward its target's height in combat, one unit per frame, as DOS (1150:1906 raw action flag 0x80); test anim-height-nudge | #321 |
+| NPC unstoppable animations (death falls, attacks) stop moving for the rest once blocked, as DOS (1150:1906 +0x3b); test anim-blocked-unstoppable | #322 |
+| Animation tracker start frame, next frame, actor flags checked against DOS (1150:17b2, 1150:1906): same in effect; U8-only and glue rows settled (tracker only) | #323 |
+| Walk/run two-step animations checked in a DOS run: each walk process plays one half, as in Templar; ground step = the checked scanForValidPosition (tracker only) | #324 |
+| Animation step move checked against DOS (1150:1906): fixes in #321/#322; off-ground sweep and z-only retry noted (only the hover robot and Silencer jumps use them); animation stepping focus done (tracker only) | #325 |
+| Draw order: the DOS painter (1180:06dd) and its pair test (1198:0000) read and noted; port planned as an option (tracker only) | #326 |
+| Draw order: the DOS pair test (1198:0000) ported as the option draw_order_original (off by default); test draw-order-original | #327 |
+| Draw order: the Silencer's screen box takes in his weapon overlay as the DOS box 1198:095d (occlusion and clipping keep a protruding gun); test overlay-box | #328 |
+| Draw order: the DOS paint (persistent sort graph, dirty-rect repaint 1198:13d5) compared with PaintDisplayList: same picture for the same pair order; draw order focus done (tracker only) | #329 |
+| Silencer movement vs DOS: key handler 1130:12d6, anim start 1150:016f and fall starts read; differences noted on 8 mover functions (tracker only) | #330 |
+| A blocked Silencer step tries the left side first, as DOS 1150:016f (debug switch move_side_order_original), and keyboard turns while walking or running re-aim the stride instead of restarting it (1150:31d9, move_turn_in_stride); tests side-step-order, turn-in-stride | #331 |
+| The Silencer stops at the very edge of a real drop instead of walking off (ledge_stop), and an early jump while running at a ledge waits for the edge (jump_at_edge, reach one floor tile); tests ledge-stop, jump-at-edge | #332 |
+| Accuracy tracker: super sprite shot sweep (1138:0ee8) checked, legal-create fast chunk (setFastAtPoint) recorded as a deviation | #333 |
+| Accuracy tracker: animation step start (stepFrom, 1150:1906) checked, teleport target-list clear (10e8:29f2) recorded as a deviation | #335 |
+| Accuracy tracker: new-game start (1020:0000, 10e8:3854) compared with CruGame::startGame, StartCrusaderProcess and newGame: same in effect | #336 |
+| Accuracy tracker: map switch leads (teleport-to-egg process 1090:011f/022d) noted on World::switchMap and MainActor::I_switchMap | #337 |
+| Map switch compared with the original (10a8:13dd unload 04c9 / load 05e3): NPCs are added to a new map and sent their cachein event from 255 down to 1, like DOS; keeping dropped items for a return visit stays a noted deviation | #338 |
+| Script interpreter compared opcode by opcode with the original (1418:038b): "process exclude" (0x78) counts other processes like DOS (type 0xC = any, item 0 literal), and reading past the end of a list pushes 0 instead of unbalancing the stack | #339 |
+| Script spawns like the original (usecode 0x57, 1418:038b): a spawned function that already finished hands back its result at once, so the script that spawned it carries on in the same tick instead of one tick late | #340 |
+| Accuracy tracker: the original's switch-map script command found (1020:0861, from the intrinsic table read out of the running DOS game) and its mission-change reset noted | #341 |
+| NPCs are numbered like the original: a freed NPC number is reused first, and each map load hands out the lowest free numbers again, so a new mission's guards start at 2 (10a8:05e3/1aef/2759); `do switchmap N`, `do npcs`, test mission-switch-npcs | #342 |
+| Script interpreter list edge cases like the original: an empty (0) list is an empty list for subtract, "in list" and foreach instead of an error or a crash, subtract removes only the first match per element, and the popped temp word is sign-extended | #343 |
 | HUD ZOOM and MINIMAP ZOOM step by 0.25 (0.5x-3x in quarters; too big a zoom is lowered to the largest quarter step that fits) | #279 |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
 | Briefing backdrop as in the original: black while the grey fade runs at a mission start (no glimpse of the map), then flat dark grey (8,8,8) around the movie over the whole window at any size; tests briefing-backdrop-640/-1080p | #109 |
@@ -208,6 +268,7 @@ that landed them.
 | Debug menu AIM page: TRACER FADE-IN (`tracer_fade_px`, 0-60 game px, default 20) and TRACER LENGTH (`tracer_length`, 20-200%, default 100%) | #212 |
 | Scanlines and CRT between whole zooms (1.25x, 1x at 1080p ...): the lines are a smooth wave per screen row instead of a shrunk pattern, so no slow bands; whole zooms unchanged; unit test `tests/filter` | #281 |
 | Options > Video WINDOW SIZE offers only sizes that fit on the current display, plus the display's own size (e.g. 2400x1080 on a phone); `--display-size` stands in for the display in tests; test window-size-display | #280 |
+| AUTO AIM off: shots keep the line the Silencer aims along but take the height of the first target it crosses (the auto aim's own targets and aim height), so short robots and wall turrets are hit like guards; before, level shots at gun height flew over them. `do shotlog on`; test aim-no-auto-heights | #290 |
 
 ## Phase 1: standalone port, parity with ScummVM
 

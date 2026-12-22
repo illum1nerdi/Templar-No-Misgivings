@@ -1,0 +1,12 @@
+{
+  "01-under-roof.png": "c12966b71816d98e5779b7e016cfdd55",
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "tick 251: search none (out of reach)",
+    "alert on",
+    "where 58494 22558 0 dir 4 anim 2 gravity 1039 supported land 0xCE procs AvatarGravityProcess",
+    "roof none"
+  ]
+}

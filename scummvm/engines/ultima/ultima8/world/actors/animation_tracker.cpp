@@ -37,6 +37,13 @@
 #ifdef TEMPLAR
 #include "game/movement.h"
 #include "game/movement-logic.h"
+#include "ultima/ultima8/world/actors/attack_process.h"
+#include "game/templar-search.h"
+#endif
+
+#ifdef TEMPLAR
+bool Ultima::Ultima8::AnimationTracker::_cruHeightLog = false;
+bool Ultima::Ultima8::AnimationTracker::_cruLedgeLog = false;
 #endif
 
 namespace Ultima {
@@ -249,6 +256,15 @@ bool AnimationTracker::step() {
 	int32 dy = 4 * Direction_YFactor(movedir) * f._deltaDir;
 	int32 dz = f._deltaZ;
 #ifdef TEMPLAR
+	// CRUSADER.EXE 1150:1906: once a blocked unstoppable animation stopped
+	// moving (+0x3b), its remaining frames play in place with no move,
+	// support check or sweep.
+	if (_cruNoMove) {
+		_prev = _curr;
+		if (f.is_callusecode())
+			getActor(_actor)->callUsecodeEvent_calledFromAnim();
+		return true;
+	}
 	if (_distPct != 100) {
 		_distFx += dx * _distPct;
 		_distFy += dy * _distPct;
@@ -256,6 +272,23 @@ bool AnimationTracker::step() {
 		dy = _distFy / 100;
 		_distFx -= dx * 100;
 		_distFy -= dy * 100;
+	}
+	// CRUSADER.EXE 1150:1906: an NPC in combat (+0x59 bit 3) with a target
+	// (+0x64), playing an action with raw flag 0x80 (AAF_HANGING; in the
+	// v1.21 data only shape 0x33C has it, actions 0/1/4/8/0x24), moves one
+	// unit per frame toward the target's height (10a0:0266 = top item's z).
+	if (GAME_IS_CRUSADER && _animAction->hasFlags(AnimAction::AAF_HANGING)) {
+		const Actor *na = getActor(_actor);
+		AttackProcess *ap = na ? na->getAttackProcess() : nullptr;
+		const Item *tgt = (na && na->isInCombat() && ap) ? getItem(ap->getTarget()) : nullptr;
+		if (tgt) {
+			const int32 tz = tgt->getTopItem()->getZ();
+			const int32 oz = na->getZ();
+			const int32 nudge = oz > tz ? -1 : (oz < tz ? 1 : 0);
+			dz += nudge;
+			if (_cruHeightLog)
+				Templar::logEvent("anim height nudge npc %u z %d target %u z %d: %+d", static_cast<unsigned>(na->getObjId()), static_cast<int>(oz), static_cast<unsigned>(tgt->getObjId()), static_cast<int>(tz), static_cast<int>(nudge));
+		}
 	}
 #endif
 
@@ -426,6 +459,9 @@ bool AnimationTracker::step() {
 	}
 #endif
 
+#ifdef TEMPLAR
+	const Point3 cruPrev = _curr;
+#endif
 	_curr.x = tx;
 	_curr.y = ty;
 	_curr.z = tz;
@@ -443,6 +479,29 @@ bool AnimationTracker::step() {
 		info = cm->getPositionInfo(target, start, a->getShapeInfo()->_flags, _actor);
 
 		if (!info.supported) {
+#ifdef TEMPLAR
+			// Templar (Illuminerdi): the Silencer stops at the very edge of
+			// a ledge rather than walking off it (the original refused to
+			// start such a step at all, 1150:016f, stopping him well short).
+			// Only a real drop: floor within 40 below (a crate top, a step) he
+			// still steps down from; the probe ignores what blocks the lower box,
+			// since his feet still overlap the thing he is stepping off.
+			bool cruDrop = _cruLedgeStop;
+			for (int32 dz = 8; cruDrop && dz <= 40 && tz - dz >= 0; dz += 8) {
+				const Box lower(tx, ty, tz - dz, xd, yd, zd);
+				const PositionInfo li = cm->getPositionInfo(lower, start, a->getShapeInfo()->_flags, _actor);
+				if (li.supported)
+					cruDrop = false;
+			}
+			if (cruDrop) {
+				_curr = cruPrev;
+				_blocked = true;
+				if (_cruLedgeLog)
+					Templar::logEvent("ledge stop at %d %d %d", static_cast<int>(_curr.x),
+						static_cast<int>(_curr.y), static_cast<int>(_curr.z));
+				return false;
+			}
+#endif
 			_unsupported = true;
 			return false;
 		}

@@ -31,6 +31,9 @@
 #include "ultima/ultima8/world/actors/pathfinder.h"
 #include "ultima/ultima8/misc/direction_util.h"
 #include "ultima/ultima8/kernel/kernel.h"
+#ifdef TEMPLAR
+#include "game/templar-search.h"
+#endif
 
 namespace Ultima {
 namespace Ultima8 {
@@ -39,6 +42,10 @@ static const int8 PATHFIND_DIR_OFFSETS_1[8] = {0,  2, -2,  4, -4,  6, -6, -8};
 static const int8 PATHFIND_DIR_OFFSETS_2[8] = {0, -2,  2, -4,  4, -6,  6, -8};
 
 DEFINE_RUNTIME_CLASSTYPE_CODE(CruPathfinderProcess)
+
+#ifdef TEMPLAR
+bool CruPathfinderProcess::_logStarts = false;
+#endif
 
 CruPathfinderProcess::CruPathfinderProcess() : Process(),
 		_currentStep(0), _targetItem(0), _currentDistance(0),
@@ -75,8 +82,23 @@ CruPathfinderProcess::CruPathfinderProcess(Actor *actor, Item *target, int maxst
 #endif
 	_solidObject = (si->_flags & ShapeInfo::SI_SOLID) && si->_z > 0;
 
+#ifdef TEMPLAR
+	// CRUSADER.EXE 1110:0000 / 01dc: an NPC already pathfinding has its
+	// other pathfinders (type 0x204) killed first; ScummVM asserted.
+	if (actor->hasActorFlags(Actor::ACT_PATHFINDING)) {
+		Kernel::get_instance()->killProcesses(actor->getObjId(), PathfinderProcess::PATHFINDER_PROC_TYPE, true);
+		if (_logStarts)
+			Templar::logEvent("pathfinder npc %u: old pathfinder killed", static_cast<unsigned>(actor->getObjId()));
+	}
+#else
 	// TODO: check if flag already set? kill other pathfinders?
 	assert(!actor->hasActorFlags(Actor::ACT_PATHFINDING));
+#endif
+#ifdef TEMPLAR
+	if (_logStarts)
+		Templar::logEvent("pathfinder npc %u to item %u: follows %d", static_cast<unsigned>(actor->getObjId()),
+		                  static_cast<unsigned>(target->getObjId()), _solidObject ? 1 : 0);
+#endif
 	actor->setActorFlag(Actor::ACT_PATHFINDING);
 
 	if (actor->isInCombat() && actor->hasActorFlags(Actor::ACT_WEAPONREADY))
@@ -105,8 +127,18 @@ CruPathfinderProcess::CruPathfinderProcess(Actor *actor, const Point3 &target, i
 	_solidObject = (si->_flags & ShapeInfo::SI_SOLID) && si->_z > 0;
 #endif
 
+#ifdef TEMPLAR
+	// CRUSADER.EXE 1110:0000 / 01dc: an NPC already pathfinding has its
+	// other pathfinders (type 0x204) killed first; ScummVM asserted.
+	if (actor->hasActorFlags(Actor::ACT_PATHFINDING)) {
+		Kernel::get_instance()->killProcesses(actor->getObjId(), PathfinderProcess::PATHFINDER_PROC_TYPE, true);
+		if (_logStarts)
+			Templar::logEvent("pathfinder npc %u: old pathfinder killed", static_cast<unsigned>(actor->getObjId()));
+	}
+#else
 	// TODO: check if flag already set? kill other pathfinders?
 	assert(!actor->hasActorFlags(Actor::ACT_PATHFINDING));
+#endif
 	actor->setActorFlag(Actor::ACT_PATHFINDING);
 
 	if (actor->isInCombat() && actor->hasActorFlags(Actor::ACT_WEAPONREADY))
@@ -137,11 +169,27 @@ void CruPathfinderProcess::terminate() {
 					destdir = Direction_GetWorldDir(t.y - i.y, t.x - i.x, dirmode_8dirs);
 				}
 			}
+#ifdef TEMPLAR
+			// 1110:072e: 1148:009c(npc, dir, force 1, noCombat 1).
+			if (destdir != dir_current)
+				turnproc = actor->turnTowardDirCru(destdir, 0, true, true);
+#else
 			if (destdir != dir_current)
 				turnproc = actor->turnTowardDir(destdir);
+#endif
 		}
 		if (!turnproc && _noShotAvailable) {
+#ifdef TEMPLAR
+			// CRUSADER.EXE 1110:072e: raw anim 4 (combat stand) only when in
+			// combat with the weapon ready (+0x5a bit 1), else stand; ScummVM
+			// took combat stand for any NPC in combat (the pathfinder lowers
+			// the weapon when it starts).
+			Animation::Sequence standanim = (actor->isInCombat() && actor->hasActorFlags(Actor::ACT_WEAPONREADY)) ? Animation::combatStandSmallWeapon : Animation::stand;
+			if (_logStarts)
+				Templar::logEvent("pathfinder npc %u end: %s", static_cast<unsigned>(actor->getObjId()), standanim == Animation::stand ? "stand" : "combat stand");
+#else
 			Animation::Sequence standanim = (actor->isInCombat() ? Animation::combatStandSmallWeapon : Animation::stand);
+#endif
 			actor->doAnim(standanim, dir_current);
 		}
 	}
@@ -333,7 +381,14 @@ void CruPathfinderProcess::run() {
 		newdir = _nextDir2;
 	}
 
+#ifdef TEMPLAR
+	// CRUSADER.EXE 1110:0428 turns with 1148:009c(npc, dir, force = dir16
+	// flag, noCombat = 1): stand steps even in combat (ScummVM: combat stand),
+	// and a one-step turn skipped unless on the 16-direction fallback.
+	uint16 turnpid = npc->turnTowardDirCru(newdir, 0, true, _dir16Flag);
+#else
 	uint16 turnpid = npc->turnTowardDir(newdir);
+#endif
 	Animation::Sequence anim = npc->isInCombat() ? Animation::advanceSmallWeapon : Animation::walk;
 	uint16 animpid = npc->doAnim(anim, newdir);
 	if (turnpid)
