@@ -282,6 +282,7 @@ that landed them.
 | Scanlines and CRT between whole zooms (1.25x, 1x at 1080p ...): the lines are a smooth wave per screen row instead of a shrunk pattern, so no slow bands; whole zooms unchanged; unit test `tests/filter` | #281 |
 | Options > Video WINDOW SIZE offers only sizes that fit on the current display, plus the display's own size (e.g. 2400x1080 on a phone); `--display-size` stands in for the display in tests; test window-size-display | #280 |
 | AUTO AIM off: shots keep the line the Silencer aims along but take the height of the first target it crosses (the auto aim's own targets and aim height), so short robots and wall turrets are hit like guards; before, level shots at gun height flew over them. `do shotlog on`; test aim-no-auto-heights | #290 |
+| First public release: release notes file per version (`docs/release-notes/`), README downloads, RecompLauncher settings that match the game's own defaults (its camera setting was mislabelled and off) | #356 |
 
 ## Phase 1: standalone port, parity with ScummVM
 
@@ -497,9 +498,9 @@ and with all of them off the game behaves as in Phase 2.
 2. **RecompLauncher**: list the game in RecompLauncher, so players can install and update it
    from there. `recomplauncher.json`, the packaging script and their CI checks are in the repo
    ([docs/RECOMPLAUNCHER.md](docs/RECOMPLAUNCHER.md) has the program's contract and the steps).
-   Still to do: the program meeting that contract, releases made with
-   `scripts/package_release.py`, and submitting the repo on recomplauncher.com (a form, not a
-   pull request to their repo).
+   Still to do: submitting the repo on recomplauncher.com once the first release is out (a form
+   that needs a developer account signed in with the repo owner's GitHub, not a pull request to
+   their repo).
 3. **Releases**: tagged builds for Windows, Linux (AppImage), macOS (universal) and Android on
    GitHub Releases, made by CI, with release notes. (Done: Windows, Linux .tar.xz and AppImage, macOS
    universal and Android; a tag `v<version>` publishes them, see `docs/RELEASES.md`, #45, #47, #48.

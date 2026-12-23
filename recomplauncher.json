@@ -6,8 +6,8 @@
   "inputs": [
     {
       "id": "game",
-      "label": "Your copy of Crusader: No Remorse for DOS: the GOG release's folder, its GAME.GOG disc image, or your CD (.iso, or .cue with its .bin).",
-      "help": "The GOG folder is where GOG Galaxy or the GOG installer put the game. The English GOG release (v1.21) is the one that's fully supported.",
+      "label": "Your copy of Crusader: No Remorse for DOS: the Steam or GOG release's folder, its disc image (GAME.GOG or GAME.BIN), or your CD (.iso, or .cue with its .bin).",
+      "help": "The folder is where Steam, GOG Galaxy or the GOG installer put the game. The English GOG release (v1.21) is the one that's fully supported.",
       "formats": [
         { "type": "folder" },
         { "type": "file", "extensions": ["gog", "iso", "cue", "bin"] }
@@ -35,7 +35,7 @@
         "settings/high_resolution": "false",
         "settings/frame_limiting": "true",
         "settings/frame_skipping": "false",
-        "settings/camera_with_silencer": "false",
+        "settings/camera_with_silencer": "true",
         "settings/cheats": "false"
       }
     }
@@ -53,8 +53,8 @@
     },
     {
       "id": "high_resolution",
-      "label": "High Resolution",
-      "help": "Draws the game at twice the original 640x480. Off is the DOS game's own look.",
+      "label": "Bigger First Window",
+      "help": "The first window is 1024x768 instead of 640x480. Picking a resolution in the game's own options replaces this.",
       "group": "Display",
       "choices": [
         { "label": "Off", "set": { "settings/high_resolution": "false" } },
@@ -87,14 +87,14 @@
     },
     {
       "id": "camera_with_silencer",
-      "label": "Silenced Weapons Alert Cameras",
-      "help": "On: security cameras notice you even with a silenced weapon, as in the DOS game.",
+      "label": "Camera Follows Silencer",
+      "help": "On: the view stays on the Silencer and scrolls smoothly. Off: the DOS game's camera, which holds still and jumps.",
       "group": "Gameplay",
       "choices": [
         { "label": "Off", "set": { "settings/camera_with_silencer": "false" } },
         { "label": "On", "set": { "settings/camera_with_silencer": "true" } }
       ],
-      "defaults": { "settings/camera_with_silencer": "false" }
+      "defaults": { "settings/camera_with_silencer": "true" }
     },
     {
       "id": "cheats",

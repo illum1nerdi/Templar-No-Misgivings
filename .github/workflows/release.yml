@@ -193,8 +193,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          notes="docs/release-notes/$GITHUB_REF_NAME.md"
+          if [ -f "$notes" ]; then
+            gh release create "$GITHUB_REF_NAME" dist/* --title "Templar: No Misgivings $GITHUB_REF_NAME" --notes-file "$notes"
+            exit
+          fi
           gh release create "$GITHUB_REF_NAME" dist/* --title "Templar: No Misgivings $GITHUB_REF_NAME" \
-            --generate-notes --notes "You need your own copy of Crusader: No Remorse (GOG or CD): start the game and pick it, or run templar --prepare --game=<GAME.GOG or the install folder>. No game files are included."
+            --generate-notes --notes "You need your own copy of Crusader: No Remorse (Steam, GOG or CD). A Steam or GOG install is found by itself; for anything else run templar --prepare --game=<the CD image or folder>. No game files are included."
       - name: Dry run
         if: github.ref_type != 'tag'
         uses: actions/upload-artifact@v4

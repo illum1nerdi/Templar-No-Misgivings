@@ -1,6 +1,6 @@
 /* Templar: No Misgivings
  *
- * MOTHBALLED (Ben, 2026-12-15: rooms built on the level's edge kept trapping
+ * MOTHBALLED (Illuminerdi, 2026-12-15: rooms built on the level's edge kept trapping
  * it): off by default and out of the debug menu; camera_keep_in_level in
  * templar.ini still turns it on, and tests/camera plus the camera-edge-*
  * scripts keep it working. "Keep camera in the level": the view camera stops scrolling where

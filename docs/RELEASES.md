@@ -20,8 +20,9 @@ runs (`--virtual-time`, the screenshot tests) show `V0.X`, so bumps don't change
 3. CI builds Windows (MSYS2 MinGW), Linux (Ubuntu 22.04, bundled SDL3) and Android (arm64, signed
    with the release key from the repository secrets `ANDROID_KEYSTORE_BASE64`,
    `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`; a tag without them
-   fails), packs each with `scripts/package_release.py` and publishes a GitHub release with
-   generated notes and a line saying the game files aren't included.
+   fails), packs each with `scripts/package_release.py` and publishes a GitHub release. Its notes are
+   `docs/release-notes/v0.X.md` if that file exists, otherwise GitHub's generated list of pull
+   requests with a line saying the game files aren't included.
 
 The files are named the way RecompLauncher looks for them (see `docs/RECOMPLAUNCHER.md`):
 
@@ -69,4 +70,4 @@ it whole: templar.exe needs the DLLs beside it.
 
 ## Not yet
 
-A Mac app icon, and notarizing the Mac app (needs an Apple Developer account).
+Notarizing the Mac app (needs an Apple Developer account).

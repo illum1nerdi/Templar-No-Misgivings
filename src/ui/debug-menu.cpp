@@ -56,7 +56,7 @@ using namespace Ultima::Ultima8;
 const int kPageCount = 5;
 // AIM sits before DRAWING so that stays one page back from the first (the
 // test scripts reach it that way). The CAMERA page (keep the camera in the
-// level, game/edge-camera.h) is mothballed (Ben, 2026-12-15): the code stays,
+// level, game/edge-camera.h) is mothballed (Illuminerdi, 2026-12-15): the code stays,
 // off, reachable only through templar.ini.
 const char *const kPages[kPageCount] = { "STOP/GO", "SPEEDS", "TURNS", "AIM", "DRAWING" };
 const int kCombatPage = 3;

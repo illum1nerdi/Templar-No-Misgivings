@@ -87,6 +87,17 @@ def test_rules(m):
         check(any(p.endswith(".AppImage") for p in progs) and any("." not in p for p in progs),
               f"{part}.program has the Linux AppImage and the tarball's program")
         check(any(p.endswith(".app") for p in progs), f"{part}.program has the Mac app")
+    # The launcher writes these into templar.ini before the first start: they must be the game's own
+    # defaults (src/templar-metaengine.cpp, src/main.cpp), or players get a different game there.
+    keys = dict(re.findall(r'\{ "(\w+)", "(\w+)", "bool"', (ROOT / "src/settings.cpp").read_text(encoding="utf-8")))
+    code = "".join((ROOT / f).read_text(encoding="utf-8") for f in ("src/templar-metaengine.cpp", "src/main.cpp"))
+    game = dict(re.findall(r'registerDefault\("(\w+)", (true|false)\)', code))
+    new = m["config"][0]["new"]
+    for s in m.get("settings", []):
+        for path, value in s["defaults"].items():
+            want = game.get(keys.get(path.split("/")[-1]))
+            check(want is not None and value == want == new.get(path),
+                  f"{path} defaults to the game's own {want}")
     folders = m.get("folders", {})
     for a in m.get("actions", []):
         if "open" in a:

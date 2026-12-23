@@ -15,8 +15,17 @@ You need your own copy of Crusader: No Remorse for DOS: the Steam release (2026)
 The game's data is never included here. Templar finds a Steam or GOG install on its own (see
 below).
 
-There is no playable release yet. Once there is, RecompLauncher sets it up for you: install it,
-pick your copy, press Play. See [docs/RECOMPLAUNCHER.md](docs/RECOMPLAUNCHER.md).
+1. Download the file for your system from the
+   [latest release](https://github.com/illum1nerdi/Templar-No-Misgivings/releases/latest):
+   - **Windows** (10 or later): the `windows-x64.zip`. Unzip the whole folder and run `templar.exe`.
+   - **Linux**: the `.AppImage` (make it executable, then run it), or the `linux-x64.tar.xz` folder.
+   - **macOS** (11 or later): the `macos-universal.zip`. The app isn't notarized, so the first
+     start needs right-click > Open.
+   - **Android** (8 or later, arm64): the `.apk`.
+2. Start it. It imports the data from a Steam or GOG install by itself; if it can't find one,
+   point it at your copy (see [Running](#running); on Android it asks).
+
+RecompLauncher can do this for you as well: see [docs/RECOMPLAUNCHER.md](docs/RECOMPLAUNCHER.md).
 
 ## Building
 
