@@ -1,0 +1,26 @@
+#! --set movement=classic
+# Classic movement: jump (Ctrl+Up) while kneeling. The original's key handler
+# (1130:12d6) stands him up (0x29) instead; ScummVM jumped. Debug switch
+# WALK OFF FROM KNEELING (move_kneel_to_walk, on).
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   do teleport 61328 60808 0    # a long corridor
++100   key press c                  # draw the weapon
++100   pad axis lt 1.0
++5     pad press ls                 # L3 with LT: crouch
++200   expect kneeling on
++1     pad axis lt 0
++100   mark kneel
++1     key down lctrl
++1     key down up                  # jump
++20    expect anim 41               # standing up, as the original
++1     key up up
++1     key up lctrl
++100   expect still kneel
++1     expect kneeling off
++60    quit

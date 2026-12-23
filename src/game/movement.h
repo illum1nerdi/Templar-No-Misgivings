@@ -68,6 +68,7 @@ struct MoveTuning {
 	bool sideOrderOriginal = true; // blocked step: try the left side first, as the original (both modes)
 	bool rollSearch = true;        // blocked roll: try spots ahead/behind, else kneel, as the original (both modes)
 	bool runStartStop = true;      // Classic: letting go during the run's wind-up plays the stop-and-draw, as the original
+	bool kneelToWalk = true;       // Classic: forward from kneeling walks off at once, as the original
 };
 
 /** The current tuning; cheap, call it every tick. */

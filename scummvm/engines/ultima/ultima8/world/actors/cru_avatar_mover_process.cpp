@@ -274,6 +274,15 @@ bool CruAvatarMoverProcess::checkOneShotMove(Direction direction) {
 		if (hasMovementFlags(oneShotFlags[i])) {
 			Animation::Sequence anim = (avatar->isKneeling() ?
 							oneShotKneelingAnims[i] : oneShotAnims[i]);
+#ifdef TEMPLAR
+			// Classic: the grey step keys (Home/End/Del/PgDn) while kneeling
+			// stand him up (0x29) in the original (1130:12d6).
+			if (avatar->isKneeling() && i >= 2 && i <= 5 &&
+				!Templar::modernMovement() && Templar::moveTuning().kneelToWalk) {
+				anim = Animation::kneelEndCru;
+				avatar->clearActorFlag(Actor::ACT_KNEELING);
+			}
+#endif
 
 			// All the animations should finish with gun drawn, *except*
 			// jump which should finish with gun stowed.  For other cases we should
@@ -337,6 +346,14 @@ void CruAvatarMoverProcess::handleCombatMode() {
 		if (hasMovementFlags(MOVE_STEP)) {
 			nextanim = avatar->isKneeling() ?
 							Animation::kneelingAdvance : Animation::advance;
+#ifdef TEMPLAR
+			// Classic: Alt+Up while kneeling is the standing advance 0x24 in
+			// the original (1130:12d6).
+			if (avatar->isKneeling() && !Templar::modernMovement() && Templar::moveTuning().kneelToWalk) {
+				nextanim = Animation::advance;
+				avatar->clearActorFlag(Actor::ACT_KNEELING);
+			}
+#endif
 		} else if (hasMovementFlags(MOVE_RUN) && avatar->hasAnim(Animation::combatRunSmallWeapon)) {
 			// Take a step before running
 			if (lastanim == Animation::walk || _isAnimRunningJumping(lastanim) || _isAnimStartRunning(lastanim))
@@ -346,6 +363,15 @@ void CruAvatarMoverProcess::handleCombatMode() {
 #ifdef TEMPLAR
 			if (nextanim == Animation::startRunSmallWeapon)
 				nextanim = modernStartAnim(nextanim, Animation::combatRunSmallWeapon);
+#endif
+#ifdef TEMPLAR
+		} else if (hasMovementFlags(MOVE_JUMP) && avatar->isKneeling() &&
+				   !Templar::modernMovement() && Templar::moveTuning().kneelToWalk) {
+			// Classic: Ctrl+Up while kneeling stands him up (0x29) in the
+			// original's key handler (1130:12d6), no jump.
+			avatar->doAnim(Animation::kneelEndCru, direction);
+			avatar->clearActorFlag(Actor::ACT_KNEELING);
+			return;
 #endif
 		} else if (hasMovementFlags(MOVE_JUMP) && avatar->hasAnim(Animation::jumpForward)) {
 #ifdef TEMPLAR
@@ -363,6 +389,16 @@ void CruAvatarMoverProcess::handleCombatMode() {
 				nextanim = Animation::jump;
 			// Jump always ends out of combat
 			avatar->clearInCombat();
+#ifdef TEMPLAR
+		} else if (avatar->isKneeling() && !Templar::modernMovement() && Templar::moveTuning().kneelToWalk) {
+			// Classic: the original's key handler (1130:12d6) starts the
+			// walk straight from kneeling, with no kneel-end first
+			// (move_kneel_to_walk).
+			avatar->clearActorFlag(Actor::ACT_KNEELING);
+			nextanim = Animation::walk;
+			if (mainactor)
+				mainactor->toggleInCombat();
+#endif
 		} else if (avatar->isKneeling()) {
 			avatar->doAnim(Animation::kneelEndCru, direction);
 			avatar->clearActorFlag(Actor::ACT_KNEELING);
@@ -389,6 +425,14 @@ void CruAvatarMoverProcess::handleCombatMode() {
 				nextanim = Animation::kneelStartCru;
 				avatar->setActorFlag(Actor::ACT_KNEELING);
 			} else {
+#ifdef TEMPLAR
+				// Classic: Ctrl+Down while kneeling stands him up (0x29) in
+				// the original (1130:12d6).
+				if (avatar->isKneeling() && !Templar::modernMovement() && Templar::moveTuning().kneelToWalk) {
+					avatar->doAnim(Animation::kneelEndCru, direction);
+					avatar->clearActorFlag(Actor::ACT_KNEELING);
+				}
+#endif
 				// Do nothing if already kneeling
 				return;
 			}
@@ -398,6 +442,16 @@ void CruAvatarMoverProcess::handleCombatMode() {
 		step(nextanim, direction);
 		return;
 	} else if (hasMovementFlags(MOVE_STEP)) {
+#ifdef TEMPLAR
+		// Classic: Alt+Left/Right while kneeling slides in the original
+		// (1130:12d6, no kneel check) instead of standing up.
+		if (avatar->isKneeling() && !Templar::modernMovement() && Templar::moveTuning().kneelToWalk &&
+			hasMovementFlags(MOVE_TURN_LEFT | MOVE_TURN_RIGHT)) {
+			avatar->clearActorFlag(Actor::ACT_KNEELING);
+			avatar->doAnim(hasMovementFlags(MOVE_TURN_LEFT) ? Animation::slideLeft : Animation::slideRight, direction);
+			return;
+		}
+#endif
 		if (avatar->isKneeling()) {
 			avatar->doAnim(Animation::kneelEndCru, direction);
 			return;

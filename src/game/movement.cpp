@@ -52,6 +52,8 @@ static const MoveSetting kSettings[] = {
 	  kMoveToggle, 0, nullptr, 0, "", 0 },
 	{ "move_run_start_stop", "STOP AFTER A CUT RUN START",
 	  "Classic movement. On: letting go while he winds up to run plays the stop-and-draw, as in the original. Off: he takes a walking step and stands (ScummVM). Modern has its own stop rules.",
+	{ "move_kneel_to_walk", "WALK OFF FROM KNEELING",
+	  "Classic movement. On: pressing forward while kneeling walks off at once, and jump (Ctrl+Up) while kneeling stands him up, as in the original. Off: he stands up first, then walks, and jump jumps (ScummVM).",
 	  kMoveToggle, 1, nullptr, 0, "", 0 },
 	{ "move_stop_cancel", "MOVING CANCELS STOP",
 	  "On: moving again cuts the stop-and-draw short. Off: it always plays to the end.",
@@ -214,6 +216,7 @@ const MoveTuning &moveTuning() {
 	g_tuning.turnInStride = value("move_turn_in_stride") != 0;
 	g_tuning.rollSearch = value("move_roll_search") != 0;
 	g_tuning.runStartStop = value("move_run_start_stop") != 0;
+	g_tuning.kneelToWalk = value("move_kneel_to_walk") != 0;
 	if (mode == "classic")
 		return g_tuning;
 	MoveTuning &t = g_tuning;
