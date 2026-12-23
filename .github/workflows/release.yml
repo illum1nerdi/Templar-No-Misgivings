@@ -113,7 +113,9 @@ jobs:
 
   macos:
     needs: version
-    runs-on: macos-latest
+    # Intel: GitHub often has no free Apple silicon machine, and one missing build holds up the
+    # whole release. The program is built for both kinds either way.
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - run: brew install ninja
