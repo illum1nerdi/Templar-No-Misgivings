@@ -71,6 +71,7 @@ struct MoveTuning {
 	bool kneelToWalk = true;       // Classic: forward from kneeling walks off at once, as the original
 	bool rebelBaseNoOneShots = true; // no rolls, slides, steps or hops in the rebel base, as the original (both modes)
 	bool capsRunLock = true;       // keyboard: CapsLock locks running and Shift then walks, as the original (both modes)
+	bool rollAnimsOriginal = true; // Classic: the roll keys play the original's rolls (0x17/0x18 standing)
 };
 
 /** The current tuning; cheap, call it every tick. */

@@ -134,6 +134,9 @@ static const MoveSetting kSettings[] = {
 	{ "move_caps_run_lock", "CAPS LOCK RUNS",
 	  "Keyboard. On: with Caps Lock on he runs, and Shift walks, as in the original. Off: Caps Lock does nothing (ScummVM). Applies in both movement modes.",
 	  kMoveToggle, 1, nullptr, 0, "", 0 },
+	{ "move_roll_anims_original", "ROLLS LIKE THE ORIGINAL",
+	  "Classic movement. On: the roll keys play the original's rolls: standing he rolls sideways and comes up kneeling, kneeling he plays the other roll (both checked in DOS). Off: ScummVM's choice, the other way round.",
+	  kMoveToggle, 1, nullptr, 0, "", 2 },
 	{ nullptr, nullptr, nullptr, kMoveToggle, 0, nullptr, 0, nullptr, 0 }
 };
 
@@ -224,6 +227,7 @@ const MoveTuning &moveTuning() {
 	g_tuning.kneelToWalk = value("move_kneel_to_walk") != 0;
 	g_tuning.rebelBaseNoOneShots = value("move_rebel_base_no_oneshots") != 0;
 	g_tuning.capsRunLock = value("move_caps_run_lock") != 0;
+	g_tuning.rollAnimsOriginal = value("move_roll_anims_original") != 0;
 	if (mode == "classic")
 		return g_tuning;
 	MoveTuning &t = g_tuning;

@@ -309,6 +309,12 @@ bool CruAvatarMoverProcess::checkOneShotMove(Direction direction) {
 				anim = Animation::kneelEndCru;
 				avatar->clearActorFlag(Actor::ACT_KNEELING);
 			}
+			// Classic: the original's roll keys (1130:12d6) play 0x17/0x18
+			// standing and 0x3d/0x3e kneeling, the other way round from
+			// ScummVM (checked in DOS: standing PgUp = 0x18, which rolls
+			// sideways and ends kneeling). move_roll_anims_original.
+			if (i < 2 && !Templar::modernMovement() && Templar::moveTuning().rollAnimsOriginal)
+				anim = (avatar->isKneeling() ? oneShotAnims[i] : oneShotKneelingAnims[i]);
 #endif
 
 			// All the animations should finish with gun drawn, *except*
