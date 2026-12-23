@@ -137,6 +137,9 @@ static const MoveSetting kSettings[] = {
 	{ "move_roll_anims_original", "ROLLS LIKE THE ORIGINAL",
 	  "Classic movement. On: the roll keys play the original's rolls: standing he rolls sideways and comes up kneeling, kneeling he plays the other roll (both checked in DOS). Off: ScummVM's choice, the other way round.",
 	  kMoveToggle, 1, nullptr, 0, "", 2 },
+	{ "move_armed_run", "RUN WITH THE GUN IN HAND",
+	  "Classic movement. On: with a weapon selected he runs holding it even when it is put away, as in the original. Off: he runs empty-handed until he draws it (ScummVM).",
+	  kMoveToggle, 1, nullptr, 0, "", 0 },
 	{ nullptr, nullptr, nullptr, kMoveToggle, 0, nullptr, 0, nullptr, 0 }
 };
 
@@ -228,6 +231,7 @@ const MoveTuning &moveTuning() {
 	g_tuning.rebelBaseNoOneShots = value("move_rebel_base_no_oneshots") != 0;
 	g_tuning.capsRunLock = value("move_caps_run_lock") != 0;
 	g_tuning.rollAnimsOriginal = value("move_roll_anims_original") != 0;
+	g_tuning.armedRun = value("move_armed_run") != 0;
 	if (mode == "classic")
 		return g_tuning;
 	MoveTuning &t = g_tuning;

@@ -252,6 +252,7 @@ that landed them.
 | No rolls, slides, steps or hops in the rebel base, like the original (switch `move_rebel_base_no_oneshots`) | #346 |
 | Keyboard Caps Lock locks running and Shift then walks, like the original (switch `move_caps_run_lock`) | #347 |
 | Classic movement: the roll keys play the original's rolls (switch `move_roll_anims_original`) | #349 |
+| Classic movement: runs with the selected weapon in hand like the original (switch `move_armed_run`) | #350 |
 | HUD ZOOM and MINIMAP ZOOM step by 0.25 (0.5x-3x in quarters; too big a zoom is lowered to the largest quarter step that fits) | #279 |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
 | Briefing backdrop as in the original: black while the grey fade runs at a mission start (no glimpse of the map), then flat dark grey (8,8,8) around the movie over the whole window at any size; tests briefing-backdrop-640/-1080p | #109 |

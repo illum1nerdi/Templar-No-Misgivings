@@ -618,6 +618,7 @@ void CruAvatarMoverProcess::handleNormalMode() {
 	// keys are let go during the run start (0x26/0x22) too, not only while
 	// running (move_run_start_stop).
 	const bool ranLast = lastanim == Animation::run ||
+		(!Templar::modernMovement() && Templar::moveTuning().armedRun && lastanim == Animation::combatRunSmallWeapon) ||
 		(Templar::modernMovement() && _modernRan &&
 		 (lastanim == Animation::startRun || lastanim == Animation::stand || lastanim == Animation::walk)) ||
 		(!Templar::modernMovement() && Templar::moveTuning().runStartStop &&
@@ -690,6 +691,18 @@ void CruAvatarMoverProcess::handleNormalMode() {
 			nextanim = modernStartAnim(nextanim, Animation::run);
 #endif
 		}
+#ifdef TEMPLAR
+		// Classic: with a weapon in the active slot the original runs with
+		// it in hand even holstered (0x22 start, 0x30 run; checked in DOS),
+		// move_armed_run.
+		if (!Templar::modernMovement() && Templar::moveTuning().armedRun && !rebelBase &&
+			avatar->getActiveWeapon() && avatar->hasAnim(Animation::combatRunSmallWeapon)) {
+			if (nextanim == Animation::run)
+				nextanim = Animation::combatRunSmallWeapon;
+			else if (nextanim == Animation::startRun)
+				nextanim = Animation::startRunSmallWeapon;
+		}
+#endif
 	}
 
 	if (hasMovementFlags(MOVE_FORWARD)) {

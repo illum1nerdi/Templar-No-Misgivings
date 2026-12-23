@@ -1,0 +1,23 @@
+#! --set movement=classic
+# Classic movement: running with the weapon holstered. In DOS (m1play,
+# pistol selected, Shift+Up) the Silencer winds up with 0x22 and runs with
+# 0x30, the pistol in hand, then stops with the stop-and-draw. ScummVM ran
+# empty-handed (0x26, then run). Debug switch RUN WITH THE GUN IN HAND
+# (move_armed_run, on).
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   key down lshift
++1     key down up
++20    expect anim 34               # wind-up with the pistol
++130   expect anim 48               # running with it in hand
++1     screenshot 01-armed-run.png
++1     key up up
++1     key up lshift
++40    expect anim 39               # stop-and-draw
++100   expect combat on
++5     quit

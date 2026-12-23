@@ -72,6 +72,7 @@ struct MoveTuning {
 	bool rebelBaseNoOneShots = true; // no rolls, slides, steps or hops in the rebel base, as the original (both modes)
 	bool capsRunLock = true;       // keyboard: CapsLock locks running and Shift then walks, as the original (both modes)
 	bool rollAnimsOriginal = true; // Classic: the roll keys play the original's rolls (0x17/0x18 standing)
+	bool armedRun = true;          // Classic: runs with the active weapon in hand even holstered, as the original
 };
 
 /** The current tuning; cheap, call it every tick. */
