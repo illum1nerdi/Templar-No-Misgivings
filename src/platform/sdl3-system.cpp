@@ -1728,6 +1728,23 @@ unsigned heldInputCount() {
 	return g_held.size();
 }
 
+static bool g_capsLock = false;
+
+void noteCapsLock(const Common::Event &event, bool fromScript) {
+	if (event.type != Common::EVENT_KEYDOWN && event.type != Common::EVENT_KEYUP)
+		return;
+	if (fromScript) {
+		if (event.type == Common::EVENT_KEYDOWN && event.kbd.keycode == Common::KEYCODE_CAPSLOCK)
+			g_capsLock = !g_capsLock;
+	} else {
+		g_capsLock = (event.kbd.flags & Common::KBD_CAPS) != 0;
+	}
+}
+
+bool capsLockOn() {
+	return g_capsLock;
+}
+
 bool OSystem_SDL3::pollEvent(Common::Event &event) {
 	((DefaultTimerManager *)_timerManager)->checkTimers();
 
@@ -1737,6 +1754,7 @@ bool OSystem_SDL3::pollEvent(Common::Event &event) {
 	if (!_pendingEvents.empty()) {
 		event = _pendingEvents.pop();
 		Templar::noteHeldInput(event);
+		Templar::noteCapsLock(event, true);
 		noteInputDevice(event);
 		noteMouseActivity(event, false);
 		noteUserInput(event);
@@ -1762,6 +1780,7 @@ bool OSystem_SDL3::pollEvent(Common::Event &event) {
 			if (_script)
 				_script->record(_frameCount, event);
 			Templar::noteHeldInput(event);
+			Templar::noteCapsLock(event, false);
 			noteInputDevice(event);
 			noteMouseActivity(event, _lastEventFromTouch);
 			noteUserInput(event);

@@ -36,6 +36,7 @@
 #include "game/falling.h"
 #include "ultima/ultima8/world/actors/animation_tracker.h"
 #include "game/movement.h"
+#include "platform/held-input.h"
 #include "game/templar-search.h"
 #include "game/movement-logic.h"
 #include "game/pad-controls.h"
@@ -134,6 +135,21 @@ void CruAvatarMoverProcess::run() {
 	modernInterrupt();
 	if (runPadJump() || runPad())
 		return;
+
+	// Keyboard: the original (1130:12d6) runs on Shift XOR CapsLock, so
+	// CapsLock is a run lock and Shift then walks (move_caps_run_lock).
+	struct CapsRunFlip {
+		uint32 &_flags;
+		bool _on;
+		CapsRunFlip(uint32 &flags, bool on) : _flags(flags), _on(on) {
+			if (_on)
+				_flags ^= MOVE_RUN;
+		}
+		~CapsRunFlip() {
+			if (_on)
+				_flags ^= MOVE_RUN;
+		}
+	} capsRunFlip(_movementFlags, Templar::capsLockOn() && Templar::moveTuning().capsRunLock);
 #endif
 
 	// When in combat and not running, update the angle.

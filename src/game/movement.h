@@ -70,6 +70,7 @@ struct MoveTuning {
 	bool runStartStop = true;      // Classic: letting go during the run's wind-up plays the stop-and-draw, as the original
 	bool kneelToWalk = true;       // Classic: forward from kneeling walks off at once, as the original
 	bool rebelBaseNoOneShots = true; // no rolls, slides, steps or hops in the rebel base, as the original (both modes)
+	bool capsRunLock = true;       // keyboard: CapsLock locks running and Shift then walks, as the original (both modes)
 };
 
 /** The current tuning; cheap, call it every tick. */
