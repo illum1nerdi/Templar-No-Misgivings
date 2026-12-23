@@ -328,7 +328,7 @@ void TargetReticleProcess::putTargetReticleOnItem(Item *item, bool only_last_fra
 
 #ifdef TEMPLAR
 	// Templar's accuracy reticle shows its size from the start, with no
-	// lock-on (Ben: the size alone tells how good the shot is). The original
+	// lock-on (Illuminerdi: the size alone tells how good the shot is). The original
 	// lock-on plays frames 0-5 once, 10 ticks each (1130:0459), then holds 5.
 	if (GAME_IS_REMORSE && ConfMan.getBool("reticle_accuracy"))
 		only_last_frame = true;

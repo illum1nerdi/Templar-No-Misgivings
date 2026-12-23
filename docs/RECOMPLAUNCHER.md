@@ -32,8 +32,9 @@ Getting listed is a form on their site. So the steps, once we have a working bui
 3. Submit the repo at <https://recomplauncher.com/submit?platform=pc>: give
    `illum1nerdi/Templar-No-Misgivings`, say which parts it supports (Easy Setup, settings, saves) and
    switch on Android in the Builds step once there is an APK.
-4. Optional but faster review: a free developer account at <https://recomplauncher.com/developers>
-   (sign in with GitHub) to claim the listing, get the verified tick, edit the page and art, and read
+   This needs a free developer account (<https://recomplauncher.com/developers>, sign in with GitHub)
+   on the GitHub account that owns the repo.
+4. In that account, claim the listing to get the verified tick, edit the page and art, and read
    player reports with logs.
 5. Change the README badge's link from `https://recomplauncher.com` to
    `https://recomplauncher.com/game/<id>` once listed (the id is in
@@ -73,7 +74,7 @@ release. It is both the game and the setup step; never a separate builder or ins
 
 - No window, never waits for input. Prints UTF-8 lines `progress <0..1> <text>` as it goes and the
   reason for a failure last, in words a player can act on.
-- `<copy>` is one of: the GOG install folder, a folder of the CD's files, GOG's `GAME.GOG` (a CD
+- `<copy>` is one of: the GOG or Steam install folder, a folder of the CD's files, GOG's `GAME.GOG` (a CD
   image), an `.iso`, or a CD's `.bin` (the launcher passes the `.bin` when the player picks a
   `.cue`). Raw 2352-byte sectors and 2048-byte ISO 9660 both have to work.
 - Finds the game's data in it and copies what the engine reads into `<dir>/game`, so the game plays
