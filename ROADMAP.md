@@ -282,7 +282,7 @@ that landed them.
 | Scanlines and CRT between whole zooms (1.25x, 1x at 1080p ...): the lines are a smooth wave per screen row instead of a shrunk pattern, so no slow bands; whole zooms unchanged; unit test `tests/filter` | #281 |
 | Options > Video WINDOW SIZE offers only sizes that fit on the current display, plus the display's own size (e.g. 2400x1080 on a phone); `--display-size` stands in for the display in tests; test window-size-display | #280 |
 | AUTO AIM off: shots keep the line the Silencer aims along but take the height of the first target it crosses (the auto aim's own targets and aim height), so short robots and wall turrets are hit like guards; before, level shots at gun height flew over them. `do shotlog on`; test aim-no-auto-heights | #290 |
-| First public release: release notes file per version (`docs/release-notes/`), README downloads, RecompLauncher settings that match the game's own defaults (its camera setting was mislabelled and off) | this PR |
+| First public release: release notes file per version (`docs/release-notes/`), README downloads, RecompLauncher settings that match the game's own defaults (its camera setting was mislabelled and off) | #356 |
 
 ## Phase 1: standalone port, parity with ScummVM
 
