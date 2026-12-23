@@ -1,0 +1,24 @@
+# Rolls look for room first, as the original (1150:016f): a roll that would
+# not finish from where he stands is tried from 16, 32 and 48 (halved) units
+# ahead of him and behind him (ahead first); the first that finishes wins,
+# else the first that moved more than 0x30 (halved), else he kneels instead
+# (move_roll_search, on; ScummVM rolled straight into the wall).
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   pad axis lt 1.0              # LT draws the weapon
++200   do rollsearch log
++1     do where
++5     key press pageup             # roll right: a wall 64 to his right
++250   do where                     # no room: he kneels where he stood
++1     expect kneeling on
++1     screenshot 01-kneels.png
++1     do teleport 60900 59742 0
++60    do where
++5     key press pageup             # roll right: the wall is 190 away
++300   do where                     # rolls from 16 (halved) ahead
++1     quit

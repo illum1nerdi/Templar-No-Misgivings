@@ -50,6 +50,12 @@ static const MoveSetting kSettings[] = {
 	{ "move_stop_holstered", "STOP HOLSTERED",
 	  "On: stopping a run leaves the weapon holstered (no stop-and-draw at all; drawing it later takes its own animation). Off: he stops with the weapon out, as in the original.",
 	  kMoveToggle, 0, nullptr, 0, "", 0 },
+	{ "move_run_start_stop", "STOP AFTER A CUT RUN START",
+	  "Classic movement. On: letting go while he winds up to run plays the stop-and-draw, as in the original. Off: he takes a walking step and stands (ScummVM). Modern has its own stop rules.",
+	  kMoveToggle, 1, nullptr, 0, "", 0 },
+	{ "move_kneel_to_walk", "WALK OFF FROM KNEELING",
+	  "Classic movement. On: pressing forward while kneeling walks off at once, and jump (Ctrl+Up) while kneeling stands him up, as in the original. Off: he stands up first, then walks, and jump jumps (ScummVM).",
+	  kMoveToggle, 1, nullptr, 0, "", 0 },
 	{ "move_stop_cancel", "MOVING CANCELS STOP",
 	  "On: moving again cuts the stop-and-draw short. Off: it always plays to the end.",
 	  kMoveToggle, 1, nullptr, 0, "", 0 },
@@ -121,6 +127,21 @@ static const MoveSetting kSettings[] = {
 	{ "move_side_order_original", "SIDE TRIES LEFT FIRST",
 	  "When a step is blocked he slides sideways to get round. On: he tries his left side first at each distance, as in the original. Off: right first (ScummVM). Applies in both movement modes.",
 	  kMoveToggle, 1, nullptr, 0, "", 2 },
+	{ "move_roll_search", "ROLLS LOOK FOR ROOM",
+	  "On: a roll that would hit something first tries starting a little ahead or behind him, and if none fits he kneels instead, as in the original. Off: he rolls straight into it (ScummVM). Applies in both movement modes.",
+	  kMoveToggle, 1, nullptr, 0, "", 2 },
+	{ "move_rebel_base_no_oneshots", "NO ROLLS IN THE REBEL BASE",
+	  "On: in the rebel base he only walks, runs and turns; rolls, side slides, steps and hops do nothing, as in the original. Off: they work there too (ScummVM). Applies in both movement modes.",
+	  kMoveToggle, 1, nullptr, 0, "", 2 },
+	{ "move_caps_run_lock", "CAPS LOCK RUNS",
+	  "Keyboard. On: with Caps Lock on he runs, and Shift walks, as in the original. Off: Caps Lock does nothing (ScummVM). Applies in both movement modes.",
+	  kMoveToggle, 1, nullptr, 0, "", 0 },
+	{ "move_roll_anims_original", "ROLLS LIKE THE ORIGINAL",
+	  "Classic movement. On: the roll keys play the original's rolls: standing he rolls sideways and comes up kneeling, kneeling he plays the other roll (both checked in DOS). Off: ScummVM's choice, the other way round.",
+	  kMoveToggle, 1, nullptr, 0, "", 2 },
+	{ "move_armed_run", "RUN WITH THE GUN IN HAND",
+	  "Classic movement. On: with a weapon selected he runs holding it even when it is put away, as in the original. Off: he runs empty-handed until he draws it (ScummVM).",
+	  kMoveToggle, 1, nullptr, 0, "", 0 },
 	{ nullptr, nullptr, nullptr, kMoveToggle, 0, nullptr, 0, nullptr, 0 }
 };
 
@@ -206,6 +227,13 @@ const MoveTuning &moveTuning() {
 	mode.toLowercase();
 	g_tuning.sideOrderOriginal = value("move_side_order_original") != 0;
 	g_tuning.turnInStride = value("move_turn_in_stride") != 0;
+	g_tuning.rollSearch = value("move_roll_search") != 0;
+	g_tuning.runStartStop = value("move_run_start_stop") != 0;
+	g_tuning.kneelToWalk = value("move_kneel_to_walk") != 0;
+	g_tuning.rebelBaseNoOneShots = value("move_rebel_base_no_oneshots") != 0;
+	g_tuning.capsRunLock = value("move_caps_run_lock") != 0;
+	g_tuning.rollAnimsOriginal = value("move_roll_anims_original") != 0;
+	g_tuning.armedRun = value("move_armed_run") != 0;
 	if (mode == "classic")
 		return g_tuning;
 	MoveTuning &t = g_tuning;

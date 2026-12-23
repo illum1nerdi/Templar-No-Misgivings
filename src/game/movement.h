@@ -66,6 +66,13 @@ struct MoveTuning {
 	bool analogProportional = true;
 	bool turnInStride = true;      // turning while walking/running re-aims the stride, as the original (both modes)
 	bool sideOrderOriginal = true; // blocked step: try the left side first, as the original (both modes)
+	bool rollSearch = true;        // blocked roll: try spots ahead/behind, else kneel, as the original (both modes)
+	bool runStartStop = true;      // Classic: letting go during the run's wind-up plays the stop-and-draw, as the original
+	bool kneelToWalk = true;       // Classic: forward from kneeling walks off at once, as the original
+	bool rebelBaseNoOneShots = true; // no rolls, slides, steps or hops in the rebel base, as the original (both modes)
+	bool capsRunLock = true;       // keyboard: CapsLock locks running and Shift then walks, as the original (both modes)
+	bool rollAnimsOriginal = true; // Classic: the roll keys play the original's rolls (0x17/0x18 standing)
+	bool armedRun = true;          // Classic: runs with the active weapon in hand even holstered, as the original
 };
 
 /** The current tuning; cheap, call it every tick. */

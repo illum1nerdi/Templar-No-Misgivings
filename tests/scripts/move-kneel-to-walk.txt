@@ -1,0 +1,23 @@
+#! --set movement=classic
+# Classic movement: forward while kneeling. The original's key handler
+# (1130:12d6) starts the walk straight from kneeling; ScummVM played the
+# kneel-end (stand up) first and walked on the next key check. Debug switch
+# WALK OFF FROM KNEELING (move_kneel_to_walk, on).
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   do teleport 61328 60808 0    # a long corridor
++100   key press c                  # draw the weapon
++100   pad axis lt 1.0
++5     pad press ls                 # L3 with LT: crouch
++200   expect kneeling on
++1     pad axis lt 0
++100   key down up                  # forward
++20    expect anim 0                # walking off at once
++1     expect kneeling off
++100   key up up
++60    quit

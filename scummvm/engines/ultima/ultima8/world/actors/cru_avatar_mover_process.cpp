@@ -36,6 +36,7 @@
 #include "game/falling.h"
 #include "ultima/ultima8/world/actors/animation_tracker.h"
 #include "game/movement.h"
+#include "platform/held-input.h"
 #include "game/templar-search.h"
 #include "game/movement-logic.h"
 #include "game/pad-controls.h"
@@ -134,6 +135,21 @@ void CruAvatarMoverProcess::run() {
 	modernInterrupt();
 	if (runPadJump() || runPad())
 		return;
+
+	// Keyboard: the original (1130:12d6) runs on Shift XOR CapsLock, so
+	// CapsLock is a run lock and Shift then walks (move_caps_run_lock).
+	struct CapsRunFlip {
+		uint32 &_flags;
+		bool _on;
+		CapsRunFlip(uint32 &flags, bool on) : _flags(flags), _on(on) {
+			if (_on)
+				_flags ^= MOVE_RUN;
+		}
+		~CapsRunFlip() {
+			if (_on)
+				_flags ^= MOVE_RUN;
+		}
+	} capsRunFlip(_movementFlags, Templar::capsLockOn() && Templar::moveTuning().capsRunLock);
 #endif
 
 	// When in combat and not running, update the angle.
@@ -270,10 +286,36 @@ bool CruAvatarMoverProcess::checkOneShotMove(Direction direction) {
 		Animation::jumpForward, Animation::kneelEndCru
 	};
 
+#ifdef TEMPLAR
+	// The original's key handler (1130:12d6) offers only walk, run and turn
+	// in the rebel base (map 40): no rolls, slides, steps or hops
+	// (move_rebel_base_no_oneshots).
+	if (avatar && avatar->getMapNum() == REBEL_BASE_MAP && Templar::moveTuning().rebelBaseNoOneShots) {
+		for (int i = 0; i < ARRAYSIZE(oneShotFlags); i++)
+			clearMovementFlag(oneShotFlags[i]);
+		return false;
+	}
+#endif
+
 	for (int i = 0; i < ARRAYSIZE(oneShotFlags); i++) {
 		if (hasMovementFlags(oneShotFlags[i])) {
 			Animation::Sequence anim = (avatar->isKneeling() ?
 							oneShotKneelingAnims[i] : oneShotAnims[i]);
+#ifdef TEMPLAR
+			// Classic: the grey step keys (Home/End/Del/PgDn) while kneeling
+			// stand him up (0x29) in the original (1130:12d6).
+			if (avatar->isKneeling() && i >= 2 && i <= 5 &&
+				!Templar::modernMovement() && Templar::moveTuning().kneelToWalk) {
+				anim = Animation::kneelEndCru;
+				avatar->clearActorFlag(Actor::ACT_KNEELING);
+			}
+			// Classic: the original's roll keys (1130:12d6) play 0x17/0x18
+			// standing and 0x3d/0x3e kneeling, the other way round from
+			// ScummVM (checked in DOS: standing PgUp = 0x18, which rolls
+			// sideways and ends kneeling). move_roll_anims_original.
+			if (i < 2 && !Templar::modernMovement() && Templar::moveTuning().rollAnimsOriginal)
+				anim = (avatar->isKneeling() ? oneShotAnims[i] : oneShotKneelingAnims[i]);
+#endif
 
 			// All the animations should finish with gun drawn, *except*
 			// jump which should finish with gun stowed.  For other cases we should
@@ -337,6 +379,14 @@ void CruAvatarMoverProcess::handleCombatMode() {
 		if (hasMovementFlags(MOVE_STEP)) {
 			nextanim = avatar->isKneeling() ?
 							Animation::kneelingAdvance : Animation::advance;
+#ifdef TEMPLAR
+			// Classic: Alt+Up while kneeling is the standing advance 0x24 in
+			// the original (1130:12d6).
+			if (avatar->isKneeling() && !Templar::modernMovement() && Templar::moveTuning().kneelToWalk) {
+				nextanim = Animation::advance;
+				avatar->clearActorFlag(Actor::ACT_KNEELING);
+			}
+#endif
 		} else if (hasMovementFlags(MOVE_RUN) && avatar->hasAnim(Animation::combatRunSmallWeapon)) {
 			// Take a step before running
 			if (lastanim == Animation::walk || _isAnimRunningJumping(lastanim) || _isAnimStartRunning(lastanim))
@@ -346,6 +396,15 @@ void CruAvatarMoverProcess::handleCombatMode() {
 #ifdef TEMPLAR
 			if (nextanim == Animation::startRunSmallWeapon)
 				nextanim = modernStartAnim(nextanim, Animation::combatRunSmallWeapon);
+#endif
+#ifdef TEMPLAR
+		} else if (hasMovementFlags(MOVE_JUMP) && avatar->isKneeling() &&
+				   !Templar::modernMovement() && Templar::moveTuning().kneelToWalk) {
+			// Classic: Ctrl+Up while kneeling stands him up (0x29) in the
+			// original's key handler (1130:12d6), no jump.
+			avatar->doAnim(Animation::kneelEndCru, direction);
+			avatar->clearActorFlag(Actor::ACT_KNEELING);
+			return;
 #endif
 		} else if (hasMovementFlags(MOVE_JUMP) && avatar->hasAnim(Animation::jumpForward)) {
 #ifdef TEMPLAR
@@ -363,6 +422,16 @@ void CruAvatarMoverProcess::handleCombatMode() {
 				nextanim = Animation::jump;
 			// Jump always ends out of combat
 			avatar->clearInCombat();
+#ifdef TEMPLAR
+		} else if (avatar->isKneeling() && !Templar::modernMovement() && Templar::moveTuning().kneelToWalk) {
+			// Classic: the original's key handler (1130:12d6) starts the
+			// walk straight from kneeling, with no kneel-end first
+			// (move_kneel_to_walk).
+			avatar->clearActorFlag(Actor::ACT_KNEELING);
+			nextanim = Animation::walk;
+			if (mainactor)
+				mainactor->toggleInCombat();
+#endif
 		} else if (avatar->isKneeling()) {
 			avatar->doAnim(Animation::kneelEndCru, direction);
 			avatar->clearActorFlag(Actor::ACT_KNEELING);
@@ -389,6 +458,14 @@ void CruAvatarMoverProcess::handleCombatMode() {
 				nextanim = Animation::kneelStartCru;
 				avatar->setActorFlag(Actor::ACT_KNEELING);
 			} else {
+#ifdef TEMPLAR
+				// Classic: Ctrl+Down while kneeling stands him up (0x29) in
+				// the original (1130:12d6).
+				if (avatar->isKneeling() && !Templar::modernMovement() && Templar::moveTuning().kneelToWalk) {
+					avatar->doAnim(Animation::kneelEndCru, direction);
+					avatar->clearActorFlag(Actor::ACT_KNEELING);
+				}
+#endif
 				// Do nothing if already kneeling
 				return;
 			}
@@ -398,6 +475,16 @@ void CruAvatarMoverProcess::handleCombatMode() {
 		step(nextanim, direction);
 		return;
 	} else if (hasMovementFlags(MOVE_STEP)) {
+#ifdef TEMPLAR
+		// Classic: Alt+Left/Right while kneeling slides in the original
+		// (1130:12d6, no kneel check) instead of standing up.
+		if (avatar->isKneeling() && !Templar::modernMovement() && Templar::moveTuning().kneelToWalk &&
+			hasMovementFlags(MOVE_TURN_LEFT | MOVE_TURN_RIGHT)) {
+			avatar->clearActorFlag(Actor::ACT_KNEELING);
+			avatar->doAnim(hasMovementFlags(MOVE_TURN_LEFT) ? Animation::slideLeft : Animation::slideRight, direction);
+			return;
+		}
+#endif
 		if (avatar->isKneeling()) {
 			avatar->doAnim(Animation::kneelEndCru, direction);
 			return;
@@ -527,9 +614,15 @@ void CruAvatarMoverProcess::handleNormalMode() {
 	// step for a moment as the stick passed through the walk zone on its way
 	// back to the centre, still stops with the weapon out, as a run does; only
 	// walking stops holstered (see modernInterrupt).
+	// Classic: the original (1130:12d6) plays the stop-and-draw 0x27 when the
+	// keys are let go during the run start (0x26/0x22) too, not only while
+	// running (move_run_start_stop).
 	const bool ranLast = lastanim == Animation::run ||
+		(!Templar::modernMovement() && Templar::moveTuning().armedRun && lastanim == Animation::combatRunSmallWeapon) ||
 		(Templar::modernMovement() && _modernRan &&
-		 (lastanim == Animation::startRun || lastanim == Animation::stand || lastanim == Animation::walk));
+		 (lastanim == Animation::startRun || lastanim == Animation::stand || lastanim == Animation::walk)) ||
+		(!Templar::modernMovement() && Templar::moveTuning().runStartStop &&
+		 (lastanim == Animation::startRun || lastanim == Animation::startRunSmallWeapon));
 	if (!hasMovementFlags(MOVE_ANY_DIRECTION) && ranLast) {
 		_modernRan = false;
 #else
@@ -598,6 +691,18 @@ void CruAvatarMoverProcess::handleNormalMode() {
 			nextanim = modernStartAnim(nextanim, Animation::run);
 #endif
 		}
+#ifdef TEMPLAR
+		// Classic: with a weapon in the active slot the original runs with
+		// it in hand even holstered (0x22 start, 0x30 run; checked in DOS),
+		// move_armed_run.
+		if (!Templar::modernMovement() && Templar::moveTuning().armedRun && !rebelBase &&
+			avatar->getActiveWeapon() && avatar->hasAnim(Animation::combatRunSmallWeapon)) {
+			if (nextanim == Animation::run)
+				nextanim = Animation::combatRunSmallWeapon;
+			else if (nextanim == Animation::startRun)
+				nextanim = Animation::startRunSmallWeapon;
+		}
+#endif
 	}
 
 	if (hasMovementFlags(MOVE_FORWARD)) {

@@ -1,9 +1,9 @@
 {
   "01-controls.png": "a48d73d39eff3a39e68c2b65238505ec",
-  "02-keys.png": "1386947207a56390a4f6d65f93a24578",
-  "03-waiting.png": "7dcfdd433f60677910bce155226656f8",
-  "04-fire-on-v.png": "f2eed92b02d8ab9b5b96b32b3e7de6e6",
-  "05-jump-swap.png": "5da1dc0ab175579ebc3388c05317270b",
+  "02-keys.png": "33893bdf91ce2a6694a22ec73b7bb561",
+  "03-waiting.png": "3b0d92885a4d59c8082e7692896a618e",
+  "04-fire-on-v.png": "707e01e66ba0bf8cc75efd2498dbb80a",
+  "05-jump-swap.png": "bcdb15b75e23e764f951560ca804711e",
   "06-controls-after.png": "01efee1e30e6f2ae9c10c977edb98274",
   "events": [
     "tick 4: movie grey fade 40 ticks (map not shown yet: black)",

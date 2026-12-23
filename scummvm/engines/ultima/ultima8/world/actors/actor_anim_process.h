@@ -47,6 +47,8 @@ public:
 #ifdef TEMPLAR
 	//! `do animblock log`: log blocked unstoppable animations (1150:1906)
 	static bool _cruNoMoveLog;
+	//! `do rollsearch log`: log the original's blocked-roll search (1150:016f)
+	static bool _cruRollLog;
 #endif
 
 	void run() override;
@@ -67,6 +69,8 @@ public:
 	//! Crusader: turn the running animation to a new direction in place, as
 	//! the original's 1150:31d9 (the next frames go the new way).
 	void cruSetDir(Direction dir);
+	//! Crusader: the original's search for room before a roll (1150:016f).
+	void cruRollSearch(Actor *actor);
 #endif
 	//! Templar: the animation being played (drawing a turn's in-between
 	//! facings, src/game/actor-smoothing.h), or null.

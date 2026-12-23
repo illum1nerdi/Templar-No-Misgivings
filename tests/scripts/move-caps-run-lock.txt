@@ -1,0 +1,31 @@
+# Keyboard run keys: the original's key handler (1130:12d6) runs on Shift
+# XOR Caps Lock, either Shift (checked in DOS: Up alone walks, Shift+Up,
+# right Shift+Up or Caps Lock+Up runs, Caps Lock+Shift+Up walks). ScummVM
+# ignored Caps Lock and right Shift. Switch CAPS LOCK RUNS
+# (move_caps_run_lock, on); right Shift is a default binding of RUN.
+f100   pad press b
+f200   pad press b
+f300   pad press b
+f400   pad press b
+f1100  pad press a                  # NEW GAME on the main menu
+f1200  pad press a                  # Loose Cannon
++600   pad press b                  # skip the briefing
++600   do teleport 61328 60808 0    # a long corridor
++5     do turn 1 12
++5     key down rshift              # right Shift runs, as in the original
++1     key down up
++40    expect anim 1
++1     key up up
++1     key up rshift
++100   key press capslock           # run lock on
++5     key down up
++40    expect anim 1                # running
++1     key down lshift              # Shift now walks
++70    expect anim 0
++1     key up lshift
++1     key up up
++100   key press capslock           # run lock off
++5     key down up
++20    expect anim 0                # walking
++1     key up up
++60    quit
