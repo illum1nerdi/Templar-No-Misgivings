@@ -1520,6 +1520,7 @@ world/actors/actor.cpp	Actor::turnTowardDir	fixed	1148:009c	NPCs out of combat v
 world/actors/actor.cpp	Actor::turnTowardDirCru	fixed	1148:009c	Templar: NPC turns out of combat; see Actor::turnTowardDir (#260)
 world/actors/actor.cpp	Actor::~Actor	na		process/object glue
 world/actors/actor_anim_process.cpp	ActorAnimProcess::ActorAnimProcess	na		process/object glue
+world/actors/actor_anim_process.cpp	ActorAnimProcess::cruRollSearch	fixed	1150:016f	roll branch of 1150:016f: sim from his spot, then starts +-16/32/48 halved along facing (odd tries ahead), first finished wins (10e0:123a events), else first try with max-axis move > 0x30 halved (try 0 never counted), else action 0x2e. Starts checked with ScummVM's side-try sweep + supported (original 10e0:162f). move_roll_search, test roll-search
 world/actors/actor_anim_process.cpp	ActorAnimProcess::cruSetDir	fixed	1150:31d9	Templar helper = 1150:31d9 (set the anim process dir +0x38 and the NPC's dir; 16-dir pseudo turns 0x11/0x12: +-2 for 8-dir anims, +-1 with anim flag 0x40; odd dirs rounded down for 8-dir anims). Used by CruAvatarMoverProcess::run (move_turn_in_stride)
 world/actors/actor_anim_process.cpp	ActorAnimProcess::doFireWeaponCru	checked	1158:005f	fire frame -> fire handler 1158:005f: PL-1 auto-firer rules ported (batch 76); otherwise fireWeapon 1128:11da (fixed #184)
 world/actors/actor_anim_process.cpp	ActorAnimProcess::doHitSpecial	u8		Ultima 8 magic weapon effects

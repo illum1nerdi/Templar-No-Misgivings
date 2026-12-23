@@ -246,6 +246,7 @@ that landed them.
 | Tracker notes: mission change stop step (processes, crosshair, reticle, sound, target list) checked against the original | #353 |
 | RecompLauncher's pad type (`RECOMPLAUNCHER_PAD`) picks the button prompts while they're on auto | #354 |
 | macOS program icon: `templar.icns` drawn from the same SVG as the Windows and Linux icons, named in the app bundle | #355 |
+| Silencer rolls look for room first as DOS 1150:016f (start ahead/behind, else kneel; debug switch move_roll_search); test roll-search | #334 |
 | HUD ZOOM and MINIMAP ZOOM step by 0.25 (0.5x-3x in quarters; too big a zoom is lowered to the largest quarter step that fits) | #279 |
 | Cutscenes as in the original: the game fades to grey over 40 ticks before a cutscene starts and snaps back when it ends; intrinsic 00F is the same call as the plain cutscene one (ScummVM used the no-fade variant for it and faded nowhere); docs/accuracy.md | #95 |
 | Briefing backdrop as in the original: black while the grey fade runs at a mission start (no glimpse of the map), then flat dark grey (8,8,8) around the movie over the whole window at any size; tests briefing-backdrop-640/-1080p | #109 |

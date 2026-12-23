@@ -1,0 +1,18 @@
+{
+  "01-kneels.png": "82afb4e9f302798181b5a976789f52db",
+  "events": [
+    "tick 4: movie grey fade 40 ticks (map not shown yet: black)",
+    "movie starts after the grey fade (40 frames)",
+    "tick 114: search auto 9263 shape 0x102 (nearest)",
+    "rollsearch log on",
+    "where 60608 59312 16 dir 4 anim 15 gravity 0 supported land 0x188 procs",
+    "roll search: action 0x3E dir 4 no room, kneels",
+    "where 60608 59312 16 dir 4 anim 35 gravity 0 supported land 0x188 procs",
+    "tick 295: search nearer 9203 shape 0x550, waiting",
+    "where 60900 59742 0 dir 4 anim 35 gravity 0 supported land 0xCC procs",
+    "roll search: action 0x18 dir 4 starts from try 1 (32,0)",
+    "reticle on 4 shape 0x2F6 at 61664 59776 48",
+    "tick 319: search auto 9203 shape 0x550 (previous out of reach)",
+    "where 60932 59934 0 dir 4 anim 35 gravity 0 supported land 0x62 procs"
+  ]
+}
