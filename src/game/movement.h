@@ -67,6 +67,7 @@ struct MoveTuning {
 	bool turnInStride = true;      // turning while walking/running re-aims the stride, as the original (both modes)
 	bool sideOrderOriginal = true; // blocked step: try the left side first, as the original (both modes)
 	bool rollSearch = true;        // blocked roll: try spots ahead/behind, else kneel, as the original (both modes)
+	bool runStartStop = true;      // Classic: letting go during the run's wind-up plays the stop-and-draw, as the original
 };
 
 /** The current tuning; cheap, call it every tick. */
