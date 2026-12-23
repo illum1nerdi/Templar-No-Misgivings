@@ -128,6 +128,8 @@ static const MoveSetting kSettings[] = {
 	  kMoveToggle, 1, nullptr, 0, "", 2 },
 	{ "move_roll_search", "ROLLS LOOK FOR ROOM",
 	  "On: a roll that would hit something first tries starting a little ahead or behind him, and if none fits he kneels instead, as in the original. Off: he rolls straight into it (ScummVM). Applies in both movement modes.",
+	{ "move_rebel_base_no_oneshots", "NO ROLLS IN THE REBEL BASE",
+	  "On: in the rebel base he only walks, runs and turns; rolls, side slides, steps and hops do nothing, as in the original. Off: they work there too (ScummVM). Applies in both movement modes.",
 	  kMoveToggle, 1, nullptr, 0, "", 2 },
 	{ nullptr, nullptr, nullptr, kMoveToggle, 0, nullptr, 0, nullptr, 0 }
 };
@@ -217,6 +219,7 @@ const MoveTuning &moveTuning() {
 	g_tuning.rollSearch = value("move_roll_search") != 0;
 	g_tuning.runStartStop = value("move_run_start_stop") != 0;
 	g_tuning.kneelToWalk = value("move_kneel_to_walk") != 0;
+	g_tuning.rebelBaseNoOneShots = value("move_rebel_base_no_oneshots") != 0;
 	if (mode == "classic")
 		return g_tuning;
 	MoveTuning &t = g_tuning;
