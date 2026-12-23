@@ -163,6 +163,11 @@ Common::KeymapArray MetaEngine::initKeymaps(const Common::String &gameId) {
 			act->addDefaultInputMapping(r->_input1);
 		if (r->_input2)
 			act->addDefaultInputMapping(r->_input2);
+#ifdef TEMPLAR
+		// Crusader: right Shift runs too, as in the original (1130:12d6).
+		if (r->_action == ACTION_MOVE_RUN && !gameId.equals("ultima8"))
+			act->addDefaultInputMapping("RSHIFT");
+#endif
 		keyMap->addAction(act);
 	}
 

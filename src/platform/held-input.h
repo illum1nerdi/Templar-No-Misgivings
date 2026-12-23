@@ -30,6 +30,11 @@ namespace Templar {
 void noteHeldInput(const Common::Event &event);
 unsigned heldInputCount();
 
+// CapsLock, as the keyboard shows it (real key events carry it; an input
+// script's CapsLock presses toggle it, starting off).
+void noteCapsLock(const Common::Event &event, bool fromScript);
+bool capsLockOn();
+
 } // End of namespace Templar
 
 #endif
